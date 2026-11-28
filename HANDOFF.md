@@ -1657,3 +1657,9 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   same on both factions (Bar-BG-Alliance already navy).
 - RELEASE SHIPPED Nov 27 17:44 (main, merged fix-alliance-pvp-tab; user 17:44
   "go ahead with the next build"): Skins 1.6.5. GitHub still behind.
+- Nov 27 18:05 user: "we use too many chevrons" -> mockup (mock/chevrons/
+  chev_less.py on Soup's screenshot; 15 on screen today): A today, B
+  minimap ring + XP current-XP mark (6), C top only: window/minimap/frame
+  top + XP mark (5), D minimap only (4), E none, gold diamond notch on the
+  window top edge. My pick B. Asked the user. (Hub options were already
+  streamlined in Release C; visuals never were.)
