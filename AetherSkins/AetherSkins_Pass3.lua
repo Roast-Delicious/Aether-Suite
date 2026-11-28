@@ -197,14 +197,35 @@ function P.SideTabExtra(tab)
         end
         x.fit = Fit
         if tab.HookScript then tab:HookScript("OnSizeChanged", Fit) end
-        local g = P3.TabGlyph(tab)
-        if g then
-            local ic = T(tab, "Icon")
-            if ic then ic:SetAlpha(0) end
-            x.glyph = Tex(tab, "ARTWORK", 7, MEDIA .. g, GOLD)
-            x.glyph:SetSize(w * 0.55, w * 0.55); x.glyph:SetPoint("CENTER", p.fill, "CENTER")
+        x.w = w
+        -- Blizzard reuses side tabs and changes their icon later (the
+        -- profession tabs: when you learn one, or when the list fills in
+        -- after the window opens), so the glyph follows the icon (user,
+        -- Nov 27: First Aid's tab showed the chef hat, Fishing and Cooking
+        -- kept Blizzard's icons).
+        local ic = T(tab, "Icon")
+        if ic and hooksecurefunc then
+            local function Again() if extra[tab] then P.SideTabExtra(tab) end end
+            for _, m in ipairs({ "SetTexture", "SetAtlas" }) do
+                if ic[m] then pcall(hooksecurefunc, ic, m, Again) end
+            end
         end
     end
+    local g = P3.TabGlyph(tab)
+    local ic = T(tab, "Icon")
+    if g ~= x.g then
+        x.g = g
+        if g then
+            if not x.glyph then
+                x.glyph = Tex(tab, "ARTWORK", 7, MEDIA .. g, GOLD)
+                x.glyph:SetSize(x.w * 0.55, x.w * 0.55); x.glyph:SetPoint("CENTER", p.fill, "CENTER")
+            else
+                x.glyph:SetTexture(MEDIA .. g)
+            end
+        end
+    end
+    if x.glyph then x.glyph:SetShown(g ~= nil) end
+    if ic then ic:SetAlpha(g and 0 or 1) end   -- an icon we don't know: Blizzard's shows
     local sel = Shown(T(tab, "SelectedTexture"))
     for _, e in ipairs(x.rings) do e:SetShown(sel) end
     if sel and x.fit then x.fit() end
