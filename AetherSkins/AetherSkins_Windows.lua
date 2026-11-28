@@ -236,10 +236,9 @@ local function Frame(f)
     if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
     t = Tex(ul, "OVERLAY", 2, WHITE, { GOLD[1], GOLD[2], GOLD[3], 0.7 })
     t:SetPoint("TOPLEFT", ul, "TOPLEFT"); t:SetPoint("BOTTOMRIGHT", ul, "BOTTOMRIGHT")
-    -- the four 3D gold chevrons (gold baked per direction; dark backing turns)
+    -- one 3D gold chevron on the top edge (bottom/sides dropped Nov 27)
     W.chev[f] = {}
-    for _, c in ipairs({ { "up", "TOP", 0, 3, 0, 26 }, { "down", "BOTTOM", 0, -3, math.pi, 26 },
-                         { "left", "LEFT", -3, 0, math.pi / 2, 34 }, { "right", "RIGHT", 3, 0, -math.pi / 2, 34 } }) do
+    for _, c in ipairs({ { "up", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
         local dark = Tex(f, "OVERLAY", 6, MEDIA .. "win_chev_dark", { 0.04, 0.05, 0.07, 1 })
         dark:SetSize(c[6], c[6]); dark:SetPoint("CENTER", f, c[2], c[3], c[4])
         if c[5] ~= 0 and dark.SetRotation then dark:SetRotation(c[5]) end

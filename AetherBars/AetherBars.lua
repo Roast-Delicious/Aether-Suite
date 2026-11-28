@@ -1308,8 +1308,9 @@ local function MakeTrim(m)
     end
     -- the chevron (shown on the block holding Action Bar 1), pointing up: a
     -- smooth image on a dark backing, fading with the panel
+    -- Dropped Nov 27 (user: fewer chevrons; it read as a smudge): no gem.
     p.gem = {}
-    for _, g in ipairs({ { "dark", 0.04, 0.05, 0.07, 6 }, { "gold", 1, 1, 1, 7 } }) do   -- gold = 3D bevel art (its own color)
+    for _, g in ipairs({}) do   -- was dark + gold 3D chevron
         local t = p:CreateTexture(nil, "OVERLAY", nil, g[5])
         t:SetTexture("Interface\\AddOns\\AetherBars\\Media\\" .. (g[1] == "gold" and "chev3d_up" or "win_chev_dark"))
         t:SetVertexColor(g[2], g[3], g[4], 1)
@@ -2012,10 +2013,9 @@ local function LayoutXPArt()
     local ov = a.frame
     local w, h = ov:GetWidth(), ov:GetHeight()
     if not w or w < 20 or not h or h < 2 then return end
-    -- leave room at both ends for the side chevrons (so they don't touch the
-    -- bars beside the XP bar)
+    -- a small margin at both ends (the end chevrons are gone since Nov 27)
     local side, mid, push = 1.75 * h, 1.30 * h, 3
-    local E = math.min(w / 4, push + side * 0.5 - h * 0.25)
+    local E = math.min(w / 4, push)
     local x0, x1 = E, w - E
     local line = math.max(1, math.floor(h / 9 + 0.5))
     local gap = math.max(1, math.floor(h * 0.12 + 0.5))
@@ -2035,14 +2035,16 @@ local function LayoutXPArt()
     a.tip:ClearAllPoints(); a.tip:SetSize(math.max(1, line), fy1 - fy0)
     a.tip:SetPoint("TOP", ov, "TOPLEFT", fx0 + fw * earned, -fy0)
     a.tip:SetShown(earned > 0.002 and earned < 0.998)
-    -- chevrons: sides 175%, top and bottom 130% of the bar's height, 3 px out
+    -- chevrons: the up/down pair, 130% of the bar's height, 3 px out
     for key, set in pairs(a.chev) do
         for _, t in ipairs(set) do
             t:ClearAllPoints()
             local size = (key == "left" or key == "right") and side or mid
             t:SetSize(size, size)
-            if key == "top" then t:SetPoint("CENTER", ov, "TOPLEFT", w / 2, push)
-            elseif key == "bottom" then t:SetPoint("CENTER", ov, "TOPLEFT", w / 2, -h - push)
+            -- the pair sits on the gold mark at your current XP
+            local mx = fx0 + fw * math.min(1, math.max(0, earned))
+            if key == "top" then t:SetPoint("CENTER", ov, "TOPLEFT", mx, push)
+            elseif key == "bottom" then t:SetPoint("CENTER", ov, "TOPLEFT", mx, -h - push)
             elseif key == "left" then t:SetPoint("CENTER", ov, "TOPLEFT", x0 - push, -h / 2)
             else t:SetPoint("CENTER", ov, "TOPLEFT", x1 + push, -h / 2) end
         end
@@ -2079,7 +2081,9 @@ local function BuildXPArt()
     end
     a.tip = XPTex(ov, "ARTWORK", 5, "Interface\\Buttons\\WHITE8X8", XPC.gold)
     a.chev = {}
-    for _, c in ipairs({ { "top", 0, "up" }, { "bottom", math.pi, "down" }, { "left", math.pi / 2, "left" }, { "right", -math.pi / 2, "right" } }) do
+    -- end chevrons dropped Nov 27 (user, XP option B): only the up/down pair,
+    -- which marks your current XP
+    for _, c in ipairs({ { "top", 0, "up" }, { "bottom", math.pi, "down" } }) do
         local set = {}
         for _, g in ipairs({ { "dark", { 0.04, 0.05, 0.07, 1 }, 6 }, { "gold", { 1, 1, 1, 1 }, 7 } }) do
             -- gold: the 3D bevel, one image per direction (lit from the top-right), never rotated

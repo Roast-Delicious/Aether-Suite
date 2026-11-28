@@ -1678,3 +1678,19 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   mark at current XP. QUEUED for the next build (with windows = top
   chevron only). Still undecided: faded bar/meter chevrons, tooltip
   stat chevrons.
+- 20:23 user: drop the faint bar/meter chevrons and the tooltip stat
+  chevrons too; "go ahead with build". RELEASE SHIPPED 20:26 (main, merged
+  fewer-chevrons): Bars 1.14.5, Coords 1.3.17, Frames 1.14.9, Hub 1.15.4,
+  ItemID 1.2.1, Ledger 1.8.13, Meter 1.13.11, Pack 1.6.6, Skins 1.6.6.
+  * Every Aether window (shared window code in 9 addons + AetherSkins_
+    Windows): top chevron only. aetherChevrons / W.chev have only .top/.up.
+  * Meter docked: no chevron. Bars panel gem: not created (p.gem = {}).
+  * XP bar: end chevrons gone (margin E = 3 px); the up/down pair now sits
+    ON THE GOLD MARK AT CURRENT XP (it used to sit at the bar's middle; I
+    described it to the user as a current-XP mark, so it was moved to
+    match what they approved - told them).
+  * Tooltip stats: gold text only; Equip lines no longer marked at all.
+  * Unit frames and minimap ring untouched (user).
+  Tests updated: bars_trim, chev3d, itemid_stats, skins_pass2,
+  skins_windows. Suite = 27 (baseline). README updated (7 passages).
+  GitHub still behind.

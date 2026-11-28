@@ -113,18 +113,7 @@ local function Mark(tip)
         local equip = plain and (plain:find("^Equip:") or plain:find("^Use:") or plain:find("^Chance on hit:"))
         if (statLine or equip) and Match(plain) then
             if statLine and fs.SetTextColor then fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
-            local h = select(2, fs:GetFont()) or 12
-            local size = math.floor(h * 1.25 + 0.5)
-            local w = fs:GetStringWidth() or 0
-            local c = Chevrons(tip, i)
-            for k = 1, 2 do
-                local x = w + 3 + (k - 1) * size * 0.38
-                for j = 0, 1 do
-                    local t = c[(k - 1) * 2 + 1 + j]
-                    t:SetSize(size, size); t:ClearAllPoints()
-                    t:SetPoint("LEFT", fs, "LEFT", x, 0); t:Show()
-                end
-            end
+            -- no chevrons since Nov 27 (user: fewer chevrons); the gold text is the mark
         end
     end
 end
