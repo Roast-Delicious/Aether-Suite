@@ -1,0 +1,108 @@
+# AetherHub: copy settings from another character (Nov 27). Same mock as
+# skins_hub_test. Plays three sessions in one Lua state: Jay logs in and out
+# (snapshot), Soup copies from Jay (pending + reload, applied as each addon
+# loads, per-character picks at login), then a brand-new character starts
+# from Jay on its own.
+src = open('ledger_full_test.py').read()
+pre = src.split("for f in ['AetherHub/AetherHub.lua'")[0]
+pre = pre.replace('L.execute(open("/mnt/user-data/uploads/54619117#1--SavedVariables/AetherLedger.lua").read().replace("AetherLedgerDB","JAY",1))',
+                  'L.execute("JAY={characters={Jay={completed={},questLog={}}}}")')
+exec(pre)
+hubsrc = open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')
+L.globals().HUBSRC = hubsrc
+L.execute(r'''
+C_AddOns={IsAddOnLoaded=function() return true end, GetAddOnMetadata=function(n) return "9.9" end}
+UISpecialFrames={}; tinsert=table.insert
+EditModeManagerFrame={}; ShowUIPanel=function() end
+GameTooltip=CreateFrame("Frame")
+NAME="Jay"; UnitName=function() return NAME end; GetRealmName=function() return "91" end
+UnitLevel=function() return NAME=="Jay" and 39 or 6 end
+UnitClass=function() return "Hunter","HUNTER",3 end
+UnitFactionGroup=function() return NAME=="Jay" and "Horde" or "Alliance" end
+time=os.time
+RELOADS=0; ReloadUI=function() RELOADS=RELOADS+1 end
+PRINTED={}; print=function(...) local t={} for i=1,select("#",...) do t[#t+1]=tostring((select(i,...))) end PRINTED[#PRINTED+1]=table.concat(t," ") end
+function SESSION()
+  local before = #FR
+  assert(loadstring(HUBSRC))()
+  for i=before+1,#FR do local o=FR[i]; if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") then HUBEV=o end end
+  HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub")
+end
+function LOADED(a) HUBEV.OnEvent(HUBEV,"ADDON_LOADED",a) end
+function EVENT(e) HUBEV.OnEvent(HUBEV,e) end
+''')
+ok = True
+def check(c, m):
+    global ok
+    print(("ok   " if c else "FAIL ") + m); ok = ok and c
+E = L.eval
+
+# --- 1. Jay plays and logs out
+L.execute(r'''
+AetherBarsDB={size=40, cdLearned={x=1}}; AetherBarsCharDB=AetherBarsDB
+AetherCoordsDB={decimals=2, waypoints={{1}}}; AetherCoordsCharDB=AetherCoordsDB
+AetherItemIDDB={enabled=true, statPicks={["Jay-91"]={AGI=true}}, known={["Jay-91"]={}}}; AetherItemIDCharDB=AetherItemIDDB
+AetherLedgerDB={suggest=false, tooltipSpot="B", characters={Jay={}}, manualWatch={}}
+AetherFramesDB={scale=1.2}
+AetherHubCharDB={interests={["Jay-91"]={dungeons=true}}, panels={opacityInCombat=0.9}}
+AetherHubCharsDB=nil
+SESSION(); for _,a in ipairs({"AetherBars","AetherCoords","AetherItemID","AetherLedger","AetherFrames"}) do LOADED(a) end
+EVENT("PLAYER_LOGIN"); EVENT("PLAYER_LOGOUT")
+''')
+snap = 'AetherHubCharsDB.chars["Jay-91"].data'
+check(E(snap+'.AetherBars.size') == 40 and E(snap+'.AetherBars.cdLearned') is None, "snapshot: Bars settings in, learned cooldowns out")
+check(E(snap+'.AetherCoords.decimals') == 2 and E(snap+'.AetherCoords.waypoints') is None, "snapshot: Coords settings in, waypoints out")
+check(E(snap+'.AetherLedger.suggest') is False and E(snap+'.AetherLedger.characters') is None and E(snap+'.AetherLedger.tooltipSpot') == "B", "snapshot: Ledger switches only (no quest memory)")
+check(E(snap+'.AetherItemID["@statPicks"].AGI') is True and E(snap+'.AetherItemID.known') is None, "snapshot: Jay's stat ticks kept apart, recipes out")
+check(E(snap+'.AetherHub.interests.dungeons') is True and E(snap+'.AetherHub.panels.opacityInCombat') == 0.9, "snapshot: Hub interests and panels")
+
+# --- 2. Soup logs in (own settings), copies from Jay
+L.execute(r'''
+NAME="Soup"
+AetherBarsDB={size=40, cdLearned={x=1}}             -- account file: Jay logged out last
+AetherBarsCharDB={size=30, cdLearned={y=1}}          -- Soup's own file
+AetherCoordsDB={decimals=2}; AetherCoordsCharDB={decimals=1, waypoints={{9}}}
+AetherItemIDDB={enabled=true, statPicks={["Jay-91"]={AGI=true}}}; AetherItemIDCharDB={enabled=false, statPicks={}}
+AetherLedgerDB={suggest=true, characters={Jay={}, Soup={}}}
+AetherHubCharDB={interests={["Soup-91"]={}}}
+SESSION(); for _,a in ipairs({"AetherBars","AetherCoords","AetherItemID","AetherLedger"}) do LOADED(a) end
+EVENT("PLAYER_LOGIN")
+''')
+check(E('AetherBarsCharDB.size') == 30, "no copy until asked: Soup keeps her own bars")
+lst = E('(function() local t={} for _,o in ipairs(AetherHub_Copy.List(false)) do t[#t+1]=o[2] end return table.concat(t,"|") end)()')
+check(lst == "Jay (level 39 Hunter)", "list shows the other character with level and class: " + str(lst))
+L.execute('STARTED = AetherHub_Copy.Start("Jay-91")')
+check(E('STARTED') is True and E('RELOADS') == 1 and E('AetherHubCharsDB.pending.from') == "Jay-91", "Copy marks it pending and reloads")
+check(E('AetherHubCharsDB.chars["Soup-91"] ~= nil'), "Soup's own snapshot taken before copying")
+
+# --- 3. after the reload
+L.execute(r'''
+SESSION(); for _,a in ipairs({"AetherBars","AetherCoords","AetherItemID","AetherLedger"}) do LOADED(a) end
+''')
+check(E('AetherBarsCharDB.size') == 40 and E('AetherBarsDB.size') == 40, "Bars: Jay's size in both of Soup's tables")
+check(E('AetherBarsCharDB.cdLearned.y') == 1 and E('AetherBarsCharDB.cdLearned.x') is None, "Bars: Soup's learned cooldowns kept")
+check(E('AetherCoordsCharDB.decimals') == 2 and E('AetherCoordsCharDB.waypoints[1][1]') == 9, "Coords: Jay's decimals, Soup's waypoints")
+check(E('AetherLedgerDB.suggest') is False and E('AetherLedgerDB.characters.Soup') is not None, "Ledger: Jay's switch, quest memory untouched")
+L.execute('EVENT("PLAYER_LOGIN")')
+check(E('AetherItemIDDB.statPicks["Soup-91"].AGI') is True, "at login: Jay's stat ticks become Soup's")
+check(E('AetherHubDB.interests["Soup-91"].dungeons') is True, "at login: Jay's interests become Soup's")
+check(E('AetherHubCharsDB.pending') is None, "pending cleared")
+check(any("settings copied from Jay" in p for p in E('PRINTED').values()), "chat says it copied")
+
+# --- 4. a brand-new character starts from Jay
+L.execute(r'''
+AetherHub_Copy.SetNewFrom("Jay-91")
+NAME="Roast"; PRINTED={}
+AetherBarsDB={size=30}; AetherBarsCharDB=nil; AetherHubCharDB=nil
+SESSION(); LOADED("AetherBars")
+''')
+check(E('AetherBarsDB.size') == 40 and E('AetherBarsCharDB') is None, "new character: Jay's bars from the start (its own file left empty)")
+L.execute('EVENT("PLAYER_LOGIN")')
+check(any("new character: settings copied from Jay" in p for p in E('PRINTED').values()), "new character: chat says so")
+L.execute(r'''
+NAME="Roast"; PRINTED={}; AetherBarsDB={size=30}; AetherHubCharDB={x=1}
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+''')
+check(E('AetherBarsDB.size') == 30, "only the first login copies (an existing character is left alone)")
+print("ALL OK" if ok else "SOME FAILED")
+raise SystemExit(0 if ok else 1)

@@ -39,7 +39,7 @@ L.execute('''SetLines({"Mottled Hide Leggings","Binds when equipped","112 Armor"
 expect("hunter: +8 Agility gold", col(4), (1, 0.69, 0))
 expect("hunter: +6 Stamina gold", col(5), (1, 0.69, 0))
 expect("hunter: +3 Intellect left white (not a hunter stat)", col(6), (1, 1, 1))
-expect("Equip line keeps its own color (B)", col(7), (1, 1, 1))
+expect("matching Equip line turns gold (Nov 27 evening)", col(7), (1, 0.69, 0))
 expect("flavor text mentioning a stat: left alone", col(8), (1, 1, 1))
 expect("no chevrons on marked lines (Nov 27, fewer chevrons)", shown(), 0)
 L.execute('AetherItemID_Stats.Set("agi", false); SetLines({"X","+8 Agility","+6 Stamina"}); AetherItemID_MarkStats(TIP)')

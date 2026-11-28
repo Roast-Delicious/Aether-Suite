@@ -12,6 +12,7 @@ local defaults = {
     trim        = true,   -- Aether panel behind the chat
     hideButtons = true,   -- hide the voice, channel and emote buttons beside chat
     slimEdit    = true,   -- slim typing line that shows only while you type
+    copyButton  = true,   -- a small copy button on the chat while you hover it
 }
 
 local db
@@ -422,6 +423,315 @@ local function HookBlizzard()
     end
 end
 
+-- ==========================================
+-- COPY CHAT
+-- ==========================================
+-- WoW can't select text in chat, so a small button (shown while you hover
+-- the chat) opens the open tab's text in an Aether window, ready for
+-- Ctrl+A, Ctrl+C. Colors, links and icons are taken out so it pastes clean.
+-- Midnight's limits (WoW Forever 1.60): lines from inside instances can be
+-- "secret" to addons; those are skipped and counted.
+local function AetherDecorate(frame, titleHeight)
+    if frame.aetherTrim then return end
+    frame.aetherTrim = true
+    -- The Aether window look: rounded corners, a blue edge with a fine inner
+    -- line, a soft blue glow, a navy title strip with a gold underline, and
+    -- gold chevrons at 12, 3, 6 and 9. Smooth images (Media\win_*), so it
+    -- stays crisp at any UI scale.
+    local MEDIA, WHITE = "Interface\\AddOns\\AetherChat\\Media\\", "Interface\\Buttons\\WHITE8X8"
+    local R, IN, GLOW = 8, 3, 6.7          -- corner radius, inner line inset, glow width
+    local function Tex(layer, sub, file, c)
+        local t = frame:CreateTexture(nil, layer, nil, sub)
+        t:SetTexture(file)
+        t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        return t
+    end
+    -- corner images are drawn as the top-left corner; flip them for the others
+    local FLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
+    local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
+    -- A rounded shape: a corner image at each corner, plus straight pieces.
+    -- line = thickness for an outline (nil: a solid fill); inset = distance in.
+    local function Shape(layer, sub, file, color, inset, line)
+        local parts = {}
+        local function Add(t) parts[#parts + 1] = t; return t end
+        for _, c in ipairs(CORNERS) do
+            local t = Add(Tex(layer, sub, MEDIA .. file, color))
+            local f = FLIP[c]
+            t:SetTexCoord(f[1], f[2], f[3], f[4])
+            t:SetSize(R, R)
+            t:SetPoint(c, frame, c, 0, 0)
+        end
+        if line then
+            local t = Add(Tex(layer, sub, WHITE, color))       -- top
+            t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, -inset); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -R, -inset); t:SetHeight(line)
+            t = Add(Tex(layer, sub, WHITE, color))             -- bottom
+            t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", R, inset); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -R, inset); t:SetHeight(line)
+            t = Add(Tex(layer, sub, WHITE, color))             -- left
+            t:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", inset, R); t:SetWidth(line)
+            t = Add(Tex(layer, sub, WHITE, color))             -- right
+            t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -inset, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, R); t:SetWidth(line)
+        else
+            local t = Add(Tex(layer, sub, WHITE, color))       -- middle, full height
+            t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -R, 0)
+            t = Add(Tex(layer, sub, WHITE, color))             -- left side, between the corners
+            t:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, R); t:SetWidth(R)
+            t = Add(Tex(layer, sub, WHITE, color))             -- right side
+            t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, R); t:SetWidth(R)
+        end
+        return parts
+    end
+
+    -- The window's own (square) backdrop becomes the rounded fill and edge, in
+    -- the same colors; later color changes go to the rounded pieces.
+    local bg, edge = { 0.05, 0.05, 0.05, 0.95 }, { 0.3, 0.7, 1, 1 }
+    if frame.GetBackdrop and frame:GetBackdrop() then
+        local r, g, b, a = frame:GetBackdropColor()
+        if r then bg = { r, g, b, a or 1 } end
+        r, g, b, a = frame:GetBackdropBorderColor()
+        if r then edge = { r, g, b, a or 1 } end
+        frame:SetBackdrop(nil)
+    end
+    local fill = Shape("BACKGROUND", -7, "win_round_fill", bg, 0, nil)
+    local outline = Shape("BORDER", 3, "win_round_line", edge, 0, 1)
+    Shape("BORDER", 1, "win_round_inner", { 0.3, 0.65, 1, 0.3 }, IN, 1)
+    local function Paint(parts, r, g, b, a) for _, t in ipairs(parts) do t:SetVertexColor(r, g, b, a or 1) end end
+    frame.SetBackdropColor = function(_, r, g, b, a) bg = { r, g, b, a or 1 }; Paint(fill, r, g, b, a) end
+    frame.SetBackdropBorderColor = function(_, r, g, b, a) edge = { r, g, b, a or 1 }; Paint(outline, r, g, b, a) end
+    frame.GetBackdropColor = function() return bg[1], bg[2], bg[3], bg[4] end
+    frame.GetBackdropBorderColor = function() return edge[1], edge[2], edge[3], edge[4] end
+
+    -- Soft blue glow just outside, brightest at the edge, following the corners.
+    local BLUE = { 0.3, 0.65, 1, 0.42 }
+    local function Glow(file, l, r, t, b)
+        local g = Tex("BACKGROUND", -8, MEDIA .. file, BLUE)
+        g:SetTexCoord(l, r, t, b)
+        return g
+    end
+    local t = Glow("win_glow_v", 0, 1, 1, 0)          -- top
+    t:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -R, 0); t:SetHeight(GLOW)
+    t = Glow("win_glow_v", 0, 1, 0, 1)                -- bottom
+    t:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", R, 0); t:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -R, 0); t:SetHeight(GLOW)
+    t = Glow("win_glow_h", 1, 0, 0, 1)                -- left
+    t:SetPoint("TOPRIGHT", frame, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", 0, R); t:SetWidth(GLOW)
+    t = Glow("win_glow_h", 0, 1, 0, 1)                -- right
+    t:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 0, R); t:SetWidth(GLOW)
+    for _, c in ipairs(CORNERS) do
+        local f = FLIP[c]
+        t = Glow("win_rglow_c", f[1], f[2], f[3], f[4])
+        t:SetSize(GLOW + R, GLOW + R)
+        t:SetPoint(c, frame, c, c:find("LEFT") and -GLOW or GLOW, c:find("TOP") and GLOW or -GLOW)
+    end
+
+    -- Title strip (navy, rounded at the top) with a gold underline.
+    if titleHeight and titleHeight > R then
+        local NAVY = { 0.075, 0.157, 0.29, 1 }
+        local S = IN + 1
+        for _, c in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
+            local f = FLIP[c]
+            t = Tex("BORDER", 0, MEDIA .. "win_round_strip", NAVY)
+            t:SetTexCoord(f[1], f[2], f[3], f[4]); t:SetSize(R, R); t:SetPoint(c, frame, c, 0, 0)
+        end
+        t = Tex("BORDER", 0, WHITE, NAVY)                 -- top band between the rounded corners
+        t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, -S); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -R, -S); t:SetHeight(R - S)
+        t = Tex("BORDER", 0, WHITE, NAVY)                 -- the rest, full width
+        t:SetPoint("TOPLEFT", frame, "TOPLEFT", S, -R); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S, -R); t:SetHeight(titleHeight - R)
+        local line = Tex("BORDER", 2, WHITE, { 1, 0.69, 0, 0.7 })
+        line:SetPoint("TOPLEFT", frame, "TOPLEFT", S, -titleHeight); line:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S, -titleHeight)
+        line:SetHeight(1)
+    end
+
+    -- One gold chevron, centered on the top edge, 3 px out (the bottom and
+    -- side ones were dropped Nov 27: fewer chevrons). frame.aetherChevrons.top
+    -- lets a docked window hide it.
+    frame.aetherChevrons = {}
+    for _, c in ipairs({ { "top", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
+        local set = {}
+        for _, g in ipairs({ { "dark", { 0.04, 0.05, 0.07, 1 }, 6 }, { "gold", { 1, 0.69, 0, 1 }, 7 } }) do
+            -- the gold is the 3D bevel, baked per direction and lit from the
+            -- top-right, so it's never rotated; the dark backing still turns
+            local gold3d = g[1] == "gold"
+            local ch = Tex("OVERLAY", g[3], MEDIA .. (gold3d and ("chev3d_" .. ({ top = "up", bottom = "down", left = "left", right = "right" })[c[1]]) or ("win_chev_" .. g[1])),
+                gold3d and { 1, 1, 1, 1 } or g[2])
+            ch:SetSize(c[6], c[6])
+            ch:SetPoint("CENTER", frame, c[2], c[3], c[4])
+            if not gold3d and c[5] ~= 0 and ch.SetRotation then ch:SetRotation(c[5]) end   -- positive turns counter-clockwise
+            set[#set + 1] = ch
+        end
+        frame.aetherChevrons[c[1]] = set
+    end
+end
+
+local copyWin, copyBtn
+
+local function Plain(text)
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    text = text:gsub("|H.-|h(.-)|h", "%1")          -- links: keep the shown text
+    text = text:gsub("|T.-|t", ""):gsub("|A.-|a", "")   -- icons
+    text = text:gsub("|K.-|k", "?")                  -- protected names (Battle.net)
+    text = text:gsub("  +", " ")                     -- a removed icon leaves a double space
+    return text
+end
+
+-- The lines of a chat tab, oldest first; secret or unreadable lines skipped.
+local function ChatLines(cf)
+    local out, skipped = {}, 0
+    if not (cf and cf.GetNumMessages and cf.GetMessageInfo) then return out, -1 end
+    local n = cf:GetNumMessages() or 0
+    for i = 1, n do
+        local ok, text = pcall(cf.GetMessageInfo, cf, i)
+        local secret = ok and issecretvalue and issecretvalue(text)
+        if ok and not secret and type(text) == "string" then
+            local ok2, plain = pcall(Plain, text)
+            if ok2 then out[#out + 1] = plain else skipped = skipped + 1 end
+        else
+            skipped = skipped + 1
+        end
+    end
+    return out, skipped
+end
+
+local function SmallButton(parent, size)
+    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    b:SetSize(size, size)
+    if b.SetBackdrop then
+        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+        b:SetBackdropColor(0.075, 0.157, 0.29, 0.95)      -- Aether navy
+        b:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)       -- Aether blue
+    end
+    b:SetScript("OnEnter", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.55, 0.8, 1, 1) end end)
+    b:SetScript("OnLeave", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.3, 0.65, 1, 0.9) end end)
+    return b
+end
+
+local function MakeCopyWindow()
+    local w = CreateFrame("Frame", "AetherChatCopy", UIParent, "BackdropTemplate")
+    w:SetSize(560, 360)
+    w:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
+    w:SetFrameStrata("DIALOG")
+    w:SetMovable(true); w:EnableMouse(true); w:SetClampedToScreen(true)
+    w:RegisterForDrag("LeftButton")
+    w:SetScript("OnDragStart", w.StartMoving)
+    w:SetScript("OnDragStop", w.StopMovingOrSizing)
+    if w.SetBackdrop then
+        w:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+        w:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
+        w:SetBackdropBorderColor(0.3, 0.7, 1, 1)
+    end
+    AetherDecorate(w, 24)
+    w:Hide()
+    tinsert(UISpecialFrames, "AetherChatCopy")      -- Esc closes it
+    w.title = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    w.title:SetPoint("TOP", w, "TOP", 0, -6)
+    w.title:SetTextColor(1, 0.69, 0)
+    local close = SmallButton(w, 18)
+    close:SetPoint("TOPRIGHT", -6, -3)
+    local x = close:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    x:SetPoint("CENTER", 0, 1); x:SetText("x")
+    close:SetScript("OnClick", function() w:Hide() end)
+    w.note = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    w.note:SetPoint("TOPLEFT", 14, -32)
+    w.note:SetPoint("TOPRIGHT", -14, -32)
+    w.note:SetJustifyH("LEFT")
+    w.note:SetTextColor(0.7, 0.72, 0.78)
+    local box = CreateFrame("Frame", nil, w, "BackdropTemplate")
+    box:SetPoint("TOPLEFT", 10, -50)
+    box:SetPoint("BOTTOMRIGHT", -10, 10)
+    if box.SetBackdrop then
+        box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+        box:SetBackdropColor(0.03, 0.045, 0.085, 1)
+        box:SetBackdropBorderColor(0.3, 0.65, 1, 0.8)
+    end
+    local scroll = CreateFrame("ScrollFrame", nil, box)
+    scroll:SetPoint("TOPLEFT", 6, -6)
+    scroll:SetPoint("BOTTOMRIGHT", -6, 6)
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", function(self, d)
+        local max = self:GetVerticalScrollRange() or 0
+        self:SetVerticalScroll(math.max(0, math.min(max, self:GetVerticalScroll() - d * 40)))
+    end)
+    local edit = CreateFrame("EditBox", nil, scroll)
+    edit:SetMultiLine(true)
+    edit:SetAutoFocus(false)
+    edit:SetFontObject("ChatFontNormal")
+    edit:SetWidth(520)
+    edit:SetScript("OnEscapePressed", function() w:Hide() end)
+    -- read-only: typing puts the text back
+    edit:SetScript("OnTextChanged", function(self, user) if user and w.text then self:SetText(w.text); self:HighlightText() end end)
+    scroll:SetScrollChild(edit)
+    box:SetScript("OnMouseDown", function() edit:SetFocus() end)
+    w.edit, w.scroll = edit, scroll
+    return w
+end
+
+local function OpenCopy()
+    local cf = (SelectedChat and SelectedChat()) or Chat()
+    local lines, skipped = ChatLines(cf)
+    copyWin = copyWin or MakeCopyWindow()
+    local tab = cf and _G[cf:GetName() .. "Tab"]
+    local name = tab and tab.GetText and tab:GetText() or "Chat"
+    copyWin.title:SetText("Copy Chat: " .. name)
+    local note = "Press Ctrl+A, then Ctrl+C. Esc closes."
+    if skipped == -1 then note = "This chat tab can't be read."
+    elseif skipped > 0 then note = note .. "  " .. skipped .. " line" .. (skipped == 1 and "" or "s") .. " couldn't be read (inside instances WoW hides chat from addons)." end
+    copyWin.note:SetText(note)
+    copyWin.text = table.concat(lines, "\n")
+    copyWin.edit:SetText(copyWin.text)
+    copyWin:Show()
+    copyWin.edit:SetFocus()
+    copyWin.edit:HighlightText()
+    C_Timer.After(0, function()     -- newest lines are at the bottom: start there
+        if copyWin.scroll then copyWin.scroll:SetVerticalScroll(copyWin.scroll:GetVerticalScrollRange() or 0) end
+    end)
+end
+AetherChat_OpenCopy = OpenCopy
+
+local function MakeCopyButton()
+    local b = SmallButton(UIParent, 18)
+    b:SetFrameStrata("MEDIUM")
+    -- the icon: two overlapping pages (thin light outlines; the front one
+    -- filled navy so it sits on top of the back one)
+    local function Line(x, y, w, h, a, layer)
+        local t = b:CreateTexture(nil, layer or "OVERLAY")
+        t:SetColorTexture(0.9, 0.93, 1, a)
+        t:SetPoint("TOPLEFT", b, "TOPLEFT", x, -y)
+        t:SetSize(w, h)
+        return t
+    end
+    local function Page(x, y, a)
+        Line(x, y, 8, 1, a); Line(x, y + 9, 8, 1, a); Line(x, y, 1, 10, a); Line(x + 7, y, 1, 10, a)
+    end
+    Page(3, 2, 0.55)                                              -- back page
+    Line(7, 5, 8, 10, 1, "ARTWORK"):SetColorTexture(0.075, 0.157, 0.29, 1)
+    Page(7, 5, 1)                                                 -- front page
+    b:SetScript("OnClick", OpenCopy)
+    b:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Copy Chat")
+        GameTooltip:AddLine("Opens this tab's text so you can copy it.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    b:Hide()
+    return b
+end
+
+-- Shown while you hover the chat (or the button itself).
+local function UpdateCopyButton()
+    if not db then return end
+    local cf = Chat()
+    if not db.copyButton or not cf then if copyBtn then copyBtn:Hide() end; return end
+    copyBtn = copyBtn or MakeCopyButton()
+    local sel = (SelectedChat and SelectedChat()) or cf
+    if copyBtn.owner ~= sel then
+        copyBtn.owner = sel
+        copyBtn:ClearAllPoints()
+        copyBtn:SetPoint("TOPRIGHT", sel, "TOPRIGHT", -2, -2)
+    end
+    local over = (cf:IsMouseOver() or (sel.IsMouseOver and sel:IsMouseOver()) or copyBtn:IsMouseOver()) and true or false
+    copyBtn:SetShown(over)
+end
+
 -- Solid while you're using it (mouse over the chat, its tabs, or typing).
 local function InUse()
     local cf = Chat()
@@ -441,6 +751,7 @@ local function OnUpdate(_, dt)
     if tick < 0.1 then return end
     local step = tick
     tick = 0
+    UpdateCopyButton()
     local want = InUse() and math.max(PanelAlpha(), 0.85) or PanelAlpha()
     current = current or want
     if current ~= want then
@@ -525,6 +836,13 @@ SlashCmdList["AETHERCHAT"] = function(input)
         db.slimEdit = (val ~= "off")
         Print("Slim typing line: " .. OnOff(db.slimEdit) .. (db.slimEdit and "" or " (type /reload to restore Blizzard's)"))
         if db.slimEdit then SetupEditBoxes() end
+    elseif cmd == "copy" then
+        if val == "on" or val == "off" then
+            db.copyButton = (val == "on"); UpdateCopyButton()
+            Print("Copy button on hover: " .. OnOff(db.copyButton))
+        else
+            OpenCopy()
+        end
     elseif cmd == "inset" then
         db.textInset = tonumber(val)
         placed = nil; Layout()
@@ -549,6 +867,8 @@ SlashCmdList["AETHERCHAT"] = function(input)
         print("  /achat trim on|off    Aether panel (now " .. OnOff(db.trim) .. ")")
         print("  /achat buttons on|off voice/channel/emote buttons (now " .. (db.hideButtons and "off" or "on") .. ")")
         print("  /achat edit on|off    slim typing line (now " .. OnOff(db.slimEdit) .. ")")
+        print("  /achat copy           open this chat tab's text to copy")
+        print("  /achat copy on|off    copy button while you hover chat (now " .. OnOff(db.copyButton) .. ")")
         print("  /achat reset          restore defaults")
     end
 end

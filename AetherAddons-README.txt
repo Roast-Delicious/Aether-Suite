@@ -15,7 +15,7 @@ window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.15.4    One window with every addon's settings
+  AetherHub          1.16.0    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
@@ -23,11 +23,11 @@ window, so you rarely need to type a command.
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
-  AetherItemID       1.2.1     What an item is for, when you hover it
+  AetherItemID       1.2.2     What an item is for, when you hover it
   AetherLedger       1.8.13    Where to quest, train and skin next,
                                with step-by-step travel directions
   AetherPack         1.6.6     Your bags sorted into sections
-  AetherChat         1.0.9     Chat with the Aether look, fitted beside
+  AetherChat         1.1.0     Chat with the Aether look, fitted beside
                                your action bars
   AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
@@ -132,6 +132,16 @@ the directions windows back to their starting spots) and Reload UI
     Window Dump, and a switch for ItemID's explain-as-you-hover. What
     they print shows in a box you can copy: click in it, Ctrl+A,
     Ctrl+C. Copy Full Report puts everything in the box, selected.
+  Settings from another character (on Help & Debug): pick one of your
+    characters under "Copy from:" and click Copy Settings... (it asks
+    first, then reloads): every Aether setting comes over, including
+    the Hub's picks and ItemID's stat ticks. Waypoints, learned NPCs
+    and quests, quest memory and tracker pins stay as they are. "New
+    characters start with:" makes a brand-new character copy that
+    one's settings the first time it logs in. A character shows up in
+    the lists after it logs in once with this version. Edit Mode and
+    key bindings are Blizzard's: use an Account layout in Edit Mode,
+    and untick Character Specific Key Bindings.
 
   Every settings page ends with Restore Defaults... (it asks first;
   positions, waypoints and learned data are kept).
@@ -421,7 +431,8 @@ AetherItemID - item details                                    /itemid
   - Tip: open each of your profession windows once so it learns your
     recipes, and open your bank once per session for exact bank counts.
   - Key stats: in every item tooltip, the stats that matter to you
-    (like +8 Agility) show in gold. Equip lines keep their green. Each
+    (like +8 Agility) show in gold, and so do Equip lines that mention
+    one. Each
     class starts with its usual stats (a hunter: Agility, Stamina,
     Attack Power, critical strike and hit); tick stats on or off for
     each character on AetherHub's Bags & Items page.
@@ -698,9 +709,16 @@ AetherChat - chat that fits beside your bars                   /achat
     the fitted chat doesn't). If the text still sits too far right, type
     /achat inset 10 (or another number) to pull it left, and /achat
     inset alone to undo that.
+  - Copy chat: hover the chat and a small copy button shows in its
+    top-right corner. It opens the open tab's text in an Aether window,
+    already selected: press Ctrl+C (or Ctrl+A first). Colors, links and
+    icons are left out so it pastes clean. Inside dungeons and raids
+    WoW hides chat lines from addons; those are skipped and counted.
+    Turn the button off on the Hub's Action Bar Area page (Copy Chat
+    there opens it too), or type /achat copy.
   - Commands: /achat fit on|off, now, font 8-24, trim on|off, buttons
-    on|off, edit on|off, inset N, debug (shows where things sit),
-    reset.
+    on|off, edit on|off, copy, copy on|off, inset N, debug (shows where
+    things sit), reset.
 
 
 AetherFrames - player, pet, target and party frames            /af
