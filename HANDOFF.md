@@ -1733,6 +1733,8 @@ first thing: git -c push.negotiate=true push origin main nextrel2
 fix-alliance-pvp-tab fewer-chevrons (origin/main is at d122d39; local
 main has tonight's 4 releases: 17:24, 17:44, 20:26, 20:54).
 NEXT SESSION:
+0. Pathfinder 1.10.0 on the starter island: do trainers show steadily on
+   both the village and zone map now? (21:23 build)
 1. Ask how tonight's builds look in game: fewer chevrons (windows top
    only, XP pair follows current XP, no bar/meter/tooltip chevrons), gold
    Equip lines, chat copy button (does the window fill? GetMessageInfo
@@ -1746,3 +1748,21 @@ NEXT SESSION:
    "1 of 1".
 Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
 gives 27 failing scripts on main (baseline).
+- 21:20 user (starter island, new race, screenshot of Blizzard's minimap
+  tracking list): profession trainers etc. "not showing up consistently";
+  asked for the change + zip + dev. Causes found: (1) no built-in data for
+  Forever-only zones, and hover learning needed ~11 yd; (2) NPCs saved on
+  the map level you stood on (village map vs zone map) showed only on
+  that level; (3) Classify missed jewelcrafting/inscription/"Profession
+  Trainer"; (4) no Battlemaster filter (Blizzard's list has it).
+  RELEASE SHIPPED 21:23 (main, merged pathfinder-learn): Pathfinder
+  1.10.0, Hub 1.16.1. Hover learns up to CheckInteractDistance 4 (~28
+  yd) as npc.rough, replaced by a close hover/talk; ForEachOnMap(mapID)
+  adds NPCs from parent zone levels (mapType >= 3) and child maps
+  (GetMapChildrenInfo, all descendants), moved via world pos (cached per
+  npc spot); used by world map pins, counts, /pfm debug; exported as
+  AetherPathfinder_API.ForEachOnMap. New category battle (TRACKING
+  BattleMaster icon), Hub PFM_CATEGORIES. Test pfm_related_test (10).
+  Unverified in game: CheckInteractDistance index 4 on Forever; the
+  island's map levels (ask for /pfm debug on the zone and village maps
+  if markers still come and go). Suite = 27 (baseline).

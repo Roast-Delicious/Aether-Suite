@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 27, 2026 (20:54)
+Last updated: November 27, 2026 (21:23)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -15,11 +15,11 @@ window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.16.0    One window with every addon's settings
+  AetherHub          1.16.1    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
-  AetherPathfinder   1.9.7     Trainers, vendors, flight masters and
+  AetherPathfinder   1.10.0    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
@@ -347,7 +347,7 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     choose what to show: class trainer, class pet trainer, stable
     master, general goods, ammo, food, innkeeper, flight master,
     mailbox, repair, profession trainers, other class trainers, bank,
-    auction house and profession supplies.
+    auction house, battlemaster and profession supplies.
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the
@@ -365,8 +365,14 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     blink. Open the flight map at any flight master once on each
     character and the ones you already know stop blinking.
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
-    NPC you talk to and every mailbox you open, including ones in new
-    WoW Forever areas.
+    NPC you talk to or hover (from up to about 28 yards away; the spot
+    sharpens when you get closer or talk to it) and every mailbox you
+    open. New WoW Forever areas, like the starter islands, have nothing
+    built in, so walk through town and hover the NPCs once.
+  - A village with its own map and the zone around it share their
+    NPCs: an NPC learned on one shows on the other too.
+  - Profession trainers include jewelcrafting and inscription, and
+    trainers titled just "Profession Trainer".
   - Tip: the minimap markers follow you as you move, so you can walk
     straight to the nearest innkeeper or mailbox.
   - Commands: /pfm stats, /pfm flights (what the last flight map
