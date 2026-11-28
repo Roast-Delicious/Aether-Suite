@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 27, 2026 (15:03)
+Last updated: November 27, 2026 (17:24)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -15,7 +15,7 @@ window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.15.2    One window with every addon's settings
+  AetherHub          1.15.3    One window with every addon's settings
   AetherMeter        1.13.10   Damage and healing meter
   AetherBars         1.14.4    Clean action bars with a cooldown glow
   AetherCoords       1.3.16    Coordinates, plus your own map waypoints
@@ -23,8 +23,8 @@ window, so you rarely need to type a command.
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
-  AetherItemID       1.1.5     What an item is for, when you hover it
-  AetherLedger       1.8.11    Where to quest, train and skin next,
+  AetherItemID       1.2.0     What an item is for, when you hover it
+  AetherLedger       1.8.12    Where to quest, train and skin next,
                                with step-by-step travel directions
   AetherPack         1.6.5     Your bags sorted into sections
   AetherChat         1.0.9     Chat with the Aether look, fitted beside
@@ -32,7 +32,7 @@ window, so you rarely need to type a command.
   AetherFrames       1.14.8    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.3     The Aether look for Blizzard's windows
+  AetherSkins        1.6.4     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -421,6 +421,12 @@ AetherItemID - item details                                    /itemid
     and bank, and what a vendor pays for it.
   - Tip: open each of your profession windows once so it learns your
     recipes, and open your bank once per session for exact bank counts.
+  - Key stats: in every item tooltip, the stats that matter to you
+    (like +8 Agility) show in gold with two small gold chevrons after
+    them. Equip lines keep their green and get the chevrons. Each
+    class starts with its usual stats (a hunter: Agility, Stamina,
+    Attack Power, critical strike and hit); tick stats on or off for
+    each character on AetherHub's Bags & Items page.
   - Commands: /itemid on|off, /itemid delay 1 (seconds to hover),
     /itemid reset, /itemid debug.
 
@@ -513,7 +519,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     after a reload).
   - Click a finished quest's icon on the tracker (the gold ?) and
     AetherLedger points you to the turn-in NPC: a waypoint plus
-    directions, like a zone suggestion.
+    directions, like a zone suggestion. Click a quest still in
+    progress and you get a waypoint to its area on your map (or the
+    zone it's in, when no area is marked).
   - /ledger tracker lists every quest in your log with its color, zone
     and why it is or isn't on the tracker.
   - Tooltips: ones the game puts in its usual corner (bottom right,
