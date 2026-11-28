@@ -1694,3 +1694,55 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   Tests updated: bars_trim, chev3d, itemid_stats, skins_pass2,
   skins_windows. Suite = 27 (baseline). README updated (7 passages).
   GitHub still behind.
+- 20:41 user: tracker screenshot = can't test on the starter island (no
+  other zones), will check later. Equip lines GOLD; Copy settings OK;
+  AetherChat copy button YES; "prep the above for release".
+  RELEASE STAGED on branch nextrel2 (NOT built, NOT merged; build on the
+  user's go: README stamp via current_time, merge --no-ff, zip, push):
+  Hub 1.16.0, Chat 1.1.0, ItemID 1.2.2.
+  * ItemID: matching Equip/Use lines gold too (test updated).
+  * Chat: copy button (navy 18x18, two-page glyph) at the selected chat
+    frame's top-right, shown while hovering chat (OnUpdate 0.1 s);
+    AetherChatCopy window (Aether look: AetherDecorate copied from Pack,
+    media win_*/chev3d_up copied to AetherChat/Media), EditBox with the
+    tab's lines, plain text (colors/links/icons stripped, double spaces
+    collapsed), secret lines skipped + counted, Esc closes, scrolled to
+    the bottom. /achat copy, /achat copy on|off; db.copyButton. Hub
+    Action Bar Area: switch + Copy Chat button. Test chat_copy_test.
+    UNVERIFIED in game: GetMessageInfo on Forever's chat frames.
+  * Hub: copy settings. New account var AetherHubCharsDB {chars[key] =
+    {t, level, class, className, faction, data[addon]}, pending, newFrom}.
+    Snapshot at PLAYER_LOGIN (after a copy) and PLAYER_LOGOUT. COPY spec
+    in AetherHub.lua (skips learned data, waypoints, Ledger memory; Ledger
+    only suggest/turnInDirections/tooltipSpot; ItemID statPicks and Hub
+    interests per character, applied at PLAYER_LOGIN). Applied on each
+    addon's ADDON_LOADED (Hub's handler runs first). New character =
+    no AetherHubCharDB yet -> copies from newFrom. Help & Debug band
+    "Settings from another character": Copy from: dropdown, Copy
+    Settings..., New characters start with: dropdown, Edit Mode note.
+    Tests: hub_copy_test (20 checks, 3 sessions), hub_debug_test (+2).
+  * chev3d_test: 10 window blocks (Chat copy window).
+  Suite = 27 (baseline). README updated (Hub, ItemID, Chat).
+  Characters other than Soup/Jay show up after one login with 1.16.0.
+- RELEASE SHIPPED Nov 27 20:54 (main, merged nextrel2; user 20:53 "go ahead
+  with the build"): Hub 1.16.0, Chat 1.1.0, ItemID 1.2.2.
+
+## Nov 27, 2026 (20:55): session closed; AetherDev.zip made.
+GITHUB IS BEHIND: this session couldn't push (add_repo refused). Push main
+first thing: git -c push.negotiate=true push origin main nextrel2
+fix-alliance-pvp-tab fewer-chevrons (origin/main is at 95c96fa's parent
+line; local main has tonight's 4 releases: 17:24, 17:44, 20:26, 20:54).
+NEXT SESSION:
+1. Ask how tonight's builds look in game: fewer chevrons (windows top
+   only, XP pair follows current XP, no bar/meter/tooltip chevrons), gold
+   Equip lines, chat copy button (does the window fill? GetMessageInfo
+   unverified on Forever), Copy settings (log Jay in once, then Soup ->
+   Help & Debug -> Copy from: Jay).
+2. Tracker check (5:58 screenshot, Shen'dar Highlands): user will test
+   once off the starter island whether hand-ins in other zones split
+   below the gold line.
+3. Older in-game checks still unconfirmed: dancer camera, guild banner
+   crest, side tab glow/rings, crest above gold line, up-arrow gone under
+   "1 of 1".
+Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
+gives 27 failing scripts on main (baseline).

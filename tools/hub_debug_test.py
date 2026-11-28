@@ -50,6 +50,8 @@ L.execute('SlashCmdList.AETHERHUB("debug")')
 check(L.eval('AetherHubDB.lastPage') == "Debug", "/hub debug opens the Debug page")
 texts = list(L.eval('ALLTEXT').values())
 check("Help & Debug" in texts, "Help & Debug tab (Release C)")
+check("Settings from another character" in texts, "band: Settings from another character (Nov 27)")
+check("New characters start with:" in texts, "New characters start with: dropdown")
 for b in ["Bars", "Chat", "Marks", "Pathfinder", "Skins", "Ledger", "Zones", "Tracker", "NPC Counts", "Flight Paths",
           "Check Memory", "Show Window Dump", "Copy Full Report", "Clear"]:
     check(b in texts, "button: " + b)

@@ -1,9 +1,8 @@
 -- ==========================================
 -- AetherItemID: key stats in item tooltips
--- The stats that matter to your class show in Aether gold with two small
--- gold chevrons after them, pointing back at the stat. Equip lines keep
--- Blizzard's green and get the chevrons (user Nov 27, option B of
--- mock/stat_gold.py). Item tooltips only. Each class starts with a list;
+-- The stats that matter to your class show in Aether gold, and so do Equip
+-- and Use lines that mention one (user Nov 27, evening: no chevrons, Equip
+-- lines gold too). Item tooltips only. Each class starts with a list;
 -- tick stats on or off per character on AetherHub's Bags & Items page.
 -- ==========================================
 
@@ -112,7 +111,8 @@ local function Mark(tip)
         local statLine = plain and plain:find("^[%+%-]%d")
         local equip = plain and (plain:find("^Equip:") or plain:find("^Use:") or plain:find("^Chance on hit:"))
         if (statLine or equip) and Match(plain) then
-            if statLine and fs.SetTextColor then fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
+            -- stat lines and matching Equip/Use lines both turn gold (user Nov 27)
+            if fs.SetTextColor then fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
             -- no chevrons since Nov 27 (user: fewer chevrons); the gold text is the mark
         end
     end

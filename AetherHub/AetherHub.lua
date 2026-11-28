@@ -444,7 +444,10 @@ end
 -- SETTINGS BACKUP
 -- ==========================================
 
+local hubCharWasEmpty = false   -- no Hub file for this character yet: a brand-new character
+
 local function LoadHubDB()
+    hubCharWasEmpty = type(AetherHubCharDB) ~= "table" or next(AetherHubCharDB) == nil
     local merged = {}
     local sources = { AetherHubCharDB, AetherHubDB }
     for i = 1, 2 do              -- not ipairs: it stops at the first nil
@@ -570,6 +573,188 @@ local function Interests()
     hubDB.interests[CharKey()] = hubDB.interests[CharKey()] or {}
     return hubDB.interests[CharKey()]
 end
+
+-- ==========================================
+-- COPY SETTINGS FROM ANOTHER CHARACTER
+-- ==========================================
+-- Each character leaves a snapshot of its Aether settings in an account-wide
+-- table (AetherHubCharsDB) when it logs in and when it logs out. WoW Forever
+-- loads account-wide saved variables (checked in the user's WTF folder, Nov
+-- 27), so every character sees every snapshot. Copy marks one as pending and
+-- reloads; it's applied as each addon loads, before that addon reads its
+-- settings (the Hub loads first: every Aether addon lists it in OptionalDeps).
+-- Learned data, waypoints, quest memory and tracker pins are never copied.
+local COPY = {
+    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true } },
+    { addon = "AetherMeter",      vars = { "AetherMeterDB", "AetherMeterCharDB" } },
+    { addon = "AetherCoords",     vars = { "AetherCoordsDB", "AetherCoordsCharDB" },         skip = { waypoints = true } },
+    { addon = "AetherMarks",      vars = { "AetherMarksDB", "AetherMarksCharDB" },           skip = { learned = true, savedCVars = true } },
+    { addon = "AetherItemID",     vars = { "AetherItemIDDB", "AetherItemIDCharDB" },         skip = { known = true, learned = true, statPicks = true }, perChar = { "statPicks" } },
+    { addon = "AetherPathfinder", vars = { "AetherPathfinderDB", "AetherPathfinderCharDB" }, skip = { npcs = true, knownFlights = true, mailboxes = true } },
+    { addon = "AetherFrames",     vars = { "AetherFramesDB" } },
+    { addon = "AetherPack",       vars = { "AetherPackDB" } },
+    { addon = "AetherChat",       vars = { "AetherChatDB" } },
+    { addon = "AetherSkins",      vars = { "AetherSkinsDB" },                                skip = { lastTree = true } },
+    { addon = "AetherLedger",     vars = { "AetherLedgerDB" },                               only = { suggest = true, turnInDirections = true, tooltipSpot = true } },
+}
+local COPY_BY = {}
+for _, spec in ipairs(COPY) do COPY_BY[spec.addon] = spec end
+local HUB_KEYS = { "panels", "minimapAngle", "minimapHidden", "size" }
+
+local function CharsDB()
+    if type(AetherHubCharsDB) ~= "table" then AetherHubCharsDB = {} end
+    if type(AetherHubCharsDB.chars) ~= "table" then AetherHubCharsDB.chars = {} end
+    return AetherHubCharsDB
+end
+
+-- A name we can trust (very early in loading the game may not know it yet).
+local function KnownKey()
+    local name = UnitName and UnitName("player")
+    if not name or name == "" or name == UNKNOWNOBJECT or name == "Unknown" then return nil end
+    return CharKey()
+end
+
+local function Filtered(src, spec)
+    local out = {}
+    for k, v in pairs(src) do
+        local keep
+        if spec.only then keep = spec.only[k] else keep = not (spec.skip and spec.skip[k]) end
+        if keep then out[k] = DeepCopy(v) end
+    end
+    return out
+end
+
+local function TakeSnapshot()
+    local me = hubDB and KnownKey()
+    if not me then return end
+    local snap = { t = time and time() or 0, data = {} }
+    snap.level = UnitLevel and UnitLevel("player")
+    snap.class = UnitClass and select(2, UnitClass("player"))
+    snap.className = UnitClass and UnitClass("player")
+    snap.faction = UnitFactionGroup and UnitFactionGroup("player")
+    for _, spec in ipairs(COPY) do
+        local src = _G[spec.vars[1]]
+        if IsLoaded(spec.addon) and type(src) == "table" then
+            local d = Filtered(src, spec)
+            for _, k in ipairs(spec.perChar or {}) do
+                if type(src[k]) == "table" and src[k][me] ~= nil then d["@" .. k] = DeepCopy(src[k][me]) end
+            end
+            snap.data[spec.addon] = d
+        end
+    end
+    local hub = {}
+    for _, k in ipairs(HUB_KEYS) do hub[k] = DeepCopy(hubDB[k]) end
+    if type(hubDB.interests) == "table" and hubDB.interests[me] then hub.interests = DeepCopy(hubDB.interests[me]) end
+    snap.data.AetherHub = hub
+    CharsDB().chars[me] = snap
+end
+
+-- The snapshot a pending copy (or a new character) should take, if any.
+local function PendingSnap()
+    local c = CharsDB()
+    local p = c.pending
+    if type(p) ~= "table" or not p.from then return nil end
+    local me = KnownKey()
+    if p.to and me and p.to ~= me then return nil end   -- meant for another character
+    local snap = c.chars[p.from]
+    return type(snap) == "table" and type(snap.data) == "table" and snap or nil
+end
+
+-- Into an addon's saved tables, as it loads. Its account table always; its
+-- per-character table only when it already has something (an addon uses
+-- that one first when it isn't empty, so an empty one stays empty).
+local function ApplyCopy(addon)
+    local snap = PendingSnap()
+    local spec = COPY_BY[addon]
+    local d = snap and spec and snap.data[addon]
+    if type(d) ~= "table" then return end
+    for i, var in ipairs(spec.vars) do
+        local target = _G[var]
+        if type(target) ~= "table" and i == 1 then target = {}; _G[var] = target end
+        if type(target) == "table" and (i == 1 or next(target) ~= nil) then
+            for k, v in pairs(d) do
+                if not (type(k) == "string" and k:sub(1, 1) == "@") then target[k] = DeepCopy(v) end
+            end
+        end
+    end
+end
+
+-- The Hub's own settings, right after the Hub loads.
+local function CopyOnHubLoaded()
+    local c = CharsDB()
+    -- a brand-new character starts from the chosen one
+    if hubCharWasEmpty and not c.pending and c.newFrom and c.chars[c.newFrom] then
+        c.pending = { from = c.newFrom, auto = true }
+    end
+    local snap = PendingSnap()
+    local hub = snap and snap.data.AetherHub
+    if type(hub) ~= "table" then return end
+    for _, k in ipairs(HUB_KEYS) do if hub[k] ~= nil then hubDB[k] = DeepCopy(hub[k]) end end
+end
+
+-- At login the name is certain: per-character picks (Interests, ItemID's
+-- stats) go under it, then the copy is done.
+local function FinishCopy()
+    local c = CharsDB()
+    local snap = PendingSnap()
+    local p = c.pending
+    if snap then
+        local me = CharKey()
+        local hub = snap.data.AetherHub
+        if type(hub) == "table" and type(hub.interests) == "table" then
+            hubDB.interests = hubDB.interests or {}
+            hubDB.interests[me] = DeepCopy(hub.interests)
+        end
+        for _, spec in ipairs(COPY) do
+            local d = snap.data[spec.addon]
+            local target = _G[spec.vars[1]]
+            if type(d) == "table" and type(target) == "table" then
+                for _, k in ipairs(spec.perChar or {}) do
+                    if d["@" .. k] ~= nil then
+                        target[k] = type(target[k]) == "table" and target[k] or {}
+                        target[k][me] = DeepCopy(d["@" .. k])
+                    end
+                end
+            end
+        end
+        local who = tostring(p.from):match("^([^-]+)") or tostring(p.from)
+        print(PREFIX .. (p.auto and "new character: " or "") .. "settings copied from " .. who .. ".")
+    end
+    c.pending = nil
+    TakeSnapshot()
+end
+
+-- Characters with a snapshot, for the Hub's lists: { {key, label}, ... }.
+local function SnapshotList(includeMe)
+    local list, me = {}, KnownKey()
+    for key, snap in pairs(CharsDB().chars) do
+        if includeMe or key ~= me then
+            local name = key:match("^([^-]+)") or key
+            local bits = {}
+            if snap.level then bits[#bits + 1] = "level " .. snap.level end
+            if snap.className then bits[#bits + 1] = snap.className end
+            list[#list + 1] = { key, name .. (#bits > 0 and (" (" .. table.concat(bits, " ") .. ")") or "") }
+        end
+    end
+    table.sort(list, function(a, b) return a[2] < b[2] end)
+    return list
+end
+
+-- For the Hub page and tests.
+AetherHub_Copy = {
+    Take = function() TakeSnapshot() end,
+    List = SnapshotList,
+    Start = function(from)
+        if not from or not CharsDB().chars[from] then return false end
+        TakeSnapshot()
+        CharsDB().pending = { from = from, to = KnownKey() }
+        if ReloadUI then ReloadUI() end
+        return true
+    end,
+    GetNewFrom = function() return CharsDB().newFrom end,
+    SetNewFrom = function(key) CharsDB().newFrom = key end,
+    Forget = function(key) CharsDB().chars[key] = nil; if CharsDB().newFrom == key then CharsDB().newFrom = nil end end,
+}
 
 local function GetProfile()
     if profDirty or not profCache then
@@ -1407,8 +1592,13 @@ BUILDERS.ActionBar = function(p)
             function() return db().fontSize or 13 end,
             function(v) Run("AETHERCHAT", "font " .. v) end, "",
             "Size of the chat text in every chat tab.")
+        AddCheck(p, "Show a copy button while you hover the chat",
+            function() return db().copyButton ~= false end,
+            function(v) Run("AETHERCHAT", "copy " .. (v and "on" or "off")) end, nil, nil, nil,
+            "A small button in the chat's top-right corner. It opens the open tab's text so you can copy it (Ctrl+A, then Ctrl+C).")
         AddButtons(p, {
             { "Fit Chat Now", function() Run("AETHERCHAT", "now") end, "Fits the chat beside your bars right away." },
+            { "Copy Chat", function() Run("AETHERCHAT", "copy") end, "Opens the open chat tab's text so you can copy it." },
         })
     end
 
@@ -1930,7 +2120,7 @@ BUILDERS.Bags = function(p)
             AddCheck(p, "Mark your key stats in item tooltips",
                 function() return ks.Enabled() end,
                 function(v) ks.SetEnabled(v); if p:IsShown() then p:GetScript("OnShow")(p) end end, nil, nil, nil,
-                "The stats you tick below show in gold in item tooltips.")
+                "The stats you tick below show in gold in item tooltips, and so do Equip lines that mention them.")
             local items = {}
             for _, st in ipairs(ks.List()) do
                 items[#items + 1] = { label = st.label, get = function() return ks.IsOn(st.key) end,
@@ -2115,6 +2305,46 @@ BUILDERS.Debug = function(p)
             "While on, hovering an item prints what AetherItemID detects. Turns off when you reload.")
     end
     AddNote(p, "Window dump: point at a window, type /skins tree, then Show Window Dump.")
+
+    AddBand(p, "Settings from another character")
+    AetherHub_Copy.Take()     -- so this character is in the lists right away
+    local others = AetherHub_Copy.List(false)
+    if #others == 0 then
+        AddNote(p, "|cff888888No other characters yet. Each one shows up here after it logs in once with this version.|r")
+    else
+        p.copyFrom = p.copyFrom or others[1][1]
+        local function LabelOf(key, list)
+            for _, o in ipairs(list) do if o[1] == key then return o[2] end end
+            return "None"
+        end
+        AddDropdown(p, "Copy from:", function() return AetherHub_Copy.List(false) end,
+            function() return p.copyFrom end,
+            function(v) p.copyFrom = v end,
+            function() return LabelOf(p.copyFrom, AetherHub_Copy.List(false)) end,
+            "The character whose Aether settings you want here.")
+        AddButtons(p, {
+            { "Copy Settings...", function()
+                local who = LabelOf(p.copyFrom, AetherHub_Copy.List(false))
+                Confirm("Copy all Aether settings from " .. who .. " and reload? Waypoints and learned data stay.",
+                    function() AetherHub_Copy.Start(p.copyFrom) end)
+            end, "Copies every Aether setting from that character, then reloads (asks first). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
+        })
+    end
+    AddDropdown(p, "New characters start with:", function()
+            local list = { { false, "Their own (no copy)" } }
+            for _, o in ipairs(AetherHub_Copy.List(true)) do list[#list + 1] = o end
+            return list
+        end,
+        function() return AetherHub_Copy.GetNewFrom() or false end,
+        function(v) AetherHub_Copy.SetNewFrom(v or nil) end,
+        function()
+            local key = AetherHub_Copy.GetNewFrom()
+            if not key then return "Their own (no copy)" end
+            for _, o in ipairs(AetherHub_Copy.List(true)) do if o[1] == key then return o[2] end end
+            return key
+        end,
+        "A brand-new character copies this character's Aether settings the first time it logs in.")
+    AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
 
     AddBand(p, "Output")
     AddNote(p, "Click in the box, press Ctrl+A, then Ctrl+C to copy.")
@@ -2518,11 +2748,14 @@ events:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 == ADDON_NAME then
             LoadHubDB()
+            CopyOnHubLoaded()
             if type(hubDB.panels) == "table" and hubDB.panels.opacityInCombat then AetherPanels = hubDB.panels end
-        elseif hubDB and BACKUP[arg1] then
-            RestoreIfEmpty(arg1)
+        elseif hubDB then
+            if BACKUP[arg1] then RestoreIfEmpty(arg1) end
+            ApplyCopy(arg1)
         end
     elseif event == "PLAYER_LOGIN" then
+        FinishCopy()     -- per-character picks, then this character's snapshot
         RegisterOptionsEntry()
         Panels()
         UpdateMinimapButton()
@@ -2537,6 +2770,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         profDirty = true
     elseif event == "PLAYER_LOGOUT" then
         TakeBackups()
+        TakeSnapshot()
     end
 end)
 
