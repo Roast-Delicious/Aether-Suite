@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 27, 2026 (21:25)
+Last updated: November 28, 2026 (10:02)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -32,7 +32,7 @@ window, so you rarely need to type a command.
   AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.7     The Aether look for Blizzard's windows
+  AetherSkins        1.6.8     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -1002,11 +1002,11 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     title strip is never covered (the Spellbook's was).
 
   The minimap:
-  - Blizzard's ring around the minimap is replaced by a navy ring with a
-    bevel (a ridge along its middle), the four gold chevrons at 12, 3, 6
-    and 9 o'clock (beveled too, lit from the sun's side), and a soft
-    blue glow around it.
-  - The ring is plain navy all the way around, day and night, with no
+  - Blizzard's ring around the minimap is replaced by an Aether gold
+    ring with a bevel (a ridge along its middle), the four gold
+    chevrons at 12, 3, 6 and 9 o'clock (beveled too, lit from the sun's
+    side), and a soft blue glow around it.
+  - The ring is plain gold all the way around, day and night, with no
     glow from the sun or moon. The map itself isn't tinted.
   - The sun or moon button is the Aether one: a navy button with a gold
     sun by day and a pale moon at night. Hover it for the game time;

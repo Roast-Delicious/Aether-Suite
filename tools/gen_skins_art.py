@@ -1,7 +1,7 @@
 # Bakes AetherSkins' minimap art from the approved mockup code
 # (mock/skin_minimap.py ring_ref, _sun('B'), _moon()), so the game shows
 # exactly what was approved.
-#   ring_plain.tga  navy bevel ring, no light (shown while day <-> night changes)
+#   ring_plain.tga  Aether Gold bevel ring (was navy until Nov 28), no light (shown while day <-> night changes)
 #   ring_day.tga    same as ring_plain (no light, user Nov 24 16:11)
 #   ring_night.tga  same as ring_plain
 #   btn_disc.tga    navy button with a blue rim (sun/moon, AetherHub)
@@ -44,7 +44,7 @@ def ring(kind, size=512):
     # User, Nov 24 16:11: the whole ring plain navy, no light source. Day and
     # night get the plain ring too, so the Lua's day/night swap changes nothing.
     if kind in ('plain', 'day', 'night'):
-        MM.ring_ref(c, HALF, HALF, RM - 2, width, navy=True, spread=1e-4, glint=False)
+        MM.ring_ref(c, HALF, HALF, RM - 2, width, navy=True, spread=1e-4, glint=False, gold=True)   # gold ring (user, Nov 28)
     else:
         night = kind == 'night'
         # day: ring light B (user, Nov 24): the same glow, lighter, a soft gold-cream

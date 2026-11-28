@@ -1800,3 +1800,11 @@ level:") and/or weigh log quests more. No answer yet.
   QUEUED for the next build (needs the go). Bake ring_plain/day/night in
   gold via tools/gen_skins_art.py; check the gold chevrons still read on
   it (dark outline) and the night glow on gold. Bump Skins + README.
+- RELEASE SHIPPED Nov 28 10:02 (main, merged gold-ring; user 10:01 "build
+  it now"): Skins 1.6.8 - minimap ring AETHER GOLD (ring_plain/day/night
+  baked by tools/gen_skins_art.py with MM.ring_ref(..., gold=True):
+  navy bevel shading mapped to deep gold -> #FFB000 -> cream). Blue outer
+  glow kept, chevrons unchanged. README minimap passage + table. Suite =
+  27 (baseline). UNVERIFIED in game: chevrons readable on the gold ring.
+  User (10:01): addons "work great"; taking a break to enjoy them, will
+  bring additions over time. No open queue.
