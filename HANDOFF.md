@@ -1647,3 +1647,5 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
 - RELEASE SHIPPED Nov 27 17:24 (main, merged nextrel; user 17:24 "go ahead with
   the build"): Skins 1.6.4, Ledger 1.8.12, ItemID 1.2.0, Hub 1.15.3.
   Suite = 27 (baseline). Still waiting on the OK for "Copy settings from...".
+  GITHUB IS BEHIND: this session couldn't push (repo access not granted).
+  Push main and nextrel first thing next session.
