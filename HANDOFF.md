@@ -1644,3 +1644,6 @@ hunter 39), Soup-Delicious (new Alliance hunter), Roast-Delicious; realm
 folder "91". Possible add-on: copy Jay's Edit Mode layout too (design).
 Solved without code tonight: bar sizes/chat on Soup = per-character Edit
 Mode layout; user copied Jay's layout as an Account layout (fixed).
+- RELEASE SHIPPED Nov 27 17:24 (main, merged nextrel; user 17:24 "go ahead with
+  the build"): Skins 1.6.4, Ledger 1.8.12, ItemID 1.2.0, Hub 1.15.3.
+  Suite = 27 (baseline). Still waiting on the OK for "Copy settings from...".
