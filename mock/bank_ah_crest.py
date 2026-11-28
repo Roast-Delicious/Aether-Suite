@@ -1,3 +1,4 @@
+# NOTE: running/importing this file writes its sheet to sys.argv[1]; don't import it.
 # Bank and Auction House crests (user Nov 27 15:08: "we don't have window
 # icons for the bank and auction house"). Flat gold glyphs on the navy disc,
 # like gl_banner. White = gold, 0 = cut-out.

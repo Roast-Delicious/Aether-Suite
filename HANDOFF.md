@@ -1808,3 +1808,12 @@ level:") and/or weigh log quests more. No answer yet.
   27 (baseline). UNVERIFIED in game: chevrons readable on the gold ring.
   User (10:01): addons "work great"; taking a break to enjoy them, will
   bring additions over time. No open queue.
+- 11:16 user: bank's chest SIDE TAB (right of BankFrame) still shows
+  Blizzard's icon; wants flat gold art like the Character tabs. Cause:
+  its icon file ID isn't in TAB_BY_ICON (Pass3) -> nil -> Blizzard's icon.
+  Mock mock/bank_tab.py (out_bank_tab.png): A treasure chest, B open
+  chest, C strongbox, D coin sack. My pick A. Need the tab's icon ID
+  (/skins tree on it) or fall back to "any unknown tab on BankFrame".
+  User also: "issues with the auctioneer icon as well" - asked what.
+  WARNING: mock/bank_ah_crest.py saves its sheet to sys.argv[1] when run
+  OR imported (it overwrote a staged screenshot once).
