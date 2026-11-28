@@ -1824,3 +1824,10 @@ level:") and/or weigh log quests more. No answer yet.
   icon ID still unknown: use /skins tree if the user sends it, else match
   unknown side tabs on BankFrame. Bake with the gen_bank_ah_crest.py
   pattern (don't import bank_ah_crest.py).
+- RELEASE SHIPPED Nov 28 14:24 (user "go" 14:21; merged bank-ah-glyphs):
+  Skins 1.6.9 - Auction House crest gl_coinsack (was gl_scales); bank
+  side tab glyph gl_chest = any tab TabGlyph doesn't know under a parent
+  named BankFrame (icon ID still unknown; a /skins tree would let us
+  key it by ID). Art: tools/gen_bank_tab_glyphs.py from mock/bank_tab.py.
+  Test added in skins_pass2_test. Suite = 27 (baseline). README 14:24.
+  UNVERIFIED in game: chest on the bank tab, coin sack on the AH crest.

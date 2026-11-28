@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (10:02)
+Last updated: November 28, 2026 (14:24)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -32,7 +32,7 @@ window, so you rarely need to type a command.
   AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.8     The Aether look for Blizzard's windows
+  AetherSkins        1.6.9     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -923,16 +923,16 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   - The Aether frame: rounded dark panel, blue edge, soft blue glow,
     navy title strip with a gold underline and gold title, one gold
     chevron on the top edge, and a plain navy crest behind the
-    portrait. Windows
-    that aren't about your character show a flat gold symbol in the
-    crest (map, spellbook, talent tree, Group Finder eye, friends,
-    progress track).
+    portrait. Windows that aren't about your character show a flat
+    gold symbol in the crest (map, spellbook, talent tree, Group
+    Finder eye, friends, progress track, a vault door for the bank and
+    a coin sack for the Auction House).
   - Inside: navy buttons with white text, dark checkboxes with a gold
     check, beveled gold scroll bars with gold chevron arrows, navy
     tabs (gold edge on the open one), and dark search boxes.
   - Side tabs show flat gold symbols (the Character tab keeps your
-    portrait); the open one has a thick gold frame, a gold notch and
-    a soft gold glow.
+    portrait, the bank's tab is a treasure chest); the open one has a
+    thick gold frame, a gold notch and a soft gold glow.
   - Every window but the quest windows has a small gold grip in its
     bottom-right corner: drag it to make the window bigger or smaller
     (it's remembered), right-click it for the normal size.
