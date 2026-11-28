@@ -1730,8 +1730,8 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
 ## Nov 27, 2026 (20:55): session closed; AetherDev.zip made.
 GITHUB IS BEHIND: this session couldn't push (add_repo refused). Push main
 first thing: git -c push.negotiate=true push origin main nextrel2
-fix-alliance-pvp-tab fewer-chevrons (origin/main is at d122d39; local
-main has tonight's 4 releases: 17:24, 17:44, 20:26, 20:54).
+fix-alliance-pvp-tab fewer-chevrons pathfinder-learn (origin/main is at d122d39; local
+main has tonight's 5 releases: 17:24, 17:44, 20:26, 20:54, 21:23).
 NEXT SESSION:
 0. Pathfinder 1.10.0 on the starter island: do trainers show steadily on
    both the village and zone map now? (21:23 build)
