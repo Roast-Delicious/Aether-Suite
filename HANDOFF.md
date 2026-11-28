@@ -1671,3 +1671,6 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   skinned window (drop bottom, left, right). Unit frames + minimap keep
   theirs. QUEUED for the next build (needs the user's go). XP bar, faded
   bar/meter chevrons, tooltip chevrons: still undecided.
+- 19:33 XP bar mock (mock/chevrons/xp_options.py): A today (ends + mark),
+  B mark only (my pick), C ends only, D one chevron above the mark, E none
+  (gold tick line only). Asked the user.
