@@ -1667,3 +1667,7 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   Windows mock (mock/chevrons/window_options.py): 1 today, 2 top only
   (my pick, matches the docked meter), 3 top+bottom, 4 none, 5 none +
   gold notch. Still open: XP bar, bar/meter faded ones, tooltip chevrons.
+- 19:25 user CHOSE window option 2: TOP CHEVRON ONLY on every Aether-
+  skinned window (drop bottom, left, right). Unit frames + minimap keep
+  theirs. QUEUED for the next build (needs the user's go). XP bar, faded
+  bar/meter chevrons, tooltip chevrons: still undecided.
