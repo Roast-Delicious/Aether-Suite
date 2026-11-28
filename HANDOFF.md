@@ -1730,9 +1730,11 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
 ## Nov 27, 2026 (20:55): session closed; AetherDev.zip made.
 GITHUB IS BEHIND: this session couldn't push (add_repo refused). Push main
 first thing: git -c push.negotiate=true push origin main nextrel2
-fix-alliance-pvp-tab fewer-chevrons pathfinder-learn (origin/main is at d122d39; local
-main has tonight's 5 releases: 17:24, 17:44, 20:26, 20:54, 21:23).
+fix-alliance-pvp-tab fewer-chevrons pathfinder-learn fix-prof-tabs (origin/main is at d122d39; local
+main has tonight's 6 releases: 17:24, 17:44, 20:26, 20:54, 21:23, 21:25).
 NEXT SESSION:
+0a. Profession side tabs right now (Skins 1.6.7)? Chevrons trimmed
+   (the 21:23 screenshot looked like the 20:26 build wasn't in)?
 0. Pathfinder 1.10.0 on the starter island: do trainers show steadily on
    both the village and zone map now? (21:23 build)
 1. Ask how tonight's builds look in game: fewer chevrons (windows top
@@ -1766,3 +1768,14 @@ gives 27 failing scripts on main (baseline).
   Unverified in game: CheckInteractDistance index 4 on Forever; the
   island's map levels (ask for /pfm debug on the zone and village maps
   if markers still come and go). Suite = 27 (baseline).
+- 21:23 user (screenshot, First Aid window on Soup): profession side tab
+  glyphs wrong - First Aid's tab showed the chef hat, Fishing and Cooking
+  kept Blizzard's icons. Cause: P.SideTabExtra picked the glyph once, when
+  the tab was first styled; Blizzard reuses tabs and sets icons later.
+  Fix: glyph re-picked on every call + hooks on the tab Icon's SetTexture/
+  SetAtlas; unknown icon -> our glyph hidden, Blizzard's icon alpha 1.
+  RELEASE SHIPPED 21:25 (main, merged fix-prof-tabs): Skins 1.6.7. Test
+  skins_pass2 (+2). If Fishing/Cooking still show Blizzard's icon, their
+  file IDs differ on this client: get /skins tree on a tab.
+  NOTE: the same screenshot still had bottom + left window chevrons, so
+  the 20:26 build (fewer chevrons) was likely not installed yet - ask.

@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 27, 2026 (21:23)
+Last updated: November 27, 2026 (21:25)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -32,7 +32,7 @@ window, so you rarely need to type a command.
   AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.6     The Aether look for Blizzard's windows
+  AetherSkins        1.6.7     The Aether look for Blizzard's windows
                                and the minimap
 
 
