@@ -1663,3 +1663,7 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   top + XP mark (5), D minimap only (4), E none, gold diamond notch on the
   window top edge. My pick B. Asked the user. (Hub options were already
   streamlined in Release C; visuals never were.)
+- 18:13 user: KEEP unit frame and minimap (compass) chevrons as they are.
+  Windows mock (mock/chevrons/window_options.py): 1 today, 2 top only
+  (my pick, matches the docked meter), 3 top+bottom, 4 none, 5 none +
+  gold notch. Still open: XP bar, bar/meter faded ones, tooltip chevrons.
