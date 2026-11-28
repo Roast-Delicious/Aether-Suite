@@ -1779,3 +1779,13 @@ gives 27 failing scripts on main (baseline).
   file IDs differ on this client: get /skins tree on a tab.
   NOTE: the same screenshot still had bottom + left window chevrons, so
   the 20:26 build (fewer chevrons) was likely not installed yet - ask.
+
+## Nov 28, 2026 (09:55): GitHub caught up
+User fixed the Claude GitHub App's repo access (Aether-Suite selected).
+Pushed main (d122d39..db3ca97), nextrel, nextrel2, fix-alliance-pvp-tab,
+fewer-chevrons, pathfinder-learn, fix-prof-tabs. Pushing works again.
+Open from the Nov 27 chat (after the kit): Ledger zone popup - user said
+"I don't think ledger is working" (Stranglethorn vs Desolace); counts
+were right, ranking favors on-level quests. Offered: clearer wording
+("Here, <zone>: N in your log (lv), M more to pick up"; "Also for your
+level:") and/or weigh log quests more. No answer yet.
