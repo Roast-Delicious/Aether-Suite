@@ -111,7 +111,7 @@ end
 -- Side tabs: glyph, thick gold frame and glow on the open one
 -- ------------------------------------------
 local TAB_BY_ICON = {
-    ["8197103"] = "tab_rep", ["2447783"] = "tab_skills", ["8197098"] = "tab_pvp",
+    ["8197103"] = "tab_rep", ["2447783"] = "tab_skills", ["8197098"] = "tab_pvp", ["8197097"] = "tab_pvp", -- PvP tab: Horde / Alliance icon
     ["8197078"] = "tab_coin", ["8197104"] = "tab_stats", ["8197096"] = "gl_eyeball",
     ["2056011"] = "gl_track", ["413584"] = "tab_pvp", ["442272"] = "gl_talents",
     ["8197095"] = "gl_search", ["8197123"] = "gl_people",          -- Group Finder browse / who

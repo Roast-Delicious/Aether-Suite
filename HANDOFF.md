@@ -1649,3 +1649,11 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   Suite = 27 (baseline). Still waiting on the OK for "Copy settings from...".
   GITHUB IS BEHIND: this session couldn't push (repo access not granted).
   Push main and nextrel first thing next session.
+- Nov 27 17:29 user (Soup, Alliance): PvP side tab showed Blizzard's
+  round icon. Cause: TAB_BY_ICON knew only the Horde PvP icon (8197098);
+  Alliance is 8197097 (dump tools/dumps/CharacterFrame_PvP_Alliance_2026-
+  11-27.txt). READY, NOT SHIPPED (branch fix-alliance-pvp-tab): Skins
+  1.6.5. Test tools/skins_pvp_tab_test.py. Rest of the PvP page is the
+  same on both factions (Bar-BG-Alliance already navy).
+- RELEASE SHIPPED Nov 27 17:44 (main, merged fix-alliance-pvp-tab; user 17:44
+  "go ahead with the next build"): Skins 1.6.5. GitHub still behind.
