@@ -154,6 +154,15 @@ function P3.TabGlyph(tab)
     if key then for _, m in ipairs(TAB_BY_KEY) do if key:find(m[1]) then return m[2] end end end
     local id = ic and FileID(ic)
     if id and TAB_BY_ICON[id] then return TAB_BY_ICON[id] end
+    -- the bank's chest tab (user Nov 28 11:19, A of mock/bank_tab.py): its
+    -- icon ID isn't known yet, so any tab we don't know on the bank window
+    local w = tab
+    for _ = 1, 6 do
+        w = w and w.GetParent and w:GetParent()
+        if not w then break end
+        local wn = w.GetName and w:GetName()
+        if wn == "BankFrame" then return "gl_chest" end
+    end
     return nil     -- the portrait tab, or one we don't know: Blizzard's icon stays
 end
 
@@ -243,7 +252,8 @@ local CREST = { WorldMapFrame = "gl_map", SocialUIFrame = "gl_friends", FriendsF
     CommunitiesFrame = "gl_banner", GuildFrame = "gl_banner",
     -- Bank: vault door; Auction House: scales (user Nov 27 15:12, A and B
     -- of mock/bank_ah_crest.py)
-    BankFrame = "gl_vault", AuctionHouseFrame = "gl_scales", AuctionFrame = "gl_scales" }
+    -- Auction House: coin sack since Nov 28 (user 11:19, D of mock/bank_tab.py)
+    BankFrame = "gl_vault", AuctionHouseFrame = "gl_coinsack", AuctionFrame = "gl_coinsack" }
 local crestParts = weak()
 local COLL_PAGES = { { "MountJournal", "cl_mount" }, { "PetJournal", "cl_pet" }, { "ToyBox", "cl_toy" },
     { "HeirloomsJournal", "cl_heirloom" }, { "WardrobeCollectionFrame", "cl_appearance" } }

@@ -483,7 +483,13 @@ for _, k in ipairs(RC.kids or {}) do for _, r in ipairs(k.regs or {}) do
 end end
 """)
 expect("legacy card: top edge in two pieces, gap at the badge", E('RCTOP'), 2)
-for nm, art in (("BankFrame", "gl_vault"), ("AuctionHouseFrame", "gl_scales")):
+for nm, art in (("BankFrame", "gl_vault"), ("AuctionHouseFrame", "gl_coinsack")):
     L.execute('XW = kid(UIParent, "Frame", "%s"); XW.NineSlice = kid(XW, "Frame"); XW.PortraitContainer = kid(XW, "Frame"); XW.PortraitContainer.portrait = tex(XW.PortraitContainer); AetherSkins_Windows.P3.Crest(XW)' % nm)
     expect("%s crest: %s (user Nov 27 15:12)" % (nm, art), (E('XW.PortraitContainer.portrait.alpha'), has_tex('XW.PortraitContainer', art)), (0, True))
+# Bank side tab: an unknown icon on the bank window gets the chest (user Nov 28 11:19, A);
+# a known icon keeps its glyph; unknown tabs elsewhere keep Blizzard's icon
+L.execute('''BKW = kid(UIParent, "Frame", "BankFrame"); BKH = kid(BKW, "Frame"); BKT = kid(BKH, "Button"); BKT.Icon = tex(BKT, nil, 99999901)
+BKK = kid(BKH, "Button"); BKK.Icon = tex(BKK, nil, 8197078)
+OTW = kid(UIParent, "Frame", "SomeOtherFrame"); OTT = kid(OTW, "Button"); OTT.Icon = tex(OTT, nil, 99999901)''')
+expect("bank chest tab: chest; known icon kept; unknown elsewhere stays Blizzard's", (E('AetherSkins_Windows.P3.TabGlyph(BKT)'), E('AetherSkins_Windows.P3.TabGlyph(BKK)'), E('AetherSkins_Windows.P3.TabGlyph(OTT)')), ("gl_chest", "tab_coin", None))
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)
