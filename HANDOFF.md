@@ -1789,3 +1789,9 @@ Open from the Nov 27 chat (after the kit): Ledger zone popup - user said
 were right, ranking favors on-level quests. Offered: clearer wording
 ("Here, <zone>: N in your log (lv), M more to pick up"; "Also for your
 level:") and/or weigh log quests more. No answer yet.
+- 09:55 user: likes the minimap except the RING COLOR (today navy
+  #13284A). Mock mock/ring_colors.py on their screenshot (out_ring_*.png):
+  A navy today, B Aether Blue, C Aether Gold, D deep blue (42,95,168),
+  E navy + thin gold edges. My pick B. Asked. Not queued.
+  Ring art: tools/gen_skins_art.py -> AetherSkins/Media/ring_plain/day/
+  night.tga (MM.ring_ref navy=True); change the base color there.
