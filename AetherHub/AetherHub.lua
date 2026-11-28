@@ -1735,7 +1735,7 @@ local PFM_CATEGORIES = {
     { "general", "General Goods" }, { "ammo", "Ammo / Bows / Guns" }, { "food", "Food & Drink" },
     { "inn", "Innkeeper" }, { "flight", "Flight Master" }, { "mail", "Mailbox" }, { "repair", "Repair" },
     { "prof", "Profession Trainer" }, { "class", "Other Class Trainer" }, { "bank", "Banker" },
-    { "auction", "Auctioneer" }, { "supplies", "Profession Supplies" },
+    { "auction", "Auctioneer" }, { "battle", "Battlemaster" }, { "supplies", "Profession Supplies" },
 }
 
 -- Your waypoints, one row each, with a red x to remove one.

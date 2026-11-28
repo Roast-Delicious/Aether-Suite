@@ -70,6 +70,9 @@ local PROFESSIONS = {
     "alchem", "blacksmith", "armorsmith", "weaponsmith", "enchant", "engineer",
     "herbalis", "leatherwork", "mining", "miner", "skinn", "tailor",
     "cook", "fishing", "fisherman", "first aid",
+    -- Forever also has these (its profession window shows their icons), and
+    -- some trainers are titled just "Profession Trainer" (Nov 27, starter island)
+    "jewelcraft", "inscription", "scribe", "profession",
 }
 
 -- Classes, in the order the class dropdown lists them. "word" is how the class
@@ -118,6 +121,8 @@ local CATEGORIES = {
       words = { "banker" } },
     { key = "auction", label = "Auctioneer",         color = { 0.90, 0.30, 0.30 }, on = false,
       words = { "auctioneer" } },
+    { key = "battle",  label = "Battlemaster",       color = { 0.85, 0.20, 0.20 }, on = false,
+      words = { "battlemaster" } },
     { key = "supplies",label = "Profession Supplies",color = { 0.45, 0.85, 0.95 }, on = false,
       words = { "supplies", "supplier", "reagent" } },
 }
@@ -442,7 +447,7 @@ end
 
 -- Saves an NPC. exact = true when you are talking to it (you're standing next to it).
 -- extraCat adds a category that comes from the window it opened (e.g. "repair").
-local function RecordNPC(unit, exact, extraCat, fallbackCat)
+local function RecordNPC(unit, exact, extraCat, fallbackCat, rough)
     if not db or InCombatLockdown() then return end
     if not UnitExists(unit) or UnitIsPlayer(unit) then return end
 
@@ -470,10 +475,13 @@ local function RecordNPC(unit, exact, extraCat, fallbackCat)
     if extraCat then npc.cats[extraCat] = true end
     if forClass then npc.forClass = forClass end
 
-    -- A spot from talking to the NPC beats one from hovering over it.
-    if exact or not npc.exact then
+    -- A spot from talking to the NPC beats one from hovering over it, and a
+    -- close hover beats a rough one from farther away.
+    if exact then
+        npc.x, npc.y, npc.exact, npc.rough = x, y, true, nil
+    elseif not npc.exact and (not rough or npc.rough or not npc.x) then
         npc.x, npc.y = x, y
-        npc.exact = exact or npc.exact
+        npc.rough = rough or nil
     end
     pinsDirty = true
 end
@@ -554,8 +562,15 @@ events:SetScript("OnEvent", function(self, event, arg1)
         -- blocked call shows "Interface action failed because of an AddOn".
         if InCombatLockdown() then return end
         if UnitExists("mouseover") and not UnitCanAttack("player", "mouseover") then
-            local ok, close = pcall(CheckInteractDistance, "mouseover", 2)
-            if ok and close then RecordNPC("mouseover", false) end
+            local ok, close = pcall(CheckInteractDistance, "mouseover", 2)       -- about 11 yards
+            if ok and close then RecordNPC("mouseover", false)
+            else
+                -- Farther, up to about 28 yards: still learned (a rough spot,
+                -- replaced as soon as you hover it closer or talk to it), so
+                -- NPCs you only see from across the road show up too.
+                local ok2, near = pcall(CheckInteractDistance, "mouseover", 4)
+                if ok2 and near then RecordNPC("mouseover", false, nil, nil, true) end
+            end
         end
     elseif event == "MERCHANT_SHOW" then
         local canRepair = CanMerchantRepair and CanMerchantRepair()
@@ -730,6 +745,7 @@ local ICONS = {
     ammo     = { "Interface\\Icons\\INV_Ammo_Arrow_02", TRACKING .. "Ammunition" },
     prof     = { TRACKING .. "Profession" },
     class    = { TRACKING .. "Class" },
+    battle   = { TRACKING .. "BattleMaster", "Interface\\Icons\\INV_BannerPVP_02" },
 }
 -- Profession trainers get their profession's icon (matched in their title).
 local PROFESSION_ICONS = {
@@ -945,9 +961,82 @@ local function ForEachNPC(mapID, fn)
     end
 end
 
+-- NPCs learned while WoW put you on a different map level (a village map
+-- inside a zone, or the zone around a village) show on this one too, moved
+-- into its coordinates by world position. New zones in Forever (the starter
+-- islands) have no built-in data, so everything there is learned, and the
+-- village/zone split made markers come and go (user, Nov 27).
+local relatedCache = {}
+local function RelatedMaps(mapID)
+    local cached = relatedCache[mapID]
+    if cached then return cached end
+    local list = {}
+    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    if info and info.mapType and info.mapType >= 3 then        -- zone or smaller only
+        local up = info.parentMapID
+        while up and up ~= 0 do                                -- the zone around it
+            local pinfo = C_Map.GetMapInfo(up)
+            if not pinfo or not pinfo.mapType or pinfo.mapType < 3 then break end
+            list[#list + 1] = up
+            up = pinfo.parentMapID
+        end
+        if C_Map.GetMapChildrenInfo then                       -- villages and areas inside it
+            local ok, kids = pcall(C_Map.GetMapChildrenInfo, mapID, nil, true)
+            for _, k in ipairs(ok and kids or {}) do
+                if k.mapID and k.mapID ~= mapID and (not k.mapType or k.mapType >= 3) then list[#list + 1] = k.mapID end
+            end
+        end
+    end
+    relatedCache[mapID] = list
+    return list
+end
+
+local movedCache = setmetatable({}, { __mode = "k" })   -- npc -> { [mapID] = copy or false }
+local function MovedTo(npc, fromMap, toMap)
+    local per = movedCache[npc]
+    if not per then per = {}; movedCache[npc] = per end
+    local hit = per[toMap]                    -- reused until the NPC's own spot changes
+    if hit and hit.x0 == npc.x and hit.y0 == npc.y then return hit.copy or nil end
+    local copy = false
+    if npc.x and C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos and CreateVector2D then
+        local ok, instance, world = pcall(C_Map.GetWorldPosFromMapPos, fromMap, CreateVector2D(npc.x, npc.y))
+        if ok and instance and world and not IsSecret(world.x) then
+            local ok2, _, pos = pcall(C_Map.GetMapPosFromWorldPos, instance, world, toMap)
+            if ok2 and pos and not IsSecret(pos.x) then
+                local x, y = pos:GetXY()
+                if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+                    copy = setmetatable({ x = x, y = y, movedFrom = fromMap }, { __index = npc })
+                end
+            end
+        end
+    end
+    per[toMap] = { x0 = npc.x, y0 = npc.y, copy = copy }
+    return copy or nil
+end
+
+-- Every NPC to show on this map: its own, then ones from related map levels
+-- (each NPC once; learned spots on this map win).
+local function ForEachOnMap(mapID, fn)
+    local seen = {}
+    ForEachNPC(mapID, function(npc)
+        if npc.id then seen[npc.id] = true end
+        fn(npc)
+    end)
+    for _, other in ipairs(RelatedMaps(mapID)) do
+        ForEachNPC(other, function(npc)
+            if npc.id and seen[npc.id] then return end
+            local moved = MovedTo(npc, other, mapID)
+            if moved then
+                if npc.id then seen[npc.id] = true end
+                fn(moved)
+            end
+        end)
+    end
+end
+
 local function CountPins(mapID)
     local learned, builtIn = 0, 0
-    ForEachNPC(mapID, function(npc)
+    ForEachOnMap(mapID, function(npc)
         if npc.seed then builtIn = builtIn + 1 else learned = learned + 1 end
     end)
     return learned, builtIn
@@ -995,7 +1084,7 @@ local function LayoutPins()
     local scale = 1 / GetCanvasScale()   -- keeps pins the same size when you zoom
 
     if db and mapID and w > 0 and h > 0 then
-        ForEachNPC(mapID, function(npc)
+        ForEachOnMap(mapID, function(npc)
             local cat = npc.x and MainCategory(npc)
             if cat then
                 usedPins = usedPins + 1
@@ -1488,7 +1577,7 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
         local learnedCount = 0
         for _ in pairs(learned or {}) do learnedCount = learnedCount + 1 end
         local listed, withFilter = 0, 0
-        ForEachNPC(mapID, function(npc)
+        ForEachOnMap(mapID, function(npc)
             listed = listed + 1
             if MainCategory(npc) then withFilter = withFilter + 1 end
         end)
@@ -1570,6 +1659,8 @@ AetherPathfinder_API = {
     SetClassChoice = SetClassChoice,
     LabelFor       = function(key) return CATEGORY_BY_KEY[key] and LabelFor(CATEGORY_BY_KEY[key]) or key end,
     Refresh        = function() pinsDirty = true; rebuildIn = 0 end,
+    -- Every NPC shown on a map, including ones learned on its village/zone level.
+    ForEachOnMap   = function(mapID, fn) if db then ForEachOnMap(mapID, fn) end end,
 
     -- For AetherLedger's travel directions. Positions are 0 to 1 on mapID.
     -- Flight masters your faction can use, with known = true for paths this character has.
