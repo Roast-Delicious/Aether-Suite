@@ -1817,3 +1817,10 @@ level:") and/or weigh log quests more. No answer yet.
   User also: "issues with the auctioneer icon as well" - asked what.
   WARNING: mock/bank_ah_crest.py saves its sheet to sys.argv[1] when run
   OR imported (it overwrote a staged screenshot once).
+- 11:19 user CHOSE: bank side tab = A treasure chest (mock/bank_tab.py
+  chest -> new tab glyph, e.g. gl_chest); Auction House CREST = D coin
+  sack (replaces gl_scales; mock/bank_tab.py coin_bag). AH crest itself
+  works now (user). QUEUED for the next build (needs the go). Bank tab
+  icon ID still unknown: use /skins tree if the user sends it, else match
+  unknown side tabs on BankFrame. Bake with the gen_bank_ah_crest.py
+  pattern (don't import bank_ah_crest.py).
