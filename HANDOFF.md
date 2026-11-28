@@ -1724,3 +1724,25 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
   * chev3d_test: 10 window blocks (Chat copy window).
   Suite = 27 (baseline). README updated (Hub, ItemID, Chat).
   Characters other than Soup/Jay show up after one login with 1.16.0.
+- RELEASE SHIPPED Nov 27 20:54 (main, merged nextrel2; user 20:53 "go ahead
+  with the build"): Hub 1.16.0, Chat 1.1.0, ItemID 1.2.2.
+
+## Nov 27, 2026 (20:55): session closed; AetherDev.zip made.
+GITHUB IS BEHIND: this session couldn't push (add_repo refused). Push main
+first thing: git -c push.negotiate=true push origin main nextrel2
+fix-alliance-pvp-tab fewer-chevrons (origin/main is at 95c96fa's parent
+line; local main has tonight's 4 releases: 17:24, 17:44, 20:26, 20:54).
+NEXT SESSION:
+1. Ask how tonight's builds look in game: fewer chevrons (windows top
+   only, XP pair follows current XP, no bar/meter/tooltip chevrons), gold
+   Equip lines, chat copy button (does the window fill? GetMessageInfo
+   unverified on Forever), Copy settings (log Jay in once, then Soup ->
+   Help & Debug -> Copy from: Jay).
+2. Tracker check (5:58 screenshot, Shen'dar Highlands): user will test
+   once off the starter island whether hand-ins in other zones split
+   below the gold line.
+3. Older in-game checks still unconfirmed: dancer camera, guild banner
+   crest, side tab glow/rings, crest above gold line, up-arrow gone under
+   "1 of 1".
+Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
+gives 27 failing scripts on main (baseline).
