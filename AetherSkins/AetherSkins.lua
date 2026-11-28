@@ -1,7 +1,7 @@
 -- ==========================================
 -- AetherSkins: Blizzard's windows in the Aether look
 -- First part: the minimap.
---  * Blizzard's ring art is hidden; a navy bevel ring takes its place, with
+--  * Blizzard's ring art is hidden; an Aether gold bevel ring takes its place (navy until 1.6.8), with
 --    the four gold chevrons (12, 3, 6, 9, beveled like the ring) and a
 --    soft blue glow.
 --  * Light comes from the sun/moon button at the top-right: by day a gold

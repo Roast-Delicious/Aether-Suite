@@ -323,7 +323,7 @@ def opt_spot(gold=0.22, night=False, width=11, show_tip=False, **kw):
     return c.done()
 
 def ring_ref(c, cx, cy, r_in, width, hl=GOLD, night=False, sun=(84, -86), spread=48, pool=0.0, glint=True, border_blue=False, navy=False, edges=False,
-             gain=1.0, peak=1.0, halo_amt=0.55):
+             gain=1.0, peak=1.0, halo_amt=0.55, gold=False):
     """Lit like the user's reference image: light from beyond the sun/moon
     (top-right). Gold glows on the INNER wall across from it, with a long,
     soft fade back to blue through a light warm cream (no gray, no hard
@@ -353,6 +353,14 @@ def ring_ref(c, cx, cy, r_in, width, hl=GOLD, night=False, sun=(84, -86), spread
         face = (0.30 + 0.95 * diff ** 1.3) + 0.25 * crest   # strong light/dark split between the slopes
     base = np.array(NAVY if navy else BLUE, np.float32)
     col = base[None, None, :] * np.minimum(face, 2.2 if navy else 1.15)[..., None]
+    if navy and gold:
+        # Aether Gold ring (user, Nov 28; mock/ring_colors.py C): the navy
+        # bevel's light and shade mapped onto deep gold -> gold -> cream
+        f = np.clip((face - 0.75) / (2.2 - 0.75), 0, 1)[..., None]
+        G = np.array(GOLD, np.float32); CR = np.array((255, 236, 196), np.float32); D = G * 0.30
+        lo = D + (G - D) * np.clip(f / 0.65, 0, 1)
+        hi = G + (CR - G) * np.clip((f - 0.65) / 0.35, 0, 1)
+        col = np.where(f < 0.65, lo, hi)
     # inner-wall glow: centered straight across from the light, long soft fade
     opp = np.degrees(np.arccos(np.clip(-(ux * sx + uy * sy), -1, 1)))     # 0 = directly across from the sun
     along = np.exp(-(opp / spread) ** 2)
