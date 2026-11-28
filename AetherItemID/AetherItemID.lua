@@ -515,12 +515,11 @@ local function AetherDecorate(frame, titleHeight)
         line:SetHeight(1)
     end
 
-    -- Gold chevrons at 12, 3, 6 and 9, pointing outward, 3 px off the edge;
-    -- the side ones a little larger. frame.aetherChevrons.left / .right let a
-    -- docked window hide the sides.
+    -- One gold chevron, centered on the top edge, 3 px out (the bottom and
+    -- side ones were dropped Nov 27: fewer chevrons). frame.aetherChevrons.top
+    -- lets a docked window hide it.
     frame.aetherChevrons = {}
-    for _, c in ipairs({ { "top", "TOP", 0, 3, 0, 26 }, { "bottom", "BOTTOM", 0, -3, math.pi, 26 },
-                         { "left", "LEFT", -3, 0, math.pi / 2, 34 }, { "right", "RIGHT", 3, 0, -math.pi / 2, 34 } }) do
+    for _, c in ipairs({ { "top", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
         local set = {}
         for _, g in ipairs({ { "dark", { 0.04, 0.05, 0.07, 1 }, 6 }, { "gold", { 1, 0.69, 0, 1 }, 7 } }) do
             -- the gold is the 3D bevel, baked per direction and lit from the

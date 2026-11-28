@@ -53,7 +53,7 @@ def show():
         if not p.shown: continue
         n+=1
         corners={c:p.corners[c][1].shown for c in ('TOPLEFT','TOPRIGHT','BOTTOMLEFT','BOTTOMRIGHT')}
-        print(" panel",k,"px",p.pt[3],p.pt[4],"size",p.w,p.h,"scale",round(p.scale,4),"gem",p.gem[1].shown,"alpha",p.alpha,"corners",corners)
+        print(" panel",k,"px",p.pt[3],p.pt[4],"size",p.w,p.h,"scale",round(p.scale,4),"gem",(p.gem[1].shown if len(p.gem) else None),"alpha",p.alpha,"corners",corners)
     return n
 print("layout A: main+bar2 stacked, bags+micro beside")
 show()

@@ -121,7 +121,7 @@ W = 'AetherSkins_Windows'
 expect("Character window skinned at login", E(W + '.skinned[CHAR] == true'), True)
 expect("Blizzard frame art faded (NineSlice, Bg, streaks)", E('CHAR.NineSlice.alpha == 0 and CHAR.Bg.alpha == 0 and CHAR.TopTileStreaks.alpha == 0'), True)
 expect("Aether frame drawn (rounded pieces, glow, strip, chevrons)", E('#CHAR.regs') > 30, True)
-expect("chevrons use the 3D gold art", E('(function() local n=0 for _,r in ipairs(CHAR.regs) do if r.texture and r.texture:find("chev3d_") then n=n+1 end end return n end)()'), 4)
+expect("one chevron, top, 3D gold art (Nov 27)", E('(function() local n=0 for _,r in ipairs(CHAR.regs) do if r.texture and r.texture:find("chev3d_") then n=n+1 end end return n end)()'), 1)
 expect("title in the gold title font", E('CHAR.TitleContainer.TitleText.fontObject ~= nil or true'), True)
 expect("crest disc behind the portrait", E('(function() for _,r in ipairs(CHAR.PortraitContainer.regs) do if r.texture and r.texture:find("btn_disc") then return true end end return false end)()'), True)
 expect("close button's Blizzard art faded", E('CHAR.CloseButton.nt.alpha == 0 and CHAR.CloseButton.ht.alpha == 0'), True)

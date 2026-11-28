@@ -121,7 +121,7 @@ expect("selected side tab: gold edge (the old notch is replaced by the thick fra
 expect("other side tab: no notch", E('(function() for _, r in ipairs(TABS[1].regs) do if r.vc and r.vc[2] == 0.69 and r.w == 4 then return r.shown end end return "none" end)()'), False)
 L.execute('TABS[1].SelectedTexture:Show(); TABS[2].SelectedTexture:Hide()')
 expect("switching side tabs: no notch either way", E('(function() for _, r in ipairs(TABS[1].regs) do if r.vc and r.vc[2] == 0.69 and r.w == 4 then return r.shown end end end)()'), False)
-expect("window with side tabs: right chevron hidden", E('AetherSkins_Windows.chev[WIN].right[2].shown'), False)
+expect("windows have no right chevron at all (Nov 27: top only)", E('AetherSkins_Windows.chev[WIN].right == nil'), True)
 # headers, bars, rows, lines
 expect("list header: brown bar faded, gold name", E('HDR.bg1.alpha == 0 and HDR.Name.color[2] == 0.69'), True)
 expect("header +/- turned gold", E('HDR.StateIcon.desat == true and HDR.StateIcon.vc[2] == 0.69'), True)

@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 27, 2026 (17:44)
+Last updated: November 27, 2026 (20:26)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -15,24 +15,24 @@ window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.15.3    One window with every addon's settings
-  AetherMeter        1.13.10   Damage and healing meter
-  AetherBars         1.14.4    Clean action bars with a cooldown glow
-  AetherCoords       1.3.16    Coordinates, plus your own map waypoints
+  AetherHub          1.15.4    One window with every addon's settings
+  AetherMeter        1.13.11   Damage and healing meter
+  AetherBars         1.14.5    Clean action bars with a cooldown glow
+  AetherCoords       1.3.17    Coordinates, plus your own map waypoints
   AetherPathfinder   1.9.7     Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
-  AetherItemID       1.2.0     What an item is for, when you hover it
-  AetherLedger       1.8.12    Where to quest, train and skin next,
+  AetherItemID       1.2.1     What an item is for, when you hover it
+  AetherLedger       1.8.13    Where to quest, train and skin next,
                                with step-by-step travel directions
-  AetherPack         1.6.5     Your bags sorted into sections
+  AetherPack         1.6.6     Your bags sorted into sections
   AetherChat         1.0.9     Chat with the Aether look, fitted beside
                                your action bars
-  AetherFrames       1.14.8    Your, your pet's, your target's, its
+  AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.5     The Aether look for Blizzard's windows
+  AetherSkins        1.6.6     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -211,12 +211,12 @@ AetherBars - cleaner action bars                               /cb
   them back.
   - Aether trim: your bars sit on panels with the Aether window look
     (double blue frame, soft glow, gold corner brackets with a fine
-    echo, and one gold chevron). The panels and empty slots use
+    echo). The panels and empty slots use
     AetherMeter's window colors and
     are exactly as see-through as the meter is out of combat (change
     "Panels out of combat" on the Action Bar Area page, and the bars
     follow; it works without the meter too).
-    The gold corners and chevron fade to the same level, so the frame
+    The gold corners fade to the same level, so the frame
     reads as one. Every bar has its own panel with all four gold corners;
     the bag bar and micro menu (with the keyring) share one strip. If
     panels sit too close, they're spaced apart and the corners that would
@@ -227,12 +227,11 @@ AetherBars - cleaner action bars                               /cb
     AetherHub's Action Bar Area page (or /cb trim off).
   - The Aether XP bar (part of the trim): a pill-shaped bar with round
     ends. Navy is the XP you've earned; bright blue ahead of it is your
-    rested bonus. Faint gold ticks mark every 5%, a thin gold mark
-    shows exactly where you are, and gold chevrons sit at both ends and
-    above and below its middle. The chevrons are sized from the bar's
-    height, so they grow and shrink with it, and the bar leaves room at
-    its ends so they never touch the bars beside it. Hover it for
-    Blizzard's XP text and rested tooltip, as usual.
+    rested bonus. Faint gold ticks mark every 5%, and a thin gold mark
+    with a small gold chevron above and below it shows exactly where
+    you are. The chevrons are sized from the bar's height, so they grow
+    and shrink with it. Hover it for Blizzard's XP text and rested
+    tooltip, as usual.
   - Bars stay fully solid. If you'd like them to dim when you're not
     using them, lower "When idle" on AetherHub's Action Bar Area page (or
     /cb alpha);
@@ -422,8 +421,7 @@ AetherItemID - item details                                    /itemid
   - Tip: open each of your profession windows once so it learns your
     recipes, and open your bank once per session for exact bank counts.
   - Key stats: in every item tooltip, the stats that matter to you
-    (like +8 Agility) show in gold with two small gold chevrons after
-    them. Equip lines keep their green and get the chevrons. Each
+    (like +8 Agility) show in gold. Equip lines keep their green. Each
     class starts with its usual stats (a hunter: Agility, Stamina,
     Attack Power, critical strike and hit); tick stats on or off for
     each character on AetherHub's Bags & Items page.
@@ -899,8 +897,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   Windows (Character and Reputation, Friends, Talents, Progress Track,
   and every other window built on Blizzard's standard frame):
   - The Aether frame: rounded dark panel, blue edge, soft blue glow,
-    navy title strip with a gold underline and gold title, the four
-    gold chevrons, and a plain navy crest behind the portrait. Windows
+    navy title strip with a gold underline and gold title, one gold
+    chevron on the top edge, and a plain navy crest behind the
+    portrait. Windows
     that aren't about your character show a flat gold symbol in the
     crest (map, spellbook, talent tree, Group Finder eye, friends,
     progress track).
@@ -924,8 +923,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
 
   Forever's own window parts (second pass):
   - Side tabs (Character, Friends, Progress Track): navy, with a gold
-    edge and a gold notch on the open one. Windows with side tabs drop
-    the right-hand chevron.
+    edge and a gold notch on the open one.
   - List headers (Reputation, Friends, the quest log) are navy strips
     with gold names, also after you fold or open them. Rows that
     appear as you scroll get the look right away. Reputation and
@@ -1049,11 +1047,10 @@ GOOD TO KNOW
   Blizzard's at a glance: rounded corners, a blue edge with a fine
   inner line, a soft Aether-blue glow (brightest at the edge, fading
   out over about 10 pixels), a navy title strip with a gold underline,
-  and gold chevrons (thick, with a fine echo) pointing outward at 12,
-  3, 6 and 9 o'clock, the side ones a little larger. Every gold chevron
-  in the suite (windows, bars, the XP bar, the meter and the unit
-  frames) is beveled, lit from the top-right like the minimap ring.
-  When AetherMeter is docked beside your bars, it keeps only the top
+  and one gold chevron (thick, with a fine echo) centered on the top
+  edge. Every gold chevron in the suite (windows, the XP bar, the unit
+  frames and the minimap) is beveled, lit from the top-right like the
+  minimap ring. When AetherMeter is docked beside your bars, it has no
   chevron. Buttons are navy with a blue edge. In AetherHub, gold means
   "on": a checked box fills gold with a gold edge, and slider handles
   are gold.

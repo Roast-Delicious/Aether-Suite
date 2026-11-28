@@ -20,7 +20,7 @@ for f in win:
            'if not gold3d and c[5] ~= 0' in s and 'gold3d and { 1, 1, 1, 1 } or g[2]' in s)
 bars = lua[BRAND + 'AetherBars/AetherBars.lua']
 expect("XP bar: gold chevrons chev3d, not rotated", '"chev3d_" .. c[3]' in bars and 'if not gold3d and c[2] ~= 0' in bars)
-expect("bar panel chevron: chev3d_up, white", '"chev3d_up"' in bars and '{ "gold", 1, 1, 1, 7 }' in bars)
+expect("bar panel chevron: dropped (Nov 27, fewer chevrons)", 'for _, g in ipairs({}) do' in bars)
 fr = lua[BRAND + 'AetherFrames/AetherFrames.lua']
 expect("frame crests: gold3d art, white, no flip; mirrored swaps left/right",
        '"_gold3d", { 1, 1, 1 }' in fr and 'box, box, false)' in fr and '(dir == "left" and "right")' in fr)
