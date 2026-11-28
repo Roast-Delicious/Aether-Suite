@@ -1674,3 +1674,7 @@ Mode layout; user copied Jay's layout as an Account layout (fixed).
 - 19:33 XP bar mock (mock/chevrons/xp_options.py): A today (ends + mark),
   B mark only (my pick), C ends only, D one chevron above the mark, E none
   (gold tick line only). Asked the user.
+- 19:37 user CHOSE XP bar B: drop the two end chevrons, keep the up/down
+  mark at current XP. QUEUED for the next build (with windows = top
+  chevron only). Still undecided: faded bar/meter chevrons, tooltip
+  stat chevrons.
