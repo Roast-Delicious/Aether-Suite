@@ -1795,3 +1795,8 @@ level:") and/or weigh log quests more. No answer yet.
   E navy + thin gold edges. My pick B. Asked. Not queued.
   Ring art: tools/gen_skins_art.py -> AetherSkins/Media/ring_plain/day/
   night.tga (MM.ring_ref navy=True); change the base color there.
+- 09:58 user CHOSE C: AETHER GOLD minimap ring (bevel kept, cream on the
+  lit face, deep gold-brown on the shaded slope; mock/ring_colors.py C).
+  QUEUED for the next build (needs the go). Bake ring_plain/day/night in
+  gold via tools/gen_skins_art.py; check the gold chevrons still read on
+  it (dark outline) and the night glow on gold. Bump Skins + README.
