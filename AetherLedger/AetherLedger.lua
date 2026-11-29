@@ -1068,8 +1068,10 @@ function AetherLedger_LayoutNoticeButtons(n)
     local function Fit(b, minW, maxW)
         local fs = b.GetFontString and b:GetFontString()
         local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 0
-        b:SetWidth(math.min(math.max(w + BTN_PAD, minW), maxW or 260))
-        return b:GetWidth()
+        w = math.min(math.max(w + BTN_PAD, minW), maxW or 260)
+        b:SetWidth(w)
+        b.aetherW = w
+        return w
     end
     local left, right = { n.later }, {}
     if n.go:IsShown() then left[#left + 1] = n.go end
@@ -1083,12 +1085,12 @@ function AetherLedger_LayoutNoticeButtons(n)
     local x = 12
     for _, b in ipairs(left) do
         b:ClearAllPoints(); b:SetPoint("BOTTOMLEFT", n, "BOTTOMLEFT", x, 10)
-        x = x + b:GetWidth() + BTN_GAP
+        x = x + b.aetherW + BTN_GAP
     end
     x = 12
     for _, b in ipairs(right) do
         b:ClearAllPoints(); b:SetPoint("BOTTOMRIGHT", n, "BOTTOMRIGHT", -x, 10)
-        x = x + b:GetWidth() + BTN_GAP
+        x = x + b.aetherW + BTN_GAP
     end
 end
 
