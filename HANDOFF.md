@@ -2032,3 +2032,11 @@ gives 27 failing scripts on main (baseline).
     unchanged (15 failing scripts here: older uploads missing).
   UNVERIFIED IN GAME: hub names (exploration API on Forever?), travel
   times, rating weights (expect tuning), popup layout, 1.8.18 Deepmoss.
+- 00:08 USER: class/profession quest popup can't be recalled once closed.
+  Found: Suggest() marks told["q:id"] even when forced, so Show Route Now
+  / /ledger check never re-list them (rank-ups do come back) -> BUG fix:
+  forced check lists them all with Go. Proposed (user OK to mock 00:11):
+  "Class & profession quests" band under Your route; Zone details (zone
+  wording, outdated) folded into the same pass. Mock sent 00:15
+  (mock/special_quests.py -> out_special_quests.png, _A_zoom): A rows
+  with Go (recommended), B grouped Class/Professions, C pick one + one Go.
