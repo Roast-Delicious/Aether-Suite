@@ -2055,3 +2055,36 @@ gives 27 failing scripts on main (baseline).
     ledger_zones_refresh updated (they read the old Hub report line).
   Note: the route and special bands reserve fixed space (static page
   layout), so a short list leaves a gap below it.
+
+## Nov 29, 2026 (00:25): session closed; AetherDev.zip made.
+GITHUB IS BEHIND: every push this session got 403 (worked Nov 28 09:55 ->
+23:25). main here = release 00:20 (Ledger 1.9.1, Hub 1.16.5), 13+ commits
+ahead of origin/main. FIRST: push main (git -c push.negotiate=true push
+origin main); if 403, ask the user to check the Claude GitHub App's repo
+access (that fixed it on Nov 28).
+Tonight's releases: 00:05 Ledger 1.9.0 + Hub 1.16.4 (quest route planner,
+Your route A, popup P1; includes 1.8.18 Deepmoss objective-zone fix);
+00:20 Ledger 1.9.1 + Hub 1.16.5 (Class & profession quests band A, forced
+check re-lists them, Details band).
+User 00:22: heading to WESTFALL first thing (Soup, Alliance hunter, 17,
+has Journey to Sentinel Hill / Humble Beginnings).
+NEXT SESSION:
+0. Ask how the route looked on the way to / in Westfall: hub NAMES (town
+   names, or giver names = exploration API missing on Forever?), stop
+   order, travel words/times ("Boat to Booty Bay, fly to ..."), whether
+   "Now" stayed until Sentinel Hill was used up, popup layout. Ask for
+   /ledger route output + a screenshot of the Hub's Your route and the
+   popup. Tune: HUB_YARDS 260, QUEST_SECONDS 180, ELITE_TIMES 1.6,
+   STAY_LEVELS .25 / STAY_RATIO .6, MIN_LEVELS .1, CARRY_PULL .5,
+   LevelShare 6.5% (AetherLedger_Planner.lua top).
+1. Deepmoss (1.8.18): off the Barrens tracker, "objectives in: Stonetalon
+   Mountains" in /ledger tracker.
+2. Class & profession quests band + forced popup listing (Show Route Now).
+3. Offered: Hub page height fits the route/quest lists (now fixed space).
+4. Older UNVERIFIED (Nov 28 list): gold ring + chevrons; bank chest tab,
+   AH coin sack; Thelsamar FM; Krak; boats/tram directions; book pages;
+   Help & Debug order; Zephras/Riverglades name lookup.
+5. Parked: Buyback tab double label; blue-named Horde troll.
+Tests: sh setup.sh, run from tools/; strict FAIL/Traceback check gives 15
+failing scripts in this container (missing old uploads), list in the
+session notes = baseline; compare against it.
