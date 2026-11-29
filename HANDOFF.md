@@ -1831,3 +1831,5 @@ level:") and/or weigh log quests more. No answer yet.
   key it by ID). Art: tools/gen_bank_tab_glyphs.py from mock/bank_tab.py.
   Test added in skins_pass2_test. Suite = 27 (baseline). README 14:24.
   UNVERIFIED in game: chest on the bank tab, coin sack on the AH crest.
+- 17:11 FIX READY on branch fix-known-flights (Pathfinder known flight
+  paths; Ledger flew to undiscovered points). See the branch's HANDOFF.
