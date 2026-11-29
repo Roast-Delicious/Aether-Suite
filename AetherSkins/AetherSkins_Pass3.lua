@@ -253,7 +253,9 @@ local CREST = { WorldMapFrame = "gl_map", SocialUIFrame = "gl_friends", FriendsF
     -- Bank: vault door; Auction House: scales (user Nov 27 15:12, A and B
     -- of mock/bank_ah_crest.py)
     -- Auction House: coin sack since Nov 28 (user 11:19, D of mock/bank_tab.py)
-    BankFrame = "gl_vault", AuctionHouseFrame = "gl_coinsack", AuctionFrame = "gl_coinsack" }
+    BankFrame = "gl_vault", AuctionHouseFrame = "gl_coinsack", AuctionFrame = "gl_coinsack",
+    -- Books, letters and plaques: an open book (user Nov 28 21:58, C of mock/itemtext_crest.py)
+    ItemTextFrame = "gl_openbook" }
 local crestParts = weak()
 local COLL_PAGES = { { "MountJournal", "cl_mount" }, { "PetJournal", "cl_pet" }, { "ToyBox", "cl_toy" },
     { "HeirloomsJournal", "cl_heirloom" }, { "WardrobeCollectionFrame", "cl_appearance" } }
