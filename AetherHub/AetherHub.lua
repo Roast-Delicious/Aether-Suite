@@ -2281,33 +2281,8 @@ BUILDERS.Debug = function(p)
     end
     p.y = p.y - half * 18 - 8
 
-    AddBand(p, "Reports")
-    for _, row in ipairs({ "Report:", "Ledger:", "Pathfinder:" }) do
-        local list = {}
-        for _, d in ipairs(REPORTS) do
-            if d[5] == row then
-                list[#list + 1] = { d[1], function() RunOne(d) end, "Runs /" .. d[4] .. " for " .. d[2] .. " and shows what it says below." }
-            end
-        end
-        AddRowButtons(p, row, list)
-    end
-    AddButtons(p, {
-        { "Check Memory", function() Show("Memory", MemoryLines()) end,
-          "Cleans up first, then shows how much memory each Aether addon really uses." },
-        { "Show Window Dump", function()
-            local t = AetherSkinsDB and AetherSkinsDB.lastTree
-            if t then Show("Window dump: " .. tostring(t.name), t.lines)
-            else Show("Window dump", { "Nothing saved yet. Point at a Blizzard window and type /skins tree, then click this again." }) end
-        end, "Shows the window structure /skins tree saved (point at a window and type /skins tree first)." },
-    })
-    if IsLoaded("AetherItemID") then
-        AddCheck(p, "ItemID: explain in chat what it finds while you hover",
-            function() return AetherItemID_Debugging end,
-            function(v) if (AetherItemID_Debugging and true or false) ~= v then Run("AETHERITEMID", "debug") end end, nil, nil, nil,
-            "While on, hovering an item prints what AetherItemID detects. Turns off when you reload.")
-    end
-    AddNote(p, "Window dump: point at a window, type /skins tree, then Show Window Dump.")
-
+    -- Settings from another character sits above Reports, so the report
+    -- buttons and their Output box are next to each other (user, Nov 28).
     AddBand(p, "Settings from another character")
     AetherHub_Copy.Take()     -- so this character is in the lists right away
     local others = AetherHub_Copy.List(false)
@@ -2347,6 +2322,33 @@ BUILDERS.Debug = function(p)
         end,
         "A brand-new character copies this character's Aether settings the first time it logs in.")
     AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
+
+    AddBand(p, "Reports")
+    for _, row in ipairs({ "Report:", "Ledger:", "Pathfinder:" }) do
+        local list = {}
+        for _, d in ipairs(REPORTS) do
+            if d[5] == row then
+                list[#list + 1] = { d[1], function() RunOne(d) end, "Runs /" .. d[4] .. " for " .. d[2] .. " and shows what it says below." }
+            end
+        end
+        AddRowButtons(p, row, list)
+    end
+    AddButtons(p, {
+        { "Check Memory", function() Show("Memory", MemoryLines()) end,
+          "Cleans up first, then shows how much memory each Aether addon really uses." },
+        { "Show Window Dump", function()
+            local t = AetherSkinsDB and AetherSkinsDB.lastTree
+            if t then Show("Window dump: " .. tostring(t.name), t.lines)
+            else Show("Window dump", { "Nothing saved yet. Point at a Blizzard window and type /skins tree, then click this again." }) end
+        end, "Shows the window structure /skins tree saved (point at a window and type /skins tree first)." },
+    })
+    if IsLoaded("AetherItemID") then
+        AddCheck(p, "ItemID: explain in chat what it finds while you hover",
+            function() return AetherItemID_Debugging end,
+            function(v) if (AetherItemID_Debugging and true or false) ~= v then Run("AETHERITEMID", "debug") end end, nil, nil, nil,
+            "While on, hovering an item prints what AetherItemID detects. Turns off when you reload.")
+    end
+    AddNote(p, "Window dump: point at a window, type /skins tree, then Show Window Dump.")
 
     AddBand(p, "Output")
     AddNote(p, "Click in the box, press Ctrl+A, then Ctrl+C to copy.")

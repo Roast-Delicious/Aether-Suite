@@ -118,6 +118,36 @@ function P.LightText(fs)
     Lighten(fs)
 end
 
+-- Book, letter and plaque pages (ItemTextFrame) are SimpleHTML: Blizzard
+-- inks every page brown with SetTextColor("P", ...) before SetText, so the
+-- light text lasted only until the first page turn (user, Nov 28 video:
+-- Control Console Operating Manual). Each text kind is kept light, and the
+-- page's own lines are lightened again after every SetText.
+local HTML_KINDS = { "P", "H1", "H2", "H3" }
+local function LightenHTML(h)
+    if busy[h] or keep[h] then return end
+    busy[h] = true
+    for _, kind in ipairs(HTML_KINDS) do
+        local ok, r, g, b = pcall(h.GetTextColor, h, kind)
+        if ok and IsDark(r, g, b) then pcall(h.SetTextColor, h, kind, TEXT[1], TEXT[2], TEXT[3]) end
+    end
+    if h.GetRegions then
+        for _, r in ipairs({ h:GetRegions() }) do
+            local ok, kind = pcall(r.GetObjectType, r)
+            if ok and kind == "FontString" then Lighten(r) end
+        end
+    end
+    busy[h] = nil
+end
+function P.LightHTML(h)
+    if not h or Forbidden(h) or not h.GetTextColor then return end
+    if hooksecurefunc and Once(h, "lighthtml") then
+        pcall(hooksecurefunc, h, "SetTextColor", function(self) if W.Enabled() then LightenHTML(self) end end)
+        pcall(hooksecurefunc, h, "SetText", function(self) if W.Enabled() then LightenHTML(self) end end)
+    end
+    LightenHTML(h)
+end
+
 local LIGHT = { 0.82, 0.84, 0.87 }
 local NAVYB = { 0.43, 0.59, 0.82 }        -- frame of a talent not taken (lighter, Nov 25)
 local NAVYI = { 0.36, 0.52, 0.85 }        -- navy tint for icons (multiplies the gray)
@@ -847,6 +877,10 @@ end
 
 function W.Visit(f, root)
     if Forbidden(f) then return end
+    do
+        local ok, kind = pcall(f.GetObjectType, f)
+        if ok and kind == "SimpleHTML" then pcall(P.LightHTML, f) end
+    end
     -- textures and text
     if f.GetRegions then
         for _, r in ipairs({ f:GetRegions() }) do
