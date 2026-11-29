@@ -315,10 +315,33 @@ local function ZoneByName(name)
     return zoneByName[name]
 end
 
--- Home zone (where the quest log files it) and turn-in zone of a quest.
+-- The zone a map belongs to (a city or cave map counts as its zone).
+local function ZoneLevel(map)
+    for _ = 1, 6 do
+        local info = map and C_Map.GetMapInfo(map)
+        if not info then return nil end
+        if not info.mapType or info.mapType <= 3 then return (info.mapType == 3 or not info.mapType) and map or nil end
+        map = info.parentMapID
+    end
+    return nil
+end
+
+-- Where an unfinished quest's objectives are, as the game shows them on the
+-- map (the quest area). A quest taken in one zone often sends you to another:
+-- Deepmoss Spider Eggs comes from Ratchet but the eggs are in Stonetalon, and
+-- the quest log and our data both file it under The Barrens (user, Nov 28).
+local function ObjectiveZone(q)
+    if q.complete or not (Q and Q.GetQuestUiMapID) then return nil end
+    local ok, map = pcall(Q.GetQuestUiMapID, q.id)
+    if not ok or type(map) ~= "number" or map <= 0 then return nil end
+    return ZoneLevel(map)
+end
+
+-- Home zone and turn-in zone of a quest. Home is where its objectives are
+-- when the game knows, else where the quest log files it.
 local function ZonesOf(q)
     local z = AetherLedger_Zones and AetherLedger_Zones[q.id]
-    local home = (z and z[1] ~= 0 and z[1]) or ZoneByName(q.header)
+    local home = ObjectiveZone(q) or (z and z[1] ~= 0 and z[1]) or ZoneByName(q.header)
     local turnIn = (z and z[2] ~= 0 and z[2]) or home
     return home, turnIn
 end
@@ -739,7 +762,7 @@ function AetherLedger_Tracker.Explain()
         local why = {}
         why[#why + 1] = Difficulty(q.level)
         if q.complete then why[#why + 1] = "ready, hand in: " .. tostring(MapName(turnIn) or "?") end
-        why[#why + 1] = "zone: " .. tostring(MapName(home) or "?")
+        why[#why + 1] = (ObjectiveZone(q) and "objectives in: " or "zone: ") .. tostring(MapName(home) or "?")
         if manual.keep[q.id] then why[#why + 1] = "pinned by you" end
         if manual.fresh[q.id] then why[#why + 1] = "just accepted (until you open the map)" end
         if manual.hide[q.id] then why[#why + 1] = "hidden by you" end

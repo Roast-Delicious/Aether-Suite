@@ -1928,3 +1928,13 @@ level:") and/or weigh log quests more. No answer yet.
   B scroll, C open book. User CHOSE C: gl_openbook (tools/gen_itemtext_crest.py), CREST
   ItemTextFrame. Video confirmed the flip happens on Next (page 2).
   UNVERIFIED in game.
+- 22:27 user: tracker shows quests by where they were TAKEN, not where
+  the objectives are (Deepmoss Spider Eggs: Ratchet giver, eggs in
+  Stonetalon; quest log and AetherLedger_Zones both say The Barrens;
+  the game's map shows the objective area in Stonetalon). FIX READY on
+  branch tracker-objective-zone (NOT built, needs the go): ZonesOf home =
+  C_QuestLog.GetQuestUiMapID (unfinished quests, raised to zone level via
+  ZoneLevel) before data/header; /ledger tracker says "objectives in:".
+  Falls back if Forever lacks the API (UNVERIFIED that it has it). Test
+  tools/tracker_objzone_test.py (fails 2 on old code). At build: Ledger
+  1.8.15 -> 1.8.16, README.
