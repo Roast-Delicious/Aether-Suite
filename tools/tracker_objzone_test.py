@@ -97,4 +97,17 @@ s = shown()
 expect("Westfall: that quest shows where its objectives are", "[6] Wolves Across the Border" in s, True)
 L.execute('C_QuestLog.GetQuestUiMapID = nil; HERE=1429; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
 expect("no answer from the game: back to the quest's home zone", "[6] Wolves Across the Border" in shown(), True)
+# Nov 28 23:21: Forever's GetQuestUiMapID gives 0; the map's quest markers
+# (GetQuestsOnMap) say where the objectives are
+L.execute("""
+C_QuestLog.GetQuestUiMapID = function() return 0 end
+ONMAP = { [1436] = { { questID = 33 } }, [1429] = { { questID = 11 } } }
+C_QuestLog.GetQuestsOnMap = function(m) return ONMAP[m] or {} end
+C_Map.GetMapChildrenInfo = function(root, kind, all) return { { mapID = 1429 }, { mapID = 1436 } } end
+""")
+L.execute('HERE=1429; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("map markers: a quest with objectives in Westfall leaves the Elwynn tracker", "[6] Wolves Across the Border" in shown(), False)
+expect("map markers: a quest with objectives here stays", "[10] Riverpaw Gnoll Bounty" in shown(), True)
+L.execute('HERE=1436; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("map markers: it shows in Westfall", "[6] Wolves Across the Border" in shown(), True)
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

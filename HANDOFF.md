@@ -1965,3 +1965,16 @@ NEXT SESSION:
 3. User mood: addons "work great"; enjoying them, will bring additions.
 Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
 gives 27 failing scripts on main (baseline).
+- 23:21 user's /ledger tracker: Deepmoss "zone: The Barrens" -> Forever's
+  C_QuestLog.GetQuestUiMapID gave nothing (0/nil), though clicking the
+  quest on the map opens Stonetalon. SHIPPED 23:23 (user
+  "gooooooo") as Ledger 1.8.17: BuildObjectiveIndex
+  (questID -> zone) from C_QuestLog.GetQuestsOnMap over every zone of
+  Azeroth (GetMapChildrenInfo 947, type 3, all), your zone first; built
+  in Apply and Explain. ObjectiveZone: GetQuestUiMapID, then the index,
+  then data. /ledger tracker adds "(the map shows no objective area)".
+  UNVERIFIED that GetQuestsOnMap answers on Forever. Test
+  tracker_objzone_test (+3). Also noted (video 23:10): Pick a zone still
+  counts by giver zone (same idea could apply); delivery quests at the
+  bottom show Blizzard's text (Nov 25 choice) - offered gold "Ready for
+  turn-in: <zone>" instead (no answer yet). README 23:23.
