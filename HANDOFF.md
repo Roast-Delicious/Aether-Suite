@@ -1901,8 +1901,7 @@ level:") and/or weigh log quests more. No answer yet.
   also hook the tab's OnShow and PanelTemplates_TabResize/UpdateTabs to
   re-hide, and SetAlpha-hook every FontString region, not just .Text.
   Not faction-related.
-- 21:14 user: skip Buyback. FIXES READY on branch alliance-routes (NOT
-  built, needs the go): (1) Ledger_Travel TRANSPORTS = Wowhead's Forever
+- 21:14 user: skip Buyback. SHIPPED 21:19 (user "go") as Ledger 1.8.15 + Pathfinder 1.10.3: (1) Ledger_Travel TRANSPORTS = Wowhead's Forever
   transport guide (all /way dock spots): SW Harbor 21.8,56.9 <-> Auberdine
   30.5,40.9; Auberdine 33.3,39.8 <-> Rut'theran 54.8,97.2; loop ONE-WAY
   Auberdine 32.3,44.1 -> Menethil 4.5,56.7 -> Southshore 50.7,70.4 ->
@@ -1916,5 +1915,5 @@ level:") and/or weigh log quests more. No answer yet.
   only if < 60% of over land; ride steps .same finish within 150 yd of
   the dock. (3) Pathfinder MAGE portal-trainer icon = Stormwind portal
   for Alliance. MySide tolerates no UnitFactionGroup. Test
-  tools/ledger_routes_alliance_test.py (7). Suite = 27. At build: Ledger
-  1.8.14 -> 1.8.15, Pathfinder 1.10.2 -> 1.10.3, README.
+  tools/ledger_routes_alliance_test.py (7). Suite = 27. README 21:19.
+  UNVERIFIED in game (esp. Zephras/Riverglades name lookup).

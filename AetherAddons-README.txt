@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (19:58)
+Last updated: November 28, 2026 (21:19)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -19,12 +19,12 @@ window, so you rarely need to type a command.
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
-  AetherPathfinder   1.10.2    Trainers, vendors, flight masters and
+  AetherPathfinder   1.10.3    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.2     What an item is for, when you hover it
-  AetherLedger       1.8.14    Where to quest, train and skin next,
+  AetherLedger       1.8.15    Where to quest, train and skin next,
                                with step-by-step travel directions
   AetherPack         1.6.6     Your bags sorted into sections
   AetherChat         1.1.0     Chat with the Aether look, fitted beside
@@ -582,8 +582,13 @@ AetherLedger - where to quest, train and skin next             /ledger
     any collapsed zone headers in your quest log to see every quest.
   - Quest data comes from QuestieDB. WoW Forever's brand-new quests
     aren't in it yet, so they aren't suggested (they still count once
-    they're in your log). Zeppelin and boat docks are built in for the
-    classic routes.
+    they're in your log). Every WoW Forever boat, zeppelin, skyship
+    and the Deeprun Tram is built in, for both factions: Stormwind
+    Harbor, the one-way Auberdine -> Menethil -> Southshore boat (it
+    says "stay aboard" when you ride past a stop), Teldrassil, the
+    Feathermoon ferry, Steamwheedle Port and Zephras Isle. The tram and
+    boats inside one continent are used when they clearly beat going
+    over land.
   - Commands: /ledger zones (everything above, in chat), /ledger check
     (check now and show the window), /ledger go and /ledger stop
     (directions), /ledger suggest (on or off), /ledger cleanup (gray
