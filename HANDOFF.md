@@ -2007,3 +2007,28 @@ gives 27 failing scripts on main (baseline).
   figure or show it only when known. Waiting for the build go.
 - 23:47 user: skip flight prices entirely (cost was only a reason for the
   change). Route shows travel TIME only.
+- RELEASE SHIPPED Nov 29 00:05 (user 23:47 "go"; merged hub-planner, which
+  includes fix-objzone-edge): AetherLedger 1.9.0, AetherHub 1.16.4.
+  * AetherLedger_Plan.lua (102 KB; tools/extract_planner.py from QuestieDB
+    Forever, cloned to /tmp/qdb): [q]={elite, objMap,x,y, turnMap,x,y}.
+    Area->uiMap learned from our giver spawns (57 areas). 128 elite, 1056
+    objective spots (of 1411 with objectives), 2709 turn-in spots.
+  * AetherLedger_Planner.lua: Gather (pick/work/turn/carry items) -> Hubs
+    (givers within 260 yd) -> Rate (share of a level per second: LevelShare
+    ~6.5%/quest, gray cut; travel = Travel.Trip; quest 180 s + 2x objective
+    distance / speed, elite x1.6) -> Route (3 stops; stay rule; follow-ups
+    at the same hub fold into the stop; Visit carries quests handed in
+    elsewhere -> pull 0.5). P.NewSteps = the shared steps widget (Hub A,
+    popup P1, trk_disc/trk_ring). P.debug(n, rated, sim) hook.
+  * Travel: Trip(from, to, name, flights) -> seconds, words ("Boat to
+    Booty Bay, fly to <place>"); PlaceName via C_MapExplorationInfo
+    .GetExploredAreaIDsAtPosition + C_Map.GetAreaInfo (fallback giver name).
+  * Ledger: Available(..., extra) simulated done set; AetherLedger_Internal;
+    popup shows route when stop 1 isn't here (once per next hub + level);
+    API Route/PlanAgain/GoStop; /ledger route; /ledger go = next hub.
+  * Hub: "Your route" band replaces Pick a zone; Show Route Now; minimap
+    menu "Show Route Now", "Go to Next Quest Hub".
+  * Tests: ledger_planner_test (25), hub_route_test (11). Suite baseline
+    unchanged (15 failing scripts here: older uploads missing).
+  UNVERIFIED IN GAME: hub names (exploration API on Forever?), travel
+  times, rating weights (expect tuning), popup layout, 1.8.18 Deepmoss.
