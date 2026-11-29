@@ -2275,5 +2275,7 @@ session notes = baseline; compare against it.
     lens, names (obsolete). ledger_full_test trimmed to the shared mock.
     Save-file tests SKIP without /mnt/user-data/uploads/54619117#1--
     SavedVariables/<file> (stage from WTF: Account\54619117#1\SavedVariables).
-    Merged branches deleted locally and on GitHub.
+    Merged branches deleted locally. On GitHub the 26 merged branches are
+    still there: the git proxy hangs up on branch deletes and the API delete
+    was blocked; the user can delete them on GitHub's Branches page.
   OPEN QUESTION to the user: share all settings across characters?
