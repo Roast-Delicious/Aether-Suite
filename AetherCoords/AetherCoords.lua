@@ -500,7 +500,7 @@ local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether 
 local function GetNoteBox()
     if noteBox then return noteBox end
     local f = CreateFrame("Frame", "AetherCoordsNoteBox", UIParent, "BackdropTemplate")
-    f:SetSize(300, 112)
+    f:SetSize(304, 112)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
     f:SetFrameStrata("DIALOG")
     f:EnableMouse(true)
@@ -519,7 +519,7 @@ local function GetNoteBox()
     label:SetText("Note (optional):")
 
     local box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-    box:SetSize(262, 20)
+    box:SetSize(266, 20)
     box:SetPoint("TOPLEFT", 22, -46)
     box:SetAutoFocus(true)
     box:SetMaxLetters(80)
@@ -533,16 +533,46 @@ local function GetNoteBox()
     box:SetScript("OnEnterPressed", Accept)
     box:SetScript("OnEscapePressed", function() f:Hide() end)
 
+    -- Add + Directions (user, Nov 29 15:32, option A): adds the waypoint and
+    -- has AetherLedger plan the trip there (boats, zeppelins, the tram, your
+    -- flights, walking), even on another continent. Only with AetherLedger.
+    local function AcceptAndGo()
+        local d = f.data
+        local note = box:GetText() or ""
+        Accept()
+        if d and AetherLedger_Travel and AetherLedger_Travel.Start then
+            AetherLedger_Travel.Start({ name = (note ~= "" and note) or "your waypoint", map = d.map, x = d.x, y = d.y })
+        end
+    end
+    local go = AetherButton(f)
+    go:SetSize(128, 22)
+    go:SetText("Add + Directions")
+    go:SetScript("OnClick", AcceptAndGo)
+    f.go = go
     local add = AetherButton(f)
-    add:SetSize(100, 22)
-    add:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -6, 10)
     add:SetText("Add")
     add:SetScript("OnClick", Accept)
+    f.add = add
     local cancel = AetherButton(f)
-    cancel:SetSize(100, 22)
-    cancel:SetPoint("BOTTOMLEFT", f, "BOTTOM", 6, 10)
     cancel:SetText("Cancel")
     cancel:SetScript("OnClick", function() f:Hide() end)
+    f.cancel = cancel
+    -- the row: [Add + Directions] [Add] [Cancel] with AetherLedger, else [Add] [Cancel]
+    f.Layout = function()
+        local withGo = AetherLedger_Travel and AetherLedger_Travel.Start and true or false
+        go:SetShown(withGo)
+        add:ClearAllPoints(); cancel:ClearAllPoints(); go:ClearAllPoints()
+        if withGo then
+            add:SetSize(70, 22); cancel:SetSize(70, 22)
+            go:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12, 10)
+            add:SetPoint("LEFT", go, "RIGHT", 6, 0)
+            cancel:SetPoint("LEFT", add, "RIGHT", 6, 0)
+        else
+            add:SetSize(100, 22); cancel:SetSize(100, 22)
+            add:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -6, 10)
+            cancel:SetPoint("BOTTOMLEFT", f, "BOTTOM", 6, 10)
+        end
+    end
 
     noteBox = f
     return f
@@ -553,6 +583,7 @@ AskForNote = function(mapID, x, y)
     f.data = { map = mapID, x = x, y = y }
     f.title:SetText("Waypoint at " .. ZoneName(mapID) .. " " .. Format(x, y))
     f.box:SetText("")
+    f.Layout()
     f:Show()
     f.box:SetFocus()
 end
