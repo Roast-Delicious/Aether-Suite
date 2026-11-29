@@ -2173,3 +2173,13 @@ session notes = baseline; compare against it.
   shows the player as "questnpc" -> Learn would save the player as giver. Fix:
   Talker() ignores Player- GUIDs (treat as shared: learn objectives/turn-in only).
   OFFERED: chat line "AetherLedger learned: <quest>" when a quest is learned.
+- 08:42 USER: quest items don't stand out in the loot window (screenshot: Goretusk
+  Liver shows "Common" like boar meat). Loot window = Blizzard LootFrame via
+  the generic skinner (AetherSkins_Windows KNOWN "LootFrame"). MOCKUP sent
+  (mock/loot_quest.py -> out_loot_quest.png, _zoom): A gold edge, B quest-blue
+  edge+glow (Marks color .54,.81,.94) + "Quest Item" label, C "!" badge, D B+C.
+  Recommended: B for every quest item, plus the "!" badge only for items that
+  START a quest (Blizzard: questID and not isActive). Data: GetLootSlotInfo
+  isQuestItem/questID/isActive (or the element's IconQuestTexture shown).
+  Probably our skin hides Blizzard's quest border (check /skins tree on
+  LootFrame). Awaiting pick; not queued.
