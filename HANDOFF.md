@@ -1857,3 +1857,14 @@ level:") and/or weigh log quests more. No answer yet.
   no built-in copy and no saved faction still show until met again.
   Test tools/pf_learned_faction_test.py (fails on old code). README
   19:14. UNVERIFIED in game (Krak should be gone on Soup's map).
+- 19:42 user: tracker in Ratchet shows Darnassus/Westfall/Stormwind
+  quests. CAUSE: the Nov 27 "keep just-accepted quests" pin went into
+  manual.keep FOREVER (also made complete Journey to Sentinel Hill sort
+  by level instead of the "hand in elsewhere" bottom). User's design
+  (19:46): accepted quests stay until the WORLD MAP is opened, then the
+  tracker refreshes. SHIPPED Nov 28 19:48 (user "Go") as AetherLedger 1.8.14: manual.fresh (per char) for just-accepted; WorldMapFrame
+  OnShow (hooked at ADDON_LOADED/PLAYER_LOGIN) clears fresh + ApplySoon(0);
+  your own shift-click tracking stays in keep; one-time move of old keep
+  entries into fresh (freshMoved). /ledger tracker shows "just accepted
+  (until you open the map)". Test tools/tracker_mapclear_test.py (fails
+  4 on old code). README 19:48. UNVERIFIED in game.

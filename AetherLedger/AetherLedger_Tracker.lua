@@ -196,7 +196,17 @@ local function Manual()
     AetherLedgerDB.manualWatch = AetherLedgerDB.manualWatch or {}
     local key = (UnitName("player") or "?") .. "-" .. ((GetRealmName and GetRealmName()) or "")
     AetherLedgerDB.manualWatch[key] = AetherLedgerDB.manualWatch[key] or { keep = {}, hide = {} }
-    return AetherLedgerDB.manualWatch[key]
+    local m = AetherLedgerDB.manualWatch[key]
+    -- fresh = quests you just accepted: they stay on the tracker until you
+    -- next open the world map, then the zone rules apply (user, Nov 28). Until
+    -- 1.8.14 they went into keep for good, so every quest from every zone
+    -- piled up; move those over once (they clear at the next map open).
+    m.fresh = m.fresh or {}
+    if not m.freshMoved then
+        for id in pairs(m.keep) do m.fresh[id] = true; m.keep[id] = nil end
+        m.freshMoved = true
+    end
+    return m
 end
 
 -- ==========================================
@@ -372,6 +382,7 @@ local function Apply()
     for _, q in ipairs(quests) do inLog[q.id] = true; byIndex[q.index] = q end
     for id in pairs(manual.keep) do if not inLog[id] then manual.keep[id] = nil end end
     for id in pairs(manual.hide) do if not inLog[id] then manual.hide[id] = nil end end
+    for id in pairs(manual.fresh) do if not inLog[id] then manual.fresh[id] = nil end end
 
     -- Which zone to show: the one you're in, or (if it has nothing for you)
     -- the zone you're traveling to, or else the one with most of your quests.
@@ -418,17 +429,18 @@ local function Apply()
 
     -- A quest you just took stays on the tracker even when it belongs to
     -- another zone (user, Nov 27: "new quests disappear from the tracker and
-    -- have to be clicked on in the journal"). Red ones still go.
+    -- have to be clicked on in the journal"), until you next open the world
+    -- map (user, Nov 28). Red ones still go.
     if lastAccepted then
         for _, q in ipairs(quests) do
             if q.id == lastAccepted and not manual.hide[q.id] and Difficulty(q.level) ~= "red" then
-                manual.keep[q.id] = true
+                manual.fresh[q.id] = true
             end
         end
     end
     local want = {}
     for _, q in ipairs(quests) do
-        if not manual.hide[q.id] and (manual.keep[q.id] or Fits(q, focus) or (q.complete and Fits(q, here))) then
+        if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or Fits(q, focus) or (q.complete and Fits(q, here))) then
             want[#want + 1] = q
         end
     end
@@ -460,7 +472,7 @@ local function Apply()
     -- off; say why, once (user's pick 2, Nov 25).
     if lastAccepted then
         for _, q in ipairs(quests) do
-            if q.id == lastAccepted and not inWant[q.id] and not manual.keep[q.id] and Difficulty(q.level) == "red" then
+            if q.id == lastAccepted and not inWant[q.id] and not manual.keep[q.id] and not manual.fresh[q.id] and Difficulty(q.level) == "red" then
                 print(PREFIX .. tostring(q.title) .. " is red for you right now (level " .. tostring(q.level)
                     .. "), so it's off the tracker until you level up. Shift-click it in your quest log to keep it on.")
             end
@@ -537,6 +549,7 @@ local function YouChanged(questID, added)
         return
     end
     local manual = Manual()
+    manual.fresh[questID] = nil
     if added then
         manual.hide[questID] = nil
         manual.keep[questID] = true
@@ -728,6 +741,7 @@ function AetherLedger_Tracker.Explain()
         if q.complete then why[#why + 1] = "ready, hand in: " .. tostring(MapName(turnIn) or "?") end
         why[#why + 1] = "zone: " .. tostring(MapName(home) or "?")
         if manual.keep[q.id] then why[#why + 1] = "pinned by you" end
+        if manual.fresh[q.id] then why[#why + 1] = "just accepted (until you open the map)" end
         if manual.hide[q.id] then why[#why + 1] = "hidden by you" end
         print(string.format("  %s [%d] %s - %s", q.watched and "|cff33dd66tracked|r" or "|cff888888-|r",
             q.level, tostring(q.title), table.concat(why, ", ")))
@@ -749,13 +763,34 @@ if not MODERN and hooksecurefunc and AddQuestWatch and RemoveQuestWatch then
     hooksecurefunc("RemoveQuestWatch", function(index) Changed(index, false) end)
 end
 
+-- Opening the world map ends the "just accepted" stay: the tracker goes back
+-- to your zone's quests (user, Nov 28). The map loads on demand, so this
+-- hooks it at login and again when Blizzard's map addon loads.
+local mapHooked
+local function HookMap()
+    if mapHooked or not (WorldMapFrame and WorldMapFrame.HookScript) then return end
+    mapHooked = true
+    WorldMapFrame:HookScript("OnShow", function()
+        local manual = Manual()
+        if next(manual.fresh) then
+            for id in pairs(manual.fresh) do manual.fresh[id] = nil end
+            ApplySoon(0)
+        end
+    end)
+end
+
 local events = CreateFrame("Frame")
-for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "PLAYER_LEVEL_UP",
+for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "PLAYER_LEVEL_UP",
     "PLAYER_REGEN_ENABLED", "QUEST_WATCH_LIST_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_CONTROL_GAINED" }) do
     pcall(events.RegisterEvent, events, event)
 end
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
+    if event == "ADDON_LOADED" then
+        HookMap()
+        return
+    end
     if event == "PLAYER_LOGIN" then
+        HookMap()
         quietUntil = GetTime() + 10
         -- A first pass soon after a /reload (so the hand-in line shows right
         -- away), and the usual one at 6 s once the quest data has settled.

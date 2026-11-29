@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (19:14)
+Last updated: November 28, 2026 (19:48)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -24,7 +24,7 @@ window, so you rarely need to type a command.
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.2     What an item is for, when you hover it
-  AetherLedger       1.8.13    Where to quest, train and skin next,
+  AetherLedger       1.8.14    Where to quest, train and skin next,
                                with step-by-step travel directions
   AetherPack         1.6.6     Your bags sorted into sections
   AetherChat         1.1.0     Chat with the Aether look, fitted beside
@@ -504,6 +504,10 @@ AetherLedger - where to quest, train and skin next             /ledger
     zone where you turn it in, not where you got it). Red quests (too hard
     for now) are left out until a level-up turns them orange; when one
     you just accepted goes, a chat line says why.
+  - A quest you just accepted stays on the tracker even if it belongs
+    to another zone, until you next open the world map; then the
+    tracker goes back to your zone's quests. Quests you shift-click in
+    the quest log stay on until you take them off.
   - Finished quests from any zone that are handed in somewhere else
     stay at the bottom of the list, under a thin gold line (it shows
     right after a /reload), with a gold check in place of the ? for
