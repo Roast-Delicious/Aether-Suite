@@ -1831,5 +1831,19 @@ level:") and/or weigh log quests more. No answer yet.
   key it by ID). Art: tools/gen_bank_tab_glyphs.py from mock/bank_tab.py.
   Test added in skins_pass2_test. Suite = 27 (baseline). README 14:24.
   UNVERIFIED in game: chest on the bank tab, coin sack on the AH crest.
-- 17:11 FIX READY on branch fix-known-flights (Pathfinder known flight
-  paths; Ledger flew to undiscovered points). See the branch's HANDOFF.
+- 17:11 user: Ledger directions use flight paths Soup hasn't unlocked;
+  wants walking directions instead. CAUSE: Pathfinder DoFlightSync marked
+  EVERY node C_TaxiMap.GetAllTaxiNodes lists, incl. state Unreachable
+  (greyed/undiscovered) -> knownFlights wrong -> Ledger planner flew.
+  FIX READY on branch fix-known-flights (NOT built, needs the go): only
+  Current/Reachable (TaxiNodeGetType CURRENT/REACHABLE) count; each
+  flight-map open makes that continent's list match the map (clears the
+  wrong entries; skipped if nothing matched; keeps the master you stand
+  at). Test tools/pf_known_flights_test.py (fails on old code). At build:
+  bump AetherPathfinder 1.10.0 -> 1.10.1, README.
+- RELEASE SHIPPED Nov 28 17:32 (user "ready to build" 17:31; merged
+  fix-known-flights): AetherPathfinder 1.10.1 known-flights fix (user's
+  case: Ledger "Pick a zone" quest directions used unlocked-not flights;
+  same planner, AetherLedger_Travel.Plan -> Pathfinder FlightMasters).
+  README 17:32. Wrong entries clear on the next flight-map open.
+  UNVERIFIED in game.

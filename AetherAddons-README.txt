@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (14:24)
+Last updated: November 28, 2026 (17:32)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -19,7 +19,7 @@ window, so you rarely need to type a command.
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
-  AetherPathfinder   1.10.0    Trainers, vendors, flight masters and
+  AetherPathfinder   1.10.1    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
@@ -363,7 +363,10 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     yourself.
   - Flight masters you haven't discovered yet have a red ring and
     blink. Open the flight map at any flight master once on each
-    character and the ones you already know stop blinking.
+    character and the ones you already know stop blinking. Only the
+    points you can fly to count as known, so the Ledger's directions
+    never send you to a flight path you haven't unlocked (it walks you
+    there instead).
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
     NPC you talk to or hover (from up to about 28 yards away; the spot
     sharpens when you get closer or talk to it) and every mailbox you
