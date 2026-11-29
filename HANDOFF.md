@@ -2293,3 +2293,4 @@ session notes = baseline; compare against it.
   bottom button = text width + 24 (min 80, Go min 110, max 260), Not now +
   Clean up from the left, Go to + Show Route from the right, 6 apart; the
   window grows past 390 when they don't fit. Test ledger_notice_buttons_test.
+- RELEASE SHIPPED Nov 29 14:55 (user "go"; merged fix-notice-buttons): Ledger 1.10.3.
