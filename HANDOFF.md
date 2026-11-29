@@ -2167,3 +2167,9 @@ session notes = baseline; compare against it.
   nodes; account-wide like quests). Needs a go.
 - 08:31 GITHUB IS BEHIND: push 403 (repo not in session sources); add_repo was
   denied this time. main is 5 commits ahead of origin; push next chance.
+- 08:35 USER: party scanning DROPPED (too complicated, limited reward; agreed).
+  Aether-to-Aether sharing (addon messages) parked until others use Aether.
+  BUG FIX READY FOR NEXT BUILD (not built yet): a quest shared by a party member
+  shows the player as "questnpc" -> Learn would save the player as giver. Fix:
+  Talker() ignores Player- GUIDs (treat as shared: learn objectives/turn-in only).
+  OFFERED: chat line "AetherLedger learned: <quest>" when a quest is learned.
