@@ -1982,3 +1982,11 @@ gives 27 failing scripts on main (baseline).
   API exists, else the map where the spot is farthest from an edge; exact
   tie -> your zone. tracker_objzone_test +4 (2 fail on old code). Push of
   the branch got 403 (main push untested this session).
+- 23:36 USER IDEA: quest suggestions cause too much travel; suggest
+  efficient quest HUBS, chain to chain between zones. Proposed hub
+  planner: cluster givers into hubs; rate = est. XP / (travel + quest
+  time); objective distance; look ahead 2-3 hubs via turn-ins/follow-ups;
+  stay until hub used up; known flights/free boats win ties. "Pick a zone
+  counts by giver zone" fix folds into this. 23:42 DECIDED: show the
+  ROUTE (Now: X -> Next: Y -> ...), do NOT skip elites (user sometimes
+  solos them): keep + label. Next: mockups (Hub + suggestion popup).
