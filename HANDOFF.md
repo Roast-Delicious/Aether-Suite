@@ -1841,3 +1841,9 @@ level:") and/or weigh log quests more. No answer yet.
   wrong entries; skipped if nothing matched; keeps the master you stand
   at). Test tools/pf_known_flights_test.py (fails on old code). At build:
   bump AetherPathfinder 1.10.0 -> 1.10.1, README.
+- RELEASE SHIPPED Nov 28 17:32 (user "ready to build" 17:31; merged
+  fix-known-flights): AetherPathfinder 1.10.1 known-flights fix (user's
+  case: Ledger "Pick a zone" quest directions used unlocked-not flights;
+  same planner, AetherLedger_Travel.Plan -> Pathfinder FlightMasters).
+  README 17:32. Wrong entries clear on the next flight-map open.
+  UNVERIFIED in game.
