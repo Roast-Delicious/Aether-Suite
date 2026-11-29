@@ -2041,3 +2041,17 @@ gives 27 failing scripts on main (baseline).
   (mock/special_quests.py -> out_special_quests.png, _A_zoom): A rows
   with Go (recommended), B grouped Class/Professions, C pick one + one Go.
 - 00:13 CHOSEN: A (rows with Go). Waiting for build go.
+- RELEASE SHIPPED Nov 29 00:20 (user 00:13 "snoop doggy go"; merged
+  special-quests): AetherLedger 1.9.1, AetherHub 1.16.5.
+  * Ledger: SpecialInfo(id) (after MapName!) -> {level, name, what =
+    profession (SKILL_NAMES) or class, giver, place}; popup: new ones once,
+    ALL when forced, up to 3 Go rows under their own heading (notice.text2,
+    laid out below the route steps); API.Special, API.GoQuest. Report(hub)
+    now only rank-ups + skinning.
+  * Hub: "Class & profession quests" band under Your route (4 rows x 42,
+    note line: none / ...and N more / also in the route window); "Zone
+    details" -> "Details".
+  * Tests: ledger_planner_test (+4), hub_route_test (+5); hub_pages and
+    ledger_zones_refresh updated (they read the old Hub report line).
+  Note: the route and special bands reserve fixed space (static page
+  layout), so a short list leaves a gap below it.
