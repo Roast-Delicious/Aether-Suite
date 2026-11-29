@@ -15,7 +15,8 @@ GetNumQuestLogEntries=function() return 0 end
 AetherLedger_Data = {
  [1]={"Here One",14,17,101,50.0,50.0,"Gus","A",0,0,17,1},[2]={"Here Two",14,17,101,51.0,50.5,"Gus","A",0,0,17,1},
  [3]={"East A",14,17,101,80.0,50.0,"Ena","A",0,0,17,1},[4]={"East B",14,17,101,80.5,50.0,"Ena","A",0,0,17,1},
- [5]={"East C",14,18,101,80.0,51.0,"Ena","A",0,0,18,1},[7]={"East Elite",14,19,101,80.2,50.2,"Ena","A",0,0,19,1},
+ [5]={"East C",14,18,101,80.0,51.0,"Ena","A",0,0,18,1},
+ [9]={"Moonglow Vest",12,18,101,60,60,"Lotherias","A",0,0,18,1,nil,nil,nil,"p",165,90},[7]={"East Elite",14,19,101,80.2,50.2,"Ena","A",0,0,19,1},
 }
 AetherLedger_Plan = { [7]={1,101,82,52,101,80.2,50.2} }
 AetherLedger_Zones = {}
@@ -44,5 +45,11 @@ check(L.eval('GOB ~= nil and GOB.stop') == 2, "Go button on the first stop away 
 L.execute('WP=nil; AetherCoords_API={AddWaypoint=function(m,x,y,n) WP={m,x,y,n}; return WP end, RemoveWaypoint=function() end}')
 L.execute('rawget(GOB,"OnClick")(GOB)')
 check(L.eval('WP and WP[4]') == "Quests: Ena", "Go -> waypoint on Ena")
+texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
+check("Class & profession quests" in texts, "band: Class & profession quests")
+check(any("Moonglow Vest" in t and "Leatherworking" in t for t in texts), "row: Moonglow Vest + Leatherworking")
+check(any(t.startswith("Lotherias, ") for t in texts), "row: giver and place")
+check("Details" in texts and "Zone details" not in texts, "Zone details renamed Details")
+check(not any("To pick up in" in t for t in texts), "Details no longer lists a zone's quests")
 print("ALL OK" if ok else "FAILED")
 import sys; sys.exit(0 if ok else 1)

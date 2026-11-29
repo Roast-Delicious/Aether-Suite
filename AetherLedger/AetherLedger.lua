@@ -290,6 +290,26 @@ local function MapName(map)
     return info and info.name or ("map " .. tostring(map))
 end
 
+-- Class and profession quests, for the Hub's "Class & profession quests"
+-- band and the popup (Nov 29: they could only be seen once).
+local SKILL_NAMES = { [129] = "First Aid", [164] = "Blacksmithing", [165] = "Leatherworking", [171] = "Alchemy",
+    [182] = "Herbalism", [185] = "Cooking", [186] = "Mining", [197] = "Tailoring", [202] = "Engineering",
+    [333] = "Enchanting", [356] = "Fishing", [393] = "Skinning", [755] = "Jewelcrafting" }
+local function SpecialInfo(id)
+    local d = DATA[id]
+    if not d then return nil end
+    local what
+    if d[KIND] == "p" then
+        what = SKILL_NAMES[d[SKILL]] or "Profession"
+    else
+        what = (UnitClass and UnitClass("player")) or "Class"
+    end
+    local zone = MapName(d[MAP])
+    local place = AetherLedger_Travel and AetherLedger_Travel.PlaceName and AetherLedger_Travel.PlaceName(d[MAP], d[X] / 100, d[Y] / 100, zone)
+    if place and place ~= zone then place = place .. ", " .. zone else place = zone end
+    return { id = id, level = d[LEVEL], name = d[NAME], kind = d[KIND], what = what, giver = GiverText(id), place = place }
+end
+
 -- The zone you're in (towns, caves and buildings roll up to their zone).
 local function CurrentZone()
     if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
@@ -575,6 +595,32 @@ local function Report(hub)
     if not r then return "Not checked yet." end
     local lines = {}
     local here = r.here
+    -- hub: only what the Quests & Mobs page doesn't show elsewhere (your
+    -- route and the class & profession quests have their own bands, Nov 29)
+    if hub then
+        for _, item in ipairs(r.rankUps or {}) do
+            if #lines > 0 then lines[#lines + 1] = " " end
+            lines[#lines + 1] = RankUpText(item, r.level)
+        end
+        local sk = r.skinning
+        if sk then
+            if #lines > 0 then lines[#lines + 1] = " " end
+            lines[#lines + 1] = string.format("Skinning %d/%d: you can skin mobs up to level %d.", sk.rank, sk.max, sk.maxMob)
+            if #sk.zones == 0 then
+                lines[#lines + 1] = "  No known spot near your level; beasts close to level " .. sk.maxMob .. " give skill-ups."
+            end
+            for i = 1, math.min(3, #sk.zones) do
+                local z, names = sk.zones[i], {}
+                for j = 1, math.min(3, #z.mobs) do
+                    local mob = z.mobs[j]
+                    names[#names + 1] = mob[3] .. " (" .. (mob[1] == mob[2] and mob[1] or (mob[1] .. "-" .. mob[2])) .. ")"
+                end
+                lines[#lines + 1] = "  " .. MapName(z.map) .. ": " .. table.concat(names, ", ")
+            end
+        end
+        if #lines == 0 then return "No training or skinning reminders right now." end
+        return table.concat(lines, "\n")
+    end
     lines[#lines + 1] = string.format("Level %d in %s: %s.", r.level, r.current and MapName(r.current) or "?",
         here and (#here.quests .. (#here.quests == 1 and " quest" or " quests") .. " to pick up here") or "nothing to pick up here")
     if not hub then
@@ -848,6 +894,9 @@ local function BuildNotice()
     notice.text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     notice.text:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
     notice.text:SetJustifyH("LEFT")
+    notice.text2 = notice:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    notice.text2:SetJustifyH("LEFT")
+    notice.text2:Hide()
     -- right: Go to <next hub>, Show Route; left: Not now, Clean up
     local goRoute = AetherButton(notice)
     goRoute:SetSize(150, 22)
@@ -1114,7 +1163,19 @@ function AetherLedger_PlaceBeside(frame, defaultPoint, key)
 end
 
 local function LayoutNotice()
-    local y = -36 - notice.text:GetStringHeight() - 10
+    local y = -36 - (notice.text:GetText() ~= "" and (notice.text:GetStringHeight() + 10) or 0)
+    if notice.steps and notice.steps:IsShown() then
+        notice.steps:ClearAllPoints()
+        notice.steps:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y - 2)
+        notice.steps:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
+        y = y - 2 - (notice.stepsHeight or 0) - 8
+    end
+    if notice.text2:IsShown() then
+        notice.text2:ClearAllPoints()
+        notice.text2:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y)
+        notice.text2:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
+        y = y - notice.text2:GetStringHeight() - 8
+    end
     for _, row in ipairs(notice.rows) do
         if row.action then
             row:ClearAllPoints()
@@ -1123,19 +1184,15 @@ local function LayoutNotice()
             y = y - 28
         end
     end
-    if notice.steps and notice.steps:IsShown() then
-        notice.steps:ClearAllPoints()
-        notice.steps:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y - 2)
-        notice.steps:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
-        y = y - 2 - (notice.stepsHeight or 0) - 6
-    end
     notice:SetHeight(-y + 46)              -- room for the buttons at the bottom
 end
 
-local function ShowNotice(lines, rows, cleanup, route)
+local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
     if not notice then BuildNotice() end
     notice.go:SetShown(cleanup and true or false)
     notice.text:SetText(table.concat(lines, "\n\n"))
+    notice.text2:SetText(rowsHeader or "")
+    notice.text2:SetShown(rowsHeader ~= nil)
     for i, row in ipairs(notice.rows) do
         local z = rows and rows[i]
         row.action = z and z.action
@@ -1199,7 +1256,7 @@ local function Suggest(force, level)
     db.told[key] = told
     local lines = {}
 
-    local rows, newQuestRow = {}, nil
+    local rows = {}
     -- The quest route (hub to hub, Nov 28; it replaced "Pick a zone"): offered
     -- when the hub you're at is nearly done, once per next hub and level.
     local route = lastRoute
@@ -1226,20 +1283,27 @@ local function Suggest(force, level)
             lines[#lines + 1] = RankUpText(item, report.level)
         end
     end
-    local new = {}
+    -- Class and profession quests: new ones once by themselves; all of them
+    -- when you ask (Show Route Now, /ledger check), each with a Go button.
+    local new, list = {}, {}
     for _, id in ipairs(report.special or {}) do
         if not told["q:" .. id] then new[#new + 1] = id end
         told["q:" .. id] = true
     end
-    if #new == 1 then
-        local d = DATA[new[1]]
-        lines[#lines + 1] = string.format("New %s quest: %s, from %s in %s.",
-            d[KIND] == "c" and "class" or "profession", d[NAME], GiverText(new[1]), MapName(d[MAP]))
-        newQuestRow = { text = "[" .. d[LEVEL] .. "] " .. d[NAME] .. " (" .. MapName(d[MAP]) .. ")",
-            action = function() GoToQuest(new[1]) end }
-    elseif #new > 1 then
-        lines[#lines + 1] = #new .. (firstTime and " class and profession quests are" or " new class and profession quests are")
-            .. " available. Show quests lists them."
+    if force then list = report.special or {} else list = new end
+    local specialRows, rowsHeader = {}, nil
+    for i = 1, math.min(3, #list) do
+        local q = SpecialInfo(list[i])
+        if q then
+            specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)", q.level, q.name, q.what, q.place),
+                action = function() GoToQuest(q.id) end }
+        end
+    end
+    if #list > 0 then
+        local head = force and "Class and profession quests:" or (#list == 1 and "New class or profession quest:"
+            or "New class and profession quests:")
+        if #list > 3 then head = head:gsub(":$", "") .. " (" .. (#list - 3) .. " more on AetherHub's Quests & Mobs page):" end
+        rowsHeader = head
     end
 
     -- Quests in your log that turned gray: mention each one once.
@@ -1256,9 +1320,9 @@ local function Suggest(force, level)
     end
 
     if routeHeader then lines[#lines + 1] = routeHeader end
-    if newQuestRow then rows[#rows + 1] = newQuestRow end
-    if #lines == 0 then return end
-    ShowNotice(lines, #rows > 0 and rows or nil, #gray > 0, routeHeader and route and route[1] and route or nil)
+    rows = specialRows
+    if #lines == 0 and not rowsHeader then return end
+    ShowNotice(lines, #rows > 0 and rows or nil, #gray > 0, routeHeader and route and route[1] and route or nil, rowsHeader)
 end
 
 -- ==========================================
@@ -1453,6 +1517,17 @@ AetherLedger_API = {
         return lastRoute, routeError
     end,
     PlanAgain = function() pcall(Check); return lastRoute end,
+    -- Class and profession quests you can pick up now (Hub band, Nov 29).
+    Special = function()
+        if not lastReport or lastReport.level ~= UnitLevel("player") then pcall(Check) end
+        local list = {}
+        for _, id in ipairs(lastReport and lastReport.special or {}) do
+            local q = SpecialInfo(id)
+            if q then list[#list + 1] = q end
+        end
+        return list
+    end,
+    GoQuest = function(id) GoToQuest(id) end,
     -- Waypoint and directions to a stop's busiest quest giver.
     GoStop = function(i)
         local stop = lastRoute and lastRoute[i]

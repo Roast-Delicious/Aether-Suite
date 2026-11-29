@@ -134,5 +134,5 @@ check("Dancing character (click it for an emote, drag to turn it)" not in L.eval
 # waypoints all removed -> the Map page is rebuilt with room for one row only
 L.execute('AetherCoordsDB.waypoints = {}; AetherHub_Toggle("Map"); AetherHub_RebuildPage("Map")')
 check(any(isinstance(t, str) and t.endswith("No waypoints yet.|r") for t in L.eval('ALLTEXT').values()), "no waypoints: one line, 'No waypoints yet.'")
-check("Zone details" in L.eval('ALLTEXT').values(), "Quests & Mobs: the long zone report has its own band at the bottom")
+check("Details" in L.eval("ALLTEXT").values(), "Quests & Mobs: the Details band (rank-ups, skinning) at the bottom")
 print("ALL OK" if ok else "FAILED")
