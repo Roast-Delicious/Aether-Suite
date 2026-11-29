@@ -5,7 +5,7 @@ L.execute('USED={}; for _,o in ipairs(ALL) do if o.tex and type(o.tex)=="string"
 L.execute('MASKS={}; for _,o in ipairs(ALL) do if o.kind=="Mask" and o.tex and tostring(o.tex):find("AetherFrames") then MASKS[#MASKS+1]=o.tex end end')
 used=[k for k in L.eval('USED').keys()]
 masks=[L.eval('MASKS')[i] for i in range(1,len(L.eval('MASKS'))+1)]
-media='/home/claude/brand/AetherFrames/Media/'
+media='/home/claude/brand/AetherHub/Media/'
 missing=[u for u in used+masks if not os.path.exists(media+u.split('\\')[-1]+'.tga')]
 print("art files used:", len(set(used+masks)), "| missing:", missing)
 # fill rects vs the generator's

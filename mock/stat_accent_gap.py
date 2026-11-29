@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 B='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; R='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-MED='/home/claude/brand/AetherFrames/Media/'
+MED='/home/claude/brand/AetherHub/Media/'
 S=1.58; GOLD=(255,176,0); W=(255,255,255); GRN=(30,255,0)
 def tint(name,px,col):
     a=np.array(Image.open(MED+name).convert('RGBA').resize((px,px),Image.LANCZOS))[...,3]

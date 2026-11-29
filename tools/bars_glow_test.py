@@ -20,7 +20,7 @@ UIParent = New()
 hooksecurefunc = function(obj, name, fn) local o=obj[name]; obj[name]=function(...) local r={o(...)}; fn(...); return table.unpack(r) end end
 ''')
 src = open('/home/claude/brand/AetherBars/AetherBars.lua').read()
-start = src.index('-- READY GLOW'); end_ = src.index('local function StyleButton(button)')
+start = src.index('-- COOLDOWN GLOW'); end_ = src.index('local function StyleButton(button)')
 L.execute('local db = { readyGlow = true }\nDBREF = db\n' + "--" + src[start:end_] + '\nWatch = WatchCooldown')
 L.execute('''
 btn = New(); cd = New()

@@ -15,7 +15,7 @@
 -- the tracker updates. Turn it off in AetherHub (AetherLedger tab).
 -- ==========================================
 
-local MEDIA = "Interface\\AddOns\\AetherLedger\\Media\\"
+local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GOLD  = { 1, 0.69, 0 }
 local NAVY  = { 0.075, 0.157, 0.29 }

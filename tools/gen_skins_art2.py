@@ -16,7 +16,7 @@ from gen_skins_art import write_rgba, white_alpha
 import roles
 from talent_details import bevel
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/aether-repo/AetherSkins/Media'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/aether-repo/AetherHub/Media'
 GOLD = (255, 176, 0); BLUE = (77, 166, 255); GRAY = (130, 134, 144)
 
 def glyph_tga(kind, size=128):

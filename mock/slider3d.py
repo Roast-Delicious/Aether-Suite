@@ -77,7 +77,7 @@ sheet.convert('RGB').save('/home/claude/aether-repo/mock/out_slider.png'); print
 # the arrows replaced by our 3D gold chevron accents (up / down), shown on
 # the new quest page and on the Reputation list.
 from PIL import Image as _I
-MED = '/home/claude/aether-repo/AetherSkins/Media/'
+MED = '/home/claude/aether-repo/AetherHub/Media/'
 def chev(name, size):
     from gen_skins_art import write_rgba
     im = _I.open(MED + 'chev3d_' + name + '.tga').convert('RGBA')

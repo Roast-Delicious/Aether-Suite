@@ -11,7 +11,7 @@ K = 1.55; SS = 2; U = K * SS          # UI unit -> px on the big canvas
 GOLD = (255, 176, 0); BLUE = (77, 166, 255); DIM = (170, 176, 188); WHITE = (255, 255, 255)
 GREEN = (34, 230, 80); RED = (240, 94, 84); BG = (13, 15, 23)
 Q = {2: (30, 255, 0), 3: (0, 112, 221), 4: (163, 53, 238)}
-MEDIA = '/home/claude/aether-repo/AetherPack/Media/'
+MEDIA = '/home/claude/aether-repo/AetherHub/Media/'
 BUTTON, GAP, PAD, COLS, ROW_H = 37, 2, 10, 10, 15
 KINDS = ['sack', 'jar', 'flask', 'bread', 'pole', 'bandage', 'box', 'spool', 'pick']
 random.seed(4)

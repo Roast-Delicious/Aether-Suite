@@ -13,5 +13,5 @@ N = size * S
 a = Image.new('L', (N, N), 0); ns["open_book"](ImageDraw.Draw(a), N)
 a = a.resize((size, size), Image.LANCZOS)
 im = Image.new('RGBA', (size, size), (255, 255, 255, 0)); im.putalpha(a)
-write_rgba('../AetherSkins/Media/gl_openbook.tga', im)
+write_rgba('../AetherHub/Media/gl_openbook.tga', im)
 print("ok gl_openbook")

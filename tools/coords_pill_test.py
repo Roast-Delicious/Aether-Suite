@@ -23,8 +23,8 @@ for _, t in ipairs(TEXS) do if t.tex and tostring(t.tex):find("pill_cap") then M
 CAPS, LINES = 0, 0
 for _, t in ipairs(TEXS) do
   if t.owner == MINI then
-    if t.tex == "Interface\\\\AddOns\\\\AetherCoords\\\\Media\\\\pill_cap" then CAPS = CAPS + 1 end
-    if t.tex == "Interface\\\\AddOns\\\\AetherCoords\\\\Media\\\\pill_capline" then LINES = LINES + 1 end
+    if t.tex == "Interface\\\\AddOns\\\\AetherHub\\\\Media\\\\pill_cap" then CAPS = CAPS + 1 end
+    if t.tex == "Interface\\\\AddOns\\\\AetherHub\\\\Media\\\\pill_capline" then LINES = LINES + 1 end
   end
 end
 ''')

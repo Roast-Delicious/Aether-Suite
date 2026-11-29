@@ -54,7 +54,7 @@ for t in texs:
     if 'WHITE' in t.file.upper(): al=np.ones((ph,pw),np.float32)
     else:
         name=t.file.split('\\')[-1]
-        im=Image.open('/home/claude/brand/AetherBars/Media/%s.tga'%name).convert('RGBA')
+        im=Image.open('/home/claude/brand/AetherHub/Media/%s.tga'%name).convert('RGBA')
         if t.tc:
             l2,r2,t2,b2=[t.tc[k] for k in (1,2,3,4)]
             iw=im.width

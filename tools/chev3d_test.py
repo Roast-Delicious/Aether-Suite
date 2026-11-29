@@ -13,7 +13,7 @@ flat_gold = [f for f, s in lua.items() if re.search(r'win_chev_gold|chev(58|80)_
 expect("no flat gold chevron art loaded anywhere: %s" % [os.path.relpath(f, BRAND) for f in flat_gold], not flat_gold)
 # window pattern: gold3d never rotated, white tint
 win = [f for f, s in lua.items() if 'chev3d_" .. ({ top = "up"' in s]
-expect("all 10 window chevron blocks use chev3d (%d)" % len(win), len(win) == 10)   # + AetherChat copy window (Nov 27)
+expect("the one shared window frame (AetherHub) uses chev3d (%d)" % len(win), len(win) == 1)   # Nov 29: one copy, in AetherHub
 for f in win:
     s = lua[f]
     expect(os.path.relpath(f, BRAND) + ": gold not rotated, white tint",
@@ -25,9 +25,9 @@ fr = lua[BRAND + 'AetherFrames/AetherFrames.lua']
 expect("frame crests: gold3d art, white, no flip; mirrored swaps left/right",
        '"_gold3d", { 1, 1, 1 }' in fr and 'box, box, false)' in fr and '(dir == "left" and "right")' in fr)
 # every texture the code can ask for exists
-for addon in ['AetherBars', 'AetherCoords', 'AetherFrames', 'AetherHub', 'AetherItemID', 'AetherLedger', 'AetherMeter', 'AetherPack', 'AetherSkins']:
+for addon in ['AetherHub']:   # Nov 29: all art lives in AetherHub\Media
     miss = [d for d in ('up', 'right', 'down', 'left') if not os.path.exists(BRAND + addon + '/Media/chev3d_%s.tga' % d)]
     expect(addon + ": chev3d art for all four directions", not miss)
-miss = [(S, d) for S in (58, 80) for d in ('up', 'right', 'down', 'left') if not os.path.exists(BRAND + 'AetherFrames/Media/chev%d_%s_gold3d.tga' % (S, d))]
+miss = [(S, d) for S in (58, 80) for d in ('up', 'right', 'down', 'left') if not os.path.exists(BRAND + 'AetherHub/Media/chev%d_%s_gold3d.tga' % (S, d))]
 expect("AetherFrames: crest chev58/chev80 gold3d art, all directions", not miss)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

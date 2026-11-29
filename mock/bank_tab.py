@@ -84,7 +84,7 @@ def tab_img(fn, size, S=6):
 shot = Image.open(src).convert('RGBA')
 BOX = (736, 154, 814, 229)            # Blizzard's chest tab on the screenshot
 size = BOX[2] - BOX[0]
-font = ImageFont.truetype('/home/claude/aether-repo/AetherFrames/Media/FiraSans-Bold.ttf', 22)
+font = ImageFont.truetype('/home/claude/aether-repo/AetherHub/Media/Fonts/FiraSans-Bold.ttf', 22)
 
 # actual size: the window's right part with each option
 crop = (430, 40, 835, 330)

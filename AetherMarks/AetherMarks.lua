@@ -72,9 +72,8 @@ end
 
 local function LoadSettings()
     local merged = {}
-    -- QuarryMarks* hold settings from before the rename (present only right after migrating).
-    local sources = { QuarryMarksCharDB, QuarryMarksDB, AetherMarksCharDB, AetherMarksDB }
-    for i = 1, 4 do              -- not ipairs: it stops at the first nil
+    local sources = { AetherMarksCharDB, AetherMarksDB }
+    for i = 1, 2 do              -- not ipairs: it stops at the first nil
         local source = sources[i]
         if type(source) == "table" then
             for k, v in pairs(source) do
@@ -88,7 +87,6 @@ local function LoadSettings()
     db = merged
     AetherMarksDB = db
     AetherMarksCharDB = db
-    QuarryMarksDB, QuarryMarksCharDB = nil, nil
 end
 
 -- ==========================================

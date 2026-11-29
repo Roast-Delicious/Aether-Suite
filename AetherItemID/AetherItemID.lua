@@ -405,136 +405,7 @@ end
 
 -- The Aether window look (same as AetherHub): soft blue halo, inner frame line,
 -- title strip with a gold underline, gold corner brackets and a gold gem.
-local function AetherDecorate(frame, titleHeight)
-    if frame.aetherTrim then return end
-    frame.aetherTrim = true
-    -- The Aether window look: rounded corners, a blue edge with a fine inner
-    -- line, a soft blue glow, a navy title strip with a gold underline, and
-    -- gold chevrons at 12, 3, 6 and 9. Smooth images (Media\win_*), so it
-    -- stays crisp at any UI scale.
-    local MEDIA, WHITE = "Interface\\AddOns\\AetherItemID\\Media\\", "Interface\\Buttons\\WHITE8X8"
-    local R, IN, GLOW = 8, 3, 6.7          -- corner radius, inner line inset, glow width
-    local function Tex(layer, sub, file, c)
-        local t = frame:CreateTexture(nil, layer, nil, sub)
-        t:SetTexture(file)
-        t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
-        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-        return t
-    end
-    -- corner images are drawn as the top-left corner; flip them for the others
-    local FLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
-    local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
-    -- A rounded shape: a corner image at each corner, plus straight pieces.
-    -- line = thickness for an outline (nil: a solid fill); inset = distance in.
-    local function Shape(layer, sub, file, color, inset, line)
-        local parts = {}
-        local function Add(t) parts[#parts + 1] = t; return t end
-        for _, c in ipairs(CORNERS) do
-            local t = Add(Tex(layer, sub, MEDIA .. file, color))
-            local f = FLIP[c]
-            t:SetTexCoord(f[1], f[2], f[3], f[4])
-            t:SetSize(R, R)
-            t:SetPoint(c, frame, c, 0, 0)
-        end
-        if line then
-            local t = Add(Tex(layer, sub, WHITE, color))       -- top
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, -inset); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -R, -inset); t:SetHeight(line)
-            t = Add(Tex(layer, sub, WHITE, color))             -- bottom
-            t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", R, inset); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -R, inset); t:SetHeight(line)
-            t = Add(Tex(layer, sub, WHITE, color))             -- left
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", inset, R); t:SetWidth(line)
-            t = Add(Tex(layer, sub, WHITE, color))             -- right
-            t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -inset, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, R); t:SetWidth(line)
-        else
-            local t = Add(Tex(layer, sub, WHITE, color))       -- middle, full height
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -R, 0)
-            t = Add(Tex(layer, sub, WHITE, color))             -- left side, between the corners
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, R); t:SetWidth(R)
-            t = Add(Tex(layer, sub, WHITE, color))             -- right side
-            t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, R); t:SetWidth(R)
-        end
-        return parts
-    end
-
-    -- The window's own (square) backdrop becomes the rounded fill and edge, in
-    -- the same colors; later color changes go to the rounded pieces.
-    local bg, edge = { 0.05, 0.05, 0.05, 0.95 }, { 0.3, 0.7, 1, 1 }
-    if frame.GetBackdrop and frame:GetBackdrop() then
-        local r, g, b, a = frame:GetBackdropColor()
-        if r then bg = { r, g, b, a or 1 } end
-        r, g, b, a = frame:GetBackdropBorderColor()
-        if r then edge = { r, g, b, a or 1 } end
-        frame:SetBackdrop(nil)
-    end
-    local fill = Shape("BACKGROUND", -7, "win_round_fill", bg, 0, nil)
-    local outline = Shape("BORDER", 3, "win_round_line", edge, 0, 1)
-    Shape("BORDER", 1, "win_round_inner", { 0.3, 0.65, 1, 0.3 }, IN, 1)
-    local function Paint(parts, r, g, b, a) for _, t in ipairs(parts) do t:SetVertexColor(r, g, b, a or 1) end end
-    frame.SetBackdropColor = function(_, r, g, b, a) bg = { r, g, b, a or 1 }; Paint(fill, r, g, b, a) end
-    frame.SetBackdropBorderColor = function(_, r, g, b, a) edge = { r, g, b, a or 1 }; Paint(outline, r, g, b, a) end
-    frame.GetBackdropColor = function() return bg[1], bg[2], bg[3], bg[4] end
-    frame.GetBackdropBorderColor = function() return edge[1], edge[2], edge[3], edge[4] end
-
-    -- Soft blue glow just outside, brightest at the edge, following the corners.
-    local BLUE = { 0.3, 0.65, 1, 0.42 }
-    local function Glow(file, l, r, t, b)
-        local g = Tex("BACKGROUND", -8, MEDIA .. file, BLUE)
-        g:SetTexCoord(l, r, t, b)
-        return g
-    end
-    local t = Glow("win_glow_v", 0, 1, 1, 0)          -- top
-    t:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -R, 0); t:SetHeight(GLOW)
-    t = Glow("win_glow_v", 0, 1, 0, 1)                -- bottom
-    t:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", R, 0); t:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -R, 0); t:SetHeight(GLOW)
-    t = Glow("win_glow_h", 1, 0, 0, 1)                -- left
-    t:SetPoint("TOPRIGHT", frame, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", 0, R); t:SetWidth(GLOW)
-    t = Glow("win_glow_h", 0, 1, 0, 1)                -- right
-    t:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 0, R); t:SetWidth(GLOW)
-    for _, c in ipairs(CORNERS) do
-        local f = FLIP[c]
-        t = Glow("win_rglow_c", f[1], f[2], f[3], f[4])
-        t:SetSize(GLOW + R, GLOW + R)
-        t:SetPoint(c, frame, c, c:find("LEFT") and -GLOW or GLOW, c:find("TOP") and GLOW or -GLOW)
-    end
-
-    -- Title strip (navy, rounded at the top) with a gold underline.
-    if titleHeight and titleHeight > R then
-        local NAVY = { 0.075, 0.157, 0.29, 1 }
-        local S = IN + 1
-        for _, c in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
-            local f = FLIP[c]
-            t = Tex("BORDER", 0, MEDIA .. "win_round_strip", NAVY)
-            t:SetTexCoord(f[1], f[2], f[3], f[4]); t:SetSize(R, R); t:SetPoint(c, frame, c, 0, 0)
-        end
-        t = Tex("BORDER", 0, WHITE, NAVY)                 -- top band between the rounded corners
-        t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, -S); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -R, -S); t:SetHeight(R - S)
-        t = Tex("BORDER", 0, WHITE, NAVY)                 -- the rest, full width
-        t:SetPoint("TOPLEFT", frame, "TOPLEFT", S, -R); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S, -R); t:SetHeight(titleHeight - R)
-        local line = Tex("BORDER", 2, WHITE, { 1, 0.69, 0, 0.7 })
-        line:SetPoint("TOPLEFT", frame, "TOPLEFT", S, -titleHeight); line:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S, -titleHeight)
-        line:SetHeight(1)
-    end
-
-    -- One gold chevron, centered on the top edge, 3 px out (the bottom and
-    -- side ones were dropped Nov 27: fewer chevrons). frame.aetherChevrons.top
-    -- lets a docked window hide it.
-    frame.aetherChevrons = {}
-    for _, c in ipairs({ { "top", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
-        local set = {}
-        for _, g in ipairs({ { "dark", { 0.04, 0.05, 0.07, 1 }, 6 }, { "gold", { 1, 0.69, 0, 1 }, 7 } }) do
-            -- the gold is the 3D bevel, baked per direction and lit from the
-            -- top-right, so it's never rotated; the dark backing still turns
-            local gold3d = g[1] == "gold"
-            local ch = Tex("OVERLAY", g[3], MEDIA .. (gold3d and ("chev3d_" .. ({ top = "up", bottom = "down", left = "left", right = "right" })[c[1]]) or ("win_chev_" .. g[1])),
-                gold3d and { 1, 1, 1, 1 } or g[2])
-            ch:SetSize(c[6], c[6])
-            ch:SetPoint("CENTER", frame, c[2], c[3], c[4])
-            if not gold3d and c[5] ~= 0 and ch.SetRotation then ch:SetRotation(c[5]) end   -- positive turns counter-clockwise
-            set[#set + 1] = ch
-        end
-        frame.aetherChevrons[c[1]] = set
-    end
-end
+local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether window frame (AetherHub)
 
 local window = CreateFrame("Frame", "AetherItemIDFrame", UIParent, "BackdropTemplate")
 window:SetFrameStrata("TOOLTIP")
@@ -767,10 +638,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
         -- The per-character copy first (WoW Forever may not load account-wide
         -- settings back), then the account-wide one.
         local saved
-        -- AetherLensDB / AetherLensCharDB hold settings and learned recipes from
-        -- before the rename (AetherLens); they're used once and then cleared.
-        local sources = { AetherItemIDCharDB, AetherItemIDDB, AetherLensCharDB, AetherLensDB }
-        for i = 1, 4 do
+        local sources = { AetherItemIDCharDB, AetherItemIDDB }
+        for i = 1, 2 do
             local source = sources[i]
             if type(source) == "table" and next(source) then saved = source; break end
         end
@@ -780,7 +649,6 @@ events:SetScript("OnEvent", function(_, event, arg1)
         end
         db = saved
         AetherItemIDDB, AetherItemIDCharDB = db, db
-        AetherLensDB, AetherLensCharDB = nil, nil
     elseif not db then
         return
     elseif event == "CRAFT_SHOW" or event == "CRAFT_UPDATE" then

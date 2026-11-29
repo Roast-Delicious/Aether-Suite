@@ -18,7 +18,7 @@
 -- combat are skinned right after it. /skins windows off + /reload turns it
 -- all off.
 
-local MEDIA = "Interface\\AddOns\\AetherSkins\\Media\\"
+local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GOLD  = { 1, 0.69, 0 }
 local BLUE  = { 0.3, 0.65, 1 }

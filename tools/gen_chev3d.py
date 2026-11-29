@@ -66,7 +66,7 @@ if __name__ == '__main__':
     win = bake(BRAND + 'AetherHub/Media/win_chev_gold.tga')
     if '--check' in sys.argv:
         for d, _ in DIRS:
-            a = np.array(win[d]).astype(int); b = np.array(Image.open(BRAND + 'AetherSkins/Media/chev3d_%s.tga' % d).convert('RGBA')).astype(int)
+            a = np.array(win[d]).astype(int); b = np.array(Image.open(BRAND + 'AetherHub/Media/chev3d_%s.tga' % d).convert('RGBA')).astype(int)
             print(d, 'max diff', np.abs(a - b).max(), 'mean', round(np.abs(a - b).mean(), 3))
         sys.exit()
     for addon in WINDOW_ADDONS:
@@ -76,6 +76,6 @@ if __name__ == '__main__':
     # so bake each one as drawn, with the light already in screen space.
     for S in (58, 80):
         for d, _ in DIRS:
-            art = bake_as_is(BRAND + 'AetherFrames/Media/chev%d_%s_gold.tga' % (S, d), 128)
-            write_rgba_tga(BRAND + 'AetherFrames/Media/chev%d_%s_gold3d.tga' % (S, d), art)
+            art = bake_as_is(BRAND + 'AetherHub/Media/chev%d_%s_gold.tga' % (S, d), 128)
+            write_rgba_tga(BRAND + 'AetherHub/Media/chev%d_%s_gold3d.tga' % (S, d), art)
     print('baked')

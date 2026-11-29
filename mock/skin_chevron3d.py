@@ -8,7 +8,7 @@ from PIL import Image
 import skins_lib as SL, skin_minimap as MM
 
 GOLD = np.array(SL.GOLD, np.float32); CREAM = np.array((255, 236, 196), np.float32)
-SRC = '/home/claude/brand/AetherSkins/Media/'
+SRC = '/home/claude/brand/AetherHub/Media/'
 
 def shape(n=512):
     a = Image.open(SRC + 'win_chev_gold.tga').split()[3].resize((n, n), Image.BICUBIC)

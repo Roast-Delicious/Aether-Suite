@@ -307,7 +307,7 @@ end
 -- zone, a summary (quests, elite in purple, turn-ins in Aether blue, levels)
 -- and the travel to the next stop. compact = the popup's one-line rows.
 -- makeGo(row) (optional) returns a button placed on the first stop away.
-local MEDIA = "Interface\\AddOns\\AetherLedger\\Media\\"
+local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local C = { gold = { 1, 0.69, 0 }, blue = { 0.3, 0.65, 1 }, navy = { 0.075, 0.157, 0.29 },
             line = { 0.18, 0.41, 0.63 } }
 local HEX = { dim = "969cab", light = "bec4d2", white = "ffffff", gold = "ffb000", blue = "4da6ff",

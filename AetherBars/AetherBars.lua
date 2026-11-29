@@ -1334,7 +1334,7 @@ local function MakeTrim(m)
     p.gem = {}
     for _, g in ipairs({}) do   -- was dark + gold 3D chevron
         local t = p:CreateTexture(nil, "OVERLAY", nil, g[5])
-        t:SetTexture("Interface\\AddOns\\AetherBars\\Media\\" .. (g[1] == "gold" and "chev3d_up" or "win_chev_dark"))
+        t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\" .. (g[1] == "gold" and "chev3d_up" or "win_chev_dark"))
         t:SetVertexColor(g[2], g[3], g[4], 1)
         if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
         t:SetSize(18.7 * m, 18.7 * m); t:SetPoint("CENTER", p, "TOP", 0, 2 * m)
@@ -1953,7 +1953,7 @@ end
 -- work). Navy = XP earned, bright blue = your rested bonus ahead of it, faint
 -- gold ticks every 5%, a gold mark where you are, and gold chevrons at 12, 3,
 -- 6 and 9 sized from the bar's height (sides 175%, top and bottom 130%).
-local XP_MEDIA = "Interface\\AddOns\\AetherBars\\Media\\"
+local XP_MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local XPC = {
     edge = { 0.3, 0.65, 1, 1 }, gap = { 0.04, 0.05, 0.07, 1 }, back = { 0.04, 0.05, 0.07, 1 },
     earned = { 0.11, 0.29, 0.59, 1 }, rested = { 0.3, 0.65, 1, 0.85 }, gold = { 1, 0.69, 0, 1 },
@@ -2204,12 +2204,11 @@ f:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
 f:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
-        -- CleanBarsDB holds settings from before the rename (present only right after
-        -- migrating). Then the per-character copy (WoW Forever may not load account-wide
+        -- The per-character copy (WoW Forever may not load account-wide
         -- settings back), then the account-wide one.
         local saved
-        local sources = { CleanBarsDB, AetherBarsCharDB, AetherBarsDB }
-        for i = 1, 3 do              -- not ipairs: it stops at the first nil
+        local sources = { AetherBarsCharDB, AetherBarsDB }
+        for i = 1, 2 do              -- not ipairs: it stops at the first nil
             local source = sources[i]
             if type(source) == "table" and next(source) then saved = source; break end
         end
@@ -2228,7 +2227,6 @@ f:SetScript("OnEvent", function(_, event, arg1)
             db.sideFix1134 = true
         end
         AetherBarsDB, AetherBarsCharDB = db, db
-        CleanBarsDB = nil
         if type(db.xp) ~= "table" then db.xp = {} end
     elseif event == "PLAYER_ENTERING_WORLD" then
         -- Put everything in its saved place right away, while the loading

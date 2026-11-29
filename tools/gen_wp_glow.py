@@ -21,4 +21,4 @@ t = np.clip((r - edge) / (1 - edge), 0, 1)
 a = np.where(r < edge, 1.0, (1 - t) ** 2.2)   # soft falloff, zero at the rim
 a = a.reshape(N, SS, N, SS).mean(axis=(1, 3))
 write_tga(sys.argv[1] if len(sys.argv) > 1 else
-          '/home/claude/brand/AetherCoords/Media/wp_glow.tga', a)
+          '/home/claude/brand/AetherHub/Media/wp_glow.tga', a)

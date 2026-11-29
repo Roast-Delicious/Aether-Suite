@@ -1,7 +1,7 @@
 # Normalize backgrounds: three layers, one color each
 from PIL import Image, ImageDraw
 from talent_details import F
-MED='/home/claude/aether-repo/AetherSkins/Media/'
+MED='/home/claude/aether-repo/AetherHub/Media/'
 GOLD=(255,176,0); BLUE=(77,166,255); NAVY=(19,40,74); FRAME=(12,14,19); PAGE=(35,75,115); TEXT=(230,236,245); DIM=(170,176,188)
 def win(page):
     W,H=340,300; im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)

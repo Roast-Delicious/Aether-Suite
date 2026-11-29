@@ -2,10 +2,10 @@
 ## Title: AetherItemID
 ## Notes: (Formerly AetherLens.) Hover an item in your bags or bank to see the quests that need it, the professions that craft with it, whether it's soulbound, how many you have and its vendor price.
 ## Author: Aether
-## Version: 1.2.2
-## OptionalDeps: AetherHub
-## SavedVariables: AetherItemIDDB, AetherLensDB
-## SavedVariablesPerCharacter: AetherItemIDCharDB, AetherLensCharDB
+## Version: 1.2.3
+## Dependencies: AetherHub
+## SavedVariables: AetherItemIDDB
+## SavedVariablesPerCharacter: AetherItemIDCharDB
 
 AetherItemID_Data.lua
 AetherItemID.lua

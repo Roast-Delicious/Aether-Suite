@@ -61,6 +61,12 @@ C_Item={GetItemInfoInstant=function(id) return id,nil,nil,nil,nil,CLS[id],0 end,
 ''')
 
 import sys
+if len(sys.argv) < 2:   # no scenario named: run them all (Nov 29 cleanup)
+    import subprocess
+    for c in ("WARLOCK", "MAGE", "REAGENTBAG", "SOULREAGENT", "HUNTER"):
+        print("== " + c); sys.stdout.flush()
+        subprocess.run([sys.executable, __file__, c])
+    sys.exit(0)
 CLASS=sys.argv[1]
 if CLASS=="WARLOCK":
     L.execute("""CLASS='WARLOCK'; ITEMS={[0]={{1,'Soul Shard',15,1,6265,1},{2,'Soul Shard',15,1,6265,1},{3,'Infernal Stone',15,1,5565,2},{4,'Linen Cloth',7,1,2589,10}},[1]={{1,'Soul Shard',15,1,6265,1}}}; SLOTS={[0]=16,[1]=20,[2]=0,[3]=0,[4]=0}

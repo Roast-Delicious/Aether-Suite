@@ -1,6 +1,7 @@
 from lupa import LuaRuntime
 L = LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
+CreateFont = CreateFont or function(n) local f = setmetatable({}, {__index=function() return function() end end}); if n then _G[n] = f end; return f end
 local M = {}
 M.__index = function(t,k) return M[k] or (type(k)=="string" and k:match("^%u") and function() end or nil) end
 function New() return setmetatable({scripts={}, shown=false}, M) end

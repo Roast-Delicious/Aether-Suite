@@ -2,7 +2,7 @@
 # game). Geometry mirrors AetherFrames.lua's Build() exactly; keep in sync.
 import numpy as np, os, math, struct, sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherFrames/Media'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherHub/Media'
 os.makedirs(OUT, exist_ok=True)
 SCALE, SS = 2, 4          # canvas px per UI unit (before POT), supersamples per axis
 

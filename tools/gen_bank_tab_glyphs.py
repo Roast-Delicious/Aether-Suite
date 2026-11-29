@@ -14,5 +14,5 @@ for name, fn in (("gl_chest", ns["chest"]), ("gl_coinsack", ns["coin_bag"])):
     a = Image.new('L', (N, N), 0); fn(ImageDraw.Draw(a), N)
     a = a.resize((size, size), Image.LANCZOS)
     im = Image.new('RGBA', (size, size), (255, 255, 255, 0)); im.putalpha(a)
-    write_rgba('../AetherSkins/Media/%s.tga' % name, im)
+    write_rgba('../AetherHub/Media/%s.tga' % name, im)
     print("ok", name)

@@ -2,8 +2,8 @@
 ## Title: AetherMeter
 ## Notes: Lightweight DPS / HPS meter for WoW Forever.
 ## Author: Aether
-## Version: 1.13.11
-## OptionalDeps: AetherHub
+## Version: 1.13.12
+## Dependencies: AetherHub
 ## SavedVariables: AetherMeterDB
 ## SavedVariablesPerCharacter: AetherMeterCharDB
 

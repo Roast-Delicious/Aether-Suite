@@ -20,7 +20,7 @@ import crests_flat as CR
 import vendor as VD
 import npf
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/aether-repo/AetherSkins/Media'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/aether-repo/AetherHub/Media'
 GOLD = (255, 176, 0)
 
 def mono(draw_fn, size=128, S=8):

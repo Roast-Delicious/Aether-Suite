@@ -20,7 +20,7 @@
 -- /skins for options; /skins debug lists what was found and hidden.
 -- ==========================================
 
-local MEDIA = "Interface\\AddOns\\AetherSkins\\Media\\"
+local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local GOLD  = { 1, 0.69, 0 }
 local NAVY  = { 0.075, 0.157, 0.29 }
 local BLUE  = { 0.3, 0.65, 1 }

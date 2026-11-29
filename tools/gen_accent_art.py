@@ -38,7 +38,7 @@ def class_glyph(path, kind, D=20):
     to_tga(path, im, pot(D*3))
 
 if __name__ == "__main__":
-    fr='/home/claude/brand/AetherFrames/Media/'
+    fr='/home/claude/brand/AetherHub/Media/'
     K=1.15
     sizes={}
     for S,g in ((80,9),(58,6)):
