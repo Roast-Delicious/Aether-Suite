@@ -2204,3 +2204,5 @@ session notes = baseline; compare against it.
   ring_thin blue + Fira Bold "!" at the icon's top-right. Only while the
   windows skin is on. Test skins_loot_test (14). UNVERIFIED: edge lines up
   with the row's gray edge (overlay = whole row element); ask for a screenshot.
+- RELEASE SHIPPED Nov 29 09:06 (user 09:03 "go with build"; merged learn-notice +
+  loot-quest): Ledger 1.10.1, Hub 1.17.1, Skins 1.6.11. GitHub: push pending.
