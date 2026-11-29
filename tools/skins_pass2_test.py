@@ -483,7 +483,7 @@ for _, k in ipairs(RC.kids or {}) do for _, r in ipairs(k.regs or {}) do
 end end
 """)
 expect("legacy card: top edge in two pieces, gap at the badge", E('RCTOP'), 2)
-for nm, art in (("BankFrame", "gl_vault"), ("AuctionHouseFrame", "gl_coinsack")):
+for nm, art in (("BankFrame", "gl_vault"), ("AuctionHouseFrame", "gl_coinsack"), ("ItemTextFrame", "gl_openbook")):
     L.execute('XW = kid(UIParent, "Frame", "%s"); XW.NineSlice = kid(XW, "Frame"); XW.PortraitContainer = kid(XW, "Frame"); XW.PortraitContainer.portrait = tex(XW.PortraitContainer); AetherSkins_Windows.P3.Crest(XW)' % nm)
     expect("%s crest: %s (user Nov 27 15:12)" % (nm, art), (E('XW.PortraitContainer.portrait.alpha'), has_tex('XW.PortraitContainer', art)), (0, True))
 # Bank side tab: an unknown icon on the bank window gets the chest (user Nov 28 11:19, A);
@@ -492,4 +492,20 @@ L.execute('''BKW = kid(UIParent, "Frame", "BankFrame"); BKH = kid(BKW, "Frame");
 BKK = kid(BKH, "Button"); BKK.Icon = tex(BKK, nil, 8197078)
 OTW = kid(UIParent, "Frame", "SomeOtherFrame"); OTT = kid(OTW, "Button"); OTT.Icon = tex(OTT, nil, 99999901)''')
 expect("bank chest tab: chest; known icon kept; unknown elsewhere stays Blizzard's", (E('AetherSkins_Windows.P3.TabGlyph(BKT)'), E('AetherSkins_Windows.P3.TabGlyph(BKK)'), E('AetherSkins_Windows.P3.TabGlyph(OTT)')), ("gl_chest", "tab_coin", None))
+# book / letter pages (ItemTextFrame, user Nov 28 video): SimpleHTML text
+# stays light after Blizzard inks each new page brown
+L.execute(r"""
+ITF = kid(UIParent, "Frame", "ItemTextFrame")
+HT = kid(ITF, "Frame"); HT.cols = { P = {0.18, 0.12, 0.06} }
+HT.GetObjectType = function() return "SimpleHTML" end
+HT.GetTextColor = function(s, k) local c = s.cols[k or "P"] or {1, 1, 1}; return c[1], c[2], c[3] end
+HT.SetTextColor = function(s, k, r, g, b) s.cols[k] = {r, g, b} end
+HT.SetText = function(s, t) s.text = t end
+AetherSkins_Windows.Visit(HT, ITF)
+""")
+expect("book page: brown text turned light when the window opens", E('HT.cols.P[1] > 0.5'), True)
+L.execute('HT:SetTextColor("P", 0.18, 0.12, 0.06); HT:SetText("page 2")')
+expect("book page: still light after turning the page", E('HT.cols.P[1] > 0.5'), True)
+L.execute('HT:SetTextColor("H1", 1, 0.69, 0)')
+expect("book page: a gold heading stays gold", E('HT.cols.H1[2]'), 0.69)
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

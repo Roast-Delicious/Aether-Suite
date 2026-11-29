@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (21:19)
+Last updated: November 28, 2026 (22:13)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -15,7 +15,7 @@ window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.16.2    One window with every addon's settings
+  AetherHub          1.16.3    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
@@ -32,7 +32,7 @@ window, so you rarely need to type a command.
   AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.9     The Aether look for Blizzard's windows
+  AetherSkins        1.6.10    The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -133,7 +133,8 @@ the directions windows back to their starting spots) and Reload UI
     Window Dump, and a switch for ItemID's explain-as-you-hover. What
     they print shows in a box you can copy: click in it, Ctrl+A,
     Ctrl+C. Copy Full Report puts everything in the box, selected.
-  Settings from another character (on Help & Debug): pick one of your
+  Settings from another character (on Help & Debug, above Reports, so
+    the report buttons sit right over their Output box): pick one of your
     characters under "Copy from:" and click Copy Settings... (it asks
     first, then reloads): every Aether setting comes over, including
     the Hub's picks and ItemID's stat ticks. Waypoints, learned NPCs
@@ -941,8 +942,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     chevron on the top edge, and a plain navy crest behind the
     portrait. Windows that aren't about your character show a flat
     gold symbol in the crest (map, spellbook, talent tree, Group
-    Finder eye, friends, progress track, a vault door for the bank and
-    a coin sack for the Auction House).
+    Finder eye, friends, progress track, a vault door for the bank, a
+    coin sack for the Auction House and an open book for books, letters
+    and plaques). Their pages keep light text on every page you turn.
   - Inside: navy buttons with white text, dark checkboxes with a gold
     check, beveled gold scroll bars with gold chevron arrows, navy
     tabs (gold edge on the open one), and dark search boxes.
