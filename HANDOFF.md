@@ -1873,3 +1873,20 @@ level:") and/or weigh log quests more. No answer yet.
   button "Why These Quests?" in the Ledger's Quest tracker band, runs
   /ledger tracker (AetherLedger_Tracker.Explain, prints to chat). Test
   line in hub_pages_test. README 19:58.
+- 20:59 user: audit for Horde-only assumptions. FOUND (not queued yet):
+  (1) Ledger_Travel TRANSPORTS has Horde zeppelins + 2 Alliance boats only.
+  Missing (method.gg Forever routes): Stormwind Harbor<->Auberdine,
+  Rut'theran<->Auberdine, Feathermoon<->Forgotten Coast, Zephras<->Dalaran
+  (A), Zephras<->Skywatcher Plateau (H), Steamwheedle Port<->Powderfuse
+  Port (neutral), Deeprun Tram SW<->IF. (2) Auberdine->Menethil->
+  Southshore->Auberdine is ONE-WAY in Forever; table treats Auberdine-
+  Menethil as two-way. (3) Plan() only uses transports between continents
+  (inst differs): same-continent water/tram (Teldrassil, Feathermoon,
+  SW<->IF) gets "walk" if no known flight. (4) cosmetic: Pathfinder
+  PET_ICONS MAGE = PortalOrgrimmar. CHECKED OK: quest side/race filters
+  (Skyborne bits 33/34 in masks; HasBit is arithmetic, no 32-bit issue),
+  seed NPCs A757/H614/N181, flight masters A30/H29, mail A27/H21, Hub
+  copy skips npcs/knownFlights/mailboxes, Skins PvP tab + honor bar both
+  factions, Frames colors by UnitIsEnemy. Fixed today: learned-NPC
+  faction (Pathfinder 1.10.2), known flights. Coordinates for new docks
+  still need sourcing (dockmaster NPCs in seed, or user /way).
