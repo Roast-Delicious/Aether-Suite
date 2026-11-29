@@ -2214,3 +2214,5 @@ session notes = baseline; compare against it.
   IsXPBar(f) do all checks inside pcall (skip on error); used in StyleAll
   fallback scan and the XP-bar search (the only two EnumerateFrames walks in
   the suite). Test bars_forbidden_test (7). README table bumped.
+- RELEASE SHIPPED Nov 29 09:16 (user 09:16 "go go go"; merged fix-bars-forbidden):
+  Bars 1.14.6. GitHub: push pending (403).
