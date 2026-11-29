@@ -2040,3 +2040,4 @@ gives 27 failing scripts on main (baseline).
   wording, outdated) folded into the same pass. Mock sent 00:15
   (mock/special_quests.py -> out_special_quests.png, _A_zoom): A rows
   with Go (recommended), B grouped Class/Professions, C pick one + one Go.
+- 00:13 CHOSEN: A (rows with Go). Waiting for build go.
