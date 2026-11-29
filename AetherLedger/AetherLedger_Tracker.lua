@@ -334,25 +334,72 @@ end
 -- /ledger tracker, 23:21), so the map's own quest markers are asked too:
 -- every zone's quests with objectives on it (GetQuestsOnMap, what the world
 -- map draws its quest pins from). Built when the tracker is sorted.
+-- Zone maps are rectangles that overlap, so one quest area is listed on
+-- several maps (Deepmoss Spider Eggs, user's /run 23:32: Barrens 31,4,
+-- Ashenvale 38,87, Stonetalon 77,49). The real zone is the one whose map
+-- has the spot well inside: first ask the continent map which zone is
+-- under that spot; else take the map where it's farthest from an edge.
 local objIndex = {}
+local function Inside(x, y)
+    if type(x) ~= "number" or type(y) ~= "number" then return 0.5 end
+    return math.min(x, 1 - x, y, 1 - y)
+end
+local function ZoneUnderSpot(zone, x, y)
+    if not (C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos and C_Map.GetMapInfoAtPosition and CreateVector2D) then return end
+    if type(x) ~= "number" or type(y) ~= "number" then return end
+    local info = C_Map.GetMapInfo(zone)
+    local cont = info and info.parentMapID
+    if not cont then return end
+    local ok, r = pcall(function()
+        local continentID, world = C_Map.GetWorldPosFromMapPos(zone, CreateVector2D(x, y))
+        if not world then return end
+        local _, pos = C_Map.GetMapPosFromWorldPos(continentID, world, cont)
+        if not pos then return end
+        local cx, cy = pos:GetXY()
+        local at = C_Map.GetMapInfoAtPosition(cont, cx, cy)
+        return at and ZoneLevel(at.mapID)
+    end)
+    if ok then return r end
+end
+local function BestZone(spots, hereZone)
+    for _, s in ipairs(spots) do                                       -- the continent's own answer
+        local z = ZoneUnderSpot(s.zone, s.x, s.y)
+        if z then for _, t in ipairs(spots) do if t.zone == z then return z end end end
+    end
+    local best, bestIn
+    for _, s in ipairs(spots) do
+        local d = Inside(s.x, s.y)
+        if not best or d > bestIn + 0.001 or (math.abs(d - bestIn) <= 0.001 and s.zone == hereZone) then
+            best, bestIn = s.zone, d
+        end
+    end
+    return best
+end
 local function BuildObjectiveIndex(hereZone)
     local idx = {}
     if not (Q and Q.GetQuestsOnMap and C_Map.GetMapChildrenInfo) then objIndex = idx; return idx end
-    local zones = {}
+    local zones, seen = {}, {}
     local ok, list = pcall(C_Map.GetMapChildrenInfo, 947, 3, true)     -- every zone in Azeroth
+    if hereZone then zones[1] = hereZone; seen[hereZone] = true end
     if ok and type(list) == "table" then
-        for _, info in ipairs(list) do if info.mapID then zones[#zones + 1] = info.mapID end end
+        for _, info in ipairs(list) do
+            if info.mapID and not seen[info.mapID] then zones[#zones + 1] = info.mapID; seen[info.mapID] = true end
+        end
     end
-    if hereZone then table.insert(zones, 1, hereZone) end               -- your zone wins a tie
+    local spots = {}                                                   -- questID -> { {zone,x,y}, ... }
     for _, zone in ipairs(zones) do
         local okq, quests = pcall(Q.GetQuestsOnMap, zone)
         if okq and type(quests) == "table" then
             for _, info in ipairs(quests) do
                 local id = info.questID
-                if id and not idx[id] then idx[id] = zone end
+                if id then
+                    spots[id] = spots[id] or {}
+                    table.insert(spots[id], { zone = zone, x = info.x, y = info.y })
+                end
             end
         end
     end
+    for id, list2 in pairs(spots) do idx[id] = BestZone(list2, hereZone) end
     objIndex = idx
     return idx
 end

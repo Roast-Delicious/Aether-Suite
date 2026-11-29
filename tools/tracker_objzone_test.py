@@ -110,4 +110,33 @@ expect("map markers: a quest with objectives in Westfall leaves the Elwynn track
 expect("map markers: a quest with objectives here stays", "[10] Riverpaw Gnoll Bounty" in shown(), True)
 L.execute('HERE=1436; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
 expect("map markers: it shows in Westfall", "[6] Wolves Across the Border" in shown(), True)
+# Nov 28 23:32 (user's /run): Deepmoss Spider Eggs is listed on three maps
+# because zone rectangles overlap: Barrens 31,4 (top edge), Ashenvale 38,87,
+# Stonetalon 77,49. You stand in the Barrens (scanned first). The quest
+# belongs to the map that has the spot well inside: Stonetalon.
+L.execute("""
+NAMES[1413]="The Barrens"; NAMES[1440]="Ashenvale"; NAMES[1442]="Stonetalon Mountains"
+ONMAP = { [1413] = { { questID = 33, x = 0.3088, y = 0.0439 } },
+          [1440] = { { questID = 33, x = 0.3825, y = 0.8733 } },
+          [1442] = { { questID = 33, x = 0.7683, y = 0.4916 } },
+          [1436] = { { questID = 11, x = 0.5, y = 0.98 } },
+          [1429] = { { questID = 11, x = 0.5, y = 0.98 } } }
+C_Map.GetMapChildrenInfo = function() return { {mapID=1413},{mapID=1440},{mapID=1442},{mapID=1429},{mapID=1436} } end
+AetherLedger_Zones[33]={1413,1413}
+LEVEL=6
+""")
+L.execute('HERE=1413; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("overlap: in the Barrens, a quest whose spot is inside Stonetalon is left off", "[6] Wolves Across the Border" in shown(), False)
+L.execute('HERE=1442; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("overlap: it shows in Stonetalon", "[6] Wolves Across the Border" in shown(), True)
+L.execute('HERE=1429; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("overlap: an exact tie goes to the zone you're in", "[10] Riverpaw Gnoll Bounty" in shown(), True)
+L.execute("""
+CreateVector2D = function(x, y) return { x = x, y = y, GetXY = function(v) return v.x, v.y end } end
+C_Map.GetWorldPosFromMapPos = function(m, v) return 1, { m = m, x = v.x, y = v.y } end
+C_Map.GetMapPosFromWorldPos = function(c, w, cont) return c, CreateVector2D(w.x, w.y) end
+C_Map.GetMapInfoAtPosition = function(cont, x, y) return { mapID = 1440 } end   -- continent says Ashenvale
+""")
+L.execute('HERE=1440; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("continent map answer wins when the game has it", "[6] Wolves Across the Border" in shown(), True)
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)
