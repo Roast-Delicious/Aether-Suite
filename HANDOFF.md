@@ -2287,3 +2287,9 @@ session notes = baseline; compare against it.
   on the "AETHER HUB" title within 0.6 s each (a Button over the title that
   also drags the Hub), /hub dance (not in help lists); again = close. README:
   "Psst: try clicking the Hub's title a few times." Test hub_dancer_test (8).
+- 14:17 USER SCREENSHOT: Ledger popup buttons overlap ("Clean up" under "Show
+  Route", with "Go to Ziz Fizziks"). READY, NOT SHIPPED (branch
+  fix-notice-buttons): Ledger 1.10.3, AetherLedger_LayoutNoticeButtons: each
+  bottom button = text width + 24 (min 80, Go min 110, max 260), Not now +
+  Clean up from the left, Go to + Show Route from the right, 6 apart; the
+  window grows past 390 when they don't fit. Test ledger_notice_buttons_test.
