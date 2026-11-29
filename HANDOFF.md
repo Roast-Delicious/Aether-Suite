@@ -1920,11 +1920,11 @@ level:") and/or weigh log quests more. No answer yet.
 - 21:52 user (video + ItemTextFrame dump, tools: Control Console
   Operating Manual): book pages go brown after a page turn; crest empty.
   21:53: Hub Help & Debug, Output was split from Reports by "Settings
-  from another character". READY on branch book-text-hub-order (versions bumped to Skins 1.6.10,
-  Hub 1.16.3; README 21:59), NOT merged or built: waiting for the go. P.LightHTML (Pass2) keeps SimpleHTML P/H1-3 light
+  from another character". SHIPPED 22:13 (user "go") as Skins 1.6.10 + Hub 1.16.3 (README 22:13): P.LightHTML (Pass2) keeps SimpleHTML P/H1-3 light
   via SetTextColor/SetText hooks; W.Visit calls it for SimpleHTML. Hub:
   Settings band moved above Reports (Versions, Settings, Reports,
   Output). Tests: skins_pass2 (+3, 2 fail on old code). Crest options
   mock/itemtext_crest.py (out_itemtext_crest.png): A gl_book (Spellbook's),
   B scroll, C open book. User CHOSE C: gl_openbook (tools/gen_itemtext_crest.py), CREST
   ItemTextFrame. Video confirmed the flip happens on Next (page 2).
+  UNVERIFIED in game.
