@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (17:32)
+Last updated: November 28, 2026 (19:14)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -19,7 +19,7 @@ window, so you rarely need to type a command.
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
-  AetherPathfinder   1.10.1    Trainers, vendors, flight masters and
+  AetherPathfinder   1.10.2    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
@@ -372,6 +372,9 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     sharpens when you get closer or talk to it) and every mailbox you
     open. New WoW Forever areas, like the starter islands, have nothing
     built in, so walk through town and hover the NPCs once.
+  - Learned NPCs are shared by all your characters, but each character
+    only sees its own faction's (and neutral ones), unless you turn on
+    the other faction.
   - A village with its own map and the zone around it share their
     NPCs: an NPC learned on one shows on the other too.
   - Profession trainers include jewelcrafting and inscription, and

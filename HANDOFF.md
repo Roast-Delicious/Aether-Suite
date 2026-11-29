@@ -1847,3 +1847,13 @@ level:") and/or weigh log quests more. No answer yet.
   same planner, AetherLedger_Travel.Plan -> Pathfinder FlightMasters).
   README 17:32. Wrong entries clear on the next flight-map open.
   UNVERIFIED in game.
+- 19:05 user: travel/vendor markers for the opposite faction (Krak,
+  Horde armorer, Brackenwall, on Soup's Dustwallow map). CAUSE: learned
+  NPCs (db.npcs, ACCOUNT-WIDE) were never faction-filtered; only seed
+  was. SHIPPED Nov 28 19:14 (user "ready" 19:13) as AetherPathfinder 1.10.2:
+  RecordNPC saves npc.faction from UnitFactionGroup(unit); ForEachNPC
+  fills legacy learned entries from the seed's faction by id and filters
+  like the seed (otherFaction still shows all). Legacy learned NPCs with
+  no built-in copy and no saved faction still show until met again.
+  Test tools/pf_learned_faction_test.py (fails on old code). README
+  19:14. UNVERIFIED in game (Krak should be gone on Soup's map).
