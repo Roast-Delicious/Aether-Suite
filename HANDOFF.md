@@ -2173,6 +2173,15 @@ session notes = baseline; compare against it.
   shows the player as "questnpc" -> Learn would save the player as giver. Fix:
   Talker() ignores Player- GUIDs (treat as shared: learn objectives/turn-in only).
   OFFERED: chat line "AetherLedger learned: <quest>" when a quest is learned.
+- 08:40 READY, NOT SHIPPED (branch learn-notice, off main 08:30): Ledger 1.10.1 +
+  Hub 1.17.1. Talker() treats a player (Player- GUID / UnitIsPlayer) as
+  "shared": no giver or spot saved, objectives + turn-in still learned. Chat
+  line "learned a new quest: <name>" once per quest (r.told), AetherLedgerDB
+  .learnNotice=false turns it off; /ledger learnchat; Hub switch in Learned
+  quests band; Copy Settings copies learnNotice; /ledger defaults resets it.
+  ledger_learn_test +6. README stamp says STAMP: set via current_time at build.
+  Suite: 14 failing (tracker_test passes now that the WTF Ledger file is in
+  uploads), none new.
 - 08:42 USER: quest items don't stand out in the loot window (screenshot: Goretusk
   Liver shows "Common" like boar meat). Loot window = Blizzard LootFrame via
   the generic skinner (AetherSkins_Windows KNOWN "LootFrame"). MOCKUP sent

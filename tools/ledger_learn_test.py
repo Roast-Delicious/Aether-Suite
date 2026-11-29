@@ -138,4 +138,30 @@ L.execute('AetherLedger_Learn.Clear()')
 expect("clear removes learned entries", ev('AetherLedger_Data[38] == nil and AetherLedger_Plan[38] == nil'), True)
 expect("clear keeps built-in", ev('AetherLedger_Data[12] ~= nil and AetherLedger_Plan[12] ~= nil'), True)
 expect("clear empties the store", ev('next(AetherLedgerDB.learned.quests) == nil'), True)
+# 9. chat line once per new quest; switch off; shared quests keep no player as giver
+L.execute(r'''
+OUT={}; NAME="Soup"; FACTION="Alliance"; LEVEL=17
+TALK={name="Old Gil", guid="Creature-0-55"}
+LOG={ {"Westfall",nil,nil,true}, {"Gil's Errand",17,0,false,nil,0,nil,700} }
+E("QUEST_DETAIL"); E("QUEST_ACCEPTED",700); RUN()
+E("QUEST_DETAIL"); E("QUEST_ACCEPTED",700); RUN()
+''')
+lines = [v for v in L.eval('OUT').values() if "learned a new quest" in v]
+expect("one chat line for a new quest", len(lines), 1)
+expect("chat line names it", "Gil's Errand" in (lines[0] if lines else ""), True)
+L.execute(r'''
+OUT={}; AetherLedgerDB.learnNotice=false
+LOG={ {"Westfall",nil,nil,true}, {"Quiet One",17,0,false,nil,0,nil,701} }
+E("QUEST_DETAIL"); E("QUEST_ACCEPTED",701); RUN()
+''')
+expect("switch off: no chat line", len([v for v in L.eval('OUT').values() if "learned" in v]), 0)
+L.execute(r'''
+TALK={name="Jaybuddy", guid="Player-91-0001"}
+PLAYER.x, PLAYER.y = 0.90, 0.90
+LOG={ {"Westfall",nil,nil,true}, {"Shared Thing",17,0,false,nil,0,nil,702} }
+E("QUEST_DETAIL"); E("QUEST_ACCEPTED",702); RUN()
+''')
+expect("shared quest: still learned", ev('AetherLedgerDB.learned.quests[702] ~= nil'), True)
+expect("shared quest: the player isn't the giver", ev('AetherLedgerDB.learned.quests[702].giver'), None)
+expect("shared quest: no giver entry", ev('AetherLedger_Data[702] == nil'), True)
 print("ALL OK" if ok else "SOME FAILED")

@@ -77,12 +77,19 @@ local function Side()
 end
 
 -- The NPC or object you're talking to: name, kind ("npc", "object"), or nil.
+-- A quest a party member shares shows that player as the one you talk to:
+-- then the kind is "shared" (no giver, no spot; objectives and the turn-in
+-- are still learned).
 local function Talker()
     for _, unit in ipairs({ "questnpc", "npc" }) do
         local ok, exists = pcall(UnitExists, unit)
         if ok and exists then
             local name = UnitName(unit)
             local guid = UnitGUID and UnitGUID(unit)
+            local okp, isPlayer = pcall(UnitIsPlayer, unit)
+            if (type(guid) == "string" and guid:find("^Player")) or (okp and isPlayer == true) then
+                return nil, "shared"
+            end
             local kind = (type(guid) == "string" and guid:find("^GameObject")) and "object" or "npc"
             if name and name ~= "" then return name, kind end
         end
@@ -232,7 +239,18 @@ local lastScan = -100
 local function OnDetail()
     local name, kind = Talker()
     local map, x, y = Here()
-    pending = { giver = name, kind = name and kind or "item", map = map, x = x, y = y, t = Now() }
+    if kind == "shared" then map, x, y = nil, nil, nil end
+    pending = { giver = name, kind = kind or "item", map = map, x = x, y = y, t = Now() }
+end
+
+-- "AetherLedger learned: <quest>" in chat, the first time any of your
+-- characters learns a quest (user, Nov 29). AetherLedgerDB.learnNotice =
+-- false turns it off (Hub switch, /ledger learnchat).
+local function Notice(r)
+    if AetherLedgerDB and AetherLedgerDB.learnNotice == false then return end
+    if not (r and r.name) or r.told then return end
+    r.told = true
+    print("|cff4da6ffAetherLedger:|r learned a new quest: |cffffb000" .. r.name .. "|r")
 end
 
 local function OnAccepted(id)
@@ -252,7 +270,8 @@ local function OnAccepted(id)
             if ok and type(t) == "string" and t ~= "" then r.name = t end
         end
         if lvl and (not r.req or lvl < r.req) then r.req = lvl end
-        if p then
+        Notice(r)
+        if p and p.kind ~= "shared" then
             if not r.giver or p.kind ~= "item" then
                 r.kind = p.kind
                 r.giver = p.giver or r.giver
@@ -268,7 +287,7 @@ local function OnAccepted(id)
 end
 
 local function OnComplete()
-    local name = Talker()
+    local name = Talker()     -- nil for a player (a turn-in is always at an NPC)
     local map, x, y = Here()
     turning = { giver = name, map = map, x = x, y = y, t = Now() }
 end
@@ -313,6 +332,7 @@ local function ScanObjectives(force)
             local r = Record(id)
             FromLog(r, id, q)
             r.req = r.req or UnitLevel("player")
+            Notice(r)
             Changed(id)
         end
     end

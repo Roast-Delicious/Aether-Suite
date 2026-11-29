@@ -598,7 +598,7 @@ local COPY = {
     { addon = "AetherPack",       vars = { "AetherPackDB" } },
     { addon = "AetherChat",       vars = { "AetherChatDB" } },
     { addon = "AetherSkins",      vars = { "AetherSkinsDB" },                                skip = { lastTree = true } },
-    { addon = "AetherLedger",     vars = { "AetherLedgerDB" },                               only = { suggest = true, turnInDirections = true, tooltipSpot = true } },
+    { addon = "AetherLedger",     vars = { "AetherLedgerDB" },                               only = { suggest = true, turnInDirections = true, tooltipSpot = true, learnNotice = true } },
 }
 local COPY_BY = {}
 for _, spec in ipairs(COPY) do COPY_BY[spec.addon] = spec end
@@ -2354,6 +2354,10 @@ BUILDERS.Quests = function(p)
         AddNote(p, "", function()
             return AetherLedger_Learn and AetherLedger_Learn.Summary() or ""
         end)
+        AddCheck(p, "Say in chat when a new quest is learned",
+            function() return (AetherLedgerDB or {}).learnNotice ~= false end,
+            function(v) Run("AETHERLEDGER", "learnchat " .. (v and "on" or "off")) end, nil, nil, nil,
+            "\"AetherLedger learned a new quest: ...\" the first time any of your characters learns one.")
         AddButtons(p, {
             { "Clear Learned Quests...", function()
                 Confirm("Forget every quest AetherLedger has learned, for all your characters?", function()
