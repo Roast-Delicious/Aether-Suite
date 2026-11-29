@@ -2225,3 +2225,17 @@ session notes = baseline; compare against it.
 - 09:18 GITHUB IS UP TO DATE: add_repo(Roast-Delicious, Aether-Suite, push)
   worked on the user's ask; main + learn-and-defaults, learn-notice,
   loot-quest, fix-bars-forbidden pushed.
+- 10:25 USER: cleanup review (all code + Hub; combine options; drop unneeded).
+  REVIEW SENT 10:4x (nothing built). Findings: AetherDecorate copied 10x (130
+  lines each, same but media path; Ledger has 3 identical copies); Aether font
+  block in 8 addons; 131 duplicate media files = 6.2 of 21.3 MB (ring_night
+  1 MB x3, Fira Bold x2, chev3d x9-10); old-name migrations in 5 addons + toc
+  vars + Hub OLD_VARS; Hub.lua 3,173 lines one file; ~15 stale tests; ~45
+  stale branches. Hub: page Restore Defaults... gives FACTORY defaults, not the
+  Aether defaults (inconsistent since 1.17.0); Show Aether Edit Mode Layout
+  shows a "not yet" message (hide until baked); Why These Quests? duplicates
+  Reports Tracker; Fit Chat Now redundant with auto-fit; Lock vs Dock meter;
+  Line Up vs Line Up and Center; three separate fade systems (bars idle,
+  panels in/out, frames in/out); learned-data clears on 4 pages; Character
+  page = one band. Asked: all settings account-wide (drop per-char tables +
+  most of Copy Settings)?
