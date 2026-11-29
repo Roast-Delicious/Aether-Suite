@@ -2021,6 +2021,8 @@ BUILDERS.Quests = function(p)
         AddButtons(p, {
             { "Sort Tracker Now", function() Run("AETHERLEDGER", "sort") end, "Re-sorts the quest tracker right away." },
             { "Stop Directions", function() Run("AETHERLEDGER", "stop") end, "Ends the directions you're following." },
+            { "Why These Quests?", function() Run("AETHERLEDGER", "tracker") end,
+              "Lists every quest in your log in chat: its color, its zone, and why it is or isn't on the tracker (same as /ledger tracker)." },
         })
 
         AddBand(p, "Quest log", "AetherLedger")

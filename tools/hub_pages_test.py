@@ -86,6 +86,7 @@ L.execute('CLICK("Flat")'); check(list(L.eval('SENT').values()) == ["AETHERFRAME
 L.execute('CLICK("Never")'); check(list(L.eval('SENT').values()) == ["AETHERPACK pulse off"], "pulse Never -> /pack pulse off")
 L.execute('CLICK("Night")'); check(list(L.eval('SENT').values()) == ["AETHERSKINS night"], "Sun or moon Night -> /skins night")
 L.execute('CLICK("Sort Tracker Now")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER sort"], "Sort Tracker Now -> /ledger sort")
+L.execute('SENT={}; CLICK("Why These Quests?")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER tracker"], "Why These Quests? -> /ledger tracker")
 L.execute('CLICK("Stop Directions")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER stop"], "Stop Directions -> /ledger stop")
 L.execute('CLICK("Zones")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER zones"], "Report Zones -> /ledger zones")
 L.execute('CLICK("Flight Paths")'); check(list(L.eval('SENT').values()) == ["AETHERPATHFINDER flights"], "Report Flight Paths -> /pfm flights")

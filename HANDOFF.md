@@ -1869,7 +1869,7 @@ level:") and/or weigh log quests more. No answer yet.
   (until you open the map)". Test tools/tracker_mapclear_test.py (fails
   4 on old code). README 19:48. UNVERIFIED in game.
 - 19:49 user: "in a future release, add the / command to the hub" (=
-  /ledger tracker, just mentioned). QUEUED (needs the go): Hub button in
-  the Ledger's Quest tracker band, e.g. "Why is each quest on the
-  tracker?" -> AetherLedger_Tracker.Explain() (prints to chat). Not in
-  the Hub yet (grep found none).
+  /ledger tracker). SHIPPED 19:58 (user "Go") as AetherHub 1.16.2:
+  button "Why These Quests?" in the Ledger's Quest tracker band, runs
+  /ledger tracker (AetherLedger_Tracker.Explain, prints to chat). Test
+  line in hub_pages_test. README 19:58.
