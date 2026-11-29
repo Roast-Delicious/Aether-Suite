@@ -1990,3 +1990,8 @@ gives 27 failing scripts on main (baseline).
   counts by giver zone" fix folds into this. 23:42 DECIDED: show the
   ROUTE (Now: X -> Next: Y -> ...), do NOT skip elites (user sometimes
   solos them): keep + label. Next: mockups (Hub + suggestion popup).
+- 23:50 ROUTE MOCKUP 1 sent (mock/route_options.py -> out_route_options.png,
+  out_route_A_zoom.png): Hub "Your route" band replacing "Pick a zone".
+  A route steps (recommended), B pill chain, C rows like today, D one-line.
+  Elite count in purple (AetherMarks named-mob color). Awaiting pick; then
+  the suggestion popup mock. Example data illustrative (Soup 17, Ratchet).
