@@ -1972,3 +1972,13 @@ NEXT SESSION:
    blue-named Horde troll (game-side, not Aether; user saw no more).
 Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
 gives 27 failing scripts on main (baseline).
+
+## Nov 28, 2026 (23:35): new session
+- User's /run (23:32): GetQuestsOnMap lists Deepmoss (1069) on Barrens
+  1413 (.31,.04), Ashenvale 1440 (.38,.87), Stonetalon 1442 (.77,.49):
+  zone rectangles overlap. 1.8.17 took the first (your zone first).
+  READY, NOT SHIPPED (branch fix-objzone-edge, Ledger 1.8.18): collect
+  every map's spot; continent GetMapInfoAtPosition (via world pos) if the
+  API exists, else the map where the spot is farthest from an edge; exact
+  tie -> your zone. tracker_objzone_test +4 (2 fail on old code). Push of
+  the branch got 403 (main push untested this session).
