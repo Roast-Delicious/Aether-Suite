@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (23:04)
+Last updated: November 28, 2026 (23:23)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -24,7 +24,7 @@ window, so you rarely need to type a command.
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.2     What an item is for, when you hover it
-  AetherLedger       1.8.16    Where to quest, train and skin next,
+  AetherLedger       1.8.17    Where to quest, train and skin next,
                                with step-by-step travel directions
   AetherPack         1.6.6     Your bags sorted into sections
   AetherChat         1.1.0     Chat with the Aether look, fitted beside
