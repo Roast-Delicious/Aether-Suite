@@ -1405,6 +1405,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         AetherLedgerDB.suggest = true
         AetherLedgerDB.turnInDirections = nil
         AetherLedgerDB.tooltipSpot = nil
+        AetherLedgerDB.learnNotice = nil
         print(PREFIX .. "settings back to their defaults.")
     elseif cmd == "status" then
         print(PREFIX .. Status())
@@ -1427,6 +1428,12 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         end
     elseif cmd == "learned" then
         if AetherLedger_Learn then for _, line in ipairs(AetherLedger_Learn.Lines()) do print(line) end end
+    elseif cmd == "learnchat" or cmd == "learnchat on" or cmd == "learnchat off" then
+        local db = Settings()
+        local on = db.learnNotice ~= false
+        if cmd == "learnchat" then on = not on else on = (cmd == "learnchat on") end
+        db.learnNotice = (not on) and false or nil
+        print(PREFIX .. "a chat line for each newly learned quest " .. (on and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "clearlearned" then
         if AetherLedger_Learn then
             AetherLedger_Learn.Clear()
@@ -1471,6 +1478,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
         print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
         print("  /ledger clearlearned   forget the learned quests")
+        print("  /ledger learnchat a chat line for each newly learned quest, on or off")
         print("  /ledger defaults  Ledger's switches back to their defaults")
         print("  /ledger resetwindows   put Ledger's windows back in their usual spots")
     end
