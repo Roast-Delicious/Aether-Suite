@@ -330,11 +330,43 @@ end
 -- map (the quest area). A quest taken in one zone often sends you to another:
 -- Deepmoss Spider Eggs comes from Ratchet but the eggs are in Stonetalon, and
 -- the quest log and our data both file it under The Barrens (user, Nov 28).
+-- Forever's GetQuestUiMapID gave nothing for Deepmoss Spider Eggs (user's
+-- /ledger tracker, 23:21), so the map's own quest markers are asked too:
+-- every zone's quests with objectives on it (GetQuestsOnMap, what the world
+-- map draws its quest pins from). Built when the tracker is sorted.
+local objIndex = {}
+local function BuildObjectiveIndex(hereZone)
+    local idx = {}
+    if not (Q and Q.GetQuestsOnMap and C_Map.GetMapChildrenInfo) then objIndex = idx; return idx end
+    local zones = {}
+    local ok, list = pcall(C_Map.GetMapChildrenInfo, 947, 3, true)     -- every zone in Azeroth
+    if ok and type(list) == "table" then
+        for _, info in ipairs(list) do if info.mapID then zones[#zones + 1] = info.mapID end end
+    end
+    if hereZone then table.insert(zones, 1, hereZone) end               -- your zone wins a tie
+    for _, zone in ipairs(zones) do
+        local okq, quests = pcall(Q.GetQuestsOnMap, zone)
+        if okq and type(quests) == "table" then
+            for _, info in ipairs(quests) do
+                local id = info.questID
+                if id and not idx[id] then idx[id] = zone end
+            end
+        end
+    end
+    objIndex = idx
+    return idx
+end
+
 local function ObjectiveZone(q)
-    if q.complete or not (Q and Q.GetQuestUiMapID) then return nil end
-    local ok, map = pcall(Q.GetQuestUiMapID, q.id)
-    if not ok or type(map) ~= "number" or map <= 0 then return nil end
-    return ZoneLevel(map)
+    if q.complete then return nil end
+    if Q and Q.GetQuestUiMapID then
+        local ok, map = pcall(Q.GetQuestUiMapID, q.id)
+        if ok and type(map) == "number" and map > 0 then
+            local z = ZoneLevel(map)
+            if z then return z end
+        end
+    end
+    return objIndex[q.id]
 end
 
 -- Home zone and turn-in zone of a quest. Home is where its objectives are
@@ -400,6 +432,7 @@ local function Apply()
     if UnitOnTaxi and UnitOnTaxi("player") then return end   -- after landing (PLAYER_CONTROL_GAINED)
     local quests = LogQuests()
     if #quests == 0 then return end
+    do local _, hz = Here(); BuildObjectiveIndex(hz) end
     local manual = Manual()
     local inLog, byIndex = {}, {}
     for _, q in ipairs(quests) do inLog[q.id] = true; byIndex[q.index] = q end
@@ -755,6 +788,7 @@ AetherLedger_Tracker.Apply = Apply
 function AetherLedger_Tracker.Explain()
     local manual = Manual()
     local here, hereZone = Here()
+    BuildObjectiveIndex(hereZone)
     print(PREFIX .. "quest tracker, you're level " .. (UnitLevel("player") or "?") .. " in " .. tostring(MapName(hereZone)) .. ":")
     for _, q in ipairs(LogQuests()) do
         local home = ZonesOf(q)
@@ -763,6 +797,7 @@ function AetherLedger_Tracker.Explain()
         why[#why + 1] = Difficulty(q.level)
         if q.complete then why[#why + 1] = "ready, hand in: " .. tostring(MapName(turnIn) or "?") end
         why[#why + 1] = (ObjectiveZone(q) and "objectives in: " or "zone: ") .. tostring(MapName(home) or "?")
+        if not q.complete and not ObjectiveZone(q) then why[#why + 1] = "(the map shows no objective area)" end
         if manual.keep[q.id] then why[#why + 1] = "pinned by you" end
         if manual.fresh[q.id] then why[#why + 1] = "just accepted (until you open the map)" end
         if manual.hide[q.id] then why[#why + 1] = "hidden by you" end
