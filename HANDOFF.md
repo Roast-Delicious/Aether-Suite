@@ -2165,3 +2165,5 @@ session notes = baseline; compare against it.
   capabilities. Told the user: design to follow (flight routes + times,
   boats/zeppelins/trams, town/area names, inns, rare spots, herb/ore
   nodes; account-wide like quests). Needs a go.
+- 08:31 GITHUB IS BEHIND: push 403 (repo not in session sources); add_repo was
+  denied this time. main is 5 commits ahead of origin; push next chance.
