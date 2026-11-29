@@ -2057,11 +2057,10 @@ gives 27 failing scripts on main (baseline).
   layout), so a short list leaves a gap below it.
 
 ## Nov 29, 2026 (00:25): session closed; AetherDev.zip made.
-GITHUB IS BEHIND: every push this session got 403 (worked Nov 28 09:55 ->
-23:25). main here = release 00:20 (Ledger 1.9.1, Hub 1.16.5), 13+ commits
-ahead of origin/main. FIRST: push main (git -c push.negotiate=true push
-origin main); if 403, ask the user to check the Claude GitHub App's repo
-access (that fixed it on Nov 28).
+GITHUB IS UP TO DATE (00:25): pushes got 403 all session because the repo
+wasn't in the session's sources; fixed by add_repo(Roast-Delicious,
+Aether-Suite, access "push") after the user re-picked Aether-Suite (NOT
+"Aether") in the repo picker. If a push 403s again, do the same.
 Tonight's releases: 00:05 Ledger 1.9.0 + Hub 1.16.4 (quest route planner,
 Your route A, popup P1; includes 1.8.18 Deepmoss objective-zone fix);
 00:20 Ledger 1.9.1 + Hub 1.16.5 (Class & profession quests band A, forced
