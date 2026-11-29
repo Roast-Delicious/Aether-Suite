@@ -471,6 +471,11 @@ local function RecordNPC(unit, exact, extraCat, fallbackCat, rough)
     end
     npc.name = name
     npc.sub = subtitle or npc.sub
+    -- whose side it's on: 1 Alliance, 2 Horde, 3 both (neutral)
+    local group = UnitFactionGroup and UnitFactionGroup(unit)
+    if Readable(group) then
+        npc.faction = (group == "Alliance" and 1) or (group == "Horde" and 2) or 3
+    end
     if cat then npc.cats[cat] = true end
     if extraCat then npc.cats[extraCat] = true end
     if forClass then npc.forClass = forClass end
@@ -910,14 +915,34 @@ local function MyFactionCode()
     return (group == "Alliance" and 1) or (group == "Horde" and 2) or 3
 end
 
+-- Faction of each built-in NPC by id, for learned NPCs saved before they
+-- kept their own faction (learned NPCs are account-wide, so Jay's Horde
+-- NPCs showed on Soup's map; user, Nov 28: Krak in Brackenwall).
+local seedFaction
+local function SeedFaction(id)
+    if not seedFaction then
+        seedFaction = {}
+        for _, list in pairs(AetherPathfinder_Seed or {}) do
+            for _, entry in ipairs(list) do
+                if entry[1] and entry[5] then seedFaction[entry[1]] = entry[5] end
+            end
+        end
+    end
+    return seedFaction[id]
+end
+
 -- Calls fn(npc) for every NPC to show on a map: learned ones, then built-in
 -- ones you haven't met yet (a learned NPC replaces its built-in copy).
+-- Both only for your faction (or both factions), unless the other faction is on.
 local function ForEachNPC(mapID, fn)
     local learned = db and mapID and db.npcs[mapID]
     if learned then
+        local mine = MyFactionCode()
         for id, npc in pairs(learned) do
             npc.id = npc.id or id
-            fn(npc)
+            npc.faction = npc.faction or SeedFaction(npc.id)
+            local f = npc.faction
+            if not f or f == 3 or f == mine or db.otherFaction then fn(npc) end
         end
     end
     local seed = db and db.useSeed and mapID and AetherPathfinder_Seed and AetherPathfinder_Seed[mapID]
