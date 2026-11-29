@@ -2192,3 +2192,15 @@ session notes = baseline; compare against it.
   isQuestItem/questID/isActive (or the element's IconQuestTexture shown).
   Probably our skin hides Blizzard's quest border (check /skins tree on
   LootFrame). Awaiting pick; not queued.
+- 09:03 USER: loot pick B + "!" for quest starters, "go with build".
+  NEW AetherSkins_Loot.lua (Skins 1.6.11, toc after Pass3): LOOT_OPENED/
+  SLOT_CHANGED/SLOT_CLEARED -> next frame, LootFrame.ScrollBox:ForEachFrame
+  (fallback LootButton1..n); each row hooked on Init/Refresh. Slot via
+  GetSlotIndex / GetElementData().slotIndex; GetLootSlotInfo isQuestItem,
+  questID, isActive (starter = questID and not isActive). Overlay frame on the
+  row (weak table): RoundPieces line in quest blue .54,.81,.94 + 2 faint
+  outer lines; QualityText (or a font string reading a quality name) ->
+  "Quest Item" blue, own color restored on reuse; badge 13x13 disc_plain navy +
+  ring_thin blue + Fira Bold "!" at the icon's top-right. Only while the
+  windows skin is on. Test skins_loot_test (14). UNVERIFIED: edge lines up
+  with the row's gray edge (overlay = whole row element); ask for a screenshot.
