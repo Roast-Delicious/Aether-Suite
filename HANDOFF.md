@@ -2215,4 +2215,7 @@ session notes = baseline; compare against it.
   fallback scan and the XP-bar search (the only two EnumerateFrames walks in
   the suite). Test bars_forbidden_test (7). README table bumped.
 - RELEASE SHIPPED Nov 29 09:16 (user 09:16 "go go go"; merged fix-bars-forbidden):
-  Bars 1.14.6. GitHub: push pending (403).
+  Bars 1.14.6.
+- 09:18 GITHUB IS UP TO DATE: add_repo(Roast-Delicious, Aether-Suite, push)
+  worked on the user's ask; main + learn-and-defaults, learn-notice,
+  loot-quest, fix-bars-forbidden pushed.
