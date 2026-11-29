@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 28, 2026 (19:48)
+Last updated: November 28, 2026 (19:58)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves
@@ -15,7 +15,7 @@ window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.16.1    One window with every addon's settings
+  AetherHub          1.16.2    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
@@ -114,7 +114,8 @@ the directions windows back to their starting spots) and Reload UI
     Pick a zone (your three best zones, Go for directions), Quest
     tracker (on your zone, its Aether look, click a finished quest's
     icon for directions to turn in, tooltips beside the tracker, Sort
-    Tracker Now, Stop Directions), Quest log (Clean Up, Save to File),
+    Tracker Now, Stop Directions, Why These Quests? for why each quest
+    is or isn't on the tracker), Quest log (Clean Up, Save to File),
     Mob names (quest and rare colors, rare alert, Rare Radar), and at
     the bottom Zone details (the picked zone's quests, rank-ups, class
     and profession quests, and where to skin).
