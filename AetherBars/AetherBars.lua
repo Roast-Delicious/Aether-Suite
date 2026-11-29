@@ -606,6 +606,34 @@ local function StyleButton(button)
     button.cleanStyled = true
 end
 
+-- Midnight-era clients (Forever 1.60.1 = 12.1) have frames an addon may not
+-- touch at all, such as the aura buttons from Blizzard_AuraContainerFrame-
+-- Providers: even IsObjectType errors on them ("forbidden object", user Nov
+-- 29 09:13, 3 s after login). Every check on a frame we merely walk past runs
+-- inside pcall, and anything that fails is skipped.
+local function IsActionButton(frame)
+    local ok, yes = pcall(function()
+        if frame:IsForbidden() then return false end
+        if not frame:IsObjectType("CheckButton") then return false end
+        if not (frame.action or (frame.GetAttribute and frame:GetAttribute("action"))) then return false end
+        if frame.icon then return true end
+        local n = frame:GetName()
+        if n and _G[n .. "Icon"] then return true end
+        return false
+    end)
+    return ok and yes == true
+end
+
+local function IsXPBar(frame)
+    local ok, yes = pcall(function()
+        if frame:IsForbidden() or not frame:IsObjectType("StatusBar") then return false end
+        local n = frame:GetName() or ""
+        if n:find("Exp") or n:find("XP") then return true end
+        return false
+    end)
+    return ok and yes == true
+end
+
 local function StyleAll()
     wipe(groups)
     for _, bar in ipairs(BARS) do
@@ -633,10 +661,7 @@ local function StyleAll()
     local byParent = {}
     local frame = EnumerateFrames()
     while frame do
-        if not grouped[frame] and not frame:IsForbidden()
-            and frame:IsObjectType("CheckButton")
-            and (frame.action or (frame.GetAttribute and frame:GetAttribute("action")))
-            and (frame.icon or (frame:GetName() and _G[frame:GetName() .. "Icon"])) then
+        if not grouped[frame] and IsActionButton(frame) then
             StyleButton(frame)
             local p = frame:GetParent() or UIParent
             byParent[p] = byParent[p] or {}
@@ -1001,10 +1026,7 @@ local function FindXPBar()
     if b then return b end
     local f = EnumerateFrames()
     while f do
-        if not f:IsForbidden() and f:IsObjectType("StatusBar") then
-            local n = f:GetName() or ""
-            if n:find("Exp") or n:find("XP") then return f end
-        end
+        if IsXPBar(f) then return f end
         f = EnumerateFrames(f)
     end
 end

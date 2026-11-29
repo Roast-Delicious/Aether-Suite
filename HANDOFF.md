@@ -2206,3 +2206,11 @@ session notes = baseline; compare against it.
   with the row's gray edge (overlay = whole row element); ask for a screenshot.
 - RELEASE SHIPPED Nov 29 09:06 (user 09:03 "go with build"; merged learn-notice +
   loot-quest): Ledger 1.10.1, Hub 1.17.1, Skins 1.6.11. GitHub: push pending.
+- 09:14 USER ERROR (AetherBars.lua:637, 3 s after login via ApplyAll ->
+  StyleAll): EnumerateFrames walk hit an aura Button from
+  Blizzard_AuraContainerFrameProviders.lua:184; IsObjectType on it errors
+  ("forbidden object ... tainted"), IsForbidden() said false. READY, NOT
+  SHIPPED (branch fix-bars-forbidden): Bars 1.14.6, IsActionButton(f) and
+  IsXPBar(f) do all checks inside pcall (skip on error); used in StyleAll
+  fallback scan and the XP-bar search (the only two EnumerateFrames walks in
+  the suite). Test bars_forbidden_test (7). README table bumped.
