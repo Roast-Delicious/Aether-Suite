@@ -2000,3 +2000,8 @@ gives 27 failing scripts on main (baseline).
   steps (recommended), P2 next stop only, P3 one-line route. Buttons: Not
   now / Show Route / Go to <next hub>. Popup only when the current hub is
   nearly used up. Awaiting pick.
+- 23:46 CHOSEN: popup P1 (mini route steps). DESIGN SETTLED: Hub A + popup
+  P1. Travel cost: Ledger_Travel.Plan already scores routes in yards
+  (LandLeg + RIDE_YARDS) -> reuse for minutes. Flight PRICES aren't known
+  away from a flight master (TaxiNodeCost only at one): drop the silver
+  figure or show it only when known. Waiting for the build go.
