@@ -17,7 +17,7 @@ one window, so you rarely need to type a command.
   -----------------  --------  -----------------------------------------
   AetherHub          1.17.1    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
-  AetherBars         1.14.5    Clean action bars with a cooldown glow
+  AetherBars         1.14.6    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
   AetherPathfinder   1.10.3    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
