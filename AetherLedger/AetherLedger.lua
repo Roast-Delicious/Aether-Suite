@@ -262,6 +262,8 @@ local MIN_SCORE = 4                   -- a zone needs at least this much to be s
 
 local completed      -- set of completed quest IDs
 local lastReport     -- result of the last check, for /ledger zones and AetherHub
+local lastRoute      -- the quest route (AetherLedger_Planner), worked out with each check
+local routeError
 local RankUpText     -- below
 
 local function Settings()
@@ -318,7 +320,8 @@ local function LogQuests()
         for _, q in ipairs(CollectQuestLog(true)) do   -- leave your collapsed zones alone
             if q.id then
                 local d = DATA[q.id]
-                log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = q.level, done = q.complete == true }
+                log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = q.level, done = q.complete == true,
+                                 title = q.title, group = q.group }
             end
         end
     end)
@@ -332,29 +335,30 @@ local function Me()
     return raceID, classID, faction == "Horde" and "H" or (faction == "Alliance" and "A" or nil)
 end
 
-local function AnyDone(list)
-    for _, id in ipairs(list) do if completed[id] then return true end end
+-- extra: quests the route planner pretends you've done (later stops).
+local function AnyDone(list, extra)
+    for _, id in ipairs(list) do if completed[id] or (extra and extra[id]) then return true end end
     return false
 end
 
-local function AllDone(list)
-    for _, id in ipairs(list) do if not completed[id] then return false end end
+local function AllDone(list, extra)
+    for _, id in ipairs(list) do if not (completed[id] or (extra and extra[id])) then return false end end
     return true
 end
 
 local IsOnQuest = C_QuestLog and C_QuestLog.IsOnQuest
 
 -- Can you pick this quest up right now? low/high: quest level window around yours.
-local function Available(id, d, level, raceID, classID, side, log, low, high)
-    if completed[id] or log[id] then return false end
+local function Available(id, d, level, raceID, classID, side, log, low, high, extra)
+    if completed[id] or log[id] or (extra and extra[id]) then return false end
     if d[REQ] > level or d[LEVEL] < level - (low or BAND_LOW) or d[LEVEL] > level + (high or BAND_HIGH) then return false end
     if side and d[SIDE] ~= "" and not d[SIDE]:find(side, 1, true) then return false end
     if not HasBit(d[RACES], raceID) or not HasBit(d[CLASSES], classID) then return false end
-    if d[PRE_ANY] and not AnyDone(d[PRE_ANY]) then return false end
-    if d[PRE_ALL] and not AllDone(d[PRE_ALL]) then return false end
+    if d[PRE_ANY] and not AnyDone(d[PRE_ANY], extra) then return false end
+    if d[PRE_ALL] and not AllDone(d[PRE_ALL], extra) then return false end
     if d[NOT_WITH] then
         for _, other in ipairs(d[NOT_WITH]) do
-            if completed[other] or log[other] then return false end
+            if completed[other] or log[other] or (extra and extra[other]) then return false end
         end
     end
     -- Quests under a collapsed zone header aren't listed, so ask directly.
@@ -486,6 +490,11 @@ local function Check(level)
         report.suggest = best
     end
     lastReport = report
+    if AetherLedger_Planner then
+        local ok, route = pcall(AetherLedger_Planner.Route)
+        lastRoute, routeError = ok and route or nil, (not ok) and route or nil
+        if lastRoute then lastRoute.level, lastRoute.zone = level, current end
+    end
     return report
 end
 
@@ -814,7 +823,7 @@ end
 
 local function BuildNotice()
     notice = CreateFrame("Frame", "AetherLedgerNotice", UIParent, "BackdropTemplate")
-    notice:SetSize(360, 110)
+    notice:SetSize(390, 110)
     notice:SetPoint("TOP", UIParent, "TOP", 0, -140)
     notice:SetFrameStrata("FULLSCREEN_DIALOG")   -- above AetherHub
     notice:SetMovable(true)
@@ -839,14 +848,24 @@ local function BuildNotice()
     notice.text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     notice.text:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
     notice.text:SetJustifyH("LEFT")
+    -- right: Go to <next hub>, Show Route; left: Not now, Clean up
+    local goRoute = AetherButton(notice)
+    goRoute:SetSize(150, 22)
+    goRoute:SetPoint("BOTTOMRIGHT", notice, "BOTTOMRIGHT", -12, 10)
+    goRoute:SetScript("OnClick", function()
+        notice:Hide()
+        if AetherLedger_API.GoStop then AetherLedger_API.GoStop(notice.goStop or 1) end
+    end)
+    notice.goRoute = goRoute
     local show = AetherButton(notice)
-    show:SetSize(110, 22)
+    show:SetSize(100, 22)
     show:SetPoint("BOTTOMRIGHT", notice, "BOTTOMRIGHT", -12, 10)
-    show:SetText("Show quests")
+    show:SetText("Show Route")
     show:SetScript("OnClick", ShowQuests)
+    notice.show = show
     local go = AetherButton(notice)
-    go:SetSize(110, 22)
-    go:SetPoint("RIGHT", show, "LEFT", -6, 0)
+    go:SetSize(80, 22)
+    go:SetPoint("BOTTOMLEFT", notice, "BOTTOMLEFT", 98, 10)
     go:SetText("Clean up")
     go:SetScript("OnClick", function()
         notice:Hide()
@@ -879,6 +898,13 @@ local function BuildNotice()
     later:SetPoint("BOTTOMLEFT", notice, "BOTTOMLEFT", 12, 10)
     later:SetText("Not now")
     later:SetScript("OnClick", function() notice:Hide() end)
+    -- the route, as mini steps (popup P1, Nov 28)
+    if AetherLedger_Planner then
+        notice.steps = AetherLedger_Planner.NewSteps(notice, true)
+        notice.steps:SetPoint("LEFT", notice, "LEFT", 12, 0)
+        notice.steps:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
+        notice.steps:Hide()
+    end
     notice:Hide()
 end
 
@@ -1097,27 +1123,48 @@ local function LayoutNotice()
             y = y - 28
         end
     end
+    if notice.steps and notice.steps:IsShown() then
+        notice.steps:ClearAllPoints()
+        notice.steps:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y - 2)
+        notice.steps:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
+        y = y - 2 - (notice.stepsHeight or 0) - 6
+    end
     notice:SetHeight(-y + 46)              -- room for the buttons at the bottom
 end
 
-local function ShowNotice(lines, rows, cleanup)
+local function ShowNotice(lines, rows, cleanup, route)
     if not notice then BuildNotice() end
     notice.go:SetShown(cleanup and true or false)
     notice.text:SetText(table.concat(lines, "\n\n"))
-    local y = -36 - notice.text:GetStringHeight() - 8
     for i, row in ipairs(notice.rows) do
         local z = rows and rows[i]
         row.action = z and z.action
         if z then
-            row:ClearAllPoints()
-            row:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y)
-            row:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
             row.text:SetText(z.text)
             row:Show()
-            y = y - 28
         else
             row:Hide()
         end
+    end
+    -- the route and its Go button (first stop away from you)
+    local goStop
+    for i, stop in ipairs(route or {}) do if not stop.here then goStop = i; break end end
+    if notice.steps then
+        notice.steps:SetShown(route ~= nil)
+        if route then notice.stepsHeight = notice.steps:SetRoute(route) end
+    end
+    notice.goStop = goStop
+    notice.goRoute:SetShown(goStop ~= nil)
+    if goStop then
+        notice.goRoute:SetText("Go to " .. route[goStop].name)
+        local fs = notice.goRoute:GetFontString()
+        local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 120
+        notice.goRoute:SetWidth(math.min(math.max(w + 24, 110), 200))
+        notice.show:ClearAllPoints()
+        notice.show:SetPoint("RIGHT", notice.goRoute, "LEFT", -6, 0)
+    else
+        notice.show:ClearAllPoints()
+        notice.show:SetPoint("BOTTOMRIGHT", notice, "BOTTOMRIGHT", -12, 10)
     end
     AetherLedger_PlaceBeside(notice, { "TOP", UIParent, "TOP", 0, -140 }, "notice")
     notice:Show()
@@ -1126,7 +1173,7 @@ local function ShowNotice(lines, rows, cleanup)
 end
 
 -- Runs a check and shows the window when there's something new to say:
--- a better zone (once per zone and level), a profession ready for its next
+-- your quest route (once per next hub and level), a profession ready for its next
 -- rank, or class/profession quests you haven't been told about.
 -- force: say it even if it was already said.
 local checkErrorSaid = false
@@ -1152,45 +1199,25 @@ local function Suggest(force, level)
     db.told[key] = told
     local lines = {}
 
-    local rows, zoneHeader, newQuestRow = {}, nil, nil
-    local function ZoneRows(minScore)
-        for _, option in ipairs(Options()) do
-            if option.map ~= report.current and option.score >= minScore and #rows < 3 then
-                rows[#rows + 1] = { text = ZoneShort(option), action = function() GoTo(option) end }
+    local rows, newQuestRow = {}, nil
+    -- The quest route (hub to hub, Nov 28; it replaced "Pick a zone"): offered
+    -- when the hub you're at is nearly done, once per next hub and level.
+    local route = lastRoute
+    local routeHeader
+    if route and route[1] then
+        local first = route[1]
+        if not first.here then
+            local last = db.shown[key]
+            if force or not (last and last.hub == first.key and last.level == report.level) then
+                db.shown[key] = { hub = first.key, level = report.level }
+                routeHeader = route.hereName and (route.hereName .. " is nearly done for your level. Your route:")
+                    or "Your quest route:"
             end
-        end
-    end
-    local z = report.suggest
-    if z then
-        local last = db.shown[key]
-        if force or not (last and last.map == z.map and last.level == report.level) then
-            db.shown[key] = { map = z.map, level = report.level }
-            ZoneRows(MIN_SCORE / 2)
-            zoneHeader = "Better questing for your level. Pick a zone:"
+        elseif force then
+            routeHeader = "Your quest route:"
         end
     elseif force then
-        -- You asked: list your best zones even if none is clearly better than here.
-        ZoneRows(0.1)
-        local here = report.here
-        local top = report.zones and report.zones[1]
-        if here and #here.quests > 0 and top and top.map == report.current then
-            zoneHeader = MapName(report.current) .. " is still your best zone. Others for your level:"
-        else
-            zoneHeader = "Other zones for your level:"
-        end
-        if #rows == 0 then zoneHeader = "No other zone has quests for your level right now." end
-    end
-    -- Your own zone always comes first, so you can compare (user, Nov 25: it
-    -- was scanned but never shown). It changes as you level: quests go gray,
-    -- new ones open up.
-    local hereLine
-    if zoneHeader and report.current then
-        local here = report.here
-        if here and #here.quests > 0 then
-            hereLine = "Here, " .. ZoneShort(here) .. "."
-        else
-            hereLine = "Here, " .. MapName(report.current) .. ": no quests left for your level."
-        end
+        routeHeader = "No quests for your level nearby right now."
     end
     for _, item in ipairs(report.rankUps or {}) do
         local tag = "rank:" .. item.prof.key .. ":" .. item.prof.max
@@ -1228,14 +1255,10 @@ local function Suggest(force, level)
             or (#gray .. " quests have turned gray")) .. " (little XP now). Clean up lets you drop them."
     end
 
-    if hereLine then lines[#lines + 1] = hereLine end
-    if zoneHeader then lines[#lines + 1] = zoneHeader end
-    if newQuestRow then           -- the new class/profession quest gets the last Go row
-        while #rows > 2 do table.remove(rows) end
-        rows[#rows + 1] = newQuestRow
-    end
+    if routeHeader then lines[#lines + 1] = routeHeader end
+    if newQuestRow then rows[#rows + 1] = newQuestRow end
     if #lines == 0 then return end
-    ShowNotice(lines, #rows > 0 and rows or nil, #gray > 0)
+    ShowNotice(lines, #rows > 0 and rows or nil, #gray > 0, routeHeader and route and route[1] and route or nil)
 end
 
 -- ==========================================
@@ -1342,7 +1365,20 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         Settings().windowPos = nil
         print(PREFIX .. "Ledger's windows will open in their usual spots again.")
     elseif cmd == "go" then
-        AetherLedger_API.GoBest()
+        local route = AetherLedger_API.Route()
+        local goStop
+        for i, stop in ipairs(route or {}) do if not stop.here then goStop = i; break end end
+        if goStop then AetherLedger_API.GoStop(goStop) else AetherLedger_API.GoBest() end
+    elseif cmd == "route" then
+        local route, err = AetherLedger_API.PlanAgain()
+        if err then print(PREFIX .. "couldn't plan a route: " .. tostring(err)) end
+        if not route or not route[1] then print(PREFIX .. "no quests for your level nearby right now.") end
+        for i, stop in ipairs(route or {}) do
+            local P = AetherLedger_Planner
+            print(string.format("  %d. %s: %s (%s)%s - %d quests, %d elite, %d to turn in, %s; %s %s", i, P.Tag(route, i),
+                stop.name, stop.zone or "?", stop.here and ", you're here" or "", stop.quests, stop.elite, stop.ready,
+                P.LevelsText(stop.levels), stop.words or "here", stop.here and "" or P.MinutesText(stop.travel or 0)))
+        end
     elseif cmd == "stop" then
         if AetherLedger_Travel then AetherLedger_Travel.Stop() end
     elseif cmd == "suggest" or cmd == "suggest on" or cmd == "suggest off" then
@@ -1355,7 +1391,8 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger status    when this character was last recorded")
         print("  /ledger zones     the best zones for you right now, and their quests")
         print("  /ledger check     check now and show the suggestion window")
-        print("  /ledger go        directions to the best zone's main quest giver (/ledger stop ends them)")
+        print("  /ledger route     your quest route: the next three hubs")
+        print("  /ledger go        directions to the next hub on your route (/ledger stop ends them)")
         print("  /ledger suggest   turn zone suggestions on or off")
         print("  /ledger cleanup   gray quests you could drop; /ledger sort re-sorts the quest tracker")
         print("  /ledger tracker   why each quest is or isn't on the tracker")
@@ -1365,6 +1402,16 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger resetwindows   put Ledger's windows back in their usual spots")
     end
 end
+
+-- For the quest route planner (AetherLedger_Planner.lua).
+AetherLedger_Internal = {
+    DATA = DATA, F = { NAME = NAME, REQ = REQ, LEVEL = LEVEL, MAP = MAP, X = X, Y = Y, GIVER = GIVER, KIND = KIND,
+                       TOP = TOP, LEN = LEN },
+    BAND_LOW = BAND_LOW, BAND_HIGH = BAND_HIGH,
+    Available = Available, LogQuests = LogQuests, Me = Me, CurrentZone = CurrentZone, MapName = MapName,
+    Ready = function() if not completed then LoadCompleted() end end,
+    PREFIX = PREFIX,
+}
 
 AetherLedger_API = {
     Snapshot = function() return Snapshot() end,
@@ -1398,4 +1445,28 @@ AetherLedger_API = {
         if z then GoTo(z) else print(PREFIX .. "no zone to go to right now.") end
     end,
     Suggesting = function() return Settings().suggest ~= false end,
+    -- The quest route (Hub "Your route"): up to three stops.
+    Route = function()
+        if not lastRoute or lastRoute.level ~= UnitLevel("player") or lastRoute.zone ~= CurrentZone() then
+            pcall(Check)
+        end
+        return lastRoute, routeError
+    end,
+    PlanAgain = function() pcall(Check); return lastRoute end,
+    -- Waypoint and directions to a stop's busiest quest giver.
+    GoStop = function(i)
+        local stop = lastRoute and lastRoute[i]
+        if not stop then print(PREFIX .. "no route right now."); return end
+        local db = Settings()
+        local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
+        if AetherCoords_API then
+            if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
+            db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name)
+        end
+        if AetherLedger_Travel and AetherLedger_Travel.Start then
+            AetherLedger_Travel.Start(dest)
+        else
+            print(PREFIX .. string.format("head to %s in %s (%.0f, %.0f).", dest.name, MapName(dest.map), dest.x * 100, dest.y * 100))
+        end
+    end,
 }

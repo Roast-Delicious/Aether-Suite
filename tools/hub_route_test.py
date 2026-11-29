@@ -1,0 +1,48 @@
+# AetherHub 1.16.4 (Nov 28): Quests & Mobs "Your route" band (design A) fed
+# by AetherLedger's planner. Hub mock from hub_pages_test; synthetic quests.
+src = open('hub_pages_test.py').read()
+pre = src.split("L.execute('wipe = wipe")[0]
+exec(pre)
+L.execute('wipe = wipe or function(t) for k in pairs(t) do t[k] = nil end return t end')
+L.execute(r'''
+UnitLevel=function() return 17 end; UnitFactionGroup=function() return "Alliance" end
+UnitRace=function() return "Human","Human",1 end; UnitXP=function() return 0 end; UnitXPMax=function() return 100 end
+WORLD[101]={1,0,0,4000}; NAMES[101]="Zone A"
+C_Map.GetMapInfo=function(m) return {name=NAMES[m] or ("Zone"..m), mapType=3, parentMapID=1414} end
+PLAYER={map=101,x=0.5,y=0.5}
+GetQuestsCompleted=function() return {} end
+GetNumQuestLogEntries=function() return 0 end
+AetherLedger_Data = {
+ [1]={"Here One",14,17,101,50.0,50.0,"Gus","A",0,0,17,1},[2]={"Here Two",14,17,101,51.0,50.5,"Gus","A",0,0,17,1},
+ [3]={"East A",14,17,101,80.0,50.0,"Ena","A",0,0,17,1},[4]={"East B",14,17,101,80.5,50.0,"Ena","A",0,0,17,1},
+ [5]={"East C",14,18,101,80.0,51.0,"Ena","A",0,0,18,1},[7]={"East Elite",14,19,101,80.2,50.2,"Ena","A",0,0,19,1},
+}
+AetherLedger_Plan = { [7]={1,101,82,52,101,80.2,50.2} }
+AetherLedger_Zones = {}
+''')
+for f in ['AetherLedger/AetherLedger.lua', 'AetherLedger/AetherLedger_Travel.lua', 'AetherLedger/AetherLedger_Planner.lua']:
+    L.execute(open('/home/claude/brand/' + f).read())
+L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"'))
+L.execute('for _,o in ipairs(FR) do if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") and o.ev.PLAYER_LOGIN and not o.ev.QUEST_TURNED_IN then HUBEV=o end end; HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub"); HUBEV.OnEvent(HUBEV,"PLAYER_LOGIN")')
+L.execute('AetherHub_Toggle("Quests")')
+L.execute('function FIND(text) for _,o in ipairs(FR) do if rawget(o,"text")==text then return o end end end')
+ok = True
+def check(c, m):
+    global ok
+    print(("ok   " if c else "FAIL ") + m); ok = ok and c
+texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
+check(not any("hit an error" in t for t in texts), "Quests page builds without an error")
+check("Your route" in texts, "band: Your route")
+check("Pick a zone" not in texts, "Pick a zone is gone")
+check(any("Now:" in t and "Gus" in t and "you're here" in t for t in texts), "step 1: Now: Gus (you're here)")
+check(any("Next:" in t and "Ena" in t for t in texts), "step 2: Next: Ena")
+check(any("1 elite" in t for t in texts), "elite counted on a step")
+check(any("Walk" in t and "min" in t for t in texts), "travel line between steps")
+check("Plan Again" in texts and "Levels are estimates" in texts, "Plan Again + estimate note")
+L.execute('for _,o in ipairs(FR) do if rawget(o,"text")=="Go" and rawget(o,"stop") and o.shown then GOB=o end end')
+check(L.eval('GOB ~= nil and GOB.stop') == 2, "Go button on the first stop away (stop 2)")
+L.execute('WP=nil; AetherCoords_API={AddWaypoint=function(m,x,y,n) WP={m,x,y,n}; return WP end, RemoveWaypoint=function() end}')
+L.execute('rawget(GOB,"OnClick")(GOB)')
+check(L.eval('WP and WP[4]') == "Quests: Ena", "Go -> waypoint on Ena")
+print("ALL OK" if ok else "FAILED")
+import sys; sys.exit(0 if ok else 1)

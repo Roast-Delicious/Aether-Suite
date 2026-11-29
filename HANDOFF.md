@@ -1972,3 +1972,38 @@ NEXT SESSION:
    blue-named Horde troll (game-side, not Aether; user saw no more).
 Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
 gives 27 failing scripts on main (baseline).
+
+## Nov 28, 2026 (23:35): new session
+- User's /run (23:32): GetQuestsOnMap lists Deepmoss (1069) on Barrens
+  1413 (.31,.04), Ashenvale 1440 (.38,.87), Stonetalon 1442 (.77,.49):
+  zone rectangles overlap. 1.8.17 took the first (your zone first).
+  READY, NOT SHIPPED (branch fix-objzone-edge, Ledger 1.8.18): collect
+  every map's spot; continent GetMapInfoAtPosition (via world pos) if the
+  API exists, else the map where the spot is farthest from an edge; exact
+  tie -> your zone. tracker_objzone_test +4 (2 fail on old code). Push of
+  the branch got 403 (main push untested this session).
+- 23:36 USER IDEA: quest suggestions cause too much travel; suggest
+  efficient quest HUBS, chain to chain between zones. Proposed hub
+  planner: cluster givers into hubs; rate = est. XP / (travel + quest
+  time); objective distance; look ahead 2-3 hubs via turn-ins/follow-ups;
+  stay until hub used up; known flights/free boats win ties. "Pick a zone
+  counts by giver zone" fix folds into this. 23:42 DECIDED: show the
+  ROUTE (Now: X -> Next: Y -> ...), do NOT skip elites (user sometimes
+  solos them): keep + label. Next: mockups (Hub + suggestion popup).
+- 23:50 ROUTE MOCKUP 1 sent (mock/route_options.py -> out_route_options.png,
+  out_route_A_zoom.png): Hub "Your route" band replacing "Pick a zone".
+  A route steps (recommended), B pill chain, C rows like today, D one-line.
+  Elite count in purple (AetherMarks named-mob color). Awaiting pick; then
+  the suggestion popup mock. Example data illustrative (Soup 17, Ratchet).
+- 23:44 CHOSEN: Hub route display A (route steps). 23:55 POPUP MOCKUP sent
+  (mock/route_popup.py -> out_route_popup.png, _P1_zoom): P1 mini route
+  steps (recommended), P2 next stop only, P3 one-line route. Buttons: Not
+  now / Show Route / Go to <next hub>. Popup only when the current hub is
+  nearly used up. Awaiting pick.
+- 23:46 CHOSEN: popup P1 (mini route steps). DESIGN SETTLED: Hub A + popup
+  P1. Travel cost: Ledger_Travel.Plan already scores routes in yards
+  (LandLeg + RIDE_YARDS) -> reuse for minutes. Flight PRICES aren't known
+  away from a flight master (TaxiNodeCost only at one): drop the silver
+  figure or show it only when known. Waiting for the build go.
+- 23:47 user: skip flight prices entirely (cost was only a reason for the
+  change). Route shows travel TIME only.

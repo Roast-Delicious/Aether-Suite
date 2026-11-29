@@ -1,0 +1,131 @@
+# Hub planner (AetherLedger 1.9.0, Nov 28): hubs, travel, stay rule, elites,
+# chain-to-chain carry, follow-ups. Synthetic data on a fake world.
+import lupa.lua51 as l, sys
+L = l.LuaRuntime(unpack_returned_tuples=True)
+L.execute(r'''
+OUT={}; print=function(m) OUT[#OUT+1]=tostring(m) end
+local function Obj() return setmetatable({shown=false}, {__index=function(t,k)
+  if k=="Show" then return function(s) s.shown=true end end
+  if k=="Hide" then return function(s) s.shown=false end end
+  if k=="IsShown" then return function(s) return s.shown end end
+  if k=="SetText" then return function(s,x) s.text=x end end
+  if k=="GetText" then return function(s) return s.text end end
+  if k=="GetStringHeight" then return function() return 14 end end
+  if k=="CreateFontString" or k=="CreateTexture" then return function() return Obj() end end
+  if type(k)=="string" and k:match("^%u") then return function() end end
+  return nil end}) end
+FR={}; CreateFrame=function(_, name) local o=Obj(); FR[#FR+1]=o; if name then _G[name]=o end; o.ev={}; o.RegisterEvent=function(s,e) s.ev[e]=true end; o.SetScript=function(s,n,fn) s[n]=fn end; return o end
+UIParent=Obj(); UISpecialFrames={}; tinsert=table.insert
+TIMERS={}; C_Timer={After=function(t,fn) TIMERS[#TIMERS+1]=fn end}
+InCombatLockdown=function() return false end; IsInInstance=function() return false end
+GetTime=function() return 0 end
+LEVEL=17; UnitLevel=function() return LEVEL end; UnitXP=function() return 0 end; UnitXPMax=function() return 100 end
+UnitName=function() return "Soup" end; GetRealmName=function() return "" end
+UnitClass=function() return "Hunter","HUNTER",3 end; UnitRace=function() return "Human","Human",1 end
+UnitFactionGroup=function() return "Alliance" end
+strlower=string.lower; strtrim=function(s) return s end; SlashCmdList={}; hooksecurefunc=function() end
+-- fake world: map -> { continent, north edge, west edge, size in yards }
+WORLD={[101]={1,0,0,4000},[102]={1,0,-4000,4000},[103]={1,-30000,0,4000},[201]={0,0,0,4000}}
+NAMES={[101]="Zone A",[102]="Zone B",[103]="Far Zone",[201]="Other Continent",[1]="Kalimdor",[0]="EK"}
+CreateVector2D=function(x,y) return {x=x,y=y,GetXY=function(s) return s.x,s.y end} end
+PLAYER={map=101,x=0.50,y=0.50}
+C_Map={GetMapInfo=function(m) return {name=NAMES[m] or ("Zone"..m), mapType=3, parentMapID=1414} end,
+  GetBestMapForUnit=function() return PLAYER.map end,
+  GetPlayerMapPosition=function(m) return CreateVector2D(PLAYER.x,PLAYER.y) end,
+  GetWorldPosFromMapPos=function(m,v) local w=WORLD[m]; if not w then return nil end
+     return w[1], {x=w[2]-v.y*w[4], y=w[3]-v.x*w[4]} end}
+C_QuestLog={}
+COMPLETED={}
+GetQuestsCompleted=function() return COMPLETED end
+LOG={}
+GetNumQuestLogEntries=function() return #LOG end
+GetQuestLogTitle=function(i) return unpack(LOG[i]) end
+GetNumQuestLeaderBoards=function() return 0 end
+AetherPathfinder_API={FlightMasters=function() return {} end}
+''')
+# quests: [id]={name, req, level, map, x, y, giver, side, races, classes, top, len, preAny, preAll, notWith}
+L.execute(r'''
+AetherLedger_Data = {
+ -- hub H1 in Zone A at 50,50 (where you stand): two quests
+ [1]={"Here One",14,17,101,50.0,50.0,"Gus","A",0,0,17,1},
+ [2]={"Here Two",14,17,101,51.0,50.5,"Gus","A",0,0,17,1},
+ -- hub H2 in Zone A at 80,50 (1200 yards east): five quests, one elite
+ [3]={"East A",14,17,101,80.0,50.0,"Ena","A",0,0,17,1},
+ [4]={"East B",14,17,101,80.5,50.0,"Ena","A",0,0,17,1},
+ [5]={"East C",14,18,101,80.0,51.0,"Ena","A",0,0,18,1},
+ [6]={"East D",14,18,101,81.0,50.5,"Bo","A",0,0,18,1},
+ [7]={"East Elite",14,19,101,80.2,50.2,"Ena","A",0,0,19,1},
+ -- hub H3 in Far Zone: six quests but 30000 yards away
+ [8]={"Far 1",14,17,103,50,50,"Far","A",0,0,17,1},[9]={"Far 2",14,17,103,50,50,"Far","A",0,0,17,1},
+ [10]={"Far 3",14,17,103,50,50,"Far","A",0,0,17,1},[11]={"Far 4",14,17,103,50,50,"Far","A",0,0,17,1},
+ [12]={"Far 5",14,17,103,50,50,"Far","A",0,0,17,1},[13]={"Far 6",14,17,103,50,50,"Far","A",0,0,17,1},
+ -- hub H4 in Zone B at 50,50: follow-up of East A opens there
+ [14]={"Follow Up",14,18,102,50,50,"Zed","A",0,0,18,1,{3}},
+ -- Horde-only quest next to you: not for Soup
+ [15]={"Horde Thing",14,17,101,50,50,"Gus","H",0,0,17,1},
+}
+AetherLedger_Plan = {
+ [7]={1,101,82,52,101,80.2,50.2},          -- elite
+ [3]={0,101,82,50,102,50,50},              -- East A is handed in at Zone B's hub (Zed)
+}
+AetherLedger_Zones = {}
+''')
+for f in ['AetherLedger/AetherLedger.lua', 'AetherLedger/AetherLedger_Travel.lua', 'AetherLedger/AetherLedger_Planner.lua']:
+    L.execute(open('/home/claude/brand/' + f).read())
+ok = True
+def expect(name, got, want):
+    global ok
+    g = got == want; ok = ok and g
+    print(("ok   " if g else "FAIL ") + name + ("" if g else "  got %r want %r" % (got, want)))
+def route():
+    r = L.eval('AetherLedger_Planner.Route()')
+    return [r[i] for i in range(1, len(r) + 1)] if r else []
+
+r = route()
+names = [s.giver for s in r]
+expect("three stops planned", len(r), 3)
+expect("two quests here and no travel: do them first (Now = here)", (r[0].here, r[0].giver, r[0].travel), (True, "Gus", 0))
+expect("then the busier hub next door", r[1].giver, "Ena")
+expect("that stop counts its quests (5) and its elite (1)", (r[1].quests, r[1].elite), (5, 1))
+expect("its travel: a 1200 yd walk", (r[1].words, abs(r[1].travel - 1200 / 7) < 10), ("Walk", True))
+expect("the far hub (30000 yd) isn't picked over closer ones", "Far" in names[:2], False)
+expect("chain to chain: East A's hand-in (Zone B) and its follow-up make Zone B a stop", "Zed" in names, True)
+expect("the Horde quest isn't counted for Soup", any(it.id == 15 for s in r for it in s.hub["items"].values()), False)
+# the popup (P1): route steps and "Go to <next hub>" when you're not at stop 1
+L.execute('for _,f in ipairs(FR) do if f.ev.QUEST_TURNED_IN then f.OnEvent(f,"QUEST_TURNED_IN",1); f.OnEvent(f,"QUEST_TURNED_IN",2) end end')
+L.execute('AetherLedger_API.Check()')
+n = L.eval('AetherLedgerNotice')
+expect("popup: says why and shows the route", "nearly done" in (n.text.text or "") or "Your quest route" in (n.text.text or ""), True)
+expect("popup: Go button names the next hub", n.goRoute.text, "Go to Ena")
+expect("popup: step 1 is that hub", "Ena" in (n.steps.rows[1].title.text or ""), True)
+expect("popup: 'From here' line with the walk", "Walk" in (n.steps.lead.text or ""), True)
+expect("popup: summary counts the elite in purple", "d78cff1 elite" in (n.steps.rows[1].sum.text or ""), True)
+L.execute('WP={}; AetherCoords_API={AddWaypoint=function(m,x,y,n) WP={m,x,y,n}; return WP end, RemoveWaypoint=function() end}')
+L.execute('AetherLedgerNotice.goRoute.OnClick()')
+expect("Go sets a waypoint on the hub's giver", (L.eval('WP[1]'), L.eval('WP[4]')), (101, "Quests: Ena"))
+L.execute('_G.AetherLedgerDB.shown = {}; AetherLedgerNotice:Hide()')
+# put the two quests back for the next checks (fresh state)
+L.execute('AetherLedger_Data[16]={"Here Three",14,17,101,50.5,49.5,"Gus","A",0,0,17,1}; AetherLedger_Data[17]={"Here Four",14,17,101,49.5,50.5,"Gus","A",0,0,17,1}; AetherLedger_Data[18]={"Here Five",14,18,101,50,49,"Gus","A",0,0,18,1}')
+r = route()
+expect("enough left here: stay (Now = here)", (r[0].here, r[0].giver), (True, "Gus"))
+expect("staying costs no travel", r[0].travel, 0)
+L.execute('for _, id in ipairs({16,17,18}) do AetherLedger_Data[id] = nil end')
+L.execute('for _,f in ipairs(FR) do if f.ev.QUEST_TURNED_IN then f.OnEvent(f,"QUEST_TURNED_IN",1); f.OnEvent(f,"QUEST_TURNED_IN",2) end end')
+r = route()
+expect("here used up: move on (stop 1 is not here)", (r[0].here, r[0].giver), (False, "Ena"))
+L.execute('for _,f in ipairs(FR) do if f.ev.QUEST_TURNED_IN then f.OnEvent(f,"QUEST_TURNED_IN",3) end end')
+r = route()
+expect("done quests aren't counted again", r[0].quests, 4)
+L.execute('LEVEL=30')
+r = route()
+expect("at 30, quests of 17-19 are out of range: nothing to plan", len(r), 0)
+expect("levels text", L.eval('AetherLedger_Planner.LevelsText(0.62)'), "~0.6 level")
+expect("levels text plural", L.eval('AetherLedger_Planner.LevelsText(1.24)'), "~1.2 levels")
+expect("minutes text", L.eval('AetherLedger_Planner.MinutesText(410)'), "~7 min")
+expect("gray quest share", round(L.eval('AetherLedger_Planner.LevelShare(10, 17)'), 4), round(0.065 * (1 + 0.04 * -7) * 0.6, 4))
+# travel words: a boat (Ratchet -> Booty Bay) between continents
+L.execute("WORLD[1413]={1,0,-8000,4000}; WORLD[1434]={0,-8000,0,4000}")
+t, words = L.eval('AetherLedger_Travel.Trip({map=1413,x=0.6,y=0.4},{map=1434,x=0.3,y=0.7})')
+expect("trip across the sea takes the Ratchet boat", words, "Boat to Booty Bay")
+expect("and the ride counts its 4 minutes", t > 240, True)
+print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)
