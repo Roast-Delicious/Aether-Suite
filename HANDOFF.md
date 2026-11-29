@@ -2294,3 +2294,14 @@ session notes = baseline; compare against it.
   Clean up from the left, Go to + Show Route from the right, 6 apart; the
   window grows past 390 when they don't fit. Test ledger_notice_buttons_test.
 - RELEASE SHIPPED Nov 29 14:55 (user "go"; merged fix-notice-buttons): Ledger 1.10.3.
+- 15:25-15:41 USER: waypoint directions picked A only (note box button); pill
+  gold mock (mock/pill_gold.py): user couldn't tell A-C apart -> unchanged;
+  ring mock (mock/ring_blue.py) -> B blue ring, gold chevrons. "gooooo" 15:41.
+  RELEASE SHIPPED Nov 29 15:43: Hub 1.18.2 (ring art), Skins 1.6.13, Coords
+  1.3.19. ring_plain/day/night.tga = Aether Blue bevel (skin_minimap.ring_ref
+  blue=True: deep blue -> #4DA6FF -> pale blue shine; tools/gen_skins_art.py).
+  Coords note box 304 wide: [Add + Directions][Add][Cancel] when
+  AetherLedger_Travel.Start exists (else Add/Cancel as before); it adds the
+  waypoint, then AetherLedger_Travel.Start{name = note or "your waypoint",
+  map, x, y}. Test coords_directions_test (10). README: waypoint how-to, ring
+  blue, AetherLens line fixed (old names no longer read since 10:39).

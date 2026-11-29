@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 29, 2026 (14:55)
+Last updated: November 29, 2026 (15:43)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,10 +16,10 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.18.1    One window with every addon's settings
+  AetherHub          1.18.2    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
-  AetherCoords       1.3.18    Coordinates, plus your own map waypoints
+  AetherCoords       1.3.19    Coordinates, plus your own map waypoints
   AetherPathfinder   1.10.4    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
   AetherMarks        1.6.15    Quest and rare mob colors, plus Rare
@@ -33,7 +33,7 @@ keep it installed: the other addons need it.
   AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.12    The Aether look for Blizzard's windows
+  AetherSkins        1.6.13    The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -350,7 +350,10 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     rim, pointing the way. Hover a star for its note and how many yards
     away it is.
     To add one:
-      - double-click a spot on a zone map and type a note, or
+      - double-click a spot on a zone map and type a note, then click
+        Add (or Add + Directions: AetherLedger then gives you
+        directions there, boats and flights included, even from
+        another continent), or
       - type /way 26 42 Rok'Alim (uses the map you have open, or your
         zone), or /way Thousand Needles 26 42 Rok'Alim.
     To remove one: right-click its star, or /way remove 2. /way list
@@ -1070,11 +1073,11 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     title strip is never covered (the Spellbook's was).
 
   The minimap:
-  - Blizzard's ring around the minimap is replaced by an Aether gold
+  - Blizzard's ring around the minimap is replaced by an Aether blue
     ring with a bevel (a ridge along its middle), the four gold
     chevrons at 12, 3, 6 and 9 o'clock (beveled too, lit from the sun's
     side), and a soft blue glow around it.
-  - The ring is plain gold all the way around, day and night, with no
+  - The ring is plain blue all the way around, day and night, with no
     glow from the sun or moon. The map itself isn't tinted.
   - The sun or moon button is the Aether one: a navy button with a gold
     sun by day and a pale moon at night. Hover it for the game time;
@@ -1152,7 +1155,8 @@ GOOD TO KNOW
 - Settings are saved per character as well as account-wide, because WoW
   Forever has been reported to lose account-wide addon settings.
 - AetherItemID used to be called AetherLens. If you still have an
-  AetherLens folder in AddOns, delete it; your settings carried over.
+  AetherLens folder in AddOns, delete it (settings saved under that
+  old name aren't read anymore).
 - Upgrading from the very first names (CleanBars, MapCoords,
   PathfinderMap, QuarryMarks)? With WoW closed, double-click
   AddOns\AetherHub\Tools\Migrate-OldAddons.cmd once (run the setup
