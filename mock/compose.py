@@ -11,7 +11,7 @@ def portrait(cx,cy,mirror=False,gray=False):
     m=Image.new('L',(276*4,276*4),0); ImageDraw.Draw(m).ellipse([0,0,276*4-1,276*4-1],fill=255)
     p.putalpha(m.resize((276,276),Image.LANCZOS)); return p
 JAY=(62.5,76.65); THY=(679.5,76.15)
-FIRA='/home/claude/brand/AetherFrames/Media/FiraSans-Bold.ttf'
+FIRA='/home/claude/brand/AetherHub/Media/Fonts/FiraSans-Bold.ttf'
 NUM='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 nameF=ImageFont.truetype(FIRA,int(11*SC)); numF=ImageFont.truetype(NUM,int(10.5*SC)); badgeF=ImageFont.truetype(FIRA,int(11*SC))
 timF=ImageFont.truetype(NUM,int(9.5*SC))

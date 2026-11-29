@@ -66,7 +66,7 @@ opts = [
     ("E  Navy, gold edges", edges(im, GOLD)),
 ]
 
-font = ImageFont.truetype('/home/claude/aether-repo/AetherFrames/Media/FiraSans-Bold.ttf', 22)
+font = ImageFont.truetype('/home/claude/aether-repo/AetherHub/Media/Fonts/FiraSans-Bold.ttf', 22)
 pad, lab = 16, 40
 
 # actual size, side by side

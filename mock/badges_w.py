@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 K=1.15; SS=8                      # px per unit at actual size; supersampling
-MED='/home/claude/brand/AetherFrames/Media/'
+MED='/home/claude/brand/AetherHub/Media/'
 FIRA=MED+'FiraSans-Bold.ttf'
 rim=Image.open(MED+'badge_rim.tga').convert('RGBA'); disc=Image.open(MED+'badge_disc.tga').convert('RGBA')
 DIFF=[("red","37",(1,0.13,0.13)),("orange","36",(1,0.5,0.13)),("yellow","34",(1,0.82,0)),

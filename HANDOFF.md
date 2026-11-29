@@ -2239,3 +2239,41 @@ session notes = baseline; compare against it.
   panels in/out, frames in/out); learned-data clears on 4 pages; Character
   page = one band. Asked: all settings account-wide (drop per-char tables +
   most of Copy Settings)?
+- 10:30 USER: "go with the recommendations and proceed with build" (items 1-16).
+  RELEASE SHIPPED Nov 29 10:39 (merged cleanup): ALL addons bumped (Hub 1.18.0,
+  others +patch: Bars 1.14.7, Chat 1.1.1, Coords 1.3.18, Frames 1.14.10, ItemID
+  1.2.3, Ledger 1.10.2, Marks 1.6.15, Meter 1.13.12, Pack 1.6.7, Pathfinder
+  1.10.4, Skins 1.6.12).
+  * 1 Page Restore Defaults... = factory command (base), then the Aether
+    defaults for that page's addons (+ its Hub keys) after a reload:
+    hubDB.defaultsPending = true | {addons=,hub=}; AddDefaults(page, what,
+    addons, hubKeys, run). Positions move to the Aether layout too.
+  * 2 Show Aether Edit Mode Layout only when AetherHub_Defaults.editMode.
+  * 3 "Fading" band on Action Bar Area: panel sliders + bars idle / solid in
+    combat / under mouse (values NOT merged: user's bars 100%, panels 20%,
+    frames 50% differ; Frames' fading stays on its page).
+  * 4 Meter "Place": Beside Bars / Free / Free, Locked (dock on|off + lock).
+  * 5 one Line Up Frames = /af lineup center. 6 Help & Debug "Learned data"
+    band (NPCs, quests + chat-line switch, recipes). 7 Your Character page
+    gone: Quests & Mobs starts with "Your professions"; /hub me, old page
+    Character -> Quests. THE DANCER WENT WITH IT (offer to bring it back).
+  * 8-11 removed: Why These Quests? (Reports Ledger: Tracker), Fit Chat Now
+    (/achat now), "Center the bars when aligning" (always centers; /cb align
+    center off), Save Quest Log to File (/ledger).
+  * 12 AetherHub_Decorate: the one window frame (Hub); 9 copies replaced by
+    `local AetherDecorate = AetherHub_Decorate or function() end`.
+  * 13 ALL art in AetherHub/Media (173 moved, 121 duplicate copies deleted,
+    other Media folders gone; Frames' name font -> Hub Fonts). Every addon
+    toc: ## Dependencies: AetherHub (Chat/Pack keep OptionalDeps for the rest).
+    tools/mock paths repointed.
+  * 14 old pre-Aether names gone (CleanBarsDB, MapCoordsDB, AetherLens*,
+    QuarryMarks*, PathfinderMap*; Hub OLD_VARS/OLD_NAMES).
+  * 15 AetherHub_Pages.lua (page builders, 1,093 lines) split from
+    AetherHub.lua (2,069); AetherHub_Internal hands over controls + DB().
+    Tests load both files.
+  * 16 Tests: 77 scripts, 0 failing. Retired hub_general, ledger_suggest,
+    lens, names (obsolete). ledger_full_test trimmed to the shared mock.
+    Save-file tests SKIP without /mnt/user-data/uploads/54619117#1--
+    SavedVariables/<file> (stage from WTF: Account\54619117#1\SavedVariables).
+    Merged branches deleted locally and on GitHub.
+  OPEN QUESTION to the user: share all settings across characters?

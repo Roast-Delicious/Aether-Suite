@@ -11,7 +11,7 @@ def write_tga(path, alpha):
     rows = rgba[::-1]; bgra = rows[..., [2, 1, 0, 3]]
     hdr = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)
     with open(path, 'wb') as fh: fh.write(hdr); fh.write(bgra.tobytes())
-M = '/home/claude/brand/AetherSkins/Media/'
+M = '/home/claude/brand/AetherHub/Media/'
 a = np.array(Image.open(M + 'arrow_head_gray.tga').convert('RGBA'))[..., 3] / 255.0
 write_tga(M + 'arrow_head_flat.tga', a)
 print('arrow_head_flat.tga', a.shape)

@@ -3,7 +3,7 @@
 import sys; sys.path.insert(0, '/home/claude/mock')
 from PIL import Image, ImageDraw
 import numpy as np, skin_minimap as MM
-MED = '/home/claude/brand/AetherSkins/Media/'
+MED = '/home/claude/brand/AetherHub/Media/'
 def tga(n): return Image.open(MED + n + '.tga').convert('RGBA')
 def tint(im, c):
     a = np.array(im).astype(np.float32); a[..., :3] *= np.array(c, np.float32)[None, None, :]

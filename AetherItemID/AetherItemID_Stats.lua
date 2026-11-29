@@ -6,7 +6,7 @@
 -- tick stats on or off per character on AetherHub's Bags & Items page.
 -- ==========================================
 
-local MEDIA = "Interface\\AddOns\\AetherItemID\\Media\\"
+local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local GOLD = { 1, 0.69, 0 }
 
 -- key, label, words to find (lowercase, plain text)

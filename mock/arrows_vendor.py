@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from talent_details import F
 import vendor as VD
-MED = '/home/claude/aether-repo/AetherSkins/Media/'
+MED = '/home/claude/aether-repo/AetherHub/Media/'
 GOLD = (255, 176, 0); BLUE = (77, 166, 255); NAVY = (19, 40, 74); DIM = (170, 176, 188)
 def chev(name, size, gray=False):
     im = Image.open(MED + 'chev3d_' + name + '.tga').convert('RGBA').resize((size, size), Image.LANCZOS)

@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 29, 2026 (09:16)
+Last updated: November 29, 2026 (10:39)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -10,29 +10,30 @@ that plans your route from quest hub to quest hub, trainers and skinning
 spots for your level, tidy bags sorted into sections, a cleaner chat that
 fits beside your bars, Aether-styled player, pet and target frames, and
 the Aether look for Blizzard's own windows, starting with the minimap.
-Each addon works on its own, and AetherHub gathers all their settings in
-one window, so you rarely need to type a command.
+AetherHub gathers all their settings in one window, so you rarely need
+to type a command. It also holds the art every Aether addon shares, so
+keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.17.1    One window with every addon's settings
-  AetherMeter        1.13.11   Damage and healing meter
-  AetherBars         1.14.6    Clean action bars with a cooldown glow
-  AetherCoords       1.3.17    Coordinates, plus your own map waypoints
-  AetherPathfinder   1.10.3    Trainers, vendors, flight masters and
+  AetherHub          1.18.0    One window with every addon's settings
+  AetherMeter        1.13.12   Damage and healing meter
+  AetherBars         1.14.7    Clean action bars with a cooldown glow
+  AetherCoords       1.3.18    Coordinates, plus your own map waypoints
+  AetherPathfinder   1.10.4    Trainers, vendors, flight masters and
                                mailboxes on the world map and minimap
-  AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
+  AetherMarks        1.6.15    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
-  AetherItemID       1.2.2     What an item is for, when you hover it
-  AetherLedger       1.10.1    Your quest route hub to hub, where to
+  AetherItemID       1.2.3     What an item is for, when you hover it
+  AetherLedger       1.10.2    Your quest route hub to hub, where to
                                train and skin, and travel directions
-  AetherPack         1.6.6     Your bags sorted into sections
-  AetherChat         1.1.0     Chat with the Aether look, fitted beside
+  AetherPack         1.6.7     Your bags sorted into sections
+  AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your action bars
-  AetherFrames       1.14.9    Your, your pet's, your target's, its
+  AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.11    The Aether look for Blizzard's windows
+  AetherSkins        1.6.12    The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -84,21 +85,19 @@ Positions... (unit frames, meter, bag window, coordinates, XP bar and
 the directions windows back to their starting spots) and Reload UI
 (it turns gold when a change needs a reload).
 
-  Your Character (/hub me): your name, level, race, class and faction,
-    and your professions with their skill and when to train the next
-    rank, read straight from the game. Under them, your character,
-    live and in your gear, dancing (try clicking or dragging it).
   Action Bar Area (/hub bars): Panels (the Aether panel behind your
-    bars and behind your chat, and how solid the panels, the meter and
-    the directions window are in and out of combat, also without the
-    meter), Action bars (fading when idle, solid in combat or under
-    your mouse, icon edges, cooldown glow, macro names, Blizzard's bar
-    art, button sizes, Align Bars..., Undo Last Align, Open Edit Mode),
-    XP bar (width and height), Chat (fitting beside your bars, its side
-    buttons, the slim typing line, text size, Fit Chat Now) and Meter
-    (show, lock, DPS and HPS, two windows, docking, Preview Meter).
+    bars and behind your chat), Fading (how solid the panels, the meter
+    and the directions window are in and out of combat, and your action
+    bars when idle, solid in combat or under your mouse), Action bars
+    (icon edges, cooldown glow, macro names, Blizzard's bar art, button
+    sizes, Align Bars... (it always centers the layout), Undo Last
+    Align, Open Edit Mode), XP bar (width and height), Chat (fitting
+    beside your bars, its side buttons, the slim typing line, text size,
+    the copy button) and Meter (show, Place: Beside Bars, Free or Free,
+    Locked, DPS and HPS, two windows, Preview Meter).
   Unit Frames (/hub frames): Frames (yours, party, target of target,
-    pet resource numbers, size, Line Up Frames, Line Up and Center),
+    pet resource numbers, size, Line Up Frames: lines them up and
+    centers them),
     Portraits (3D or flat, threat glow, class color, enemy level glow,
     red flash when hit, damage numbers), Fading (out of combat, faces,
     in combat only the target and whoever has aggro solid, and how
@@ -107,31 +106,31 @@ the directions windows back to their starting spots) and Reload UI
     world map, decimal places), Waypoints (your list, with a red x to
     remove one, and Clear All Waypoints...), NPCs on your maps (whose
     class trainers, the fifteen NPC types, built-in locations, the
-    other faction, minimap markers) and Learned NPCs.
-  Quests & Mobs (/hub ledger): Suggestions (your next hub, profession and
+    other faction, minimap markers).
+  Quests & Mobs (/hub ledger or /hub me): Your professions (skill and
+    when to train the next rank, read from the game), Suggestions (your
+    next hub, profession and
     class quests, skinning spots, rank reminders, Show Route Now), Your
     route (your next three quest hubs, Go for directions), Class &
     profession quests (each with its giver, place and Go), Quest tracker
     (on your zone, its Aether look, click a finished quest's icon for
     directions to turn in, tooltips beside the tracker, Sort Tracker Now,
-    Stop Directions, Why These Quests? for why each quest is or isn't on
-    the tracker), Quest log (Clean Up, Save to File), Learned quests
-    (how many, a chat line for each new one, Clear Learned
-    Quests...), Mob names (quest and
-    rare colors, rare alert, Rare Radar), and at the bottom Details
-    (training rank-ups and skinning spots).
+    Stop Directions), Quest log (Clean Up), Mob names (quest and rare
+    colors, rare alert, Rare Radar), and at the bottom Details (training
+    rank-ups and skinning spots).
   Bags & Items (/hub bags): Bags (instead of Blizzard's, free slots on
     the backpack button, the "No swaps. Just drops." slot and when its
     number pulses, icons per row, window size, Open Bags) and Item
-    details (on or off, hover time, Clear Learned Recipes...).
+    details (on or off, hover time, key stats in tooltips).
   Window Look (/hub skins): Blizzard's windows in the Aether look,
     Reset Window Sizes... (every window you resized with its grip),
     the minimap's Aether look, the sun or moon (follow the game, day or
     night), and the AetherHub button on the minimap.
   Help & Debug (/hub debug): every addon's version, reports (Bars,
     Chat, Marks, Pathfinder, Skins, Ledger; Ledger's zones and tracker;
-    Pathfinder's NPC counts and flight paths), Check Memory, Show
-    Window Dump, and a switch for ItemID's explain-as-you-hover. What
+    Pathfinder's NPC counts and flight paths; Why These Quests? is
+    the Ledger: Tracker report), Check Memory, Show Window Dump, and a
+    switch for ItemID's explain-as-you-hover. What
     they print shows in a box you can copy: click in it, Ctrl+A,
     Ctrl+C. Copy Full Report puts everything in the box, selected.
   Settings from another character (on Help & Debug, above Reports, so
@@ -152,13 +151,20 @@ the directions windows back to their starting spots) and Reload UI
     themselves are left out. Restore Aether Default Settings... puts
     every Aether setting back to that (it asks first, then reloads;
     learned data, waypoints and class and profession choices stay).
-    Show Aether Edit Mode Layout gives the Aether action bar layout as
-    text to import in Edit Mode (shown once by itself on a fresh
-    install, once the layout is built in); Show My Edit Mode Layout
+    Show Aether Edit Mode Layout (once the layout is built in) gives
+    the Aether action bar layout as text to import in Edit Mode, and
+    shows once by itself on a fresh install; Show My Edit Mode Layout
     gives yours, to copy and share.
+  Learned data (on Help & Debug): everything the addons learned, in one
+    place: NPCs (Clear NPCs in This Zone..., Clear All Learned NPCs...),
+    quests (shared by all your characters, a chat line for each new
+    one, Clear Learned Quests...) and recipes (Clear Learned
+    Recipes...).
 
-  Every settings page ends with Restore Defaults... (it asks first;
-  positions, waypoints and learned data are kept).
+  Every settings page ends with Restore Defaults...: that page's
+  settings back to the Aether defaults, including where its windows
+  sit (it asks first, then reloads; waypoints and learned data are
+  kept).
 
   Buttons, tabs and search boxes, in the Hub and in every Aether and
   restyled Blizzard window, have soft rounded corners. Button names
@@ -211,11 +217,10 @@ AetherMeter - damage and healing meter                         /am
   - Docked beside your bars: with AetherBars' trim on, the meter fills the
     space between your action bars and the right edge of the screen, as
     tall as the bars, the mirror image of AetherChat on the left. When
-    split, the DPS and HPS windows share that space side by side. Untick
-    "Meter docks right of your bars" on AetherHub's Action Bar Area
-    page (or /am dock off) to place it yourself again; it goes back to
-    your own
-    saved spot and size. The meter remembers its docked spot, so after a
+    split, the DPS and HPS windows share that space side by side. Set
+    Place to Free on AetherHub's Action Bar Area page (or /am dock off)
+    to place it yourself again; it goes back to your own saved spot and
+    size. The meter remembers its docked spot, so after a
     reload it opens right there instead of hopping over.
   - Not docked: drag the window to move it and its corner to resize
     it, or lock it. Right-click it for its menu; Preview Meter there
@@ -286,9 +291,8 @@ AetherBars - cleaner action bars                               /cb
       - Everything lines up around Action Bar 1. Then the whole layout
         slides sideways to sit in the middle of the screen, keeping its
         shape. A bar off on its own, like a side bar at the screen's
-        edge, stays put and doesn't count. (Untick "Center the bars on
-        screen when aligning", or /cb align center off, to keep Action
-        Bar 1 where you put it.)
+        edge, stays put and doesn't count. (/cb align center off keeps
+        Action Bar 1 where you put it.)
       - Bars that sit roughly level form a row: their bottoms line up
         with an even gap between them.
       - Rows stack with matching left edges (or right edges or
@@ -604,9 +608,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     stays quiet in dungeons. Checks run only when something changes:
     you level up, gain skill, accept or turn in a quest, or change zone.
   - It also saves your quest log and completed quests to a file you
-    can share: type /ledger (or click Save Quest Log to File), then
-    /reload
-    or log out. WoW writes the file to:
+    can share: type /ledger, then /reload or log out. WoW writes the
+    file to:
       _forever_\WTF\Account\<account>\SavedVariables\AetherLedger.lua
     It records automatically when you log in and out too, and opens
     any collapsed zone headers in your quest log to see every quest.
@@ -767,8 +770,7 @@ AetherChat - chat that fits beside your bars                   /achat
     (the "Classic" chat style keeps it up), so it never covers the
     newest line.
   - Tip: chat no longer fits? Make sure there's at least about 220 wide
-    by 90 tall beside your bars, then click Fit Chat Now (Action Bar
-    Area page).
+    by 90 tall beside your bars, then type /achat now.
   - The text and tabs start just inside the panel's left edge (Blizzard
     normally keeps chat windows a little way in from the screen's edge;
     the fitted chat doesn't). If the text still sits too far right, type

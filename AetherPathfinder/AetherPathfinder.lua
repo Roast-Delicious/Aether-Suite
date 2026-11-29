@@ -284,9 +284,6 @@ local function LoadData()
     local merged = { filters = {}, npcs = {} }
     MergeInto(merged, AetherPathfinderCharDB)
     MergeInto(merged, AetherPathfinderDB)
-    -- Learned NPCs and filters from before the rename (present only right after migrating).
-    MergeInto(merged, PathfinderMapCharDB)
-    MergeInto(merged, PathfinderMapDB)
     MigrateClassFilters(merged)
     for _, cat in ipairs(CATEGORIES) do
         if merged.filters[cat.key] == nil then merged.filters[cat.key] = cat.on end
@@ -298,7 +295,6 @@ local function LoadData()
     -- Both saved tables point at the same data from now on.
     AetherPathfinderDB = db
     AetherPathfinderCharDB = db
-    PathfinderMapDB, PathfinderMapCharDB = nil, nil
 end
 
 -- ==========================================

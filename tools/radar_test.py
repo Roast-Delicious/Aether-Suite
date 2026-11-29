@@ -1,6 +1,7 @@
 from lupa.lua51 import LuaRuntime
 L = LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
+geterrorhandler = geterrorhandler or function() return function(e) print("ERROR", e) end end
 LOG = {}
 local function Obj(kind)
   local o = { kind = kind, shown = true, alpha = 1, hooks = {} }

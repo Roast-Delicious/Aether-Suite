@@ -1,4 +1,12 @@
 # Login sequence: does the meter ever sit anywhere but its dock spot?
+# Needs the user's own saved-variable files (staged from the WTF folder at
+# session start, not kept in the public repo); skipped without them.
+import os as _os, sys as _sys
+_need = ['/mnt/user-data/uploads/54619117#1--SavedVariables/AetherMeter.lua']
+if not all(_os.path.exists(_p) for _p in _need):
+    print('SKIP: needs ' + ', '.join(_os.path.basename(_p) for _p in _need) + ' from the WTF folder')
+    _sys.exit(0)
+
 import sys
 hdr=open('meter_show_test.py').read().split("src = open(")[0]
 hdr=hdr.replace("After = function() end", "After = function(t, fn) TIMERS[#TIMERS+1] = {t, fn} end")

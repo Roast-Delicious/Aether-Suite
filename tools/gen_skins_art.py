@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw
 import skins_lib as SL
 import skin_minimap as MM
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherSkins/Media'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherHub/Media'
 os.makedirs(OUT, exist_ok=True)
 RM = MM.RM                 # map radius in mockup px (117)
 HALF = 150                 # canvas half-size in mockup px

@@ -17,7 +17,7 @@ UISpecialFrames={}; tinsert=table.insert
 EditModeManagerFrame={}; ShowUIPanel=function() end
 GameTooltip=CreateFrame("Frame")
 ''')
-L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"'))
+L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')); L.execute(open('/home/claude/brand/AetherHub/AetherHub_Pages.lua').read())
 L.execute('for _,o in ipairs(FR) do if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") then HUBEV=o end end; HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub"); AetherHub_Toggle()')
 ok = True
 def check(c, m):

@@ -10,6 +10,7 @@ pre = pre.replace('L.execute(open("/mnt/user-data/uploads/54619117#1--SavedVaria
 exec(pre)
 hubsrc = open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')
 L.globals().HUBSRC = hubsrc
+L.globals().PAGESRC = open('/home/claude/brand/AetherHub/AetherHub_Pages.lua').read()
 L.execute(r'''
 C_AddOns={IsAddOnLoaded=function() return true end, GetAddOnMetadata=function(n) return "9.9" end}
 UISpecialFrames={}; tinsert=table.insert
@@ -25,6 +26,7 @@ PRINTED={}; print=function(...) local t={} for i=1,select("#",...) do t[#t+1]=to
 function SESSION()
   local before = #FR
   assert(loadstring(HUBSRC))()
+  assert(loadstring(PAGESRC))()
   for i=before+1,#FR do local o=FR[i]; if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") then HUBEV=o end end
   HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub")
 end

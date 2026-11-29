@@ -33,12 +33,12 @@ def drawn(fn, size=256):
     a = a.resize((size, size), Image.LANCZOS)
     g = Image.new('RGBA', (size, size), GOLD + (0,)); g.putalpha(a); return g
 
-OPTS = [("A  Spellbook's book", tga_glyph('/home/claude/aether-repo/AetherSkins/Media/gl_book.tga')),
+OPTS = [("A  Spellbook's book", tga_glyph('/home/claude/aether-repo/AetherHub/Media/gl_book.tga')),
         ("B  Scroll", drawn(scroll)), ("C  Open book", drawn(open_book))]
 shot = Image.open(src).convert('RGBA')
 CX, CY, R = 55, 187, 40                        # the empty crest on the frame
 crop = (0, 120, 560, 420)
-font = ImageFont.truetype('/home/claude/aether-repo/AetherFrames/Media/FiraSans-Bold.ttf', 22)
+font = ImageFont.truetype('/home/claude/aether-repo/AetherHub/Media/Fonts/FiraSans-Bold.ttf', 22)
 cw, ch, pad, lab = crop[2]-crop[0], crop[3]-crop[1], 14, 36
 sheet = Image.new('RGB', (3*(cw+pad)+pad, ch+lab+pad+260), (24, 26, 32)); dr = ImageDraw.Draw(sheet)
 for i, (name, g) in enumerate(OPTS):

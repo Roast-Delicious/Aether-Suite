@@ -26,9 +26,9 @@ UIParent = newObj(); Enum = {}; RAID_CLASS_COLORS = {}; SlashCmdList = {}; MenuU
 UNKNOWN = "?"; SHIFT = false
 function IsShiftKeyDown() return SHIFT end
 function InCombatLockdown() return false end
-C_Timer = { NewTicker = function() return { Cancel = function() end } end, After = function() end }
+C_Timer = { NewTicker = function() return { Cancel = function() end } end, NewTimer = function() return { Cancel = function() end } end, After = function() end }
 ''')
-src = open("AetherMeter.lua").read()
+src = open("/home/claude/brand/AetherMeter/AetherMeter.lua").read()
 src = src.replace("local dpsPanel = CreatePanel", "dpsPanel = CreatePanel", 1)
 src = src.replace('local hpsPanel = CreatePanel', 'hpsPanel = CreatePanel', 1)
 src += "\nTEST_Update = UpdateRows"

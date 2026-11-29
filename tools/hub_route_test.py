@@ -23,7 +23,7 @@ AetherLedger_Zones = {}
 ''')
 for f in ['AetherLedger/AetherLedger.lua', 'AetherLedger/AetherLedger_Travel.lua', 'AetherLedger/AetherLedger_Planner.lua']:
     L.execute(open('/home/claude/brand/' + f).read())
-L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"'))
+L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')); L.execute(open('/home/claude/brand/AetherHub/AetherHub_Pages.lua').read())
 L.execute('for _,o in ipairs(FR) do if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") and o.ev.PLAYER_LOGIN and not o.ev.QUEST_TURNED_IN then HUBEV=o end end; HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub"); HUBEV.OnEvent(HUBEV,"PLAYER_LOGIN")')
 L.execute('AetherHub_Toggle("Quests")')
 L.execute('function FIND(text) for _,o in ipairs(FR) do if rawget(o,"text")==text then return o end end end')

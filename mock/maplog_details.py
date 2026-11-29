@@ -2,7 +2,7 @@
 # window), B = flat Aether blue (like the quest list behind it)
 from PIL import Image, ImageDraw
 from talent_details import F
-MED = '/home/claude/aether-repo/AetherSkins/Media/'
+MED = '/home/claude/aether-repo/AetherHub/Media/'
 GOLD=(255,176,0); BLUE=(77,166,255); NAVY=(19,40,74); TEXT=(230,236,245); DIM=(170,176,188)
 def panel(kind):
     W,H=308,502; im=Image.new('RGBA',(W,H),(14,20,32,255)); d=ImageDraw.Draw(im)

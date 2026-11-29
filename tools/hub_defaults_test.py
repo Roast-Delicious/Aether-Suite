@@ -49,8 +49,6 @@ check(E('AetherFramesDB.scale') == 1.3 and E('AetherFramesDB.pos') is None, "exi
 check(E('AetherBarsDB.size') == 40 and E('AetherBarsDB.align') is None, "existing Bars settings left alone")
 check(E('AetherHubDB.size[1]') == 500, "existing Hub size left alone")
 check(E('AetherPackDB.pos ~= nil'), "an addon new to an old install still gets its defaults")
-L.execute('FRESH(); CleanBarsDB={size=33}; SESSION(); LOADED("AetherBars")')
-check(E('AetherBarsDB') is None, "old-named Bars table counts as existing settings")
 
 # 3. a smaller screen: right-side window keeps its distance from the right edge
 L.execute('FRESH(); SCREEN={1365.33,768}; SESSION(); for _,a in ipairs(ALL) do LOADED(a) end')
@@ -88,6 +86,18 @@ check(E('AetherLedgerDB.suggest') == E(D + '.AetherLedger.suggest') and E('Aethe
 check(E('AetherHubDB.size[1]') == E(D + '.AetherHub.size[1]') and E('AetherHubDB.interests["Newbie-91"].cooking') is True, "restore: Hub size back, interests kept")
 check(E('AetherHubDB.defaultsPending') is None, "restore pending cleared at login")
 check(any("default settings restored" in p for p in E('PRINTED').values()), "chat says it restored")
+
+# 4b. one page's Restore Defaults...: only that page's addons (and its Hub keys)
+L.execute(r'''
+FRESH(); AetherFramesDB={scale=1.4}; AetherPackDB={scale=0.7}; AetherHubDB={size={400,400}, minimapAngle=10}
+SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")
+AetherHub_Defaults_API.Restore({"AetherFrames"}, {"minimapAngle"})
+SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")
+''')
+check(E('AetherFramesDB.scale') == E(D + '.AetherFrames.scale'), "page restore: that page's addon back to the Aether defaults")
+check(E('AetherPackDB.scale') == 0.7, "page restore: other pages' addons untouched")
+check(E('AetherHubDB.minimapAngle') == E(D + '.AetherHub.minimapAngle') and E('AetherHubDB.size[1]') == 400, "page restore: only that page's Hub settings")
+check(any("this page's settings are back" in p for p in E('PRINTED').values()), "chat says the page was restored")
 
 # 5. Edit Mode: popup on a fresh install only (when a layout is baked in); capture at logout
 L.execute(r'''

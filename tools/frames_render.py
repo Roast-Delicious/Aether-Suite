@@ -10,7 +10,7 @@ def owner_frame(o, f):
         if p==f: return True
         p=p.parent
     return False
-MEDIA='/home/claude/brand/AetherFrames/Media/'
+MEDIA='/home/claude/brand/AetherHub/Media/'
 SAME=L.eval('function(a,b) return rawequal(a,b) end')
 from PIL import ImageChops
 def render(fname, out, bg=(43,36,24)):
