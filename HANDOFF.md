@@ -1901,3 +1901,5 @@ level:") and/or weigh log quests more. No answer yet.
   also hook the tab's OnShow and PanelTemplates_TabResize/UpdateTabs to
   re-hide, and SetAlpha-hook every FontString region, not just .Text.
   Not faction-related.
+- 21:30 FIXES READY on branch alliance-routes (faction audit: routes,
+  one-way loop, same-continent rides, portal icon). See branch HANDOFF.
