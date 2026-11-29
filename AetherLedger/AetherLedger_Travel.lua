@@ -697,6 +697,68 @@ end
 
 AetherLedger_Travel = {}
 
+-- ==========================================
+-- TRIP TIME (for the quest route planner)
+-- ==========================================
+-- How long a trip takes, roughly, and how it goes in a few words ("Boat to
+-- Booty Bay, fly to Sentinel Hill"). Same choices as the directions (Plan):
+-- one ride at most, flights you know. from/to: { map, x, y } (0-1);
+-- from nil = where you are. Returns seconds, words; nil if no way is known.
+local RUN_SPEED, MOUNT_SPEED, FLY_SPEED, RIDE_SECONDS = 7, 10.5, 25, 240
+local function GroundSpeed()
+    local level = UnitLevel and UnitLevel("player") or 1
+    return level >= 40 and MOUNT_SPEED or RUN_SPEED
+end
+local function Short(name) return (tostring(name or "?"):gsub(",.*$", "")) end
+local function PlaceName(map, x, y, fallback)
+    if C_MapExplorationInfo and C_MapExplorationInfo.GetExploredAreaIDsAtPosition and C_Map.GetAreaInfo and CreateVector2D then
+        local ok, ids = pcall(C_MapExplorationInfo.GetExploredAreaIDsAtPosition, map, CreateVector2D(x, y))
+        if ok and type(ids) == "table" and ids[1] then
+            local ok2, name = pcall(C_Map.GetAreaInfo, ids[1])
+            if ok2 and type(name) == "string" and name ~= "" then return name end
+        end
+    end
+    return fallback or MapName(map)
+end
+AetherLedger_Travel.PlaceName = PlaceName
+AetherLedger_Travel.World = function(map, x, y) return World(map, x, y) end
+AetherLedger_Travel.Flights = function() return KnownFlights() end
+
+local function LandTime(from, to, flights, toMap, toName)
+    local walk, fs, toFs, ft = LandLeg(from, to, flights, toMap)
+    if fs then
+        return toFs / GroundSpeed() + Dist(fs.w, ft.w) / FLY_SPEED + (walk - toFs) / GroundSpeed(),
+            "fly to " .. Short(PlaceName(ft.map, ft.x, ft.y, toName or MapName(ft.map)))
+    end
+    return walk / GroundSpeed(), nil
+end
+
+function AetherLedger_Travel.Trip(from, to, toName, flights)
+    local a = from and (from.w or World(from.map, from.x, from.y)) or PlayerWorld()
+    local b = to and (to.w or World(to.map, to.x, to.y))
+    if not (a and b) then return nil end
+    flights = flights or KnownFlights()
+    local sameLand = a.inst == b.inst
+    local best, bestWords
+    if sameLand then best, bestWords = LandTime(a, b, flights, to.map, toName) end
+    for _, r in ipairs(Rides()) do
+        if r.fromW.inst == a.inst and r.toW.inst == b.inst then
+            local t1, w1 = LandTime(a, r.fromW, flights)
+            local t2, w2 = LandTime(r.toW, b, flights, to.map, toName)
+            local t = t1 + RIDE_SECONDS + t2
+            if not best or (sameLand and t < best * FLY_RATIO) or (not sameLand and t < best) then
+                best = t
+                local words = { r.t.kind .. " to " .. r.to[5] }
+                if w2 then words[#words + 1] = w2 end
+                bestWords = table.concat(words, ", ")
+            end
+        end
+    end
+    if not best then return nil end
+    bestWords = bestWords and (bestWords:gsub("^%l", string.upper)) or "Walk"
+    return best, bestWords
+end
+
 -- A quest giver on the move (AetherLedger_Routes): his route on the map, as
 -- world spots, so "there" is anywhere along it.
 local ROUTE_YARDS = 40

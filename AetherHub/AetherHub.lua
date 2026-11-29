@@ -1149,8 +1149,8 @@ local function ShortcutMenu(owner)
         root:CreateButton("Open AetherHub", function() AetherHub_Toggle() end)
         local ledger = AetherLedger_API
         if ledger then
-            root:CreateButton("Check Zones Now", function() ledger.Check() end)
-            root:CreateButton("Directions to Best Zone", function() ledger.GoBest() end)
+            root:CreateButton("Show Route Now", function() ledger.Check() end)
+            root:CreateButton("Go to Next Quest Hub", function() Run("AETHERLEDGER", "go") end)
             root:CreateButton("Clean Up Quest Log", function() ledger.Cleanup() end)
         end
         if SlashCmdList["AETHERMETER"] then
@@ -1951,59 +1951,57 @@ BUILDERS.Quests = function(p)
     local function api() return AetherLedger_API or {} end
     AddBand(p, "Suggestions", "AetherLedger")
     if Need(p, "AetherLedger") then
-        AddCheck(p, "Suggest a better zone when one has more quests for your level",
+        AddCheck(p, "Suggest your next quest hub when this one is nearly done",
             function() return api().Suggesting and api().Suggesting() end,
             function(v) Run("AETHERLEDGER", v and "suggest on" or "suggest off") end, nil, nil, nil,
-            "A small window offers your best zones, each with a Go button for directions.")
+            "A small window shows your route (the next three hubs) with a Go button for directions.")
         InterestCheck(p, "profQuests", 0, true); InterestCheck(p, "classQuests", 210)
         InterestCheck(p, "skinning", 0, true); InterestCheck(p, "rankUps", 210)
         AddButtons(p, {
-            { "Check Zones Now", function() if api().Check then api().Check() end end,
-              "Checks right away and shows the suggestion window." },
+            { "Show Route Now", function() if api().Check then api().Check() end end,
+              "Plans right away and shows the route window." },
         })
 
-        AddBand(p, "Pick a zone", "AetherLedger")
-        local rows = {}
-        for i = 1, 3 do
-            local pick = AetherButton(p, nil, true)
-            pick:SetSize(PAGE_W - 76, 22)
-            pick:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y)
-            local fs = pick:GetFontString()
-            if fs then
-                fs:ClearAllPoints()
-                fs:SetPoint("LEFT", pick, "LEFT", 8, 0)
-                fs:SetPoint("RIGHT", pick, "RIGHT", -8, 0)
-                fs:SetJustifyH("LEFT")
-            end
-            Tip(pick, "Show this zone's quests below.")
-            local go = AetherButton(p, nil, true)
-            go:SetSize(60, 22)
-            go:SetPoint("LEFT", pick, "RIGHT", 6, 0)
-            go:SetText("Go")
-            Tip(go, "Waypoint on its main quest giver, plus step-by-step directions.")
-            pick:SetScript("OnClick", function()
-                if api().Select then api().Select(i) end
-                if p:IsShown() then p:GetScript("OnShow")(p) end
+        -- Your route (Nov 28, design "A"): the next three quest hubs, with the
+        -- travel between them; Go on the first stop away from you.
+        AddBand(p, "Your route", "AetherLedger")
+        local ROUTE_H = 196                            -- room for three stops (rows hide when fewer)
+        local steps
+        if AetherLedger_Planner and AetherLedger_Planner.NewSteps then
+            steps = AetherLedger_Planner.NewSteps(p, false, function(row)
+                local go = AetherButton(row, nil, true)
+                go:SetSize(60, 22)
+                go:SetText("Go")
+                Tip(go, "Waypoint on this hub's main quest giver, plus step-by-step directions.")
+                go:SetScript("OnClick", function(self) if api().GoStop then api().GoStop(self.stop or 1) end end)
+                return go
             end)
-            go:SetScript("OnClick", function() if api().GoOption then api().GoOption(i) end end)
-            rows[i] = { pick = pick, go = go }
-            p.y = p.y - 26
+            steps:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
+            steps:SetPoint("RIGHT", p, "RIGHT", -8, 0)
         end
-        Track(p, { Refresh = function()
-            local options = api().Options and api().Options() or {}
-            local selected = api().Selected and api().Selected() or 1
-            for i, row in ipairs(rows) do
-                local o = options[i]
-                row.pick:SetShown(o ~= nil)
-                row.go:SetShown(o ~= nil and not o.here)
-                if o then
-                    row.pick:SetText(i .. ". " .. o.label .. (o.here and "  (you're here)" or ""))
-                    SetSelected(row.pick, i == selected)
-                end
-            end
-        end })
-        p.y = p.y - 4
-        AddNote(p, "", function() return api().Status and api().Status() or "" end, 2)
+        local empty = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        empty:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
+        empty:SetTextColor(0.7, 0.72, 0.78)
+        p.y = p.y - ROUTE_H
+        local again = AetherButton(p)
+        again:SetText("Plan Again")
+        again:SetSize(math.max(90, again:GetFontString():GetStringWidth() + 24), 22)
+        again:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y)
+        Tip(again, "Works out your route again (it also updates by itself as you quest, level and travel).")
+        local est = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        est:SetPoint("RIGHT", p, "RIGHT", -12, 0)
+        est:SetPoint("TOP", again, "TOP", 0, -5)
+        est:SetTextColor(0.59, 0.61, 0.67)
+        est:SetText("Levels are estimates")
+        local function Fill(route)
+            local has = route and route[1] ~= nil
+            if steps then steps:SetShown(has); if has then steps:SetRoute(route) end end
+            empty:SetShown(not has)
+            empty:SetText("No quests for your level nearby right now.")
+        end
+        again:SetScript("OnClick", function() Fill(api().PlanAgain and api().PlanAgain()) end)
+        Track(p, { Refresh = function() Fill(api().Route and api().Route()) end })
+        p.y = p.y - 30
 
         AddBand(p, "Quest tracker", "AetherLedger")
         InterestCheck(p, "manageTracker")
