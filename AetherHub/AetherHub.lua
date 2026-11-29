@@ -2003,6 +2003,67 @@ BUILDERS.Quests = function(p)
         Track(p, { Refresh = function() Fill(api().Route and api().Route()) end })
         p.y = p.y - 30
 
+        -- Class & profession quests (Nov 29, design "A"): one row each, with
+        -- the profession in blue, the giver and place under it, and Go. They
+        -- used to show only once, in the popup.
+        AddBand(p, "Class & profession quests", "AetherLedger")
+        local SPECIAL_ROWS, ROW_H = 4, 42
+        local srows = {}
+        for i = 1, SPECIAL_ROWS do
+            local row = CreateFrame("Frame", nil, p)
+            row:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - (i - 1) * ROW_H)
+            row:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+            row:SetHeight(ROW_H)
+            row.lv = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+            row.lv:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
+            row.lv:SetTextColor(0.59, 0.61, 0.67)
+            row.name = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+            row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 30, -2)
+            row.name:SetJustifyH("LEFT")
+            row.where = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+            row.where:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -5)
+            row.where:SetTextColor(0.59, 0.61, 0.67)
+            row.where:SetJustifyH("LEFT")
+            row.go = AetherButton(row, nil, true)
+            row.go:SetSize(60, 22)
+            row.go:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
+            row.go:SetText("Go")
+            Tip(row.go, "Waypoint on the quest giver, plus step-by-step directions.")
+            row.go:SetScript("OnClick", function() if row.id and api().GoQuest then api().GoQuest(row.id) end end)
+            srows[i] = row
+        end
+        local snote = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        snote:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
+        snote:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+        snote:SetJustifyH("LEFT")
+        snote:SetTextColor(0.59, 0.61, 0.67)
+        local y0 = p.y
+        Track(p, { Refresh = function()
+            local list = api().Special and api().Special() or {}
+            for i, row in ipairs(srows) do
+                local q = list[i]
+                row.id = q and q.id
+                row:SetShown(q ~= nil)
+                if q then
+                    row.lv:SetText("[" .. q.level .. "]")
+                    row.name:SetText("|cffffffff" .. q.name .. "|r  |cff4da6ff" .. q.what .. "|r")
+                    row.where:SetText(q.giver .. ", " .. q.place)
+                end
+            end
+            local shown = math.min(#list, SPECIAL_ROWS)
+            snote:ClearAllPoints()
+            snote:SetPoint("TOPLEFT", p, "TOPLEFT", 4, y0 - shown * ROW_H - 4)
+            snote:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+            if #list == 0 then
+                snote:SetText("None open for you right now.")
+            elseif #list > SPECIAL_ROWS then
+                snote:SetText("...and " .. (#list - SPECIAL_ROWS) .. " more (/ledger zones lists them all). Also in the route window (Show Route Now).")
+            else
+                snote:SetText("Also in the route window (Show Route Now) and /ledger check.")
+            end
+        end })
+        p.y = p.y - SPECIAL_ROWS * ROW_H - 24
+
         AddBand(p, "Quest tracker", "AetherLedger")
         InterestCheck(p, "manageTracker")
         InterestCheck(p, "trackerLook")
@@ -2062,7 +2123,7 @@ BUILDERS.Quests = function(p)
     end)
     -- last on the page: it can run long, and nothing sits below it
     if IsLoaded("AetherLedger") then
-        AddBand(p, "Zone details", "AetherLedger")
+        AddBand(p, "Details", "AetherLedger")
         AddNote(p, "", function() return api().HubReport and api().HubReport() or "" end)
     end
 end

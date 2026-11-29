@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 29, 2026 (00:05)
+Last updated: November 29, 2026 (00:20)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -15,7 +15,7 @@ one window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.16.4    One window with every addon's settings
+  AetherHub          1.16.5    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
@@ -24,7 +24,7 @@ one window, so you rarely need to type a command.
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.2     What an item is for, when you hover it
-  AetherLedger       1.9.0     Your quest route hub to hub, where to
+  AetherLedger       1.9.1     Your quest route hub to hub, where to
                                train and skin, and travel directions
   AetherPack         1.6.6     Your bags sorted into sections
   AetherChat         1.1.0     Chat with the Aether look, fitted beside
@@ -108,16 +108,16 @@ the directions windows back to their starting spots) and Reload UI
     remove one, and Clear All Waypoints...), NPCs on your maps (whose
     class trainers, the fifteen NPC types, built-in locations, the
     other faction, minimap markers) and Learned NPCs.
-  Quests & Mobs (/hub ledger): Suggestions (your next hub, profession
-    and class quests, skinning spots, rank reminders, Show Route Now),
-    Your route (your next three quest hubs, Go for directions), Quest
-    tracker (on your zone, its Aether look, click a finished quest's
-    icon for directions to turn in, tooltips beside the tracker, Sort
-    Tracker Now, Stop Directions, Why These Quests? for why each quest
-    is or isn't on the tracker), Quest log (Clean Up, Save to File),
-    Mob names (quest and rare colors, rare alert, Rare Radar), and at
-    the bottom Zone details (the picked zone's quests, rank-ups, class
-    and profession quests, and where to skin).
+  Quests & Mobs (/hub ledger): Suggestions (your next hub, profession and
+    class quests, skinning spots, rank reminders, Show Route Now), Your
+    route (your next three quest hubs, Go for directions), Class &
+    profession quests (each with its giver, place and Go), Quest tracker
+    (on your zone, its Aether look, click a finished quest's icon for
+    directions to turn in, tooltips beside the tracker, Sort Tracker Now,
+    Stop Directions, Why These Quests? for why each quest is or isn't on
+    the tracker), Quest log (Clean Up, Save to File), Mob names (quest and
+    rare colors, rare alert, Rare Radar), and at the bottom Details
+    (training rank-ups and skinning spots).
   Bags & Items (/hub bags): Bags (instead of Blizzard's, free slots on
     the backpack button, the "No swaps. Just drops." slot and when its
     number pulses, icons per row, window size, Open Bags) and Item
@@ -474,15 +474,19 @@ AetherLedger - where to quest, train and skin next             /ledger
     how long ("Boat to Booty Bay, fly to Sentinel Hill, ~7 min"). Go
     sits on the first stop away from you. Plan Again works it out
     again (it also updates by itself as you quest, level and travel).
-  - When your hub is nearly done, a small window shows the route the
-    same way: "Ratchet is nearly done for your level. Your route:",
-    with Show Route (opens the Hub page), Go to <next hub>, and Not
-    now. It comes up once per next hub and level. The same window also
-    mentions rank-ups due, new class or profession quests, and quests
-    that turned gray. A single new class or profession quest gets its
-    own Go button too. Clean up opens the gray-quest window. Drag the
-    window (or the cleanup or directions window) where you like it and
-    it opens there from then on; /ledger resetwindows puts them back.
+  - When your hub is nearly done, a small window shows the route the same
+    way: "Ratchet is nearly done for your level. Your route:", with Show
+    Route (opens the Hub page), Go to <next hub>, and Not now. It comes up
+    once per next hub and level. The same window also mentions rank-ups
+    due and quests that turned gray, and lists new class or profession
+    quests, each with its own Go button. Show Route Now (or /ledger check)
+    lists all of them again, not only new ones. Clean up opens the
+    gray-quest window. Drag the window (or the cleanup or directions
+    window) where you like it and it opens there from then on; /ledger
+    resetwindows puts them back.
+  - Class & profession quests: on AetherHub's Quests & Mobs page, right
+    under Your route, every class and profession quest you can pick up
+    now, with its profession (in blue), giver, place and a Go button.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
     the most of your quests, and opens a small directions window:
     the zeppelin or boat to take, the flight master to fly from (one
