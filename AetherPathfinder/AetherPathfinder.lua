@@ -1303,6 +1303,8 @@ end
 -- (positions are on the flight map, usually the continent). Each one is matched
 -- to the nearest flight master marker, by distance in yards.
 local MATCH_YARDS = 120
+local TWIN_YARDS = 40
+local talkedNow = {}     -- flight masters you're standing at right now (MarkTalkedTo)
 local lastFlightSync = { listed = 0, placed = 0, matched = 0, mapID = nil, method = "none yet" }
 
 -- Known flight paths on the open flight map: list of { x, y } on taxiMapID.
@@ -1322,9 +1324,13 @@ local function ReadTaxiNodes()
         local ok, nodes = pcall(C_TaxiMap.GetAllTaxiNodes, taxiMapID)
         if ok and type(nodes) == "table" and #nodes > 0 then
             method = "C_TaxiMap"
-            for _, node in ipairs(nodes) do   -- the flight map only lists paths you know
+            -- The list can include points you can't fly to (greyed out, not yet
+            -- discovered): only Current and Reachable count as known (user,
+            -- Nov 28: the Ledger planned flights to paths Soup hadn't unlocked).
+            local UNREACHABLE = (Enum and Enum.FlightPathState and Enum.FlightPathState.Unreachable) or 2
+            for _, node in ipairs(nodes) do
                 local pos = node.position
-                if pos and not IsSecret(pos.x) then list[#list + 1] = { pos.x, pos.y } end
+                if pos and not IsSecret(pos.x) and node.state ~= UNREACHABLE then list[#list + 1] = { pos.x, pos.y } end
             end
         end
     end
@@ -1332,7 +1338,7 @@ local function ReadTaxiNodes()
         method = "TaxiNode"
         for i = 1, NumTaxiNodes() or 0 do
             local kind = TaxiNodeGetType and TaxiNodeGetType(i)
-            if kind ~= "NONE" then
+            if kind == "CURRENT" or kind == "REACHABLE" or not TaxiNodeGetType then   -- not NONE / DISTANT
                 local x, y = TaxiNodePosition(i)
                 if x and not IsSecret(x) then list[#list + 1] = { x, y } end
             end
@@ -1364,20 +1370,36 @@ local function DoFlightSync()
     end
 
     local known = KnownFlights()
+    local seenNow, mapInst = {}, nil
     for _, node in ipairs(nodes) do
         local inst, wx, wy = WorldPos(taxiMapID, node[1], node[2])
         if inst then
+            mapInst = mapInst or inst
             stats.placed = stats.placed + 1
             local best, bestDist
             for _, m in ipairs(masters) do
                 if m.inst == inst then
                     local dist = (m.x - wx) ^ 2 + (m.y - wy) ^ 2
                     if not bestDist or dist < bestDist then best, bestDist = m, dist end
+                    -- a built-in marker and a learned copy can sit on one spot
+                    if dist < TWIN_YARDS ^ 2 then seenNow[m.id] = true end
                 end
             end
             if best and bestDist < MATCH_YARDS ^ 2 then
-                known[best.id] = true
+                seenNow[best.id] = true
                 stats.matched = stats.matched + 1
+            end
+        end
+    end
+    -- The flight map is the full truth for this continent: paths it doesn't
+    -- list as flyable aren't known (this also clears ones an older version
+    -- marked by mistake). Only when the read matched something, so a failed
+    -- read never wipes the list.
+    if stats.matched > 0 and mapInst then
+        for _, m in ipairs(masters) do
+            if m.inst == mapInst then
+                if seenNow[m.id] then known[m.id] = true
+                elseif known[m.id] and not talkedNow[m.id] then known[m.id] = nil; stats.cleared = (stats.cleared or 0) + 1 end
             end
         end
     end
@@ -1391,6 +1413,8 @@ end
 local TALK_YARDS = 40
 
 local function MarkTalkedTo(npcID, guid)
+    wipe(talkedNow)
+    if npcID then talkedNow[npcID] = true end
     local talk = { id = npcID, guidReadable = Readable(guid) and true or false }
     lastFlightSync.talk = talk
     if npcID then MarkFlightKnown(npcID) end
@@ -1406,7 +1430,7 @@ local function MarkTalkedTo(npcID, guid)
                     local dist = (wx - px) ^ 2 + (wy - py) ^ 2
                     -- Every marker this close is this flight master (the built-in
                     -- one and a learned copy can sit on top of each other).
-                    if dist < TALK_YARDS ^ 2 then MarkFlightKnown(npc.id) end
+                    if dist < TALK_YARDS ^ 2 then MarkFlightKnown(npc.id); talkedNow[npc.id] = true end
                     if not bestDist or dist < bestDist then best, bestDist = npc, dist end
                 end
             end
