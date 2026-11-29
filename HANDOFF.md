@@ -1890,3 +1890,14 @@ level:") and/or weigh log quests more. No answer yet.
   factions, Frames colors by UnitIsEnemy. Fixed today: learned-NPC
   faction (Pathfinder 1.10.2), known flights. Coordinates for new docks
   still need sourcing (dockmaster NPCs in seed, or user /way).
+- 21:02 user (Jazzik, goblin vendor, Ratchet; screenshot): BUYBACK tab
+  label DOUBLED again (Blizzard's gold label above ours, offset). Same as
+  Nov 25 15:22; that fix (TabColor hides every Blizzard FontString on
+  pick/unpick + SetAlpha hook on tab.Text) didn't hold; cause never
+  confirmed. Added to the fix plan. Asked for /skins tree on the Buyback
+  tab. Suspects: the button's own FontString (GetFontString) differs from
+  tab.Text and gets re-shown/re-alpha'd outside select/deselect (e.g.
+  PanelTemplates_TabResize / Enable/Disable on page change). Fix idea:
+  also hook the tab's OnShow and PanelTemplates_TabResize/UpdateTabs to
+  re-hide, and SetAlpha-hook every FontString region, not just .Text.
+  Not faction-related.
