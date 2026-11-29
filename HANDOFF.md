@@ -2279,3 +2279,11 @@ session notes = baseline; compare against it.
     still there: the git proxy hangs up on branch deletes and the API delete
     was blocked; the user can delete them on GitHub's Branches page.
   OPEN QUESTION to the user: share all settings across characters?
+- 13:48 USER: bring the dancer back as an easter egg; picked A (13:49), go 13:50.
+  RELEASE SHIPPED Nov 29 13:52: AetherHub 1.18.1. ShowDancer() (AetherHub.lua,
+  before BuildWindow) = AetherHubDancer window 240x290 (Aether frame, your name
+  as title, close, Esc), PlayerModel: waves (67) first, then dances (69); click
+  = cheer/laugh/bow/wave then back to dancing, drag = turn. Triggers: 3 clicks
+  on the "AETHER HUB" title within 0.6 s each (a Button over the title that
+  also drags the Hub), /hub dance (not in help lists); again = close. README:
+  "Psst: try clicking the Hub's title a few times." Test hub_dancer_test (8).

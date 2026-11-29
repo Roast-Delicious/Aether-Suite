@@ -1728,6 +1728,108 @@ local function BuildPage(name)
     pages[name] = view
 end
 
+-- ==========================================
+-- THE DANCER (easter egg)
+-- ==========================================
+-- Click the "AETHER HUB" title three times (or /hub dance): a small Aether
+-- window with your character, live and in your gear. It waves, then dances.
+-- Click it for another emote, drag it to turn it around. It lived on the Your
+-- Character page until that page was folded away (user, Nov 29 13:48: "can
+-- we fit him on a different page as an easter egg?", picked A).
+local DANCE, EMOTES = 69, { 67, 68, 70, 66 }      -- dance; wave, cheer, laugh, bow
+local WAVE = 67
+local dancer
+local function ShowDancer()
+    if dancer then
+        if dancer:IsShown() then dancer:Hide() else dancer:Show() end
+        return
+    end
+    local f = CreateFrame("Frame", "AetherHubDancer", UIParent, "BackdropTemplate")
+    f:SetSize(240, 290)
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
+    f:SetFrameStrata("DIALOG")
+    f:SetFrameLevel(((hub and hub:GetFrameLevel()) or 1) + 20)
+    f:SetMovable(true)
+    f:SetClampedToScreen(true)
+    f:EnableMouse(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving)
+    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    Backdrop(f)
+    AetherDecorate(f, 30)
+    tinsert(UISpecialFrames, "AetherHubDancer")   -- Esc closes it
+    local title = f:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
+    title:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -12)
+    title:SetText("|cff4da6ff" .. string.upper(UnitName("player") or "YOU") .. "|r")
+    AetherClose(f)
+
+    local floor = f:CreateTexture(nil, "ARTWORK")        -- soft blue light on the floor
+    floor:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc")
+    floor:SetVertexColor(0.3, 0.65, 1, 0.2)
+    floor:SetSize(150, 24)
+    floor:SetPoint("BOTTOM", f, "BOTTOM", 0, 14)
+    floor:SetBlendMode("ADD")
+
+    local m = CreateFrame("PlayerModel", nil, f)
+    m:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -36)
+    m:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, 8)
+    m:EnableMouse(true)
+    local back                                           -- timer back to the dance
+    local function Play(anim)
+        if not (m.HasAnimation and m.SetAnimation) then return end
+        local ok, has = pcall(m.HasAnimation, m, anim)
+        if ok and has == false then anim = 0 end          -- no such animation: stand
+        pcall(m.SetAnimation, m, anim)
+    end
+    local function Camera()
+        if m.SetPortraitZoom then pcall(m.SetPortraitZoom, m, 0) end
+        if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale, m, 1.65) end
+        if m.SetPosition then pcall(m.SetPosition, m, 0, 0, 0) end
+    end
+    local function Emote(anim)
+        Play(anim)
+        if back then back:Cancel() end
+        back = C_Timer.NewTimer(2.6, function() back = nil; Play(DANCE) end)
+    end
+    local greeted = false
+    local function Refresh()
+        if not f:IsVisible() then return end
+        pcall(m.SetUnit, m, "player")
+        Camera()
+        if greeted then Play(DANCE) else greeted = true; Emote(WAVE) end
+    end
+    -- the model resets its camera when it finishes loading
+    pcall(m.SetScript, m, "OnModelLoaded", function() Camera(); if not back then Play(DANCE) end end)
+    local nextEmote, downX, facing = 2, nil, 0
+    m:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        downX = GetCursorPosition()
+        facing = (self.GetFacing and self:GetFacing()) or 0
+        self:SetScript("OnUpdate", function()
+            local x = GetCursorPosition()
+            if self.SetFacing then self:SetFacing(facing + (x - downX) * 0.012) end
+        end)
+    end)
+    m:SetScript("OnMouseUp", function(self, button)
+        self:SetScript("OnUpdate", nil)
+        if button ~= "LeftButton" or not downX then return end
+        local moved = math.abs(GetCursorPosition() - downX) > 4
+        downX = nil
+        if moved then return end
+        Emote(EMOTES[nextEmote]); nextEmote = nextEmote % #EMOTES + 1
+    end)
+    local ev = CreateFrame("Frame", nil, f)
+    ev:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
+    ev:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+    ev:SetScript("OnEvent", function() if f:IsVisible() then pcall(m.SetUnit, m, "player"); Camera() end end)
+    f:SetScript("OnShow", function() greeted = false; C_Timer.After(0.05, Refresh) end)
+    f:SetScript("OnHide", function() if back then back:Cancel(); back = nil end end)
+    dancer = f
+    f:Show()
+    C_Timer.After(0.05, Refresh)
+end
+AetherHub_Dance = ShowDancer
+
 local function BuildWindow()
     hub = CreateFrame("Frame", "AetherHubFrame", UIParent, "BackdropTemplate")
     -- Resizable: today's size is the smallest, the screen the largest. Saved.
@@ -1758,6 +1860,21 @@ local function BuildWindow()
     local title = hub:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", hub, "TOPLEFT", 14, -12)
     title:SetText("|cff4da6ffAETHER HUB|r  |cff9d9d9dv" .. Version("AetherHub") .. "|r")
+    -- three quick clicks on the title: the dancer (dragging still moves the window)
+    local egg = CreateFrame("Button", nil, hub)
+    egg:SetPoint("TOPLEFT", title, "TOPLEFT", -2, 2)
+    egg:SetPoint("BOTTOMRIGHT", title, "BOTTOMRIGHT", 2, -2)
+    egg:RegisterForClicks("LeftButtonUp")
+    egg:RegisterForDrag("LeftButton")
+    egg:SetScript("OnDragStart", function() hub:StartMoving() end)
+    egg:SetScript("OnDragStop", function() hub:StopMovingOrSizing() end)
+    local clicks, last = 0, 0
+    egg:SetScript("OnClick", function()
+        local now = GetTime()
+        clicks = (now - last <= 0.6) and clicks + 1 or 1
+        last = now
+        if clicks >= 3 then clicks = 0; ShowDancer() end
+    end)
 
     AetherClose(hub)
 
@@ -2057,6 +2174,10 @@ SlashCmdList["AETHERHUB"] = function(msg)
     if word == "resetsize" or word == "size" then
         AetherHub_ResetSize()
         print(PREFIX .. "window size reset.")
+        return
+    end
+    if word == "dance" then
+        ShowDancer()
         return
     end
     if word == "minimap" then
