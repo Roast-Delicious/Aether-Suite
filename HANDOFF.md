@@ -2108,3 +2108,12 @@ session notes = baseline; compare against it.
   Compared AetherHubCharsDB snapshots (account 54619117#1, realm 91):
   only difference AetherPack.pos (Soup 1245.6,803.9 vs Jay 1248.3,658.0)
   -> use Soup's. Edit Mode strings: 54619117#1\edit-mode-cache-account.txt.
+- 08:17 USER (replaces "layout only" and the report): default = ALL of
+  Soup's Aether settings EXCEPT class/profession and anything we assign
+  automatically. From Soup's snapshot that means leaving out: ItemID
+  @statPicks (class stats), Pathfinder trainerClass (HUNTER -> stays
+  "AUTO"), Hub interests (professions), Chat fontSize (set on first run
+  from Blizzard's size), Bars one-time markers noDim191, sideFix1134,
+  alignUndo, alignXPUndo; plus everything COPY already skips (learned data,
+  waypoints, Ledger memory). Edit Mode popup: new users only (first run).
+  NO learned-quests report.
