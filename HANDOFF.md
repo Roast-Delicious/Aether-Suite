@@ -1995,3 +1995,8 @@ gives 27 failing scripts on main (baseline).
   A route steps (recommended), B pill chain, C rows like today, D one-line.
   Elite count in purple (AetherMarks named-mob color). Awaiting pick; then
   the suggestion popup mock. Example data illustrative (Soup 17, Ratchet).
+- 23:44 CHOSEN: Hub route display A (route steps). 23:55 POPUP MOCKUP sent
+  (mock/route_popup.py -> out_route_popup.png, _P1_zoom): P1 mini route
+  steps (recommended), P2 next stop only, P3 one-line route. Buttons: Not
+  now / Show Route / Go to <next hub>. Popup only when the current hub is
+  nearly used up. Awaiting pick.
