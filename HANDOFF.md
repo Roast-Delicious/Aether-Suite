@@ -1901,3 +1901,20 @@ level:") and/or weigh log quests more. No answer yet.
   also hook the tab's OnShow and PanelTemplates_TabResize/UpdateTabs to
   re-hide, and SetAlpha-hook every FontString region, not just .Text.
   Not faction-related.
+- 21:14 user: skip Buyback. FIXES READY on branch alliance-routes (NOT
+  built, needs the go): (1) Ledger_Travel TRANSPORTS = Wowhead's Forever
+  transport guide (all /way dock spots): SW Harbor 21.8,56.9 <-> Auberdine
+  30.5,40.9; Auberdine 33.3,39.8 <-> Rut'theran 54.8,97.2; loop ONE-WAY
+  Auberdine 32.3,44.1 -> Menethil 4.5,56.7 -> Southshore 50.7,70.4 ->
+  Auberdine, plus "stay aboard" composites; Theramore/Menethil updated;
+  Feathermoon ferry 43.5,42.6 <-> 31.0,39.5; tram SW 69.6,30.3 <-> Dun
+  Morogh 63.6,29.3; Steamwheedle 68.6,23.0 <-> "Riverglades" 80.6,54.6;
+  "Zephras Isle" 65.8,83.8 <-> Alterac 12.8,51.2 (A), 57.7,81.0 <->
+  Mulgore 34.3,26.1 (H). New zones by NAME (C_Map.GetMapChildrenInfo
+  946/947, skipped if not found: UNVERIFIED that names match). (2) Plan:
+  one ride at most, chosen by LandLeg cost (+300 yd); same-continent rides
+  only if < 60% of over land; ride steps .same finish within 150 yd of
+  the dock. (3) Pathfinder MAGE portal-trainer icon = Stormwind portal
+  for Alliance. MySide tolerates no UnitFactionGroup. Test
+  tools/ledger_routes_alliance_test.py (7). Suite = 27. At build: Ledger
+  1.8.14 -> 1.8.15, Pathfinder 1.10.2 -> 1.10.3, README.

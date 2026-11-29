@@ -1,0 +1,59 @@
+# AetherLedger travel planner, Nov 28 faction audit: Forever's Alliance,
+# Skyborne and neutral routes, the one-way Auberdine -> Menethil -> Southshore
+# loop, and rides on the same continent (tram, Teldrassil boat).
+import lupa, sys
+src = open('/home/claude/brand/AetherLedger/AetherLedger_Travel.lua').read()
+part = src[src.index('local PREFIX'):src.index('-- ==========================================\n-- AETHER LOOK')]
+L = lupa.LuaRuntime()
+L.execute(r'''
+FACTION = "Alliance"
+UnitFactionGroup = function() return FACTION end
+CreateVector2D = function(x, y) return { x = x, y = y, GetXY = function(v) return v.x, v.y end } end
+-- a fake world: map -> continent and where its corner sits (yards)
+WORLD = {
+  [1453] = { 0, 0, 0, 1000 },        -- Stormwind City
+  [1426] = { 0, 4000, 0, 2000 },     -- Dun Morogh (Ironforge)
+  [1437] = { 0, 6000, -1000, 2000 }, -- Wetlands
+  [1424] = { 0, 9000, 0, 2000 },     -- Hillsbrad Foothills
+  [1439] = { 1, 0, 0, 2000 },        -- Darkshore
+  [1438] = { 1, -4000, -3000, 2000 },-- Teldrassil
+}
+NAMES = { [1453]="Stormwind City", [1426]="Dun Morogh", [1437]="Wetlands", [1424]="Hillsbrad Foothills", [1439]="Darkshore", [1438]="Teldrassil" }
+C_Map = {
+  GetWorldPosFromMapPos = function(m, v) local w = WORLD[m]; if not w then return nil end
+    return w[1], CreateVector2D(w[2] + v.x * w[4], w[3] + v.y * w[4]) end,
+  GetMapInfo = function(m) return { name = NAMES[m] or ("Map" .. tostring(m)) } end,
+  GetMapChildrenInfo = function() return {} end,       -- Zephras Isle / Riverglades not in this test world
+  GetBestMapForUnit = function() return HERE[1] end,
+  GetPlayerMapPosition = function() return CreateVector2D(HERE[2], HERE[3]) end,
+}
+''')
+L.execute(part + '\nPLAN = Plan')
+ok = True
+def expect(label, got, want):
+    global ok; good = got == want; ok &= good
+    print(("ok   " if good else "FAIL ") + label + ("" if good else "   got %r, want %r" % (got, want)))
+def plan(here, dest):
+    L.execute('HERE = { %d, %f, %f }' % here)
+    L.execute('STEPS, WHY = PLAN({ name = "X", map = %d, x = %f, y = %f })' % dest)
+    if L.eval('STEPS') is None: return ["(none) " + str(L.eval('WHY'))]
+    return [L.eval('STEPS[%d].kind' % i) + ": " + L.eval('STEPS[%d].text' % i) for i in range(1, int(L.eval('#STEPS')) + 1)]
+s = plan((1453, 0.5, 0.5), (1439, 0.4, 0.5))
+expect("Stormwind -> Darkshore: the new Stormwind Harbor boat", s[:2],
+       ["walk: Go to the Auberdine boat in Stormwind Harbor (Stormwind City 22, 57)", "ride: Take the boat to Auberdine"])
+s = plan((1439, 0.33, 0.42), (1438, 0.40, 0.50))
+expect("Auberdine -> Darnassus (same continent): the Rut'theran boat, not a swim",
+       [x for x in s if x.startswith("ride")], ["ride: Take the boat to Rut'theran Village"])
+s = plan((1453, 0.5, 0.5), (1426, 0.60, 0.30))
+expect("Stormwind -> Ironforge (same continent): the Deeprun Tram", [x for x in s if x.startswith("ride")], ["ride: Take the tram to Ironforge"])
+s = plan((1437, 0.10, 0.60), (1439, 0.4, 0.5))
+expect("Menethil -> Darkshore: the loop boat, staying aboard past Southshore",
+       [x for x in s if x.startswith("ride")], ["ride: Take the boat to Auberdine (stay aboard past Southshore)"])
+s = plan((1424, 0.50, 0.70), (1437, 0.10, 0.60))
+expect("Southshore -> Menethil: no boat back that way (one-way loop)", [x for x in s if "Menethil" in x and x.startswith("ride")], [])
+s = plan((1453, 0.5, 0.5), (1453, 0.65, 0.45))
+expect("a short walk stays a walk", [x.split(":")[0] for x in s], ["walk"])
+L.execute('FACTION = "Horde"')
+s = plan((1453, 0.5, 0.5), (1439, 0.4, 0.5))
+expect("Horde: no Alliance boats offered", s, ["(none) no zeppelin, boat or skyship route known to Darkshore"])
+print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

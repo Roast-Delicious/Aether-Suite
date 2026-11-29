@@ -13,40 +13,108 @@
 
 local PREFIX = "|cff4da6ffAetherLedger:|r "
 
--- Zeppelins and boats. Spots are map coordinates (0-100) of the tower or dock.
--- side: "H" Horde, "A" Alliance, "" anyone.
+-- Zeppelins, boats, skyships and the tram. Spots are map coordinates (0-100)
+-- of the tower or dock (Wowhead's WoW Forever transport guide, Nov 28).
+-- side: "H" Horde, "A" Alliance, "" anyone. oneway: only a -> b.
+-- A map can be a name instead of an id for Forever's new zones (looked up in
+-- the game; the route is skipped if the zone isn't found).
+-- Until Nov 28 this held only the Horde zeppelins and two Alliance boats
+-- (user, Nov 28: audit for an Alliance character).
 local TRANSPORTS = {
+    -- Horde
     { kind = "zeppelin", side = "H",
-      a = { 1411, 50.9, 13.8, "the zeppelin tower north of Orgrimmar", "Orgrimmar" },
-      b = { 1420, 60.7, 58.8, "the zeppelin tower outside Undercity", "Undercity" } },
+      a = { 1411, 51.0, 13.9, "the zeppelin tower north of Orgrimmar", "Orgrimmar" },
+      b = { 1420, 60.6, 58.9, "the zeppelin tower outside Undercity", "Undercity" } },
     { kind = "zeppelin", side = "H",
-      a = { 1411, 50.6, 12.6, "the zeppelin tower north of Orgrimmar", "Orgrimmar" },
+      a = { 1411, 50.5, 12.7, "the zeppelin tower north of Orgrimmar", "Orgrimmar" },
+      b = { 1434, 31.2, 30.4, "the zeppelin tower at Grom'gol", "Grom'gol" } },
+    { kind = "zeppelin", side = "H",
+      a = { 1420, 61.9, 58.9, "the zeppelin tower outside Undercity", "Undercity" },
       b = { 1434, 31.5, 29.1, "the zeppelin tower at Grom'gol", "Grom'gol" } },
-    { kind = "zeppelin", side = "H",
-      a = { 1420, 61.9, 59.0, "the zeppelin tower outside Undercity", "Undercity" },
-      b = { 1434, 31.6, 30.1, "the zeppelin tower at Grom'gol", "Grom'gol" } },
+    { kind = "skyship", side = "H",
+      a = { "Zephras Isle", 57.7, 81.0, "the Horde skydock in Valanaar", "Valanaar" },
+      b = { 1412, 34.3, 26.1, "the skyship tower at Thunder Bluff", "Thunder Bluff" } },
+    -- Anyone
     { kind = "boat", side = "",
-      a = { 1413, 63.7, 38.6, "the docks in Ratchet", "Ratchet" },
-      b = { 1434, 25.9, 73.1, "the docks in Booty Bay", "Booty Bay" } },
+      a = { 1413, 63.8, 38.8, "the docks in Ratchet", "Ratchet" },
+      b = { 1434, 25.7, 73.1, "the docks in Booty Bay", "Booty Bay" } },
+    { kind = "boat", side = "",
+      a = { 1446, 68.6, 23.0, "the docks at Steamwheedle Port", "Steamwheedle Port" },
+      b = { "Riverglades", 80.6, 54.6, "the docks at Powderfuse Port", "Powderfuse Port" } },
+    -- Alliance
     { kind = "boat", side = "A",
-      a = { 1445, 71.6, 56.4, "the docks in Theramore", "Theramore" },
-      b = { 1437, 5.0, 63.5, "the docks in Menethil Harbor", "Menethil Harbor" } },
+      a = { 1453, 21.8, 56.9, "the Auberdine boat in Stormwind Harbor", "Stormwind Harbor" },
+      b = { 1439, 30.5, 40.9, "the Stormwind boat on the Auberdine docks", "Auberdine" } },
     { kind = "boat", side = "A",
-      a = { 1439, 32.4, 43.8, "the docks in Auberdine", "Auberdine" },
-      b = { 1437, 4.6, 57.1, "the docks in Menethil Harbor", "Menethil Harbor" } },
+      a = { 1439, 33.3, 39.8, "the Rut'theran boat on Auberdine's north dock", "Auberdine" },
+      b = { 1438, 54.8, 97.2, "the docks in Rut'theran Village", "Rut'theran Village" } },
+    { kind = "boat", side = "A",
+      a = { 1445, 71.7, 56.7, "the docks in Theramore", "Theramore" },
+      b = { 1437, 4.7, 63.8, "the Theramore boat in Menethil Harbor", "Menethil Harbor" } },
+    -- The three-port ship sails one way: Auberdine -> Menethil -> Southshore -> Auberdine.
+    { kind = "boat", side = "A", oneway = true,
+      a = { 1439, 32.3, 44.1, "the Menethil boat on the Auberdine docks", "Auberdine" },
+      b = { 1437, 4.5, 56.7, "the docks in Menethil Harbor", "Menethil Harbor" } },
+    { kind = "boat", side = "A", oneway = true,
+      a = { 1437, 4.5, 56.7, "the Southshore boat in Menethil Harbor", "Menethil Harbor" },
+      b = { 1424, 50.7, 70.4, "the docks in Southshore", "Southshore" } },
+    { kind = "boat", side = "A", oneway = true,
+      a = { 1424, 50.7, 70.4, "the Auberdine boat in Southshore", "Southshore" },
+      b = { 1439, 32.3, 44.1, "the docks in Auberdine", "Auberdine" } },
+    { kind = "boat", side = "A", oneway = true, via = "Southshore",
+      a = { 1437, 4.5, 56.7, "the Southshore boat in Menethil Harbor", "Menethil Harbor" },
+      b = { 1439, 32.3, 44.1, "the docks in Auberdine", "Auberdine" } },
+    { kind = "boat", side = "A", oneway = true, via = "Menethil Harbor",
+      a = { 1439, 32.3, 44.1, "the Menethil boat on the Auberdine docks", "Auberdine" },
+      b = { 1424, 50.7, 70.4, "the docks in Southshore", "Southshore" } },
+    { kind = "boat", side = "A",
+      a = { 1444, 43.5, 42.6, "the Feathermoon ferry on the Forgotten Coast", "the Forgotten Coast" },
+      b = { 1444, 31.0, 39.5, "the docks at Feathermoon Stronghold", "Feathermoon Stronghold" } },
+    { kind = "tram", side = "A",
+      a = { 1453, 69.6, 30.3, "the Deeprun Tram in Stormwind's Dwarven District", "Stormwind" },
+      b = { 1426, 63.6, 29.3, "the Deeprun Tram in Ironforge's Tinker Town", "Ironforge" } },
+    { kind = "skyship", side = "A",
+      a = { "Zephras Isle", 65.8, 83.8, "the Alliance skydock in Valanaar", "Valanaar" },
+      b = { 1416, 12.8, 51.2, "the skyship dock at Dalaran", "Dalaran" } },
 }
+local RIDE_YARDS = 300        -- what a ride "costs", compared with walking (waiting, docking)
+local LANDED_YARDS = 150      -- off a ride on the same continent: this close to where it docks
 
 local ARRIVED_YARDS = 20      -- close enough to the quest giver
 local REACHED_YARDS = 35      -- close enough to a flight master or dock
 local FLY_RATIO = 0.6         -- fly when walk-to-flight + walk-from-landing is under 60% of walking all the way
 
 local function MapName(map)
+    if type(map) == "string" then return map end
     local info = map and C_Map.GetMapInfo(map)
     return info and info.name or "?"
 end
 
+-- A map id for Forever's new zones, by name (nil if the game hasn't got it).
+local mapByName
+local function MapByName(name)
+    if not mapByName then
+        mapByName = {}
+        local function Norm(n) return (tostring(n):lower():gsub("^the ", "")) end
+        if C_Map.GetMapChildrenInfo then
+            for _, root in ipairs({ 946, 947 }) do
+                local ok, list = pcall(C_Map.GetMapChildrenInfo, root, nil, true)
+                if ok and type(list) == "table" then
+                    for _, info in ipairs(list) do
+                        if info.name and info.mapID and not mapByName[Norm(info.name)] then mapByName[Norm(info.name)] = info.mapID end
+                    end
+                end
+            end
+        end
+        mapByName.norm = Norm
+    end
+    return mapByName[mapByName.norm(name)]
+end
+
 -- World spot (yards) of a map position (0-1): { inst, x, y }.
 local function World(map, x, y)
+    if type(map) == "string" then map = MapByName(map) end
+    if not map then return nil end
     if not (C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
     local ok, inst, pos = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x, y))
     if not ok or not inst or not pos then return nil end
@@ -78,7 +146,7 @@ local function Direction(a, b)
 end
 
 local function MySide()
-    local f = UnitFactionGroup("player")
+    local f = UnitFactionGroup and UnitFactionGroup("player")
     return f == "Horde" and "H" or (f == "Alliance" and "A" or "")
 end
 
@@ -123,12 +191,23 @@ local function Landing(flights, to, toMap)
     return ft, fromFt
 end
 
--- Steps to get from spot "from" to spot "to" on the same continent.
-local function OverLand(steps, from, to, toLabel, flights, toMap)
+-- How a trip over land from "from" to "to" goes: by flight when walking to a
+-- known flight master and from the landing is clearly shorter than walking.
+-- Returns the yards you walk, and the two flight masters if it flies.
+local function LandLeg(from, to, flights, toMap)
+    local direct = Dist(from, to)
     local fs, toFs = Nearest(flights, from)
     local ft, fromFt = Landing(flights, to, toMap)
-    local direct = Dist(from, to)
     if fs and ft and fs ~= ft and toFs + fromFt < direct * FLY_RATIO then
+        return toFs + fromFt, fs, toFs, ft
+    end
+    return direct
+end
+
+-- Steps to get from spot "from" to spot "to" on the same continent.
+local function OverLand(steps, from, to, toLabel, flights, toMap)
+    local _, fs, toFs, ft = LandLeg(from, to, flights, toMap)
+    if fs then
         if toFs > REACHED_YARDS then
             steps[#steps + 1] = { kind = "walk", w = fs.w, text = string.format("Go to %s, the flight master in %s (%.0f, %.0f)",
                 fs.name, MapName(fs.map), fs.x * 100, fs.y * 100) }
@@ -138,7 +217,27 @@ local function OverLand(steps, from, to, toLabel, flights, toMap)
     steps[#steps + 1] = { kind = "walk", w = to, final = (toLabel ~= nil), text = toLabel or "" }
 end
 
+-- Every way to ride from here: { t, from, to, fromW, toW } (one-way routes
+-- only forward; your faction's and everyone's).
+local function Rides()
+    local side, list = MySide(), {}
+    for _, t in ipairs(TRANSPORTS) do
+        if t.side == "" or t.side == side then
+            local dirs = t.oneway and { { t.a, t.b } } or { { t.a, t.b }, { t.b, t.a } }
+            for _, dir in ipairs(dirs) do
+                local from = World(dir[1][1], dir[1][2] / 100, dir[1][3] / 100)
+                local to = World(dir[2][1], dir[2][2] / 100, dir[2][3] / 100)
+                if from and to then list[#list + 1] = { t = t, from = dir[1], to = dir[2], fromW = from, toW = to } end
+            end
+        end
+    end
+    return list
+end
+
 -- A route to dest { name, map, x, y (0-1) }. Returns steps, or nil and why not.
+-- One ride at most: a boat, zeppelin, skyship or the tram, between continents
+-- (needed) or on the same one (when it beats going over land, e.g. the tram,
+-- the Teldrassil boat, the Feathermoon ferry).
 local function Plan(dest)
     local here = PlayerWorld()
     if not here then return nil, "couldn't tell where you are (try again outside)" end
@@ -151,32 +250,31 @@ local function Plan(dest)
         label = string.format("Walk to the road %s travels in %s (%.0f, %.0f): on the move, look along it",
             dest.name, MapName(dest.map), dest.x * 100, dest.y * 100)
     end
-    if here.inst == target.inst then
-        OverLand(steps, here, target, label, flights, dest.map)
-        return steps, nil, target
-    end
-    -- Another continent: pick the zeppelin or boat that makes the trip shortest.
-    local side, best, bestCost = MySide(), nil, nil
-    for _, t in ipairs(TRANSPORTS) do
-        if t.side == "" or t.side == side then
-            for _, dir in ipairs({ { t.a, t.b }, { t.b, t.a } }) do
-                local from = World(dir[1][1], dir[1][2] / 100, dir[1][3] / 100)
-                local to = World(dir[2][1], dir[2][2] / 100, dir[2][3] / 100)
-                if from and to and from.inst == here.inst and to.inst == target.inst then
-                    local cost = Dist(here, from) + Dist(to, target)
-                    if not bestCost or cost < bestCost then
-                        best, bestCost = { t = t, from = dir[1], to = dir[2], fromW = from, toW = to }, cost
-                    end
-                end
-            end
+    local sameLand = here.inst == target.inst
+    local bestCost = sameLand and LandLeg(here, target, flights, dest.map) or nil
+    local best
+    for _, r in ipairs(Rides()) do
+        if r.fromW.inst == here.inst and r.toW.inst == target.inst then
+            local cost = LandLeg(here, r.fromW, flights) + RIDE_YARDS + LandLeg(r.toW, target, flights, dest.map)
+            -- on the same continent a ride must clearly win (FLY_RATIO), like a flight
+            local beats = not bestCost or (sameLand and cost < bestCost * FLY_RATIO) or (not sameLand and cost < bestCost)
+            if beats then best, bestCost = r, cost end
         end
     end
-    if not best then return nil, "no zeppelin or boat route known to " .. MapName(dest.map) end
+    if not best then
+        if sameLand then
+            OverLand(steps, here, target, label, flights, dest.map)
+            return steps, nil, target
+        end
+        return nil, "no zeppelin, boat or skyship route known to " .. MapName(dest.map)
+    end
     OverLand(steps, here, best.fromW, nil, flights)
     local last = steps[#steps]
     last.text = "Go to " .. best.from[4] .. " (" .. MapName(best.from[1]) .. string.format(" %.0f, %.0f)", best.from[2], best.from[3])
-    steps[#steps + 1] = { kind = "ride", inst = target.inst, w = best.toW,
-                          text = "Take the " .. best.t.kind .. " to " .. best.to[5] }
+    local text = "Take the " .. best.t.kind .. " to " .. best.to[5]
+    if best.t.via then text = text .. " (stay aboard past " .. best.t.via .. ")" end
+    steps[#steps + 1] = { kind = "ride", inst = best.toW.inst, w = best.toW,
+                          same = (best.fromW.inst == best.toW.inst), text = text }
     OverLand(steps, best.toW, target, label, flights, dest.map)
     return steps, nil, target
 end
@@ -733,13 +831,17 @@ function AetherLedger_Travel.Update()
         local nextStep = trip.steps[trip.at + 1]
         local done
         if step.kind == "ride" then
-            done = here.inst == step.inst
+            -- across the sea you're done once on the other continent; on the
+            -- same one (tram, Teldrassil, Feathermoon) once near where it docks
+            if step.same then done = Dist(here, step.w) <= LANDED_YARDS
+            else done = here.inst == step.inst end
         elseif step.kind == "fly" then
             done = not onTaxi and Dist(here, step.w) <= 150
         else
             done = Dist(here, step.w) <= REACHED_YARDS
                 or (nextStep and nextStep.kind == "fly" and onTaxi)
-                or (nextStep and nextStep.kind == "ride" and here.inst == nextStep.inst)
+                or (nextStep and nextStep.kind == "ride" and not nextStep.same and here.inst == nextStep.inst)
+                or (nextStep and nextStep.kind == "ride" and nextStep.same and Dist(here, nextStep.w) <= LANDED_YARDS)
         end
         if done then
             trip.at = trip.at + 1

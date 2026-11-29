@@ -774,6 +774,14 @@ local PET_ICONS = {
     WARLOCK = "Interface\\Icons\\Spell_Shadow_SummonImp",
     MAGE    = "Interface\\Icons\\Spell_Arcane_PortalOrgrimmar",
 }
+-- Mage portal trainers: your own capital's portal (it was Orgrimmar's for
+-- everyone; user, Nov 28 faction audit).
+local function PetIcon(cls)
+    if cls == "MAGE" and UnitFactionGroup and UnitFactionGroup("player") == "Alliance" then
+        return "Interface\\Icons\\Spell_Arcane_PortalStormwind"
+    end
+    return PET_ICONS[cls]
+end
 local CLASS_CRESTS = "Interface\\TargetingFrame\\UI-Classes-Circles"
 
 local missing = {}   -- icon paths the game didn't have
@@ -809,7 +817,7 @@ local function SetIcon(pin, cat, npc)
     end
     if key == "mytrainer" or key == "class" then return TryIcon(tex, ICONS.class) end
     if key == "classpet" then
-        return TryIcon(tex, { npc and npc.forClass and PET_ICONS[npc.forClass], TRACKING .. "StableMaster" })
+        return TryIcon(tex, { npc and npc.forClass and PetIcon(npc.forClass), TRACKING .. "StableMaster" })
     end
     if key == "prof" then
         local sub = npc and npc.sub and npc.sub:lower() or ""
