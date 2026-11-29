@@ -2005,3 +2005,5 @@ gives 27 failing scripts on main (baseline).
   (LandLeg + RIDE_YARDS) -> reuse for minutes. Flight PRICES aren't known
   away from a flight master (TaxiNodeCost only at one): drop the silver
   figure or show it only when known. Waiting for the build go.
+- 23:47 user: skip flight prices entirely (cost was only a reason for the
+  change). Route shows travel TIME only.
