@@ -1425,6 +1425,13 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
             print(PREFIX .. (on and "tooltips go beside the quest tracker |cff33dd66on|r"
                 or "tooltips go beside the quest tracker |cffff5555off|r (the game's usual spot)"))
         end
+    elseif cmd == "learned" then
+        if AetherLedger_Learn then for _, line in ipairs(AetherLedger_Learn.Lines()) do print(line) end end
+    elseif cmd == "clearlearned" then
+        if AetherLedger_Learn then
+            AetherLedger_Learn.Clear()
+            print(PREFIX .. "learned quests forgotten (built-in quest data stays).")
+        end
     elseif cmd == "resetwindows" then
         Settings().windowPos = nil
         print(PREFIX .. "Ledger's windows will open in their usual spots again.")
@@ -1462,6 +1469,8 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger tracker   why each quest is or isn't on the tracker")
         print("  /ledger tooltip   tooltips beside the quest tracker, or back in the corner")
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
+        print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
+        print("  /ledger clearlearned   forget the learned quests")
         print("  /ledger defaults  Ledger's switches back to their defaults")
         print("  /ledger resetwindows   put Ledger's windows back in their usual spots")
     end

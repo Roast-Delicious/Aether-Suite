@@ -2117,3 +2117,51 @@ session notes = baseline; compare against it.
   alignUndo, alignXPUndo; plus everything COPY already skips (learned data,
   waypoints, Ledger memory). Edit Mode popup: new users only (first run).
   NO learned-quests report.
+- 08:19 USER "Go". RELEASE SHIPPED Nov 29 08:30 (merged learn-and-defaults):
+  AetherLedger 1.10.0, AetherHub 1.17.0.
+  * NEW AetherLedger_Learn.lua (toc: after Routes, before AetherLedger.lua;
+    its ADDON_LOADED merges first). AetherLedgerDB.learned.quests[id] =
+    {name, level, req (lowest level taken), giver, kind npc/object/item,
+    map,x,y, sides{A,H}, header, class (classID, from a class heading),
+    skill (profession heading), elite, obj{map,x,y}, turn{map,x,y,npc},
+    pre (accepted <=60 s after a turn-in at the same NPC), by{char}}.
+    QUEST_DETAIL/QUEST_COMPLETE remember the talker (questnpc/npc) and
+    your spot; QUEST_ACCEPTED (questID or index,questID) records only
+    quests NOT in the seed; objectives: GetQuestsOnMap on your map and
+    parents (unfinished quests, every 5 s on QUEST_LOG_UPDATE / zone
+    change); turn-in on QUEST_TURNED_IN for any quest with a gap. Merge =
+    gap-fill into AetherLedger_Data (not for item starts), _Plan, _Zones;
+    seed never overwritten; Clear removes merged entries live.
+    /ledger learned, /ledger clearlearned; Hub Quests "Learned quests" band
+    (summary + Clear Learned Quests...). Test ledger_learn_test (31).
+  * NEW AetherHub_Defaults.lua (tools/gen_hub_defaults.py from Soup's
+    AetherHubCharsDB snapshot; screen 1706.67x960 UI units = Meter
+    dockSpot right 1696+6+4, 2560x1440 at 1.5). Hub: ApplyDefaults on each
+    addon's ADDON_LOADED after RestoreIfEmpty/ApplyCopy when the addon has
+    no saved table (old names count), DefaultsOnHubLoaded when
+    AetherHubDB was empty. FitDefaults: each position keeps its distance
+    from the nearest edge or the middle (thirds; XP bar by its middle);
+    Hub height <= screen-40. Restore Aether Default Settings... (Help &
+    Debug) = defaultsPending + reload: wipes non-kept keys (COPY skip/only
+    + DEFAULTS_SKIP) in account and non-empty per-char tables.
+    Edit Mode: addons can't SaveLayouts, so popup with export string
+    (Select Text, Ctrl+C, import). editMode = nil in the defaults file
+    for now: the cache file in WTF isn't the export format. Hub now keeps
+    the active layout's export string at logout (AetherHubDB.editModeExport
+    via C_EditMode.GetLayouts + ConvertLayoutInfoToString, activeLayout
+    minus 2 presets) and AetherHubDB.screen. NEXT: after the user logs
+    Soup out once, read AetherHub.lua from WTF, bake editModeExport.text
+    into AetherHub_Defaults.editMode (and check screen), ship -> popup
+    works for new users. Help & Debug also: Show Aether / Show My Edit
+    Mode Layout. Test hub_defaults_test (37).
+  UNVERIFIED in game: questnpc unit at QUEST_DETAIL/QUEST_TURNED_IN on
+  Forever, QUEST_ACCEPTED args, GetQuestTagInfo, UIParent size at
+  ADDON_LOADED (fit falls back to no fit if unknown), C_EditMode export.
+  Suite: same 15 failing scripts as baseline (hub_general, ledger_full,
+  ledger_suggest are stale tests: fail on main too even with the WTF
+  Ledger file at /mnt/user-data/uploads/54619117#1--SavedVariables/).
+- 08:26 USER IDEA (design only, NOT queued): learning should extend to all
+  discoverable things: missing locations, travel points, other useful
+  capabilities. Told the user: design to follow (flight routes + times,
+  boats/zeppelins/trams, town/area names, inns, rare spots, herb/ore
+  nodes; account-wide like quests). Needs a go.

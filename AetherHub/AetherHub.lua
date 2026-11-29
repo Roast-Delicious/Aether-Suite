@@ -446,8 +446,11 @@ end
 
 local hubCharWasEmpty = false   -- no Hub file for this character yet: a brand-new character
 
+local hubWasNew = false         -- no Hub account file at all: a fresh install of Aether
+
 local function LoadHubDB()
     hubCharWasEmpty = type(AetherHubCharDB) ~= "table" or next(AetherHubCharDB) == nil
+    hubWasNew = type(AetherHubDB) ~= "table" or next(AetherHubDB) == nil
     local merged = {}
     local sources = { AetherHubCharDB, AetherHubDB }
     for i = 1, 2 do              -- not ipairs: it stops at the first nil
@@ -723,6 +726,261 @@ local function FinishCopy()
     c.pending = nil
     TakeSnapshot()
 end
+
+-- ==========================================
+-- AETHER DEFAULT SETTINGS (user, Nov 29)
+-- ==========================================
+-- AetherHub_Defaults.lua holds the user's own settings (Soup's, Nov 29) as
+-- the starting point for everyone: an addon with no saved settings yet gets
+-- them as it loads (the same way Copy Settings works). Class and profession
+-- picks and values the addons set up themselves aren't in there, and are
+-- kept when you restore the defaults. Positions are fitted to your screen:
+-- each one keeps its distance from the nearest screen edge (or the middle).
+
+-- Kept as they are on Restore (in step with SKIP in tools/gen_hub_defaults.py).
+local DEFAULTS_SKIP = {
+    AetherItemID = { statPicks = true }, AetherPathfinder = { trainerClass = true },
+    AetherChat = { fontSize = true }, AetherMeter = { dockSpot = true },
+    AetherBars = { noDim191 = true, sideFix1134 = true, alignUndo = true, alignXPUndo = true },
+}
+-- Older names of saved tables: if one is there, the addon isn't new.
+local OLD_VARS = { AetherBars = "CleanBarsDB", AetherCoords = "MapCoordsDB", AetherItemID = "AetherLensDB",
+    AetherMarks = "QuarryMarksDB", AetherPathfinder = "PathfinderMapDB" }
+
+local function Defaults() return type(AetherHub_Defaults) == "table" and AetherHub_Defaults or nil end
+
+-- Your screen in UI units (UIParent), or nil if the game doesn't know yet.
+local function Screen()
+    local w = UIParent and UIParent.GetWidth and UIParent:GetWidth()
+    local h = UIParent and UIParent.GetHeight and UIParent:GetHeight()
+    if type(w) == "number" and type(h) == "number" and w > 200 and h > 200 then return w, h end
+end
+
+-- One coordinate, from a screen `from` long to one `to` long: near the low
+-- edge it stays put, near the high edge it keeps its distance from that
+-- edge, in between it keeps its distance from the middle.
+local function FitOne(v, from, to)
+    if type(v) ~= "number" or not from or not to or from == to then return v end
+    local nv
+    if v < from / 3 then nv = v
+    elseif v > from * 0.6 then nv = v + (to - from)
+    else nv = v + (to - from) / 2 end
+    return math.max(0, math.min(to, nv))
+end
+
+-- Fit every saved position in one addon's defaults (a copy) to this screen.
+local function FitDefaults(addon, d)
+    local def = Defaults()
+    local W0, H0 = def and def.screen and def.screen[1], def and def.screen and def.screen[2]
+    local W, H = Screen()
+    if not (W0 and H0 and W and H) or (math.abs(W - W0) < 1 and math.abs(H - H0) < 1) then return d end
+    local function xy(t, xi, yi)
+        if type(t) == "table" then t[xi] = FitOne(t[xi], W0, W); t[yi] = FitOne(t[yi], H0, H) end
+    end
+    if addon == "AetherFrames" and type(d.pos) == "table" then
+        for _, t in pairs(d.pos) do xy(t, 1, 2) end
+    elseif addon == "AetherPack" then
+        xy(d.pos, 1, 2)
+        if type(d.bagPos) == "table" then for _, t in pairs(d.bagPos) do xy(t, 1, 2) end end
+    elseif addon == "AetherMeter" and type(d.positions) == "table" then
+        for _, t in pairs(d.positions) do xy(t, "left", "top") end
+    elseif addon == "AetherBars" then
+        if type(d.align) == "table" then for _, t in pairs(d.align) do xy(t, 1, 2) end end
+        if type(d.xp) == "table" then
+            -- the bar's middle keeps its place, not its left end
+            local w = d.xp.w or 0
+            if type(d.xp.left) == "number" then d.xp.left = FitOne(d.xp.left + w / 2, W0, W) - w / 2 end
+            d.xp.bottom = FitOne(d.xp.bottom, H0, H)
+        end
+    elseif addon == "AetherCoords" then
+        xy(d.point, 1, 2)
+    end
+    return d
+end
+
+local function IsNew(addon)
+    local spec = COPY_BY[addon]
+    if not spec then return false end
+    local t = _G[spec.vars[1]]
+    if type(t) == "table" and next(t) ~= nil then return false end
+    local old = OLD_VARS[addon] and _G[OLD_VARS[addon]]
+    if type(old) == "table" and next(old) ~= nil then return false end
+    return true
+end
+
+-- As an addon loads (after any backup restore or copy): its defaults, if it
+-- has no settings yet, or if Restore Aether Default Settings... is pending.
+local function ApplyDefaults(addon)
+    local def = Defaults()
+    local spec = COPY_BY[addon]
+    local d = def and def.data and spec and def.data[addon]
+    if type(d) ~= "table" then return end
+    local restoring = hubDB and hubDB.defaultsPending
+    if not restoring and not IsNew(addon) then return end
+    d = FitDefaults(addon, DeepCopy(d))
+    -- the account table always; a per-character table only when it has
+    -- something (the addon uses that one first then), as with Copy Settings
+    for i, var in ipairs(spec.vars) do
+        local target = _G[var]
+        if type(target) ~= "table" and i == 1 then target = {}; _G[var] = target end
+        if type(target) == "table" and (i == 1 or next(target) ~= nil) then
+            if restoring then
+                -- settings back to the defaults; learned data, waypoints and
+                -- the class and profession picks stay
+                local keep = DEFAULTS_SKIP[addon] or {}
+                for k in pairs(target) do
+                    local kept = keep[k] or (spec.skip and spec.skip[k]) or (spec.only and not spec.only[k])
+                    if not kept then target[k] = nil end
+                end
+            end
+            for k, v in pairs(d) do target[k] = DeepCopy(v) end
+        end
+    end
+end
+
+-- The Hub's own settings from the defaults (fresh install or restore).
+local function DefaultsOnHubLoaded()
+    local def = Defaults()
+    local hub = def and def.data and def.data.AetherHub
+    if type(hub) ~= "table" then return end
+    if not (hubWasNew or hubDB.defaultsPending) then return end
+    for _, k in ipairs(HUB_KEYS) do
+        if hub[k] ~= nil then hubDB[k] = DeepCopy(hub[k]) elseif hubDB.defaultsPending then hubDB[k] = nil end
+    end
+    -- the Hub window must fit a smaller screen
+    local _, H = Screen()
+    if H and type(hubDB.size) == "table" and hubDB.size[2] and hubDB.size[2] > H - 40 then
+        hubDB.size = { hubDB.size[1], math.floor(H - 40) }
+    end
+    if hubWasNew and def.editMode then hubDB.editModePopup = true end
+end
+
+local function FinishDefaults()
+    if hubDB and hubDB.defaultsPending then
+        hubDB.defaultsPending = nil
+        print(PREFIX .. "Aether default settings restored.")
+    end
+end
+
+-- ----- Edit Mode layout -----
+-- Blizzard's Edit Mode layouts can't be saved by an addon (SaveLayouts is
+-- for Blizzard's own code), so the Aether layout is given as an export
+-- string to import by hand. Your own active layout's string is kept at each
+-- logout (AetherHubDB.editModeExport), so you can copy it from the Hub too.
+local function ActiveEditModeExport()
+    local E = C_EditMode
+    if not (E and E.GetLayouts and E.ConvertLayoutInfoToString) then return nil end
+    local ok, info = pcall(E.GetLayouts)
+    if not ok or type(info) ~= "table" or type(info.layouts) ~= "table" or not info.activeLayout then return nil end
+    -- activeLayout counts Blizzard's two presets (Modern, Classic) first
+    local presets = (Enum and Enum.EditModePresetLayoutsMeta and Enum.EditModePresetLayoutsMeta.NumValues) or 2
+    local layout = info.layouts[info.activeLayout - presets]
+    if type(layout) ~= "table" then return nil end
+    local ok2, str = pcall(E.ConvertLayoutInfoToString, layout)
+    if ok2 and type(str) == "string" and str ~= "" then return str, layout.layoutName end
+end
+
+local function SaveEditModeExport()
+    if not hubDB then return end
+    local str, name = ActiveEditModeExport()
+    if str then hubDB.editModeExport = { text = str, name = name, t = time and time() or 0 } end
+    local W, H = Screen()
+    if W then hubDB.screen = { math.floor(W * 100 + 0.5) / 100, math.floor(H * 100 + 0.5) / 100 } end
+end
+
+local editModeBox
+local function ShowEditModeText(title, text, how)
+    if not editModeBox then
+        local f = CreateFrame("Frame", "AetherHubEditModeText", UIParent, "BackdropTemplate")
+        f:SetSize(460, 230)
+        f:SetPoint("CENTER")
+        f:SetFrameStrata("DIALOG")
+        f:EnableMouse(true)
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        if AetherDecorate then pcall(AetherDecorate, f) elseif f.SetBackdrop then
+            f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+            f:SetBackdropColor(0.04, 0.07, 0.16, 0.95); f:SetBackdropBorderColor(0.3, 0.6, 1, 1)
+        end
+        f.title = f:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        f.title:SetPoint("TOP", 0, -12)
+        f.title:SetTextColor(1, 0.69, 0)
+        f.how = f:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        f.how:SetPoint("TOPLEFT", 16, -36); f.how:SetPoint("TOPRIGHT", -16, -36)
+        f.how:SetJustifyH("LEFT")
+        local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+        scroll:SetPoint("TOPLEFT", 16, -96); scroll:SetPoint("BOTTOMRIGHT", -34, 44)
+        local edit = CreateFrame("EditBox", nil, scroll)
+        edit:SetMultiLine(true); edit:SetAutoFocus(false); edit:SetFontObject("ChatFontNormal")
+        edit:SetWidth(400)
+        edit:SetScript("OnEscapePressed", function() f:Hide() end)
+        scroll:SetScrollChild(edit)
+        f.edit = edit
+        local sel = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        sel:SetSize(130, 22); sel:SetPoint("BOTTOMLEFT", 16, 14); sel:SetText("Select Text")
+        sel:SetScript("OnClick", function() edit:SetFocus(); edit:HighlightText() end)
+        local close = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        close:SetSize(90, 22); close:SetPoint("BOTTOMRIGHT", -16, 14); close:SetText("Close")
+        close:SetScript("OnClick", function() f:Hide() end)
+        tinsert(UISpecialFrames, "AetherHubEditModeText")
+        editModeBox = f
+    end
+    editModeBox.title:SetText(title)
+    editModeBox.how:SetText(how)
+    editModeBox.edit:SetText(text)
+    editModeBox:Show()
+    editModeBox.edit:SetFocus()
+    editModeBox.edit:HighlightText()
+end
+
+local EDIT_MODE_HOW = "Press Ctrl+C to copy it. Then Esc > Edit Mode > the Layout list > Import, " ..
+    "press Ctrl+V, name it, and save. Pick \"Account\" so all your characters use it."
+
+local function ShowAetherEditMode()
+    local def = Defaults()
+    if not (def and def.editMode) then
+        print(PREFIX .. "this version doesn't come with an Aether Edit Mode layout yet.")
+        return
+    end
+    ShowEditModeText("The Aether Edit Mode layout", def.editMode,
+        "Aether's action bars and chat are placed with Blizzard's Edit Mode. " .. EDIT_MODE_HOW)
+end
+
+local function ShowMyEditMode()
+    local mine = ActiveEditModeExport()
+    if not mine and hubDB and type(hubDB.editModeExport) == "table" then mine = hubDB.editModeExport.text end
+    if not mine then
+        print(PREFIX .. "no Edit Mode layout of yours to show (a Blizzard preset is in use, or the game doesn't share it).")
+        return
+    end
+    ShowEditModeText("Your Edit Mode layout", mine, "To use it on another account or share it: " .. EDIT_MODE_HOW)
+end
+
+-- First login after a fresh install: offer the Aether layout once.
+local function EditModePopupSoon()
+    if not (hubDB and hubDB.editModePopup) then return end
+    hubDB.editModePopup = nil
+    if C_Timer then C_Timer.After(6, function()
+        if InCombatLockdown and InCombatLockdown() then return end
+        ShowAetherEditMode()
+    end) end
+end
+
+AetherHub_Defaults_API = {
+    Has = function() return Defaults() ~= nil end,
+    From = function() local d = Defaults(); return d and d.from end,
+    Restore = function()
+        if not hubDB then return end
+        hubDB.defaultsPending = true
+        if ReloadUI then ReloadUI() end
+    end,
+    ShowAether = ShowAetherEditMode,
+    ShowMine = ShowMyEditMode,
+    HasAetherEditMode = function() local d = Defaults(); return d and d.editMode ~= nil end,
+    _fit = FitOne, _save = SaveEditModeExport,
+}
 
 -- Characters with a snapshot, for the Hub's lists: { {key, label}, ... }.
 local function SnapshotList(includeMe)
@@ -2091,6 +2349,18 @@ BUILDERS.Quests = function(p)
             { "Save Quest Log to File", function() Run("AETHERLEDGER", "export") end,
               "Saves your quest log to a file you can share (written on /reload or log out)." },
         })
+
+        AddBand(p, "Learned quests", "AetherLedger")
+        AddNote(p, "", function()
+            return AetherLedger_Learn and AetherLedger_Learn.Summary() or ""
+        end)
+        AddButtons(p, {
+            { "Clear Learned Quests...", function()
+                Confirm("Forget every quest AetherLedger has learned, for all your characters?", function()
+                    Run("AETHERLEDGER", "clearlearned")
+                end)
+            end, "Forgets the quests your characters taught Ledger; its built-in quest data stays (asks first)." },
+        })
     end
 
     AddBand(p, "Mob names", "AetherMarks")
@@ -2381,6 +2651,19 @@ BUILDERS.Debug = function(p)
         end,
         "A brand-new character copies this character's Aether settings the first time it logs in.")
     AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
+
+    AddBand(p, "Aether default settings")
+    AddNote(p, "Aether starts with " .. (AetherHub_Defaults_API.From() or "its own") .. "'s setup. Class and profession choices, learned data and waypoints are yours and stay.")
+    AddButtons(p, {
+        { "Restore Aether Default Settings...", function()
+            Confirm("Put every Aether setting back to the Aether defaults and reload? Learned data, waypoints and class and profession choices stay.",
+                function() AetherHub_Defaults_API.Restore() end)
+        end, "Every Aether addon back to how Aether starts, then reloads (asks first)." },
+        { "Show Aether Edit Mode Layout", function() AetherHub_Defaults_API.ShowAether() end,
+          "The Aether action bar and chat layout, to import in Blizzard's Edit Mode." },
+        { "Show My Edit Mode Layout", function() AetherHub_Defaults_API.ShowMine() end,
+          "Your own Edit Mode layout as text, to copy and share." },
+    })
 
     AddBand(p, "Reports")
     for _, row in ipairs({ "Report:", "Ledger:", "Pathfinder:" }) do
@@ -2812,13 +3095,17 @@ events:SetScript("OnEvent", function(_, event, arg1)
         if arg1 == ADDON_NAME then
             LoadHubDB()
             CopyOnHubLoaded()
+            DefaultsOnHubLoaded()
             if type(hubDB.panels) == "table" and hubDB.panels.opacityInCombat then AetherPanels = hubDB.panels end
         elseif hubDB then
             if BACKUP[arg1] then RestoreIfEmpty(arg1) end
             ApplyCopy(arg1)
+            ApplyDefaults(arg1)
         end
     elseif event == "PLAYER_LOGIN" then
         FinishCopy()     -- per-character picks, then this character's snapshot
+        FinishDefaults()
+        EditModePopupSoon()
         RegisterOptionsEntry()
         Panels()
         UpdateMinimapButton()
@@ -2832,6 +3119,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "SKILL_LINES_CHANGED" then
         profDirty = true
     elseif event == "PLAYER_LOGOUT" then
+        pcall(SaveEditModeExport)
         TakeBackups()
         TakeSnapshot()
     end

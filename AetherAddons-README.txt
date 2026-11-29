@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 29, 2026 (00:20)
+Last updated: November 29, 2026 (08:30)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -15,7 +15,7 @@ one window, so you rarely need to type a command.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.16.5    One window with every addon's settings
+  AetherHub          1.17.0    One window with every addon's settings
   AetherMeter        1.13.11   Damage and healing meter
   AetherBars         1.14.5    Clean action bars with a cooldown glow
   AetherCoords       1.3.17    Coordinates, plus your own map waypoints
@@ -24,7 +24,7 @@ one window, so you rarely need to type a command.
   AetherMarks        1.6.14    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.2     What an item is for, when you hover it
-  AetherLedger       1.9.1     Your quest route hub to hub, where to
+  AetherLedger       1.10.0    Your quest route hub to hub, where to
                                train and skin, and travel directions
   AetherPack         1.6.6     Your bags sorted into sections
   AetherChat         1.1.0     Chat with the Aether look, fitted beside
@@ -115,7 +115,8 @@ the directions windows back to their starting spots) and Reload UI
     (on your zone, its Aether look, click a finished quest's icon for
     directions to turn in, tooltips beside the tracker, Sort Tracker Now,
     Stop Directions, Why These Quests? for why each quest is or isn't on
-    the tracker), Quest log (Clean Up, Save to File), Mob names (quest and
+    the tracker), Quest log (Clean Up, Save to File), Learned quests
+    (how many, Clear Learned Quests...), Mob names (quest and
     rare colors, rare alert, Rare Radar), and at the bottom Details
     (training rank-ups and skinning spots).
   Bags & Items (/hub bags): Bags (instead of Blizzard's, free slots on
@@ -143,6 +144,17 @@ the directions windows back to their starting spots) and Reload UI
     the lists after it logs in once with this version. Edit Mode and
     key bindings are Blizzard's: use an Account layout in Edit Mode,
     and untick Character Specific Key Bindings.
+  Aether default settings (on Help & Debug): a fresh install of Aether
+    starts with Soup's own setup, fitted to your screen (each window
+    keeps its distance from the nearest screen edge). Class and
+    profession choices, chat font size and anything the addons set up
+    themselves are left out. Restore Aether Default Settings... puts
+    every Aether setting back to that (it asks first, then reloads;
+    learned data, waypoints and class and profession choices stay).
+    Show Aether Edit Mode Layout gives the Aether action bar layout as
+    text to import in Edit Mode (shown once by itself on a fresh
+    install, once the layout is built in); Show My Edit Mode Layout
+    gives yours, to copy and share.
 
   Every settings page ends with Restore Defaults... (it asks first;
   positions, waypoints and learned data are kept).
@@ -598,14 +610,23 @@ AetherLedger - where to quest, train and skin next             /ledger
     It records automatically when you log in and out too, and opens
     any collapsed zone headers in your quest log to see every quest.
   - Quest data comes from QuestieDB. WoW Forever's brand-new quests
-    aren't in it yet, so they aren't suggested (they still count once
-    they're in your log). Every WoW Forever boat, zeppelin, skyship
-    and the Deeprun Tram is built in, for both factions: Stormwind
-    Harbor, the one-way Auberdine -> Menethil -> Southshore boat (it
-    says "stay aboard" when you ride past a stop), Teldrassil, the
-    Feathermoon ferry, Steamwheedle Port and Zephras Isle. The tram and
-    boats inside one continent are used when they clearly beat going
-    over land.
+    aren't in it, so Ledger learns them: when any of your characters
+    takes a quest it doesn't know, it keeps the quest's name, level,
+    giver and spot, where its objectives are (from the world map) and
+    who takes it back, and a quest picked up right after a turn-in at
+    the same NPC counts as the next in a chain. Gaps in built-in quests
+    (no objective area or turn-in spot) are filled the same way;
+    built-in data is never changed. Learned quests are shared by all
+    your characters and used everywhere: the route, suggestions, the
+    tracker and directions. Class quests (under your class's heading in
+    the quest log) are kept for that class. /ledger learned lists them,
+    /ledger clearlearned forgets them.
+    Every WoW Forever boat, zeppelin, skyship and the Deeprun Tram is
+    built in, for both factions: Stormwind Harbor, the one-way
+    Auberdine -> Menethil -> Southshore boat (it says "stay aboard"
+    when you ride past a stop), Teldrassil, the Feathermoon ferry,
+    Steamwheedle Port and Zephras Isle. The tram and boats inside one
+    continent are used when they clearly beat going over land.
   - Commands: /ledger route (your route, in chat), /ledger zones (quests
     by zone, in chat), /ledger check (plan now and show the window),
     /ledger go (directions to your next hub) and /ledger stop, /ledger
