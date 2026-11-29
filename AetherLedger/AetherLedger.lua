@@ -818,6 +818,7 @@ local function BuildNotice()
     later:SetPoint("BOTTOMLEFT", notice, "BOTTOMLEFT", 12, 10)
     later:SetText("Not now")
     later:SetScript("OnClick", function() notice:Hide() end)
+    notice.later = later
     -- the route, as mini steps (popup P1, Nov 28)
     if AetherLedger_Planner then
         notice.steps = AetherLedger_Planner.NewSteps(notice, true)
@@ -1058,6 +1059,41 @@ local function LayoutNotice()
     notice:SetHeight(-y + 46)              -- room for the buttons at the bottom
 end
 
+-- The bottom row: Not now, Clean up (left), Show Route, Go to <hub> (right).
+-- Each button is as wide as its words; if they don't all fit, the window
+-- grows to fit them (user screenshot Nov 29 14:17: "Clean up" ran under
+-- "Show Route" with a long hub name; four buttons need ~440 of the 390).
+local NOTICE_W, BTN_GAP, BTN_PAD, BTN_MIN = 390, 6, 24, 80
+function AetherLedger_LayoutNoticeButtons(n)
+    local function Fit(b, minW, maxW)
+        local fs = b.GetFontString and b:GetFontString()
+        local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 0
+        w = math.min(math.max(w + BTN_PAD, minW), maxW or 260)
+        b:SetWidth(w)
+        b.aetherW = w
+        return w
+    end
+    local left, right = { n.later }, {}
+    if n.go:IsShown() then left[#left + 1] = n.go end
+    right[#right + 1] = n.goRoute:IsShown() and n.goRoute or nil
+    right[#right + 1] = n.show
+    local total = 24
+    for _, b in ipairs(left) do total = total + Fit(b, BTN_MIN) + BTN_GAP end
+    for _, b in ipairs(right) do total = total + Fit(b, b == n.goRoute and 110 or BTN_MIN) + BTN_GAP end
+    total = total - BTN_GAP + 12                   -- a little air between the two groups
+    n:SetWidth(math.max(NOTICE_W, math.ceil(total)))
+    local x = 12
+    for _, b in ipairs(left) do
+        b:ClearAllPoints(); b:SetPoint("BOTTOMLEFT", n, "BOTTOMLEFT", x, 10)
+        x = x + b.aetherW + BTN_GAP
+    end
+    x = 12
+    for _, b in ipairs(right) do
+        b:ClearAllPoints(); b:SetPoint("BOTTOMRIGHT", n, "BOTTOMRIGHT", -x, 10)
+        x = x + b.aetherW + BTN_GAP
+    end
+end
+
 local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
     if not notice then BuildNotice() end
     notice.go:SetShown(cleanup and true or false)
@@ -1083,17 +1119,8 @@ local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
     end
     notice.goStop = goStop
     notice.goRoute:SetShown(goStop ~= nil)
-    if goStop then
-        notice.goRoute:SetText("Go to " .. route[goStop].name)
-        local fs = notice.goRoute:GetFontString()
-        local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 120
-        notice.goRoute:SetWidth(math.min(math.max(w + 24, 110), 200))
-        notice.show:ClearAllPoints()
-        notice.show:SetPoint("RIGHT", notice.goRoute, "LEFT", -6, 0)
-    else
-        notice.show:ClearAllPoints()
-        notice.show:SetPoint("BOTTOMRIGHT", notice, "BOTTOMRIGHT", -12, 10)
-    end
+    if goStop then notice.goRoute:SetText("Go to " .. route[goStop].name) end
+    AetherLedger_LayoutNoticeButtons(notice)
     AetherLedger_PlaceBeside(notice, { "TOP", UIParent, "TOP", 0, -140 }, "notice")
     notice:Show()
     LayoutNotice()
