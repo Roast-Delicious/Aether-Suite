@@ -1868,3 +1868,8 @@ level:") and/or weigh log quests more. No answer yet.
   entries into fresh (freshMoved). /ledger tracker shows "just accepted
   (until you open the map)". Test tools/tracker_mapclear_test.py (fails
   4 on old code). README 19:48. UNVERIFIED in game.
+- 19:49 user: "in a future release, add the / command to the hub" (=
+  /ledger tracker, just mentioned). QUEUED (needs the go): Hub button in
+  the Ledger's Quest tracker band, e.g. "Why is each quest on the
+  tracker?" -> AetherLedger_Tracker.Explain() (prints to chat). Not in
+  the Hub yet (grep found none).
