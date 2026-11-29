@@ -35,6 +35,12 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
 - Before any recommendation or diagnosis, check it against everything
   QUEUED FOR THE NEXT BUILD (and any unshipped branch), and say how the
   queue affects it. (User, Nov 24 14:42.)
+- GitHub (user, Nov 29 09:28: "make the connection permanent"): FIRST THING
+  each session, call add_repo(Roast-Delicious, Aether-Suite, access "push")
+  so pushes work (the GitHub account + App are already set up; only the
+  session's repo list is missing when the session starts from AetherDev.zip).
+  Better still: start the session with Aether-Suite picked in the repository
+  selector; then the repo is cloned at start and AetherDev.zip isn't needed.
 - At session start, look for OTHER Aether chats (recent_chats) updated
   after this repo's last commit, and read them: decisions made there are
   not in this kit. (Nov 24: a parallel chat's minimap picks were missed.)
