@@ -1938,3 +1938,30 @@ level:") and/or weigh log quests more. No answer yet.
   Falls back if Forever lacks the API (UNVERIFIED that it has it). Test
   tools/tracker_objzone_test.py (fails on old code). README 23:04.
   UNVERIFIED in game.
+
+## Nov 28, 2026 (23:09): session closed; AetherDev.zip made.
+GITHUB IS UP TO DATE (pushing works again since 09:55; user fixed the
+Claude GitHub App repo access). main = release 23:04.
+Today's releases (all on main and GitHub): 10:02 Skins 1.6.8 gold
+minimap ring; 14:24 Skins 1.6.9 bank chest tab + AH coin sack crest;
+17:32 Pathfinder 1.10.1 known flights; 19:14 Pathfinder 1.10.2 learned-NPC
+faction; 19:48 Ledger 1.8.14 tracker map-refresh; 19:58 Hub 1.16.2 Why
+These Quests?; 21:19 Ledger 1.8.15 + Pathfinder 1.10.3 Forever routes;
+22:13 Skins 1.6.10 + Hub 1.16.3 book text/crest, Reports by Output;
+23:04 Ledger 1.8.16 tracker by objective zone.
+NEXT SESSION:
+0. In-game checks (all UNVERIFIED): gold ring + chevrons readable on it;
+   bank chest tab, AH coin sack; Thelsamar flight master red ring and
+   walking directions; Krak gone on Soup's map; tracker drops other-zone
+   quests on map open; Darkshore/Teldrassil/Ironforge directions use the
+   harbor boat / Rut'theran boat / tram; book pages stay light, open-book
+   crest; Deepmoss Spider Eggs leaves the Barrens tracker and /ledger
+   tracker says "objectives in: Stonetalon Mountains" (if not, Forever
+   lacks GetQuestUiMapID: find another source).
+1. If a trip needing Zephras Isle or the Riverglades says "no route",
+   the zone NAME lookup (MapByName, Ledger_Travel) didn't match.
+2. Parked: Buyback tab double label (user 21:14 "skip buyback"); the
+   blue-named Horde troll (game-side, not Aether; user saw no more).
+3. User mood: addons "work great"; enjoying them, will bring additions.
+Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
+gives 27 failing scripts on main (baseline).
