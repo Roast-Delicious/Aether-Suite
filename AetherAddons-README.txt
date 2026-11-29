@@ -32,7 +32,7 @@ one window, so you rarely need to type a command.
   AetherFrames       1.14.9    Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.10    The Aether look for Blizzard's windows
+  AetherSkins        1.6.11    The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -994,6 +994,10 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     (it's remembered), right-click it for the normal size.
   - Quest and gossip pages are the navy Aether page instead of
     parchment, with gold headings; gossip choices are Aether blue.
+  - Loot window: quest items stand out with a blue edge (the same blue
+    as quest mob names) and "Quest Item" in blue where the quality
+    would be. An item that starts a quest also has a small "!" badge
+    on its icon: click it to get the quest.
   - Blizzard's yellow text is Aether gold everywhere (the only yellow).
   - Blizzard's own art is only faded out, never removed or moved, so
     every window works as before. A window opened in combat gets the
