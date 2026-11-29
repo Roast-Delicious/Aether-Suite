@@ -2087,3 +2087,24 @@ NEXT SESSION:
 Tests: sh setup.sh, run from tools/; strict FAIL/Traceback check gives 15
 failing scripts in this container (missing old uploads), list in the
 session notes = baseline; compare against it.
+
+## Nov 29, 2026 (08:05): new session
+- 08:05 USER IDEAS, design sent, NOT BUILT (waiting for go):
+  (1) AetherLedger learns quests missing/incomplete in our data, from any
+  character, account-wide (AetherLedgerDB.learned): accept = name, level,
+  giver/item start, spot, faction; in log = objective spot (GetQuestsOnMap);
+  turn-in = NPC + spot; accept right after a turn-in at the same NPC =
+  chain. Merged into DATA/Plan as gap-fill only (seed never overwritten).
+  Hub: "Learned quests: N" + Clear Learned Quests...; /ledger learned;
+  Learned Quests report (Hub Reports) so learned quests go into the
+  shipped data for everyone.
+  (2) User's layout baked in as the Aether default for fresh installs,
+  LAYOUT ONLY (positions/sizes/scales), stored edge-relative for other
+  screen sizes; Hub "Restore Aether Default Layout..." (red edge); one-time
+  popup with the user's Edit Mode string + Copy ("Import it in Edit Mode";
+  C_EditMode.SaveLayouts is AllowedWhenUntainted, addons can't apply it).
+- 08:16 USER: confirmed all four recommendations; layout source = Jay and
+  Soup, Soup wins on any difference. WTF\Account read access granted.
+  Compared AetherHubCharsDB snapshots (account 54619117#1, realm 91):
+  only difference AetherPack.pos (Soup 1245.6,803.9 vs Jay 1248.3,658.0)
+  -> use Soup's. Edit Mode strings: 54619117#1\edit-mode-cache-account.txt.
