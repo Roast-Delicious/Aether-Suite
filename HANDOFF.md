@@ -1939,42 +1939,36 @@ level:") and/or weigh log quests more. No answer yet.
   tools/tracker_objzone_test.py (fails on old code). README 23:04.
   UNVERIFIED in game.
 
-## Nov 28, 2026 (23:09): session closed; AetherDev.zip made.
+## Nov 28, 2026 (23:25): session closed; AetherDev.zip made.
+(Replaces the 23:09 close; two more Ledger releases came after it.)
 GITHUB IS UP TO DATE (pushing works again since 09:55; user fixed the
-Claude GitHub App repo access). main = release 23:04.
+Claude GitHub App repo access). main = release 23:23 (Ledger 1.8.17).
 Today's releases (all on main and GitHub): 10:02 Skins 1.6.8 gold
 minimap ring; 14:24 Skins 1.6.9 bank chest tab + AH coin sack crest;
 17:32 Pathfinder 1.10.1 known flights; 19:14 Pathfinder 1.10.2 learned-NPC
 faction; 19:48 Ledger 1.8.14 tracker map-refresh; 19:58 Hub 1.16.2 Why
 These Quests?; 21:19 Ledger 1.8.15 + Pathfinder 1.10.3 Forever routes;
 22:13 Skins 1.6.10 + Hub 1.16.3 book text/crest, Reports by Output;
-23:04 Ledger 1.8.16 tracker by objective zone.
+23:04 Ledger 1.8.16 tracker by objective zone (GetQuestUiMapID: gave
+NOTHING on Forever, user's 23:21 /ledger tracker); 23:23 Ledger 1.8.17
+objective zone from C_QuestLog.GetQuestsOnMap over every zone.
 NEXT SESSION:
-0. In-game checks (all UNVERIFIED): gold ring + chevrons readable on it;
+0. FIRST: ask for Why These Quests? (/ledger tracker) on 1.8.17. Deepmoss
+   Spider Eggs should say "objectives in: Stonetalon Mountains". If it
+   says "(the map shows no objective area)", GetQuestsOnMap doesn't help
+   on Forever either: next idea = objective mob/item spawn zones from our
+   Questie data (extract tools), or the quest POI blob API.
+1. Then: Pick a zone also counts quests by giver zone (same fix idea).
+   Offered (no answer): delivery quests at the bottom show Blizzard's
+   text (Nov 25 choice) vs gold "Ready for turn-in: <zone>".
+2. In-game checks (all UNVERIFIED): gold ring + chevrons readable on it;
    bank chest tab, AH coin sack; Thelsamar flight master red ring and
-   walking directions; Krak gone on Soup's map; tracker drops other-zone
-   quests on map open; Darkshore/Teldrassil/Ironforge directions use the
-   harbor boat / Rut'theran boat / tram; book pages stay light, open-book
-   crest; Deepmoss Spider Eggs leaves the Barrens tracker and /ledger
-   tracker says "objectives in: Stonetalon Mountains" (if not, Forever
-   lacks GetQuestUiMapID: find another source).
-1. If a trip needing Zephras Isle or the Riverglades says "no route",
+   walking directions; Krak gone on Soup's map; Darkshore/Teldrassil/
+   Ironforge directions use the harbor boat / Rut'theran boat / tram;
+   book pages stay light, open-book crest; Help & Debug order.
+3. If a trip needing Zephras Isle or the Riverglades says "no route",
    the zone NAME lookup (MapByName, Ledger_Travel) didn't match.
-2. Parked: Buyback tab double label (user 21:14 "skip buyback"); the
+4. Parked: Buyback tab double label (user 21:14 "skip buyback"); the
    blue-named Horde troll (game-side, not Aether; user saw no more).
-3. User mood: addons "work great"; enjoying them, will bring additions.
 Tests: sh setup.sh, then run from tools/; strict FAIL/Traceback check
 gives 27 failing scripts on main (baseline).
-- 23:21 user's /ledger tracker: Deepmoss "zone: The Barrens" -> Forever's
-  C_QuestLog.GetQuestUiMapID gave nothing (0/nil), though clicking the
-  quest on the map opens Stonetalon. SHIPPED 23:23 (user
-  "gooooooo") as Ledger 1.8.17: BuildObjectiveIndex
-  (questID -> zone) from C_QuestLog.GetQuestsOnMap over every zone of
-  Azeroth (GetMapChildrenInfo 947, type 3, all), your zone first; built
-  in Apply and Explain. ObjectiveZone: GetQuestUiMapID, then the index,
-  then data. /ledger tracker adds "(the map shows no objective area)".
-  UNVERIFIED that GetQuestsOnMap answers on Forever. Test
-  tracker_objzone_test (+3). Also noted (video 23:10): Pick a zone still
-  counts by giver zone (same idea could apply); delivery quests at the
-  bottom show Blizzard's text (Nov 25 choice) - offered gold "Ready for
-  turn-in: <zone>" instead (no answer yet). README 23:23.
