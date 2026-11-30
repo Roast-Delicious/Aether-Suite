@@ -55,6 +55,23 @@ check("New characters start with:" in texts, "New characters start with: dropdow
 for b in ["Bars", "Chat", "Marks", "Pathfinder", "Skins", "Ledger", "Zones", "Tracker", "NPC Counts", "Flight Paths",
           "Check Memory", "Show Window Dump", "Copy Full Report", "Clear"]:
     check(b in texts, "button: " + b)
+# Saved setups (Nov 30): Save This Setup... asks for a name, then the setup is
+# in Copy from with a Delete Saved Setup... button when picked
+check("Save This Setup..." in texts, "button: Save This Setup...")
+check("Delete Saved Setup..." not in texts, "no Delete button before anything is saved")
+L.execute(r"""
+C_Timer = C_Timer or {}; C_Timer.After = function(_, f) f() end
+CLICK("Save This Setup...")
+ASK = _G.AetherHubAskName
+""")
+check(L.eval('ASK ~= nil and ASK.edit:GetText() ~= ""'), "Save asks for a name, filled in: " + str(L.eval('ASK and ASK.edit:GetText()')))
+L.execute(r"""
+ASK.edit:SetText("Raid Night")
+for _,o in ipairs(FR) do if rawget(o,"text")=="Save" then rawget(o,"OnClick")(o) end end
+""")
+check(L.eval('AetherHubCharsDB.saves["Raid Night"] ~= nil'), "Save button saves it under the typed name")
+texts = list(L.eval('ALLTEXT').values())
+check("Delete Saved Setup..." in texts, "page rebuilt with the saved setup picked: Delete Saved Setup... shows")
 box = L.eval('(function() for _,o in ipairs(FR) do if rawget(o,"text")=="Pick a report above, or Copy Full Report." then return o end end end)()')
 check(box is not None, "copy box shows its starting hint")
 L.execute('CHATLINES = {}')

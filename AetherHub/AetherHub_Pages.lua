@@ -857,6 +857,9 @@ local function VersionLines()
     return out
 end
 
+-- Copy from: the pick survives a rebuild of the page (Save / Delete redo it).
+local copyFromSel
+
 BUILDERS.Debug = function(p)
     local box   -- the output box, made below
     local function Show(title, lines)
@@ -888,28 +891,62 @@ BUILDERS.Debug = function(p)
     -- Settings from another character sits above Reports, so the report
     -- buttons and their Output box are next to each other (user, Nov 28).
     AddBand(p, "Settings from another character")
-    AetherHub_Copy.Take()     -- so this character is in the lists right away
-    local others = AetherHub_Copy.List(false)
+    local C = AetherHub_Copy
+    C.Take()     -- so this character is in the lists right away
+    local function Redo() if C_Timer then C_Timer.After(0, function() AetherHub_RebuildPage("Debug") end) end end
+    local function SaveSetup()
+        I.AskName("Name this setup (your settings as they are now):", C.DefaultName(), function(words)
+            local name = C.Clean(words)
+            if name == "" then return end
+            local function Do()
+                local key = C.Save(name)
+                if key then
+                    copyFromSel = key
+                    print(PREFIX .. 'setup saved as "' .. name .. '". Any character can copy it from Help & Debug.')
+                end
+                Redo()
+            end
+            if C.Exists(name) then Confirm('Replace the saved setup "' .. name .. '" with your settings as they are now?', Do)
+            else Do() end
+        end)
+    end
+    local saveBtn = { "Save This Setup...", SaveSetup,
+        "Saves a named copy of this character's Aether settings (asks for a name). Any character can copy it later; it stays as it is until you save over it or delete it." }
+    local others = C.List(false)
     if #others == 0 then
-        AddNote(p, "|cff888888No other characters yet. Each one shows up here after it logs in once with this version.|r")
+        AddNote(p, "|cff888888No other characters or saved setups yet. A character shows up here after it logs in once.|r")
+        AddButtons(p, { saveBtn })
     else
-        p.copyFrom = p.copyFrom or others[1][1]
+        local function Has(key) for _, o in ipairs(others) do if o[1] == key then return true end end end
+        if not Has(copyFromSel) then copyFromSel = others[1][1] end
         local function LabelOf(key, list)
             for _, o in ipairs(list) do if o[1] == key then return o[2] end end
             return "None"
         end
-        AddDropdown(p, "Copy from:", function() return AetherHub_Copy.List(false) end,
-            function() return p.copyFrom end,
-            function(v) p.copyFrom = v end,
-            function() return LabelOf(p.copyFrom, AetherHub_Copy.List(false)) end,
-            "The character whose Aether settings you want here.")
-        AddButtons(p, {
+        AddDropdown(p, "Copy from:", function() return C.List(false) end,
+            function() return copyFromSel end,
+            function(v)
+                local was = C.IsSaved(copyFromSel)
+                copyFromSel = v
+                if C.IsSaved(v) ~= was then Redo() end   -- Delete Saved Setup... comes and goes
+            end,
+            function() return LabelOf(copyFromSel, C.List(false)) end,
+            "The character or saved setup whose Aether settings you want here.")
+        local row = {
             { "Copy Settings...", function()
-                local who = LabelOf(p.copyFrom, AetherHub_Copy.List(false))
-                Confirm("Copy all Aether settings from " .. who .. " and reload? Waypoints and learned data stay.",
-                    function() AetherHub_Copy.Start(p.copyFrom) end)
-            end, "Copies every Aether setting from that character, then reloads (asks first). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
-        })
+                Confirm("Copy all Aether settings from " .. C.Who(copyFromSel) .. " and reload? Waypoints and learned data stay.",
+                    function() C.Start(copyFromSel) end)
+            end, "Copies every Aether setting from that character or saved setup, then reloads (asks first). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
+            saveBtn,
+        }
+        if C.IsSaved(copyFromSel) then
+            row[#row + 1] = { "Delete Saved Setup...", function()
+                Confirm("Delete " .. C.Who(copyFromSel) .. "? Characters keep the settings they have.", function()
+                    C.Delete(copyFromSel); copyFromSel = nil; Redo()
+                end)
+            end, "Removes the saved setup picked in Copy from (asks first). No character's settings change." }
+        end
+        AddButtons(p, row)
     end
     AddDropdown(p, "New characters start with:", function()
             local list = { { false, "Their own (no copy)" } }
@@ -924,7 +961,7 @@ BUILDERS.Debug = function(p)
             for _, o in ipairs(AetherHub_Copy.List(true)) do if o[1] == key then return o[2] end end
             return key
         end,
-        "A brand-new character copies this character's Aether settings the first time it logs in.")
+        "A brand-new character copies the Aether settings of the character or saved setup picked here the first time it logs in.")
     AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
 
     AddBand(p, "Aether default settings")

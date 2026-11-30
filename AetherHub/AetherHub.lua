@@ -438,6 +438,67 @@ local function Confirm(question, action)
     confirmBox:Show()
 end
 
+-- A question with a one-line name box (Save This Setup...). action(text) on
+-- Save or Enter; Cancel or Esc closes it.
+local nameBox
+local function AskName(question, default, action)
+    if not nameBox then
+        local f = CreateFrame("Frame", "AetherHubAskName", UIParent, "BackdropTemplate")
+        f:SetSize(320, 118)
+        f:SetPoint("CENTER", UIParent, "CENTER", 0, 140)
+        f:SetFrameStrata("FULLSCREEN_DIALOG")
+        f:EnableMouse(true)
+        f:Hide()
+        if f.SetBackdrop then
+            f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+            f:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
+            f:SetBackdropBorderColor(0.3, 0.7, 1, 0.8)
+        end
+        AetherDecorate(f, 0)
+        f.text = f:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        f.text:SetPoint("TOPLEFT", 14, -14)
+        f.text:SetPoint("TOPRIGHT", -14, -14)
+        f.text:SetJustifyH("CENTER")
+        local eb = CreateFrame("EditBox", nil, f, "BackdropTemplate")
+        eb:SetSize(240, 22)
+        eb:SetPoint("TOP", f, "TOP", 0, -38)
+        eb:SetAutoFocus(false)
+        eb:SetMaxLetters(40)
+        eb:SetFontObject("AetherFontHighlight")
+        eb:SetTextInsets(6, 6, 0, 0)
+        if eb.SetBackdrop then
+            eb:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+            eb:SetBackdropColor(0.03, 0.047, 0.086, 1)
+            eb:SetBackdropBorderColor(0.3, 0.7, 1, 0.8)
+        end
+        f.edit = eb
+        local function Done()
+            local run, words = f.action, eb:GetText()
+            f:Hide()
+            if run then run(words) end
+        end
+        eb:SetScript("OnEnterPressed", Done)
+        eb:SetScript("OnEscapePressed", function() f:Hide() end)
+        local yes = AetherButton(f)
+        yes:SetSize(100, 22)
+        yes:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -6, 12)
+        yes:SetText(SAVE or "Save")
+        yes:SetScript("OnClick", Done)
+        local no = AetherButton(f)
+        no:SetSize(100, 22)
+        no:SetPoint("BOTTOMLEFT", f, "BOTTOM", 6, 12)
+        no:SetText(CANCEL or "Cancel")
+        no:SetScript("OnClick", function() f:Hide() end)
+        nameBox = f
+    end
+    nameBox.text:SetText(question)
+    nameBox.action = action
+    nameBox.edit:SetText(default or "")
+    nameBox:Show()
+    nameBox.edit:SetFocus()
+    nameBox.edit:HighlightText()
+end
+
 -- ==========================================
 -- SETTINGS BACKUP
 -- ==========================================
@@ -608,6 +669,33 @@ local function CharsDB()
     return AetherHubCharsDB
 end
 
+-- Saved setups (user, Nov 30 04:49): a named copy of one character's
+-- settings, kept until replaced or deleted (a character's own snapshot is
+-- replaced every logout). Stored in AetherHubCharsDB.saves[name]; in the lists
+-- and in pending/newFrom their key is "saved:<name>".
+local SAVED = "saved:"
+local function SavedName(key)
+    if type(key) == "string" and key:sub(1, #SAVED) == SAVED then return key:sub(#SAVED + 1) end
+    return nil
+end
+local function Saves()
+    local c = CharsDB()
+    if type(c.saves) ~= "table" then c.saves = {} end
+    return c.saves
+end
+-- The snapshot behind a list key: a character's or a saved setup's.
+local function SnapOf(key)
+    local name = SavedName(key)
+    if name then return Saves()[name] end
+    return type(key) == "string" and CharsDB().chars[key] or nil
+end
+-- How to name a key in a sentence: "Jay" or the saved setup "Soup, Nov 30".
+local function WhoOf(key)
+    local name = SavedName(key)
+    if name then return 'the saved setup "' .. name .. '"' end
+    return tostring(key):match("^([^-]+)") or tostring(key)
+end
+
 -- A name we can trust (very early in loading the game may not know it yet).
 local function KnownKey()
     local name = UnitName and UnitName("player")
@@ -657,7 +745,7 @@ local function PendingSnap()
     if type(p) ~= "table" or not p.from then return nil end
     local me = KnownKey()
     if p.to and me and p.to ~= me then return nil end   -- meant for another character
-    local snap = c.chars[p.from]
+    local snap = SnapOf(p.from)
     return type(snap) == "table" and type(snap.data) == "table" and snap or nil
 end
 
@@ -684,7 +772,7 @@ end
 local function CopyOnHubLoaded()
     local c = CharsDB()
     -- a brand-new character starts from the chosen one
-    if hubCharWasEmpty and not c.pending and c.newFrom and c.chars[c.newFrom] then
+    if hubCharWasEmpty and not c.pending and c.newFrom and SnapOf(c.newFrom) then
         c.pending = { from = c.newFrom, auto = true }
     end
     local snap = PendingSnap()
@@ -718,8 +806,7 @@ local function FinishCopy()
                 end
             end
         end
-        local who = tostring(p.from):match("^([^-]+)") or tostring(p.from)
-        print(PREFIX .. (p.auto and "new character: " or "") .. "settings copied from " .. who .. ".")
+        print(PREFIX .. (p.auto and "new character: " or "") .. "settings copied from " .. WhoOf(p.from) .. ".")
     end
     c.pending = nil
     TakeSnapshot()
@@ -1013,7 +1100,26 @@ local function SnapshotList(includeMe)
         end
     end
     table.sort(list, function(a, b) return a[2] < b[2] end)
+    -- saved setups after the characters, on every character
+    local saved = {}
+    for name in pairs(Saves()) do saved[#saved + 1] = name end
+    table.sort(saved)
+    for _, name in ipairs(saved) do list[#list + 1] = { SAVED .. name, "Saved: " .. name } end
     return list
+end
+
+-- "Soup, Nov 30": the name a new saved setup gets unless you type another.
+local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+local function DefaultSaveName()
+    local who = (UnitName and UnitName("player")) or "Setup"
+    local d = date and date("*t")
+    if type(d) == "table" and d.month and d.day then return who .. ", " .. MONTHS[d.month] .. " " .. d.day end
+    return who
+end
+local function CleanName(name)
+    name = tostring(name or ""):gsub("|", ""):match("^%s*(.-)%s*$") or ""
+    if #name > 40 then name = name:sub(1, 40) end
+    return name
 end
 
 -- For the Hub page and tests.
@@ -1021,7 +1127,7 @@ AetherHub_Copy = {
     Take = function() TakeSnapshot() end,
     List = SnapshotList,
     Start = function(from)
-        if not from or not CharsDB().chars[from] then return false end
+        if not from or not SnapOf(from) then return false end
         TakeSnapshot()
         CharsDB().pending = { from = from, to = KnownKey() }
         if ReloadUI then ReloadUI() end
@@ -1030,6 +1136,34 @@ AetherHub_Copy = {
     GetNewFrom = function() return CharsDB().newFrom end,
     SetNewFrom = function(key) CharsDB().newFrom = key end,
     Forget = function(key) CharsDB().chars[key] = nil; if CharsDB().newFrom == key then CharsDB().newFrom = nil end end,
+    -- saved setups
+    IsSaved = function(key) return SavedName(key) ~= nil end,
+    Who = WhoOf,
+    DefaultName = DefaultSaveName,
+    Clean = CleanName,
+    Exists = function(name) return Saves()[CleanName(name)] ~= nil end,
+    -- This character's settings as they are right now, under that name.
+    Save = function(name)
+        name = CleanName(name)
+        if name == "" then return nil end
+        TakeSnapshot()
+        local me = KnownKey()
+        local snap = me and CharsDB().chars[me]
+        if type(snap) ~= "table" then return nil end
+        local copy = DeepCopy(snap)
+        copy.t = time and time() or 0
+        copy.by = me
+        Saves()[name] = copy
+        return SAVED .. name
+    end,
+    Delete = function(key)
+        local name = SavedName(key)
+        if not name then return false end
+        Saves()[name] = nil
+        local c = CharsDB()
+        if c.newFrom == key then c.newFrom = nil end
+        return true
+    end,
 }
 
 local function GetProfile()
@@ -1370,7 +1504,7 @@ local function AddButtons(page, list)
         Tip(b, item[3])
         -- reset / restore / clear: a faint red edge (Hub naming rules)
         local first = item[1]:match("^(%a+)")
-        if (first == "Reset" or first == "Restore" or first == "Clear") and b.SetBackdropBorderColor then
+        if (first == "Reset" or first == "Restore" or first == "Clear" or first == "Delete") and b.SetBackdropBorderColor then
             b:SetBackdropBorderColor(0.85, 0.3, 0.25, 0.9)
         end
         b:SetScript("OnClick", function()
@@ -2091,7 +2225,7 @@ end
 AetherHub_Internal = {
     ADDONS = ADDONS, AddBand = AddBand, AddButtons = AddButtons, AddCheck = AddCheck, AddCheckGrid = AddCheckGrid, AddChoice = AddChoice,
     AddDefaults = AddDefaults, AddDropdown = AddDropdown, AddNote = AddNote, AddRowButtons = AddRowButtons, AddSlider = AddSlider, AetherButton = AetherButton,
-    BUILDERS = BUILDERS, Confirm = Confirm, GetProfile = GetProfile, Interests = Interests, IsLoaded = IsLoaded, Need = Need,
+    AskName = AskName, BUILDERS = BUILDERS, Confirm = Confirm, GetProfile = GetProfile, Interests = Interests, IsLoaded = IsLoaded, Need = Need,
     NeedReload = NeedReload, NextRank = NextRank, PAGE_W = PAGE_W, PREFIX = PREFIX, Panels = Panels, Pct = Pct,
     Run = Run, Tip = Tip, Track = Track, UpdateMinimapButton = UpdateMinimapButton, Version = Version,
     DB = function() return hubDB end,
