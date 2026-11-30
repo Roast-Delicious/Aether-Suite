@@ -1983,7 +1983,7 @@ local function ShowDancer()
     end
     local function Camera()
         if m.SetPortraitZoom then pcall(m.SetPortraitZoom, m, 0) end
-        if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale, m, 1.65) end
+        if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale, m, 1.32) end
         if m.SetPosition then pcall(m.SetPosition, m, 0, 0, 0) end
     end
     local function Emote(anim)
@@ -2059,36 +2059,41 @@ local function BuildWindow()
 
     -- The Aether logo as the window's corner crest, like the auction house's
     -- (user, Nov 30 15:02-15:09: the chevron A with a blue orbit in front).
-    local crest = CreateFrame("Frame", nil, hub)
+    -- The logo is also one of the easter egg's click targets.
+    local clicks, last = 0, 0
+    local function ClickEgg()
+        local now = GetTime()
+        clicks = (now - last <= 0.6) and clicks + 1 or 1
+        last = now
+        if clicks >= 3 then clicks = 0; ShowDancer() end
+    end
+    local function MakeEggTarget(button)
+        button:RegisterForClicks("LeftButtonUp")
+        button:RegisterForDrag("LeftButton")
+        button:SetScript("OnDragStart", function() hub:StartMoving() end)
+        button:SetScript("OnDragStop", function() hub:StopMovingOrSizing() end)
+        button:SetScript("OnClick", ClickEgg)
+    end
+    local crest = CreateFrame("Button", nil, hub)
     crest:SetSize(62, 62)
     crest:SetPoint("CENTER", hub, "TOPLEFT", 22, -19)
     crest:SetFrameLevel((hub:GetFrameLevel() or 1) + 20)
-    crest:EnableMouse(false)
     local shadow = crest:CreateTexture(nil, "BACKGROUND")
     shadow:SetTexture(ROUND_MEDIA .. "crest_shadow"); shadow:SetSize(74, 74)
     shadow:SetPoint("CENTER", crest, "CENTER", 2, -4)
     local logo = crest:CreateTexture(nil, "ARTWORK")
     logo:SetTexture(ROUND_MEDIA .. "aether_logo"); logo:SetAllPoints()
+    MakeEggTarget(crest)
     hub.crest = crest
 
     local title = hub:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", hub, "TOPLEFT", 68, -12)
     title:SetText("|cff4da6ffAETHER HUB|r  |cff9d9d9dv" .. Version("AetherHub") .. "|r")
-    -- three quick clicks on the title: the dancer (dragging still moves the window)
+    -- three quick clicks on the logo or title: the dancer (dragging still moves the window)
     local egg = CreateFrame("Button", nil, hub)
     egg:SetPoint("TOPLEFT", title, "TOPLEFT", -2, 2)
     egg:SetPoint("BOTTOMRIGHT", title, "BOTTOMRIGHT", 2, -2)
-    egg:RegisterForClicks("LeftButtonUp")
-    egg:RegisterForDrag("LeftButton")
-    egg:SetScript("OnDragStart", function() hub:StartMoving() end)
-    egg:SetScript("OnDragStop", function() hub:StopMovingOrSizing() end)
-    local clicks, last = 0, 0
-    egg:SetScript("OnClick", function()
-        local now = GetTime()
-        clicks = (now - last <= 0.6) and clicks + 1 or 1
-        last = now
-        if clicks >= 3 then clicks = 0; ShowDancer() end
-    end)
+    MakeEggTarget(egg)
 
     AetherClose(hub)
 

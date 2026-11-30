@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (15:13)
+Last updated: November 30, 2026 (15:42)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.23.0    One window with every addon's settings
+  AetherHub          1.23.1    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -86,7 +86,7 @@ Positions... (unit frames, meter, bag window, coordinates, XP bar and
 the directions windows back to their starting spots) and Reload UI
 (it turns gold when a change needs a reload).
 
-Psst: try clicking the Hub's title a few times.
+Psst: click the Aether logo or the Hub title three times quickly.
 
   Action Bar Area (/hub bars): Panels (the Aether panel behind your
     bars and behind your chat), Fading (how solid the panels, the meter

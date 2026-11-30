@@ -2666,3 +2666,8 @@ changes).
   thick front swoosh (recommended), C bold A + thicker full orbit. Fix plan: a
   small-size version drawn for the button (bolder) in its own 64 px texture;
   the Hub crest keeps the full logo. Waiting for a pick.
+- 16:05 USER: had ChatGPT change the code; sent its AetherAddons.zip. Only
+  difference from main: Hub 1.23.1 (crest is now a click target for the dancer
+  easter egg too, shared ClickEgg; dancer camera distance 1.65 -> 1.32; README
+  stamp 15:42, version, egg tip). Imported as-is into main. User also reported an
+  error after opening the Friends window: asked for the text.
