@@ -2671,3 +2671,9 @@ changes).
   easter egg too, shared ClickEgg; dancer camera distance 1.65 -> 1.32; README
   stamp 15:42, version, egg tip). Imported as-is into main. User also reported an
   error after opening the Friends window: asked for the text.
+- 16:06 USER error (Friends window, Skins 1.7.2 Windows.lua:69 SetVertexColor bad
+  argument): Coin() passed WHITE (the texture path) as the color for the coin
+  faces. READY, NOT SHIPPED (branch fix-coin-color, Skins 1.7.3): { 1, 1, 1, 1 }.
+  skins_pass2_test +1 (fails on old code; the mock's SetVertexColor is lenient,
+  which is why 1.7.2's tests passed). Every window with a coin button errors
+  until this ships.
