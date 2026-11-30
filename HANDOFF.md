@@ -2464,3 +2464,6 @@ session notes = baseline; compare against it.
   center w/ bounce, hold ~0.5 s, arc flight ~0.7 s shrinking to 30x20, landing
   pulse; waits out combat; zone-change replays max once a minute. ANIMATED MOCKUP
   mock/mail_fly.py -> out_mail_fly.mp4 + out_mail_fly_landing.mp4. Waiting.
+- 08:27 USER: start gold-on-navy, larger, turn blue during the flight. Take 2:
+  mock/mail_fly2.py -> out_mail_fly2(.mp4, _landing.mp4): 5x pop, gold edge
+  blending to blue over the middle 70% of the flight. Waiting.
