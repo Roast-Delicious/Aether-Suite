@@ -2474,3 +2474,7 @@ session notes = baseline; compare against it.
   out_mail_fly3(.mp4, _landing.mp4, _hold_zoom.png). Built mail_flat.tga (gold,
   1.6.15) still has the old fold spurs + black see-through pixels: the build
   must regenerate it from mail_art (blue). Waiting for go.
+- 08:38 USER: flash the same gold glow on landing, then fade. Take 4:
+  mock/mail_fly4.py -> out_mail_fly4(.mp4, _landing.mp4): glow full at the
+  landing pulse, fades over 0.7 s (ease); landing glow a bit stronger so it
+  reads at the small size. Waiting for go.
