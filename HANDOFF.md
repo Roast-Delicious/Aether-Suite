@@ -2597,3 +2597,17 @@ NEXT SESSION:
   gold glyphs incl. minimize; hover fills gold with a navy glyph). DESIGN, NOT
   BUILT: waiting for go. Also 13:34: Aether caught an error, user getting the
   Show Error Report output.
+- RELEASE SHIPPED Nov 30 13:37 (user 13:36 "go ahead with the build"; merged
+  coin-buttons): Skins 1.7.2 (Windows.lua Coin(b, kind): winbtn_coin face 19x19,
+  winbtn_coin_gold hover face, gold bars -> DEEP navy on OnEnter; Close and
+  Pass2 WinButton use it) + Hub 1.22.1 (Media winbtn_coin*.tga from
+  tools/gen_winbtn_coin.py; error catcher skips [string "..."] typed /run unless
+  the stack is in AddOns\Aether). The 13:12 caught "error" was the user's
+  truncated /run, not a bug. Tests: skins_pass2_test +3 (1 updated),
+  hub_debug_test +1.
+
+## Nov 30, 2026 (13:37): session closed AGAIN; fresh AetherDev.zip made.
+Replaces the 13:28 close (two more releases came after it: Skins 1.7.2 +
+Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
+13:28 close, plus: ask whether the coin buttons (B2) look right in game
+(size 19, ring thickness, hover). Window-button looks A/C/D were not picked.
