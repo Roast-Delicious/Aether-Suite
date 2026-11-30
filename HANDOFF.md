@@ -2495,3 +2495,10 @@ session notes = baseline; compare against it.
 - 08:54 USER: "compass" meant the minimap (it was already measured on the
   minimap ring, 279 px). Asked for 75% and 50% starts: mail_remind4.py ->
   out_mail_remind4.mp4. Waiting for a pick.
+- 08:55-08:59 USER: reminder glow = A (starts 75% of the minimap width,
+  see-through, shrinks to normal size + strength over 1.5 s, fades). Fly-in also
+  on a REAL LOGIN with unread mail (PLAYER_ENTERING_WORLD isInitialLogin, a few
+  s after), not on /reload. FULL DESIGN: fly-in take 4 on new mail + login;
+  reminder A every 20 min while unread (timer from arrival/login, stops at
+  mailbox); both wait out combat; Hub switch for each; resting icon = blue A1
+  from tools/mail_art.py. DESIGN APPROVED, waiting for go.
