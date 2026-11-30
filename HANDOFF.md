@@ -2421,3 +2421,6 @@ session notes = baseline; compare against it.
   a small Aether-gold R, top right of the icon. MOCKUPS (mock/pack_reagent_r.py,
   out_pack_reagent_r_*.png): A bare R + dark outline (recommended), B R in navy
   disc with gold ring, C R on navy corner chip, D smaller R. Waiting for a pick.
+- 07:55 USER: B revised: R centered in the disc, navy-blue fill, gold ring
+  (mock/pack_reagent_r_b2.py: B1 deep navy 18,36,82; B2 brighter 28,58,128;
+  R centered on its glyph box). Waiting for a pick.
