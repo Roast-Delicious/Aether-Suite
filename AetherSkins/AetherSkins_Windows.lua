@@ -274,7 +274,7 @@ local function Close(b)
     local lft = Tex(b, "BORDER", 2, WHITE, c); lft:SetPoint("TOPLEFT", box); lft:SetPoint("BOTTOMLEFT", box); lft:SetWidth(1)
     local rgt = Tex(b, "BORDER", 2, WHITE, c); rgt:SetPoint("TOPRIGHT", box); rgt:SetPoint("BOTTOMRIGHT", box); rgt:SetWidth(1)
     for _, rot in ipairs({ math.pi / 4, -math.pi / 4 }) do
-        local x = Tex(b, "ARTWORK", 1, WHITE, TEXT)
+        local x = Tex(b, "ARTWORK", 1, WHITE, GOLD)   -- gold X, blue box (user, Nov 30 13:26, look A)
         x:SetSize(2, 12); x:SetPoint("CENTER", box, "CENTER", 0, 0)
         if x.SetRotation then x:SetRotation(rot) end
     end
