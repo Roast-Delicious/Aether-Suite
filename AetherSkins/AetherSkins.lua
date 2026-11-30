@@ -537,7 +537,7 @@ local function SkinTopBar()
     zonePill:SetScript("OnSizeChanged", function() p:Place(zonePill, 0, 0) end)
     zonePill:SetSize(120, PILL_H); p:Place(zonePill, 0, 0)
     Keep(zoneButton); Keep(clock); Keep(indicator)
-    -- the mail icon (user, Nov 30 08:12, look A1): our flat navy-and-gold
+    -- the mail icon (user, Nov 30 08:12, look A1; blue edge 08:16): our flat navy
     -- envelope instead of Blizzard's, a little bigger, just left of the
     -- pill. It lives on Blizzard's mail frame, so it shows only with mail.
     local mail = (indicator and Obj(indicator.MailFrame)) or Obj(_G.MiniMapMailFrame)
@@ -547,7 +547,7 @@ local function SkinTopBar()
         end
         local env = mail:CreateTexture(nil, "OVERLAY")
         env:SetTexture(MEDIA .. "mail_flat")
-        env:SetTexCoord(17 / 128, 111 / 128, 0, 1)
+        env:SetTexCoord(72 / 512, 440 / 512, 4 / 256, 252 / 256)   -- mail_flat.tga is 512x256 (Nov 30: blue, sharp for the fly-in)
         env:SetSize(30, 20)
         env:SetPoint("RIGHT", zonePill, "LEFT", -4, 0)
         mail.aetherEnvelope = env
@@ -668,8 +668,20 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         local W = AetherSkins_Windows
         if W and W.P3 and W.P3.ResetScales then pcall(W.P3.ResetScales) end
         Print("every window back to its normal size.")
+    elseif cmd == "mail fly" or cmd == "mail glow" then
+        -- try the mail animations (Hub: Window Look)
+        local ok = (cmd == "mail fly") and AetherSkins_MailFly and AetherSkins_MailFly()
+            or (cmd == "mail glow") and AetherSkins_MailRemind and AetherSkins_MailRemind(true)
+        if not ok then Print("can't play that right now (minimap look off, or one is playing).") end
+    elseif cmd == "mail fly on" or cmd == "mail fly off" then
+        db.mailFly = (cmd == "mail fly on")
+        Print("mail fly-in " .. (db.mailFly and "on" or "off") .. ".")
+    elseif cmd == "mail remind on" or cmd == "mail remind off" then
+        db.mailRemind = (cmd == "mail remind on")
+        Print("mail reminder every 20 minutes " .. (db.mailRemind and "on" or "off") .. ".")
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
+        db.mailFly, db.mailRemind = nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
     elseif cmd == "day" or cmd == "night" or cmd == "auto" then
