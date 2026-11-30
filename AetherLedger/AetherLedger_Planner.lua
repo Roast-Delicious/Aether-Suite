@@ -128,6 +128,16 @@ local function Gather(sim)
     for id, q in pairs(sim.log) do
         if not sim.done[id] then
             local at = TurnSpot(id)
+            -- Turn-in spot not known yet (a quest our data doesn't have, and the
+            -- game gives no waypoint): most are handed in where they were
+            -- picked up, so use the giver's spot. (User, Nov 30 11:56: two
+            -- finished Lakeshire quests and still "No quests nearby".)
+            if not at then
+                local d = DATA[id]
+                if d and d[F.MAP] and d[F.MAP] ~= 0 and d[F.X] and d[F.Y] then
+                    at = Spot(d[F.MAP], d[F.X] / 100, d[F.Y] / 100)
+                end
+            end
             if at then
                 local p = Plan(id)
                 items[#items + 1] = { kind = q.done and "turn" or "work", id = id, level = q.level or sim.level,

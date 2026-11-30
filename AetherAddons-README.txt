@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (09:04)
+Last updated: November 30, 2026 (12:10)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.21.0    One window with every addon's settings
+  AetherHub          1.22.0    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -25,7 +25,7 @@ keep it installed: the other addons need it.
   AetherMarks        1.6.15    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.3     What an item is for, when you hover it
-  AetherLedger       1.10.7    Your quest route hub to hub, where to
+  AetherLedger       1.10.8    Your quest route hub to hub, where to
                                train and skin, and travel directions
   AetherPack         1.6.8     Your bags sorted into sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
@@ -135,6 +135,12 @@ Psst: try clicking the Hub's title a few times.
     switch for ItemID's explain-as-you-hover. What
     they print shows in a box you can copy: click in it, Ctrl+A,
     Ctrl+C. Copy Full Report puts everything in the box, selected.
+    Errors: Aether quietly records its own Lua errors and the actions
+    the game blocked for it ("Interface action failed because of an
+    AddOn"), with when, where and whether you were in combat. A new
+    one shows as a count on the Help & Debug tab; Show Error Report
+    lists them to copy (and clears the count), Clear Errors... forgets
+    them. Nothing pops up and nothing goes to chat.
   Settings from another character (on Help & Debug, above Reports, so
     the report buttons sit right over their Output box): pick one of your
     characters under "Copy from:" and click Copy Settings... (it asks

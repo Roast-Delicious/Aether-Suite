@@ -39,7 +39,7 @@ COMPLETED={}
 GetQuestsCompleted=function() return COMPLETED end
 LOG={}
 GetNumQuestLogEntries=function() return #LOG end
-GetQuestLogTitle=function(i) return unpack(LOG[i]) end
+GetQuestLogTitle=function(i) return unpack(LOG[i], 1, 8) end
 GetNumQuestLeaderBoards=function() return 0 end
 AetherPathfinder_API={FlightMasters=function() return {} end}
 ''')
@@ -116,6 +116,15 @@ expect("here used up: move on (stop 1 is not here)", (r[0].here, r[0].giver), (F
 L.execute('for _,f in ipairs(FR) do if f.ev.QUEST_TURNED_IN then f.OnEvent(f,"QUEST_TURNED_IN",3) end end')
 r = route()
 expect("done quests aren't counted again", r[0].quests, 4)
+# Nov 30 (user video): finished quests whose hand-in spot isn't known (not in
+# our plan data, no game waypoint) were left out, so two ready quests in
+# Lakeshire still gave "No quests nearby". They now count at the giver's spot.
+L.execute('AetherLedger_Data[40]={"Ready Far",14,19,102,20,20,"Rex","A",0,0,19,1}; AetherLedger_Data[41]={"Ready Too",14,19,102,20.5,20,"Rex","A",0,0,19,1}')
+L.execute('LOG={ {"Zone B",nil,nil,true}, {"Ready Far",19,nil,false,nil,1,nil,40}, {"Ready Too",19,nil,false,nil,1,nil,41} }')
+r = route()
+stop = [x for x in r if x.ready == 2 and x.map == 102]
+expect("finished quests with no known hand-in count at their giver", (len(stop) == 1, stop[0].ready if stop else None), (True, 2))
+L.execute('LOG={}; AetherLedger_Data[40]=nil; AetherLedger_Data[41]=nil')
 L.execute('LEVEL=30')
 r = route()
 expect("at 30, quests of 17-19 are out of range: nothing to plan", len(r), 0)

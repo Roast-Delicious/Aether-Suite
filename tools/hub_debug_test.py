@@ -32,6 +32,12 @@ GetAddOnMemoryUsage = function(n) return MEM[n] or 100 end
 UnitName = function() return "Jay" end; UnitLevel = function() return 36 end
 date = function() return "2026-11-25 04:10" end
 UISpecialFrames={}; tinsert=table.insert
+-- the game's error handler (Nov 30 error catcher hooks it)
+GAMEERRS={}; ERRH=function(e) GAMEERRS[#GAMEERRS+1]=e end
+geterrorhandler=function() return ERRH end; seterrorhandler=function(f) ERRH=f end
+debugstack=function() return "Interface\\AddOns\\AetherPack\\AetherPack.lua:12: in function Layout\n[C]: in function pcall" end
+InCombatLockdown=function() return COMBAT end; GetZoneText=function() return "Redridge Mountains" end
+time=function() return 1000 end
 EditModeManagerFrame={}; ShowUIPanel=function() end
 GameTooltip=CreateFrame("Frame")
 ''')
@@ -100,5 +106,28 @@ L.execute('AetherSkinsDB = { lastTree = { name = "CharacterFrame", lines = { "Fr
 check("== Window dump: CharacterFrame ==" in box.text and "Frame .Inset" in box.text, "Show Window Dump shows the saved dump")
 L.execute('CLICK("Copy Full Report")')
 check("== Window dump: CharacterFrame ==" in box.text, "full report includes the window dump")
+
+# --- error catcher (Nov 30 12:07, "a light way")
+check(L.eval('AetherHub_Errors.Count()') == 0, "errors: nothing caught yet")
+L.execute('COMBAT=true; ERRH("Interface\\\\AddOns\\\\AetherPack\\\\AetherPack.lua:12: attempt to index nil")')
+check(L.eval('#GAMEERRS') == 1, "errors: the game's own handler still gets the error")
+check(L.eval('AetherHub_Errors.Count()') == 1, "errors: an Aether Lua error is recorded")
+L.execute('ERRH("Interface\\\\AddOns\\\\AetherPack\\\\AetherPack.lua:12: attempt to index nil")')
+check(L.eval('AetherHub_Errors.Count()') == 1 and L.eval('AetherHubDB.errors.list[1].count') == 2, "errors: a repeat is counted, not added")
+L.execute('debugstack=function() return "Interface\\\\AddOns\\\\SomeoneElse\\\\x.lua:1" end; ERRH("Interface\\\\AddOns\\\\SomeoneElse\\\\x.lua:1: oops")')
+check(L.eval('AetherHub_Errors.Count()') == 1, "errors: other addons' errors are left out")
+L.execute('for _,o in ipairs(FR) do if rawget(o,"ev") and o.ev.ADDON_ACTION_BLOCKED and rawget(o,"OnEvent") then o.OnEvent(o,"ADDON_ACTION_BLOCKED","AetherBars","SetPoint()") end end')
+check(L.eval('AetherHub_Errors.Count()') == 2 and L.eval('AetherHubDB.errors.list[1].kind') == "Blocked action", "errors: a blocked action (the quiet chat line) is recorded")
+tabtxt = ([t for t in L.eval('ALLTEXT').values() if isinstance(t, str) and t.startswith("Help & Debug")] or [None])[-1]
+check(tabtxt is not None and "(2)" in tabtxt, "errors: the Help & Debug tab shows the count: " + str(tabtxt))
+texts = list(L.eval('ALLTEXT').values())
+check("Show Error Report" in texts and "Clear Errors..." in texts, "errors: Show Error Report and Clear Errors... buttons")
+L.execute('CLICK("Show Error Report")')
+box = L.eval('(function() for _,o in ipairs(FR) do local t=rawget(o,"text") if type(t)=="string" and t:find("Aether errors: 2") then return t end end end)()')
+check(box is not None and "Blocked action x1" in box and "(in combat)" in box and "AetherPack.lua:12" in box, "errors: the report lists both, newest first, with combat and the line")
+tabtxt = ([t for t in L.eval('ALLTEXT').values() if isinstance(t, str) and t.startswith("Help & Debug")] or [None])[-1]
+check(tabtxt == "Help & Debug", "errors: viewing the report clears the tab's count: " + str(tabtxt))
+L.execute('for i = 1, 60 do ERRH("Interface\\\\AddOns\\\\AetherBars\\\\b.lua:" .. i .. ": e") end')
+check(L.eval('AetherHub_Errors.Count()') == 50, "errors: only the last 50 are kept")
 print("ALL OK" if ok else "SOME FAILED")
 raise SystemExit(0 if ok else 1)
