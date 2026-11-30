@@ -2448,3 +2448,10 @@ session notes = baseline; compare against it.
   lines + gold flap outline; A2 same with a solid gold flap. Waiting for a pick.
 - 08:12 USER picked A1 (navy envelope, gold edge/folds/flap outline, 44x30 px =
   ~29x20 units, left of the zone pill). DESIGN, NOT BUILT: waiting for go.
+- RELEASE SHIPPED Nov 30 08:15 (user 08:13 "go"; merged mail-flat): Skins 1.6.15
+  (Blizzard mail frame textures hidden; our OVERLAY texture on the mail frame,
+  30x20, RIGHT -> zone pill LEFT -4, re-placed in PlaceZonePill; falls back to
+  MiniMapMailFrame) + Hub 1.20.2 (Media/mail_flat.tga 128x64, texcoords
+  17/128..111/128, tools/gen_mail_flat.py). skins_minimap_test +3.
+  08:13 user asked when they learn the Medium Quiver recipe: answered (no
+  leatherworking pattern found for it; vendor item from fletchers).
