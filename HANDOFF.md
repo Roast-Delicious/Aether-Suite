@@ -2322,3 +2322,5 @@ session notes = baseline; compare against it.
   ledger_routes_alliance_test +4 (2 fail on old code = the screenshot route).
   Kalimdor side not checked: whether Soup knows Auberdine/Astranaar paths
   (needs AetherPathfinder SavedVariables).
+- RELEASE SHIPPED Nov 29 19:00 (user 18:58 "go"; merged fix-route-flight-time):
+  Ledger 1.10.4. Backup zip = the 15:43 build.
