@@ -2621,3 +2621,6 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
 - 14:58 USER: show blue chevrons on gold coins (C flipped): mock/flat_chev_goldcoin.py
   -> out_flat_chev_goldcoin.png (gold disc, darker gold rim, navy-blue 24,52,110
   double chevron). Waiting for a pick.
+- 14:59 USER picked A: flat minimap ring (no bevel) + flat double chevrons, and
+  REPLACE ALL chevrons in the suite with the new flat design. DESIGN APPROVED,
+  waiting for go (asked).
