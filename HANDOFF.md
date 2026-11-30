@@ -2324,3 +2324,14 @@ session notes = baseline; compare against it.
   (needs AetherPathfinder SavedVariables).
 - RELEASE SHIPPED Nov 29 19:00 (user 18:58 "go"; merged fix-route-flight-time):
   Ledger 1.10.4. Backup zip = the 15:43 build.
+- 19:23 USER SCREENSHOT (Soup 19 in Auberdine, Hub Your route: Next Ziz
+  Fizziks, Stonetalon, walk ~13 min; Then Ratchet), minimap shows 4+ yellow
+  "!" in town. Cause: Planner Gather() called Available with low = nil ->
+  BAND_LOW 2, so at 19 only quests of 17+ counted; Darkshore's green 14-16
+  quests (Plagued Lands, How Big a Threat?, The Red Crystal, For Love
+  Eternal, ...) were invisible to it. READY, NOT SHIPPED (branch
+  fix-planner-green-quests, Ledger 1.10.5): GreenRange() = the game's
+  UnitQuestTrivialLevelRange / GetQuestGreenRange (fallback 5); planner
+  counts quests down to level - range (LevelShare already discounts them).
+  Zone suggestions/tracker still use BAND_LOW 2 (unchanged).
+  ledger_planner_test +3 (2 fail on old code).
