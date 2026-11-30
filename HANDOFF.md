@@ -2368,3 +2368,4 @@ session notes = baseline; compare against it.
   (fails on old code). Also seen: Stonetalon Peak -> Ratchet really flies
   via Auberdine and Theramore; flight time is straight-line (5 min shown).
   PROPOSED: Pathfinder records real flight times (learned, shared).
+- RELEASE SHIPPED Nov 29 21:21 (user "go"; merged fix-trip-words): Ledger 1.10.7.
