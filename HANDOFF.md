@@ -2458,3 +2458,9 @@ session notes = baseline; compare against it.
 - 08:16 USER: gold envelope clashes with the blue-edged pills; mock A1 with gold
   -> Aether blue (77,166,255): mock/mail_flat_blue.py, out_mail_blue.png.
   Waiting for go (change = gen_mail_flat.py GOLD -> BLUE, rebuild tga).
+- 08:19-08:25 USER: mail icon BLUE (A1 blue). New idea: envelope pops up mid-screen
+  and flies to its spot on new mail, on AFK -> back with unread mail, and on zone
+  change (incl. entering a city) with unread mail. Proposed: 3x pop a bit above
+  center w/ bounce, hold ~0.5 s, arc flight ~0.7 s shrinking to 30x20, landing
+  pulse; waits out combat; zone-change replays max once a minute. ANIMATED MOCKUP
+  mock/mail_fly.py -> out_mail_fly.mp4 + out_mail_fly_landing.mp4. Waiting.
