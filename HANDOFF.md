@@ -2488,3 +2488,7 @@ session notes = baseline; compare against it.
   mail_remind2.py -> out_mail_remind2.mp4 (A 140 px start, B a quarter of the
   279 px compass = about the current 76 px glow, so B barely changes). Asked
   whether "25%" meant 25% bigger than now. Waiting.
+- 08:51 USER: big glow start (50% / 25% of compass) shrinking to the current
+  size, transparency matching today's level. Take 3 mail_remind3.py ->
+  out_mail_remind3.mp4: strength 1.0 while big, up to today's 2.4 by the end
+  of the shrink (ease-out), then fade. Waiting.
