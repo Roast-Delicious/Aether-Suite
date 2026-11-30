@@ -1,0 +1,39 @@
+AETHER: AUTOMATIC NPC DATA REFRESH (optional, Windows only)
+==========================================================
+Most people don't need this. AetherPathfinder already comes with about
+1,550 NPC locations, and it learns every NPC you talk to.
+
+What it does: it downloads the latest NPC locations for
+AetherPathfinder now, and then once a day at 3:00 AM Arizona time (the
+setup window shows what that is on your PC's clock), or as soon as
+your PC is back on. It runs as a Windows scheduled task named
+"AetherPathfinder Refresh". You keep starting WoW from Battle.net as
+usual.
+
+Why the command looks the way it does: Windows blocks scripts that
+came from a download, so the command below first unblocks the Aether
+scripts in your AddOns folder (Unblock-File), then runs the updater
+that ships in AddOns\AetherPathfinder\Updater. "-ep bypass" lets that
+one script run without changing your PC's settings. Nothing is
+installed outside your AddOns folder except the scheduled task.
+
+To set it up:
+1. Press the Windows key + R. The Run box opens.
+2. Paste this whole line into it (it's one line; copy all of it, from
+   powershell.exe to pause") and press Enter:
+
+powershell.exe -nop -ep bypass -c "$a='C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns';gci $a -r -i *.cmd,*.ps1|Unblock-File;& ($a+'\AetherPathfinder\Updater\Update-PathfinderData.ps1') -InstallSchedule;pause"
+
+   If WoW isn't installed in C:\Program Files (x86)\World of Warcraft,
+   change that part of the line to your folder before pasting.
+3. A blue window opens and says "Automatic refresh is on", then
+   "Updated AetherPathfinder data" (or "Already up to date"). Press any
+   key to close it.
+
+After installing a new version of the addons, run the same command
+again. The Run box remembers it: press Windows key + R and pick it with
+the down arrow.
+
+To turn it off: double-click
+AddOns\AetherPathfinder\Updater\Remove-AutoRefresh.cmd, or delete the
+task "AetherPathfinder Refresh" in Windows Task Scheduler.
