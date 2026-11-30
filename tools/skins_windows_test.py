@@ -151,6 +151,18 @@ EXTRA = TAB2:CreateFontString(nil, "OVERLAY"); EXTRA.alpha = 1; EXTRA.GetObjectT
 PanelTemplates_DeselectTab(TAB2); PanelTemplates_SelectTab(TAB1)
 """)
 expect("Buyback: Blizzard's label (and any second one) hidden again; ours shows", (E('TAB2.Text.alpha'), E('EXTRA.alpha'), tab_text('TAB2') is not None), (0, 0, True))
+# Nov 30 04:18 (user /run): Blizzard's Buyback label back at alpha 1 with no
+# pick/unpick and no hookable SetAlpha -> the watcher hides it on the next frame
+L.execute("""
+for _, t in ipairs({ TAB1, TAB2 }) do t.IsVisible = function(s) return s.shown ~= false end end
+TAB2.Text.alpha = 1   -- set behind our back (raw field, no SetAlpha call)
+WATCH = nil; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and not x.name then WATCH = x end end
+WATCH.scripts.OnUpdate(WATCH, 0.016)
+""")
+expect("Buyback: Blizzard's label hidden again on the next frame, without a tab click", E('TAB2.Text.alpha'), 0)
+L.execute("TAB2.shown = false; TAB2.Text.alpha = 1; WATCH.scripts.OnUpdate(WATCH, 0.016)")
+expect("watcher leaves a tab alone while it's off screen", E('TAB2.Text.alpha'), 1)
+L.execute("TAB2.shown = true; WATCH.scripts.OnUpdate(WATCH, 0.016)")
 expect("a forbidden widget is left alone", E('SECRET.Left.alpha'), 1)
 n = E('#CHAR.regs')
 L.execute(W + '.Skin(CHAR)')

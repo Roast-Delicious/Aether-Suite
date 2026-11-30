@@ -2369,3 +2369,11 @@ session notes = baseline; compare against it.
   via Auberdine and Theramore; flight time is straight-line (5 min shown).
   PROPOSED: Pathfinder records real flight times (learned, shared).
 - RELEASE SHIPPED Nov 29 21:21 (user "go"; merged fix-trip-words): Ledger 1.10.7.
+
+## Nov 30, 2026 (04:05): new session
+- add_repo push denied at 04:05, worked on retry 04:30 (user "try git again").
+- BUYBACK double label: user /run (04:18) MerchantFrameTab2.Text alpha 1, Tab1 0;
+  dump shows only .Text + ours on each tab. Alpha comes back with no hookable
+  SetAlpha. READY, NOT SHIPPED (branch fix-buyback-label, pushed;
+  Skins 1.6.14): WatchTabText = one OnUpdate watcher, re-zeroes Blizzard
+  tab labels while their tab IsVisible. skins_windows_test +2 (fails on old code).
