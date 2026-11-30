@@ -2516,3 +2516,15 @@ session notes = baseline; compare against it.
 - 09:05 USER: opened mail but left an attachment: no animation (HasNewMail off after
   a mailbox visit). Offered "remember mail left in the box"; user: keep as is.
 - 09:10 USER: mail fly-in / reminder CONFIRMED in game via the Play buttons ("Love it!").
+- 11:56 USER video: Show Route Now -> pop-up "No quests for your level nearby" while
+  Blackrock Blockade + WANTED Gar'im were Ready for turn-in in Lakeshire; pop-up's
+  Show Route only opens the Hub page (already open) = does nothing. 12:00 /ledger
+  route (after turning both in): 1 stop, Lakeshire here, 2 elite (Tharil'zun,
+  Shadow Magic), ~0.1 level. Likely cause: those quests had no known hand-in
+  spot (not in Plan data, no game waypoint) so the planner skipped them.
+  READY, NOT SHIPPED (branch route-turnin-fallback, Ledger 1.10.8): finished
+  (and unfinished) log quests with no hand-in spot use the giver's spot.
+  ledger_planner_test +1 (fails on old code). Pop-up fix PROPOSED, waiting for a
+  pick: OK instead of Show Route when there is no route; and/or reword the Hub
+  tooltip / skip the pop-up. Chat log also had "Interface action failed because
+  of an AddOn" (asked what was clicked).
