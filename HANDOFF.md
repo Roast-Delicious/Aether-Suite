@@ -2403,3 +2403,11 @@ session notes = baseline; compare against it.
   Copy Settings... question says it replaces all bindings. Edit Mode: keep
   ActiveEditModeExport() text; after the copy reload, ShowEditModeText popup
   with it (import by hand; addons cannot SaveLayouts). Old saves: re-save.
+- RELEASE SHIPPED Nov 30 06:41 (user 06:39 "go"; merged setup-binds-editmode):
+  Hub 1.20.0. TakeSnapshot adds snap.binds (ReadBindings; keeps old if none yet)
+  + snap.editMode (ActiveEditModeExport). FinishCopy: 2s later ApplyBindings
+  (unbind all, set saved, SaveBindings(GetCurrentBindingSet()); LoadBindings on
+  error; in combat -> bindsWaiting, PLAYER_REGEN_ENABLED), 6s later
+  ShowEditModeText with the layout. ActiveEditModeExport/ShowEditModeText/
+  EDIT_MODE_HOW now forward-declared. hub_copy_test +11. Saves made before this
+  have no binds/layout (chat says so): user should re-save "Soup, Nov 30".
