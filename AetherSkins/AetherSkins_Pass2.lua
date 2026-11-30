@@ -219,17 +219,18 @@ local function Capsule(bar)
     end
 end
 
--- Small navy box with a white glyph (maximize / minimize).
+-- Small navy box with a gold glyph (maximize / minimize; gold since Nov 30
+-- 13:26, look A: gold glyph, blue box edge, like the close button).
 local function WinButton(b, kind)
     if not b or not Once(b, "winbtn") then return end
     local box = Tex(b, "BACKGROUND", 1, WHITE, NAVY)
     box:SetSize(20, 20); box:SetPoint("CENTER", b, "CENTER", 0, 0)
     Edge(b, "BORDER", 2, { BLUE[1], BLUE[2], BLUE[3], 1 }, 4)
     if kind == "min" then
-        local l = Tex(b, "ARTWORK", 1, WHITE, TEXT); l:SetSize(10, 2); l:SetPoint("CENTER", box, "CENTER", 0, -3)
+        local l = Tex(b, "ARTWORK", 1, WHITE, GOLD); l:SetSize(10, 2); l:SetPoint("CENTER", box, "CENTER", 0, -3)
     else
         for _, s in ipairs({ { "TOP", 10, 2, 0, 4 }, { "BOTTOM", 10, 2, 0, -4 }, { "LEFT", 2, 10, -4, 0 }, { "RIGHT", 2, 10, 4, 0 } }) do
-            local l = Tex(b, "ARTWORK", 1, WHITE, TEXT); l:SetSize(s[2], s[3]); l:SetPoint("CENTER", box, "CENTER", s[4], s[5])
+            local l = Tex(b, "ARTWORK", 1, WHITE, GOLD); l:SetSize(s[2], s[3]); l:SetPoint("CENTER", box, "CENTER", s[4], s[5])
         end
     end
     local hl = Tex(b, "HIGHLIGHT", 0, WHITE, { BLUE[1], BLUE[2], BLUE[3], 0.3 }); hl:SetAllPoints(box); hl:SetBlendMode("ADD")

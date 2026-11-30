@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (13:20)
+Last updated: November 30, 2026 (13:28)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -33,7 +33,7 @@ keep it installed: the other addons need it.
   AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.7.0     The Aether look for Blizzard's windows
+  AetherSkins        1.7.1     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -1091,6 +1091,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     size) with a blue ring that turns gold when you pick it. Its other
     two windows (browse groups, who's around) get the Aether look too.
     Red close buttons anywhere in a window get the navy Aether one.
+    Close, maximize and minimize: a gold symbol in a blue-edged navy box.
   - World map: the Aether frame and buttons, a navy zone bar with blue
     edges, and the quest log beside the map in navy with gold zone
     headers.
