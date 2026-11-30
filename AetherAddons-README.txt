@@ -27,7 +27,7 @@ keep it installed: the other addons need it.
   AetherItemID       1.2.3     What an item is for, when you hover it
   AetherLedger       1.10.7    Your quest route hub to hub, where to
                                train and skin, and travel directions
-  AetherPack         1.6.7     Your bags sorted into sections
+  AetherPack         1.6.8     Your bags sorted into sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your action bars
   AetherFrames       1.14.10   Your, your pet's, your target's, its

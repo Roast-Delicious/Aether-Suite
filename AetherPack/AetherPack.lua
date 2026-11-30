@@ -766,7 +766,10 @@ function AetherPack_Layout()
         local list = groups[s.key]
         local title = s.key == "ammo" and FirstSectionTitle() or s.title
         local h = Header(s.key, title)
-        if #list == 0 then
+        -- Out of arrows (user, Nov 30 07:48): keep the Ammo heading, so
+        -- "Arrows: 0 ... buy N stacks to fill" still says what to buy.
+        local keepAmmo = s.key == "ammo" and UsesAmmo()
+        if #list == 0 and not keepAmmo then
             h:Hide()
             for _, e in ipairs(list) do e.b:Hide() end
         else
