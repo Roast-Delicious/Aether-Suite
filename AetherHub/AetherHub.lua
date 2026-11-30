@@ -2130,6 +2130,7 @@ local function BuildWindow()
 
         tab:SetScript("OnClick", function() SelectPage(name) end)
         tabs[name] = tab
+        if name == "Debug" and AetherHub_Errors then AetherHub_Errors.Tab() end
         prev = tab
         BuildPage(name)
     end
@@ -2299,6 +2300,115 @@ local function RegisterOptionsEntry()
 end
 
 -- For AetherHub_Pages.lua (the page builders).
+-- ==========================================
+-- ERROR CATCHER (user, Nov 30 12:07: "a light way")
+-- Records Lua errors from Aether addons and actions the game blocked or
+-- forbade for them (the quiet "Interface action failed because of an
+-- AddOn"), with when, who, where and whether you were in combat. Costs
+-- nothing until something goes wrong. Repeats only bump a count; the
+-- last 50 are kept (AetherHubDB.errors, account-wide). A new one shows
+-- as a count on the Help & Debug tab; Show Error Report there lists them.
+-- ==========================================
+local ERR_KEEP = 50
+local function ErrDB()
+    if type(AetherHubDB) ~= "table" then return nil end
+    local e = AetherHubDB.errors
+    if type(e) ~= "table" then e = { list = {}, unseen = 0 }; AetherHubDB.errors = e end
+    if type(e.list) ~= "table" then e.list = {} end
+    e.unseen = tonumber(e.unseen) or 0
+    return e
+end
+local function ErrTab()
+    local tab = tabs and tabs.Debug
+    local e = ErrDB()
+    if tab and tab.text then
+        local n = e and e.unseen or 0
+        tab.text:SetText("Help & Debug" .. (n > 0 and (" |cffff6666(" .. n .. ")|r") or ""))
+    end
+end
+local errBusy
+local function RecordError(kind, text, stack)
+    if errBusy then return end            -- never loop on our own trouble
+    errBusy = true
+    pcall(function()
+        local e = ErrDB()
+        if not e then return end
+        text = tostring(text or "?"):gsub("Interface\\AddOns\\", ""):sub(1, 400)
+        local key = kind .. "|" .. text
+        for _, it in ipairs(e.list) do
+            if it.key == key then
+                it.count = (it.count or 1) + 1
+                it.last = time and time() or 0
+                return                    -- a repeat: counted, not new
+            end
+        end
+        local where = (GetZoneText and GetZoneText()) or "?"
+        local combat = (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and UnitAffectingCombat("player"))
+        table.insert(e.list, 1, { key = key, kind = kind, text = text, stack = stack and tostring(stack):gsub("Interface\\AddOns\\", ""):sub(1, 900) or nil,
+            count = 1, first = time and time() or 0, last = time and time() or 0,
+            who = (UnitName and UnitName("player")) or "?", where = where, combat = combat and true or nil,
+            hub = Version and Version("AetherHub") or nil })
+        while #e.list > ERR_KEEP do table.remove(e.list) end
+        e.unseen = e.unseen + 1
+        ErrTab()
+    end)
+    errBusy = nil
+end
+-- Lua errors: only ones that come from an Aether addon
+if geterrorhandler and seterrorhandler then
+    local before = geterrorhandler()
+    seterrorhandler(function(msg, ...)
+        local m = tostring(msg)
+        local stack = debugstack and debugstack(3, 12, 0) or nil
+        if m:find("Aether", 1, true) or (stack and stack:find("AddOns\\Aether", 1, true)) then
+            RecordError("Lua error", m, stack)
+        end
+        if before then return before(msg, ...) end
+    end)
+end
+-- Blocked or forbidden actions (no stack: the game only names the addon and what it tried)
+do
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("ADDON_ACTION_BLOCKED")
+    f:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+    f:SetScript("OnEvent", function(_, event, addon, what)
+        if type(addon) == "string" and addon:find("^Aether") then
+            RecordError(event == "ADDON_ACTION_FORBIDDEN" and "Forbidden action" or "Blocked action",
+                addon .. ": " .. tostring(what or "?"))
+        end
+    end)
+end
+-- The report, newest first; viewing it clears the tab's count.
+local function ErrorLines(markSeen)
+    local e = ErrDB()
+    local out = {}
+    if not e or #e.list == 0 then
+        out[1] = "Nothing caught. Aether records its errors and blocked actions here as they happen."
+        return out
+    end
+    out[1] = "Aether errors: " .. #e.list .. " (newest first). Copy this and send it over."
+    for i, it in ipairs(e.list) do
+        local when = (date and it.last) and date("%b %d %H:%M", it.last) or "?"
+        out[#out + 1] = string.format("%d. %s x%d, last %s, %s in %s%s, Hub %s", i, it.kind, it.count or 1, when,
+            tostring(it.who), tostring(it.where), it.combat and " (in combat)" or "", tostring(it.hub or "?"))
+        out[#out + 1] = "   " .. it.text
+        if it.stack then
+            for line in it.stack:gmatch("[^\n]+") do
+                if line:find("Aether", 1, true) then out[#out + 1] = "     " .. line end
+            end
+        end
+    end
+    if markSeen then e.unseen = 0; ErrTab() end
+    return out
+end
+local function ClearErrors()
+    local e = ErrDB()
+    if e then e.list, e.unseen = {}, 0 end
+    ErrTab()
+end
+AetherHub_Errors = { Record = RecordError, Lines = ErrorLines, Clear = ClearErrors, Tab = ErrTab,
+    Count = function() local e = ErrDB(); return e and #e.list or 0 end }
+
 AetherHub_Internal = {
     ADDONS = ADDONS, AddBand = AddBand, AddButtons = AddButtons, AddCheck = AddCheck, AddCheckGrid = AddCheckGrid, AddChoice = AddChoice,
     AddDefaults = AddDefaults, AddDropdown = AddDropdown, AddNote = AddNote, AddRowButtons = AddRowButtons, AddSlider = AddSlider, AetherButton = AetherButton,

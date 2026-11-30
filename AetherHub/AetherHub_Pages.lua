@@ -1066,6 +1066,11 @@ BUILDERS.Debug = function(p)
         AddRowButtons(p, row, list)
     end
     AddButtons(p, {
+        { "Show Error Report", function() Show("Error report", AetherHub_Errors and AetherHub_Errors.Lines(true) or {}) end,
+          "Lists the errors and blocked actions Aether caught, newest first, ready to copy. Clears the count on this tab." },
+        { "Clear Errors...", function()
+            Confirm("Forget the errors Aether caught?", function() if AetherHub_Errors then AetherHub_Errors.Clear() end end)
+        end, "Forgets the caught errors (asks first)." },
         { "Check Memory", function() Show("Memory", MemoryLines()) end,
           "Cleans up first, then shows how much memory each Aether addon really uses." },
         { "Show Window Dump", function()
