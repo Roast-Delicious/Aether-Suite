@@ -2636,3 +2636,8 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
   at 1.35 px/unit ~ 62 units) on the top-left corner, title moved right
   (recommended); H2 small icon in the title bar. Minimap: flat ring, chevrons A,
   logo on the button (36 px). Waiting for a pick + go (also for ring/chevrons).
+- 15:04 USER: logo = the A from A + the blue orbit from B. MOCKUP
+  mock/aether_logo_ab.py -> out_logo_ab.png: orbit tilted -22 deg; version 1 the
+  near half of the orbit passes in front of the A (recommended, more depth),
+  version 2 orbit only behind. Shown on the Hub crest (H1) and minimap button.
+  Waiting for a pick + go.
