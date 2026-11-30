@@ -127,6 +127,9 @@ box = L.eval('(function() for _,o in ipairs(FR) do local t=rawget(o,"text") if t
 check(box is not None and "Blocked action x1" in box and "(in combat)" in box and "AetherPack.lua:12" in box, "errors: the report lists both, newest first, with combat and the line")
 tabtxt = ([t for t in L.eval('ALLTEXT').values() if isinstance(t, str) and t.startswith("Help & Debug")] or [None])[-1]
 check(tabtxt == "Help & Debug", "errors: viewing the report clears the tab's count: " + str(tabtxt))
+n0 = L.eval('AetherHub_Errors.Count()')
+L.execute('debugstack=function() return "[C]: in function RunScript\\nInterface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua:1235" end; ERRH(\'[string "local P=AetherLedger_Planner P.debug=..."]:1: \\\'=\\\' expected near <eof>\')')
+check(L.eval('AetherHub_Errors.Count()') == n0, "errors: a /run typed in chat that names Aether is left out (Nov 30 13:36)")
 L.execute('for i = 1, 60 do ERRH("Interface\\\\AddOns\\\\AetherBars\\\\b.lua:" .. i .. ": e") end')
 check(L.eval('AetherHub_Errors.Count()') == 50, "errors: only the last 50 are kept")
 print("ALL OK" if ok else "SOME FAILED")

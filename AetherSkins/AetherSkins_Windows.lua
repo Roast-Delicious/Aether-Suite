@@ -260,26 +260,49 @@ local function Crest(f)
 end
 
 -- Close button: navy square, blue edge, white x. Blizzard's art fades out.
+-- Window buttons as coins (user picked B2, Nov 30 13:34): a navy disc with
+-- a navy-blue ring and a gold symbol; under the mouse the coin turns solid
+-- gold and the symbol navy. Close, maximize and minimize all use it.
+local DEEP = { 0.04, 0.07, 0.14 }
+local function Coin(b, kind)
+    local face = Tex(b, "BACKGROUND", 1, MEDIA .. "winbtn_coin", WHITE)
+    face:SetSize(19, 19); face:SetPoint("CENTER", b, "CENTER", 0, 0)
+    local hot = Tex(b, "BACKGROUND", 2, MEDIA .. "winbtn_coin_gold", WHITE)
+    hot:SetAllPoints(face); hot:Hide()
+    local marks = {}
+    local function Bar(w, h, x, y, rot)
+        local t = Tex(b, "ARTWORK", 1, WHITE, GOLD)
+        t:SetSize(w, h); t:SetPoint("CENTER", face, "CENTER", x, y)
+        if rot and t.SetRotation then t:SetRotation(rot) end
+        marks[#marks + 1] = t
+    end
+    if kind == "close" then
+        Bar(2, 11, 0, 0, math.pi / 4); Bar(2, 11, 0, 0, -math.pi / 4)
+    elseif kind == "min" then
+        Bar(8, 2, 0, -2)
+    else
+        Bar(8, 2, 0, 4); Bar(8, 2, 0, -4); Bar(2, 8, -4, 0); Bar(2, 8, 4, 0)
+    end
+    local function Light(on)
+        hot:SetShown(on)
+        local c = on and DEEP or GOLD
+        for _, t in ipairs(marks) do t:SetVertexColor(c[1], c[2], c[3], 1) end
+    end
+    if b.HookScript then
+        b:HookScript("OnEnter", function() Light(true) end)
+        b:HookScript("OnLeave", function() Light(false) end)
+    end
+    b.aetherCoin = { face = face, hot = hot, marks = marks, Light = Light }
+    return face
+end
+
 local function Close(b)
     if not b or W.done[b] or Forbidden(b) then return end
     W.done[b] = "close"
     for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture", "GetDisabledTexture" }) do
         if b[get] then Fade(b[get](b)) end
     end
-    local box = Tex(b, "BACKGROUND", 1, WHITE, NAVY)
-    box:SetSize(20, 20); box:SetPoint("CENTER", b, "CENTER", 0, 0)
-    local c = { BLUE[1], BLUE[2], BLUE[3], 1 }
-    local top = Tex(b, "BORDER", 2, WHITE, c); top:SetPoint("TOPLEFT", box); top:SetPoint("TOPRIGHT", box); top:SetHeight(1)
-    local bot = Tex(b, "BORDER", 2, WHITE, c); bot:SetPoint("BOTTOMLEFT", box); bot:SetPoint("BOTTOMRIGHT", box); bot:SetHeight(1)
-    local lft = Tex(b, "BORDER", 2, WHITE, c); lft:SetPoint("TOPLEFT", box); lft:SetPoint("BOTTOMLEFT", box); lft:SetWidth(1)
-    local rgt = Tex(b, "BORDER", 2, WHITE, c); rgt:SetPoint("TOPRIGHT", box); rgt:SetPoint("BOTTOMRIGHT", box); rgt:SetWidth(1)
-    for _, rot in ipairs({ math.pi / 4, -math.pi / 4 }) do
-        local x = Tex(b, "ARTWORK", 1, WHITE, GOLD)   -- gold X, blue box (user, Nov 30 13:26, look A)
-        x:SetSize(2, 12); x:SetPoint("CENTER", box, "CENTER", 0, 0)
-        if x.SetRotation then x:SetRotation(rot) end
-    end
-    local hl = Tex(b, "HIGHLIGHT", 0, WHITE, { BLUE[1], BLUE[2], BLUE[3], 0.3 })
-    hl:SetAllPoints(box); hl:SetBlendMode("ADD")
+    Coin(b, "close")
 end
 
 -- ------------------------------------------
@@ -687,7 +710,7 @@ end
 -- Helpers shared with AetherSkins_Pass2.lua
 W.H = { Tex = Tex, Fade = Fade, T = T, Edge = Edge, NavyBox = NavyBox, RoundBox = RoundBox, RoundPieces = RoundPieces, Fonts = Fonts, Forbidden = Forbidden,
         MEDIA = MEDIA, WHITE = WHITE, GOLD = GOLD, BLUE = BLUE, NAVY = NAVY, PAGE = PAGE, PANEL = PANEL, TEXT = TEXT, FontFile = FontFile,
-        Close = Close }
+        Close = Close, Coin = Coin }
 
 -- The window under the mouse (or its window), for /skins this.
 function W.SkinUnderMouse()
