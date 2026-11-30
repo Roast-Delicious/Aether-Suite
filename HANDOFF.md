@@ -2641,3 +2641,5 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
   near half of the orbit passes in front of the A (recommended, more depth),
   version 2 orbit only behind. Shown on the Hub crest (H1) and minimap button.
   Waiting for a pick + go.
+- 15:09 USER picked (screenshot) the logo with the orbit IN FRONT of the A. Hub
+  placement H1 assumed (big corner crest), asked to confirm. Waiting for go.
