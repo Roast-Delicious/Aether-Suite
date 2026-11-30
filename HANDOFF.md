@@ -2437,3 +2437,9 @@ session notes = baseline; compare against it.
   13x13 frame TOPRIGHT -2,-2, level +4, AetherHub/Media/pack_rbadge.tga from
   tools/gen_pack_rbadge.py, deep navy 18,36,82 + gold ring 0.8/13 + R) and Hub
   1.20.1 (texture only). pack_class_test REAGENTBAG + HUNTER0 checks.
+- 08:05-08:06 USER: vendor bags + reagent R CONFIRMED in game. Asked: replace
+  the minimap mail icon (IndicatorFrame, left of the zone pill) with something
+  larger in flat art. MOCKUPS mock/mail_flat.py -> out_mail_options.png (1.5 px
+  per unit there): A gold envelope 44x30 px no backing (recommended: biggest),
+  B gold envelope in navy pill w/ blue ring (pill height), C in a disc,
+  D blue line envelope + gold seal. Waiting for a pick.
