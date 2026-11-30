@@ -2660,3 +2660,9 @@ flat ring, flat chevrons, logo button and Hub crest look in game (crest size
 and overlap with the sidebar, chevron edge strength on bright backgrounds,
 ring thickness). Day/night ring difference is gone (the sun/moon button still
 changes).
+- 15:55 USER (Auberdine screenshot): the logo on the minimap button looks low-res.
+  Cause: thin orbit/strokes at ~27 units, and a 256 px texture scaled way down.
+  MOCKUP mock/logo_small.py -> out_logo_small.png: A bold A no orbit, B bold A +
+  thick front swoosh (recommended), C bold A + thicker full orbit. Fix plan: a
+  small-size version drawn for the button (bolder) in its own 64 px texture;
+  the Hub crest keeps the full logo. Waiting for a pick.
