@@ -113,6 +113,8 @@ TRACK.Background = TRACK:CreateTexture()
 TRACK.Button = Kid(TRACK, "MiniMapTrackingButton", -92, 112, 13); TRACK.Button.level = 6
 TRACKART = TRACK.Button:CreateTexture()
 MinimapCluster.IndicatorFrame = Kid(MinimapCluster, "IndicatorFrame", -92, 96, 20)
+MinimapCluster.IndicatorFrame.MailFrame = Kid(MinimapCluster.IndicatorFrame, "MailFrame", -92, 96, 20)
+MAILICON = MinimapCluster.IndicatorFrame.MailFrame:CreateTexture()
 -- the "1" under the calendar: Blizzard's addon compartment
 ONEBTN = Kid(MinimapCluster, "AddonCompartmentFrame", 58, 84, 18)
 -- Forever's own coordinates under the minimap (/fstack, Nov 24)
@@ -168,6 +170,10 @@ expect("clock inside the pill, on the right", (L.eval('TimeManagerClockButton.po
 expect("pill fits the zone name and clock (10 + 96 + 10 + 12 + 34)", (L.eval('AetherSkinsZonePill.w'), L.eval('AetherSkinsZonePill.h')), (162, 20))
 expect("pill under the zone name and clock", L.eval('AetherSkinsZonePill.level < ZONEBTN.level and AetherSkinsZonePill.level < TimeManagerClockButton.level'), True)
 expect("mail indicator moves beside the pill", (L.eval('MinimapCluster.IndicatorFrame.points[1][1]'), L.eval('MinimapCluster.IndicatorFrame.points[1][2] == AetherSkinsZonePill')), ("RIGHT", True))
+ENV = 'MinimapCluster.IndicatorFrame.MailFrame.aetherEnvelope'
+expect("mail: our flat envelope on Blizzard's mail frame (Nov 30, A1)", L.eval(ENV + ' ~= nil'), True)
+expect("mail: Blizzard's envelope hidden", L.eval('(MAILICON.alpha or 1) == 0'), True)
+expect("mail: envelope 30x20, just left of the pill", (L.eval(ENV + '.w'), L.eval(ENV + '.h'), L.eval(ENV + '.points[1][1]'), L.eval(ENV + '.points[1][2] == AetherSkinsZonePill'), L.eval(ENV + '.points[1][3]')), (30, 20, "RIGHT", True, "LEFT"))
 L.execute('COORDPILL.shown = false; AetherSkins_PlaceZonePill()')
 expect("coordinates off: pill takes its spot under the chevron", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.223 + 2), 2)))
 L.execute('COORDPILL.shown = true; AetherSkins_PlaceZonePill()')

@@ -387,6 +387,9 @@ function AetherSkins_PlaceZonePill()
             indicator:ClearAllPoints()
             indicator:SetPoint("RIGHT", zonePill, "LEFT", -3, 0)
         end
+        local env = indicator and indicator.MailFrame and indicator.MailFrame.aetherEnvelope
+            or (_G.MiniMapMailFrame and _G.MiniMapMailFrame.aetherEnvelope)
+        if env then env:ClearAllPoints(); env:SetPoint("RIGHT", zonePill, "LEFT", -4, 0) end
         local lv = zoneButton and zoneButton:GetFrameLevel() or 2
         if clock then lv = math.min(lv, clock:GetFrameLevel() or lv) end
         zonePill:SetFrameLevel(math.max(0, lv - 1))
@@ -534,6 +537,22 @@ local function SkinTopBar()
     zonePill:SetScript("OnSizeChanged", function() p:Place(zonePill, 0, 0) end)
     zonePill:SetSize(120, PILL_H); p:Place(zonePill, 0, 0)
     Keep(zoneButton); Keep(clock); Keep(indicator)
+    -- the mail icon (user, Nov 30 08:12, look A1): our flat navy-and-gold
+    -- envelope instead of Blizzard's, a little bigger, just left of the
+    -- pill. It lives on Blizzard's mail frame, so it shows only with mail.
+    local mail = (indicator and Obj(indicator.MailFrame)) or Obj(_G.MiniMapMailFrame)
+    if mail and not mail.aetherEnvelope then
+        for _, r in ipairs(Regions(mail)) do
+            if r:GetObjectType() == "Texture" then HideRegion(r); if r.Hide then r:Hide() end end
+        end
+        local env = mail:CreateTexture(nil, "OVERLAY")
+        env:SetTexture(MEDIA .. "mail_flat")
+        env:SetTexCoord(17 / 128, 111 / 128, 0, 1)
+        env:SetSize(30, 20)
+        env:SetPoint("RIGHT", zonePill, "LEFT", -4, 0)
+        mail.aetherEnvelope = env
+        found.mail = Name(mail)
+    end
     if zoneText and zoneText.SetText then hooksecurefunc(zoneText, "SetText", function() AetherSkins_PlaceZonePill() end) end
     AetherSkins_PlaceZonePill()
     C_Timer.After(1, AetherSkins_PlaceZonePill)          -- the bar may still be laying out at login
