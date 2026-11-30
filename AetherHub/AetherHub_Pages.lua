@@ -895,7 +895,7 @@ BUILDERS.Debug = function(p)
     C.Take()     -- so this character is in the lists right away
     local function Redo() if C_Timer then C_Timer.After(0, function() AetherHub_RebuildPage("Debug") end) end end
     local function SaveSetup()
-        I.AskName("Name this setup (your settings as they are now):", C.DefaultName(), function(words)
+        I.AskName("Name this setup (settings, key bindings, Edit Mode layout):", C.DefaultName(), function(words)
             local name = C.Clean(words)
             if name == "" then return end
             local function Do()
@@ -911,7 +911,7 @@ BUILDERS.Debug = function(p)
         end)
     end
     local saveBtn = { "Save This Setup...", SaveSetup,
-        "Saves a named copy of this character's Aether settings (asks for a name). Any character can copy it later; it stays as it is until you save over it or delete it." }
+        "Saves a named copy of this character's Aether settings, key bindings and Edit Mode layout (asks for a name). Any character can copy it later; it stays as it is until you save over it or delete it." }
     local others = C.List(false)
     if #others == 0 then
         AddNote(p, "|cff888888No other characters or saved setups yet. A character shows up here after it logs in once.|r")
@@ -934,9 +934,9 @@ BUILDERS.Debug = function(p)
             "The character or saved setup whose Aether settings you want here.")
         local row = {
             { "Copy Settings...", function()
-                Confirm("Copy all Aether settings from " .. C.Who(copyFromSel) .. " and reload? Waypoints and learned data stay.",
+                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. " and reload? Your key bindings are replaced; its Edit Mode layout opens to import. Waypoints and learned data stay.",
                     function() C.Start(copyFromSel) end)
-            end, "Copies every Aether setting from that character or saved setup, then reloads (asks first). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
+            end, "Copies every Aether setting and the key bindings from that character or saved setup, then reloads (asks first). Its Edit Mode layout then opens as text to import (Blizzard doesn't let addons set it). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
             saveBtn,
         }
         if C.IsSaved(copyFromSel) then

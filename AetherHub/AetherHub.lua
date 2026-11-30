@@ -713,6 +713,53 @@ local function Filtered(src, spec)
     return out
 end
 
+-- Key bindings and the Edit Mode layout ride along with a snapshot (user,
+-- Nov 30 06:35). Bindings are put back for you (out of combat); the layout
+-- can't be (addons can't save Edit Mode layouts), so it opens as text to
+-- import. Both are defined further down.
+local ActiveEditModeExport, ShowEditModeText, EDIT_MODE_HOW
+
+-- Every binding as { command, key, key, ... } (only those with a key).
+local function ReadBindings()
+    if not (GetNumBindings and GetBinding) then return nil end
+    local list = {}
+    for i = 1, GetNumBindings() do
+        local r = { GetBinding(i) }
+        local cmd = r[1]
+        if type(cmd) == "string" and cmd ~= "" and r[3] then
+            local e = { cmd }
+            for j = 3, #r do if type(r[j]) == "string" and r[j] ~= "" then e[#e + 1] = r[j] end end
+            if #e > 1 then list[#list + 1] = e end
+        end
+    end
+    return #list > 0 and list or nil
+end
+
+-- Replace this character's bindings with a saved list, then save them to
+-- the set in use (account-wide unless Character Specific Key Bindings is
+-- ticked). Nothing is saved if anything goes wrong.
+local bindsWaiting
+local function ApplyBindings(list)
+    if type(list) ~= "table" or not (SetBinding and SaveBindings and GetBinding and GetNumBindings) then return false end
+    if InCombatLockdown and InCombatLockdown() then bindsWaiting = list; return false end
+    local ok = pcall(function()
+        for i = 1, GetNumBindings() do
+            local r = { GetBinding(i) }
+            for j = 3, #r do if type(r[j]) == "string" and r[j] ~= "" then SetBinding(r[j]) end end
+        end
+        for _, e in ipairs(list) do
+            for j = 2, #e do SetBinding(e[j], e[1]) end
+        end
+    end)
+    if ok then
+        SaveBindings((GetCurrentBindingSet and GetCurrentBindingSet()) or 1)
+    elseif LoadBindings then
+        LoadBindings((GetCurrentBindingSet and GetCurrentBindingSet()) or 1)   -- put the old ones back
+    end
+    bindsWaiting = nil
+    return ok
+end
+
 local function TakeSnapshot()
     local me = hubDB and KnownKey()
     if not me then return end
@@ -735,6 +782,11 @@ local function TakeSnapshot()
     for _, k in ipairs(HUB_KEYS) do hub[k] = DeepCopy(hubDB[k]) end
     if type(hubDB.interests) == "table" and hubDB.interests[me] then hub.interests = DeepCopy(hubDB.interests[me]) end
     snap.data.AetherHub = hub
+    -- bindings may not be loaded yet very early: keep the last ones then
+    local old = CharsDB().chars[me]
+    snap.binds = ReadBindings() or (type(old) == "table" and old.binds) or nil
+    local ok, text = pcall(function() return ActiveEditModeExport and ActiveEditModeExport() end)
+    snap.editMode = (ok and text) or nil
     CharsDB().chars[me] = snap
 end
 
@@ -807,6 +859,31 @@ local function FinishCopy()
             end
         end
         print(PREFIX .. (p.auto and "new character: " or "") .. "settings copied from " .. WhoOf(p.from) .. ".")
+        -- key bindings: a moment after login (they load around now), out of combat
+        local binds, layout, who = snap.binds, snap.editMode, WhoOf(p.from)
+        local function Binds()
+            if type(binds) ~= "table" then
+                print(PREFIX .. "no key bindings in " .. who .. " (saved before bindings were included).")
+            elseif ApplyBindings(binds) then
+                print(PREFIX .. "key bindings copied from " .. who .. ".")
+                TakeSnapshot()
+            elseif bindsWaiting then
+                print(PREFIX .. "key bindings from " .. who .. " will be copied when combat ends.")
+            end
+        end
+        local function Layout()
+            if type(layout) == "string" and layout ~= "" and ShowEditModeText then
+                if InCombatLockdown and InCombatLockdown() then return end
+                ShowEditModeText("Edit Mode layout from " .. who, layout,
+                    "Blizzard doesn't let addons set Edit Mode, so import this one by hand. " .. EDIT_MODE_HOW)
+            end
+        end
+        if C_Timer then
+            C_Timer.After(2, Binds)
+            C_Timer.After(6, Layout)
+        else
+            Binds(); Layout()
+        end
     end
     c.pending = nil
     TakeSnapshot()
@@ -965,7 +1042,7 @@ end
 -- for Blizzard's own code), so the Aether layout is given as an export
 -- string to import by hand. Your own active layout's string is kept at each
 -- logout (AetherHubDB.editModeExport), so you can copy it from the Hub too.
-local function ActiveEditModeExport()
+function ActiveEditModeExport()
     local E = C_EditMode
     if not (E and E.GetLayouts and E.ConvertLayoutInfoToString) then return nil end
     local ok, info = pcall(E.GetLayouts)
@@ -987,7 +1064,7 @@ local function SaveEditModeExport()
 end
 
 local editModeBox
-local function ShowEditModeText(title, text, how)
+function ShowEditModeText(title, text, how)
     if not editModeBox then
         local f = CreateFrame("Frame", "AetherHubEditModeText", UIParent, "BackdropTemplate")
         f:SetSize(460, 230)
@@ -1033,7 +1110,7 @@ local function ShowEditModeText(title, text, how)
     editModeBox.edit:HighlightText()
 end
 
-local EDIT_MODE_HOW = "Press Ctrl+C to copy it. Then Esc > Edit Mode > the Layout list > Import, " ..
+EDIT_MODE_HOW = "Press Ctrl+C to copy it. Then Esc > Edit Mode > the Layout list > Import, " ..
     "press Ctrl+V, name it, and save. Pick \"Account\" so all your characters use it."
 
 local function ShowAetherEditMode()
@@ -2240,6 +2317,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_LOGOUT")
 pcall(events.RegisterEvent, events, "SKILL_LINES_CHANGED")
+events:RegisterEvent("PLAYER_REGEN_ENABLED")   -- key bindings that waited for combat to end
 
 events:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" then
@@ -2266,6 +2344,11 @@ events:SetScript("OnEvent", function(_, event, arg1)
             table.sort(names)
             print(PREFIX .. "restored saved settings for " .. table.concat(names, ", ") .. ".")
             hubDB.restored = nil
+        end
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        if bindsWaiting and ApplyBindings(bindsWaiting) then
+            print(PREFIX .. "key bindings copied (combat ended).")
+            TakeSnapshot()
         end
     elseif event == "SKILL_LINES_CHANGED" then
         profDirty = true

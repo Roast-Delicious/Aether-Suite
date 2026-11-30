@@ -146,5 +146,70 @@ L.execute('EVENT("PLAYER_LOGIN"); DEL = AetherHub_Copy.Delete("saved:Soup, Nov 3
 check(E('DEL') is True and E('AetherHubCharsDB.saves["Soup, Nov 30"]') is None and E('AetherHubCharsDB.newFrom') is None, "Delete removes it (and the new-character pick)")
 check(E('NOTDEL') is False and E('AetherHubCharsDB.chars["Jay-91"]') is not None, "Delete never touches a character")
 check(E('AetherHub_Copy.Save("   ")') is None, "blank name saves nothing")
+
+# --- 6. key bindings + Edit Mode layout ride along (user, Nov 30 06:35)
+L.execute(r"""
+C_Timer = C_Timer or {}; C_Timer.After = function(_, f) f() end
+COMBAT=false; InCombatLockdown=function() return COMBAT end
+-- a tiny bindings system: BINDS[key] = command
+CMDS = { "MOVEFORWARD", "JUMP", "ACTIONBUTTON1", "TOGGLEWORLDMAP" }
+function GetNumBindings() return #CMDS end
+function GetBinding(i)
+  local c = CMDS[i]; local keys = {}
+  for k, v in pairs(BINDS) do if v == c then keys[#keys+1] = k end end
+  table.sort(keys)
+  return c, "cat", unpack(keys)
+end
+function SetBinding(k, c) BINDS[k] = c end
+SAVEDSET=nil; function SaveBindings(w) SAVEDSET=w end
+function GetCurrentBindingSet() return 1 end
+LAYOUT="SOUPLAYOUT"
+C_EditMode={ GetLayouts=function() return { layouts={ { layoutName="Soup UI" } }, activeLayout=3 } end,
+             ConvertLayoutInfoToString=function(l) return LAYOUT end }
+Enum = Enum or {}; Enum.EditModePresetLayoutsMeta = { NumValues = 2 }
+
+NAME="Soup"; PRINTED={}
+BINDS={ W="MOVEFORWARD", SPACE="JUMP", ["1"]="ACTIONBUTTON1", M="TOGGLEWORLDMAP" }
+AetherBarsDB={size=55}; AetherBarsCharDB={size=55}; AetherHubCharDB={x=1}
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+AetherHub_Copy.Save("Soup Keys")
+""")
+check(E('#AetherHubCharsDB.saves["Soup Keys"].binds') == 4, "saved setup keeps the key bindings")
+check(E('AetherHubCharsDB.saves["Soup Keys"].editMode') == "SOUPLAYOUT", "saved setup keeps the Edit Mode layout text")
+L.execute(r"""
+NAME="Jay"; PRINTED={}; SAVEDSET=nil
+BINDS={ W="MOVEFORWARD", SPACE="JUMP", F="ACTIONBUTTON1", ["1"]="TOGGLEWORLDMAP" }
+LAYOUT="JAYLAYOUT"
+AetherBarsDB={size=40}; AetherBarsCharDB={size=40}; AetherHubCharDB={x=1}
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+AetherHub_Copy.Start("saved:Soup Keys")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+""")
+check(E('BINDS["1"]') == "ACTIONBUTTON1" and E('BINDS.M') == "TOGGLEWORLDMAP" and E('BINDS.F') is None, "Jay's bindings replaced by the saved ones (old F unbound)")
+check(E('SAVEDSET') == 1, "bindings saved to the set in use")
+pr = list(E('PRINTED').values())
+check(any('key bindings copied from the saved setup "Soup Keys"' in x for x in pr), "chat says the bindings came over")
+eb = E('_G.AetherHubEditModeText')
+check(eb is not None and E('AetherHubEditModeText:IsShown() and AetherHubEditModeText.edit:GetText()') == "SOUPLAYOUT", "the saved Edit Mode layout opens to import")
+check(E('AetherHubCharsDB.chars["Jay-91"].binds ~= nil'), "Jay's own snapshot now has bindings too")
+# combat: bindings wait until it ends
+L.execute(r"""
+BINDS={ Q="JUMP" }; SAVEDSET=nil; PRINTED={}; COMBAT=true
+AetherHub_Copy.Start("saved:Soup Keys")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+""")
+check(E('BINDS.Q') == "JUMP" and E('SAVEDSET') is None, "in combat: bindings not touched yet")
+check(any("when combat ends" in x for x in E('PRINTED').values()), "chat says they'll come when combat ends")
+L.execute('COMBAT=false; EVENT("PLAYER_REGEN_ENABLED")')
+check(E('BINDS.Q') is None and E('BINDS.SPACE') == "JUMP" and E('SAVEDSET') == 1, "combat ends: bindings copied")
+# an old save without bindings: says so, leaves bindings alone
+L.execute(r"""
+AetherHubCharsDB.saves["Old"] = { t=1, data={ AetherBars={size=12} } }
+BINDS={ Z="JUMP" }; SAVEDSET=nil; PRINTED={}
+AetherHub_Copy.Start("saved:Old")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+""")
+check(E('BINDS.Z') == "JUMP" and E('SAVEDSET') is None, "old save without bindings: yours stay")
+check(any('no key bindings in the saved setup "Old"' in x for x in E('PRINTED').values()), "chat says that save has no bindings")
 print("ALL OK" if ok else "SOME FAILED")
 raise SystemExit(0 if ok else 1)
