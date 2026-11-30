@@ -1309,6 +1309,9 @@ local function Track(page, control)
     return control
 end
 
+-- How many controls a page has made (for the "More options (n)" counts).
+local function Count(page, k) page.n = (page.n or 0) + (k or 1) end
+
 -- A one-line explanation when you hover a control.
 local function Tip(frame, text)
     if not text or not frame then return end
@@ -1412,6 +1415,7 @@ local function AddCheck(page, label, get, set, x, sameRow, enabled, tip)
         self:UpdateEdge()
     end
     if not sameRow then page.y = page.y - 26 end
+    Count(page)
     return Track(page, cb)
 end
 
@@ -1503,6 +1507,7 @@ local function AddSlider(page, label, min, max, step, get, set, suffix, tip)
         valueText:SetText(Fmt(value))
     end
     page.y = page.y - 36
+    Count(page)
     return Track(page, s)
 end
 
@@ -1536,6 +1541,7 @@ local function AddChoice(page, label, options, get, set, tip)
         b:SetScript("OnClick", function() set(b.value); control:Refresh() end)
     end
     page.y = page.y - 28
+    Count(page)
     return Track(page, control)
 end
 
@@ -1566,6 +1572,7 @@ local function AddDropdown(page, label, options, get, set, getText, tip)
         end)
     end)
     page.y = page.y - 30
+    Count(page)
     return Track(page, control)
 end
 
@@ -1590,6 +1597,7 @@ local function AddButtons(page, list)
         end)
         prev = b
     end
+    Count(page, #list)
     page.y = page.y - 30
 end
 
@@ -1806,7 +1814,51 @@ local function AddRowButtons(page, label, list, labelW)
         end)
         x = x + w + 6
     end
+    Count(page, #list)
     page.y = page.y - 30
+end
+
+-- The fold (option A, user Nov 30 16:35): a quiet blue "More options (n)"
+-- link at the end of a band. Click it and that band's extras open in place
+-- (the link then reads "Fewer options"); every option keeps a Hub control,
+-- one click away. Open or closed is remembered per band (hubDB.open[key]).
+-- n is shown while closed; the hub tests check it matches what build makes.
+local function AddMore(page, key, n, build, label)
+    local open = hubDB and type(hubDB.open) == "table" and hubDB.open[key]
+    local b = CreateFrame("Button", nil, page)
+    b:SetPoint("TOPLEFT", page, "TOPLEFT", 4, page.y - 2)
+    b:SetHeight(20)
+    local arrow = b:CreateTexture(nil, "OVERLAY")
+    arrow:SetTexture(ROUND_MEDIA .. "arrow_head_blue")
+    arrow:SetSize(9, 9)
+    arrow:SetPoint("LEFT", b, "LEFT", 2, 0)
+    if not open and arrow.SetRotation then arrow:SetRotation(math.pi / 2) end   -- points right while closed
+    local fs = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    fs:SetPoint("LEFT", arrow, "RIGHT", 6, 0)
+    fs:SetTextColor(0.3, 0.65, 1)
+    -- n nil: a fold of live content (the route, a list), shown without a count
+    local shut = label and ("Hide " .. label:sub(1, 1):lower() .. label:sub(2)) or "Fewer options"
+    fs:SetText(open and shut or ((label or "More options") .. (n and (" (" .. n .. ")") or "")))
+    b:SetWidth(fs:GetStringWidth() + 24)
+    b.foldKey = key
+    b:SetScript("OnEnter", function() fs:SetTextColor(0.55, 0.8, 1) end)
+    b:SetScript("OnLeave", function() fs:SetTextColor(0.3, 0.65, 1) end)
+    b:SetScript("OnClick", function()
+        if not hubDB then return end
+        hubDB.open = type(hubDB.open) == "table" and hubDB.open or {}
+        hubDB.open[key] = not open or nil
+        if page.name and AetherHub_RebuildPage then AetherHub_RebuildPage(page.name) end
+    end)
+    page.y = page.y - 24
+    page.folds = page.folds or {}
+    local fold = { key = key, n = n, open = open and true or false }
+    page.folds[#page.folds + 1] = fold
+    if open then
+        local before = page.n or 0
+        build(page)
+        fold.made = (page.n or 0) - before
+    end
+    return open
 end
 
 -- Restore Defaults... for a page: asks first, runs each addon's own defaults
@@ -1884,7 +1936,7 @@ local function BuildPage(name)
     page:SetSize(PAGE_W, 10)
     view:SetScrollChild(page)
     view.content = page
-    page.controls, page.y = {}, 0
+    page.controls, page.y, page.name = {}, 0, name
 
     view.bar = CreateFrame("Frame", nil, hub)
     view.bar:SetPoint("TOPLEFT", view, "TOPRIGHT", 8, 0)
@@ -2422,7 +2474,7 @@ AetherHub_Errors = { Record = RecordError, Lines = ErrorLines, Clear = ClearErro
 
 AetherHub_Internal = {
     ADDONS = ADDONS, AddBand = AddBand, AddButtons = AddButtons, AddCheck = AddCheck, AddCheckGrid = AddCheckGrid, AddChoice = AddChoice,
-    AddDefaults = AddDefaults, AddDropdown = AddDropdown, AddNote = AddNote, AddRowButtons = AddRowButtons, AddSlider = AddSlider, AetherButton = AetherButton,
+    AddDefaults = AddDefaults, AddDropdown = AddDropdown, AddMore = AddMore, AddNote = AddNote, AddRowButtons = AddRowButtons, AddSlider = AddSlider, AetherButton = AetherButton,
     AskName = AskName, BUILDERS = BUILDERS, Confirm = Confirm, GetProfile = GetProfile, Interests = Interests, IsLoaded = IsLoaded, Need = Need,
     NeedReload = NeedReload, NextRank = NextRank, PAGE_W = PAGE_W, PREFIX = PREFIX, Panels = Panels, Pct = Pct,
     Run = Run, Tip = Tip, Track = Track, UpdateMinimapButton = UpdateMinimapButton, Version = Version,

@@ -23,6 +23,7 @@ AetherLedger_Zones = {}
 ''')
 for f in ['AetherLedger/AetherLedger.lua', 'AetherLedger/AetherLedger_Travel.lua', 'AetherLedger/AetherLedger_Planner.lua']:
     L.execute(open('/home/claude/brand/' + f).read())
+L.execute('AetherHubDB = AetherHubDB or {}; AetherHubDB.open = setmetatable({}, { __index = function() return true end })')  # every fold open
 L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')); L.execute(open('/home/claude/brand/AetherHub/AetherHub_Pages.lua').read())
 L.execute('for _,o in ipairs(FR) do if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") and o.ev.PLAYER_LOGIN and not o.ev.QUEST_TURNED_IN then HUBEV=o end end; HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub"); HUBEV.OnEvent(HUBEV,"PLAYER_LOGIN")')
 L.execute('AetherHub_Toggle("Quests")')
@@ -33,7 +34,7 @@ def check(c, m):
     print(("ok   " if c else "FAIL ") + m); ok = ok and c
 texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
 check(not any("hit an error" in t for t in texts), "Quests page builds without an error")
-check("Your route" in texts, "band: Your route")
+check("Hide your route" in texts, "fold: Your route (open)")
 check("Pick a zone" not in texts, "Pick a zone is gone")
 check(any("Now:" in t and "Gus" in t and "you're here" in t for t in texts), "step 1: Now: Gus (you're here)")
 check(any("Next:" in t and "Ena" in t for t in texts), "step 2: Next: Ena")
@@ -46,7 +47,7 @@ L.execute('WP=nil; AetherCoords_API={AddWaypoint=function(m,x,y,n) WP={m,x,y,n};
 L.execute('rawget(GOB,"OnClick")(GOB)')
 check(L.eval('WP and WP[4]') == "Quests: Ena", "Go -> waypoint on Ena")
 texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
-check("Class & profession quests" in texts, "band: Class & profession quests")
+check("Hide class & profession quests" in texts, "fold: Class & profession quests (open)")
 check(any("Moonglow Vest" in t and "Leatherworking" in t for t in texts), "row: Moonglow Vest + Leatherworking")
 check(any(t.startswith("Lotherias, ") for t in texts), "row: giver and place")
 check("Details" in texts and "Zone details" not in texts, "Zone details renamed Details")

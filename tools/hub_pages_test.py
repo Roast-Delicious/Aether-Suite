@@ -38,6 +38,11 @@ AetherMeterDB = { opacityInCombat = 0.7, opacityOutCombat = 0.25 }
 AetherPackDB = { deposit = true, depositPulse = "item" }
 AetherLedgerDB = {}
 AetherSkinsDB = { windows = true, minimap = true }
+-- every "More options" fold open, so all controls are built (fold tests: hub_fold_test.py)
+AetherHubDB = { open = {} }
+for _, k in ipairs({ "bars", "chat", "meter", "xp", "frames", "portraits", "framefade", "coords", "npcs",
+    "suggest", "route", "special", "profs", "tracker", "marks", "details", "bags", "itemid", "minimap",
+    "setups", "dev" }) do AetherHubDB.open[k] = true end
 ''')
 L.execute('wipe = wipe or function(t) for k in pairs(t) do t[k] = nil end return t end')
 L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')); L.execute(open('/home/claude/brand/AetherHub/AetherHub_Pages.lua').read())
@@ -70,7 +75,7 @@ L.execute('AetherHub_Toggle("AetherSkins")'); check(L.eval('AetherHubDB.lastPage
 # Nov 30: the mail animations' switches and try-it buttons on Window Look
 lt = list(L.eval('ALLTEXT').values())
 for t in ["New mail flies in to the envelope", "Mail reminder glow every 20 minutes", "Play Mail Fly-In", "Play Mail Reminder"]:
-    check(t in lt, "Window Look: " + t)
+    check(t in lt, "Window Look or Help & Debug: " + t)
 # new controls -> slash commands (each page opened first, so its controls read their values)
 PAGE_OF = {"AETHERFRAMES": "Frames", "AETHERLEDGER": "Quests", "AETHERPACK": "Bags"}
 for label, want in [("Target of target under the target frame", "AETHERFRAMES tot off"),
@@ -96,17 +101,17 @@ for gone in ["Why These Quests?", "Fit Chat Now", "Save Quest Log to File", "Lin
              "Center the bars when aligning", "Lock the meter", "Meter docks right of your bars"]:
     check(L.eval('FIND(%r) == nil and CHECKBOX(%r) == nil' % (gone, gone)), "gone: " + gone)
 L.execute('AetherHub_Toggle("Quests")')
-check("Your professions" in L.eval('ALLTEXT').values(), "Quests & Mobs: Your professions band")
+check("Hide your professions" in L.eval('ALLTEXT').values(), "Quests & Mobs: Your professions (folded)")
 L.execute('AetherHub_Toggle("ActionBar")')
-check("Fading" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Bars solid in combat") ~= nil'), "Action Bar Area: one Fading band with the bars' fading")
+check("Panels in combat" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Bars solid in combat") ~= nil'), "Action Bar Area: the fading under Action bars' More options")
 L.execute('CLICK("Free, Locked")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock off", "AETHERMETER lock"], "meter Place: Free, Locked -> undock + lock")
 L.execute('CLICK("Beside Bars")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock on"], "meter Place: Beside Bars -> dock")
 L.execute('AetherHub_Toggle("Frames")')
 L.execute('CLICK("Line Up Frames")'); check(list(L.eval('SENT').values()) == ["AETHERFRAMES lineup center"], "Line Up Frames lines up and centers")
 L.execute('AetherHub_Toggle("Debug")')
 dbg = L.eval('ALLTEXT').values()
-check("Learned data" in dbg and L.eval('FIND("Clear All Learned NPCs...") ~= nil and FIND("Clear Learned Quests...") ~= nil and FIND("Clear Learned Recipes...") ~= nil'),
-      "Help & Debug: Learned data band with NPCs, quests and recipes")
+check("Hide reports, memory, window dump, learned data" in dbg and L.eval('FIND("Clear All Learned NPCs...") ~= nil and FIND("Clear Learned Quests...") ~= nil and FIND("Clear Learned Recipes...") ~= nil'),
+      "Help & Debug: learned data under Developer tools")
 L.execute('SlashCmdList.AETHERHUB("me")'); check(L.eval('AetherHub_Toggle and AetherHubDB.lastPage') == "Quests", "/hub me -> Quests & Mobs")
 L.execute('AetherHub_Toggle("Character")'); check(L.eval('AetherHubDB.lastPage') == "Quests", "old page Character -> Quests & Mobs")
 L.execute('CLICK("Stop Directions")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER stop"], "Stop Directions -> /ledger stop")
