@@ -132,5 +132,7 @@ L.execute('debugstack=function() return "[C]: in function RunScript\\nInterface/
 check(L.eval('AetherHub_Errors.Count()') == n0, "errors: a /run typed in chat that names Aether is left out (Nov 30 13:36)")
 L.execute('for i = 1, 60 do ERRH("Interface\\\\AddOns\\\\AetherBars\\\\b.lua:" .. i .. ": e") end')
 check(L.eval('AetherHub_Errors.Count()') == 50, "errors: only the last 50 are kept")
+# Nov 30: the Aether logo as the Hub's corner crest; the title moves right of it
+check(L.eval('AetherHubFrame.crest ~= nil'), "Hub: corner crest made")
 print("ALL OK" if ok else "SOME FAILED")
 raise SystemExit(0 if ok else 1)
