@@ -2360,3 +2360,11 @@ session notes = baseline; compare against it.
   other faction's towns/checkpoints; known paths like Talondeep.
 - RELEASE SHIPPED Nov 29 21:08 (user 21:08 "go ahead with the build"; merged
   fix-quest-directions): Ledger 1.10.6. Backup zip = the 19:36 build.
+- 21:18 USER (at Stonetalon Peak FP, route: Fly to Ratchet ~5 min; then
+  "Boat to Menethil Harbor, fly to Stormwind City ~20 min" to Shawn,
+  Redridge): asked what that line means. Trip() words dropped w1 (the leg TO
+  the boat: fly Ratchet -> Auberdine). READY, NOT SHIPPED (branch
+  fix-trip-words, Ledger 1.10.7): words = w1, ride, w2. planner test +1
+  (fails on old code). Also seen: Stonetalon Peak -> Ratchet really flies
+  via Auberdine and Theramore; flight time is straight-line (5 min shown).
+  PROPOSED: Pathfinder records real flight times (learned, shared).
