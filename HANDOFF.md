@@ -2618,3 +2618,6 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
   flat ring = solid Aether-blue 8 px band, no bevel/shadow (round buttons stay
   on top); A flat double chevrons (rounded strokes, soft dark edge), B single
   chevrons, C chevrons on navy coins (B2 style). Recommended A. Waiting.
+- 14:58 USER: show blue chevrons on gold coins (C flipped): mock/flat_chev_goldcoin.py
+  -> out_flat_chev_goldcoin.png (gold disc, darker gold rim, navy-blue 24,52,110
+  double chevron). Waiting for a pick.
