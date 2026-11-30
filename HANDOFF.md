@@ -2467,3 +2467,10 @@ session notes = baseline; compare against it.
 - 08:27 USER: start gold-on-navy, larger, turn blue during the flight. Take 2:
   mock/mail_fly2.py -> out_mail_fly2(.mp4, _landing.mp4): 5x pop, gold edge
   blending to blue over the middle 70% of the flight. Waiting.
+- 08:35 USER: fold lines did not meet the flap; dark halo; wants a gold glow on
+  arrival that fades by the landing. Fixed in shared tools/mail_art.py (folds end
+  ON the flap edges at 72% toward the apex; premultiplied downscale + edge-color
+  bleed into see-through pixels; glow()). Take 3: mock/mail_fly3.py ->
+  out_mail_fly3(.mp4, _landing.mp4, _hold_zoom.png). Built mail_flat.tga (gold,
+  1.6.15) still has the old fold spurs + black see-through pixels: the build
+  must regenerate it from mail_art (blue). Waiting for go.
