@@ -2388,3 +2388,11 @@ session notes = baseline; compare against it.
   red, asks) only when a saved setup is picked; New characters start with:
   lists saves too. Not picked: B (in-game "Make This the Aether Default"),
   D (regenerate AetherHub_Defaults from SavedVariables).
+- RELEASE SHIPPED Nov 30 04:55 (user 04:51 "go"; merged saved-setups): Hub 1.19.0.
+  AetherHubCharsDB.saves[name] = snapshot copy (+t, by); keys "saved:<name>"
+  via SnapOf/WhoOf (PendingSnap, newFrom, Start). AskName dialog (Hub,
+  AetherHubAskName, Save/Cancel, Enter/Esc). Debug page: copyFromSel survives
+  rebuilds; Delete Saved Setup... only when a save is picked (AddButtons red edge
+  now also for "Delete"). Tests: hub_copy_test +12, hub_debug_test +5.
+  04:52 user asked about token use: answered (session length + code read matter
+  more than release size; batch same-addon fixes).
