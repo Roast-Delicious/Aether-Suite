@@ -2305,3 +2305,20 @@ session notes = baseline; compare against it.
   waypoint, then AetherLedger_Travel.Start{name = note or "your waypoint",
   map, x, y}. Test coords_directions_test (10). README: waypoint how-to, ring
   blue, AetherLens line fixed (old names no longer read since 10:39).
+
+## Nov 29, 2026 (18:35): new session
+- add_repo(Roast-Delicious, Aether-Suite, push) worked at start. Folder access
+  to AddOns was DENIED by the auto-mode check (ask the user to Add folder).
+- 18:55 USER SCREENSHOT (Soup at Dungar Longdrink, Stormwind; directions to
+  Deepmoss Spider Eggs): "Fly to Wetlands" -> Southshore boat to Auberdine
+  (stay aboard past Southshore) -> walk to Barrens 27,3, instead of the
+  Stormwind Harbor boat. Cause: Plan() compared routes in WALKED YARDS, so a
+  flight cost nothing and RIDE_YARDS 300 was the same for every boat (the via
+  loop too). READY, NOT SHIPPED (branch fix-route-flight-time, Ledger 1.10.4):
+  LandLeg returns SECONDS (walk / GroundSpeed, fly = walk to FM + walk from
+  landing + straight-line flight / 25 + TAXI_SECONDS 20; fly when < 75% of
+  walking, FLY_RATIO .6 -> .75); RideTime = 240 s + 180 s per via stop;
+  Plan and Trip share it (constants moved to the top). Test:
+  ledger_routes_alliance_test +4 (2 fail on old code = the screenshot route).
+  Kalimdor side not checked: whether Soup knows Auberdine/Astranaar paths
+  (needs AetherPathfinder SavedVariables).

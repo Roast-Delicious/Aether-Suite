@@ -25,7 +25,7 @@ keep it installed: the other addons need it.
   AetherMarks        1.6.15    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.3     What an item is for, when you hover it
-  AetherLedger       1.10.3    Your quest route hub to hub, where to
+  AetherLedger       1.10.4    Your quest route hub to hub, where to
                                train and skin, and travel directions
   AetherPack         1.6.7     Your bags sorted into sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
@@ -639,6 +639,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     when you ride past a stop), Teldrassil, the Feathermoon ferry,
     Steamwheedle Port and Zephras Isle. The tram and boats inside one
     continent are used when they clearly beat going over land.
+    Ways are compared by travel time, flights and boat stops included,
+    so a long flight to a slow boat doesn't beat a short walk to a
+    faster one.
   - Commands: /ledger route (your route, in chat), /ledger zones (quests
     by zone, in chat), /ledger check (plan now and show the window),
     /ledger go (directions to your next hub) and /ledger stop, /ledger
