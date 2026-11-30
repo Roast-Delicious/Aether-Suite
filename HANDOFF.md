@@ -2611,3 +2611,10 @@ Replaces the 13:28 close (two more releases came after it: Skins 1.7.2 +
 Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
 13:28 close, plus: ask whether the coin buttons (B2) look right in game
 (size 19, ring thickness, hover). Window-button looks A/C/D were not picked.
+- 14:40-14:42 USER: flat art for the gold chevrons everywhere (they are the 3D art:
+  chev3d_* / chev58|80_*_gold3d in Hub AetherDecorate, Skins windows + minimap
+  ring + Pass3, Bars XP bar, Frames crest, ItemID stats) and the minimap ring
+  without its bevel. MOCKUP mock/flat_ring_chev.py -> out_flat_ring_chev.png:
+  flat ring = solid Aether-blue 8 px band, no bevel/shadow (round buttons stay
+  on top); A flat double chevrons (rounded strokes, soft dark edge), B single
+  chevrons, C chevrons on navy coins (B2 style). Recommended A. Waiting.
