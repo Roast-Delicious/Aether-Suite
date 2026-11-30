@@ -33,7 +33,7 @@ keep it installed: the other addons need it.
   AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.13    The Aether look for Blizzard's windows
+  AetherSkins        1.6.14    The Aether look for Blizzard's windows
                                and the minimap
 
 
