@@ -2552,3 +2552,35 @@ session notes = baseline; compare against it.
   -> out_winbtn_gold.png: A gold glyphs + blue box edge (recommended), B gold
   glyphs + gold edge. Code: AetherSkins_Pass2.lua WinButton (TEXT glyph color)
   and the close X in AetherSkins_Windows.lua Close(). Waiting for a pick.
+- RELEASE SHIPPED Nov 30 13:27 (user 13:26 "go with A"; merged gold-winbtn): Skins
+  1.7.1: close X (Windows.lua Close) and maximize/minimize (Pass2 WinButton)
+  glyphs Aether gold; box edges stay blue.
+
+## Nov 30, 2026 (13:28): session closed; AetherDev.zip made.
+GITHUB IS UP TO DATE (13:28). Push access: add_repo push was DENIED by the
+auto-mode check at 04:05, worked when retried at 04:30 (user "try git
+again"). If denied, retry once after the user asks.
+Today's releases (all on main): 04:33 Skins 1.6.14 (Buyback double label:
+OnUpdate watcher, confirmed fixed 07:58); 04:55 Hub 1.19.0 saved setups;
+06:41 Hub 1.20.0 copies/saves include key bindings + Edit Mode text;
+08:04 Pack 1.6.8 (stays open at vendors, Ammo heading at 0 arrows,
+reagent-bag R badge B1) + Hub 1.20.1 (confirmed 08:05/08:06); 08:15 Skins
+1.6.15 flat mail envelope; 09:04 Skins 1.7.0 + Hub 1.21.0 mail fly-in /
+20-min reminder glow / blue envelope (confirmed 09:10 via Play buttons);
+12:10 Hub 1.22.0 error catcher + Ledger 1.10.8 route turn-in fallback;
+13:20 Ledger 1.10.9 Skyborne race (Soup = High Order Skyborne, race 95,
+Alliance); 13:27 Skins 1.7.1 gold window-button glyphs.
+NEXT SESSION:
+0. Ask how Soup's route looks now (Ledger 1.10.9): several Alliance hubs?
+   Class & profession quests listed? If thin: the debug /run (two lines,
+   chat max 255 chars: set AetherLedger_Planner.debug, then /ledger route,
+   then debug=nil).
+1. Ask whether the gold window buttons (Skins 1.7.1) look right in game.
+2. Pending, NOT built: Ledger pop-up "Show Route" does nothing when there
+   is no route / the Hub page is already open: proposed OK instead of Show
+   Route, reword the Hub tooltip ("shows the route window"), or no pop-up on
+   Show Route Now. Waiting for the user's pick.
+3. Error catcher (Hub 1.22.0) is live: ask for Show Error Report if the
+   Help & Debug tab shows a count. Note: a /run typed by the user that
+   mentions "Aether" and errors gets recorded too.
+4. Old: route tuning questions from Nov 29 still open (see above).
