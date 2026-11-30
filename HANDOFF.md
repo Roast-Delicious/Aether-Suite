@@ -2483,3 +2483,8 @@ session notes = baseline; compare against it.
   then fades ~0.6 s); combat waits; Hub switches for fly-in + reminder.
   Reminder MOCKUP mock/mail_remind.py -> out_mail_remind(.mp4, _close.mp4):
   glow pad 18 px, alpha x2.4 (needed to read on bright wood). Waiting for go.
+- 08:48 USER: reminder glow should start big and shrink to the current size, then
+  fade; options: start at half the compass width, and "25%". Mock
+  mail_remind2.py -> out_mail_remind2.mp4 (A 140 px start, B a quarter of the
+  279 px compass = about the current 76 px glow, so B barely changes). Asked
+  whether "25%" meant 25% bigger than now. Waiting.
