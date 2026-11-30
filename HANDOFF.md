@@ -2424,3 +2424,11 @@ session notes = baseline; compare against it.
 - 07:55 USER: B revised: R centered in the disc, navy-blue fill, gold ring
   (mock/pack_reagent_r_b2.py: B1 deep navy 18,36,82; B2 brighter 28,58,128;
   R centered on its glyph box). Waiting for a pick.
+- 07:58-08:00 USER video: at a vendor the Pack flashes open 1 frame then closes
+  (confirmed frame by frame). Cause: MERCHANT_SHOW shows win, then Blizzard's bag
+  window OnShow -> Act("toggle") -> Toggle() next frame closes it. READY, NOT
+  SHIPPED (same branch pack-empty-ammo, Pack 1.6.8): merchantShowAt; a toggle
+  within 0.5 s of a vendor opening counts as open. pack_test: fails on old code;
+  B later at the vendor still closes. Also seen: Buyback label single now (fix
+  works); NPC target frame shows empty power bar "0 0%" (not raised further).
+  Reagent R: user picked B1 (deep navy 18,36,82 disc, gold ring, centered R).
