@@ -2446,3 +2446,5 @@ session notes = baseline; compare against it.
 - 08:08 USER: try A with colors flipped -> mock/mail_flat_a2.py,
   out_mail_flipped.png: A1 navy (19,38,70) envelope, gold edge + gold fold
   lines + gold flap outline; A2 same with a solid gold flap. Waiting for a pick.
+- 08:12 USER picked A1 (navy envelope, gold edge/folds/flap outline, 44x30 px =
+  ~29x20 units, left of the zone pill). DESIGN, NOT BUILT: waiting for go.
