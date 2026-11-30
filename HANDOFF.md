@@ -2356,3 +2356,5 @@ session notes = baseline; compare against it.
   ledger_routes_alliance_test +2 (Barrens in the fake world), planner test
   walk time x1.3. NOT DONE (proposed): extra cost for walking through the
   other faction's towns/checkpoints; known paths like Talondeep.
+- RELEASE SHIPPED Nov 29 21:08 (user 21:08 "go ahead with the build"; merged
+  fix-quest-directions): Ledger 1.10.6. Backup zip = the 19:36 build.
