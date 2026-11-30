@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (04:33)
+Last updated: November 30, 2026 (04:55)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.18.2    One window with every addon's settings
+  AetherHub          1.19.0    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -146,6 +146,13 @@ Psst: try clicking the Hub's title a few times.
     the lists after it logs in once with this version. Edit Mode and
     key bindings are Blizzard's: use an Account layout in Edit Mode,
     and untick Character Specific Key Bindings.
+    Save This Setup... keeps a named copy of your settings as they are
+    now (it asks for a name, like "Soup, Nov 30"). It shows up as
+    "Saved: <name>" under Copy from: and New characters start with: on
+    every character, and stays as it is until you save over it (it
+    asks first) or delete it. Delete Saved Setup... shows up when a
+    saved setup is picked under Copy from: (it asks first; no
+    character's settings change).
   Aether default settings (on Help & Debug): a fresh install of Aether
     starts with Soup's own setup, fitted to your screen (each window
     keeps its distance from the nearest screen edge). Class and

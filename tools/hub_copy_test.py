@@ -106,5 +106,45 @@ NAME="Roast"; PRINTED={}; AetherBarsDB={size=30}; AetherHubCharDB={x=1}
 SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
 ''')
 check(E('AetherBarsDB.size') == 30, "only the first login copies (an existing character is left alone)")
+
+# --- 5. saved setups (user, Nov 30 04:49): Soup saves a named copy, changes
+# her settings, and the saved copy stays; Jay copies it; delete removes it.
+L.execute(r"""
+NAME="Soup"; PRINTED={}; RELOADS=0
+date=function() return {month=11, day=30} end
+AetherBarsDB={size=55}; AetherBarsCharDB={size=55}; AetherHubCharDB={x=1}
+AetherHubCharsDB.pending=nil
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+DEFNAME = AetherHub_Copy.DefaultName()
+SKEY = AetherHub_Copy.Save("  Soup, Nov 30|  ")
+""")
+check(E('DEFNAME') == "Soup, Nov 30", "default name is name + date: " + str(E('DEFNAME')))
+check(E('SKEY') == "saved:Soup, Nov 30" and E('AetherHubCharsDB.saves["Soup, Nov 30"].data.AetherBars.size') == 55, "Save: cleaned name, this character's settings now")
+L.execute('AetherBarsDB.size=20; AetherBarsCharDB.size=20; EVENT("PLAYER_LOGOUT")')
+check(E('AetherHubCharsDB.chars["Soup-91"].data.AetherBars.size') == 20 and E('AetherHubCharsDB.saves["Soup, Nov 30"].data.AetherBars.size') == 55, "logout replaces Soup's snapshot, not the saved setup")
+check(E('AetherHub_Copy.Exists("Soup, Nov 30")') is True and E('AetherHub_Copy.Exists("nope")') is False, "Exists (asks before replacing)")
+lst = E('(function() local t={} for _,o in ipairs(AetherHub_Copy.List(false)) do t[#t+1]=o[2] end return table.concat(t,"|") end)()')
+check(lst.endswith("|Saved: Soup, Nov 30") and "Soup (" not in lst, "Soup's list: other characters, then her saved setup: " + lst)
+L.execute(r"""
+NAME="Jay"; PRINTED={}; RELOADS=0
+AetherBarsDB={size=40}; AetherBarsCharDB={size=40}; AetherHubCharDB={x=1}
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+JLIST = (function() local t={} for _,o in ipairs(AetherHub_Copy.List(false)) do t[#t+1]=o[2] end return table.concat(t,"|") end)()
+STARTED = AetherHub_Copy.Start("saved:Soup, Nov 30")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+""")
+check("Saved: Soup, Nov 30" in E('JLIST') and "Soup (" in E('JLIST'), "Jay sees Soup and the saved setup: " + E('JLIST'))
+check(E('STARTED') is True and E('AetherBarsDB.size') == 55 and E('AetherBarsCharDB.size') == 55, "Jay copies the saved setup (55), not Soup's latest (20)")
+check(any('settings copied from the saved setup "Soup, Nov 30"' in p for p in E('PRINTED').values()), "chat names the saved setup")
+L.execute(r"""
+AetherHub_Copy.SetNewFrom("saved:Soup, Nov 30")
+NAME="Fresh"; PRINTED={}; AetherBarsDB={size=30}; AetherBarsCharDB=nil; AetherHubCharDB=nil
+SESSION(); LOADED("AetherBars")
+""")
+check(E('AetherBarsDB.size') == 55, "a new character can start from a saved setup")
+L.execute('EVENT("PLAYER_LOGIN"); DEL = AetherHub_Copy.Delete("saved:Soup, Nov 30"); NOTDEL = AetherHub_Copy.Delete("Jay-91")')
+check(E('DEL') is True and E('AetherHubCharsDB.saves["Soup, Nov 30"]') is None and E('AetherHubCharsDB.newFrom') is None, "Delete removes it (and the new-character pick)")
+check(E('NOTDEL') is False and E('AetherHubCharsDB.chars["Jay-91"]') is not None, "Delete never touches a character")
+check(E('AetherHub_Copy.Save("   ")') is None, "blank name saves nothing")
 print("ALL OK" if ok else "SOME FAILED")
 raise SystemExit(0 if ok else 1)
