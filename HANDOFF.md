@@ -20,6 +20,8 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
 - Deliver the suite as one zip, AetherAddons.zip, built from the repo
   root (`zip -qr9 AetherAddons.zip Aether*`). Never write into the
   user's folders; read access only.
+- NO backup zip of the previous build (user, Nov 29 21:09: "I do my own
+  backups. no need to provide them"). Send only AetherAddons.zip.
 - AetherAddons-README.txt sits at the zip's top level: CRLF line
   endings, lines of 74 characters or fewer (the Win+R command line is
   the one exception and must not change). Update it with every change,
