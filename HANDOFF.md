@@ -2432,3 +2432,8 @@ session notes = baseline; compare against it.
   B later at the vendor still closes. Also seen: Buyback label single now (fix
   works); NPC target frame shows empty power bar "0 0%" (not raised further).
   Reagent R: user picked B1 (deep navy 18,36,82 disc, gold ring, centered R).
+- RELEASE SHIPPED Nov 30 08:04 (user 08:02 "go"; merged pack-empty-ammo): Pack
+  1.6.8 (Ammo heading at 0 arrows, stays open at a vendor, reagent-bag R badge:
+  13x13 frame TOPRIGHT -2,-2, level +4, AetherHub/Media/pack_rbadge.tga from
+  tools/gen_pack_rbadge.py, deep navy 18,36,82 + gold ring 0.8/13 + R) and Hub
+  1.20.1 (texture only). pack_class_test REAGENTBAG + HUNTER0 checks.
