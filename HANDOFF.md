@@ -2377,3 +2377,4 @@ session notes = baseline; compare against it.
   SetAlpha. READY, NOT SHIPPED (branch fix-buyback-label, pushed;
   Skins 1.6.14): WatchTabText = one OnUpdate watcher, re-zeroes Blizzard
   tab labels while their tab IsVisible. skins_windows_test +2 (fails on old code).
+- RELEASE SHIPPED Nov 30 04:33 (user 04:32 "go"; merged fix-buyback-label): Skins 1.6.14.
