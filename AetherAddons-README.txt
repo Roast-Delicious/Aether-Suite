@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (08:04)
+Last updated: November 30, 2026 (08:15)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.20.1    One window with every addon's settings
+  AetherHub          1.20.2    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -33,7 +33,7 @@ keep it installed: the other addons need it.
   AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.14    The Aether look for Blizzard's windows
+  AetherSkins        1.6.15    The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -1115,7 +1115,8 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     bottom chevron, then a navy pill with the zone name and the clock.
     A yellow zone name turns Aether gold; other zone colors (friendly,
     hostile, contested) stay. The clock and zone name work as before,
-    and the mail icon sits just left of the pill.
+    and the mail icon sits just left of the pill: a flat navy envelope
+    with gold edges, shown when you have mail.
   - Hidden: the calendar button (the sun opens it), the addon button
     with the "1" (AetherHub's own button is on the ring), and Forever's
     own coordinates under the minimap (the Aether pill shows them).
