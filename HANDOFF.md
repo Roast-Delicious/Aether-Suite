@@ -22,10 +22,17 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
   user's folders; read access only.
 - NO backup zip of the previous build (user, Nov 29 21:09: "I do my own
   backups. no need to provide them"). Send only AetherAddons.zip.
-- AetherAddons-README.txt sits at the zip's top level: CRLF line
-  endings, lines of 74 characters or fewer (the Win+R command line is
-  the one exception and must not change). Update it with every change,
-  including the version table.
+- THREE text files sit at the zip's top level (Nov 30 16:42, user approved
+  the new-user README): AetherAddons-README.txt (short, for new users:
+  install, first five minutes, the Hub's tabs, tips, turning things off,
+  getting help; version table), AetherAddons-Reference.txt (the Hub tab by
+  tab + every addon in detail with commands; no history, no design notes),
+  AetherAddons-NPC-Refresh.txt (the optional Win+R task, with a plain
+  explanation of the command). CRLF line endings, lines of 74 characters
+  or fewer (the Win+R command line is the one exception and must not
+  change). Update README + Reference with every change, including the
+  version table and both "Last updated" stamps. Never mention people
+  (Soup, Jay), dates of decisions, old names or "as before" in them.
 - Bump the version in each changed addon's .toc and the README table.
 - NEVER build (no AetherAddons.zip, no new features in the code) until
   the user explicitly says to go ahead and build. Approving a design
@@ -2679,3 +2686,33 @@ changes).
   until this ships.
 - RELEASE SHIPPED Nov 30 16:08 (user 16:07 "go"; merged fix-coin-color): Skins 1.7.3
   (+ the user's Hub 1.23.1 imported at 16:05).
+- 16:16 USER: draft a new-user README + assess the Hub ("a million options").
+  README drafted as a Claude doc (https://claude.ai/artifact/WAZDJivs1jJdBDbhkSroa2);
+  user 16:31 "read me looks great". Hub: ~140 controls on 7 tabs. Fold mockups
+  mock/hub_fold.py (out_fold_compare/A/A_zoom/A_tabs.png): A "More options (n)"
+  link per band (recommended), B one Show all switch, C one Fine-tuning band,
+  D folding band headers. 16:30 the Friends error again = still running Skins
+  1.7.2 (line 268 is the old WHITE call); zip re-sent.
+- 16:35 USER "looks good. go ahead" = option A everywhere + the README.
+  RELEASE SHIPPED Nov 30 16:42: Hub 1.24.0 + README split.
+  * AddMore(page, key, n, build, label) in AetherHub.lua: blue arrow + "More
+    options (n)" (or the label; n nil = live content, no count); click toggles
+    hubDB.open[key] and AetherHub_RebuildPage(page.name); open shows "Fewer
+    options" / "Hide <label>". Count(page) in every Add* control; fold.made is
+    checked against n in tools/hub_fold_test.py. Keys: bars chat meter xp
+    frames portraits framefade coords npcs suggest route special profs tracker
+    marks details bags itemid minimap setups dev.
+  * Merged: "Aether panels behind your bars and chat" (sends bars + chat trim).
+    Dropped the Undo Last Align button (/cb align undo stays). Play Mail
+    buttons + Learned data + reports/memory/dump/ItemID debug -> Developer
+    tools fold on Help & Debug. Help & Debug order: Errors, Your setups,
+    Versions, Developer tools, Output. "Aether starts with Soup's setup" note
+    replaced (no names).
+  * Quests & Mobs: the route, class/profession quests and professions FOLD on
+    the tab for now. Moving them into the route window was proposed but needs
+    its own mockup first (not done).
+  * Tests: hub_pages/debug/route tests open every fold (AetherHubDB.open);
+    new hub_fold_test. Pre-existing failures unchanged (itemid_test2/51,
+    names_test2-10, meter_test2, ledger_full_test need old uploads/files).
+  * ASK IN GAME: how the fold reads; whether any folded setting should be up
+    front; Skins 1.7.3 installed (Help & Debug versions) and the coin buttons.
