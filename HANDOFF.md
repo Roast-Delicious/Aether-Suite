@@ -2528,3 +2528,12 @@ session notes = baseline; compare against it.
   pick: OK instead of Show Route when there is no route; and/or reword the Hub
   tooltip / skip the pop-up. Chat log also had "Interface action failed because
   of an AddOn" (asked what was clicked).
+- 12:05-12:08 USER: wants Aether to catch error messages "a light way": no pop-ups,
+  no chat, a count on the Help & Debug tab, Show Error Report. RELEASE SHIPPED
+  Nov 30 12:10 (user 12:08 "go ahead"; merged error-catcher incl.
+  route-turnin-fallback): Hub 1.22.0 (AetherHub_Errors: seterrorhandler wrapper
+  keeps the old handler, records only errors mentioning Aether;
+  ADDON_ACTION_BLOCKED/FORBIDDEN for Aether*; AetherHubDB.errors {list (50,
+  dedupe by kind|text, count), unseen}; tab label "Help & Debug (n)" red;
+  Show Error Report (clears unseen) + Clear Errors...) and Ledger 1.10.8 (route
+  turn-in fallback). hub_debug_test +11. Pop-up OK/tooltip fix NOT built (no pick).
