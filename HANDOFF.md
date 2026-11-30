@@ -2677,3 +2677,5 @@ changes).
   skins_pass2_test +1 (fails on old code; the mock's SetVertexColor is lenient,
   which is why 1.7.2's tests passed). Every window with a coin button errors
   until this ships.
+- RELEASE SHIPPED Nov 30 16:08 (user 16:07 "go"; merged fix-coin-color): Skins 1.7.3
+  (+ the user's Hub 1.23.1 imported at 16:05).
