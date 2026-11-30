@@ -2411,3 +2411,8 @@ session notes = baseline; compare against it.
   ShowEditModeText with the layout. ActiveEditModeExport/ShowEditModeText/
   EDIT_MODE_HOW now forward-declared. hub_copy_test +11. Saves made before this
   have no binds/layout (chat says so): user should re-save "Soup, Nov 30".
+- 07:48 USER: out of arrows -> can no longer see how many stacks to buy. Cause:
+  Ammo section hides with 0 items, taking the "buy N stacks" heading with it.
+  READY, NOT SHIPPED (branch pack-empty-ammo, Pack 1.6.8): keep the Ammo
+  heading for UsesAmmo() even when empty ("Arrows: 0 ... buy 12 stacks to fill",
+  red). pack_class_test HUNTER0 scenario (fails on old code).
