@@ -2378,3 +2378,13 @@ session notes = baseline; compare against it.
   Skins 1.6.14): WatchTabText = one OnUpdate watcher, re-zeroes Blizzard
   tab labels while their tab IsVisible. skins_windows_test +2 (fails on old code).
 - RELEASE SHIPPED Nov 30 04:33 (user 04:32 "go"; merged fix-buyback-label): Skins 1.6.14.
+- 04:46 USER: Copy from only lists Jay (on Soup); wants to save Soup's version and reuse it
+  on Jay. Explained: list skips you; Soup snapshot taken every logout + on the
+  Debug page, so Jay -> Copy from: Soup already works. 04:49 user picked A
+  (DESIGN, NOT BUILT, waiting for go): "Save This Setup..." button (name box,
+  default "<Name>, <Mon> <day>") -> AetherHubCharsDB.saves[name] = same COPY
+  spec data; Copy from lists characters, then "Saved: <name>" (on every char,
+  incl. the saver); same name asks to replace; "Delete Saved Setup..." (faint
+  red, asks) only when a saved setup is picked; New characters start with:
+  lists saves too. Not picked: B (in-game "Make This the Aether Default"),
+  D (regenerate AetherHub_Defaults from SavedVariables).
