@@ -67,6 +67,10 @@ check("Appearance" not in texts and "GENERAL" not in texts and "ADDONS" not in t
 # old names still open the right page
 L.execute('SlashCmdList.AETHERHUB("frames")'); check(L.eval('AetherHubDB.lastPage') == "Frames", "/hub frames -> Unit Frames")
 L.execute('AetherHub_Toggle("AetherSkins")'); check(L.eval('AetherHubDB.lastPage') == "Look", "old page name AetherSkins -> Window Look")
+# Nov 30: the mail animations' switches and try-it buttons on Window Look
+lt = list(L.eval('ALLTEXT').values())
+for t in ["New mail flies in to the envelope", "Mail reminder glow every 20 minutes", "Play Mail Fly-In", "Play Mail Reminder"]:
+    check(t in lt, "Window Look: " + t)
 # new controls -> slash commands (each page opened first, so its controls read their values)
 PAGE_OF = {"AETHERFRAMES": "Frames", "AETHERLEDGER": "Quests", "AETHERPACK": "Bags"}
 for label, want in [("Target of target under the target frame", "AETHERFRAMES tot off"),

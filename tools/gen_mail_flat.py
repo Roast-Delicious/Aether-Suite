@@ -1,28 +1,32 @@
-# Minimap mail icon, flat (user picked A1, Nov 30 08:12): navy envelope with
-# gold edge, gold folds and gold flap outline. Same drawing as
-# mock/mail_flat_a2.py. -> AetherHub/Media/mail_flat.tga (128x64; the
-# envelope fills texcoords 17/128 .. 111/128 with a 1 px margin, drawn at 30x20 UI units).
-import struct, numpy as np
-from PIL import Image, ImageDraw
-S = 8
-GOLD, NAVY = (255, 176, 0, 255), (19, 38, 70, 255)
-W, H = 92, 62                      # the envelope, in texture pixels (1 px margin)
-im = Image.new('RGBA', (128 * S, 64 * S), (0, 0, 0, 0))
-d = ImageDraw.Draw(im)
-ox, oy = 18 * S, 1 * S
-lw = 1.6 * S * (H / 30)            # mockup: 1.6 px at 30 px tall
-r = H * S * 0.14
-x0, y0, x1, y1 = ox + lw / 2, oy + lw / 2, ox + W * S - 1 - lw / 2, oy + H * S - 1 - lw / 2
-d.rounded_rectangle((x0, y0, x1, y1), r, fill=NAVY, outline=GOLD, width=int(lw))
-bw, bh = x1 - x0, y1 - y0
-d.line((x0 + r * 0.5, y1 - r * 0.5, x0 + bw * 0.40, y0 + bh * 0.54), fill=GOLD, width=int(lw * 0.8))
-d.line((x1 - r * 0.5, y1 - r * 0.5, x0 + bw * 0.60, y0 + bh * 0.54), fill=GOLD, width=int(lw * 0.8))
-tri = [(x0 + lw * 0.6, y0 + lw * 0.6), (x1 - lw * 0.6, y0 + lw * 0.6), (x0 + bw / 2, y0 + bh * 0.62)]
-d.line(tri + [tri[0]], fill=GOLD, width=int(lw), joint="curve")
-small = np.asarray(im.resize((128, 64), Image.LANCZOS))
-bgra = small[::-1][..., [2, 1, 0, 3]]
-hdr = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 128, 64, 32, 8)
-with open('/home/claude/brand/AetherHub/Media/mail_flat.tga', 'wb') as fh:
-    fh.write(hdr); fh.write(bgra.tobytes())
-Image.fromarray(small).resize((512, 256), Image.NEAREST).save('/home/claude/aether-suite/mock/out_mail_flat_tex.png')
+# Minimap mail art (user, Nov 30): the flat A1 envelope from tools/mail_art.py
+# (folds end on the flap, see-through pixels carry the edge color).
+#   mail_flat.tga       blue edge, the envelope that stays (08:16 blue)
+#   mail_flat_gold.tga  gold edge, the fly-in starts gold and fades to blue
+#   mail_glow.tga       soft gold-white glow (tinted gold in game), canvas =
+#                       envelope + a 13-unit pad (56x46 units at rest)
+# Envelopes: 512x256, the envelope fills texcoords 72/512..440/512,
+# 4/256..252/256 (368x248 px, so the 5x pop-up stays sharp).
+import struct, sys, numpy as np
+sys.path.insert(0, '/home/claude/aether-suite/tools')
+from PIL import Image
+from mail_art import envelope, glow, BLUE, GOLD, bleed
+MEDIA = '/home/claude/brand/AetherHub/Media/'
+def write_tga(path, im):
+    a = np.asarray(im.convert('RGBA'))
+    h, w = a.shape[:2]
+    bgra = a[::-1][..., [2, 1, 0, 3]]
+    with open(path, 'wb') as fh:
+        fh.write(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)); fh.write(bgra.tobytes())
+for name, edge in (('mail_flat', BLUE), ('mail_flat_gold', GOLD)):
+    canvas = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
+    env = envelope(368, 248, edge)
+    canvas.paste(env, (72, 4))
+    write_tga(MEDIA + name + '.tga', bleed(canvas))
+# the glow: envelope 30x20 + 13 pad -> 56x46 units, drawn on 128x128
+g = glow(30 * 4, 20 * 4, 13 * 4, color=(255, 255, 255, 255), blur=13 * 4 * 0.45)
+m = np.asarray(g.getchannel('A')).astype(np.float32)
+m = np.clip(m * 2.4, 0, 255)                  # the reminder's strength ("today's level")
+im = Image.new('RGBA', g.size, (255, 255, 255, 0)); im.putalpha(Image.fromarray(m.astype(np.uint8)))
+write_tga(MEDIA + 'mail_glow.tga', im.resize((128, 128), Image.LANCZOS))
+Image.open(MEDIA + 'mail_flat.tga').save('/home/claude/aether-suite/mock/out_mail_tex_blue.png')
 print("ok")

@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (08:15)
+Last updated: November 30, 2026 (09:04)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.20.2    One window with every addon's settings
+  AetherHub          1.21.0    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -33,7 +33,7 @@ keep it installed: the other addons need it.
   AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.6.15    The Aether look for Blizzard's windows
+  AetherSkins        1.7.0     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -1116,7 +1116,13 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     A yellow zone name turns Aether gold; other zone colors (friendly,
     hostile, contested) stay. The clock and zone name work as before,
     and the mail icon sits just left of the pill: a flat navy envelope
-    with gold edges, shown when you have mail.
+    with blue edges, shown when you have mail.
+  - New mail (and logging in with unread mail, not a /reload): a gold
+    envelope pops up above the middle of the screen with a gold glow,
+    flies to its spot beside the pill turning blue, and lands with a
+    glow flash. While the mail stays unread, every 20 minutes a soft
+    gold glow sweeps in onto the envelope. Both wait until combat ends.
+    Switches and Play buttons for each: AetherHub > Window Look.
   - Hidden: the calendar button (the sun opens it), the addon button
     with the "1" (AetherHub's own button is on the ring), and Forever's
     own coordinates under the minimap (the Aether pill shows them).

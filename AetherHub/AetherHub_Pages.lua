@@ -780,6 +780,21 @@ BUILDERS.Look = function(p)
             function() return AetherSkins_Light or "auto" end,
             function(v) Run("AETHERSKINS", v) end,
             "The sun or moon on the minimap ring follows the game's clock, or stays on day or night until you change it back.")
+        -- the mail envelope's animations (user, Nov 30 08:59)
+        AddCheck(p, "New mail flies in to the envelope",
+            function() return db().mailFly ~= false end,
+            function(v) Run("AETHERSKINS", "mail fly " .. (v and "on" or "off")) end, nil, nil,
+            function() return db().minimap ~= false end,
+            "When new mail comes in (or you log in with unread mail), a gold envelope pops up above the middle of the screen and flies to its spot beside the zone pill, turning blue. Not after a /reload. Waits until combat ends.")
+        AddCheck(p, "Mail reminder glow every 20 minutes",
+            function() return db().mailRemind ~= false end,
+            function(v) Run("AETHERSKINS", "mail remind " .. (v and "on" or "off")) end, nil, nil,
+            function() return db().minimap ~= false end,
+            "While you have unread mail, a soft gold glow sweeps in onto the envelope every 20 minutes, then fades. Waits until combat ends.")
+        AddButtons(p, {
+            { "Play Mail Fly-In", function() Run("AETHERSKINS", "mail fly") end, "Plays the new-mail fly-in now, to see it." },
+            { "Play Mail Reminder", function() Run("AETHERSKINS", "mail glow") end, "Plays the 20-minute reminder glow now, to see it." },
+        })
     end
     AddCheck(p, "AetherHub button on the minimap",
         function() return not HubDB().minimapHidden end,
