@@ -53,6 +53,24 @@ s = plan((1424, 0.50, 0.70), (1437, 0.10, 0.60))
 expect("Southshore -> Menethil: no boat back that way (one-way loop)", [x for x in s if "Menethil" in x and x.startswith("ride")], [])
 s = plan((1453, 0.5, 0.5), (1453, 0.65, 0.45))
 expect("a short walk stays a walk", [x.split(":")[0] for x in s], ["walk"])
+L.execute('FACTION = "Alliance"')
+# Nov 29 (user screenshot): at Stormwind's flight master with Menethil known,
+# it sent Soup to fly to Wetlands and take the slow three-port boat.
+L.execute('''AetherPathfinder_API = { FlightMasters = function() return {
+  { name = "Dungar Longdrink", map = 1453, x = 0.71, y = 0.72, known = true },
+  { name = "Shellei Brondir", map = 1437, x = 0.09, y = 0.60, known = true },
+  { name = "Caylais Moonfeather", map = 1439, x = 0.36, y = 0.45, known = false },
+} end }''')
+s = plan((1453, 0.71, 0.72), (1439, 0.6, 0.6))
+expect("at the Stormwind flight master -> Darkshore: Harbor boat, no flight to Wetlands", s[:2],
+       ["walk: Go to the Auberdine boat in Stormwind Harbor (Stormwind City 22, 57)", "ride: Take the boat to Auberdine"])
+expect("... and no flight at all on the way", [x for x in s if x.startswith("fly")], [])
+s = plan((1453, 0.71, 0.72), (1437, 0.5, 0.5))
+expect("Stormwind -> deep in Wetlands: still flies (long trip, known path)", [x for x in s if x.startswith("fly")],
+       ["fly: Fly to Wetlands (Shellei Brondir)"])
+s = plan((1453, 0.71, 0.72), (1453, 0.40, 0.70))
+expect("short walk across Stormwind: walk, no flight", [x.split(":")[0] for x in s], ["walk"])
+L.execute('AetherPathfinder_API = nil')
 L.execute('FACTION = "Horde"')
 s = plan((1453, 0.5, 0.5), (1439, 0.4, 0.5))
 expect("Horde: no Alliance boats offered", s, ["(none) no zeppelin, boat or skyship route known to Darkshore"])

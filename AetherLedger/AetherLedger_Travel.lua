@@ -77,12 +77,23 @@ local TRANSPORTS = {
       a = { "Zephras Isle", 65.8, 83.8, "the Alliance skydock in Valanaar", "Valanaar" },
       b = { 1416, 12.8, 51.2, "the skyship dock at Dalaran", "Dalaran" } },
 }
-local RIDE_YARDS = 300        -- what a ride "costs", compared with walking (waiting, docking)
 local LANDED_YARDS = 150      -- off a ride on the same continent: this close to where it docks
 
 local ARRIVED_YARDS = 20      -- close enough to the quest giver
 local REACHED_YARDS = 35      -- close enough to a flight master or dock
-local FLY_RATIO = 0.6         -- fly when walk-to-flight + walk-from-landing is under 60% of walking all the way
+local FLY_RATIO = 0.75        -- fly (or ride on the same continent) only when it takes under 75% of the time of walking
+-- Routes are compared in TIME (user, Nov 29: from Stormwind's flight master
+-- it sent Soup on a flight to Wetlands and the slow three-port boat instead
+-- of the Stormwind Harbor boat, because flying and the extra stop were free).
+local RUN_SPEED, MOUNT_SPEED, FLY_SPEED = 7, 10.5, 25   -- yards per second (flights: straight line, so a bit slow)
+local TAXI_SECONDS = 20       -- talking to the flight master, take-off and landing
+local RIDE_SECONDS = 240      -- a boat, zeppelin or skyship: waiting plus sailing
+local STOP_SECONDS = 180      -- each extra port it calls at on the way ("stay aboard past ...")
+local function GroundSpeed()
+    local level = UnitLevel and UnitLevel("player") or 1
+    return level >= 40 and MOUNT_SPEED or RUN_SPEED
+end
+local function RideTime(t) return RIDE_SECONDS + (t.via and STOP_SECONDS or 0) end
 
 local function MapName(map)
     if type(map) == "string" then return map end
@@ -192,16 +203,19 @@ local function Landing(flights, to, toMap)
 end
 
 -- How a trip over land from "from" to "to" goes: by flight when walking to a
--- known flight master and from the landing is clearly shorter than walking.
--- Returns the yards you walk, and the two flight masters if it flies.
+-- known flight master, flying, and walking from the landing clearly beats
+-- walking all the way. Returns the seconds it takes, and the two flight
+-- masters (plus the yards to the first) if it flies.
 local function LandLeg(from, to, flights, toMap)
-    local direct = Dist(from, to)
+    local speed = GroundSpeed()
+    local walk = Dist(from, to) / speed
     local fs, toFs = Nearest(flights, from)
     local ft, fromFt = Landing(flights, to, toMap)
-    if fs and ft and fs ~= ft and toFs + fromFt < direct * FLY_RATIO then
-        return toFs + fromFt, fs, toFs, ft
+    if fs and ft and fs ~= ft then
+        local fly = (toFs + fromFt) / speed + Dist(fs.w, ft.w) / FLY_SPEED + TAXI_SECONDS
+        if fly < walk * FLY_RATIO then return fly, fs, toFs, ft end
     end
-    return direct
+    return walk
 end
 
 -- Steps to get from spot "from" to spot "to" on the same continent.
@@ -255,7 +269,7 @@ local function Plan(dest)
     local best
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == here.inst and r.toW.inst == target.inst then
-            local cost = LandLeg(here, r.fromW, flights) + RIDE_YARDS + LandLeg(r.toW, target, flights, dest.map)
+            local cost = LandLeg(here, r.fromW, flights) + RideTime(r.t) + LandLeg(r.toW, target, flights, dest.map)
             -- on the same continent a ride must clearly win (FLY_RATIO), like a flight
             local beats = not bestCost or (sameLand and cost < bestCost * FLY_RATIO) or (not sameLand and cost < bestCost)
             if beats then best, bestCost = r, cost end
@@ -575,11 +589,6 @@ AetherLedger_Travel = {}
 -- Booty Bay, fly to Sentinel Hill"). Same choices as the directions (Plan):
 -- one ride at most, flights you know. from/to: { map, x, y } (0-1);
 -- from nil = where you are. Returns seconds, words; nil if no way is known.
-local RUN_SPEED, MOUNT_SPEED, FLY_SPEED, RIDE_SECONDS = 7, 10.5, 25, 240
-local function GroundSpeed()
-    local level = UnitLevel and UnitLevel("player") or 1
-    return level >= 40 and MOUNT_SPEED or RUN_SPEED
-end
 local function Short(name) return (tostring(name or "?"):gsub(",.*$", "")) end
 local function PlaceName(map, x, y, fallback)
     if C_MapExplorationInfo and C_MapExplorationInfo.GetExploredAreaIDsAtPosition and C_Map.GetAreaInfo and CreateVector2D then
@@ -596,12 +605,9 @@ AetherLedger_Travel.World = function(map, x, y) return World(map, x, y) end
 AetherLedger_Travel.Flights = function() return KnownFlights() end
 
 local function LandTime(from, to, flights, toMap, toName)
-    local walk, fs, toFs, ft = LandLeg(from, to, flights, toMap)
-    if fs then
-        return toFs / GroundSpeed() + Dist(fs.w, ft.w) / FLY_SPEED + (walk - toFs) / GroundSpeed(),
-            "fly to " .. Short(PlaceName(ft.map, ft.x, ft.y, toName or MapName(ft.map)))
-    end
-    return walk / GroundSpeed(), nil
+    local t, fs, _, ft = LandLeg(from, to, flights, toMap)
+    if fs then return t, "fly to " .. Short(PlaceName(ft.map, ft.x, ft.y, toName or MapName(ft.map))) end
+    return t, nil
 end
 
 function AetherLedger_Travel.Trip(from, to, toName, flights)
@@ -616,7 +622,7 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
         if r.fromW.inst == a.inst and r.toW.inst == b.inst then
             local t1, w1 = LandTime(a, r.fromW, flights)
             local t2, w2 = LandTime(r.toW, b, flights, to.map, toName)
-            local t = t1 + RIDE_SECONDS + t2
+            local t = t1 + RideTime(r.t) + t2
             if not best or (sameLand and t < best * FLY_RATIO) or (not sameLand and t < best) then
                 best = t
                 local words = { r.t.kind .. " to " .. r.to[5] }
