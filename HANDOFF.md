@@ -2593,3 +2593,7 @@ NEXT SESSION:
 - 13:31 USER: B with navy rings? mock/winbtn_coins.py -> out_winbtn_coins(.png,
   _actual.png): B gold rings, B1 dark navy (10,18,36), B2 navy-blue (40,80,150);
   hover still fills gold. Waiting for a pick.
+- 13:34 USER picked B2 (round coin buttons, navy fill, navy-blue ring 40,80,150,
+  gold glyphs incl. minimize; hover fills gold with a navy glyph). DESIGN, NOT
+  BUILT: waiting for go. Also 13:34: Aether caught an error, user getting the
+  Show Error Report output.
