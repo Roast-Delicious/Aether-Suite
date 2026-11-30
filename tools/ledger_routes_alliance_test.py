@@ -17,8 +17,9 @@ WORLD = {
   [1424] = { 0, 9000, 0, 2000 },     -- Hillsbrad Foothills
   [1439] = { 1, 0, 0, 2000 },        -- Darkshore
   [1438] = { 1, -4000, -3000, 2000 },-- Teldrassil
+  [1413] = { 1, 4000, -9000, 8000 }, -- The Barrens (Ratchet ~8500 yd from Auberdine)
 }
-NAMES = { [1453]="Stormwind City", [1426]="Dun Morogh", [1437]="Wetlands", [1424]="Hillsbrad Foothills", [1439]="Darkshore", [1438]="Teldrassil" }
+NAMES = { [1453]="Stormwind City", [1426]="Dun Morogh", [1437]="Wetlands", [1424]="Hillsbrad Foothills", [1439]="Darkshore", [1438]="Teldrassil", [1413]="The Barrens" }
 C_Map = {
   GetWorldPosFromMapPos = function(m, v) local w = WORLD[m]; if not w then return nil end
     return w[1], CreateVector2D(w[2] + v.x * w[4], w[3] + v.y * w[4]) end,
@@ -70,6 +71,17 @@ expect("Stormwind -> deep in Wetlands: still flies (long trip, known path)", [x 
        ["fly: Fly to Wetlands (Shellei Brondir)"])
 s = plan((1453, 0.71, 0.72), (1453, 0.40, 0.70))
 expect("short walk across Stormwind: walk, no flight", [x.split(":")[0] for x in s], ["walk"])
+# Nov 29 (user): from Auberdine, Ratchet known: flying there wins for a spot
+# well inside its reach, walking for one much nearer Auberdine
+L.execute('''AetherPathfinder_API = { FlightMasters = function() return {
+  { name = "Caylais Moonfeather", map = 1439, x = 0.36, y = 0.45, known = true },
+  { name = "Bragok", map = 1413, x = 0.685, y = 0.81, known = true },
+} end }''')
+s = plan((1439, 0.33, 0.42), (1413, 0.55, 0.6))
+expect("Auberdine -> Barrens spot 2,000 yd from Ratchet (9,200 from Auberdine): fly to Ratchet",
+       [x for x in s if x.startswith("fly")], ["fly: Fly to The Barrens (Bragok)"])
+s = plan((1439, 0.33, 0.42), (1413, 0.12, 0.85))
+expect("Auberdine -> spot 5,300 yd away, 4,500 from Ratchet: walking is still faster", [x.split(":")[0] for x in s], ["walk"])
 L.execute('AetherPathfinder_API = nil')
 L.execute('FACTION = "Horde"')
 s = plan((1453, 0.5, 0.5), (1439, 0.4, 0.5))

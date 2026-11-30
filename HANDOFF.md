@@ -2337,3 +2337,22 @@ session notes = baseline; compare against it.
   ledger_planner_test +3 (2 fail on old code).
 - RELEASE SHIPPED Nov 29 19:36 (user 19:35 "go"; merged fix-planner-green-quests):
   Ledger 1.10.5. Backup zip = the 19:00 build.
+- 20:49-21:05 USER: Deepmoss Spider Eggs directions took Soup from Southshore
+  by boat to Auberdine, then a ~5K yd run through Ashenvale and the Barrens
+  past Horde checkpoints; "could have flown Auberdine -> Ratchet".
+  Findings: (1) GoToQuest (unfinished) used GetNextWaypoint / the home zone's
+  GetQuestsOnMap = Barrens corner (.31,.04 / .27,.03), never our Plan
+  objective (Stonetalon 61.4, 53.7, Windshear Crag). (2) straight-line walks
+  + FLY_RATIO .75 (from 1.10.4) favored walking. Geometry note: Auberdine ->
+  Ratchet ~8.5K yd, so flying via Ratchet only wins for spots well inside
+  Ratchet's reach; the user's real alternative is probably Astranaar +
+  Talondeep Path (unverified; Ledger knows no tunnels).
+  READY, NOT SHIPPED (branch fix-quest-directions, Ledger 1.10.6):
+  TurnInSpot(homeFirst): your map (and parents) -> PlanObjective ->
+  GetNextWaypoint -> home/turn-in zones; turn-ins unchanged (waypoint first).
+  Travel: WALK_DETOUR 1.3 on every walked yard, FLY_RATIO .75 -> .95.
+  NEW test ledger_goto_test (4; 2 fail on old code). NOTE: tracker_look_test's
+  GoToQuest/GoToTurnIn checks are SKIPPED (it doesn't load AetherLedger.lua).
+  ledger_routes_alliance_test +2 (Barrens in the fake world), planner test
+  walk time x1.3. NOT DONE (proposed): extra cost for walking through the
+  other faction's towns/checkpoints; known paths like Talondeep.

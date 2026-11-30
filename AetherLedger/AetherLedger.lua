@@ -902,11 +902,21 @@ local function OnMap(qid, map)
         end
     end
 end
+-- Where an unfinished quest's objective is, from our data (AetherLedger_Plan).
+local function PlanObjective(qid)
+    local p = AetherLedger_Plan and AetherLedger_Plan[qid]
+    if p and p[2] and p[2] ~= 0 then return p[2], p[3] / 100, p[4] / 100 end
+end
 local function TurnInSpot(qid, homeFirst)
     local Q = C_QuestLog
-    if Q.GetNextWaypoint then
+    local function Waypoint()
+        if not Q.GetNextWaypoint then return end
         local ok, map, x, y = pcall(Q.GetNextWaypoint, qid)
         if ok and type(map) == "number" and map > 0 and type(x) == "number" and type(y) == "number" then return map, x, y end
+    end
+    if not homeFirst then
+        local m, x, y = Waypoint()
+        if m then return m, x, y end
     end
     local tried = {}
     local function Try(map)
@@ -921,6 +931,17 @@ local function TurnInSpot(qid, homeFirst)
         local info = here and C_Map.GetMapInfo(here)
         here = info and info.parentMapID
         if not here or (info.mapType and info.mapType <= 2) then break end
+    end
+    if homeFirst then
+        -- not on your map: our own objective spot beats the game's quest
+        -- area elsewhere, which can be the edge of a neighboring zone (user,
+        -- Nov 29: Deepmoss Spider Eggs sent Soup to the Barrens' northwest
+        -- corner and through the Horde checkpoints; the eggs are in
+        -- Windshear Crag, Stonetalon)
+        local m, x, y = PlanObjective(qid)
+        if m then return m, x, y end
+        m, x, y = Waypoint()
+        if m then return m, x, y end
     end
     local z = AetherLedger_Zones and AetherLedger_Zones[qid]
     if z then
