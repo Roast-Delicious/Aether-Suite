@@ -120,6 +120,15 @@ L.execute('ToggleAllBags(); Fire()')
 print("B again -> pack:", L.eval('AetherPackFrame.shown'))
 L.execute('AetherPackFrame:Hide(); OpenAllBags(); ContainerFrameCombinedBags:Show(); Fire()')
 print("vendor auto-open -> pack:", L.eval('AetherPackFrame.shown'))
+# Nov 30 08:00 (user video): at a vendor the Pack flashed open, then closed.
+# We show it on MERCHANT_SHOW and Blizzard's bag window toggles it shut.
+L.execute('AetherPackFrame:Hide(); NOW=100; EV.OnEvent(EV,"MERCHANT_SHOW"); ContainerFrameCombinedBags:Show(); Fire()')
+print("vendor opens (event + Blizzard bag window) -> pack:", L.eval('AetherPackFrame.shown'))
+if not L.eval('AetherPackFrame.shown'): print("FAIL vendor: Pack must stay open"); import sys; sys.exit(1)
+L.execute('NOW=105; ContainerFrameCombinedBags:Show(); Fire()')
+print("B later at the vendor still closes it -> pack:", L.eval('AetherPackFrame.shown'))
+if L.eval('AetherPackFrame.shown'): print("FAIL vendor: B should still close it"); import sys; sys.exit(1)
+L.execute('EV.OnEvent(EV,"MERCHANT_CLOSED")')
 
 print("== new item glow")
 L.execute("""C_NewItems={IsNewItem=function(b,s) return b==0 and s==1 end}

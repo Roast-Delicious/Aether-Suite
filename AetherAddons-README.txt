@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (06:41)
+Last updated: November 30, 2026 (08:04)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.20.0    One window with every addon's settings
+  AetherHub          1.20.1    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -27,7 +27,7 @@ keep it installed: the other addons need it.
   AetherItemID       1.2.3     What an item is for, when you hover it
   AetherLedger       1.10.7    Your quest route hub to hub, where to
                                train and skin, and travel directions
-  AetherPack         1.6.7     Your bags sorted into sections
+  AetherPack         1.6.8     Your bags sorted into sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your action bars
   AetherFrames       1.14.10   Your, your pet's, your target's, its
@@ -690,7 +690,12 @@ AetherPack - your bags, sorted into sections                    /pack
     what to buy on the right: "Arrows: 1,240 ... buy 9 stacks to fill"
     (Bullets with a gun or an ammo pouch; "quiver full" in green when
     there's no room, the hint in red when you're low). Warlocks see
-    "Soul shards: 14 ... room for 6 more".
+    "Soul shards: 14 ... room for 6 more". The heading stays when
+    you run out ("Arrows: 0 ... buy 12 stacks to fill").
+  - Items in your reagent bag show a small gold R in a navy circle
+    (top right). They stay in their sections; the R tells you that
+    throwing one out won't free a regular bag slot.
+  - The window opens by itself at a vendor (and stays open).
   - What's left, as short colored words beside the deposit slot's
     lettering (under it in a narrow window). Hover a line for the full
     numbers.

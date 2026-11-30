@@ -590,6 +590,22 @@ local function UpdateButton(b, bag, slot, noSearch)
             end
         end
     end
+    -- Reagent bag (user, Nov 30 07:51, look B1): a small gold R in a navy
+    -- disc, top right, so you can tell what throwing out won't free a
+    -- regular slot. The items stay in their own sections.
+    local inReagentBag = icon ~= nil and IsReagentBag(bag)
+    if inReagentBag and not b.aetherR then
+        local f = CreateFrame("Frame", nil, b)
+        f:SetSize(13, 13)
+        f:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2)
+        f:SetFrameLevel((b:GetFrameLevel() or 1) + 4)
+        local t = f:CreateTexture(nil, "OVERLAY")
+        t:SetAllPoints()
+        t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\pack_rbadge")
+        f.tex = t
+        b.aetherR = f
+    end
+    if b.aetherR then b.aetherR:SetShown(inReagentBag) end
     -- Search: dim what doesn't match.
     local match = noSearch or searchText == "" or (link and ItemName(link):lower():find(searchText, 1, true))
     b:SetAlpha(match and 1 or 0.25)
@@ -766,7 +782,10 @@ function AetherPack_Layout()
         local list = groups[s.key]
         local title = s.key == "ammo" and FirstSectionTitle() or s.title
         local h = Header(s.key, title)
-        if #list == 0 then
+        -- Out of arrows (user, Nov 30 07:48): keep the Ammo heading, so
+        -- "Arrows: 0 ... buy N stacks to fill" still says what to buy.
+        local keepAmmo = s.key == "ammo" and UsesAmmo()
+        if #list == 0 and not keepAmmo then
             h:Hide()
             for _, e in ipairs(list) do e.b:Hide() end
         else
@@ -1439,6 +1458,7 @@ local function Toggle() if not win then return end; if win:IsShown() then Hide()
 -- opens that bag's own window; anything else goes to the combined window.
 local HideBlizzardBags   -- below
 local pendingAction, clickBag, bagRequests, otherCall, timerSet
+local merchantShowAt     -- GetTime() when a vendor window opened
 local function Act(action, source, bag)
     if not db or not db.replace then return end
     if source == "click" then clickBag = bag
@@ -1458,6 +1478,10 @@ local function Act(action, source, bag)
             for b in pairs(reqs) do n = n + 1; only = b end
             if n ~= 1 then only = nil end
         end
+        -- A vendor opens Blizzard's bags while we open AetherPack ourselves:
+        -- that bag-window "toggle" would shut it again a frame later (user
+        -- video, Nov 30 08:00). Right after a vendor opens, it means open.
+        if a == "toggle" and merchantShowAt and GetTime and GetTime() - merchantShowAt < 0.5 then a = "open" end
         if only then ToggleBagWindow(only)
         elseif a == "toggle" then Toggle()
         elseif a == "open" then Show()
@@ -1584,6 +1608,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         return
     elseif event == "MERCHANT_SHOW" then
         win.atMerchant = true
+        merchantShowAt = GetTime and GetTime()
         if db.replace then win:Show() end
         LayoutSoon()
     elseif event == "MERCHANT_CLOSED" then

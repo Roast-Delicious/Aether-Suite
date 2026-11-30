@@ -63,7 +63,7 @@ C_Item={GetItemInfoInstant=function(id) return id,nil,nil,nil,nil,CLS[id],0 end,
 import sys
 if len(sys.argv) < 2:   # no scenario named: run them all (Nov 29 cleanup)
     import subprocess
-    for c in ("WARLOCK", "MAGE", "REAGENTBAG", "SOULREAGENT", "HUNTER"):
+    for c in ("WARLOCK", "MAGE", "REAGENTBAG", "SOULREAGENT", "HUNTER", "HUNTER0"):
         print("== " + c); sys.stdout.flush()
         subprocess.run([sys.executable, __file__, c])
     sys.exit(0)
@@ -71,6 +71,8 @@ CLASS=sys.argv[1]
 if CLASS=="WARLOCK":
     L.execute("""CLASS='WARLOCK'; ITEMS={[0]={{1,'Soul Shard',15,1,6265,1},{2,'Soul Shard',15,1,6265,1},{3,'Infernal Stone',15,1,5565,2},{4,'Linen Cloth',7,1,2589,10}},[1]={{1,'Soul Shard',15,1,6265,1}}}; SLOTS={[0]=16,[1]=20,[2]=0,[3]=0,[4]=0}
     C_Container.GetContainerNumFreeSlots=function(b) return 0, b==1 and 4 or 0 end""")
+elif CLASS=="HUNTER0":   # out of arrows, empty 12-slot quiver (Nov 30 07:48)
+    L.execute("""CLASS='HUNTER'; ITEMS[1]={}""")
 elif CLASS=="MAGE":
     L.execute("""CLASS='MAGE'; ITEMS={[0]={{1,'Rune of Teleportation',15,1,17031,1},{2,'Light Feather',15,1,17056,12},{3,'Arcane Powder',15,1,17020,2}}}; SLOTS={[0]=16,[1]=0,[2]=0,[3]=0,[4]=0}
     C_Container.GetContainerNumFreeSlots=function(b) return 0, 0 end""")
@@ -92,6 +94,17 @@ def sections():
     return [t.replace("|cff9d9d9d","").replace("|r","").replace("|cff4da6ff","") for t in L.eval('RES').values()]
 print("==", CLASS)
 for t in sections(): print("  ", t)
+if sys.argv[1]=="REAGENTBAG":   # Nov 30: gold R (B1) on reagent-bag items only
+    rb = L.eval('(function() local n,o=0,0 for b,list in pairs({[0]=1,[5]=1}) do for s=1,3 do local btn=_G["AetherPackItem"..(b+1).."_"..s]; if btn and btn.shown and rawget(btn,"aetherR") then if b==5 and btn.aetherR.shown then n=n+1 elseif b~=5 and btn.aetherR.shown then o=o+1 end end end end return n..","..o end)()')
+    tex = L.eval('(function() local b=_G["AetherPackItem6_1"]; return b and rawget(b,"aetherR") and b.aetherR.tex.tex or "none" end)()')
+    good = rb == "2,0"
+    print(("ok   " if good else "FAIL ") + "R badge on the 2 reagent-bag items, none on the backpack's: " + rb + " " + str(tex))
+    if not good: sys.exit(1)
+if sys.argv[1]=="HUNTER0":
+    hints=[rawt for rawt in L.eval('(function() local t={} for _,f in ipairs(FR) do local h=rawget(f,"hint"); if h and h.shown and h.text then t[#t+1]=h.text end end return t end)()').values()]
+    good = any(t.startswith("Arrows:") for t in sections()) and "buy 12 stacks to fill" in hints
+    print(("ok   " if good else "FAIL ") + "no arrows: Ammo heading stays with the buy hint", hints)
+    if not good: sys.exit(1)
 L.execute("""BARS={} local function hx(c) return c and string.format("#%02x%02x%02x",math.floor(c[1]*255+0.5),math.floor(c[2]*255+0.5),math.floor(c[3]*255+0.5)) or "?" end for _,b in ipairs(AetherPackFrame.bars) do if b.shown then BARS[#BARS+1]=b.label.text.." | "..(b.word.shown and (b.word.text.." "..hx(b.word.color)..(b.pulse.playing and " PULSING" or "").." + ") or "")..b.value.text.." "..hx(b.value.color) end end""")
 for x in L.eval('BARS').values(): print("   bar:", x)
 L.execute('for _,f in ipairs(FR) do end')
