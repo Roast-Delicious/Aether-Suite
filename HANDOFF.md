@@ -2478,3 +2478,8 @@ session notes = baseline; compare against it.
   mock/mail_fly4.py -> out_mail_fly4(.mp4, _landing.mp4): glow full at the
   landing pulse, fades over 0.7 s (ease); landing glow a bit stronger so it
   reads at the small size. Waiting for go.
+- 08:44-08:46 USER: final plan: fly-in (take 4) ONLY when mail first arrives;
+  after that a gold glow-flash every 20 min while mail is unread (glow 1.5 s,
+  then fades ~0.6 s); combat waits; Hub switches for fly-in + reminder.
+  Reminder MOCKUP mock/mail_remind.py -> out_mail_remind(.mp4, _close.mp4):
+  glow pad 18 px, alpha x2.4 (needed to read on bright wood). Waiting for go.
