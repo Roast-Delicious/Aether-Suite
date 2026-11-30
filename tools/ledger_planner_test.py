@@ -139,4 +139,17 @@ L.execute('AetherLedgerNotice:Hide(); AetherLedger_API.Check()')
 expect("asked again: still listed (it used to show only once)", L.eval('AetherLedgerNotice.rows[1].text.text'), "[17] Hunter Thing (Hunter, Zone A)")
 sp = L.eval('AetherLedger_API.Special()')
 expect("API.Special lists it", (sp[1].name, sp[1].what, sp[1].giver), ("Hunter Thing", "Hunter", "Gus"))
+# Nov 29 (user screenshot, Auberdine at 19): green quests a few levels below
+# you count (the game's green range, 5 at this level), gray ones don't.
+L.execute('''LEVEL=19; AetherLedgerNotice:Hide()
+for id, q in pairs({ [30]={"Low A",10,14}, [31]={"Low B",10,15}, [32]={"Low C",10,16}, [33]={"Low D",10,16}, [34]={"Low E",10,16}, [35]={"Gray",8,13} }) do
+  AetherLedger_Data[id] = { q[1], q[2], q[3], 101, 50.2, 50.2, "Lo", "A", 0, 0, q[3], 1 }
+end''')
+r = route()
+expect("at 19, four+ green quests (14-16) right here: stay here", (len(r) > 0 and r[0].here, len(r) > 0 and r[0].giver), (True, "Lo"))
+expect("... counting the five green ones, not the gray one", r[0].quests if r else None, 5)
+L.execute('UnitQuestTrivialLevelRange=function() return 2 end')
+r = route()
+expect("a narrower green range from the game is followed", any(s.giver == "Lo" for s in r), False)
+L.execute('UnitQuestTrivialLevelRange=nil')
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

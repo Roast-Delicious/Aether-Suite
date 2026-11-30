@@ -25,7 +25,7 @@ keep it installed: the other addons need it.
   AetherMarks        1.6.15    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.3     What an item is for, when you hover it
-  AetherLedger       1.10.4    Your quest route hub to hub, where to
+  AetherLedger       1.10.5    Your quest route hub to hub, where to
                                train and skin, and travel directions
   AetherPack         1.6.7     Your bags sorted into sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
@@ -489,6 +489,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     quests open up, and a quest that's handed in somewhere else pulls
     the route that way. Elite quests take longer but still count, and
     are labeled. The levels are estimates (quest XP isn't in the data).
+    Every quest that isn't gray for you counts (the yellow "!" ones),
+    lower ones for a bit less XP.
   - It shows on AetherHub's Quests & Mobs page (Your route): numbered
     stops on a line, "Now" for where you are, then "Next" and "Then",
     each with its quests, elites (purple), quests to turn in (blue) and

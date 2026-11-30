@@ -49,6 +49,19 @@ end
 
 local function Plan(id) return AetherLedger_Plan and AetherLedger_Plan[id] end
 
+-- How far below your level a quest still isn't trivial (the game's own green
+-- range: at 19 that's quests of 14 and up, the yellow "!" on the minimap).
+-- The planner counts all of those: LevelShare already gives lower ones less
+-- XP. (User, Nov 29: in Auberdine at 19 it walked Soup to Stonetalon past
+-- four green quests, because only quests of your level -2 counted.)
+local function GreenRange()
+    for _, f in ipairs({ UnitQuestTrivialLevelRange, GetQuestGreenRange }) do
+        local ok, n = pcall(f, "player")
+        if ok and type(n) == "number" and n > 0 then return n end
+    end
+    return 5
+end
+
 -- spot: { map, x, y } with x, y 0-1; .w = world spot (yards) when known
 local function Spot(map, x, y)
     if not map or map == 0 then return nil end
@@ -102,10 +115,10 @@ local function Gather(sim)
     local In = I()
     local DATA, F = In.DATA, In.F
     local raceID, classID, side = In.Me()
-    local items = {}
+    local items, green = {}, GreenRange()
     for id, d in pairs(DATA) do
         if not d[F.KIND] and not sim.taken[id]
-                and In.Available(id, d, sim.level, raceID, classID, side, sim.log, nil, nil, sim.done) then
+                and In.Available(id, d, sim.level, raceID, classID, side, sim.log, green, nil, sim.done) then
             local p = Plan(id)
             items[#items + 1] = { kind = "pick", id = id, level = d[F.LEVEL],
                 at = Spot(d[F.MAP], d[F.X] / 100, d[F.Y] / 100), giver = d[F.GIVER],
