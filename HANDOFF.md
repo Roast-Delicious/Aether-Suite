@@ -2537,3 +2537,12 @@ session notes = baseline; compare against it.
   dedupe by kind|text, count), unseen}; tab label "Help & Debug (n)" red;
   Show Error Report (clears unseen) + Clear Errors...) and Ledger 1.10.8 (route
   turn-in fallback). hub_debug_test +11. Pop-up OK/tooltip fix NOT built (no pick).
+- 13:11-13:15 USER: route gives 1 stop (Lakeshire, just left). Debug /run (2nd try;
+  1st > 255 chars) from Stormwind at 23: only 6 hubs rated, givers nil (log
+  quests) + neutral goblins Piznik / Wizzlecrank's Shredder: NO Alliance quest
+  available. UnitRace: "High Order Skyborne", Skyborne, 95. Data race masks use
+  bit 33 (A) / 34 (H) for Skyborne, so 95 never matched. (Also explains Nov 29
+  Auberdine -> Stonetalon.) READY, NOT SHIPPED (branch skyborne-race, Ledger
+  1.10.9): Me() maps race > 34 to 33 (Alliance) / 34 (Horde). ledger_planner_test
+  +2 (fails on old code). Note: the Nov 28 audit "CHECKED OK ... Skyborne bits
+  33/34" missed the real race number.
