@@ -2515,3 +2515,4 @@ session notes = baseline; compare against it.
   (new, 22 checks), hub_pages_test +4. NEW FILES -> full game restart needed.
 - 09:05 USER: opened mail but left an attachment: no animation (HasNewMail off after
   a mailbox visit). Offered "remember mail left in the box"; user: keep as is.
+- 09:10 USER: mail fly-in / reminder CONFIRMED in game via the Play buttons ("Love it!").
