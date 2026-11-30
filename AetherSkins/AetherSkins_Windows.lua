@@ -265,9 +265,9 @@ end
 -- gold and the symbol navy. Close, maximize and minimize all use it.
 local DEEP = { 0.04, 0.07, 0.14 }
 local function Coin(b, kind)
-    local face = Tex(b, "BACKGROUND", 1, MEDIA .. "winbtn_coin", WHITE)
+    local face = Tex(b, "BACKGROUND", 1, MEDIA .. "winbtn_coin", { 1, 1, 1, 1 })   -- (a color here, not the WHITE file: user error Nov 30 16:04)
     face:SetSize(19, 19); face:SetPoint("CENTER", b, "CENTER", 0, 0)
-    local hot = Tex(b, "BACKGROUND", 2, MEDIA .. "winbtn_coin_gold", WHITE)
+    local hot = Tex(b, "BACKGROUND", 2, MEDIA .. "winbtn_coin_gold", { 1, 1, 1, 1 })
     hot:SetAllPoints(face); hot:Hide()
     local marks = {}
     local function Bar(w, h, x, y, rot)
