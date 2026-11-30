@@ -2443,3 +2443,6 @@ session notes = baseline; compare against it.
   per unit there): A gold envelope 44x30 px no backing (recommended: biggest),
   B gold envelope in navy pill w/ blue ring (pill height), C in a disc,
   D blue line envelope + gold seal. Waiting for a pick.
+- 08:08 USER: try A with colors flipped -> mock/mail_flat_a2.py,
+  out_mail_flipped.png: A1 navy (19,38,70) envelope, gold edge + gold fold
+  lines + gold flap outline; A2 same with a solid gold flap. Waiting for a pick.
