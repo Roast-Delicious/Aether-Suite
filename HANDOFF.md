@@ -2584,3 +2584,9 @@ NEXT SESSION:
    Help & Debug tab shows a count. Note: a /run typed by the user that
    mentions "Aether" and errors gets recorded too.
 4. Old: route tuning questions from Nov 29 still open (see above).
+- 13:28 USER (after session close): the gold window buttons "not particularly
+  sexy", make them more fun. MOCKUPS mock/winbtn_fun.py -> out_winbtn_fun.png
+  (+ _actual.png): A rounded gem (rounded box, gold rounded strokes, gold glow on
+  hover), B gold coins (round, gold ring; hover fills gold, glyph navy),
+  C glassy (gradient + shine, gold edge on hover), D symbols only (bold gold,
+  shadow; pad appears on hover). Recommended B. Waiting for a pick.
