@@ -2416,3 +2416,8 @@ session notes = baseline; compare against it.
   READY, NOT SHIPPED (branch pack-empty-ammo, Pack 1.6.8): keep the Ammo
   heading for UsesAmmo() even when empty ("Arrows: 0 ... buy 12 stacks to fill",
   red). pack_class_test HUNTER0 scenario (fails on old code).
+- 07:49-07:51 USER: hard to tell which Pack items are in the reagent bag (throwing
+  one out does not free a regular slot). Items STAY in Trade goods; mark them with
+  a small Aether-gold R, top right of the icon. MOCKUPS (mock/pack_reagent_r.py,
+  out_pack_reagent_r_*.png): A bare R + dark outline (recommended), B R in navy
+  disc with gold ring, C R on navy corner chip, D smaller R. Waiting for a pick.
