@@ -2513,3 +2513,5 @@ session notes = baseline; compare against it.
   512x256, texcoords 72/512..440/512, 4/256..252/256; mail_glow 128x128 white
   tinted gold). tools/gen_mail_flat.py + mail_art.py. Tests: skins_mail_test
   (new, 22 checks), hub_pages_test +4. NEW FILES -> full game restart needed.
+- 09:05 USER: opened mail but left an attachment: no animation (HasNewMail off after
+  a mailbox visit). Offered "remember mail left in the box"; user: keep as is.
