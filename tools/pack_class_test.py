@@ -94,6 +94,12 @@ def sections():
     return [t.replace("|cff9d9d9d","").replace("|r","").replace("|cff4da6ff","") for t in L.eval('RES').values()]
 print("==", CLASS)
 for t in sections(): print("  ", t)
+if sys.argv[1]=="REAGENTBAG":   # Nov 30: gold R (B1) on reagent-bag items only
+    rb = L.eval('(function() local n,o=0,0 for b,list in pairs({[0]=1,[5]=1}) do for s=1,3 do local btn=_G["AetherPackItem"..(b+1).."_"..s]; if btn and btn.shown and rawget(btn,"aetherR") then if b==5 and btn.aetherR.shown then n=n+1 elseif b~=5 and btn.aetherR.shown then o=o+1 end end end end return n..","..o end)()')
+    tex = L.eval('(function() local b=_G["AetherPackItem6_1"]; return b and rawget(b,"aetherR") and b.aetherR.tex.tex or "none" end)()')
+    good = rb == "2,0"
+    print(("ok   " if good else "FAIL ") + "R badge on the 2 reagent-bag items, none on the backpack's: " + rb + " " + str(tex))
+    if not good: sys.exit(1)
 if sys.argv[1]=="HUNTER0":
     hints=[rawt for rawt in L.eval('(function() local t={} for _,f in ipairs(FR) do local h=rawget(f,"hint"); if h and h.shown and h.text then t[#t+1]=h.text end end return t end)()').values()]
     good = any(t.startswith("Arrows:") for t in sections()) and "buy 12 stacks to fill" in hints

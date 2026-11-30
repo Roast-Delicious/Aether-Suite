@@ -590,6 +590,22 @@ local function UpdateButton(b, bag, slot, noSearch)
             end
         end
     end
+    -- Reagent bag (user, Nov 30 07:51, look B1): a small gold R in a navy
+    -- disc, top right, so you can tell what throwing out won't free a
+    -- regular slot. The items stay in their own sections.
+    local inReagentBag = icon ~= nil and IsReagentBag(bag)
+    if inReagentBag and not b.aetherR then
+        local f = CreateFrame("Frame", nil, b)
+        f:SetSize(13, 13)
+        f:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2)
+        f:SetFrameLevel((b:GetFrameLevel() or 1) + 4)
+        local t = f:CreateTexture(nil, "OVERLAY")
+        t:SetAllPoints()
+        t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\pack_rbadge")
+        f.tex = t
+        b.aetherR = f
+    end
+    if b.aetherR then b.aetherR:SetShown(inReagentBag) end
     -- Search: dim what doesn't match.
     local match = noSearch or searchText == "" or (link and ItemName(link):lower():find(searchText, 1, true))
     b:SetAlpha(match and 1 or 0.25)
