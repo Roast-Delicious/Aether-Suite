@@ -2455,3 +2455,6 @@ session notes = baseline; compare against it.
   17/128..111/128, tools/gen_mail_flat.py). skins_minimap_test +3.
   08:13 user asked when they learn the Medium Quiver recipe: answered (no
   leatherworking pattern found for it; vendor item from fletchers).
+- 08:16 USER: gold envelope clashes with the blue-edged pills; mock A1 with gold
+  -> Aether blue (77,166,255): mock/mail_flat_blue.py, out_mail_blue.png.
+  Waiting for go (change = gen_mail_flat.py GOLD -> BLUE, rebuild tga).
