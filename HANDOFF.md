@@ -2492,3 +2492,6 @@ session notes = baseline; compare against it.
   size, transparency matching today's level. Take 3 mail_remind3.py ->
   out_mail_remind3.mp4: strength 1.0 while big, up to today's 2.4 by the end
   of the shrink (ease-out), then fade. Waiting.
+- 08:54 USER: "compass" meant the minimap (it was already measured on the
+  minimap ring, 279 px). Asked for 75% and 50% starts: mail_remind4.py ->
+  out_mail_remind4.mp4. Waiting for a pick.
