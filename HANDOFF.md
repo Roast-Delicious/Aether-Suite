@@ -2546,3 +2546,4 @@ session notes = baseline; compare against it.
   1.10.9): Me() maps race > 34 to 33 (Alliance) / 34 (Horde). ledger_planner_test
   +2 (fails on old code). Note: the Nov 28 audit "CHECKED OK ... Skyborne bits
   33/34" missed the real race number.
+- RELEASE SHIPPED Nov 30 13:20 (user "go go go"; merged skyborne-race): Ledger 1.10.9.
