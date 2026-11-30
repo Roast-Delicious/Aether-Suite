@@ -2502,3 +2502,14 @@ session notes = baseline; compare against it.
   reminder A every 20 min while unread (timer from arrival/login, stops at
   mailbox); both wait out combat; Hub switch for each; resting icon = blue A1
   from tools/mail_art.py. DESIGN APPROVED, waiting for go.
+- RELEASE SHIPPED Nov 30 09:04 (user 08:59 "go"; merged mail-anim): Skins 1.7.0
+  (new AetherSkins_Mail.lua in the toc: AetherSkins_MailFly / _MailRemind,
+  flyer AetherSkinsMailFly DIALOG on UIParent, FX AetherSkinsMailFX beside the
+  pill; target measured off the pill; login = PLAYER_ENTERING_WORLD isLogin +
+  5 s, grace until then; reload = no fly; ticker 5 s; combat -> waiting ->
+  PLAYER_REGEN_ENABLED; /skins mail fly|glow, mail fly on|off, mail remind
+  on|off; db.mailFly/mailRemind nil = on) + Hub 1.21.0 (Window Look: 2 checks +
+  Play Mail Fly-In / Play Mail Reminder; Media mail_flat (blue) + mail_flat_gold
+  512x256, texcoords 72/512..440/512, 4/256..252/256; mail_glow 128x128 white
+  tinted gold). tools/gen_mail_flat.py + mail_art.py. Tests: skins_mail_test
+  (new, 22 checks), hub_pages_test +4. NEW FILES -> full game restart needed.
