@@ -2643,3 +2643,20 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
   Waiting for a pick + go.
 - 15:09 USER picked (screenshot) the logo with the orbit IN FRONT of the A. Hub
   placement H1 assumed (big corner crest), asked to confirm. Waiting for go.
+- RELEASE SHIPPED Nov 30 15:13 (user 15:10 "go"; merged flat-art): Hub 1.23.0.
+  tools/gen_flat_art.py: chev3d_<dir> + chev58|80_<dir>_gold3d = look A (flat,
+  two equal rounded gold strokes, soft dark edge baked; FILE NAMES KEPT, so no
+  code change in Skins/Bars/Frames/ItemID); win_chev_dark + chev58|80_*_dark =
+  EMPTY; ring_plain/day/night = flat Aether-blue band r 202-215 of 512 (no
+  bevel, no shadow; day/night identical now). aether_logo.tga (chevron A, blue
+  orbit in front) on the minimap button (27, replaces Spell_Arcane_Arcane02)
+  and as the Hub's corner crest (62, CENTER at TOPLEFT +22,-19, crest_shadow;
+  title moved to x 68). Tests: chev3d_test regex fixed (mail_flat_gold false
+  hit, pre-existing since 09:04), hub_mmbutton_test +1, hub_debug_test +1.
+
+## Nov 30, 2026 (15:13): session closed (third time); fresh AetherDev.zip.
+GITHUB IS UP TO DATE. NEXT SESSION, add to the 13:28/13:37 lists: ask how the
+flat ring, flat chevrons, logo button and Hub crest look in game (crest size
+and overlap with the sidebar, chevron edge strength on bright backgrounds,
+ring thickness). Day/night ring difference is gone (the sun/moon button still
+changes).
