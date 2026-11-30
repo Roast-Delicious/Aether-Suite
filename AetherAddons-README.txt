@@ -25,7 +25,7 @@ keep it installed: the other addons need it.
   AetherMarks        1.6.15    Quest and rare mob colors, plus Rare
                                Radar to spot rares on sight
   AetherItemID       1.2.3     What an item is for, when you hover it
-  AetherLedger       1.10.6    Your quest route hub to hub, where to
+  AetherLedger       1.10.7    Your quest route hub to hub, where to
                                train and skin, and travel directions
   AetherPack         1.6.7     Your bags sorted into sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside

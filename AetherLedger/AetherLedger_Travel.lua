@@ -629,7 +629,11 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
             local t = t1 + RideTime(r.t) + t2
             if not best or (sameLand and t < best * FLY_RATIO) or (not sameLand and t < best) then
                 best = t
-                local words = { r.t.kind .. " to " .. r.to[5] }
+                -- every leg, the one to the boat too (user, Nov 29: "Boat to
+                -- Menethil Harbor" from Ratchet left out the flight to Auberdine)
+                local words = {}
+                if w1 then words[#words + 1] = w1 end
+                words[#words + 1] = r.t.kind .. " to " .. r.to[5]
                 if w2 then words[#words + 1] = w2 end
                 bestWords = table.concat(words, ", ")
             end
