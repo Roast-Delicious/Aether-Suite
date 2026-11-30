@@ -2624,3 +2624,9 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
 - 14:59 USER picked A: flat minimap ring (no bevel) + flat double chevrons, and
   REPLACE ALL chevrons in the suite with the new flat design. DESIGN APPROVED,
   waiting for go (asked).
+- 15:00 USER asked what Aether's brand icon is: the Hub minimap button uses
+  Blizzard's Spell_Arcane_Arcane02 (purple swirl) in a navy disc; no Aether logo.
+  15:01 LOGO MOCKUPS mock/aether_logo.py -> out_aether_logo.png: A chevron A
+  (gold, blue ring; recommended), B chevron + blue orbit, C gold four-point spark,
+  D gold ring + blue A. Shown big, on the minimap at button size, and as a Hub
+  title icon. Waiting for a pick. Flat ring + chevrons A still waiting for go.
