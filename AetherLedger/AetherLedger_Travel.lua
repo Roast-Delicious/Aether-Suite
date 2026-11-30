@@ -81,7 +81,11 @@ local LANDED_YARDS = 150      -- off a ride on the same continent: this close to
 
 local ARRIVED_YARDS = 20      -- close enough to the quest giver
 local REACHED_YARDS = 35      -- close enough to a flight master or dock
-local FLY_RATIO = 0.75        -- fly (or ride on the same continent) only when it takes under 75% of the time of walking
+local FLY_RATIO = 0.95        -- fly (or ride on the same continent) when it's faster than walking
+local WALK_DETOUR = 1.3       -- a walk is longer than the straight line: roads, hills, rivers
+-- (user, Nov 29: from Auberdine it had Soup run through Ashenvale and the
+-- Barrens instead of flying to Ratchet; straight-line walks looked short
+-- and flights had to win by 25%)
 -- Routes are compared in TIME (user, Nov 29: from Stormwind's flight master
 -- it sent Soup on a flight to Wetlands and the slow three-port boat instead
 -- of the Stormwind Harbor boat, because flying and the extra stop were free).
@@ -208,11 +212,11 @@ end
 -- masters (plus the yards to the first) if it flies.
 local function LandLeg(from, to, flights, toMap)
     local speed = GroundSpeed()
-    local walk = Dist(from, to) / speed
+    local walk = Dist(from, to) * WALK_DETOUR / speed
     local fs, toFs = Nearest(flights, from)
     local ft, fromFt = Landing(flights, to, toMap)
     if fs and ft and fs ~= ft then
-        local fly = (toFs + fromFt) / speed + Dist(fs.w, ft.w) / FLY_SPEED + TAXI_SECONDS
+        local fly = (toFs + fromFt) * WALK_DETOUR / speed + Dist(fs.w, ft.w) / FLY_SPEED + TAXI_SECONDS
         if fly < walk * FLY_RATIO then return fly, fs, toFs, ft end
     end
     return walk
