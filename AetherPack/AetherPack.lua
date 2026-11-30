@@ -1442,6 +1442,7 @@ local function Toggle() if not win then return end; if win:IsShown() then Hide()
 -- opens that bag's own window; anything else goes to the combined window.
 local HideBlizzardBags   -- below
 local pendingAction, clickBag, bagRequests, otherCall, timerSet
+local merchantShowAt     -- GetTime() when a vendor window opened
 local function Act(action, source, bag)
     if not db or not db.replace then return end
     if source == "click" then clickBag = bag
@@ -1461,6 +1462,10 @@ local function Act(action, source, bag)
             for b in pairs(reqs) do n = n + 1; only = b end
             if n ~= 1 then only = nil end
         end
+        -- A vendor opens Blizzard's bags while we open AetherPack ourselves:
+        -- that bag-window "toggle" would shut it again a frame later (user
+        -- video, Nov 30 08:00). Right after a vendor opens, it means open.
+        if a == "toggle" and merchantShowAt and GetTime and GetTime() - merchantShowAt < 0.5 then a = "open" end
         if only then ToggleBagWindow(only)
         elseif a == "toggle" then Toggle()
         elseif a == "open" then Show()
@@ -1587,6 +1592,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         return
     elseif event == "MERCHANT_SHOW" then
         win.atMerchant = true
+        merchantShowAt = GetTime and GetTime()
         if db.replace then win:Show() end
         LayoutSoon()
     elseif event == "MERCHANT_CLOSED" then
