@@ -2547,3 +2547,8 @@ session notes = baseline; compare against it.
   +2 (fails on old code). Note: the Nov 28 audit "CHECKED OK ... Skyborne bits
   33/34" missed the real race number.
 - RELEASE SHIPPED Nov 30 13:20 (user "go go go"; merged skyborne-race): Ledger 1.10.9.
+- 13:20 SHIPPED Ledger 1.10.9 (see above). 13:25 USER (spellbook screenshot): make the
+  window minimize/maximize/close buttons Aether gold. MOCKUP mock/winbtn_gold.py
+  -> out_winbtn_gold.png: A gold glyphs + blue box edge (recommended), B gold
+  glyphs + gold edge. Code: AetherSkins_Pass2.lua WinButton (TEXT glyph color)
+  and the close X in AetherSkins_Windows.lua Close(). Waiting for a pick.
