@@ -2411,3 +2411,24 @@ session notes = baseline; compare against it.
   ShowEditModeText with the layout. ActiveEditModeExport/ShowEditModeText/
   EDIT_MODE_HOW now forward-declared. hub_copy_test +11. Saves made before this
   have no binds/layout (chat says so): user should re-save "Soup, Nov 30".
+- 07:48 USER: out of arrows -> can no longer see how many stacks to buy. Cause:
+  Ammo section hides with 0 items, taking the "buy N stacks" heading with it.
+  READY, NOT SHIPPED (branch pack-empty-ammo, Pack 1.6.8): keep the Ammo
+  heading for UsesAmmo() even when empty ("Arrows: 0 ... buy 12 stacks to fill",
+  red). pack_class_test HUNTER0 scenario (fails on old code).
+- 07:49-07:51 USER: hard to tell which Pack items are in the reagent bag (throwing
+  one out does not free a regular slot). Items STAY in Trade goods; mark them with
+  a small Aether-gold R, top right of the icon. MOCKUPS (mock/pack_reagent_r.py,
+  out_pack_reagent_r_*.png): A bare R + dark outline (recommended), B R in navy
+  disc with gold ring, C R on navy corner chip, D smaller R. Waiting for a pick.
+- 07:55 USER: B revised: R centered in the disc, navy-blue fill, gold ring
+  (mock/pack_reagent_r_b2.py: B1 deep navy 18,36,82; B2 brighter 28,58,128;
+  R centered on its glyph box). Waiting for a pick.
+- 07:58-08:00 USER video: at a vendor the Pack flashes open 1 frame then closes
+  (confirmed frame by frame). Cause: MERCHANT_SHOW shows win, then Blizzard's bag
+  window OnShow -> Act("toggle") -> Toggle() next frame closes it. READY, NOT
+  SHIPPED (same branch pack-empty-ammo, Pack 1.6.8): merchantShowAt; a toggle
+  within 0.5 s of a vendor opening counts as open. pack_test: fails on old code;
+  B later at the vendor still closes. Also seen: Buyback label single now (fix
+  works); NPC target frame shows empty power bar "0 0%" (not raised further).
+  Reagent R: user picked B1 (deep navy 18,36,82 disc, gold ring, centered R).
