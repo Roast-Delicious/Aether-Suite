@@ -8,6 +8,7 @@ local ADDONS, AddBand, AddButtons, AddCheck, AddCheckGrid, AddChoice =
     I.ADDONS, I.AddBand, I.AddButtons, I.AddCheck, I.AddCheckGrid, I.AddChoice
 local AddDefaults, AddDropdown, AddNote, AddRowButtons, AddSlider, AetherButton =
     I.AddDefaults, I.AddDropdown, I.AddNote, I.AddRowButtons, I.AddSlider, I.AetherButton
+local AddMore = I.AddMore
 local BUILDERS, Confirm, GetProfile, Interests, IsLoaded, Need =
     I.BUILDERS, I.Confirm, I.GetProfile, I.Interests, I.IsLoaded, I.Need
 local NeedReload, NextRank, PAGE_W, PREFIX, Panels, Pct =
@@ -37,110 +38,86 @@ local function ProfessionsText()
 end
 
 -- ----- Action Bar Area -----
+-- Option A fold (user Nov 30 16:35): each band shows what most people
+-- change; the fine-tuning sits under that band's "More options" link.
 BUILDERS.ActionBar = function(p)
-    AddBand(p, "Panels", "Bars, Chat, Meter")
-    if IsLoaded("AetherBars") then
-        AddCheck(p, "Aether panel behind your action bars",
-            function() return (AetherBarsDB or {}).trim ~= false end,
-            function(v) Run("AETHERBARS", "trim " .. (v and "on" or "off")) end, nil, nil, nil,
-            "A navy panel with a blue frame and gold corners behind each bar, blue button edges and a framed XP bar.")
-    end
-    if IsLoaded("AetherChat") then
-        AddCheck(p, "Aether panel behind your chat",
-            function() return (AetherChatDB or {}).trim ~= false end,
-            function(v) Run("AETHERCHAT", "trim " .. (v and "on" or "off")) end, nil, nil, nil,
-            "The same panel as your bars. Turns solid while your mouse is over the chat or you're typing.")
-    end
-    -- Fading in one place (Nov 29 cleanup): the panels' and the bars' own
-    AddBand(p, "Fading", "Bars, Chat, Meter")
-    AddSlider(p, "Panels in combat", 10, 100, 5,
-        function() return Pct(Panels().opacityInCombat) end,
-        function(v)
-            Panels().opacityInCombat = v / 100
-            if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity in " .. v) end
-        end, "%", "How solid the meter, the panels and the directions window are during a fight.")
-    AddSlider(p, "Panels out of combat", 0, 100, 5,
-        function() return Pct(Panels().opacityOutCombat) end,
-        function(v)
-            Panels().opacityOutCombat = v / 100
-            if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity out " .. v) end
-        end, "%", "How solid they are outside fights. Everything turns solid under your mouse.")
-    if IsLoaded("AetherBars") then
-        local function db() return AetherBarsDB or {} end
-        AddSlider(p, "Action bars when idle", 0, 100, 5,
-            function() return Pct(db().alpha or 1) end,
-            function(v) Run("AETHERBARS", "alpha " .. (v / 100)) end, "%",
-            "How solid your action bars are when you're not fighting or pointing at them. 100% means they never dim.")
-        AddCheck(p, "Bars solid in combat",
-            function() return db().combat end,
-            function(v) Run("AETHERBARS", "combat " .. (v and "on" or "off")) end, 0, true, nil,
-            "Bars are fully visible during fights.")
-        AddCheck(p, "Bars solid under your mouse",
-            function() return db().mouseover end,
-            function(v) Run("AETHERBARS", "mouseover " .. (v and "on" or "off")) end, 210, nil, nil,
-            "A bar turns solid while you point at it.")
-    end
-
     AddBand(p, "Action bars", "AetherBars")
+    -- one switch for both panels (Nov 30 fold): bars and chat share the look
+    if IsLoaded("AetherBars") or IsLoaded("AetherChat") then
+        AddCheck(p, "Aether panels behind your bars and chat",
+            function()
+                if IsLoaded("AetherBars") then return (AetherBarsDB or {}).trim ~= false end
+                return (AetherChatDB or {}).trim ~= false
+            end,
+            function(v)
+                if IsLoaded("AetherBars") then Run("AETHERBARS", "trim " .. (v and "on" or "off")) end
+                if IsLoaded("AetherChat") then Run("AETHERCHAT", "trim " .. (v and "on" or "off")) end
+            end, nil, nil, nil,
+            "A navy panel with a blue frame and gold corners behind each bar and behind your chat, blue button edges and a framed XP bar.")
+    end
     if Need(p, "AetherBars") then
         local function db() return AetherBarsDB or {} end
-        AddSlider(p, "Icon edge darkness", 0, 100, 5,
-            function() return Pct(db().edgeAlpha or 0.85) end,
-            function(v) Run("AETHERBARS", "edge " .. (v / 100)) end, "%",
-            "How dark the thin frame around each button icon is.")
         AddCheck(p, "Cooldown glow (orange after use, green when ready)",
             function() return db().readyGlow ~= false end,
             function(v) Run("AETHERBARS", "glow " .. (v and "on" or "off")) end, nil, nil, nil,
             "A button glows orange right after you use it and turns green as it comes off cooldown.")
-        AddCheck(p, "Macro names on buttons",
-            function() return not db().hideMacro end,
-            function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, 0, true, nil,
-            "The small name text on macro buttons.")
         AddCheck(p, "Hide Blizzard's bar art",
             function() return db().hideArt end,
             function(v)
                 Run("AETHERBARS", "art " .. (v and "off" or "on"))
                 if not v then NeedReload() end
-            end, 210, nil, nil,
+            end, 0, true, nil,
             "Removes the gryphons, the dark background behind the main bar, and the page arrows beside Action Bar 1. Showing it again needs a reload.")
-        AddChoice(p, "Match button size to Action Bar 1",
-            { { "bar2", "Bar 2" }, { "all", "All Bars" }, { "off", "Off" } },
-            function() return db().size or "bar2" end,
-            function(v) Run("AETHERBARS", "size " .. v) end,
-            "Makes other bars' buttons the same size as your main bar's. The bag bar and micro menu match its height too.")
+        AddCheck(p, "Macro names on buttons",
+            function() return not db().hideMacro end,
+            function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, 210, nil, nil,
+            "The small name text on macro buttons.")
         AddButtons(p, {
             { "Align Bars...", function()
                 Confirm("Line up your action bars, bag bar and micro menu around Action Bar 1?", function()
                     Run("AETHERBARS", "align")
                 end)
-            end, "Drag your bars roughly into place in Edit Mode first. Action Bar 1 stays put; the rest snap into neat rows. Asks first; Undo puts them back." },
-            { "Undo Last Align", function() Run("AETHERBARS", "align undo") end,
-              "Puts your bars back exactly where they were before the last Align." },
+            end, "Drag your bars roughly into place in Edit Mode first. Action Bar 1 stays put; the rest snap into neat rows. Asks first; /cb align undo puts them back." },
             { "Open Edit Mode", function()
                 if InCombatLockdown() then return end
                 if EditModeManagerFrame then pcall(ShowUIPanel, EditModeManagerFrame) end
             end, "Blizzard's Edit Mode, for action bars, the minimap and the rest of Blizzard's UI." },
         })
-
-        AddBand(p, "XP bar", "AetherBars")
-        local function xpw()
-            local x = db().xp or {}
-            local bar = _G.MainStatusTrackingBarContainer
-            return x.w or (bar and bar.GetWidth and bar:GetWidth()) or 800
-        end
-        local function xph()
-            local x = db().xp or {}
-            local bar = _G.MainStatusTrackingBarContainer
-            return x.h or (bar and bar.GetHeight and bar:GetHeight()) or 10
-        end
-        AddSlider(p, "Width", 200, 2000, 10,
-            function() return math.floor(xpw() + 0.5) end,
-            function(v) Run("AETHERBARS", "xp width " .. v) end, "",
-            "How wide the XP bar is. Unlock to Move at the bottom lets you drag it.")
-        AddSlider(p, "Height", 3, 40, 1,
-            function() return math.floor(xph() + 0.5) end,
-            function(v) Run("AETHERBARS", "xp height " .. v) end, "",
-            "How tall the XP bar is.")
+        AddMore(p, "bars", 7, function()
+            AddSlider(p, "Panels in combat", 10, 100, 5,
+                function() return Pct(Panels().opacityInCombat) end,
+                function(v)
+                    Panels().opacityInCombat = v / 100
+                    if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity in " .. v) end
+                end, "%", "How solid the meter, the panels and the directions window are during a fight.")
+            AddSlider(p, "Panels out of combat", 0, 100, 5,
+                function() return Pct(Panels().opacityOutCombat) end,
+                function(v)
+                    Panels().opacityOutCombat = v / 100
+                    if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity out " .. v) end
+                end, "%", "How solid they are outside fights. Everything turns solid under your mouse.")
+            AddSlider(p, "Action bars when idle", 0, 100, 5,
+                function() return Pct(db().alpha or 1) end,
+                function(v) Run("AETHERBARS", "alpha " .. (v / 100)) end, "%",
+                "How solid your action bars are when you're not fighting or pointing at them. 100% means they never dim.")
+            AddCheck(p, "Bars solid in combat",
+                function() return db().combat end,
+                function(v) Run("AETHERBARS", "combat " .. (v and "on" or "off")) end, 0, true, nil,
+                "Bars are fully visible during fights.")
+            AddCheck(p, "Bars solid under your mouse",
+                function() return db().mouseover end,
+                function(v) Run("AETHERBARS", "mouseover " .. (v and "on" or "off")) end, 210, nil, nil,
+                "A bar turns solid while you point at it.")
+            AddSlider(p, "Icon edge darkness", 0, 100, 5,
+                function() return Pct(db().edgeAlpha or 0.85) end,
+                function(v) Run("AETHERBARS", "edge " .. (v / 100)) end, "%",
+                "How dark the thin frame around each button icon is.")
+            AddChoice(p, "Match button size to Action Bar 1",
+                { { "bar2", "Bar 2" }, { "all", "All Bars" }, { "off", "Off" } },
+                function() return db().size or "bar2" end,
+                function(v) Run("AETHERBARS", "size " .. v) end,
+                "Makes other bars' buttons the same size as your main bar's. The bag bar and micro menu match its height too.")
+        end)
     end
 
     AddBand(p, "Chat", "AetherChat")
@@ -150,28 +127,30 @@ BUILDERS.ActionBar = function(p)
             function() return db().fit ~= false end,
             function(v) Run("AETHERCHAT", "fit " .. (v and "on" or "off")) end, nil, nil, nil,
             "Chat fills the space between the left edge of your screen and your bars, as tall as the bars. Off: move chat yourself in Edit Mode.")
-        AddCheck(p, "Hide the voice, channel and emote buttons",
-            function() return db().hideButtons ~= false end,
-            function(v) Run("AETHERCHAT", "buttons " .. (v and "off" or "on")) end, nil, nil, nil,
-            "The small buttons beside the chat. Channels and emotes still work by typing (/join, /dance).")
-        AddCheck(p, "Slim typing line, only while you type",
-            function() return db().slimEdit ~= false end,
-            function(v)
-                Run("AETHERCHAT", "edit " .. (v and "on" or "off"))
-                if not v then NeedReload() end
-            end, nil, nil, nil,
-            "Press Enter to type: a thin line appears over the bottom of the chat. Off brings Blizzard's box back after a reload.")
-        AddSlider(p, "Chat text size", 8, 20, 1,
-            function() return db().fontSize or 13 end,
-            function(v) Run("AETHERCHAT", "font " .. v) end, "",
-            "Size of the chat text in every chat tab.")
         AddCheck(p, "Show a copy button while you hover the chat",
             function() return db().copyButton ~= false end,
             function(v) Run("AETHERCHAT", "copy " .. (v and "on" or "off")) end, nil, nil, nil,
             "A small button in the chat's top-right corner. It opens the open tab's text so you can copy it (Ctrl+A, then Ctrl+C).")
-        AddButtons(p, {
-            { "Copy Chat", function() Run("AETHERCHAT", "copy") end, "Opens the open chat tab's text so you can copy it." },
-        })
+        AddMore(p, "chat", 4, function()
+            AddCheck(p, "Hide the voice, channel and emote buttons",
+                function() return db().hideButtons ~= false end,
+                function(v) Run("AETHERCHAT", "buttons " .. (v and "off" or "on")) end, nil, nil, nil,
+                "The small buttons beside the chat. Channels and emotes still work by typing (/join, /dance).")
+            AddCheck(p, "Slim typing line, only while you type",
+                function() return db().slimEdit ~= false end,
+                function(v)
+                    Run("AETHERCHAT", "edit " .. (v and "on" or "off"))
+                    if not v then NeedReload() end
+                end, nil, nil, nil,
+                "Press Enter to type: a thin line appears over the bottom of the chat. Off brings Blizzard's box back after a reload.")
+            AddSlider(p, "Chat text size", 8, 20, 1,
+                function() return db().fontSize or 13 end,
+                function(v) Run("AETHERCHAT", "font " .. v) end, "",
+                "Size of the chat text in every chat tab.")
+            AddButtons(p, {
+                { "Copy Chat", function() Run("AETHERCHAT", "copy") end, "Opens the open chat tab's text so you can copy it." },
+            })
+        end)
     end
 
     AddBand(p, "Meter", "AetherMeter")
@@ -203,14 +182,41 @@ BUILDERS.ActionBar = function(p)
             function() return db().metrics or "both" end,
             function(v) Run("AETHERMETER", "show " .. v) end,
             "Show both damage (DPS) and healing (HPS), or just one of them.")
-        AddCheck(p, "Split DPS and HPS into two windows",
-            function() return db().split end,
-            function(v) Run("AETHERMETER", v and "split" or "join") end,
-            nil, nil, function() return (db().metrics or "both") == "both" end,
-            "Two separate windows you can place apart. Only when showing both.")
-        AddButtons(p, {
-            { "Preview Meter", function() Run("AETHERMETER", "test") end, "Fills the meter with sample numbers so you can see how it looks." },
-        })
+        AddMore(p, "meter", 2, function()
+            AddCheck(p, "Split DPS and HPS into two windows",
+                function() return db().split end,
+                function(v) Run("AETHERMETER", v and "split" or "join") end,
+                nil, nil, function() return (db().metrics or "both") == "both" end,
+                "Two separate windows you can place apart. Only when showing both.")
+            AddButtons(p, {
+                { "Preview Meter", function() Run("AETHERMETER", "test") end, "Fills the meter with sample numbers so you can see how it looks." },
+            })
+        end)
+    end
+
+    if IsLoaded("AetherBars") then
+        local function db() return AetherBarsDB or {} end
+        AddBand(p, "XP bar", "AetherBars")
+        local function xpw()
+            local x = db().xp or {}
+            local bar = _G.MainStatusTrackingBarContainer
+            return x.w or (bar and bar.GetWidth and bar:GetWidth()) or 800
+        end
+        local function xph()
+            local x = db().xp or {}
+            local bar = _G.MainStatusTrackingBarContainer
+            return x.h or (bar and bar.GetHeight and bar:GetHeight()) or 10
+        end
+        AddMore(p, "xp", 2, function()
+            AddSlider(p, "Width", 200, 2000, 10,
+                function() return math.floor(xpw() + 0.5) end,
+                function(v) Run("AETHERBARS", "xp width " .. v) end, "",
+                "How wide the XP bar is. Unlock to Move at the bottom lets you drag it.")
+            AddSlider(p, "Height", 3, 40, 1,
+                function() return math.floor(xph() + 0.5) end,
+                function(v) Run("AETHERBARS", "xp height " .. v) end, "",
+                "How tall the XP bar is.")
+        end, "Size")
     end
     AddDefaults(p, "Action Bar Area", { "AetherBars", "AetherChat", "AetherMeter" }, { "panels" }, function()
         if IsLoaded("AetherBars") then Run("AETHERBARS", "reset") end
@@ -239,62 +245,6 @@ BUILDERS.Frames = function(p)
     g, s = onoff("tot", "tot", true)
     AddCheck(p, "Target of target under the target frame", g, s, nil, nil, nil,
         "Who your target is targeting, in a small crest under its frame. Needs a reload.")
-    AddCheck(p, "Numbers on your pet's resource bar",
-        function() return db().petPower end,
-        function(v) Run("AETHERFRAMES", "petpower " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
-        "Makes the pet's mana, focus or energy bar taller with its number on it (handy for warlocks). Needs a reload.")
-    AddSlider(p, "Frame size", 60, 160, 5,
-        function() return Pct(db().scale or 1) end,
-        function(v) Run("AETHERFRAMES", "scale " .. (v / 100)) end, "%",
-        "Makes all of AetherFrames' frames bigger or smaller.")
-    AddButtons(p, {
-        { "Line Up Frames", function()
-            if InCombatLockdown() then print(PREFIX .. "can't move things in combat."); return end
-            Run("AETHERFRAMES", "lineup center")
-        end, "Your target levels with your frame, your pet's and the target of target's line up under them, and the group slides to the middle of the screen at the same height." },
-    })
-
-    AddBand(p, "Portraits")
-    AddChoice(p, "Portraits",
-        { { true, "3D" }, { false, "Flat" } },
-        function() return db().portrait3d ~= false end,
-        function(v) Run("AETHERFRAMES", "portraits " .. (v and "3d" or "2d")) end,
-        "Live 3D faces on a soft blue glow, or the game's flat portraits.")
-    g, s = onoff("threat", "threat")
-    AddCheck(p, "Threat glow around portraits", g, s, nil, nil, nil,
-        "A blue glow: slow pulse when you're close to pulling, fast when the next hit may come your way, solid when it's on you.")
-    g, s = onoff("classGlow", "classglow")
-    AddCheck(p, "Class color behind players' portraits", g, s, nil, nil, nil,
-        "Players and friendly NPCs (target, target of target, party) get their class color behind the face.")
-    g, s = onoff("levelGlow", "levelglow")
-    AddCheck(p, "Enemy target's glow in its level color", g, s, nil, nil, nil,
-        "An enemy mob as your target: its portrait glow takes its level color at the rim.")
-    g, s = onoff("hitGlow", "hits")
-    AddCheck(p, "Red flash when hit", g, s, 0, true, nil,
-        "A quick red flash around a crest when that unit is hit.")
-    AddCheck(p, "Damage numbers",
-        function() return db().hitNumbers end,
-        function(v) Run("AETHERFRAMES", "hitnumbers " .. (v and "on" or "off")) end, 210, nil, nil,
-        "The damage, floating up over the portrait.")
-
-    AddBand(p, "Fading")
-    AddSlider(p, "Out of combat", 0, 100, 5,
-        function() return Pct(db().alpha or 0.5) end,
-        function(v) Run("AETHERFRAMES", "alpha " .. (v / 100)) end, "%",
-        "How solid the rings, capsules and bars are when you're not fighting. Names, numbers and faces stay solid.")
-    AddCheck(p, "Faces fade too",
-        function() return db().fadeFaces end,
-        function(v) Run("AETHERFRAMES", "faces " .. (v and "on" or "off")) end, nil, nil, nil,
-        "Also fade the portraits to the level above.")
-    g, s = onoff("aggroFade", "aggro")
-    AddCheck(p, "In combat, only your target and whoever has aggro stay solid", g, s, nil, nil, nil,
-        "The rest fade to the level below during fights. Off: every frame goes solid in combat.")
-    AddSlider(p, "Everyone else in combat", 0, 100, 5,
-        function() return Pct(db().combatAlpha or 0.2) end,
-        function(v) Run("AETHERFRAMES", "combatalpha " .. (v / 100)) end, "%",
-        "How solid the frames without aggro on your target are during a fight.")
-
-    AddBand(p, "Buffs")
     g, s = onoff("buffs", "buffs")
     AddCheck(p, "Your target's buffs and debuffs under its frame", g, s, nil, nil, nil,
         "Its debuffs (yours included) and buffs, each with its time left underneath.")
@@ -302,6 +252,66 @@ BUILDERS.Frames = function(p)
         function() return db().myBuffs end,
         function(v) Run("AETHERFRAMES", "mybuffs " .. (v and "on" or "off")) end, nil, nil, nil,
         "Off: your buffs stay top right, where Blizzard shows them, and the space under your frame is for hawk and totem timers.")
+    AddButtons(p, {
+        { "Line Up Frames", function()
+            if InCombatLockdown() then print(PREFIX .. "can't move things in combat."); return end
+            Run("AETHERFRAMES", "lineup center")
+        end, "Your target levels with your frame, your pet's and the target of target's line up under them, and the group slides to the middle of the screen at the same height." },
+    })
+    AddMore(p, "frames", 2, function()
+        AddSlider(p, "Frame size", 60, 160, 5,
+            function() return Pct(db().scale or 1) end,
+            function(v) Run("AETHERFRAMES", "scale " .. (v / 100)) end, "%",
+            "Makes all of AetherFrames' frames bigger or smaller.")
+        AddCheck(p, "Numbers on your pet's resource bar",
+            function() return db().petPower end,
+            function(v) Run("AETHERFRAMES", "petpower " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
+            "Makes the pet's mana, focus or energy bar taller with its number on it (handy for warlocks). Needs a reload.")
+    end)
+
+    AddBand(p, "Portraits")
+    AddChoice(p, "Portraits",
+        { { true, "3D" }, { false, "Flat" } },
+        function() return db().portrait3d ~= false end,
+        function(v) Run("AETHERFRAMES", "portraits " .. (v and "3d" or "2d")) end,
+        "Live 3D faces on a soft blue glow, or the game's flat portraits.")
+    AddMore(p, "portraits", 5, function()
+        g, s = onoff("threat", "threat")
+        AddCheck(p, "Threat glow around portraits", g, s, nil, nil, nil,
+            "A blue glow: slow pulse when you're close to pulling, fast when the next hit may come your way, solid when it's on you.")
+        g, s = onoff("classGlow", "classglow")
+        AddCheck(p, "Class color behind players' portraits", g, s, nil, nil, nil,
+            "Players and friendly NPCs (target, target of target, party) get their class color behind the face.")
+        g, s = onoff("levelGlow", "levelglow")
+        AddCheck(p, "Enemy target's glow in its level color", g, s, nil, nil, nil,
+            "An enemy mob as your target: its portrait glow takes its level color at the rim.")
+        g, s = onoff("hitGlow", "hits")
+        AddCheck(p, "Red flash when hit", g, s, 0, true, nil,
+            "A quick red flash around a crest when that unit is hit.")
+        AddCheck(p, "Damage numbers",
+            function() return db().hitNumbers end,
+            function(v) Run("AETHERFRAMES", "hitnumbers " .. (v and "on" or "off")) end, 210, nil, nil,
+            "The damage, floating up over the portrait.")
+    end)
+
+    AddBand(p, "Fading")
+    AddMore(p, "framefade", 4, function()
+        AddSlider(p, "Out of combat", 0, 100, 5,
+            function() return Pct(db().alpha or 0.5) end,
+            function(v) Run("AETHERFRAMES", "alpha " .. (v / 100)) end, "%",
+            "How solid the rings, capsules and bars are when you're not fighting. Names, numbers and faces stay solid.")
+        AddCheck(p, "Faces fade too",
+            function() return db().fadeFaces end,
+            function(v) Run("AETHERFRAMES", "faces " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Also fade the portraits to the level above.")
+        g, s = onoff("aggroFade", "aggro")
+        AddCheck(p, "In combat, only your target and whoever has aggro stay solid", g, s, nil, nil, nil,
+            "The rest fade to the level below during fights. Off: every frame goes solid in combat.")
+        AddSlider(p, "Everyone else in combat", 0, 100, 5,
+            function() return Pct(db().combatAlpha or 0.2) end,
+            function(v) Run("AETHERFRAMES", "combatalpha " .. (v / 100)) end, "%",
+            "How solid the frames without aggro on your target are during a fight.")
+    end, "Fading options")
     AddDefaults(p, "Unit Frames", { "AetherFrames" }, nil, function() Run("AETHERFRAMES", "defaults") end)
     AddNote(p, "Click a frame to target, right-click for its menu. Hunters see their pet's happiness at 3 o'clock on the pet's crest.")
 end
@@ -391,11 +401,13 @@ BUILDERS.Map = function(p)
             function() return db().popup end,
             function(v) Run("AETHERCOORDS", "popup " .. (v and "on" or "off")) end,
             nil, nil, nil, "The map spot under your mouse, shown on the world map.")
-        AddChoice(p, "Decimal places",
-            { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },
-            function() return db().decimals or 1 end,
-            function(v) Run("AETHERCOORDS", "decimals " .. v) end,
-            "How precise the numbers are.")
+        AddMore(p, "coords", 1, function()
+            AddChoice(p, "Decimal places",
+                { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },
+                function() return db().decimals or 1 end,
+                function(v) Run("AETHERCOORDS", "decimals " .. v) end,
+                "How precise the numbers are.")
+        end)
 
         AddBand(p, "Waypoints", "AetherCoords")
         AddWaypointList(p)
@@ -416,22 +428,6 @@ BUILDERS.Map = function(p)
             return db.filters
         end
         local api = AetherPathfinder_API
-        if api then
-            AddDropdown(p, "Class trainers for:",
-                function()
-                    local opts = { { "AUTO", "Auto (your character's class)" } }
-                    for _, token in ipairs(api.classes) do opts[#opts + 1] = { token, api.ClassName(token) } end
-                    return opts
-                end,
-                function() return api.GetClassChoice() end,
-                function(v) api.SetClassChoice(v) end,
-                function()
-                    local choice = api.GetClassChoice()
-                    if choice == "AUTO" then return "Auto (" .. api.ClassName(api.SelectedClass()) .. ")" end
-                    return api.ClassName(choice)
-                end,
-                "Which class's trainers count as \"Class Trainer\". Auto follows your character.")
-        end
         local items = {}
         for _, cat in ipairs(PFM_CATEGORIES) do
             local key = cat[1]
@@ -445,25 +441,43 @@ BUILDERS.Map = function(p)
             }
         end
         AddCheckGrid(p, items)
-        local function setAll(v)
-            for _, cat in ipairs(PFM_CATEGORIES) do filters()[cat[1]] = v end
-            if api then api.Refresh() end
-        end
-        AddButtons(p, {
-            { "Show All NPC Types", function() setAll(true) end, "Tick every kind of NPC." },
-            { "Hide All NPC Types", function() setAll(false) end, "Untick every kind of NPC." },
-        })
-        local function opt(key) return type(AetherPathfinderDB) == "table" and AetherPathfinderDB[key] end
-        local function setOpt(key) return function(v)
-            if type(AetherPathfinderDB) == "table" then AetherPathfinderDB[key] = v end
-            if api then api.Refresh() end
-        end end
-        AddCheck(p, "Built-in NPC locations", function() return opt("useSeed") end,
-            setOpt("useSeed"), 0, true, nil, "About 1,550 NPCs from QuestieDB, so markers show before you've met them.")
-        AddCheck(p, "Other faction's NPCs", function() return opt("otherFaction") end,
-            setOpt("otherFaction"), 210, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
-        AddCheck(p, "Markers on the minimap too", function() return opt("minimap") end,
-            setOpt("minimap"), 0, nil, nil, "Markers for nearby NPCs on your minimap too.")
+        AddMore(p, "npcs", 6, function()
+            if api then
+                AddDropdown(p, "Class trainers for:",
+                    function()
+                        local opts = { { "AUTO", "Auto (your character's class)" } }
+                        for _, token in ipairs(api.classes) do opts[#opts + 1] = { token, api.ClassName(token) } end
+                        return opts
+                    end,
+                    function() return api.GetClassChoice() end,
+                    function(v) api.SetClassChoice(v) end,
+                    function()
+                        local choice = api.GetClassChoice()
+                        if choice == "AUTO" then return "Auto (" .. api.ClassName(api.SelectedClass()) .. ")" end
+                        return api.ClassName(choice)
+                    end,
+                    "Which class's trainers count as \"Class Trainer\". Auto follows your character.")
+            end
+            local function setAll(v)
+                for _, cat in ipairs(PFM_CATEGORIES) do filters()[cat[1]] = v end
+                if api then api.Refresh() end
+            end
+            AddButtons(p, {
+                { "Show All NPC Types", function() setAll(true) end, "Tick every kind of NPC." },
+                { "Hide All NPC Types", function() setAll(false) end, "Untick every kind of NPC." },
+            })
+            local function opt(key) return type(AetherPathfinderDB) == "table" and AetherPathfinderDB[key] end
+            local function setOpt(key) return function(v)
+                if type(AetherPathfinderDB) == "table" then AetherPathfinderDB[key] = v end
+                if api then api.Refresh() end
+            end end
+            AddCheck(p, "Built-in NPC locations", function() return opt("useSeed") end,
+                setOpt("useSeed"), 0, true, nil, "About 1,550 NPCs from QuestieDB, so markers show before you've met them.")
+            AddCheck(p, "Other faction's NPCs", function() return opt("otherFaction") end,
+                setOpt("otherFaction"), 210, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
+            AddCheck(p, "Markers on the minimap too", function() return opt("minimap") end,
+                setOpt("minimap"), 0, nil, nil, "Markers for nearby NPCs on your minimap too.")
+        end)
     end
     AddDefaults(p, "Map & Waypoints", { "AetherCoords", "AetherPathfinder" }, nil, function()
         if IsLoaded("AetherCoords") then Run("AETHERCOORDS", "defaults") end
@@ -501,146 +515,151 @@ end
 
 BUILDERS.Quests = function(p)
     local function api() return AetherLedger_API or {} end
-    AddBand(p, "Your professions")
-    AddNote(p, "", ProfessionsText, 4)
-    AddBand(p, "Suggestions", "AetherLedger")
+    -- Option A fold (Nov 30): the switches up front; your route, class and
+    -- profession quests, professions and the details each fold away.
+    AddBand(p, "Route", "AetherLedger")
     if Need(p, "AetherLedger") then
         AddCheck(p, "Suggest your next quest hub when this one is nearly done",
             function() return api().Suggesting and api().Suggesting() end,
             function(v) Run("AETHERLEDGER", v and "suggest on" or "suggest off") end, nil, nil, nil,
             "A small window shows your route (the next three hubs) with a Go button for directions.")
-        InterestCheck(p, "profQuests", 0, true); InterestCheck(p, "classQuests", 210)
-        InterestCheck(p, "skinning", 0, true); InterestCheck(p, "rankUps", 210)
         AddButtons(p, {
             { "Show Route Now", function() if api().Check then api().Check() end end,
               "Plans right away and shows the route window." },
         })
-
-        -- Your route (Nov 28, design "A"): the next three quest hubs, with the
-        -- travel between them; Go on the first stop away from you.
-        AddBand(p, "Your route", "AetherLedger")
-        local ROUTE_H = 196                            -- room for three stops (rows hide when fewer)
-        local steps
-        if AetherLedger_Planner and AetherLedger_Planner.NewSteps then
-            steps = AetherLedger_Planner.NewSteps(p, false, function(row)
-                local go = AetherButton(row, nil, true)
-                go:SetSize(60, 22)
-                go:SetText("Go")
-                Tip(go, "Waypoint on this hub's main quest giver, plus step-by-step directions.")
-                go:SetScript("OnClick", function(self) if api().GoStop then api().GoStop(self.stop or 1) end end)
-                return go
-            end)
-            steps:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
-            steps:SetPoint("RIGHT", p, "RIGHT", -8, 0)
-        end
-        local empty = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
-        empty:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
-        empty:SetTextColor(0.7, 0.72, 0.78)
-        p.y = p.y - ROUTE_H
-        local again = AetherButton(p)
-        again:SetText("Plan Again")
-        again:SetSize(math.max(90, again:GetFontString():GetStringWidth() + 24), 22)
-        again:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y)
-        Tip(again, "Works out your route again (it also updates by itself as you quest, level and travel).")
-        local est = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
-        est:SetPoint("RIGHT", p, "RIGHT", -12, 0)
-        est:SetPoint("TOP", again, "TOP", 0, -5)
-        est:SetTextColor(0.59, 0.61, 0.67)
-        est:SetText("Levels are estimates")
-        local function Fill(route)
-            local has = route and route[1] ~= nil
-            if steps then steps:SetShown(has); if has then steps:SetRoute(route) end end
-            empty:SetShown(not has)
-            empty:SetText("No quests for your level nearby right now.")
-        end
-        again:SetScript("OnClick", function() Fill(api().PlanAgain and api().PlanAgain()) end)
-        Track(p, { Refresh = function() Fill(api().Route and api().Route()) end })
-        p.y = p.y - 30
-
-        -- Class & profession quests (Nov 29, design "A"): one row each, with
-        -- the profession in blue, the giver and place under it, and Go. They
-        -- used to show only once, in the popup.
-        AddBand(p, "Class & profession quests", "AetherLedger")
-        local SPECIAL_ROWS, ROW_H = 4, 42
-        local srows = {}
-        for i = 1, SPECIAL_ROWS do
-            local row = CreateFrame("Frame", nil, p)
-            row:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - (i - 1) * ROW_H)
-            row:SetPoint("RIGHT", p, "RIGHT", -8, 0)
-            row:SetHeight(ROW_H)
-            row.lv = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
-            row.lv:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
-            row.lv:SetTextColor(0.59, 0.61, 0.67)
-            row.name = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
-            row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 30, -2)
-            row.name:SetJustifyH("LEFT")
-            row.where = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
-            row.where:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -5)
-            row.where:SetTextColor(0.59, 0.61, 0.67)
-            row.where:SetJustifyH("LEFT")
-            row.go = AetherButton(row, nil, true)
-            row.go:SetSize(60, 22)
-            row.go:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
-            row.go:SetText("Go")
-            Tip(row.go, "Waypoint on the quest giver, plus step-by-step directions.")
-            row.go:SetScript("OnClick", function() if row.id and api().GoQuest then api().GoQuest(row.id) end end)
-            srows[i] = row
-        end
-        local snote = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
-        snote:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
-        snote:SetPoint("RIGHT", p, "RIGHT", -8, 0)
-        snote:SetJustifyH("LEFT")
-        snote:SetTextColor(0.59, 0.61, 0.67)
-        local y0 = p.y
-        Track(p, { Refresh = function()
-            local list = api().Special and api().Special() or {}
-            for i, row in ipairs(srows) do
-                local q = list[i]
-                row.id = q and q.id
-                row:SetShown(q ~= nil)
-                if q then
-                    row.lv:SetText("[" .. q.level .. "]")
-                    row.name:SetText("|cffffffff" .. q.name .. "|r  |cff4da6ff" .. q.what .. "|r")
-                    row.where:SetText(q.giver .. ", " .. q.place)
-                end
+        AddMore(p, "suggest", 4, function()
+            InterestCheck(p, "profQuests", 0, true); InterestCheck(p, "classQuests", 210)
+            InterestCheck(p, "skinning", 0, true); InterestCheck(p, "rankUps", 210)
+        end, "What to suggest")
+        AddMore(p, "route", nil, function()
+            -- Your route (Nov 28, design "A"): the next three quest hubs, with the
+            -- travel between them; Go on the first stop away from you.
+            local ROUTE_H = 196                            -- room for three stops (rows hide when fewer)
+            local steps
+            if AetherLedger_Planner and AetherLedger_Planner.NewSteps then
+                steps = AetherLedger_Planner.NewSteps(p, false, function(row)
+                    local go = AetherButton(row, nil, true)
+                    go:SetSize(60, 22)
+                    go:SetText("Go")
+                    Tip(go, "Waypoint on this hub's main quest giver, plus step-by-step directions.")
+                    go:SetScript("OnClick", function(self) if api().GoStop then api().GoStop(self.stop or 1) end end)
+                    return go
+                end)
+                steps:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
+                steps:SetPoint("RIGHT", p, "RIGHT", -8, 0)
             end
-            local shown = math.min(#list, SPECIAL_ROWS)
-            snote:ClearAllPoints()
-            snote:SetPoint("TOPLEFT", p, "TOPLEFT", 4, y0 - shown * ROW_H - 4)
+            local empty = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+            empty:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
+            empty:SetTextColor(0.7, 0.72, 0.78)
+            p.y = p.y - ROUTE_H
+            local again = AetherButton(p)
+            again:SetText("Plan Again")
+            again:SetSize(math.max(90, again:GetFontString():GetStringWidth() + 24), 22)
+            again:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y)
+            Tip(again, "Works out your route again (it also updates by itself as you quest, level and travel).")
+            local est = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+            est:SetPoint("RIGHT", p, "RIGHT", -12, 0)
+            est:SetPoint("TOP", again, "TOP", 0, -5)
+            est:SetTextColor(0.59, 0.61, 0.67)
+            est:SetText("Levels are estimates")
+            local function Fill(route)
+                local has = route and route[1] ~= nil
+                if steps then steps:SetShown(has); if has then steps:SetRoute(route) end end
+                empty:SetShown(not has)
+                empty:SetText("No quests for your level nearby right now.")
+            end
+            again:SetScript("OnClick", function() Fill(api().PlanAgain and api().PlanAgain()) end)
+            Track(p, { Refresh = function() Fill(api().Route and api().Route()) end })
+            p.y = p.y - 30
+        end, "Your route")
+        AddMore(p, "special", nil, function()
+            -- Class & profession quests (Nov 29, design "A"): one row each, with
+            -- the profession in blue, the giver and place under it, and Go. They
+            -- used to show only once, in the popup.
+            local SPECIAL_ROWS, ROW_H = 4, 42
+            local srows = {}
+            for i = 1, SPECIAL_ROWS do
+                local row = CreateFrame("Frame", nil, p)
+                row:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - (i - 1) * ROW_H)
+                row:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+                row:SetHeight(ROW_H)
+                row.lv = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+                row.lv:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
+                row.lv:SetTextColor(0.59, 0.61, 0.67)
+                row.name = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+                row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 30, -2)
+                row.name:SetJustifyH("LEFT")
+                row.where = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+                row.where:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -5)
+                row.where:SetTextColor(0.59, 0.61, 0.67)
+                row.where:SetJustifyH("LEFT")
+                row.go = AetherButton(row, nil, true)
+                row.go:SetSize(60, 22)
+                row.go:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
+                row.go:SetText("Go")
+                Tip(row.go, "Waypoint on the quest giver, plus step-by-step directions.")
+                row.go:SetScript("OnClick", function() if row.id and api().GoQuest then api().GoQuest(row.id) end end)
+                srows[i] = row
+            end
+            local snote = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+            snote:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
             snote:SetPoint("RIGHT", p, "RIGHT", -8, 0)
-            if #list == 0 then
-                snote:SetText("None open for you right now.")
-            elseif #list > SPECIAL_ROWS then
-                snote:SetText("...and " .. (#list - SPECIAL_ROWS) .. " more (/ledger zones lists them all). Also in the route window (Show Route Now).")
-            else
-                snote:SetText("Also in the route window (Show Route Now) and /ledger check.")
-            end
-        end })
-        p.y = p.y - SPECIAL_ROWS * ROW_H - 24
+            snote:SetJustifyH("LEFT")
+            snote:SetTextColor(0.59, 0.61, 0.67)
+            local y0 = p.y
+            Track(p, { Refresh = function()
+                local list = api().Special and api().Special() or {}
+                for i, row in ipairs(srows) do
+                    local q = list[i]
+                    row.id = q and q.id
+                    row:SetShown(q ~= nil)
+                    if q then
+                        row.lv:SetText("[" .. q.level .. "]")
+                        row.name:SetText("|cffffffff" .. q.name .. "|r  |cff4da6ff" .. q.what .. "|r")
+                        row.where:SetText(q.giver .. ", " .. q.place)
+                    end
+                end
+                local shown = math.min(#list, SPECIAL_ROWS)
+                snote:ClearAllPoints()
+                snote:SetPoint("TOPLEFT", p, "TOPLEFT", 4, y0 - shown * ROW_H - 4)
+                snote:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+                if #list == 0 then
+                    snote:SetText("None open for you right now.")
+                elseif #list > SPECIAL_ROWS then
+                    snote:SetText("...and " .. (#list - SPECIAL_ROWS) .. " more (/ledger zones lists them all). Also in the route window (Show Route Now).")
+                else
+                    snote:SetText("Also in the route window (Show Route Now) and /ledger check.")
+                end
+            end })
+            p.y = p.y - SPECIAL_ROWS * ROW_H - 24
+        end, "Class & profession quests")
+        AddMore(p, "profs", nil, function()
+            AddNote(p, "", ProfessionsText, 4)
+        end, "Your professions")
 
         AddBand(p, "Quest tracker", "AetherLedger")
-        InterestCheck(p, "manageTracker")
-        InterestCheck(p, "trackerLook")
         AddCheck(p, "Click a quest's icon in the tracker for directions",
             function() return (AetherLedgerDB or {}).turnInDirections ~= false end,
             function(v) Run("AETHERLEDGER", "turnin " .. (v and "on" or "off")) end, nil, nil, nil,
             "Click a quest's round icon: a finished quest gets a waypoint and directions to the NPC who takes it; one still in progress gets a waypoint to its area on your map.")
-        AddCheck(p, "Tooltips beside the quest tracker",
-            function() return (AetherLedgerDB or {}).tooltipSpot ~= false end,
-            function(v)
-                if ((AetherLedgerDB or {}).tooltipSpot ~= false) ~= v then Run("AETHERLEDGER", "tooltip") end
-            end, nil, nil, nil,
-            "Tooltips open just left of the quest tracker instead of in the corner.")
-        AddButtons(p, {
-            { "Sort Tracker Now", function() Run("AETHERLEDGER", "sort") end, "Re-sorts the quest tracker right away." },
-            { "Stop Directions", function() Run("AETHERLEDGER", "stop") end, "Ends the directions you're following." },
-        })
-
-        AddBand(p, "Quest log", "AetherLedger")
         AddButtons(p, {
             { "Clean Up Quest Log", function() if api().Cleanup then api().Cleanup() end end,
               "Gray quests you could drop, each with an Abandon button." },
         })
+        AddMore(p, "tracker", 5, function()
+            InterestCheck(p, "manageTracker")
+            InterestCheck(p, "trackerLook")
+            AddCheck(p, "Tooltips beside the quest tracker",
+                function() return (AetherLedgerDB or {}).tooltipSpot ~= false end,
+                function(v)
+                    if ((AetherLedgerDB or {}).tooltipSpot ~= false) ~= v then Run("AETHERLEDGER", "tooltip") end
+                end, nil, nil, nil,
+                "Tooltips open just left of the quest tracker instead of in the corner.")
+            AddButtons(p, {
+                { "Sort Tracker Now", function() Run("AETHERLEDGER", "sort") end, "Re-sorts the quest tracker right away." },
+                { "Stop Directions", function() Run("AETHERLEDGER", "stop") end, "Ends the directions you're following." },
+            })
+        end)
     end
 
     AddBand(p, "Mob names", "AetherMarks")
@@ -655,16 +674,18 @@ BUILDERS.Quests = function(p)
         AddCheck(p, "Rare mobs: |cffff8000orange|r name",
             function() return db().rare end, setter("rare", "rare"), nil, nil, nil,
             "Rare mobs, on your target, focus and tooltip, and with Rare Radar over their heads.")
-        AddCheck(p, "Sound, screen-edge pulse and alert when a rare appears",
-            function() return db().rareSound end, setter("rareSound", "sound"), nil, nil, nil,
-            "Once per rare per session.")
         AddCheck(p, "Rare Radar: spot rares by their nameplates",
             function() return db().radar end, setter("radar", "radar"), nil, nil, nil,
             "Needs enemy nameplates on (V). Rares get a glowing beacon over their heads. Not in dungeons.")
-        AddSlider(p, "Names of ordinary mobs with Rare Radar", 0, 100, 10,
-            function() return Pct(db().others or 1) end,
-            function(v) Run("AETHERMARKS", "names " .. v) end, "%",
-            "How visible ordinary mobs' names are with Rare Radar. 0 hides them.")
+        AddMore(p, "marks", 2, function()
+            AddCheck(p, "Sound, screen-edge pulse and alert when a rare appears",
+                function() return db().rareSound end, setter("rareSound", "sound"), nil, nil, nil,
+                "Once per rare per session.")
+            AddSlider(p, "Names of ordinary mobs with Rare Radar", 0, 100, 10,
+                function() return Pct(db().others or 1) end,
+                function(v) Run("AETHERMARKS", "names " .. v) end, "%",
+                "How visible ordinary mobs' names are with Rare Radar. 0 hides them.")
+        end)
     end
     AddDefaults(p, "Quests & Mobs", { "AetherLedger", "AetherMarks" }, nil, function()
         if IsLoaded("AetherLedger") then Run("AETHERLEDGER", "defaults") end
@@ -674,7 +695,9 @@ BUILDERS.Quests = function(p)
     -- last on the page: it can run long, and nothing sits below it
     if IsLoaded("AetherLedger") then
         AddBand(p, "Details", "AetherLedger")
-        AddNote(p, "", function() return api().HubReport and api().HubReport() or "" end)
+        AddMore(p, "details", nil, function()
+            AddNote(p, "", function() return api().HubReport and api().HubReport() or "" end)
+        end, "Training and skinning details")
     end
 end
 
@@ -695,22 +718,24 @@ BUILDERS.Bags = function(p)
             function() return db().deposit ~= false end,
             function(v) Run("AETHERPACK", "deposit " .. (v and "on" or "off")) end, nil, nil, nil,
             "Drop an item on it and it goes into the first free slot.")
-        AddChoice(p, "Its number pulses",
-            { { "item", "While Holding an Item" }, { "always", "Always" }, { "off", "Never" } },
-            function() return db().depositPulse or "item" end,
-            function(v) Run("AETHERPACK", "pulse " .. v) end,
-            "When the free-slot number on that slot pulses.")
-        AddSlider(p, "Icons per row", 6, 16, 1,
-            function() return db().columns or 10 end,
-            function(v) Run("AETHERPACK", "columns " .. v) end, "",
-            "How wide the window is.")
-        AddSlider(p, "Bag window size", 60, 150, 5,
-            function() return Pct(db().scale or 1) end,
-            function(v) Run("AETHERPACK", "scale " .. (v / 100)) end, "%",
-            "Makes AetherPack's whole window bigger or smaller.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
         })
+        AddMore(p, "bags", 3, function()
+            AddChoice(p, "Its number pulses",
+                { { "item", "While Holding an Item" }, { "always", "Always" }, { "off", "Never" } },
+                function() return db().depositPulse or "item" end,
+                function(v) Run("AETHERPACK", "pulse " .. v) end,
+                "When the free-slot number on that slot pulses.")
+            AddSlider(p, "Icons per row", 6, 16, 1,
+                function() return db().columns or 10 end,
+                function(v) Run("AETHERPACK", "columns " .. v) end, "",
+                "How wide the window is.")
+            AddSlider(p, "Bag window size", 60, 150, 5,
+                function() return Pct(db().scale or 1) end,
+                function(v) Run("AETHERPACK", "scale " .. (v / 100)) end, "%",
+                "Makes AetherPack's whole window bigger or smaller.")
+        end)
     end
     AddBand(p, "Item details", "AetherItemID")
     if Need(p, "AetherItemID") then
@@ -719,32 +744,34 @@ BUILDERS.Bags = function(p)
             function() return db().enabled ~= false end,
             function(v) Run("AETHERITEMID", v and "on" or "off") end, nil, nil, nil,
             "Quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have and its vendor price.")
-        AddSlider(p, "Hover time before it opens", 0.25, 3, 0.25,
-            function() return db().delay or 1 end,
-            function(v) Run("AETHERITEMID", "delay " .. v) end, "s",
-            "How long to hover an item before its window opens.")
         AddNote(p, "Open each of your profession windows once so it learns your recipes.")
-        -- Key stats in item tooltips (user Nov 27: B, tooltips only, class
-        -- list + ticks per character)
         local ks = AetherItemID_Stats
-        if ks then
-            AddCheck(p, "Mark your key stats in item tooltips",
-                function() return ks.Enabled() end,
-                function(v) ks.SetEnabled(v); if p:IsShown() then p:GetScript("OnShow")(p) end end, nil, nil, nil,
-                "The stats you tick below show in gold in item tooltips, and so do Equip lines that mention them.")
-            local items = {}
-            for _, st in ipairs(ks.List()) do
-                items[#items + 1] = { label = st.label, get = function() return ks.IsOn(st.key) end,
-                    set = function(v) ks.Set(st.key, v) end, enabled = ks.Enabled,
-                    tip = "Mark " .. st.label .. " in item tooltips (this character)." }
+        AddMore(p, "itemid", 1 + (ks and (#ks.List() + 2) or 0), function()
+            AddSlider(p, "Hover time before it opens", 0.25, 3, 0.25,
+                function() return db().delay or 1 end,
+                function(v) Run("AETHERITEMID", "delay " .. v) end, "s",
+                "How long to hover an item before its window opens.")
+            -- Key stats in item tooltips (user Nov 27: B, tooltips only, class
+            -- list + ticks per character)
+            if ks then
+                AddCheck(p, "Mark your key stats in item tooltips",
+                    function() return ks.Enabled() end,
+                    function(v) ks.SetEnabled(v); if p:IsShown() then p:GetScript("OnShow")(p) end end, nil, nil, nil,
+                    "The stats you tick below show in gold in item tooltips, and so do Equip lines that mention them.")
+                local items = {}
+                for _, st in ipairs(ks.List()) do
+                    items[#items + 1] = { label = st.label, get = function() return ks.IsOn(st.key) end,
+                        set = function(v) ks.Set(st.key, v) end, enabled = ks.Enabled,
+                        tip = "Mark " .. st.label .. " in item tooltips (this character)." }
+                end
+                AddCheckGrid(p, items)
+                AddButtons(p, {
+                    { "Use My Class's Stats", function()
+                        ks.ClassDefaults(); if p:IsShown() then p:GetScript("OnShow")(p) end
+                    end, "Back to the usual stats for your class (this character)." },
+                })
             end
-            AddCheckGrid(p, items)
-            AddButtons(p, {
-                { "Use My Class's Stats", function()
-                    ks.ClassDefaults(); if p:IsShown() then p:GetScript("OnShow")(p) end
-                end, "Back to the usual stats for your class (this character)." },
-            })
-        end
+        end)
     end
     AddDefaults(p, "Bags & Items", { "AetherPack", "AetherItemID" }, nil, function()
         if IsLoaded("AetherPack") then Run("AETHERPACK", "defaults") end
@@ -775,11 +802,6 @@ BUILDERS.Look = function(p)
             function() return db().minimap ~= false end,
             function(v) Run("AETHERSKINS", "minimap " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
             "A navy ring with gold chevrons, the sun or moon and the tracking button on the ring, and the zone and clock in a pill underneath. Needs a reload.")
-        AddChoice(p, "Sun or moon",
-            { { "auto", "Follow the Game" }, { "day", "Day" }, { "night", "Night" } },
-            function() return AetherSkins_Light or "auto" end,
-            function(v) Run("AETHERSKINS", v) end,
-            "The sun or moon on the minimap ring follows the game's clock, or stays on day or night until you change it back.")
         -- the mail envelope's animations (user, Nov 30 08:59)
         AddCheck(p, "New mail flies in to the envelope",
             function() return db().mailFly ~= false end,
@@ -791,10 +813,13 @@ BUILDERS.Look = function(p)
             function(v) Run("AETHERSKINS", "mail remind " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
             "While you have unread mail, a soft gold glow sweeps in onto the envelope every 20 minutes, then fades. Waits until combat ends.")
-        AddButtons(p, {
-            { "Play Mail Fly-In", function() Run("AETHERSKINS", "mail fly") end, "Plays the new-mail fly-in now, to see it." },
-            { "Play Mail Reminder", function() Run("AETHERSKINS", "mail glow") end, "Plays the 20-minute reminder glow now, to see it." },
-        })
+        AddMore(p, "minimap", 1, function()
+            AddChoice(p, "Sun or moon",
+                { { "auto", "Follow the Game" }, { "day", "Day" }, { "night", "Night" } },
+                function() return AetherSkins_Light or "auto" end,
+                function(v) Run("AETHERSKINS", v) end,
+                "The sun or moon on the minimap ring follows the game's clock, or stays on day or night until you change it back.")
+        end)
     end
     AddCheck(p, "AetherHub button on the minimap",
         function() return not HubDB().minimapHidden end,
@@ -888,24 +913,24 @@ BUILDERS.Debug = function(p)
         Show(d[2] .. " " .. d[4], Capture(function() Run(d[3], d[4]) end))
     end
 
-    AddBand(p, "Versions")
-    local names = { "AetherHub" }
-    for _, n in ipairs(ADDONS) do names[#names + 1] = n end
-    local half = math.ceil(#names / 2)
-    for i, n in ipairs(names) do
-        local col, row = (i <= half) and 0 or 1, (i <= half) and (i - 1) or (i - half - 1)
-        local a = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
-        a:SetPoint("TOPLEFT", p, "TOPLEFT", 6 + col * 210, p.y - row * 18)
-        a:SetText(n)
-        local v = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
-        v:SetPoint("TOPRIGHT", p, "TOPLEFT", 6 + col * 210 + 190, p.y - row * 18)
-        v:SetText(IsLoaded(n) and ("|cffffb000" .. Version(n) .. "|r") or "|cff888888not loaded|r")
-    end
-    p.y = p.y - half * 18 - 8
+    -- Option A fold (Nov 30): errors and your setups first; the reports,
+    -- memory, window dump and learned data fold under Developer tools.
+    AddBand(p, "Errors", "All addons")
+    AddNote(p, "", function()
+        local n = AetherHub_Errors and AetherHub_Errors.Count() or 0
+        if n == 0 then return "No errors caught. Aether records its own errors quietly, nothing pops up." end
+        return n .. (n == 1 and " error" or " errors") .. " caught. Show Error Report lists them, ready to copy into a message."
+    end)
+    AddButtons(p, {
+        { "Show Error Report", function() Show("Error report", AetherHub_Errors and AetherHub_Errors.Lines(true) or {}) end,
+          "Lists the errors and blocked actions Aether caught, newest first, ready to copy. Clears the count on this tab." },
+        { "Clear Errors...", function()
+            Confirm("Forget the errors Aether caught?", function() if AetherHub_Errors then AetherHub_Errors.Clear() end end)
+        end, "Forgets the caught errors (asks first)." },
+    })
 
-    -- Settings from another character sits above Reports, so the report
-    -- buttons and their Output box are next to each other (user, Nov 28).
-    AddBand(p, "Settings from another character")
+    -- Settings from another character (user, Nov 28); saved setups (Nov 30).
+    AddBand(p, "Your setups", "AetherHub")
     local C = AetherHub_Copy
     C.Take()     -- so this character is in the lists right away
     local function Redo() if C_Timer then C_Timer.After(0, function() AetherHub_RebuildPage("Debug") end) end end
@@ -963,129 +988,143 @@ BUILDERS.Debug = function(p)
         end
         AddButtons(p, row)
     end
-    AddDropdown(p, "New characters start with:", function()
-            local list = { { false, "Their own (no copy)" } }
-            for _, o in ipairs(AetherHub_Copy.List(true)) do list[#list + 1] = o end
-            return list
-        end,
-        function() return AetherHub_Copy.GetNewFrom() or false end,
-        function(v) AetherHub_Copy.SetNewFrom(v or nil) end,
-        function()
-            local key = AetherHub_Copy.GetNewFrom()
-            if not key then return "Their own (no copy)" end
-            for _, o in ipairs(AetherHub_Copy.List(true)) do if o[1] == key then return o[2] end end
-            return key
-        end,
-        "A brand-new character copies the Aether settings of the character or saved setup picked here the first time it logs in.")
-    AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
+    local hasAether = AetherHub_Defaults_API.HasAetherEditMode()
+    AddMore(p, "setups", hasAether and 4 or 3, function()
+        AddDropdown(p, "New characters start with:", function()
+                local list = { { false, "Their own (no copy)" } }
+                for _, o in ipairs(AetherHub_Copy.List(true)) do list[#list + 1] = o end
+                return list
+            end,
+            function() return AetherHub_Copy.GetNewFrom() or false end,
+            function(v) AetherHub_Copy.SetNewFrom(v or nil) end,
+            function()
+                local key = AetherHub_Copy.GetNewFrom()
+                if not key then return "Their own (no copy)" end
+                for _, o in ipairs(AetherHub_Copy.List(true)) do if o[1] == key then return o[2] end end
+                return key
+            end,
+            "A brand-new character copies the Aether settings of the character or saved setup picked here the first time it logs in.")
+        AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
 
-    AddBand(p, "Aether default settings")
-    AddNote(p, "Aether starts with " .. (AetherHub_Defaults_API.From() or "its own") .. "'s setup. Class and profession choices, learned data and waypoints are yours and stay.")
-    local defButtons = {
-        { "Restore Aether Default Settings...", function()
-            Confirm("Put every Aether setting back to the Aether defaults and reload? Learned data, waypoints and class and profession choices stay.",
-                function() AetherHub_Defaults_API.Restore() end)
-        end, "Every Aether addon back to how Aether starts, then reloads (asks first)." },
-    }
-    if AetherHub_Defaults_API.HasAetherEditMode() then
-        defButtons[#defButtons + 1] = { "Show Aether Edit Mode Layout", function() AetherHub_Defaults_API.ShowAether() end,
-            "The Aether action bar and chat layout, to import in Blizzard's Edit Mode." }
+        AddNote(p, "Restore puts every Aether setting back to how Aether starts. Class and profession choices, learned data and waypoints stay.")
+        local defButtons = {
+            { "Restore Aether Default Settings...", function()
+                Confirm("Put every Aether setting back to the Aether defaults and reload? Learned data, waypoints and class and profession choices stay.",
+                    function() AetherHub_Defaults_API.Restore() end)
+            end, "Every Aether addon back to how Aether starts, then reloads (asks first)." },
+        }
+        if AetherHub_Defaults_API.HasAetherEditMode() then
+            defButtons[#defButtons + 1] = { "Show Aether Edit Mode Layout", function() AetherHub_Defaults_API.ShowAether() end,
+                "The Aether action bar and chat layout, to import in Blizzard's Edit Mode." }
+        end
+        defButtons[#defButtons + 1] = { "Show My Edit Mode Layout", function() AetherHub_Defaults_API.ShowMine() end,
+            "Your own Edit Mode layout as text, to copy and share." }
+        AddButtons(p, defButtons)
+
+    end)
+
+    AddBand(p, "Versions")
+    local names = { "AetherHub" }
+    for _, n in ipairs(ADDONS) do names[#names + 1] = n end
+    local half = math.ceil(#names / 2)
+    for i, n in ipairs(names) do
+        local col, row = (i <= half) and 0 or 1, (i <= half) and (i - 1) or (i - half - 1)
+        local a = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        a:SetPoint("TOPLEFT", p, "TOPLEFT", 6 + col * 210, p.y - row * 18)
+        a:SetText(n)
+        local v = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        v:SetPoint("TOPRIGHT", p, "TOPLEFT", 6 + col * 210 + 190, p.y - row * 18)
+        v:SetText(IsLoaded(n) and ("|cffffb000" .. Version(n) .. "|r") or "|cff888888not loaded|r")
     end
-    defButtons[#defButtons + 1] = { "Show My Edit Mode Layout", function() AetherHub_Defaults_API.ShowMine() end,
-        "Your own Edit Mode layout as text, to copy and share." }
-    AddButtons(p, defButtons)
+    p.y = p.y - half * 18 - 8
 
-    -- Everything the addons learned, in one place (Nov 29 cleanup): counts
-    -- and Clear buttons that used to sit on three different pages.
-    AddBand(p, "Learned data")
-    if IsLoaded("AetherPathfinder") then
-        AddNote(p, "", function()
-            local total, maps = 0, 0
-            local db = AetherPathfinderDB
-            if type(db) == "table" and type(db.npcs) == "table" then
-                for _, list in pairs(db.npcs) do
-                    maps = maps + 1
-                    for _ in pairs(list) do total = total + 1 end
+    AddBand(p, "Developer tools")
+    AddMore(p, "dev", nil, function()
+        if IsLoaded("AetherPathfinder") then
+            AddNote(p, "", function()
+                local total, maps = 0, 0
+                local db = AetherPathfinderDB
+                if type(db) == "table" and type(db.npcs) == "table" then
+                    for _, list in pairs(db.npcs) do
+                        maps = maps + 1
+                        for _ in pairs(list) do total = total + 1 end
+                    end
+                end
+                return "NPCs: " .. total .. " learned across " .. maps .. " maps (every NPC you talk to is added)."
+            end)
+            AddButtons(p, {
+                { "Clear NPCs in This Zone...", function()
+                    Confirm("Forget every NPC AetherPathfinder learned in this zone?", function()
+                        Run("AETHERPATHFINDER", "clearzone")
+                    end)
+                end, "Forgets the NPCs it learned in the zone you're in (asks first)." },
+                { "Clear All Learned NPCs...", function()
+                    Confirm("Forget every NPC AetherPathfinder has learned?", function()
+                        Run("AETHERPATHFINDER", "reset")
+                    end)
+                end, "Forgets every learned NPC; built-in ones stay (asks first)." },
+            })
+        end
+        if IsLoaded("AetherLedger") then
+            AddNote(p, "", function()
+                return "Quests: " .. (AetherLedger_Learn and AetherLedger_Learn.Summary() or "")
+            end)
+            AddCheck(p, "Say in chat when a new quest is learned",
+                function() return (AetherLedgerDB or {}).learnNotice ~= false end,
+                function(v) Run("AETHERLEDGER", "learnchat " .. (v and "on" or "off")) end, nil, nil, nil,
+                "\"AetherLedger learned a new quest: ...\" the first time any of your characters learns one.")
+            AddButtons(p, {
+                { "Clear Learned Quests...", function()
+                    Confirm("Forget every quest AetherLedger has learned, for all your characters?", function()
+                        Run("AETHERLEDGER", "clearlearned")
+                    end)
+                end, "Forgets the quests your characters taught Ledger; its built-in quest data stays (asks first)." },
+            })
+        end
+        if IsLoaded("AetherItemID") then
+            AddNote(p, "", function()
+                local n = 0
+                local db = AetherItemIDDB
+                local key = (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "")
+                local mine = type(db) == "table" and type(db.known) == "table" and (db.known[key] or db.known[UnitName("player") or "?"])
+                for _ in pairs(type(mine) == "table" and mine or {}) do n = n + 1 end
+                return "Recipes: " .. n .. " learned for this character (open each profession window once)."
+            end)
+            AddButtons(p, {
+                { "Clear Learned Recipes...", function()
+                    Confirm("Forget the recipes AetherItemID learned from your profession windows?", function() Run("AETHERITEMID", "reset recipes") end)
+                end, "Forgets learned recipes; open your profession windows to learn them again (asks first)." },
+            })
+        end
+
+        for _, row in ipairs({ "Report:", "Ledger:", "Pathfinder:" }) do
+            local list = {}
+            for _, d in ipairs(REPORTS) do
+                if d[5] == row then
+                    list[#list + 1] = { d[1], function() RunOne(d) end, "Runs /" .. d[4] .. " for " .. d[2] .. " and shows what it says below." }
                 end
             end
-            return "NPCs: " .. total .. " learned across " .. maps .. " maps (every NPC you talk to is added)."
-        end)
-        AddButtons(p, {
-            { "Clear NPCs in This Zone...", function()
-                Confirm("Forget every NPC AetherPathfinder learned in this zone?", function()
-                    Run("AETHERPATHFINDER", "clearzone")
-                end)
-            end, "Forgets the NPCs it learned in the zone you're in (asks first)." },
-            { "Clear All Learned NPCs...", function()
-                Confirm("Forget every NPC AetherPathfinder has learned?", function()
-                    Run("AETHERPATHFINDER", "reset")
-                end)
-            end, "Forgets every learned NPC; built-in ones stay (asks first)." },
-        })
-    end
-    if IsLoaded("AetherLedger") then
-        AddNote(p, "", function()
-            return "Quests: " .. (AetherLedger_Learn and AetherLedger_Learn.Summary() or "")
-        end)
-        AddCheck(p, "Say in chat when a new quest is learned",
-            function() return (AetherLedgerDB or {}).learnNotice ~= false end,
-            function(v) Run("AETHERLEDGER", "learnchat " .. (v and "on" or "off")) end, nil, nil, nil,
-            "\"AetherLedger learned a new quest: ...\" the first time any of your characters learns one.")
-        AddButtons(p, {
-            { "Clear Learned Quests...", function()
-                Confirm("Forget every quest AetherLedger has learned, for all your characters?", function()
-                    Run("AETHERLEDGER", "clearlearned")
-                end)
-            end, "Forgets the quests your characters taught Ledger; its built-in quest data stays (asks first)." },
-        })
-    end
-    if IsLoaded("AetherItemID") then
-        AddNote(p, "", function()
-            local n = 0
-            local db = AetherItemIDDB
-            local key = (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "")
-            local mine = type(db) == "table" and type(db.known) == "table" and (db.known[key] or db.known[UnitName("player") or "?"])
-            for _ in pairs(type(mine) == "table" and mine or {}) do n = n + 1 end
-            return "Recipes: " .. n .. " learned for this character (open each profession window once)."
-        end)
-        AddButtons(p, {
-            { "Clear Learned Recipes...", function()
-                Confirm("Forget the recipes AetherItemID learned from your profession windows?", function() Run("AETHERITEMID", "reset recipes") end)
-            end, "Forgets learned recipes; open your profession windows to learn them again (asks first)." },
-        })
-    end
-
-    AddBand(p, "Reports")
-    for _, row in ipairs({ "Report:", "Ledger:", "Pathfinder:" }) do
-        local list = {}
-        for _, d in ipairs(REPORTS) do
-            if d[5] == row then
-                list[#list + 1] = { d[1], function() RunOne(d) end, "Runs /" .. d[4] .. " for " .. d[2] .. " and shows what it says below." }
-            end
+            AddRowButtons(p, row, list)
         end
-        AddRowButtons(p, row, list)
-    end
-    AddButtons(p, {
-        { "Show Error Report", function() Show("Error report", AetherHub_Errors and AetherHub_Errors.Lines(true) or {}) end,
-          "Lists the errors and blocked actions Aether caught, newest first, ready to copy. Clears the count on this tab." },
-        { "Clear Errors...", function()
-            Confirm("Forget the errors Aether caught?", function() if AetherHub_Errors then AetherHub_Errors.Clear() end end)
-        end, "Forgets the caught errors (asks first)." },
-        { "Check Memory", function() Show("Memory", MemoryLines()) end,
-          "Cleans up first, then shows how much memory each Aether addon really uses." },
-        { "Show Window Dump", function()
-            local t = AetherSkinsDB and AetherSkinsDB.lastTree
-            if t then Show("Window dump: " .. tostring(t.name), t.lines)
-            else Show("Window dump", { "Nothing saved yet. Point at a Blizzard window and type /skins tree, then click this again." }) end
-        end, "Shows the window structure /skins tree saved (point at a window and type /skins tree first)." },
-    })
-    if IsLoaded("AetherItemID") then
-        AddCheck(p, "ItemID: explain in chat what it finds while you hover",
-            function() return AetherItemID_Debugging end,
-            function(v) if (AetherItemID_Debugging and true or false) ~= v then Run("AETHERITEMID", "debug") end end, nil, nil, nil,
-            "While on, hovering an item prints what AetherItemID detects. Turns off when you reload.")
-    end
-    AddNote(p, "Window dump: point at a window, type /skins tree, then Show Window Dump.")
+        AddButtons(p, {
+            { "Check Memory", function() Show("Memory", MemoryLines()) end,
+              "Cleans up first, then shows how much memory each Aether addon really uses." },
+            { "Show Window Dump", function()
+                local t = AetherSkinsDB and AetherSkinsDB.lastTree
+                if t then Show("Window dump: " .. tostring(t.name), t.lines)
+                else Show("Window dump", { "Nothing saved yet. Point at a Blizzard window and type /skins tree, then click this again." }) end
+            end, "Shows the window structure /skins tree saved (point at a window and type /skins tree first)." },
+            { "Play Mail Fly-In", function() Run("AETHERSKINS", "mail fly") end, "Plays the new-mail fly-in now, to see it." },
+            { "Play Mail Reminder", function() Run("AETHERSKINS", "mail glow") end, "Plays the 20-minute reminder glow now, to see it." },
+        })
+        if IsLoaded("AetherItemID") then
+            AddCheck(p, "ItemID: explain in chat what it finds while you hover",
+                function() return AetherItemID_Debugging end,
+                function(v) if (AetherItemID_Debugging and true or false) ~= v then Run("AETHERITEMID", "debug") end end, nil, nil, nil,
+                "While on, hovering an item prints what AetherItemID detects. Turns off when you reload.")
+        end
+        AddNote(p, "Window dump: point at a window, type /skins tree, then Show Window Dump.")
+    end, "Reports, memory, window dump, learned data")
 
     AddBand(p, "Output")
     AddNote(p, "Click in the box, press Ctrl+A, then Ctrl+C to copy.")
