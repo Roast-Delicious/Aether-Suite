@@ -2396,3 +2396,10 @@ session notes = baseline; compare against it.
   now also for "Delete"). Tests: hub_copy_test +12, hub_debug_test +5.
   04:52 user asked about token use: answered (session length + code read matter
   more than release size; batch same-addon fixes).
+- 06:35 USER: saved setups should include Blizzard Edit Mode + key bindings
+  too. DESIGN, NOT BUILT (waiting for go): snapshot (chars + saves) also keeps
+  bindings (GetNumBindings/GetBinding list) -> applied on copy via SetBinding +
+  SaveBindings(GetCurrentBindingSet()), out of combat (wait for REGEN if not);
+  Copy Settings... question says it replaces all bindings. Edit Mode: keep
+  ActiveEditModeExport() text; after the copy reload, ShowEditModeText popup
+  with it (import by hand; addons cannot SaveLayouts). Old saves: re-save.
