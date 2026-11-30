@@ -125,6 +125,19 @@ r = route()
 stop = [x for x in r if x.ready == 2 and x.map == 102]
 expect("finished quests with no known hand-in count at their giver", (len(stop) == 1, stop[0].ready if stop else None), (True, 2))
 L.execute('LOG={}; AetherLedger_Data[40]=nil; AetherLedger_Data[41]=nil')
+# Nov 30 13:15 (user): Soup is "High Order Skyborne", race 95. The data marks
+# Alliance quests with race bits 1,3,4,7 and 33 (Skyborne); read as-is no
+# Alliance quest was open to her. A quest with that real mask must be open.
+L.execute('AetherLedger_Data[50]={"Skyborne OK",14,17,101,50.2,50.2,"Gus","A",4294967373,0,17,1}; AetherLedger_Data[51]={"Skyborne Too",14,17,101,50.3,50.2,"Gus","A",4294967373,0,17,1}')
+L.execute('SAVEDRACE=UnitRace; UnitRace=function() return "High Order Skyborne","Skyborne",95 end')
+r = route()
+got = any(it.id == 50 for s_ in r for it in s_.hub["items"].values())
+expect("a Skyborne (race 95) Alliance character can take Alliance quests", got, True)
+L.execute('UnitRace=function() return "Orc","Orc",2 end')
+r = route()
+got = any(it.id == 50 for s_ in r for it in s_.hub["items"].values())
+expect("an Orc still can't", got, False)
+L.execute('UnitRace=SAVEDRACE; AetherLedger_Data[50]=nil; AetherLedger_Data[51]=nil')
 L.execute('LEVEL=30')
 r = route()
 expect("at 30, quests of 17-19 are out of range: nothing to plan", len(r), 0)

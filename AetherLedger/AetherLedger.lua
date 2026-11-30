@@ -348,11 +348,22 @@ local function LogQuests()
     return log
 end
 
+-- The quest data's race bits: Skyborne are bit 33 (Alliance) and 34 (Horde),
+-- but the game's race number for them is far higher (Soup, "High Order
+-- Skyborne", is race 95: user, Nov 30 13:15). Read as-is, no Alliance quest
+-- was ever open to Soup, so the route only found neutral goblin quests.
+local function DataRace(raceID, faction)
+    if type(raceID) == "number" and raceID > 34 then
+        if faction == "Alliance" then return 33 elseif faction == "Horde" then return 34 end
+    end
+    return raceID
+end
+
 local function Me()
     local _, _, raceID = UnitRace("player")
     local _, _, classID = UnitClass("player")
     local faction = UnitFactionGroup("player")
-    return raceID, classID, faction == "Horde" and "H" or (faction == "Alliance" and "A" or nil)
+    return DataRace(raceID, faction), classID, faction == "Horde" and "H" or (faction == "Alliance" and "A" or nil)
 end
 
 -- extra: quests the route planner pretends you've done (later stops).
