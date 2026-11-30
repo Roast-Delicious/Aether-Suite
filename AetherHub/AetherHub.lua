@@ -2360,7 +2360,10 @@ if geterrorhandler and seterrorhandler then
     seterrorhandler(function(msg, ...)
         local m = tostring(msg)
         local stack = debugstack and debugstack(3, 12, 0) or nil
-        if m:find("Aether", 1, true) or (stack and stack:find("AddOns\\Aether", 1, true)) then
+        -- (a command typed in chat, /run ..., shows up as [string "..."]: not
+        -- an Aether bug even when it names Aether; user, Nov 30 13:36)
+        local typed = m:find('^%[string "') ~= nil
+        if (m:find("Aether", 1, true) and not typed) or (stack and stack:find("AddOns\\Aether", 1, true)) then
             RecordError("Lua error", m, stack)
         end
         if before then return before(msg, ...) end

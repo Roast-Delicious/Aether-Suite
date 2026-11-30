@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (13:28)
+Last updated: November 30, 2026 (13:42)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.22.0    One window with every addon's settings
+  AetherHub          1.22.1    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -33,7 +33,7 @@ keep it installed: the other addons need it.
   AetherFrames       1.14.10   Your, your pet's, your target's, its
                                target's, and your party's frames with
                                round portrait crests
-  AetherSkins        1.7.1     The Aether look for Blizzard's windows
+  AetherSkins        1.7.2     The Aether look for Blizzard's windows
                                and the minimap
 
 
@@ -140,7 +140,8 @@ Psst: try clicking the Hub's title a few times.
     AddOn"), with when, where and whether you were in combat. A new
     one shows as a count on the Help & Debug tab; Show Error Report
     lists them to copy (and clears the count), Clear Errors... forgets
-    them. Nothing pops up and nothing goes to chat.
+    them. Nothing pops up and nothing goes to chat. Commands you type
+    yourself (/run ...) aren't counted.
   Settings from another character (on Help & Debug, above Reports, so
     the report buttons sit right over their Output box): pick one of your
     characters under "Copy from:" and click Copy Settings... (it asks
@@ -1091,7 +1092,8 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     size) with a blue ring that turns gold when you pick it. Its other
     two windows (browse groups, who's around) get the Aether look too.
     Red close buttons anywhere in a window get the navy Aether one.
-    Close, maximize and minimize: a gold symbol in a blue-edged navy box.
+    Close, maximize and minimize: round navy coins with a navy-blue ring
+    and a gold symbol; under the mouse they turn gold.
   - World map: the Aether frame and buttons, a navy zone bar with blue
     edges, and the quest log beside the map in navy with gold zone
     headers.
