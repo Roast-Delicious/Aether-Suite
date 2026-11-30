@@ -33,8 +33,9 @@ def expect(label, got, want):
     global ok
     good = got == want; ok &= good
     print(("ok  " if good else "FAIL"), label, got)
-L.execute('DISC, HL, TRK = nil, nil, false; for _, t in ipairs(BTN.regs) do if t.tex and t.tex:find("btn_disc") then if t.layer == "HIGHLIGHT" then HL = t else DISC = t end end; if t.tex and t.tex:find("TrackingBorder") then TRK = true end end')
-expect("navy disc button", L.eval('DISC ~= nil and DISC.w'), 27)
+L.execute('DISC, HL, TRK = nil, nil, false; for _, t in ipairs(BTN.regs) do if t.tex and t.tex:find("btn_disc") and t.layer == "HIGHLIGHT" then HL = t end; if t.tex and t.tex:find("aether_logo") then DISC = t end; if t.tex and t.tex:find("TrackingBorder") then TRK = true end end')
+expect("the Aether logo is the button (Nov 30)", L.eval('DISC ~= nil and DISC.w'), 27)
+expect("no borrowed Blizzard spell icon", L.eval('(function() for _, t in ipairs(BTN.regs) do if t.tex and t.tex:find("Spell_Arcane") then return true end end return false end)()'), False)
 expect("soft highlight (no Blizzard yellow)", (L.eval('HL.blend'), L.eval('HL.alpha')), ("ADD", 0.3))
 expect("Blizzard's tracking ring gone", L.eval('TRK'), False)
 import math

@@ -1675,24 +1675,13 @@ UpdateMinimapButton = function()
         bg:SetSize(22, 22)
         bg:SetPoint("CENTER")
         bg:SetColorTexture(0.05, 0.08, 0.14, 1)
-        local icon = b:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(19, 19)
-        icon:SetPoint("CENTER")
-        icon:SetTexture("Interface\\Icons\\Spell_Arcane_Arcane02")
-        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        if b.CreateMaskTexture then
-            for _, tex in ipairs({ bg, icon }) do
-                local mask = b:CreateMaskTexture()
-                mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-                mask:SetAllPoints(tex)
-                tex:AddMaskTexture(mask)
-            end
-        end
-        -- a navy button with a fine Aether-blue rim (as on AetherSkins' minimap)
-        local disc = b:CreateTexture(nil, "BACKGROUND", nil, -1)
+        -- the Aether logo (Nov 30: it replaced a borrowed Blizzard spell icon);
+        -- it has its own navy disc and blue rim
+        bg:Hide()
+        local disc = b:CreateTexture(nil, "ARTWORK")
         disc:SetSize(27, 27)
         disc:SetPoint("CENTER")
-        disc:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc")
+        disc:SetTexture("Interface\\AddOns\\AetherHub\\Media\\aether_logo")
         local hl = b:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints(disc)
         hl:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc")
@@ -2068,8 +2057,22 @@ local function BuildWindow()
     AetherDecorate(hub, 30)
     tinsert(UISpecialFrames, "AetherHubFrame")   -- Esc closes it
 
+    -- The Aether logo as the window's corner crest, like the auction house's
+    -- (user, Nov 30 15:02-15:09: the chevron A with a blue orbit in front).
+    local crest = CreateFrame("Frame", nil, hub)
+    crest:SetSize(62, 62)
+    crest:SetPoint("CENTER", hub, "TOPLEFT", 22, -19)
+    crest:SetFrameLevel((hub:GetFrameLevel() or 1) + 20)
+    crest:EnableMouse(false)
+    local shadow = crest:CreateTexture(nil, "BACKGROUND")
+    shadow:SetTexture(ROUND_MEDIA .. "crest_shadow"); shadow:SetSize(74, 74)
+    shadow:SetPoint("CENTER", crest, "CENTER", 2, -4)
+    local logo = crest:CreateTexture(nil, "ARTWORK")
+    logo:SetTexture(ROUND_MEDIA .. "aether_logo"); logo:SetAllPoints()
+    hub.crest = crest
+
     local title = hub:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
-    title:SetPoint("TOPLEFT", hub, "TOPLEFT", 14, -12)
+    title:SetPoint("TOPLEFT", hub, "TOPLEFT", 68, -12)
     title:SetText("|cff4da6ffAETHER HUB|r  |cff9d9d9dv" .. Version("AetherHub") .. "|r")
     -- three quick clicks on the title: the dancer (dragging still moves the window)
     local egg = CreateFrame("Button", nil, hub)

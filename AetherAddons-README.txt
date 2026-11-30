@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (13:37)
+Last updated: November 30, 2026 (15:13)
 
 A set of twelve addons for World of Warcraft: Forever that make everyday
 play smoother: a damage meter, cleaner action bars that line themselves up
@@ -16,7 +16,7 @@ keep it installed: the other addons need it.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.22.1    One window with every addon's settings
+  AetherHub          1.23.0    One window with every addon's settings
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars with a cooldown glow
   AetherCoords       1.3.19    Coordinates, plus your own map waypoints
@@ -56,8 +56,9 @@ start WoW. Your settings are kept.
 ADJUSTING EVERYTHING WITH AETHERHUB
 -----------------------------------
 Three ways to open it:
-  - The Aether button on the edge of your minimap (a navy button with a
-    fine blue rim). Left-click opens AetherHub, right-click gives
+  - The Aether button on the edge of your minimap (the Aether logo: a
+    gold chevron A with a blue orbit). Left-click opens AetherHub,
+    right-click gives
     shortcuts (show your route, go to your next quest hub, clean up
     quests, show or hide the meter, reset the window size), and dragging
     slides it around the minimap. Untick "AetherHub button on the minimap"
@@ -831,7 +832,7 @@ AetherFrames - player, pet, target and party frames            /af
   look. They work the same way: click a frame to target, right-click
   for its menu.
   - Round crest: the live portrait inside a thin gold ring and a blue
-    ring, with beveled gold chevrons (with a fine echo) pointing outward
+    ring, with flat gold double chevrons pointing outward
     at 12, 3 and 9 o'clock.
   - Class medallion at 3 o'clock, where the crest meets the capsule:
     for player characters (you, and players you target), a small dark
@@ -1028,7 +1029,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     coin sack for the Auction House and an open book for books, letters
     and plaques). Their pages keep light text on every page you turn.
   - Inside: navy buttons with white text, dark checkboxes with a gold
-    check, beveled gold scroll bars with gold chevron arrows, navy
+    check, gold scroll bars with gold chevron arrows, navy
     tabs (gold edge on the open one), and dark search boxes.
   - Side tabs show flat gold symbols (the Character tab keeps your
     portrait, the bank's tab is a treasure chest); the open one has a
@@ -1108,10 +1109,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     title strip is never covered (the Spellbook's was).
 
   The minimap:
-  - Blizzard's ring around the minimap is replaced by an Aether blue
-    ring with a bevel (a ridge along its middle), the four gold
-    chevrons at 12, 3, 6 and 9 o'clock (beveled too, lit from the sun's
-    side), and a soft blue glow around it.
+  - Blizzard's ring around the minimap is replaced by a flat Aether
+    blue ring (no bevel or shadow) and four flat gold double chevrons
+    at 12, 3, 6 and 9 o'clock.
   - The ring is plain blue all the way around, day and night, with no
     glow from the sun or moon. The map itself isn't tinted.
   - The sun or moon button is the Aether one: a navy button with a gold
@@ -1184,10 +1184,11 @@ GOOD TO KNOW
   Blizzard's at a glance: rounded corners, a blue edge with a fine
   inner line, a soft Aether-blue glow (brightest at the edge, fading
   out over about 10 pixels), a navy title strip with a gold underline,
-  and one gold chevron (thick, with a fine echo) centered on the top
-  edge. Every gold chevron in the suite (windows, the XP bar, the unit
-  frames and the minimap) is beveled, lit from the top-right like the
-  minimap ring. When AetherMeter is docked beside your bars, it has no
+  and one gold chevron centered on the top edge. Every gold chevron in
+  the suite (windows, the XP bar, the unit frames, the minimap and
+  ItemID's tooltip) is the same flat gold double chevron: two rounded
+  strokes with a soft dark edge. When AetherMeter is docked beside your
+  bars, it has no
   chevron. Buttons are navy with a blue edge. In AetherHub, gold means
   "on": a checked box fills gold with a gold edge, and slider handles
   are gold.

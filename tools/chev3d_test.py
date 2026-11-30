@@ -1,6 +1,7 @@
-# Every gold chevron in the suite uses the 3D bevel art (one baked image per
-# direction, lit from the top-right), is never rotated, and isn't tinted
-# (its color is in the art). The dark backings may still rotate.
+# Every gold chevron in the suite uses the chevron art files chev3d_<dir> /
+# chev58|80_<dir>_gold3d (one image per direction; FLAT since Nov 30, look A,
+# tools/gen_flat_art.py; the names stayed), is never rotated, and isn't
+# tinted (its color is in the art). The dark backings are empty since Nov 30.
 import re, os, sys, glob
 BRAND = '/home/claude/brand/'
 ok = True
@@ -9,7 +10,7 @@ def expect(label, cond):
 
 lua = {f: open(f, encoding='utf-8', errors='replace').read() for f in glob.glob(BRAND + 'Aether*/**/*.lua', recursive=True)}
 # no gold chevron loaded from the flat art any more
-flat_gold = [f for f, s in lua.items() if re.search(r'win_chev_gold|chev(58|80)_[a-z]+_gold"|_gold"\s*\)|"gold", +GOLD, +6', s)]
+flat_gold = [f for f, s in lua.items() if re.search(r'win_chev_gold|chev(58|80)_[a-z]+_gold"|chev[^"]*_gold"\s*\)|"gold", +GOLD, +6', s)]   # (mail_flat_gold is the envelope, not a chevron)
 expect("no flat gold chevron art loaded anywhere: %s" % [os.path.relpath(f, BRAND) for f in flat_gold], not flat_gold)
 # window pattern: gold3d never rotated, white tint
 win = [f for f, s in lua.items() if 'chev3d_" .. ({ top = "up"' in s]
