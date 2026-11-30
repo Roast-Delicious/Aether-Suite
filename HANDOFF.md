@@ -2335,3 +2335,5 @@ session notes = baseline; compare against it.
   counts quests down to level - range (LevelShare already discounts them).
   Zone suggestions/tracker still use BAND_LOW 2 (unchanged).
   ledger_planner_test +3 (2 fail on old code).
+- RELEASE SHIPPED Nov 29 19:36 (user 19:35 "go"; merged fix-planner-green-quests):
+  Ledger 1.10.5. Backup zip = the 19:00 build.
