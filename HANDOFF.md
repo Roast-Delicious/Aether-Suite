@@ -2630,3 +2630,9 @@ Hub 1.22.1 above). GITHUB IS UP TO DATE. NEXT SESSION: same list as the
   (gold, blue ring; recommended), B chevron + blue orbit, C gold four-point spark,
   D gold ring + blue A. Shown big, on the minimap at button size, and as a Hub
   title icon. Waiting for a pick. Flat ring + chevrons A still waiting for go.
+- 15:02 USER picked logo A; wants it on the minimap ring (the Hub button) and as a
+  corner icon on AetherHub "like the auction house" (Skins window crest).
+  MOCKUP mock/aether_logo_place.py -> out_logo_place.png: H1 big crest (84 px
+  at 1.35 px/unit ~ 62 units) on the top-left corner, title moved right
+  (recommended); H2 small icon in the title bar. Minimap: flat ring, chevrons A,
+  logo on the button (36 px). Waiting for a pick + go (also for ring/chevrons).
