@@ -510,6 +510,9 @@ L.execute('HT:SetTextColor("H1", 1, 0.69, 0)')
 expect("book page: a gold heading stays gold", E('HT.cols.H1[2]'), 0.69)
 # window buttons as coins (Nov 30, look B2): gold symbol at rest; on hover the gold face shows and the symbol turns navy
 L.execute('CB = kid(WIN, "Button"); CB.hooks = {}; CB.HookScript = function(s, ev, fn) s.hooks[ev] = fn end; AetherSkins_Windows.H.Coin(CB, "max")')
+# Nov 30 16:04 (user error, Friends window): the coin faces were given the WHITE
+# file path as their color; the game's SetVertexColor errors on that
+expect("coin faces get a real color (numbers), untinted", (E('type(CB.aetherCoin.face.vc[1])'), E('CB.aetherCoin.face.vc[1]'), E('CB.aetherCoin.hot.vc[1]')), ("number", 1, 1))
 expect("coin: 4 gold bars for maximize, gold face hidden", (E('#CB.aetherCoin.marks'), E('CB.aetherCoin.marks[1].vc[1]'), E('CB.aetherCoin.hot.shown')), (4, 1, False))
 L.execute('CB.hooks.OnEnter()')
 expect("coin hover: gold face, navy symbol", (E('CB.aetherCoin.hot.shown'), E('CB.aetherCoin.marks[1].vc[1] < 0.1')), (True, True))
