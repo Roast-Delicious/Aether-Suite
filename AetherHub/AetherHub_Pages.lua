@@ -646,6 +646,10 @@ BUILDERS.Quests = function(p)
             function() return (AetherLedgerDB or {}).turnInDirections ~= false end,
             function(v) Run("AETHERLEDGER", "turnin " .. (v and "on" or "off")) end, nil, nil, nil,
             "Click a quest's round icon: a finished quest gets a waypoint and directions to the NPC who takes it; one still in progress gets a waypoint to its area on your map.")
+        AddCheck(p, "Show a quest's rewards when you point at it in the tracker",
+            function() return (AetherLedgerDB or {}).rewardCard ~= false end,
+            function(v) Run("AETHERLEDGER", "rewards " .. (v and "on" or "off")) end, nil, nil, nil,
+            "A card beside the tracker: experience, money, the items you get or choose from, and how far the quest's chain goes.")
         AddButtons(p, {
             { "Clean Up Quest Log", function() if api().Cleanup then api().Cleanup() end end,
               "Gray quests you could drop, each with an Abandon button." },
@@ -829,6 +833,13 @@ BUILDERS.Look = function(p)
         function() return not HubDB().minimapHidden end,
         function(v) HubDB().minimapHidden = not v; UpdateMinimapButton() end, nil, nil, nil,
         "The Aether button on the edge of your minimap: left-click opens this window, right-click for shortcuts, drag to move it.")
+    if IsLoaded("AetherSkins") then
+        AddBand(p, "Mouse pointer", "AetherSkins")
+        AddCheck(p, "Soft blue glow under your mouse pointer",
+            function() return (AetherSkinsDB or {}).cursorGlow ~= false end,
+            function(v) Run("AETHERSKINS", "cursor " .. (v and "on" or "off")) end, nil, nil, nil,
+            "A soft glow under the pointer so it's easy to find. It hides while you turn the camera.")
+    end
     AddDefaults(p, "Window Look", { "AetherSkins" }, { "minimapHidden", "minimapAngle" }, function()
         if IsLoaded("AetherSkins") then Run("AETHERSKINS", "defaults") end
         HubDB().minimapHidden = nil; UpdateMinimapButton()

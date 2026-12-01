@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (03:01)
+Last updated: December 1, 2026 (03:43)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -46,8 +46,8 @@ AETHERHUB, TAB BY TAB
       the map, Show Route Now. Folded below:
       what to suggest, your route (next three hubs with Go), class and
       profession quests, your professions.
-    Quest tracker: click a quest's icon for directions, Clean Up Quest
-      Log. More options: keep the tracker on your zone, its Aether
+    Quest tracker: click a quest's icon for directions, a quest's
+      rewards when you point at it, Clean Up Quest Log. More options: keep the tracker on your zone, its Aether
       look, tooltips beside it, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
       rare alert, ordinary mobs' names with Rare Radar.
@@ -64,6 +64,7 @@ AETHERHUB, TAB BY TAB
     Blizzard's windows: the Aether look, Reset Window Sizes....
     Minimap: the Aether look, new-mail fly-in, mail reminder glow, the
       AetherHub button. More options: sun or moon.
+    Mouse pointer: a soft blue glow under it.
 
   Help & Debug
     Errors: Show Error Report, Clear Errors....
@@ -382,6 +383,10 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class & profession quests: on AetherHub's Quests & Mobs page, right
     under Your route, every class and profession quest you can pick up
     now, with its profession (in blue), giver, place and a Go button.
+  - Rewards: point at a quest in the quest tracker and a card opens
+    beside it: experience, money, the items you get or choose from (in
+    their quality color), and how far its chain goes ("Leads to 2 more
+    quests, up to level 23"). Only for quests in your log.
   - Numbered markers: your next three hubs show as 1, 2 and 3 on the
     world map (navy discs with gold numbers; 1 is bigger and glows), and
     hub 1 on your minimap too, on its edge when it's further away.
@@ -533,7 +538,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
     directions, on or off), /ledger markers (the numbered hubs, on or
-    off), /ledger defaults, /ledger (record now),
+    off), /ledger rewards (the reward card, on or off), /ledger defaults, /ledger (record now),
     /ledger status.
 
 AetherPack - your bags, sorted into sections                    /pack
@@ -914,6 +919,10 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     into place, and while it stays unread, a soft gold glow sweeps onto
     the envelope every 20 minutes. Both wait until combat ends. Switches:
     AetherHub > Window Look.
+  - Mouse pointer: a soft blue glow under it, so it's easy to find. It
+    hides while you turn the camera. Addons can't change the pointer
+    itself over the game world, so the glow sits under the game's own.
+    Switch: AetherHub > Window Look, or /skins cursor.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates
     (the Aether pill shows them).
