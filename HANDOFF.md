@@ -2944,3 +2944,6 @@ changes).
   06:15 USER: no red dot; crown bottom follows the ring curve -> updated
   rare_crown.py (base + band drawn along the ring arc, points measured up
   from it).
+  06:16 USER: flat art, navy + gold crown -> rare_crown.py crown_flat: A navy
+  body, thick gold edge, gold ball tips, gold band line; B gold body, navy
+  edge, navy band. out_rare_crown_flat*.png. Waiting.

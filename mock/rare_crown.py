@@ -29,22 +29,62 @@ def crown(im, col, dark):
         r = 2.6; d.ellipse(((tx - r) * SS, (ty - r) * SS, (tx + r) * SS, (ty + r) * SS), fill=col + (255,))
     return done(im, L)
 
-GOLD_D, SIL, SIL_D = (196, 128, 0), (214, 222, 236), (140, 150, 168)
-def scene4(elite, col, dark, diff='green'):
+
+# Dec 1 06:16: flat art, navy and gold (like the waypoint star: navy disc,
+# gold ring). A: navy crown with a gold outline and gold ball tips.
+# B: gold crown with a navy band and navy edge.
+def crown_flat(im, style):
+    C, R = TARGET['c'], TARGET['r']
+    x, w, h = C[0], 15, 17
+    Rb = R + 0.5
+    def arc_y(px, lift=0): return C[1] - math.sqrt(max(Rb ** 2 - (px - C[0]) ** 2, 0)) - lift
+    xs = [x - w + 2 * w * i / 30 for i in range(31)]
+    bottom = [(px, arc_y(px)) for px in xs]
+    tips = [(x - w, h * 0.62), (x - w * 0.5, h * 0.32), (x, h), (x + w * 0.5, h * 0.32), (x + w, h * 0.62)]
+    top = [(px, arc_y(px, lift)) for px, lift in tips]
+    outline = [bottom[0]] + top + bottom[::-1][:-1]
+    band_top = [(px, arc_y(px, 4.5)) for px in xs]
+    band_lo = [(px, arc_y(px, 2.2)) for px in xs]           # B's band sits above the ring's own edge
+    band_hi = [(px, arc_y(px, 6.2)) for px in xs]
+    S = lambda p: [(px * SS, py * SS) for px, py in p]
+    L = layer(im); d = ImageDraw.Draw(L)
+    balls = [top[0], top[2], top[4]]
+    if style == 'A':
+        body, edge, band = NAVY, GOLD, GOLD
+    else:
+        body, edge, band = GOLD, NAVY, NAVY
+    # edge first (wider), then the body inset
+    d.polygon(S(outline), fill=edge + (255,), outline=edge + (255,), width=int(3.4 * SS))
+    for tx, ty in balls:
+        r = 3.0; d.ellipse(((tx - r - 1.4) * SS, (ty - r - 1.4) * SS, (tx + r + 1.4) * SS, (ty + r + 1.4) * SS), fill=edge + (255,))
+    cx = sum(px for px, _ in outline) / len(outline); cy = sum(py for _, py in outline) / len(outline)
+    inset = [(cx + (px - cx) * 0.84, cy + (py - cy) * 0.80) for px, py in outline]    # body inside the edge
+    d.polygon(S(inset if style == 'A' else outline), fill=body + (255,))
+    if style == 'A':
+        d.line(S([(px, arc_y(px, 5.5)) for px in xs[3:-3]]), fill=band + (255,), width=int(1.6 * SS))   # gold band line
+        for tx, ty in balls:
+            r = 2.4; d.ellipse(((tx - r) * SS, (ty - r) * SS, (tx + r) * SS, (ty + r) * SS), fill=GOLD + (255,))
+    else:
+        d.polygon(S(band_lo + band_hi[::-1]), fill=band + (255,))            # navy band
+        for tx, ty in balls:
+            r = 2.4; d.ellipse(((tx - r) * SS, (ty - r) * SS, (tx + r) * SS, (ty + r) * SS), fill=GOLD + (255,))
+    return done(im, L)
+
+def scene5(elite, style, diff='green'):
     im = clean.copy()
-    if elite: im = wings(im, TARGET, GOLD)                 # side wings only: the crown is the centre piece
+    if elite: im = wings(im, TARGET, GOLD)
     im = ring(im, TARGET, DIFF[diff], width=3.2, navy=True)
-    im = crown(im, col, dark)
+    im = crown_flat(im, style)
     lvl = {'green': '19', 'orange': '26', 'red': '28'}[diff]
     return badge(im, TARGET, DIFF[diff], lvl + ('+' if elite else ''))
 
 def P(im, t, s): return titled(im.resize((shot.size[0] * 2, shot.size[1] * 2), Image.LANCZOS), t, s, (1400, 180, 1830, 560))
-grid([P(scene4(False, GOLD, GOLD_D), 'Rare: gold crown', 'Crown on top of the ring'),
-      P(scene4(True, GOLD, GOLD_D), 'Rare elite: gold crown', 'Crown between the gold wings'),
-      P(scene4(False, SIL, SIL_D), 'Rare: silver crown', 'Stands apart from the gold wings'),
-      P(scene4(True, SIL, SIL_D, 'orange'), 'Rare elite: silver crown', 'On an orange-level mob')], 4, 'out_rare_crown.png')
-full = scene4(False, GOLD, GOLD_D).crop((40, 100, 943, 390))
+grid([P(scene5(False, 'A'), 'A  Navy crown, gold edge', 'Rare'),
+      P(scene5(True, 'A'), 'A  Navy crown, gold edge', 'Rare elite: between the gold wings'),
+      P(scene5(False, 'B'), 'B  Gold crown, navy band', 'Rare'),
+      P(scene5(True, 'B', 'orange'), 'B  Gold crown, navy band', 'Rare elite, orange level')], 4, 'out_rare_crown_flat.png')
+full = scene5(False, 'A').crop((40, 100, 943, 390))
 out = Image.new('RGBA', (full.size[0], full.size[1] + 36), (8, 12, 22, 255)); out.alpha_composite(full, (0, 36))
-ImageDraw.Draw(out).text((12, 6), 'Actual size: rare target, gold crown', font=ImageFont.truetype(FS, 22), fill=GOLD)
-out.save('out_rare_crown_actual.png')
+ImageDraw.Draw(out).text((12, 6), 'Actual size: rare target, navy crown with gold edge', font=ImageFont.truetype(FS, 22), fill=GOLD)
+out.save('out_rare_crown_flat_actual.png')
 print('ok')
