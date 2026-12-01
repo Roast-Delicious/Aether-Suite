@@ -11,8 +11,20 @@ GOLD, SILVER, NAVY = (255, 176, 0), (205, 212, 224), (14, 26, 48)
 SS, Z = 4, 2                      # supersample, zoom of the result
 C, R_OUT, R_IN = (817.5, 197.5), 54, 44
 BADGE = (817.5, 250)
+import sys, numpy as np, cv2
+NOCHEV = '--nochev' in sys.argv       # Dec 1 05:43: the same, without the chevrons
 base = Image.open(SRC).convert('RGBA').crop((500, 110, 943, 285))
 OX, OY = 500, 110
+CHEVS = [(750, 182, 776, 214), (859, 182, 885, 214), (803, 128, 832, 150)]
+if NOCHEV:
+    a = np.asarray(base.convert('RGB')).astype(int); m = np.zeros(a.shape[:2], np.uint8)
+    for x0, y0, x1, y1 in CHEVS:
+        sub = a[y0 - OY:y1 - OY, x0 - OX:x1 - OX]
+        gold = (sub[..., 0] > 90) & (sub[..., 0] > sub[..., 2] + 35) & (sub[..., 1] > sub[..., 2] + 10)
+        m[y0 - OY:y1 - OY, x0 - OX:x1 - OX][gold] = 255
+    m = cv2.dilate(m, np.ones((3, 3), np.uint8), iterations=2)
+    out = cv2.inpaint(cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2BGR), m, 4, cv2.INPAINT_TELEA)
+    base = Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB)).convert('RGBA')
 
 def layer(): return Image.new('RGBA', (base.size[0] * SS, base.size[1] * SS), (0, 0, 0, 0))
 def P(x, y): return ((x - OX) * SS, (y - OY) * SS)
@@ -78,12 +90,16 @@ def badge_ring(im, col):
 
 def variant(kind):
     im = base.copy()
-    if kind == 'normal': return im
+    if kind == 'normal':
+        if NOCHEV:
+            im = ring(im, (74, 128, 182), width=2.4)    # today's blue ring, redrawn where the chevrons were
+            im = keep(im, [(802, 236, 834, 266)])
+        return im
     wing = SILVER if kind in ('rare', 'rareelite') else GOLD
     rc = SILVER if kind == 'rare' else GOLD
     im = wings(im, wing)
     im = ring(im, rc)
-    im = keep(im, [(750, 182, 776, 214), (859, 182, 885, 214), (803, 128, 832, 150)])   # chevrons
+    if not NOCHEV: im = keep(im, CHEVS)                                                  # chevrons
     if kind == 'boss': im = skull(im)
     else:
         im = keep(im, [(802, 236, 834, 266)])                                           # level badge
@@ -104,9 +120,9 @@ panels = [label(variant(k).resize((base.size[0] * Z, base.size[1] * Z), Image.LA
 pw, ph = panels[0].size
 sheet = Image.new('RGBA', (pw * 2 + 10, ph * 3 + 20), (8, 12, 22, 255))
 for i, p in enumerate(panels): sheet.alpha_composite(p, ((i % 2) * (pw + 10), (i // 2) * (ph + 10)))
-sheet.save('out_elite_frames.png')
+sheet.save('out_elite_frames%s.png' % ('_nochev' if NOCHEV else ''))
 # actual size, side by side: normal vs elite
 a = Image.new('RGBA', (base.size[0] * 2 + 10, base.size[1]), (8, 12, 22, 255))
 a.alpha_composite(variant('normal'), (0, 0)); a.alpha_composite(variant('elite'), (base.size[0] + 10, 0))
-a.save('out_elite_actual.png')
+a.save('out_elite_actual%s.png' % ('_nochev' if NOCHEV else ''))
 print('ok')
