@@ -2893,3 +2893,5 @@ changes).
   route info in the tooltip (mockup next, on these screenshots); reward card
   option B (stays open while you move onto it) + key-stat weights (High/Med/
   Low), "Best for you", upgrade %, not-usable reasons, best-sell fallback.
+  Mockup mock/route_markers_fade.py (world 50% faded + hover tooltip with
+  route info; minimap 40%; flight glow round gold). Waiting for choice + go.
