@@ -196,6 +196,7 @@ local function CollectQuestLog(keepHeaders)
                     complete = (isComplete == 1 or isComplete == true) and true
                         or (isComplete == -1 and "failed") or false,
                     objectives = GetObjectives(i, questID),
+                    index = i,
                 }
             end
         end
@@ -360,7 +361,7 @@ local function LogQuests()
                 -- so hubs where you'd hand them in scored next to nothing. Use our data's level.
                 local lvl = (type(q.level) == "number" and q.level > 0) and q.level or (d and d[LEVEL]) or nil
                 log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = lvl, done = q.complete == true,
-                                 title = q.title, group = q.group }
+                                 title = q.title, group = q.group, index = q.index }
             end
         end
     end)
@@ -1482,12 +1483,56 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
     end
 end
 
+-- Does a quest's objective line name a zone other than the one it came from?
+-- ("Find Raene Wolfrunner in Ashenvale." for a quest from Auberdine.) Then
+-- it's handed in there, not back at its giver. User, Dec 1 05:01: the route
+-- said Auberdine had "2 to turn in" for two such quests. Cached per quest.
+local elsewhere = {}
+local zoneNames
+local function ZoneNames()
+    if zoneNames then return zoneNames end
+    zoneNames = {}
+    pcall(function()
+        for _, cont in ipairs({ 1414, 1415 }) do       -- Kalimdor, Eastern Kingdoms
+            for _, z in ipairs(C_Map.GetMapChildrenInfo(cont, 3) or {}) do
+                if z.name and #z.name > 3 then zoneNames[#zoneNames + 1] = { z.mapID, z.name } end
+            end
+        end
+    end)
+    return zoneNames
+end
+local function ObjectiveText(index)
+    local text
+    pcall(function()
+        if not (index and SelectQuestLogEntry and GetQuestLogQuestText) then return end
+        local prev = GetQuestLogSelection and GetQuestLogSelection()
+        SelectQuestLogEntry(index)
+        local _, obj = GetQuestLogQuestText()
+        text = obj
+        if prev then SelectQuestLogEntry(prev) end
+    end)
+    return text
+end
+local function TurnElsewhere(id, fromMap, index)
+    if elsewhere[id] ~= nil then return elsewhere[id] end
+    local text = ObjectiveText(index)
+    if not text or text == "" then return false end   -- not read yet: ask again next time
+    local from = fromMap and MapName(fromMap)
+    local found = false
+    for _, z in ipairs(ZoneNames()) do
+        if z[1] ~= fromMap and z[2] ~= from and text:find(z[2], 1, true) then found = z[1]; break end
+    end
+    elsewhere[id] = found
+    return found
+end
+
 -- For the quest route planner (AetherLedger_Planner.lua).
 AetherLedger_Internal = {
     DATA = DATA, F = { NAME = NAME, REQ = REQ, LEVEL = LEVEL, MAP = MAP, X = X, Y = Y, GIVER = GIVER, KIND = KIND,
                        TOP = TOP, LEN = LEN },
     BAND_LOW = BAND_LOW, BAND_HIGH = BAND_HIGH,
     Available = Available, LogQuests = LogQuests, Me = Me, CurrentZone = CurrentZone, MapName = MapName,
+    TurnElsewhere = TurnElsewhere,
     Ready = function() if not completed then LoadCompleted() end end,
     PREFIX = PREFIX,
 }

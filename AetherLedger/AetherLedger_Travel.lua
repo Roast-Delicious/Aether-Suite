@@ -524,22 +524,32 @@ end
 local glow
 local function GlowOn(button)
     if not glow then
+        -- Round, in the Aether gold, like the route markers' glow (user, Dec 1
+        -- 05:01: the old one was a green square, Blizzard's button border).
+        local M = "Interface\\AddOns\\AetherHub\\Media\\"
         glow = CreateFrame("Frame", nil, UIParent)
         glow:SetFrameStrata("TOOLTIP")
         local t = glow:CreateTexture(nil, "OVERLAY")
         t:SetAllPoints()
-        t:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+        t:SetTexture(M .. "wp_glow")
         t:SetBlendMode("ADD")
-        t:SetVertexColor(0.2, 1, 0.4)
+        t:SetVertexColor(1, 0.69, 0)
+        local ring = glow:CreateTexture(nil, "OVERLAY", nil, 1)
+        ring:SetPoint("CENTER")
+        ring:SetTexture(M .. "wp_ring")
+        ring:SetVertexColor(1, 0.69, 0)
+        glow.ring = ring
         local anim = glow:CreateAnimationGroup()
         anim:SetLooping("BOUNCE")
         local a = anim:CreateAnimation("Alpha")
-        a:SetFromAlpha(1); a:SetToAlpha(0.25); a:SetDuration(0.6)
+        a:SetFromAlpha(1); a:SetToAlpha(0.35); a:SetDuration(0.9)
         glow.anim = anim
     end
     glow:ClearAllPoints()
     glow:SetPoint("CENTER", button, "CENTER")
-    glow:SetSize(math.max(40, (button:GetWidth() or 20) * 2.6), math.max(40, (button:GetHeight() or 20) * 2.6))
+    local s = math.max(20, button:GetWidth() or 20)
+    glow:SetSize(s * 2.6, s * 2.6)
+    glow.ring:SetSize(s * 1.35, s * 1.35)
     glow:Show()
     glow.anim:Play()
 end
@@ -568,7 +578,7 @@ local function MarkFlightNode()
     end
     if not best or bestDist > 200 then return end
     local name = TaxiNodeName and TaxiNodeName(best)
-    if name then print(PREFIX .. "fly to |cff33dd66" .. name .. "|r.") end
+    if name then print(PREFIX .. "fly to |cffffb000" .. name .. "|r.") end
     local button = _G["TaxiButton" .. best]
     if not button and FlightMapFrame and FlightMapFrame.EnumerateAllPins then
         pcall(function()
@@ -801,7 +811,7 @@ function AetherLedger_Travel.Update()
     if step and step.kind == "walk" and step.w.inst == here.inst then
         extra = string.format("%.0f yards %s", Dist(here, step.w), Direction(here, step.w))
     elseif step and step.kind == "fly" then
-        extra = onTaxi and "In flight..." or "Open the flight map: your stop glows green."
+        extra = onTaxi and "In flight..." or "Open the flight map: your stop glows gold."
     elseif step and step.kind == "ride" then
         extra = "Waiting for the ride..."
     end

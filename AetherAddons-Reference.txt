@@ -403,7 +403,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     giver's own zone when you know a flight path there, rather than
     one across the mountains that only looks closer), and the walk at the
     end with yards and direction. Steps tick off with a green check as
-    you go, and on the flight map your stop glows green. The window
+    you go, and on the flight map your stop glows gold. The window
     widens to fit its steps; a very long step wraps under itself, and
     the title stays on one line. Like AetherMeter, it fades to
     the meter's transparency when you're not using it, and turns solid
