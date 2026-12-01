@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: November 30, 2026 (17:08)
+Last updated: November 30, 2026 (17:22)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -42,7 +42,8 @@ AETHERHUB, TAB BY TAB
       faction, minimap markers.
 
   Quests & Mobs
-    Route: suggest your next quest hub, Show Route Now. Folded below:
+    Route: suggest your next quest hub, number your next three hubs on
+      the map, Show Route Now. Folded below:
       what to suggest, your route (next three hubs with Go), class and
       profession quests, your professions.
     Quest tracker: click a quest's icon for directions, Clean Up Quest
@@ -378,6 +379,11 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class & profession quests: on AetherHub's Quests & Mobs page, right
     under Your route, every class and profession quest you can pick up
     now, with its profession (in blue), giver, place and a Go button.
+  - Numbered markers: your next three hubs show as 1, 2 and 3 on the
+    world map (navy discs with gold numbers; 1 is bigger and glows), and
+    hub 1 on your minimap too, on its edge when it's further away.
+    Click a marker for directions there. Turn them off with "Number your
+    next three quest hubs on the map" (Quests & Mobs) or /ledger markers.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
     the most of your quests, and opens a small directions window:
     the zeppelin or boat to take, the flight master to fly from (one
@@ -520,7 +526,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     suggest (on or off), /ledger cleanup (gray quests to drop), /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
-    directions, on or off), /ledger defaults, /ledger (record now),
+    directions, on or off), /ledger markers (the numbered hubs, on or
+    off), /ledger defaults, /ledger (record now),
     /ledger status.
 
 AetherPack - your bags, sorted into sections                    /pack

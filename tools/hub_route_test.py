@@ -52,5 +52,17 @@ check(any("Moonglow Vest" in t and "Leatherworking" in t for t in texts), "row: 
 check(any(t.startswith("Lotherias, ") for t in texts), "row: giver and place")
 check("Details" in texts and "Zone details" not in texts, "Zone details renamed Details")
 check(not any("To pick up in" in t for t in texts), "Details no longer lists a zone's quests")
+# route markers (Nov 30 17:18): Ledger hands its stops to AetherCoords
+L.execute('ROUTE=nil; AetherCoords_API.SetRoute=function(l) ROUTE=l end; AetherLedger_API.PlanAgain()')
+names = [L.eval('ROUTE[%d].name' % i) for i in range(1, (L.eval('#ROUTE') or 0) + 1)]
+check(len(names) >= 2 and "Gus" in names[0] and "Ena" in names[1], "markers: the route's stops, in order: %s" % names)
+check(all(L.eval('ROUTE[%d].map ~= nil and ROUTE[%d].x ~= nil and type(ROUTE[%d].go) == "function"' % (i, i, i)) for i in range(1, len(names) + 1)), "markers: each with a map spot and a Go")
+L.execute('WP=nil; ROUTE[2].go()')
+check(L.eval('WP and WP[4]') == "Quests: Ena", "marker 2 clicked -> Go on Ena")
+L.execute('SlashCmdList.AETHERLEDGER("markers off")')
+check(L.eval('#ROUTE') == 0 and L.eval('AetherLedgerDB.routeMarkers') is False, "/ledger markers off clears them")
+L.execute('SlashCmdList.AETHERLEDGER("markers on")')
+check(L.eval('#ROUTE') >= 2, "/ledger markers on puts them back")
+check(L.eval('FIND("Number your next three quest hubs on the map")') is not None or "Number your next three quest hubs on the map" in [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)], "Hub: the markers switch on Quests & Mobs")
 print("ALL OK" if ok else "FAILED")
 import sys; sys.exit(0 if ok else 1)

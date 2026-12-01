@@ -440,6 +440,54 @@ local function MakeWaypointPin(parent, size)
     return pin
 end
 
+-- Route markers (user, Nov 30 17:18, mockup ledger_markers.py option A):
+-- AetherLedger's next three quest hubs, numbered 1-3 on the world map; hub 1
+-- also on the minimap (on its rim when it's further away). A navy disc with a
+-- gold rim and a gold number; hub 1 is bigger with a soft steady glow, 2 and 3
+-- a little smaller and dimmer. Not saved: Ledger sets them with each plan.
+-- Left-click: directions (Ledger's Go); hover: which hub.
+local route = {}           -- { { map, x, y, n, name, zone, go }, ... }
+local function MakeRoutePin(parent, size)
+    local pin = CreateFrame("Button", nil, parent)
+    pin.isAetherPin = true
+    pin:SetSize(size, size)
+    pin.glow = pin:CreateTexture(nil, "BACKGROUND")
+    pin.glow:SetTexture(GLOW_TEXTURE); pin.glow:SetBlendMode("ADD")
+    pin.glow:SetVertexColor(1, 0.69, 0, 0.7); pin.glow:SetPoint("CENTER")
+    for _, part in ipairs({ { "wp_disc", "BORDER", WP_NAVY }, { "wp_ring", "ARTWORK", WP_GOLD } }) do
+        local t = pin:CreateTexture(nil, part[2]); t:SetAllPoints(); t:SetTexture(WP_MEDIA .. part[1])
+        local c = part[3]; t:SetVertexColor(c[1], c[2], c[3], 1)
+    end
+    pin.num = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")   -- a font first, then Fira Bold in Set
+    pin.num:SetPoint("CENTER", 0, 0)
+    pin.num:SetTextColor(1, 0.69, 0)
+    function pin:Set(entry, px)
+        self.entry = entry
+        self:SetSize(px, px)
+        self.glow:SetSize(px * 2.4, px * 2.4); self.glow:SetShown(entry.n == 1)
+        AetherSetFont(self.num, "Bold", math.max(8, math.floor(px * 0.62 + 0.5)))
+        self.num:SetText(entry.n)
+        self:SetAlpha(entry.n == 1 and 1 or 0.8)
+    end
+    pin:RegisterForClicks("LeftButtonUp")
+    pin:SetScript("OnClick", function(self) if self.entry and self.entry.go then self.entry.go() end end)
+    pin:SetScript("OnEnter", function(self)
+        local e = self.entry; if not e then return end
+        GameTooltip:SetOwner(self, self.tooltipAnchor or "ANCHOR_RIGHT")
+        GameTooltip:AddLine((e.n == 1 and "Next quest hub: " or ("Quest hub " .. e.n .. ": ")) .. (e.name or "?"), 1, 0.69, 0)
+        GameTooltip:AddLine(ZoneName(e.map) .. "  " .. Format(e.x, e.y), 1, 1, 1)
+        local yards = YardsTo(e)
+        if yards then GameTooltip:AddLine(format("%d yards away", yards), 0.7, 0.7, 0.7) end
+        if e.go then GameTooltip:AddLine("Click for directions", 0.5, 0.5, 0.5) end
+        GameTooltip:Show()
+    end)
+    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return pin
+end
+local ROUTE_WORLD = { 22, 18 }      -- hub 1, hubs 2-3 (a waypoint star is 18)
+local ROUTE_MINI = 17
+local routeWorldPins, routeMiniPin = {}, nil
+
 -- Double-click on the world map: ask for a note, then add the waypoint.
 -- (Our own small box, not WoW's shared popups: an addon using those can get
 -- Blizzard's own protected popups blocked.)
@@ -644,6 +692,22 @@ LayoutWorldPins = function()
         end
     end
     for i = used + 1, #worldPins do worldPins[i]:Hide() end
+    used = 0
+    for _, e in ipairs(route) do
+        local x, y = OnMap(e, mapID)
+        if x then
+            used = used + 1
+            local pin = routeWorldPins[used]
+            if not pin then pin = MakeRoutePin(canvas, ROUTE_WORLD[1]); routeWorldPins[used] = pin end
+            pin:Set(e, e.n == 1 and ROUTE_WORLD[1] or ROUTE_WORLD[2])
+            pin:SetScale(pinScale)
+            pin:SetFrameLevel(level + (e.n == 1 and 2 or 1))
+            pin:ClearAllPoints()
+            pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale, -y * h / pinScale)
+            pin:Show()
+        end
+    end
+    for i = used + 1, #routeWorldPins do routeWorldPins[i]:Hide() end
 end
 
 -- Minimap pins: follow you, turn with "Rotate Minimap", scale with zoom.
@@ -668,7 +732,7 @@ local function LayoutMiniPins()
     local list = Waypoints()
     local used = 0
     local inst, px, py
-    if #list > 0 and Minimap and Minimap:IsVisible() then inst, px, py = PlayerWorld() end
+    if (#list > 0 or route[1]) and Minimap and Minimap:IsVisible() then inst, px, py = PlayerWorld() end
     if inst then
         local width = Minimap:GetWidth()
         local perYard = width / MinimapDiameter()
@@ -714,6 +778,38 @@ local function LayoutMiniPins()
         end
     end
     for i = used + 1, #miniPins do miniPins[i]:Hide() end
+    -- route hub 1 (the next one), on the rim when it's further than the map shows
+    local e = route[1]
+    local shown = false
+    if e and inst then
+        local winst, wx, wy = WaypointWorld(e)
+        if winst == inst then
+            local width = Minimap:GetWidth()
+            local perYard = width / MinimapDiameter()
+            local limit = width / 2 - ROUTE_MINI / 2
+            local east, north = (py - wy) * perYard, (wx - px) * perYard
+            if GetCVar("rotateMinimap") == "1" and GetPlayerFacing then
+                local facing = GetPlayerFacing()
+                if facing and not (issecretvalue and issecretvalue(facing)) then
+                    local sn, cs = math.sin(-facing), math.cos(-facing)
+                    east, north = east * cs - north * sn, east * sn + north * cs
+                end
+            end
+            local dist = math.sqrt(east * east + north * north)
+            if dist > limit then east, north = east / dist * limit, north / dist * limit end
+            if not routeMiniPin then
+                routeMiniPin = MakeRoutePin(Minimap, ROUTE_MINI)
+                routeMiniPin.tooltipAnchor = "ANCHOR_LEFT"
+                routeMiniPin:SetFrameLevel(Minimap:GetFrameLevel() + 7)
+            end
+            routeMiniPin:Set(e, ROUTE_MINI)
+            routeMiniPin:ClearAllPoints()
+            routeMiniPin:SetPoint("CENTER", Minimap, "CENTER", east, north)
+            routeMiniPin:Show()
+            shown = true
+        end
+    end
+    if routeMiniPin and not shown then routeMiniPin:Hide() end
 end
 
 -- 30 times a second is smooth on the minimap and far lighter than every frame.
@@ -856,6 +952,19 @@ end
 -- ==========================================
 -- AetherLedger adds a waypoint on the quest giver it sends you to.
 AetherCoords_API = {
+    -- AetherLedger's route: a list of { map, x, y, name, go } in order (hub 1
+    -- first), or nil/{} to clear. Numbered markers, not saved.
+    SetRoute = function(list)
+        wipe(route)
+        for i, e in ipairs(list or {}) do
+            if i > 3 then break end
+            if e.map and e.x and e.y then
+                route[#route + 1] = { map = e.map, x = e.x, y = e.y, n = i, name = e.name, go = e.go }
+            end
+        end
+        waypointsDirty = true
+        if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
+    end,
     -- x, y from 0 to 1. Returns the waypoint (pass it to RemoveWaypoint later).
     AddWaypoint = function(mapID, x, y, note)
         if not db or not mapID or not x or not y then return nil end

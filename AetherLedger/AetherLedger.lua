@@ -450,6 +450,23 @@ local function SkinningSpots(profile, level)
 end
 
 -- Scores every zone. Returns a report: { level, current, zones = { sorted by score } }.
+-- Numbered markers on the route's hubs (user, Nov 30 17:18, option A): drawn
+-- by AetherCoords (world map: 1-3; minimap: hub 1). Click one: Go. On unless
+-- AetherLedgerDB.routeMarkers is false (/ledger markers, Hub: Quests & Mobs).
+local function PushMarkers()
+    if not AetherCoords_API or not AetherCoords_API.SetRoute then return end
+    local list = {}
+    if lastRoute and (AetherLedgerDB or {}).routeMarkers ~= false then
+        for i, stop in ipairs(lastRoute) do
+            if stop.map and stop.spot then
+                list[#list + 1] = { map = stop.map, x = stop.spot.x, y = stop.spot.y, name = stop.name,
+                    go = function() if AetherLedger_API and AetherLedger_API.GoStop then AetherLedger_API.GoStop(i) end end }
+            end
+        end
+    end
+    AetherCoords_API.SetRoute(list)
+end
+
 local function Check(level)
     level = level or UnitLevel("player")
     if not completed then LoadCompleted() end
@@ -525,6 +542,7 @@ local function Check(level)
         local ok, route = pcall(AetherLedger_Planner.Route)
         lastRoute, routeError = ok and route or nil, (not ok) and route or nil
         if lastRoute then lastRoute.level, lastRoute.zone = level, current end
+        PushMarkers()
     end
     return report
 end
@@ -1330,9 +1348,16 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         if cmd == "turnin" then on = not on else on = (cmd == "turnin on") end
         AetherLedgerDB.turnInDirections = on
         print(PREFIX .. "click a finished quest's tracker icon for directions to turn in: " .. (on and "on" or "off"))
+    elseif cmd == "markers" or cmd == "markers on" or cmd == "markers off" then
+        local on = AetherLedgerDB.routeMarkers ~= false
+        if cmd == "markers" then on = not on else on = (cmd == "markers on") end
+        AetherLedgerDB.routeMarkers = on
+        PushMarkers()
+        print(PREFIX .. "numbered markers on your next quest hubs: " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         -- Ledger's own switches (the suggestion interests live in AetherHub)
         AetherLedgerDB.suggest = true
+        AetherLedgerDB.routeMarkers = nil
         AetherLedgerDB.turnInDirections = nil
         AetherLedgerDB.tooltipSpot = nil
         AetherLedgerDB.learnNotice = nil
@@ -1406,6 +1431,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger tracker   why each quest is or isn't on the tracker")
         print("  /ledger tooltip   tooltips beside the quest tracker, or back in the corner")
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
+        print("  /ledger markers   numbered markers on your next three quest hubs (map and minimap), on or off")
         print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
         print("  /ledger clearlearned   forget the learned quests")
         print("  /ledger learnchat a chat line for each newly learned quest, on or off")

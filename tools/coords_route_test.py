@@ -1,0 +1,62 @@
+# Route markers (user, Nov 30 17:18, option A): AetherLedger's next three
+# hubs numbered 1-3 on the world map, hub 1 on the minimap (on the rim when
+# further), click = Go. Same mock as coords_test.
+src = open('coords_test.py').read()
+exec(src.split("L.execute('''\nfor _,f in ipairs(FRAMES)")[0])
+L.execute('''
+for _,f in ipairs(FRAMES) do if f.scripts.OnEvent then EV = f end end
+EV.scripts.OnEvent(EV, "ADDON_LOADED", "AetherCoords"); EV.scripts.OnEvent(EV, "PLAYER_LOGIN")
+function Tick() for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 1) end end end
+function RPins(parent) local o = {} for _,p in ipairs(parent.kids) do if rawget(p,"isAetherPin") and rawget(p,"entry") and p.shown then o[#o+1] = p end end
+  table.sort(o, function(a, b) return a.entry.n < b.entry.n end) return o end
+''')
+ok = True
+def check(c, m):
+    global ok
+    print(("ok   " if c else "FAIL ") + m); ok = ok and c
+L.execute('''
+WENT = {}
+AetherCoords_API.SetRoute({
+  { map = 100, x = 0.20, y = 0.30, name = "Freewind Post", go = function() WENT[#WENT+1] = 1 end },
+  { map = 100, x = 0.70, y = 0.60, name = "Shimmering Flats", go = function() WENT[#WENT+1] = 2 end },
+  { map = 100, x = 0.80, y = 0.90, name = "Mirage Raceway" },
+  { map = 100, x = 0.10, y = 0.10, name = "a fourth one" } })
+WorldMapFrame:Show(); SHOWNMAP = 100
+''')
+L.execute('for _,f in ipairs(FRAMES) do if f.scripts.OnShow and f == WorldMapFrame then f.scripts.OnShow(f) end end; Tick()')
+canvas = 'WorldMapFrame.ScrollContainer.Child'
+n = L.eval('#RPins(%s)' % canvas)
+if n == 0:   # the layout runs from the map's own hooks; call it through a map change
+    L.execute('SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+    n = L.eval('#RPins(%s)' % canvas)
+check(n == 3, "world map: three numbered markers (a fourth stop is left off): %d" % n)
+if n == 3:
+    nums = [L.eval('RPins(%s)[%d].num.text' % (canvas, i)) for i in (1, 2, 3)]
+    check(nums == [1, 2, 3], "numbered 1, 2, 3: %s" % nums)
+    check(L.eval('RPins(%s)[1].w' % canvas) == 22 and L.eval('RPins(%s)[2].w' % canvas) == 18, "hub 1 bigger (22) than hubs 2-3 (18)")
+    check(L.eval('RPins(%s)[1].glow.shown' % canvas) and not L.eval('RPins(%s)[2].glow.shown' % canvas), "hub 1 glows, the others don't")
+    check(L.eval('RPins(%s)[1].alpha' % canvas) == 1 and L.eval('RPins(%s)[3].alpha' % canvas) < 1, "hubs 2-3 a little dimmer")
+    pt = L.eval('RPins(%s)[1].point' % canvas)
+    check(abs(pt[4] - 200) < 0.5 and abs(pt[5] + 210) < 0.5, "hub 1 placed at its map spot (200, -210): %s, %s" % (pt[4], pt[5]))
+    L.execute('local p = RPins(%s)[2]; p.scripts.OnClick(p)' % canvas)
+    check(list(L.eval('WENT').values()) == [2], "click a marker: directions to that hub (Go)")
+    L.execute('local p = RPins(%s)[1]; p.scripts.OnEnter(p)' % canvas)
+    lines = list(L.eval('LINES').values())
+    check(lines and lines[0].startswith("Next quest hub: Freewind Post") and "Click for directions" in lines, "tooltip: Next quest hub: Freewind Post ... Click for directions")
+# minimap: only hub 1, on the rim when far
+L.execute('Tick()')
+mm = L.eval('#RPins(Minimap)')
+check(mm == 1 and L.eval('RPins(Minimap)[1].entry.n') == 1, "minimap: hub 1 only")
+if mm == 1:
+    pt = L.eval('RPins(Minimap)[1].point')
+    import math
+    d = math.hypot(pt[4], pt[5])
+    check(abs(d - (70 - 17 / 2)) < 0.6, "far away: on the rim (%.1f from the center)" % d)
+# player standing close: inside the map, not on the rim
+L.execute('PLAYER.x, PLAYER.y = 0.21, 0.30; Tick()')
+pt = L.eval('RPins(Minimap)[1].point'); d = math.hypot(pt[4], pt[5])
+check(d < 40, "close by: inside the minimap (%.1f from the center)" % d)
+# cleared
+L.execute('AetherCoords_API.SetRoute({}); Tick(); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+check(L.eval('#RPins(%s)' % canvas) == 0 and L.eval('#RPins(Minimap)') == 0, "SetRoute({}) clears every marker")
+print("ALL OK" if ok else "FAILED")
