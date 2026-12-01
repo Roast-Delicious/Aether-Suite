@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (05:10)
+Last updated: December 1, 2026 (06:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -343,7 +343,9 @@ AetherItemID - item details                                    /itemid
     one. Each
     class starts with its usual stats (a hunter: Agility, Stamina,
     Attack Power, critical strike and hit); tick stats on or off for
-    each character on AetherHub's Bags & Items page.
+    each character on AetherHub's Bags & Items page, and set how much
+    each counts (High, Medium or Low) for Ledger's reward card. A
+    hunter starts with Agility, crit and hit High, the rest Medium.
   - Commands: /itemid on|off, /itemid delay 1 (seconds to hover),
     /itemid reset, /itemid debug.
 
@@ -388,6 +390,16 @@ AetherLedger - where to quest, train and skin next             /ledger
     beside it: experience, money, the items you get or choose from (in
     their quality color), and how far its chain goes ("Leads to 2 more
     quests, up to level 23"). Only for quests in your log.
+    The card stays open while you move onto it (it closes half a second
+    after the mouse leaves both; hold Alt to keep it open). Point at a
+    reward for its tooltip: Shift compares it with yours, Ctrl-click
+    tries it on, Shift-click links it.
+    Each item is compared with what you wear, by your key stats and how
+    much each counts (AetherItemID, Bags & Items): "12% better", "71%
+    worse", or "can't use" with the reason (like Mail). The best choice
+    you can use is tagged BEST FOR YOU; when nothing beats your gear,
+    the one that sells best is marked instead. Enchants on your own gear
+    count, so you see what you'd lose.
   - Numbered markers: your next three hubs show as 1, 2 and 3 on the
     world map (navy discs with gold numbers; 1 is bigger and glows), and
     hub 1 on your minimap too, on its edge when it's further away.
@@ -701,15 +713,20 @@ AetherFrames - player, pet, target and party frames            /af
   look. They work the same way: click a frame to target, right-click
   for its menu.
   - Round crest: the live portrait inside a thin gold ring and a blue
-    ring, with flat gold double chevrons pointing outward
-    at 12, 3 and 9 o'clock.
+    ring. No chevrons.
+  - Mobs: a mob's outer ring takes the color of its level badge (how
+    hard it is for you), and a mark shows what kind it is: elites get
+    flat gold wings with an upright feather on top, rares a gold crown
+    with a navy jewel, rare elites the wings with the crown on top, and
+    bosses a red ring, the wings and a skull for their level. Players
+    you target keep the blue ring.
   - Class medallion at 3 o'clock, where the crest meets the capsule:
     for player characters (you, and players you target), a small dark
     medallion with a fine gold rim and a gold class glyph. The glyphs
     are original Aether designs: a bow (hunter), a star with sparks
     (mage), a sword (warrior), a curved dagger (rogue), a sun (priest),
     a hammer (paladin), a leaf (druid), a lightning bolt (shaman) and a
-    flame (warlock). Non-player targets keep the chevron there. Party
+    flame (warlock). Party
     members get one too, a little smaller.
   - Level badge at 6 o'clock: a round badge with the level in it. Yours
     is gold. The target's takes its difficulty color, like Blizzard's:

@@ -754,7 +754,9 @@ BUILDERS.Bags = function(p)
             "Quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have and its vendor price.")
         AddNote(p, "Open each of your profession windows once so it learns your recipes.")
         local ks = AetherItemID_Stats
-        AddMore(p, "itemid", 1 + (ks and (#ks.List() + 2) or 0), function()
+        local nOn = 0
+        if ks then for _, st in ipairs(ks.List()) do if ks.IsOn(st.key) then nOn = nOn + 1 end end end
+        AddMore(p, "itemid", 1 + (ks and (#ks.List() + 2 + (ks.Weight and nOn + 1 or 0)) or 0), function()
             AddSlider(p, "Hover time before it opens", 0.25, 3, 0.25,
                 function() return db().delay or 1 end,
                 function(v) Run("AETHERITEMID", "delay " .. v) end, "s",
@@ -769,14 +771,27 @@ BUILDERS.Bags = function(p)
                 local items = {}
                 for _, st in ipairs(ks.List()) do
                     items[#items + 1] = { label = st.label, get = function() return ks.IsOn(st.key) end,
-                        set = function(v) ks.Set(st.key, v) end, enabled = ks.Enabled,
+                        set = function(v) ks.Set(st.key, v); if p:IsShown() then p:GetScript("OnShow")(p) end end, enabled = ks.Enabled,
                         tip = "Mark " .. st.label .. " in item tooltips (this character)." }
                 end
                 AddCheckGrid(p, items)
+                -- How much each ticked stat counts when the quest reward card
+                -- judges items (user, Dec 1 06:21: High / Medium / Low)
+                if ks.Weight then
+                    AddNote(p, "How much each of your stats counts when Ledger's reward card compares items with your gear:")
+                    for _, st in ipairs(ks.List()) do
+                        if ks.IsOn(st.key) then
+                            AddChoice(p, st.label, { { "high", "High" }, { "med", "Medium" }, { "low", "Low" } },
+                                function() return ks.Weight(st.key) end,
+                                function(v) ks.SetWeight(st.key, v) end,
+                                "How much " .. st.label .. " counts when a quest reward is compared with what you wear (this character).")
+                        end
+                    end
+                end
                 AddButtons(p, {
                     { "Use My Class's Stats", function()
                         ks.ClassDefaults(); if p:IsShown() then p:GetScript("OnShow")(p) end
-                    end, "Back to the usual stats for your class (this character)." },
+                    end, "Back to the usual stats and weights for your class (this character)." },
                 })
             end
         end)

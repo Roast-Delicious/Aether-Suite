@@ -1,5 +1,5 @@
 -- AetherFrames: player, pet, target and party frames in the Aether look.
--- A round portrait crest (blue ring, gold ring, gold chevron accents) with a capsule
+-- A round portrait crest (blue ring, gold ring; a mob's ring in its level color, with wings, a crown or a skull for elites, rares and bosses) with a capsule
 -- of bars that slides out from behind it; the capsule, bars and gold name line
 -- are notched to follow the ring. Frames fade out of combat (text and faces
 -- stay solid), and work like Blizzard's: click to target, right-click menu.
@@ -214,23 +214,15 @@ local function Disc(f, layer, sub, cx, cy, d, color, a, soft)
     return t
 end
 
--- Chevron accent: a thick gold chevron with a fine echo, pointing away from
--- the crest, on a dark backing that hugs its shape. Mirrored on the target.
-local CHEV_BOX = { [80] = 22.49, [58] = 16.76 }       -- art box size (units), from the generator
-local function Chevron(f, cx, cy, dir)
-    local S = f.spec.S
-    local box = CHEV_BOX[S] or 22.49
-    local made = {}
-    made[#made + 1] = Art(f, "OVERLAY", 5, "chev" .. S .. "_" .. dir .. "_dark", DARK, 1, true, cx - box / 2, cy - box / 2, box, box, true)
-    -- the gold is the 3D bevel, lit from the screen's top-right: on a mirrored
-    -- (target) frame use the opposite side's art instead of flipping it, so the
-    -- light doesn't flip too
-    local d3 = dir
-    if f.mirror then d3 = (dir == "left" and "right") or (dir == "right" and "left") or dir end
-    made[#made + 1] = Art(f, "OVERLAY", 6, "chev" .. S .. "_" .. d3 .. "_gold3d", { 1, 1, 1 }, 1, true, cx - box / 2, cy - box / 2, box, box, false)
-    return made
-end
-
+-- Marks around a mob's crest (user, Dec 1 06:21; mockups mock/elite_frames2.py
+-- and mock/rare_crown.py; art from tools/gen_unit_marks.py). The chevrons
+-- are gone from every frame (same day); the target's ring takes its level
+-- color instead, and the shape around it says what kind of mob it is:
+-- elite gold wings + an upright feather at noon, rare a gold crown with a
+-- navy jewel, rare elite the wings with the crown at noon, boss the wings
+-- and upright with a skull for its level. Full-color art, MARK_SCALE x the
+-- crest, centered on it.
+local MARK_SCALE = 2.0
 -- Class glyphs (original Aether designs), by the game's class tokens.
 local CLASS_GLYPH = {
     HUNTER = "hunter", MAGE = "mage", WARRIOR = "warrior", ROGUE = "rogue", PRIEST = "priest",
@@ -399,9 +391,18 @@ local function Build(name, spec)
         back:Hide(); m:Hide()
         f.portraitBack, f.model = back, m
     end
-    Chevron(f, cx, cy - (R - 1), "up")
-    f.sideChev = Chevron(f, cx + (R - 1), cy, "right")   -- capsule side; hidden while the class medallion shows
-    if spec.badge ~= "level" then Chevron(f, cx, cy + (R - 1), "down") end
+    -- a mob's marks (target and target of target): wings and the upright
+    -- feather sit behind the rings, the crown over them
+    if spec.unit == "target" or spec.unit == "targettarget" then
+        local box = S * MARK_SCALE
+        local x0, y0 = cx - box / 2, cy - box / 2
+        f.marks = {
+            wings = Art(f, "BORDER", 6, "mark_wings", { 1, 1, 1 }, 1, true, x0, y0, box, box),
+            upright = Art(f, "BORDER", 7, "mark_upright", { 1, 1, 1 }, 1, true, x0, y0, box, box),
+            crown = Art(f, "OVERLAY", 4, "mark_crown", { 1, 1, 1 }, 1, true, x0, y0, box, box),
+        }
+        for _, t in pairs(f.marks) do t:Hide() end
+    end
 
     -- Badge at 6 o'clock: the level (gold for you, your pet and your party;
     -- the target's in its difficulty color). Drawn on its own
@@ -430,6 +431,8 @@ local function Build(name, spec)
             b.warnRing = Img("ARTWORK", 2, "badge_disc", { 1, 0.13, 0.13 }, RD)
             b.warnHole = Img("ARTWORK", 3, "badge_disc", { 0.04, 0.04, 0.055 }, RD * 0.62)
             b.warnRing:Hide(); b.warnHole:Hide()
+            b.skull = Img("OVERLAY", 2, "badge_skull", { 1, 1, 1 }, BD)    -- a boss's level
+            b.skull:Hide()
             b.text = b:CreateFontString(nil, "OVERLAY")
             b.text:SetFontObject(BADGE_FONT)
             b.text:SetTextColor(1, 1, 1)
@@ -446,7 +449,6 @@ local function Build(name, spec)
         end
         f.badge = b
     end
-    Chevron(f, cx - (R - 1), cy, "left")
 
     -- Medallion at 3 o'clock (the capsule side): for player characters, a
     -- dark disc with a fine gold rim and the class glyph; on your pet's
@@ -894,7 +896,6 @@ local function UpdateInfo(f, poll)
         else
             f.classMedal:Hide()
         end
-        for _, t in ipairs(f.sideChev or {}) do t:SetShown(not g) end
     end
     if f.badge and f.badge.text then
         f.levelFS:SetText("")
@@ -905,6 +906,25 @@ local function UpdateInfo(f, poll)
         f.badge.warnRing:SetShown(not known)
         f.badge.warnHole:SetShown(not known)
         f.levelColor = known and Difficulty(lvl) or DIFF.red
+        -- a mob: the ring in its level color, and its marks
+        if f.marks then
+            local okP, isPlayer = pcall(UnitIsPlayer, u)
+            local mob = not (okP and not IsSecret(isPlayer) and isPlayer)
+            local cl = (ok and not IsSecret(class) and mob) and class or "normal"
+            local boss = cl == "worldboss"
+            local ring = (not mob and BLUE) or (boss and DIFF.red) or f.levelColor
+            f.crestBlue:SetVertexColor(ring[1], ring[2], ring[3], 1)
+            local elite = cl == "elite" or cl == "rareelite" or boss
+            f.marks.wings:SetShown(elite)
+            f.marks.upright:SetShown(cl == "elite" or boss)
+            f.marks.crown:SetShown(cl == "rare" or cl == "rareelite")
+            if f.badge.skull then
+                f.badge.skull:SetShown(boss)
+                if boss then
+                    f.badge.text:SetText(""); f.badge.warnRing:Hide(); f.badge.warnHole:Hide()
+                end
+            end
+        end
     else
         f.levelFS:SetText(u == "pet" and "" or text)
     end
@@ -1499,13 +1519,12 @@ local function UpdateHappiness()
     local b = pet and pet.happyMedal
     if not b or not b.layers then return end
     local h = UnitExists("pet") and PetHappiness() or nil
-    local function Chev(on) for _, t in ipairs(pet.sideChev or {}) do t:SetShown(on) end end
-    if not IsSecret(h) and (h == nil or h < 1) then b:Hide(); Chev(true); return end
+    if not IsSecret(h) and (h == nil or h < 1) then b:Hide(); return end
     local C = Curves() or { happy = {} }
     for i, layer in ipairs(b.layers) do
         for _, t in ipairs(layer) do SetLayer(t, h, C.happy[i], (not IsSecret(h) and h == i) and 1 or 0) end
     end
-    b:Show(); Chev(false)
+    b:Show()
 end
 
 -- ==========================================

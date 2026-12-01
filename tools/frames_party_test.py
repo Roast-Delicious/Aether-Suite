@@ -85,7 +85,7 @@ lay=bd.layers
 check(lay[2][1].alpha==1 and lay[1][1].alpha==0 and lay[3][1].alpha==0, "content face (2) on")
 pet=L.eval('AetherFramesPet')
 check(pet.badge.text.text=="34", "pet level badge at 6 o'clock: %r"%pet.badge.text.text)
-check(all(t.shown==False for t in pet.sideChev.values()), "pet 3 o'clock chevron hidden under the happiness face")
+check(pet.sideChev is None, "no chevrons on the pet's crest (Dec 1 06:21)")
 check(pet.happyMedal.w==17, "happiness medallion same size as party class medallions")
 
 # The game-drawn row answers IsMouseOver with a hidden value: must count as "not over", no error.
