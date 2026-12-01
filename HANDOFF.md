@@ -2941,3 +2941,6 @@ changes).
   06:13 USER: "still not quite right. A crown at the top?" -> mock/rare_crown.py
   (flat crown seated at noon, 3 ball points + band + small red jewel; gold
   and silver; on rare elites it replaces the upright feather). Waiting.
+  06:15 USER: no red dot; crown bottom follows the ring curve -> updated
+  rare_crown.py (base + band drawn along the ring arc, points measured up
+  from it).

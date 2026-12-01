@@ -1,24 +1,32 @@
 # Rare mark: a crown at noon (user, Dec 1 06:13). On rare elites the crown
 # takes the upright feather's place between the gold wings. Gold and silver.
+import math
 src = open('rare_options2.py').read()
 exec(src[:src.index("def scene2(")])
 
 def crown(im, col, dark):
+    # Dec 1 06:15: no jewel, and the crown's bottom follows the ring's curve
     C, R = TARGET['c'], TARGET['r']
-    x, base = C[0], C[1] - R + 2.5                     # seated on the ring
-    w, h = 15, 17
-    L = layer(im); d = ImageDraw.Draw(L)
-    pts = [(x - w, base), (x - w, base - h * 0.62), (x - w * 0.5, base - h * 0.32), (x, base - h),
-           (x + w * 0.5, base - h * 0.32), (x + w, base - h * 0.62), (x + w, base)]
+    x, w, h = C[0], 15, 17
+    Rb = R + 0.5                                           # the bottom edge sits on the ring
+    def arc_y(px, lift=0): return C[1] - math.sqrt(max(Rb ** 2 - (px - C[0]) ** 2, 0)) - lift
+    xs = [x - w + 2 * w * i / 30 for i in range(31)]
+    bottom = [(px, arc_y(px)) for px in xs]                # left to right along the ring
+    tips = [(x - w, h * 0.62), (x - w * 0.5, h * 0.32), (x, h), (x + w * 0.5, h * 0.32), (x + w, h * 0.62)]
+    top = [(px, arc_y(px, lift)) for px, lift in tips]     # points measured up from the curve
+    outline = bottom[::-1] + top                           # right-to-left bottom, then the points left-to-right
+    outline = [bottom[0]] + top + bottom[::-1][:-1]
+    band_top = [(px, arc_y(px, 4)) for px in xs]
     S = lambda p: [(px * SS, py * SS) for px, py in p]
-    d.polygon(S(pts), fill=NAVY + (255,), outline=NAVY + (255,), width=int(3.2 * SS))
-    for tx, ty in ((x - w, base - h * 0.62), (x, base - h), (x + w, base - h * 0.62)):     # ball tips
+    L = layer(im); d = ImageDraw.Draw(L)
+    d.polygon(S(outline), fill=NAVY + (255,), outline=NAVY + (255,), width=int(3.2 * SS))
+    balls = [top[0], top[2], top[4]]
+    for tx, ty in balls:
         r = 2.6; d.ellipse(((tx - r - 1.2) * SS, (ty - r - 1.2) * SS, (tx + r + 1.2) * SS, (ty + r + 1.2) * SS), fill=NAVY + (255,))
-    d.polygon(S(pts), fill=col + (255,))
-    d.rectangle(((x - w) * SS, (base - 4) * SS, (x + w) * SS, base * SS), fill=dark + (255,))   # band
-    for tx, ty in ((x - w, base - h * 0.62), (x, base - h), (x + w, base - h * 0.62)):
+    d.polygon(S(outline), fill=col + (255,))
+    d.polygon(S(bottom + band_top[::-1]), fill=dark + (255,))            # curved band
+    for tx, ty in balls:
         r = 2.6; d.ellipse(((tx - r) * SS, (ty - r) * SS, (tx + r) * SS, (ty + r) * SS), fill=col + (255,))
-    d.ellipse(((x - 1.8) * SS, (base - 3.8) * SS, (x + 1.8) * SS, (base - 0.2) * SS), fill=(225, 38, 38, 255))   # jewel
     return done(im, L)
 
 GOLD_D, SIL, SIL_D = (196, 128, 0), (214, 222, 236), (140, 150, 168)
