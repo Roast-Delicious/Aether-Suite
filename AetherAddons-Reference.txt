@@ -47,8 +47,9 @@ AETHERHUB, TAB BY TAB
       what to suggest, your route (next three hubs with Go), class and
       profession quests, your professions.
     Quest tracker: click a quest's icon for directions, a quest's
-      rewards when you point at it, Clean Up Quest Log. More options: keep the tracker on your zone, its Aether
-      look, tooltips beside it, Sort Tracker Now, Stop Directions.
+      rewards when you point at it, Clean Up Quest Log. More options:
+      keep the tracker on your zone, its Aether look, tooltips beside
+      it, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
       rare alert, ordinary mobs' names with Rare Radar.
     Details: training rank-ups and skinning spots.
@@ -538,8 +539,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
     directions, on or off), /ledger markers (the numbered hubs, on or
-    off), /ledger rewards (the reward card, on or off), /ledger defaults, /ledger (record now),
-    /ledger status.
+    off), /ledger rewards (the reward card, on or off), /ledger
+    defaults, /ledger (record now), /ledger status.
 
 AetherPack - your bags, sorted into sections                    /pack
   Everything in your bags in one compact window, sorted into sections.
