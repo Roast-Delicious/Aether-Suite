@@ -1419,8 +1419,8 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
     elseif cmd == "tooltip" then
         if AetherLedger_TooltipSpot then
             local on = AetherLedger_TooltipSpot.Toggle()
-            print(PREFIX .. (on and "tooltips go beside the quest tracker |cff33dd66on|r"
-                or "tooltips go beside the quest tracker |cffff5555off|r (the game's usual spot)"))
+            print(PREFIX .. (on and "tooltips go left of the meter |cff33dd66on|r"
+                or "tooltips go left of the meter |cffff5555off|r (the game's usual spot)"))
         end
     elseif cmd == "learned" then
         if AetherLedger_Learn then for _, line in ipairs(AetherLedger_Learn.Lines()) do print(line) end end
@@ -1470,7 +1470,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger suggest   turn zone suggestions on or off")
         print("  /ledger cleanup   gray quests you could drop; /ledger sort re-sorts the quest tracker")
         print("  /ledger tracker   why each quest is or isn't on the tracker")
-        print("  /ledger tooltip   tooltips beside the quest tracker, or back in the corner")
+        print("  /ledger tooltip   tooltips left of the meter, or back in the corner")
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
         print("  /ledger markers   numbered markers on your next three quest hubs (map and minimap), on or off")
         print("  /ledger rewards   a quest's rewards when you point at it in the tracker, on or off")

@@ -6,9 +6,20 @@
 -- AetherSkinsDB.cursorGlow (nil = on), Hub > Window Look, /skins cursor.
 
 local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
-local COLOR = { 0.47, 0.75, 1, 0.78 }      -- a light Aether blue (the mockup's 120,190,255 at 200)
-local SIZE = 128                            -- screen pixels across, like the mockup
-local OFF_X, OFF_Y = 14, -12                -- from the pointer's tip to the middle of the hand, pixels
+-- Dec 1 04:00 the user picked E (mock/glow_size.py): 48 real pixels at 35%.
+-- 1.9.0 measured in the game's 768-tall screen units, so 128 came out about
+-- 240 real pixels on a 1440p screen and hid characters.
+local COLOR = { 0.47, 0.75, 1, 0.35 }      -- a light Aether blue, faint
+local SIZE = 48                             -- real screen pixels across (Hub slider: AetherSkinsDB.cursorSize)
+local OFF_X, OFF_Y = 7, -6                  -- from the pointer's tip to the middle of the hand, real pixels
+
+-- Cursor positions are in units where the screen is 768 tall; this turns real pixels into those units.
+local function PerPixel()
+    local h = GetPhysicalScreenSize and select(2, GetPhysicalScreenSize())
+    if not h or h <= 0 then return 1 end
+    return 768 / h
+end
+local function Size() return (AetherSkinsDB and tonumber(AetherSkinsDB.cursorSize)) or SIZE end
 
 local function On() return not AetherSkinsDB or AetherSkinsDB.cursorGlow ~= false end
 
@@ -28,9 +39,11 @@ driver:SetScript("OnUpdate", function()
     local x, y = GetCursorPosition()
     if not x then glow:Hide(); return end
     local scale = UIParent:GetEffectiveScale()
-    glow:SetSize(SIZE / scale, SIZE / scale)
+    local px = PerPixel()
+    local size = Size() * px / scale
+    glow:SetSize(size, size)
     glow:ClearAllPoints()
-    glow:SetPoint("CENTER", UIParent, "BOTTOMLEFT", (x + OFF_X) / scale, (y + OFF_Y) / scale)
+    glow:SetPoint("CENTER", UIParent, "BOTTOMLEFT", (x + OFF_X * px) / scale, (y + OFF_Y * px) / scale)
     glow:Show()
 end)
 
@@ -38,4 +51,15 @@ function AetherSkins_CursorGlow(on)
     if on ~= nil then AetherSkinsDB = AetherSkinsDB or {}; if on then AetherSkinsDB.cursorGlow = nil else AetherSkinsDB.cursorGlow = false end end
     if not On() then glow:Hide() end
     return On()
+end
+
+-- Size in real pixels, 24 to 128 (nil = the default 48).
+function AetherSkins_CursorGlowSize(n)
+    if n ~= nil then
+        AetherSkinsDB = AetherSkinsDB or {}
+        n = math.floor(tonumber(n) or SIZE)
+        if n < 24 then n = 24 elseif n > 128 then n = 128 end
+        AetherSkinsDB.cursorSize = (n ~= SIZE) and n or nil
+    end
+    return Size()
 end

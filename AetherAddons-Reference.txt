@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (03:50)
+Last updated: December 1, 2026 (04:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -48,8 +48,8 @@ AETHERHUB, TAB BY TAB
       profession quests, your professions.
     Quest tracker: click a quest's icon for directions, a quest's
       rewards when you point at it, Clean Up Quest Log. More options:
-      keep the tracker on your zone, its Aether look, tooltips beside
-      it, Sort Tracker Now, Stop Directions.
+      keep the tracker on your zone, its Aether look, tooltips left of
+      the meter, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
       rare alert, ordinary mobs' names with Rare Radar.
     Details: training rank-ups and skinning spots.
@@ -65,7 +65,8 @@ AETHERHUB, TAB BY TAB
     Blizzard's windows: the Aether look, Reset Window Sizes....
     Minimap: the Aether look, new-mail fly-in, mail reminder glow, the
       AetherHub button. More options: sun or moon.
-    Mouse pointer: a soft blue glow under it.
+    Mouse pointer: a soft blue glow under it, glow size.
+    Tooltips: the Aether look.
 
   Help & Debug
     Errors: Show Error Report, Clear Errors....
@@ -477,10 +478,11 @@ AetherLedger - where to quest, train and skin next             /ledger
   - /ledger tracker lists every quest in your log with its color, zone
     and why it is or isn't on the tracker.
   - Tooltips: ones the game puts in its usual corner (bottom right,
-    over AetherMeter) show just left of the quest tracker instead,
-    centered at mid-screen. Move the tracker in Edit Mode and they
-    follow it (if it's near the left edge, they go on its right).
-    Tooltips placed by your mouse or beside a button or bag stay put.
+    over AetherMeter) show in the open space just left of the meter,
+    sitting on the XP bar, and grow upward, clear of the tracker and
+    its reward card. With the meter hidden they go just left of the
+    quest tracker instead. Tooltips placed by your mouse or beside a
+    button or bag stay put.
     /ledger tooltip switches back to the corner, or on again.
   - Gray quests: when quests in your log turn gray (little XP now),
     you're told once, and Clean up opens a small window listing them,
@@ -920,10 +922,15 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     into place, and while it stays unread, a soft gold glow sweeps onto
     the envelope every 20 minutes. Both wait until combat ends. Switches:
     AetherHub > Window Look.
-  - Mouse pointer: a soft blue glow under it, so it's easy to find. It
-    hides while you turn the camera. Addons can't change the pointer
-    itself over the game world, so the glow sits under the game's own.
-    Switch: AetherHub > Window Look, or /skins cursor.
+  - Mouse pointer: a small, faint blue glow under it (48 pixels across),
+    so it's easy to find. It hides while you turn the camera. Addons
+    can't change the pointer itself over the game world, so the glow
+    sits under the game's own. Switch and size slider: AetherHub >
+    Window Look; or /skins cursor.
+  - Tooltips: navy with a blue edge and a soft glow, like the quest
+    reward card. People and creatures get a gold name with a thin gold
+    line under it (foes stay red); items keep their quality colors.
+    Switch: AetherHub > Window Look, or /skins tooltip.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates
     (the Aether pill shows them).
