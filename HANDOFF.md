@@ -2935,3 +2935,6 @@ changes).
   (48 gold specks on the lower arc, level bubble kept clear). Waiting.
   06:07 USER: sparkles all around the circle -> mock/rare_sparkles_around.py
   (80 gold specks all round, bubble kept clear, drawn behind the wings).
+  06:10 USER: heaviest at the bottom, thinning up to the lowest wing
+  feather -> mock/rare_sparkles_fade.py (58 specks, density (1-|off|/128)^1.8
+  from 270 deg up to 38/142 deg, bubble clear).
