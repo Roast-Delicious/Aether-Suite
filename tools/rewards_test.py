@@ -1,5 +1,5 @@
-# Tracker reward card (user, Dec 1 03:38, option A) and the cursor glow
-# (Dec 1 03:40, option D3). Light mocks.
+# Tracker reward card (user, Dec 1 03:38, option A)
+# Light mocks.
 import lupa
 L = lupa.LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
@@ -83,31 +83,4 @@ L.execute('B99.isHighlighted = false; B99:UpdateHighlight(); B5.isHighlighted = 
 check(not card.shown, "a quest not in your log: no card")
 L.execute('B5.isHighlighted = false; B5:UpdateHighlight(); AetherLedger_Rewards.Toggle(false); B12.isHighlighted = true; B12:UpdateHighlight()')
 check(not card.shown and L.eval('AetherLedgerDB.rewardCard') is False, "switched off: no card")
-# ---- the cursor glow
-L.execute(r'''
-AetherSkinsDB = {}
-CX, CY = 500, 300; GetCursorPosition = function() return CX, CY end
-LOOK = false; IsMouselooking = function() return LOOK end
-GetPhysicalScreenSize = function() return 2560, 1440 end
-''')
-L.execute(open('/home/claude/brand/AetherSkins/AetherSkins_Cursor.lua').read())
-L.execute('for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 0.01) end end')
-g = L.eval('AetherSkinsCursorGlow')
-check(g.shown, "glow on by default, under the pointer")
-pt = g.pts[1]
-PX = 768 / 1440
-check(pt[1] == "CENTER" and abs(pt[4] - (500 + 7 * PX) / 0.8) < 1e-6 and abs(pt[5] - (300 - 6 * PX) / 0.8) < 1e-6, "centered under the hand, in UI units (%s, %s)" % (pt[4], pt[5]))
-check(abs(g.w - 48 * PX / 0.8) < 1e-6, "48 real pixels across on a 1440p screen (%s units)" % g.w)
-tex = g.kids[1]
-check(tex.tex.endswith("cursor_glow") and tuple(round(v, 2) for v in tex.vc.values()) == (0.47, 0.75, 1, 0.35), "light blue glow texture")
-L.execute('LOOK = true; for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 0.01) end end')
-check(not g.shown, "hidden while turning the camera")
-L.execute('LOOK = false; AetherSkins_CursorGlow(false); for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 0.01) end end')
-check(not g.shown and L.eval('AetherSkinsDB.cursorGlow') is False, "switched off: hidden")
-L.execute('AetherSkins_CursorGlow(true); for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 0.01) end end')
-check(g.shown and L.eval('AetherSkinsDB.cursorGlow') is None, "back on (nil = on)")
-L.execute('AetherSkins_CursorGlowSize(80); for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 0.01) end end')
-check(abs(g.w - 80 * PX / 0.8) < 1e-6 and L.eval('AetherSkinsDB.cursorSize') == 80, "size slider: 80 px")
-L.execute('AetherSkins_CursorGlowSize(500)'); check(L.eval('AetherSkinsDB.cursorSize') == 128, "size capped at 128")
-L.execute('AetherSkins_CursorGlowSize(48)'); check(L.eval('AetherSkinsDB.cursorSize') is None, "back to 48 = default (nil)")
 print("ALL OK" if ok else "FAILED")

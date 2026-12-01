@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (04:15)
+Last updated: December 1, 2026 (04:25)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -65,7 +65,6 @@ AETHERHUB, TAB BY TAB
     Blizzard's windows: the Aether look, Reset Window Sizes....
     Minimap: the Aether look, new-mail fly-in, mail reminder glow, the
       AetherHub button. More options: sun or moon.
-    Mouse pointer: a soft blue glow under it, glow size.
     Tooltips: the Aether look.
 
   Help & Debug
@@ -922,11 +921,6 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     into place, and while it stays unread, a soft gold glow sweeps onto
     the envelope every 20 minutes. Both wait until combat ends. Switches:
     AetherHub > Window Look.
-  - Mouse pointer: a small, faint blue glow under it (48 pixels across),
-    so it's easy to find. It hides while you turn the camera. Addons
-    can't change the pointer itself over the game world, so the glow
-    sits under the game's own. Switch and size slider: AetherHub >
-    Window Look; or /skins cursor.
   - Tooltips: navy with a blue edge and a soft glow, like the quest
     reward card. People and creatures get a gold name with a thin gold
     line under it (foes stay red); items keep their quality colors.
