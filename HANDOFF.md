@@ -2916,3 +2916,6 @@ changes).
   Mockup mock/elite_frames.py: normal (blue) / elite (gold ring + gold
   feather wings) / rare (silver) / rare elite (gold ring, silver wings) /
   boss (skull badge). Waiting for choice + go.
+  Mockup mock/full_frames.py (05:45): player, pet and target with only
+  the noon chevron; side chevrons removed on all three; target in all five
+  mob types.
