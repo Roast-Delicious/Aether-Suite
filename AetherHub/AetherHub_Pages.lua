@@ -839,6 +839,12 @@ BUILDERS.Look = function(p)
             function() return (AetherSkinsDB or {}).cursorGlow ~= false end,
             function(v) Run("AETHERSKINS", "cursor " .. (v and "on" or "off")) end, nil, nil, nil,
             "A soft glow under the pointer so it's easy to find. It hides while you turn the camera.")
+        if AetherSkins_CursorGlowSize then
+            AddSlider(p, "Glow size", 24, 128, 8,
+                function() return AetherSkins_CursorGlowSize() end,
+                function(v) AetherSkins_CursorGlowSize(v) end, " px",
+                "How wide the glow is, in screen pixels.")
+        end
     end
     AddDefaults(p, "Window Look", { "AetherSkins" }, { "minimapHidden", "minimapAngle" }, function()
         if IsLoaded("AetherSkins") then Run("AETHERSKINS", "defaults") end

@@ -697,7 +697,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         print(PREFIX .. "soft blue glow under your mouse pointer: " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
-        db.mailFly, db.mailRemind, db.cursorGlow = nil, nil, nil
+        db.mailFly, db.mailRemind, db.cursorGlow, db.cursorSize = nil, nil, nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
     elseif cmd == "day" or cmd == "night" or cmd == "auto" then
