@@ -2716,3 +2716,24 @@ changes).
     names_test2-10, meter_test2, ledger_full_test need old uploads/files).
   * ASK IN GAME: how the fold reads; whether any folded setting should be up
     front; Skins 1.7.3 installed (Help & Debug versions) and the coin buttons.
+- 16:52 USER (Hub screenshot): crest sits on the first tab -> mockup
+  mock/hub_tabs_down.py (A +16 units, B +24); 16:54 asked about the minimap
+  logo (never shipped: no pick yet) -> 16:55 picked logo C. 17:01 "not crazy
+  about how the mini map looks": mockup mock/mm_colors.py (A navy + gold
+  edges, B midnight, C soft steel, D gold hairline, E navy + blue edges);
+  17:04 picked A "as long as the fine gold line is high res"; 17:05 "go go go".
+  RELEASE SHIPPED Nov 30 (this entry's build): Skins 1.8.0, Hub 1.25.0,
+  Coords 1.3.20.
+  * tools/gen_minimap_a.py: ring_plain/day/night now 1024x1024 (same
+    geometry, band r 404-430 of 512): navy (24,48,92) with a 5.5-texel gold
+    line on each edge (~2 screen px at the user's size; check render
+    mock/mm_a_check.py -> out_mm_A_real*.png, sent). btn_disc_gold.tga (128,
+    navy + gold rim) for the sun and tracking buttons and their highlights;
+    aether_logo_small.tga (64, logo C on the gold-rimmed disc) on the Hub's
+    minimap button. btn_disc (blue rim) stays for window crests and the Hub.
+  * Gold magnifier; zone pill and AetherCoords' readout pill have gold edges
+    (Pill(parent, layer, edge), default BLUE for other pills).
+  * Hub sidebar tabs start 16 units lower (first tab TOPLEFT 6, -23).
+  * Test: tools/minimap_a_test.py; skins_minimap_test magnifier now gold.
+  * ASK IN GAME: ring A crispness at their UI scale, logo C, tabs spacing,
+    the Help & Debug (1) error they had at 16:52 (ask for the report).

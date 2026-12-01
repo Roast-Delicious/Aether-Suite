@@ -108,11 +108,11 @@ local function MakePanel(parent, size)
 end
 
 -- The readout under the minimap: a navy pill with rounded ends and a fine
--- Aether-blue edge (matches AetherSkins' minimap). Plain textures only.
+-- gold edge (matches AetherSkins' minimap, look A Nov 30). Plain textures only.
 local function PillLook(f)
     local MEDIA_P = "Interface\\AddOns\\AetherHub\\Media\\"
     f.edge:SetAlpha(0); f.bg:SetAlpha(0)
-    local NAVY, BLUE = { 0.075, 0.157, 0.29 }, { 0.3, 0.65, 1 }
+    local NAVY, EDGE = { 0.075, 0.157, 0.29 }, { 1, 0.69, 0 }   -- gold edge (minimap look A)
     local function T(file, sub, c, a)
         local t = f:CreateTexture(nil, "BACKGROUND", nil, sub)
         if file then t:SetTexture(MEDIA_P .. file) else t:SetColorTexture(1, 1, 1, 1) end
@@ -120,8 +120,8 @@ local function PillLook(f)
         return t
     end
     local l, r, m = T("pill_cap", -6, NAVY, 0.94), T("pill_cap", -6, NAVY, 0.94), T(nil, -6, NAVY, 0.94)
-    local ll, rl = T("pill_capline", -5, BLUE), T("pill_capline", -5, BLUE)
-    local top, bot = T(nil, -5, BLUE), T(nil, -5, BLUE)
+    local ll, rl = T("pill_capline", -5, EDGE), T("pill_capline", -5, EDGE)
+    local top, bot = T(nil, -5, EDGE), T(nil, -5, EDGE)
     r:SetTexCoord(1, 0, 0, 1); rl:SetTexCoord(1, 0, 0, 1)
     local function Place()
         local h = f:GetHeight(); if not h or h <= 0 then return end

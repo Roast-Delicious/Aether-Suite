@@ -183,7 +183,7 @@ expect("Blizzard re-anchors the zone name: back in the pill", L.eval('ZONEBTN.po
 expect("tracking moved to the ring's top-left", [round(v, 1) for v in (L.eval('TRACK.points[1][4]'), L.eval('TRACK.points[1][5]'))], [-50.3, 51.4])
 expect("tracking is sun-button sized", (round(L.eval('TRACK.w'), 1), L.eval('TRACK.Button.points[1][1]')), (20.3, "ALL"))
 expect("Blizzard's tracking art hidden, its button still clickable", (L.eval('TRACK.Background.alpha'), L.eval('TRACKART.alpha'), L.eval('TRACK.Button.mouse')), (0, 0, True))
-expect("our disc + flat magnifier in Aether Blue", (L.eval('AetherSkinsTracking.icon.texture')[-9:], tuple(round(v, 2) for v in list(L.eval('AetherSkinsTracking.icon.vc').values())[:3])), ("ico_track", (0.3, 0.65, 1)))
+expect("our gold-rimmed disc + flat magnifier in Aether gold (look A)", (L.eval('AetherSkinsTracking.icon.texture')[-9:], tuple(round(v, 2) for v in list(L.eval('AetherSkinsTracking.icon.vc').values())[:3])), ("ico_track", (1, 0.69, 0)))
 expect("our art doesn't catch the mouse", L.eval('AetherSkinsTracking.mouse'), False)
 expect("Forever's minimap coordinates hidden", (L.eval('PCOORDS.shown'), L.eval('PCOORDS.alpha')), (False, 0))
 L.execute('PCOORDS:Show()')
