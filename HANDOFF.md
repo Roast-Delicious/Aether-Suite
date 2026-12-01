@@ -2843,3 +2843,5 @@ changes).
   ledger-completed: Snapshot(atLogout) keeps the last good recording when the
   new one has no finished quests or only level-0 quests. Done()/level-0
   fallbacks stay as safety nets. Still NOT shipped (waiting for go).
+- Dec 1 03:50 USER said go: merged ledger-completed. RELEASE SHIPPED:
+  Ledger 1.12.1. ledger_full_test needs an old upload (not present).
