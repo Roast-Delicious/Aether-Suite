@@ -23,8 +23,8 @@ bars = lua[BRAND + 'AetherBars/AetherBars.lua']
 expect("XP bar: gold chevrons chev3d, not rotated", '"chev3d_" .. c[3]' in bars and 'if not gold3d and c[2] ~= 0' in bars)
 expect("bar panel chevron: dropped (Nov 27, fewer chevrons)", 'for _, g in ipairs({}) do' in bars)
 fr = lua[BRAND + 'AetherFrames/AetherFrames.lua']
-expect("frame crests: gold3d art, white, no flip; mirrored swaps left/right",
-       '"_gold3d", { 1, 1, 1 }' in fr and 'box, box, false)' in fr and '(dir == "left" and "right")' in fr)
+expect("frame crests: no chevrons any more (Dec 1 06:21: marks and level-colored rings instead)",
+       "Chevron(" not in fr and "MARK_SCALE" in fr)
 # every texture the code can ask for exists
 for addon in ['AetherHub']:   # Nov 29: all art lives in AetherHub\Media
     miss = [d for d in ('up', 'right', 'down', 'left') if not os.path.exists(BRAND + addon + '/Media/chev3d_%s.tga' % d)]
