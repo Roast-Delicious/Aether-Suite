@@ -2988,3 +2988,8 @@ changes).
   edges. Chevrons on the ring blend into the gold. Waiting.
   06:53 USER: A but narrower -> mock/minimap_gold_thin.py (solid gold ~6 px
   and ~4 px, hugging the map edge; outer part of the old band = world).
+  06:58 USER: C (narrowest, ~4 px) + chevrons moved out to 3 px off the ring
+  + soft animated glow: day gold with rising heat shimmer/haze, night white
+  (cold blue tint), slower, tighter, a pale band drifting round. Mockup
+  mock/minimap_glow.py -> out_minimap_glow_still.png, out_minimap_day.gif,
+  out_minimap_night.gif. Waiting.
