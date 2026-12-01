@@ -2938,3 +2938,6 @@ changes).
   06:10 USER: heaviest at the bottom, thinning up to the lowest wing
   feather -> mock/rare_sparkles_fade.py (58 specks, density (1-|off|/128)^1.8
   from 270 deg up to 38/142 deg, bubble clear).
+  06:13 USER: "still not quite right. A crown at the top?" -> mock/rare_crown.py
+  (flat crown seated at noon, 3 ball points + band + small red jewel; gold
+  and silver; on rare elites it replaces the upright feather). Waiting.
