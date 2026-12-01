@@ -2931,3 +2931,5 @@ changes).
   G one shine glint (big 4-ray star + small one on the ring edge), F stardust
   (fine silver specks above the ring), E glint sweep (gleam runs round the
   ring every few s). Waiting for a pick.
+  06:04 USER: try stardust below the ring, in gold -> mock/rare_stardust_gold.py
+  (48 gold specks on the lower arc, level bubble kept clear). Waiting.
