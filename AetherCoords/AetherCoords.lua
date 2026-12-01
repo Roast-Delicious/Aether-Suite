@@ -385,9 +385,17 @@ local function RemoveWaypoint(wp, quiet)
     end
 end
 
--- Markers (waypoints and route hubs) turn see-through under the mouse, so you
--- can see the map under them (user, Dec 1 02:49); the tooltip still shows.
-local HOVER_ALPHA = 0.3
+-- Markers (waypoints and route hubs) are faded so town and NPC icons show
+-- through them, and go solid when you point at one, with its tooltip (user,
+-- Dec 1 04:41, mockup mock/route_markers_fade.py; this replaces the Dec 1
+-- 02:49 see-through-on-hover). Only the middle of a marker takes the mouse,
+-- so the icons around it can still be pointed at.
+local HOVER_ALPHA = 1
+local FADED = 0.5          -- waypoint stars and route marker 1 on the world map
+local FADED_LOW = 0.4      -- route markers 2-3, and the minimap
+local function HitMiddle(pin, size)
+    if pin.SetHitRectInsets then local i = size * 0.22; pin:SetHitRectInsets(i, i, i, i) end
+end
 
 local function PinTooltip(pin)
     local wp = pin.wp
@@ -440,7 +448,9 @@ local function MakeWaypointPin(parent, size)
         if button == "RightButton" then RemoveWaypoint(self.wp) end
     end)
     pin:SetScript("OnEnter", function(self) self.hover = true; self:SetAlpha(HOVER_ALPHA); PinTooltip(self) end)
-    pin:SetScript("OnLeave", function(self) self.hover = nil; self:SetAlpha(self.baseAlpha or 1); GameTooltip:Hide() end)
+    pin:SetScript("OnLeave", function(self) self.hover = nil; self:SetAlpha(self.baseAlpha or FADED); GameTooltip:Hide() end)
+    HitMiddle(pin, size)
+    pin:SetAlpha(FADED)
     return pin
 end
 
@@ -476,7 +486,9 @@ local function MakeRoutePin(parent, size)
         self.glow:SetSize(px * 2.4, px * 2.4); self.glow:SetShown(entry.n == 1)
         AetherSetFont(self.num, "Bold", math.max(8, math.floor(px * 0.62 + 0.5)))
         self.num:SetText(entry.n)
-        self:SetAlpha(self.hover and HOVER_ALPHA or (entry.n == 1 and 1 or 0.8))
+        self.baseAlpha = (self.mini or entry.n ~= 1) and FADED_LOW or FADED
+        HitMiddle(self, px)
+        self:SetAlpha(self.hover and HOVER_ALPHA or self.baseAlpha)
     end
     pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     pin:SetScript("OnClick", function(self, button)
@@ -488,13 +500,15 @@ local function MakeRoutePin(parent, size)
         elseif e.go then e.go() end
     end)
     pin:SetScript("OnEnter", function(self)
-        self.hover = true; self:SetAlpha(HOVER_ALPHA)      -- see what's under it (user, Dec 1)
+        self.hover = true; self:SetAlpha(HOVER_ALPHA)      -- solid while you point at it (user, Dec 1 04:41)
         local e = self.entry; if not e then return end
         GameTooltip:SetOwner(self, self.tooltipAnchor or "ANCHOR_RIGHT")
         GameTooltip:AddLine((e.n == 1 and "Next quest hub: " or ("Quest hub " .. e.n .. ": ")) .. (e.name or "?"), 1, 0.69, 0)
         GameTooltip:AddLine(ZoneName(e.map) .. "  " .. Format(e.x, e.y), 1, 1, 1)
         local yards = YardsTo(e)
         if yards then GameTooltip:AddLine(format("%d yards away", yards), 0.7, 0.7, 0.7) end
+        if e.summary then GameTooltip:AddLine(e.summary, 1, 1, 1) end      -- quests, turn-ins, levels
+        if e.after then GameTooltip:AddLine(e.after, 0.55, 0.67, 0.82) end   -- the next leg
         if e.go then GameTooltip:AddLine("Click for directions", 0.5, 0.5, 0.5) end
         GameTooltip:AddLine("Right-click to remove", 0.5, 0.5, 0.5)
         GameTooltip:Show()
@@ -502,7 +516,7 @@ local function MakeRoutePin(parent, size)
     pin:SetScript("OnLeave", function(self)
         GameTooltip:Hide()
         self.hover = nil
-        if self.entry then self:SetAlpha(self.entry.n == 1 and 1 or 0.8) end
+        if self.entry then self:SetAlpha(self.baseAlpha or FADED) end
     end)
     return pin
 end
@@ -773,15 +787,15 @@ local function LayoutMiniPins()
                 -- World x points north and world y points west.
                 local east, north = (py - wy) * perYard, (wx - px) * perYard
                 if sin then east, north = east * cos - north * sin, east * sin + north * cos end
-                local alpha = 1
+                local alpha = FADED
                 if round then
                     local dist = math.sqrt(east * east + north * north)
                     if dist > limit then
-                        east, north, alpha = east / dist * limit, north / dist * limit, 0.6
+                        east, north, alpha = east / dist * limit, north / dist * limit, FADED_LOW
                     end
                 else
                     local big = math.max(math.abs(east), math.abs(north))
-                    if big > limit then east, north, alpha = east / big * limit, north / big * limit, 0.6 end
+                    if big > limit then east, north, alpha = east / big * limit, north / big * limit, FADED_LOW end
                 end
                 used = used + 1
                 local pin = miniPins[used]
@@ -822,6 +836,7 @@ local function LayoutMiniPins()
             if dist > limit then east, north = east / dist * limit, north / dist * limit end
             if not routeMiniPin then
                 routeMiniPin = MakeRoutePin(Minimap, ROUTE_MINI)
+                routeMiniPin.mini = true
                 routeMiniPin.tooltipAnchor = "ANCHOR_LEFT"
                 routeMiniPin:SetFrameLevel(Minimap:GetFrameLevel() + 7)
             end

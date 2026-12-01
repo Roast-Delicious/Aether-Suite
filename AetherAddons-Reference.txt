@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (04:45)
+Last updated: December 1, 2026 (05:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -229,8 +229,8 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     To remove one: right-click its star, or /way remove 2. /way list
     shows them all and /way clear removes them all. A waypoint also
     clears itself when you reach it, or when you talk to the NPC it
-    leads to. Point at a star and it turns see-through, so you can see
-    the map under it.
+    leads to. Stars are faded so town and NPC icons show through them;
+    point at one and it turns solid, with its details.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
   - Commands: /mc decimals 0-2, minimap on|off, popup on|off, reset,
@@ -393,8 +393,11 @@ AetherLedger - where to quest, train and skin next             /ledger
     hub 1 on your minimap too, on its edge when it's further away.
     Click a marker for directions there; right-click one to remove it
     (until you log out or reload). A marker also clears itself when you
-    reach that hub or talk to its quest giver, and turns see-through
-    while you point at it. Turn them all off with "Number your
+    reach that hub or talk to its quest giver. Markers are faded so the
+    icons under them show; point at one and it turns solid, with the
+    hub's quests, hand-ins, levels and the next leg of the trip. Only
+    a marker's middle takes the mouse, so icons around it stay easy to
+    point at. Turn them all off with "Number your
     next three quest hubs on the map" (Quests & Mobs) or /ledger markers.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
     the most of your quests, and opens a small directions window:

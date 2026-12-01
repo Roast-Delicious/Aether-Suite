@@ -2895,3 +2895,15 @@ changes).
   Low), "Best for you", upgrade %, not-usable reasons, best-sell fallback.
   Mockup mock/route_markers_fade.py (world 50% faded + hover tooltip with
   route info; minimap 40%; flight glow round gold). Waiting for choice + go.
+- Dec 1 05:10 USER "go ahead with build": added the faded markers to
+  route-fixes: Coords 1.6.0 (FADED 0.5 for waypoint stars + route marker 1
+  on the world map, FADED_LOW 0.4 for markers 2-3, the minimap route
+  marker and off-edge minimap stars; HOVER_ALPHA 1 = solid while pointed
+  at; HitMiddle: SetHitRectInsets 22% each side), Ledger PushMarkers passes
+  summary (P.Summary) + after ("Then: <words> to <next>, <minutes>") for
+  the tooltip. coords_route_test updated to the new rule.
+- RELEASE SHIPPED Dec 1 05:10 (merged route-fixes): Ledger 1.12.3,
+  Coords 1.6.0. Ask in game: faded level, hover tooltip, flight-map gold
+  glow, Auberdine no longer "2 to turn in", hand-ins learned from the map.
+  Still open: reward card B + key-stat weights (needs Beetle Clasps
+  tooltip for the mockup).

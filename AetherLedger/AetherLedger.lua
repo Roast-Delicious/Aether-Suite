@@ -495,7 +495,18 @@ local function PushMarkers()
     if lastRoute and (AetherLedgerDB or {}).routeMarkers ~= false then
         for i, stop in ipairs(lastRoute) do
             if stop.map and stop.spot then
+                -- route info for the marker's tooltip (user, Dec 1 04:41)
+                local P, nextStop = AetherLedger_Planner, lastRoute[i + 1]
+                local summary, after
+                if P and P.Summary then pcall(function() summary = P.Summary(stop) end) end
+                if nextStop and P and P.MinutesText then
+                    pcall(function()
+                        after = "Then: " .. (nextStop.words or "Walk") .. " to " .. tostring(nextStop.name or "?")
+                            .. ", " .. P.MinutesText(nextStop.travel or 0)
+                    end)
+                end
                 list[#list + 1] = { map = stop.map, x = stop.spot.x, y = stop.spot.y, name = stop.name, npc = stop.giver,
+                    summary = summary, after = after,
                     go = function() if AetherLedger_API and AetherLedger_API.GoStop then AetherLedger_API.GoStop(i) end end }
             end
         end
