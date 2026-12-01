@@ -2927,3 +2927,7 @@ changes).
   keep wings on rare elites). Mockup mock/rare_options.py: A silver gem at
   noon, B silver sparkles (twinkle), C silver halo ring, D turning silver
   arcs; each also with gold wings for rare elite. Waiting for a pick.
+  Round 2 (06:01, user liked the idea of B, not the look): mock/rare_options2.py
+  G one shine glint (big 4-ray star + small one on the ring edge), F stardust
+  (fine silver specks above the ring), E glint sweep (gleam runs round the
+  ring every few s). Waiting for a pick.
