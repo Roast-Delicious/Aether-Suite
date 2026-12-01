@@ -3053,3 +3053,11 @@ changes).
   (40 px), B longer (50) pommel over the ring, C tip planted in the pill,
   D no flames. My pick B. At actual size the flames read as a wider blade:
   offered animated flicker (like the minimap glow) + bigger flames. Waiting.
+- Dec 1 16:15 USER: "more along the lines of an animated flaming sword".
+  Animated mockup (B placement): mock/out_sword_anim.gif/.mp4 (actual size +
+  3x), out_sword_anim_art.gif (6x). 24 frames, 12 fps, 2 s loop: each flame
+  tongue grows/shrinks and sways on its own loop (1-3 cycles), glow breathes,
+  7 embers drift up and out. In game: a 24-frame flipbook texture (or the
+  flame layer as separate textures moved per frame like the minimap heat).
+  Waiting for feedback + go. (Pale band under the ring in the mockup is
+  left over from erasing the old chevron, not part of the design.)
