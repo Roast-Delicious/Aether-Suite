@@ -523,6 +523,10 @@ BUILDERS.Quests = function(p)
             function() return api().Suggesting and api().Suggesting() end,
             function(v) Run("AETHERLEDGER", v and "suggest on" or "suggest off") end, nil, nil, nil,
             "A small window shows your route (the next three hubs) with a Go button for directions.")
+        AddCheck(p, "Number your next three quest hubs on the map",
+            function() return (AetherLedgerDB or {}).routeMarkers ~= false end,
+            function(v) Run("AETHERLEDGER", "markers " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Gold numbers 1, 2 and 3 on the world map; hub 1 on your minimap too (on its edge when it's further away). Click one for directions.")
         AddButtons(p, {
             { "Show Route Now", function() if api().Check then api().Check() end end,
               "Plans right away and shows the route window." },

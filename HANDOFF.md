@@ -2737,3 +2737,21 @@ changes).
   * Test: tools/minimap_a_test.py; skins_minimap_test magnifier now gold.
   * ASK IN GAME: ring A crispness at their UI scale, logo C, tabs spacing,
     the Help & Debug (1) error they had at 16:52 (ask for the report).
+- 17:16 USER: "ledger should place markers for each step" -> asked: route stops
+  (picked). Mockup mock/ledger_markers.py (A navy discs + gold numbers, hub 1
+  bigger + glow; B A + dotted line; C blue pins; D gold discs + line). 17:18
+  "I like the numbered circles. go for it" -> built A (no line).
+  RELEASE SHIPPED Nov 30: Coords 1.4.0, Ledger 1.11.0, Hub 1.25.1.
+  * AetherCoords_API.SetRoute(list of {map,x,y,name,go}): up to 3 numbered
+    route pins (MakeRoutePin: wp_disc navy + wp_ring gold + Fira Bold gold
+    number; hub 1 22 px with steady wp_glow, 2-3 18 px at 0.8 alpha) on the
+    world map; hub 1 on the minimap (17 px, clamped to the rim). Left-click =
+    go(); tooltip "Next quest hub: <name>". Not saved.
+  * Ledger PushMarkers() after every plan (Check); AetherLedgerDB.routeMarkers
+    (nil = on), /ledger markers [on|off], reset by /ledger defaults; Hub
+    switch "Number your next three quest hubs on the map" (Quests & Mobs,
+    Route band, visible).
+  * Tests: tools/coords_route_test.py (new), hub_route_test +6.
+  * 17:18 USER also: smaller chevrons at 12, 3 and 9 (6 stays). Mockup
+    mock/mm_chev_small.py (A 85%, B 70% recommended, C 55%; inner edge stays
+    put). Waiting for a pick and a go.

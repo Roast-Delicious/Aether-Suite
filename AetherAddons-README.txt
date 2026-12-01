@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: November 30, 2026 (17:08)
+Last updated: November 30, 2026 (17:22)
 
 Aether is a set of twelve addons for World of Warcraft: Forever that share
 one look and one settings window. You get a damage meter, cleaner action
@@ -13,19 +13,19 @@ every setting lives.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.25.0    The settings window. The other addons
+  AetherHub          1.25.1    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars, a cooldown glow, and
                                one-click bar alignment
-  AetherCoords       1.3.20    Coordinates and your own map waypoints
+  AetherCoords       1.4.0     Coordinates and your own map waypoints
   AetherPathfinder   1.10.4    Trainers, vendors, flight masters and
                                mailboxes on your maps
   AetherMarks        1.6.15    Colors quest and rare mobs, and alerts
                                you to rares
   AetherItemID       1.2.3     Shows what an item is for when you
                                hover it
-  AetherLedger       1.10.9    Plans your quest route, and tells you
+  AetherLedger       1.11.0    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.6.8     Your bags in one window, sorted into
                                sections
@@ -130,7 +130,8 @@ TOP TIPS
 1. Line up your bars in two steps. Drag them roughly into place in Edit
    Mode, then click Align Bars... on the Action Bar Area tab.
 2. Get a quest route. Right-click the minimap logo and pick Show Route
-   Now. Aether plans your next quest hubs and gives you directions.
+   Now. Aether plans your next quest hubs, numbers them 1, 2 and 3 on
+   your map, and gives you directions.
 3. Get directions to a finished quest. Click the quest's icon in the
    tracker.
 4. Set a waypoint. Type /way 26 42 Rok'Alim to place a star at those
