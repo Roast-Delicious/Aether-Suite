@@ -2983,3 +2983,6 @@ changes).
   GetCoinTextureString). Fix on branch money-format (Ledger 1.13.1, NOT
   shipped, waiting for go): Coins() like AetherItemID's (C_CurrencyInfo /
   old globals / own g-s-c with coin icons). rewards_test +1.
+- Dec 1 06:50 USER (minimap screenshot): "Solid gold ring?" -> mockup
+  mock/minimap_gold_ring.py: A solid gold band, B solid gold + fine navy
+  edges. Chevrons on the ring blend into the gold. Waiting.
