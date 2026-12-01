@@ -2919,3 +2919,7 @@ changes).
   Mockup mock/full_frames.py (05:45): player, pet and target with only
   the noon chevron; side chevrons removed on all three; target in all five
   mob types.
+  Mockup mock/elite_frames2.py (05:52): all chevrons removed; target ring
+  = level-bubble color (gray/green/gold/orange/red); elite+ get an upright
+  feather at noon; elite "19+"; rare = silver side wings only; rare elite =
+  silver wings + gold upright; boss = red ring, gold wings, skull.
