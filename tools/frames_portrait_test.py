@@ -1,0 +1,50 @@
+# Dungeon portraits (user, Dec 1 02:56: "instead of mob portraits, I'm getting
+# random humans, dwarves"). The game sometimes won't give a mob's model in an
+# instance; the frame used to keep the last model it had (often a party member).
+src = open('frames_test.py').read()
+pre = src.split("src=open('/home/claude/brand/AetherFrames")[0]
+exec(pre)
+L.execute(r'''
+NOWT = 1000; GetTime = function() return NOWT end
+NOMODEL = {}                 -- units the game won't give a model for
+GUIDS = { target = "Creature-1" }
+UnitGUID = function(u) return GUIDS[u] end
+UnitIsVisible = function() return true end
+UnitIsConnected = function() return true end
+local orig = CreateFrame
+CreateFrame = function(kind, name, parent, tmpl)
+  local f = orig(kind, name, parent, tmpl)
+  if kind == "PlayerModel" then
+    f.file = 0
+    function f:ClearModel() self.file = 0; self.cleared = (self.cleared or 0) + 1 end
+    function f:SetUnit(u) if NOMODEL[u] then return false end self.file = 1000 + #u; self.who = u; return true end
+    function f:GetModelFileID() return self.file end
+  end
+  return f
+end
+''')
+src = open('/home/claude/brand/AetherFrames/AetherFrames.lua').read().replace("local ADDON = ...", "local ADDON = 'AetherFrames'")
+L.execute(src)
+L.execute('''
+for _,o in ipairs(ALL) do if o.scripts.OnEvent then EV=o end end
+EV.scripts.OnEvent(EV,"ADDON_LOADED","AetherFrames"); EV.scripts.OnEvent(EV,"PLAYER_LOGIN")
+AetherFramesTarget.shown=true
+EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED")
+for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end
+''')
+ok = True
+def check(c, m):
+    global ok
+    print(("ok   " if c else "FAIL ") + m); ok = ok and c
+T = 'AetherFramesTarget'
+check(L.eval(T + '.faceMode') == "3d" and L.eval(T + '.model.file') != 0, "a target with a model: 3D (%s)" % L.eval(T + '.faceMode'))
+# a dungeon mob the game won't model: a new target, SetUnit gives nothing
+L.execute('NOMODEL.target = true; GUIDS.target = "Creature-2"; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED")')
+check(L.eval(T + '.model.file') == 0, "the old model is cleared first, not left showing")
+L.execute('NOWT = NOWT + 1; for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end')
+check(L.eval(T + '.faceMode') == "2d", "no model for it: the flat portrait instead (%s, %s)" % (L.eval(T + '.faceMode'), L.eval(T + '.faceWhy')))
+check(not L.eval(T + '.model.shown'), "the 3D model is hidden")
+# a mob with a model again
+L.execute('NOMODEL.target = nil; GUIDS.target = "Creature-3"; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED"); NOWT = NOWT + 1; for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end')
+check(L.eval(T + '.faceMode') == "3d" and L.eval(T + '.model.shown'), "next target with a model: 3D again")
+print("ALL OK" if ok else "FAILED")

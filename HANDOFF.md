@@ -2782,3 +2782,13 @@ changes).
     ride; Teldrassil -> Eastern Kingdoms would need two (Rut'theran boat +
     Auberdine boat). Asked the user for the start spot / directions window.
   * coords_route_test +11.
+- Dec 1 02:56 USER: in dungeons, enemy 3D portraits show "random humans,
+  dwarves". Cause: the game won't give some mobs' models in instances,
+  SetUnit fails quietly, and the PlayerModel kept its last model (often a
+  party member); CheckModel saw a model file and kept 3D. Fix on branch
+  frames-dungeon-portrait (Frames 1.14.11, NOT shipped, waiting for go):
+  ClearModel() before SetUnit, so no model -> file 0 -> flat portrait after
+  0.75 s. tools/frames_portrait_test.py (fails on the old code, passes now).
+  BOTH SHIPPED Dec 1 03:00 ("go go go"): Coords 1.5.0, Ledger 1.11.1,
+  Frames 1.14.11. Boat directions (item 4) still open: waiting for where
+  Soup started.
