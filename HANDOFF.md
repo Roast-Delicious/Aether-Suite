@@ -3037,3 +3037,10 @@ changes).
   mark, D one decimal "34.1%". Bottom chevron kept. My pick A. Waiting for
   a pick + go.
   15:50 USER picked A. QUEUED for the next build (needs the go).
+- Dec 1 15:50 USER (minimap screenshot refs/minimap_bottom_src.png): loves the
+  minimap except the bottom (full-size) chevron. Mockup mock/minimap_bottom.py
+  -> out_minimap_bottom.png: A no chevron, pill moved up under the ring;
+  B small chevron like 12/3/9 + pill; C pill seated on the ring (straddles
+  the gold line); D small gold diamond on the ring at 6 + pill. My pick A.
+  Note: Coords' pill uses AetherSkins_CHEV_REACH; A/C need the pill anchored
+  to the ring instead. Waiting for a pick + go.
