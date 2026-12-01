@@ -898,9 +898,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   The minimap:
   - A navy ring with a fine gold line on each edge, and four gold
     chevrons: small ones at 12, 3 and 9, a full-size one at 6 over
-    your coordinates. The sun or moon button (navy, gold rim) shows the game time
-    and opens the calendar; the gold tracking magnifier sits across from
-    it.
+    your coordinates. The sun or moon button (navy, gold rim) shows
+    the game time and opens the calendar; the gold tracking magnifier
+    sits across from it.
   - Under the minimap: your coordinates, then a navy pill with a gold
     edge holding the zone name and the clock.
   - Mail: an envelope beside the pill when you have mail. New mail (or
