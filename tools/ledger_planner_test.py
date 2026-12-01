@@ -194,4 +194,11 @@ L.execute('LOG={ {"Zone B",nil,nil,true}, {"Ready Far",0,nil,false,nil,1,nil,40}
 lv = L.eval('AetherLedger_Internal.LogQuests()[40].level')
 expect("a log quest at level 0 takes our data's level (17)", lv, 17)
 L.execute('LOG={}; AetherLedger_Data[40]=nil; C_QuestLog.IsQuestFlaggedCompleted=nil')
+# Dec 1: a recording taken while logging out had no finished quests and level 0
+L.execute('date=os.date; COMPLETED={[5]=true,[6]=true}; LOG={ {"Zone A",nil,nil,true}, {"Here One",17,nil,false,nil,0,nil,1} }; SNAP=AetherLedger_API.Snapshot()')
+good = L.eval('#AetherLedgerDB.characters["Soup"].completed')
+L.execute('COMPLETED={}; LOG={ {"Zone A",nil,nil,true}, {"Here One",0,nil,false,nil,0,nil,1} }')
+L.execute('AetherLedger_API.SnapshotAtLogout()')
+expect("logging out with the quest data gone: the last good recording is kept", (good, L.eval('#AetherLedgerDB.characters["Soup"].completed')), (2, 2))
+L.execute('LOG={}; COMPLETED={}')
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

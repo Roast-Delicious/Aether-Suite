@@ -2836,3 +2836,10 @@ changes).
   ledger_planner_test +2. Asked the user for an in-game check of the API.
   Offline route comparison isn't possible (map geometry lives in the game):
   plan a /ledger compare command for the chain-aware scoring instead.
+- Dec 1 03:46 USER resent the files after /ledger + /reload (03:45): Soup now
+  has 200 finished quests and real quest levels. So the empty list / level 0
+  came from the recording taken AT LOGOUT (the game has dropped quest data by
+  then), not from the live data the planner reads 10 s after login. Added on
+  ledger-completed: Snapshot(atLogout) keeps the last good recording when the
+  new one has no finished quests or only level-0 quests. Done()/level-0
+  fallbacks stay as safety nets. Still NOT shipped (waiting for go).

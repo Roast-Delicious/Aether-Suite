@@ -207,7 +207,11 @@ end
 -- SNAPSHOT
 -- ==========================================
 
-local function Snapshot()
+-- atLogout: while you log out the game has already let go of your quest data
+-- (the user's file, Nov 30 20:17: no finished quests, every quest level 0,
+-- no objectives; the same character's /ledger at 03:45 had 200 finished and
+-- real levels). Then keep the last good recording instead of overwriting it.
+local function Snapshot(atLogout)
     AetherLedgerDB = AetherLedgerDB or {}
     AetherLedgerDB.characters = AetherLedgerDB.characters or {}
     local _, class = UnitClass("player")
@@ -222,6 +226,14 @@ local function Snapshot()
         questLog = CollectQuestLog(),
         completed = CollectCompleted(),
     }
+    local old = AetherLedgerDB.characters[CharKey()]
+    if atLogout and old then
+        local levels = false
+        for _, q in ipairs(entry.questLog) do if (q.level or 0) > 0 then levels = true; break end end
+        if (#entry.completed == 0 and #(old.completed or {}) > 0) or (#entry.questLog > 0 and not levels) then
+            return old
+        end
+    end
     AetherLedgerDB.characters[CharKey()] = entry
     return entry
 end
@@ -1332,7 +1344,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
             CheckSoon(1)
         end)
     elseif event == "PLAYER_LOGOUT" then
-        pcall(Snapshot)
+        pcall(Snapshot, true)
     elseif event == "QUEST_TURNED_IN" then
         if completed and arg1 then completed[arg1] = true end
         CheckSoon(3)
@@ -1482,6 +1494,7 @@ AetherLedger_Internal = {
 
 AetherLedger_API = {
     Snapshot = function() return Snapshot() end,
+    SnapshotAtLogout = function() return Snapshot(true) end,
     Status = Status,
     Report = Report,
     HubReport = function() return Report(true) end,
