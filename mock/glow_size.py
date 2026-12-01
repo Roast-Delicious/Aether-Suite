@@ -8,7 +8,7 @@ def glow(d):
 cx,cy=100,200; W,H=200,200
 crop=src[cy-H//2:cy+H//2, cx-W//2:cx+W//2]
 col=np.array([0.47,0.75,1.0])
-opts=[("Now",240,0.78),("A",80,0.45),("B",64,0.35),("C",96,0.30),("D",48,0.55)]
+opts=OPTS if "OPTS" in globals() else [("Now",240,0.78),("A",80,0.45),("B",64,0.35),("C",96,0.30),("D",48,0.55)]
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',15)
 small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',12)
 def panel(d,al):
@@ -34,4 +34,4 @@ for name,d,al in opts:
 out=Image.new('RGB',(sum(c.width for c in cards)+10*(len(cards)+1),cards[0].height+20),(10,10,12))
 x=10
 for c in cards: out.paste(c,(x,10)); x+=c.width+10
-out.save('/home/claude/aether-suite/mock/out_glow_size.png'); print(out.size)
+out.save(globals().get('OUT','/home/claude/aether-suite/mock/out_glow_size.png')); print(out.size)
