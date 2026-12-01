@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (06:40)
+Last updated: December 1, 2026 (07:25)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -929,11 +929,16 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins debug so it can be added for good.
 
   The minimap:
-  - A navy ring with a fine gold line on each edge, and four gold
-    chevrons: small ones at 12, 3 and 9, a full-size one at 6 over
-    your coordinates. The sun or moon button (navy, gold rim) shows
-    the game time and opens the calendar; the gold tracking magnifier
-    sits across from it.
+  - A thin solid gold ring, and four gold chevrons standing just off
+    it: small ones at 12, 3 and 9, a full-size one at 6 over your
+    coordinates. The sun or moon button (navy, gold rim) shows the game
+    time and opens the calendar; the gold tracking magnifier sits
+    across from it.
+  - A soft glow around the map that follows the game's day and night:
+    by day gold, shimmering like heat rising off the ring; by night
+    white, slower and crisper, with a pale band of light drifting round.
+    Switch: AetherHub > Window Look ("Glow around the minimap"), or
+    /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold
     edge holding the zone name and the clock.
   - Mail: an envelope beside the pill when you have mail. New mail (or

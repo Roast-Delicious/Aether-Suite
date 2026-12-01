@@ -824,7 +824,12 @@ BUILDERS.Look = function(p)
         AddCheck(p, "Minimap in the Aether look (needs a reload)",
             function() return db().minimap ~= false end,
             function(v) Run("AETHERSKINS", "minimap " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
-            "A navy ring with gold chevrons, the sun or moon and the tracking button on the ring, and the zone and clock in a pill underneath. Needs a reload.")
+            "A thin gold ring with gold chevrons just off it, the sun or moon and the tracking button on the ring, and the zone and clock in a pill underneath. Needs a reload.")
+        AddCheck(p, "Glow around the minimap",
+            function() return db().minimapGlow ~= false end,
+            function(v) Run("AETHERSKINS", "glow " .. (v and "on" or "off")) end, nil, nil,
+            function() return db().minimap ~= false end,
+            "A soft glow around the map: gold and shimmering like heat by day, white and slow like cold air by night.")
         -- the mail envelope's animations (user, Nov 30 08:59)
         AddCheck(p, "New mail flies in to the envelope",
             function() return db().mailFly ~= false end,

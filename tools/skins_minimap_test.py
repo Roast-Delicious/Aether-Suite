@@ -33,6 +33,7 @@ function M.SetRotation(s, r) s.rot = r end
 function M.Show(s) s.shown = true end
 function M.Hide(s) s.shown = false end
 function M.IsShown(s) return s.shown end
+function M.SetShown(s, v) s.shown = v and true or false end
 function M.EnableMouse(s, v) s.mouse = v end
 function M.IsProtected(s) return s.protected or false end
 function M.SetSize(s, w, h) s.w, s.h = w, h end
@@ -179,7 +180,7 @@ expect("mail: our flat envelope on Blizzard's mail frame (Nov 30, A1)", L.eval(E
 expect("mail: Blizzard's envelope hidden", L.eval('(MAILICON.alpha or 1) == 0'), True)
 expect("mail: envelope 30x20, just left of the pill", (L.eval(ENV + '.w'), L.eval(ENV + '.h'), L.eval(ENV + '.points[1][1]'), L.eval(ENV + '.points[1][2] == AetherSkinsZonePill'), L.eval(ENV + '.points[1][3]')), (30, 20, "RIGHT", True, "LEFT"))
 L.execute('COORDPILL.shown = false; AetherSkins_PlaceZonePill()')
-expect("coordinates off: pill takes its spot under the chevron", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.223 + 2), 2)))
+expect("coordinates off: pill takes its spot under the chevron", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.261 + 2), 2)))
 L.execute('COORDPILL.shown = true; AetherSkins_PlaceZonePill()')
 L.execute('ZONEBTN:SetPoint("LEFT", MinimapCluster.BorderTop, "LEFT", 4, 0); for _, f in ipairs(AFTER) do f() end')
 expect("Blizzard re-anchors the zone name: back in the pill", L.eval('ZONEBTN.points[1][2] == AetherSkinsZonePill'), True)
@@ -201,7 +202,7 @@ expect("clock art hidden, its highlight kept", (L.eval('TimeManagerClockButton.r
 expect("Hub told the ring is up", L.eval('AetherSkins_RingActive'), True)
 # night falls: fade out, swap, fade in
 L.execute('DAY = false; TIMERS[1]()')
-upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate then f = x end end; return f'
+upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
 expect("fading out: still day art, half lit", (L.eval('AetherSkinsMinimapRing.lit.texture')[-8:], round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), ("ring_day", 0.5))
@@ -235,4 +236,14 @@ L.execute('OUT = ""; SlashCmdList.AETHERSKINS("day")')
 expect("/skins day previews day", L.eval('OUT').strip().endswith("day (set by /skins)"), True)
 L.execute('SlashCmdList.AETHERSKINS("minimap off")')
 expect("/skins minimap off saved", L.eval('AetherSkinsDB.minimap'), False)
+# Dec 1 07:08: the glow around the map (gold heat by day, white cold by night)
+G = 'AetherSkinsMinimapGlow'
+expect("glow made, around the map", L.eval(G) is not None and L.eval(G + '.shown') is not False, True)
+expect("night now: the white glow and its band, no gold", (L.eval(G + '.night.shown'), L.eval(G + '.band.shown'), L.eval(G + '.day.shown')), (True, True, False))
+L.execute(G + '.scripts.OnUpdate(' + G + ', 3.0)')
+expect("night: the band turns", L.eval(G + '.band.rot') not in (None, 0), True)
+L.execute('AetherSkins_MinimapGlow(false)')
+expect("/skins glow off: hidden, saved", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (False, False))
+L.execute('AetherSkins_MinimapGlow(true)')
+expect("back on (nil = on)", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (True, None))
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

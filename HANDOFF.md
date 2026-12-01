@@ -2979,3 +2979,38 @@ changes).
   RELEASE SHIPPED Dec 1 06:40. Ask in game: marks on real elites/rares,
   ring colors, the card's grace/Alt, tooltips, scores vs the Blizzard
   comparison.
+- Dec 1 06:43 USER: reward card "Money 1100" = raw copper (Forever has no
+  GetCoinTextureString). Fix on branch money-format (Ledger 1.13.1, NOT
+  shipped, waiting for go): Coins() like AetherItemID's (C_CurrencyInfo /
+  old globals / own g-s-c with coin icons). rewards_test +1.
+- Dec 1 06:50 USER (minimap screenshot): "Solid gold ring?" -> mockup
+  mock/minimap_gold_ring.py: A solid gold band, B solid gold + fine navy
+  edges. Chevrons on the ring blend into the gold. Waiting.
+  06:53 USER: A but narrower -> mock/minimap_gold_thin.py (solid gold ~6 px
+  and ~4 px, hugging the map edge; outer part of the old band = world).
+  06:58 USER: C (narrowest, ~4 px) + chevrons moved out to 3 px off the ring
+  + soft animated glow: day gold with rising heat shimmer/haze, night white
+  (cold blue tint), slower, tighter, a pale band drifting round. Mockup
+  mock/minimap_glow.py -> out_minimap_glow_still.png, out_minimap_day.gif,
+  out_minimap_night.gif. Waiting.
+- Dec 1 07:08 USER "I love it. Go ahead" (minimap C + glow). Branch
+  minimap-gold (on top of money-format):
+  * tools/gen_minimap_gold.py: ring_plain/day/night = solid gold r 404-415
+    of 512 (~4 px on the user's minimap); mm_glow_day (22 px, exp -3.2,
+    stronger on top), mm_glow_night (18 px, exp -4.6), mm_night_band
+    (cos^3 round the ring), mm_heat (256 tileable noise).
+  * Skins 1.11.0: chevrons' inner edge at CHEV_IN 1.0594 R (3 px off the
+    ring); AetherSkins_CHEV_REACH 0.261 (bottom chevron's reach below the
+    map; zone pill + Coords 1.6.1 use it). Glow frame AetherSkinsMinimapGlow
+    (ADD blend): day = gold glow flicker + two mm_heat layers (REPEAT,
+    SetTexCoord scrolling up 0.16 / 0.29 per s) through a mask of
+    mm_glow_day; night = mm_glow_night breathing (4 s) + mm_night_band
+    turning once per 12 s. Follows ShowState (Apply -> GlowState, fade).
+    AetherSkinsDB.minimapGlow (nil = on), /skins glow, Hub Window Look >
+    Minimap "Glow around the minimap" (Hub 1.27.1).
+  * Tests: minimap_a_test (solid band), skins_minimap_test (+glow; fader
+    pick skips the glow frame; SetShown mock), coords_pill_test (-20.3).
+    tools/render_minimap_gold.py renders it from the real art.
+  RELEASE SHIPPED Dec 1 07:25 (with Ledger 1.13.1 money fix). In game: the
+  heat layers need mask textures (falls back to the flickering glow);
+  check strength, the night band, chevron gap, pill spacing.

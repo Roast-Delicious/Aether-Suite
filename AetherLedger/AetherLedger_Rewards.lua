@@ -159,6 +159,27 @@ local function Verdict(j)
     return pct .. "% worse", DOWN
 end
 
+-- Money with coin icons (user, Dec 1 06:43: the card said "1100", raw
+-- copper: Forever has no GetCoinTextureString). Same as AetherItemID's:
+-- the game's function if there is one, else built here.
+local function Coins(amount)
+    amount = math.floor(tonumber(amount) or 0)
+    local fns = { C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString, GetCoinTextureString, GetMoneyString }
+    for i = 1, 3 do
+        local f = fns[i]
+        if f then
+            local ok, s = pcall(f, amount)
+            if ok and type(s) == "string" and s ~= "" then return s end
+        end
+    end
+    local g, sv, c = math.floor(amount / 10000), math.floor(amount / 100) % 100, amount % 100
+    local parts = {}
+    if g > 0 then parts[#parts + 1] = g .. "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t" end
+    if sv > 0 then parts[#parts + 1] = sv .. "|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t" end
+    if c > 0 or #parts == 0 then parts[#parts + 1] = c .. "|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t" end
+    return table.concat(parts, " ")
+end
+
 local function QualityColor(q)
     local c = ITEM_QUALITY_COLORS and q and ITEM_QUALITY_COLORS[q]
     if c then return c.r, c.g, c.b end
@@ -196,7 +217,7 @@ local function Fill(id)
         y = y - 20
     end
     if r.xp > 0 then Pair("Experience", (BreakUpLargeNumbers and BreakUpLargeNumbers(r.xp) or r.xp) .. " XP", BLUE) end
-    if r.money > 0 then Pair("Money", GetCoinTextureString and GetCoinTextureString(r.money) or tostring(r.money)) end
+    if r.money > 0 then Pair("Money", Coins(r.money)) end
     local function Text(text, color, gap)
         nr = nr + 1; local row = Row(nr); HideRow(row)
         row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 14, y - (gap or 4)); row.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
