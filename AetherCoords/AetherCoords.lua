@@ -149,10 +149,11 @@ local function PlaceMini()
         mini:SetPoint("CENTER", UIParent, "BOTTOMLEFT", db.point[1], db.point[2])
     elseif Minimap then
         -- AetherSkins' ring has a gold chevron hanging below the minimap: sit
-        -- just under it, about 2 units clear (its dark backing reaches 0.223
-        -- map radii below the minimap's edge)
+        -- just under it, about 2 units clear (its dark backing reaches
+        -- AetherSkins_CHEV_REACH map radii below the minimap's edge: 0.261 since the
+        -- chevrons moved off the ring, Dec 1)
         local gap = 6
-        if _G.AetherSkins_RingActive then gap = (Minimap:GetWidth() or 140) / 2 * 0.223 + 2 end
+        if _G.AetherSkins_RingActive then gap = (Minimap:GetWidth() or 140) / 2 * (_G.AetherSkins_CHEV_REACH or 0.261) + 2 end
         mini:SetPoint("TOP", Minimap, "BOTTOM", 0, -gap)
     else
         mini:SetPoint("TOP", UIParent, "TOP", 0, -10)

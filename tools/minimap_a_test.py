@@ -15,15 +15,14 @@ for n in ('ring_plain', 'ring_day', 'ring_night'):
     check(im.size == (1024, 1024), n + ": 1024x1024 (twice the old 512)")
 c = 512
 im = Image.open(M + 'ring_plain.tga').convert('RGBA')
+# Dec 1 07:08: the band is now solid gold, r 404-415 (about 4 screen px)
 for ang in (0, 37, 90, 200, 300):
     t = math.radians(ang)
     at = lambda r: im.getpixel((int(c + r * math.cos(t)), int(c + r * math.sin(t))))
-    check(near(at(427.5), GOLD) and near(at(406.5), GOLD) and near(at(417), NAVY2),
-          "ring at %d deg: gold outer line, navy band, gold inner line" % ang)
-    check(at(398)[3] < 10 and at(436)[3] < 10, "ring at %d deg: clear inside and outside the band" % ang)
-# each gold line ~5.5 texels: the opaque gold run across the outer edge
+    check(near(at(406.5), GOLD) and near(at(409.5), GOLD) and near(at(412.5), GOLD), "ring at %d deg: solid gold band" % ang)
+    check(at(398)[3] < 10 and at(422)[3] < 10, "ring at %d deg: clear inside and outside the band" % ang)
 run = sum(1 for r in range(400, 440) if near(im.getpixel((c + r, c)), GOLD, 60))
-check(9 <= run <= 13, "two gold lines of ~5.5 texels each (%d gold texels across the band)" % run)
+check(9 <= run <= 12, "one solid gold band of ~11 texels (%d)" % run)
 d = Image.open(M + 'btn_disc_gold.tga').convert('RGBA')
 check(d.size == (128, 128) and near(d.getpixel((3, 64)), GOLD, 60) and near(d.getpixel((64, 64)), (19, 40, 74)), "btn_disc_gold: navy with a gold rim, 128 px")
 lg = Image.open(M + 'aether_logo_small.tga').convert('RGBA')

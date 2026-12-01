@@ -1,13 +1,13 @@
 -- ==========================================
 -- AetherSkins: Blizzard's windows in the Aether look
 -- First part: the minimap.
---  * Blizzard's ring art is hidden; an Aether Blue bevel ring takes its place (gold 1.6.8-1.6.12, navy before), with
---    the four gold chevrons (12, 3, 6, 9, beveled like the ring) and a
---    soft blue glow.
---  * Light comes from the sun/moon button at the top-right: by day a gold
---    glow on the ring's inner wall across from it, by night a white one.
---    It follows the game's day and night (realm time), and changes over
---    by fading to the plain ring and back.
+--  * Blizzard's ring art is hidden; a thin solid Aether-gold ring takes its
+--    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"), with the
+--    four gold chevrons (12, 3, 6, 9) standing just off it, a few pixels out.
+--  * A soft glow around the map follows the game's day and night (realm
+--    time): by day gold, shimmering like heat rising off the ring; by night
+--    white, slower and crisper, with a pale band of light drifting round.
+--    Day and night change over by fading out and back in.
 --  * The day/night button is our own: a navy button with an Aether-gold
 --    sun or a pale moon. Click it for the calendar.
 --  * Under the minimap: AetherCoords' coordinates pill just under the
@@ -30,6 +30,9 @@ local K = 1.2821            -- ring art spans +-K map radii (tools/gen_skins_art
 local SUN_AT = { 0.718, 0.735 }   -- the day/night button, in map radii from the center (right, up)
 local SUN_SIZE = 0.29             -- button diameter, in map diameters' halves (radii)
 local FADE = 0.8                  -- seconds for each half of a day/night change
+local CHEV_IN = 1.0594            -- the chevrons' inner edge, in map radii: 3 px off the gold ring on the
+                                  -- user's minimap (ring outer edge 1.039, tools/gen_minimap_gold.py)
+AetherSkins_CHEV_REACH = 0.261                -- how far the bottom chevron's backing reaches below the map, in radii
 
 AetherSkinsDB = AetherSkinsDB or {}
 AetherSkinsDB.cursorGlow, AetherSkinsDB.cursorSize = nil, nil   -- clear settings left by the removed 1.10.0 feature
@@ -148,18 +151,19 @@ local function Layout()
     ring:SetSize(2 * K * R, 2 * K * R)
     -- The chevrons at 12, 3 and 9 are 55% size (user, Nov 30 17:24, mockup
     -- mm_chev_small.py C); the one at 6, over the coordinates, stays full size.
-    -- A smaller one keeps its inner edge where it was: the art's inner edge is
-    -- INNER of the texture's size inside its center, so the center moves in.
+    -- Each sits with its inner edge at CHEV_IN, just off the ring: the art's
+    -- inner edge is INNER of the texture's size inside its center.
     local INNER = { up = 0.203, left = 0.203, right = 0.211, down = 0.211 }
     for _, c in ipairs(ring.chevrons) do
         local full = 0.343 * R
         local f = c.dir == "down" and 1 or 0.55
         local s = full * f
-        local at = 1.094 * R - INNER[c.dir] * full * (1 - f)
+        local at = CHEV_IN * R + INNER[c.dir] * s
         c.dark:SetSize(s, s); c.gold:SetSize(s, s)
         c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * at, c.dy * at)
         c.gold:ClearAllPoints(); c.gold:SetAllPoints(c.dark)
     end
+    if ring.glow then ring.glow:SetSize(2 * K * R, 2 * K * R) end
     if PlaceTracking then PlaceTracking() end
     if AetherSkins_PlaceZonePill then AetherSkins_PlaceZonePill() end
     if sunButton then
@@ -175,13 +179,16 @@ local function ShowState(day, instant)
     if not ring then return end
     local function Apply(d)
         ring.lit:SetTexture(MEDIA .. (d and "ring_day" or "ring_night"))
+        if AetherSkins_GlowState then AetherSkins_GlowState(d) end
         sunButton.icon:SetTexture(MEDIA .. (d and "ico_sun" or "ico_moon"))
         local c = d and GOLD or MOON
         sunButton.icon:SetVertexColor(c[1], c[2], c[3], 1)
     end
     state.day = day
     if instant then
-        fader:SetScript("OnUpdate", nil); Apply(day); ring.lit:SetAlpha(1); sunButton.icon:SetAlpha(1); return
+        fader:SetScript("OnUpdate", nil); Apply(day); ring.lit:SetAlpha(1); sunButton.icon:SetAlpha(1)
+        if ring.glow then ring.glow.fade = 1 end
+        return
     end
     local t, swapped = 0, false
     fader:SetScript("OnUpdate", function(self, elapsed)
@@ -193,8 +200,91 @@ local function ShowState(day, instant)
             a = math.min(1, (t - FADE) / FADE)
         end
         ring.lit:SetAlpha(a); sunButton.icon:SetAlpha(0.25 + 0.75 * a)
+        if ring.glow then ring.glow.fade = a end
         if t >= 2 * FADE then self:SetScript("OnUpdate", nil) end
     end)
+end
+
+-- ==========================================
+-- The glow around the minimap (user, Dec 1 06:58-07:08; mockup
+-- mock/minimap_glow.py; art tools/gen_minimap_gold.py).
+-- Day: a gold glow, stronger over the top, with two layers of soft noise
+-- scrolling upward through it at different speeds (heat rising off the
+-- ring), and a light flicker. Night: a tighter white-blue glow that
+-- breathes slowly, with a pale band of light turning once every 12 s.
+-- AetherSkinsDB.minimapGlow (nil = on), /skins glow, Hub > Window Look.
+-- ==========================================
+local HEAT = { 1, 0.69, 0 }
+local HOT = { 1, 0.86, 0.55 }
+local COLD = { 0.84, 0.91, 1 }
+local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~= false end
+function AetherSkins_MakeGlow(r)
+    local g = CreateFrame("Frame", "AetherSkinsMinimapGlow", Minimap)
+    g:SetPoint("CENTER")
+    g:SetFrameLevel(math.max(0, (Minimap:GetFrameLevel() or 1)))
+    g:EnableMouse(false)
+    ours[g] = true
+    local function T(file, sub, color, wrap)
+        local t = g:CreateTexture(nil, "BACKGROUND", nil, sub)
+        if wrap then t:SetTexture(MEDIA .. file, "REPEAT", "REPEAT") else t:SetTexture(MEDIA .. file) end
+        t:SetAllPoints(); t:SetBlendMode("ADD")
+        t:SetVertexColor(color[1], color[2], color[3], 1)
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        ours[t] = true
+        return t
+    end
+    g.day = T("mm_glow_day", 0, HEAT)
+    -- heat: noise seen through the day glow's shape (needs mask textures)
+    if g.CreateMaskTexture then
+        local ok = pcall(function()
+            local m = g:CreateMaskTexture()
+            m:SetTexture(MEDIA .. "mm_glow_day", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            m:SetAllPoints()
+            g.heat1 = T("mm_heat", 1, HOT, true); g.heat1:AddMaskTexture(m)
+            g.heat2 = T("mm_heat", 2, HEAT, true); g.heat2:AddMaskTexture(m)
+        end)
+        if not ok then g.heat1, g.heat2 = nil, nil end
+    end
+    g.night = T("mm_glow_night", 0, COLD)
+    g.band = T("mm_night_band", 1, { 1, 1, 1 })
+    g.t, g.fade = 0, 1
+    g:SetScript("OnUpdate", function(self, e)
+        self.t = self.t + e
+        local t, f = self.t, self.fade or 1
+        if self.isDay then
+            -- heat: two noise layers rising, the faster one finer
+            local v1, v2 = t * 0.16, t * 0.29
+            if self.heat1 then self.heat1:SetTexCoord(0, 3, v1, v1 + 3); self.heat1:SetAlpha(0.55 * f) end
+            if self.heat2 then self.heat2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.heat2:SetAlpha(0.35 * f) end
+            local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
+            self.day:SetAlpha(flicker * f)
+        else
+            local breath = 0.72 + 0.28 * math.sin(t * 2 * math.pi / 4)
+            self.night:SetAlpha(0.75 * breath * f)
+            if self.band.SetRotation then self.band:SetRotation(-t * 2 * math.pi / 12) end
+            self.band:SetAlpha(0.6 * breath * f)
+        end
+    end)
+    r.glow = g
+    AetherSkins_GlowState(true)
+end
+function AetherSkins_GlowState(day)
+    local g = ring and ring.glow
+    if not g then return end
+    if day ~= nil then g.isDay = day end
+    local on = GlowOn()
+    g:SetShown(on)
+    g.day:SetShown(g.isDay); g.night:SetShown(not g.isDay); g.band:SetShown(not g.isDay)
+    if g.heat1 then g.heat1:SetShown(g.isDay) end
+    if g.heat2 then g.heat2:SetShown(g.isDay) end
+end
+function AetherSkins_MinimapGlow(on)
+    if on ~= nil then
+        AetherSkinsDB = AetherSkinsDB or {}
+        if on then AetherSkinsDB.minimapGlow = nil else AetherSkinsDB.minimapGlow = false end
+    end
+    AetherSkins_GlowState(nil)
+    return GlowOn()
 end
 
 local function CheckDay(instant)
@@ -374,7 +464,7 @@ function AetherSkins_PlaceZonePill()
             zonePill:SetPoint("TOP", mini, "BOTTOM", 0, -PILL_GAP)
             found.zonePill = "under the coordinates"
         else   -- no coordinates pill there: take its spot, just under the bottom chevron
-            zonePill:SetPoint("TOP", Minimap, "BOTTOM", 0, -(Radius() * 0.223 + 2))
+            zonePill:SetPoint("TOP", Minimap, "BOTTOM", 0, -(Radius() * AetherSkins_CHEV_REACH + 2))
             found.zonePill = "under the minimap"
         end
         -- contents: the zone name on the left, the clock on the right
@@ -602,6 +692,8 @@ local function InstallMinimap()
         ours[dark] = true; ours[gold] = true
         ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
+    -- Glow around the map (user, Dec 1 06:58-07:08)
+    pcall(AetherSkins_MakeGlow, ring)
     -- 3) Day/night button: ours in place of Forever's
     sunButton = MakeSunButton()
     Layout()
@@ -696,9 +788,14 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         if cmd == "tooltip" then on = not on else on = (cmd == "tooltip on") end
         if AetherSkins_TooltipLook then AetherSkins_TooltipLook(on) end
         print(PREFIX .. "tooltips in the Aether look: " .. (on and "on" or "off"))
+    elseif cmd == "glow" or cmd == "glow on" or cmd == "glow off" then
+        local on = AetherSkins_MinimapGlow()
+        if cmd == "glow" then on = not on else on = (cmd == "glow on") end
+        AetherSkins_MinimapGlow(on)
+        Print("glow around the minimap (gold by day, white by night): " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
-        db.mailFly, db.mailRemind, db.tooltipLook = nil, nil, nil
+        db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow = nil, nil, nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
     elseif cmd == "day" or cmd == "night" or cmd == "auto" then
@@ -729,6 +826,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
     else
         Print("the Aether look for the minimap and Blizzard's windows.")
         print("  /skins minimap       turn the minimap look on or off (then /reload)")
+        print("  /skins glow          the glow around the minimap, on or off")
         print("  /skins windows       turn the windows look on or off (then /reload)")
         print("  /skins this          style the Blizzard window under your mouse, if it was missed")
         print("  /skins tree          save the structure of the window under your mouse (for its next restyle)")
