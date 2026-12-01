@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: November 30, 2026 (17:22)
+Last updated: November 30, 2026 (17:25)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -897,7 +897,8 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
 
   The minimap:
   - A navy ring with a fine gold line on each edge, and four gold
-    chevrons. The sun or moon button (navy, gold rim) shows the game time
+    chevrons: small ones at 12, 3 and 9, a full-size one at 6 over
+    your coordinates. The sun or moon button (navy, gold rim) shows the game time
     and opens the calendar; the gold tracking magnifier sits across from
     it.
   - Under the minimap: your coordinates, then a navy pill with a gold

@@ -145,10 +145,18 @@ local function Layout()
     if not ring then return end
     local R = Radius()
     ring:SetSize(2 * K * R, 2 * K * R)
+    -- The chevrons at 12, 3 and 9 are 55% size (user, Nov 30 17:24, mockup
+    -- mm_chev_small.py C); the one at 6, over the coordinates, stays full size.
+    -- A smaller one keeps its inner edge where it was: the art's inner edge is
+    -- INNER of the texture's size inside its center, so the center moves in.
+    local INNER = { up = 0.203, left = 0.203, right = 0.211, down = 0.211 }
     for _, c in ipairs(ring.chevrons) do
-        local s = 0.343 * R
+        local full = 0.343 * R
+        local f = c.dir == "down" and 1 or 0.55
+        local s = full * f
+        local at = 1.094 * R - INNER[c.dir] * full * (1 - f)
         c.dark:SetSize(s, s); c.gold:SetSize(s, s)
-        c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * 1.094 * R, c.dy * 1.094 * R)
+        c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * at, c.dy * at)
         c.gold:ClearAllPoints(); c.gold:SetAllPoints(c.dark)
     end
     if PlaceTracking then PlaceTracking() end
@@ -591,7 +599,7 @@ local function InstallMinimap()
         local gold = ring:CreateTexture(nil, "OVERLAY", nil, 1); gold:SetTexture(MEDIA .. "chev3d_" .. c[4])
         if c[3] ~= 0 then dark:SetRotation(c[3]) end
         ours[dark] = true; ours[gold] = true
-        ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold }
+        ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
     -- 3) Day/night button: ours in place of Forever's
     sunButton = MakeSunButton()

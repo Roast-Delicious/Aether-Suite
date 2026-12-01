@@ -149,6 +149,10 @@ expect("ring texture (day)", L.eval('AetherSkinsMinimapRing.lit.texture'), "Inte
 expect("four 3D chevrons, one texture per direction (not rotated)",
        [(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.texture' % i).split('\\')[-1], L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.rot' % i)) for i in (1, 2, 3, 4)],
        [("chev3d_up", None), ("chev3d_right", None), ("chev3d_down", None), ("chev3d_left", None)])
+# Nov 30 17:24: 12, 3 and 9 at 55%, 6 full; each keeps its inner edge
+R = L.eval('Minimap:GetWidth()') / 2
+sizes = [round(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.w or AetherSkinsMinimapRing.chevrons[%d].dark.w or 0' % (i, i)), 2) for i in (1, 2, 3, 4)]
+expect("chevron sizes: 12, 3 and 9 at 55%, 6 full", sizes, [round(0.343 * R * 0.55, 2), round(0.343 * R * 0.55, 2), round(0.343 * R, 2), round(0.343 * R * 0.55, 2)])
 expect("dark outlines rotated", [L.eval('AetherSkinsMinimapRing.chevrons[%d].dark.rot' % i) for i in (1, 2, 3, 4)],
        [None, -3.141592653589793 / 2, 3.141592653589793, 3.141592653589793 / 2])
 expect("sun button on the ring at the top-right", [round(v, 1) for v in L.eval('{AetherSkinsDayNight.points[1][4], AetherSkinsDayNight.points[1][5]}').values()], [50.3, 51.4])
