@@ -3044,3 +3044,12 @@ changes).
   the gold line); D small gold diamond on the ring at 6 + pill. My pick A.
   Note: Coords' pill uses AetherSkins_CHEV_REACH; A/C need the pill anchored
   to the ring instead. Waiting for a pick + go.
+- Dec 1 15:53 USER: "gold, flaming sword?" then "pointing down, of course"
+  (in place of the minimap's bottom chevron). Mockup mock/minimap_sword.py ->
+  out_minimap_sword.png + out_sword_art.png (6x): flat sword pointing down,
+  gold blade with navy fuller, gold guard, navy grip with gold wraps, gold
+  pommel, dark outline; gold flame tongues flaring out from both edges with
+  a pale core, dark rim, soft gold glow. A hilt at the ring / tip at pill
+  (40 px), B longer (50) pommel over the ring, C tip planted in the pill,
+  D no flames. My pick B. At actual size the flames read as a wider blade:
+  offered animated flicker (like the minimap glow) + bigger flames. Waiting.
