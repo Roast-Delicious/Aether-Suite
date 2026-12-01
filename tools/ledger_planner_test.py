@@ -181,4 +181,17 @@ L.execute('UnitQuestTrivialLevelRange=function() return 2 end')
 r = route()
 expect("a narrower green range from the game is followed", any(s.giver == "Lo" for s in r), False)
 L.execute('UnitQuestTrivialLevelRange=nil')
+# Dec 1 (the user's saved data): the game's list of finished quests came back
+# empty, and quests in the log said level 0.
+L.execute('LEVEL=17; COMPLETED={}; for k in pairs(AetherLedger_Data) do if k >= 30 and k <= 35 then AetherLedger_Data[k]=nil end end')
+L.execute('IsQuestFlaggedCompleted=nil; C_QuestLog.IsQuestFlaggedCompleted=function(id) return id == 1 or id == 2 end')
+L.execute(open('/home/claude/brand/AetherLedger/AetherLedger.lua').read())
+L.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Planner.lua').read())
+r = route()
+expect("finished quests the game's list missed (asked one by one): not offered again", any(s.giver == "Gus" and s.quests > 0 for s in r), False)
+# a finished quest in your log that says level 0: counted at its real level
+L.execute('LOG={ {"Zone B",nil,nil,true}, {"Ready Far",0,nil,false,nil,1,nil,40} }; AetherLedger_Data[40]={"Ready Far",14,17,102,50,50,"Zed","A",0,0,17,1}')
+lv = L.eval('AetherLedger_Internal.LogQuests()[40].level')
+expect("a log quest at level 0 takes our data's level (17)", lv, 17)
+L.execute('LOG={}; AetherLedger_Data[40]=nil; C_QuestLog.IsQuestFlaggedCompleted=nil')
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)
