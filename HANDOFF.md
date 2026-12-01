@@ -2804,3 +2804,22 @@ changes).
   the pointer over the 3D world, so these decorate around it); D on the
   user's photo of the gauntlet: mock/cursor_glow_blizz.py (D1 fingertip, D2
   under the hand, D3 blue only). Waiting for the cursor pick and a go.
+- Dec 1 03:40 USER: cursor D3 (blue only) + "go ahead with the build" (with
+  tracker rewards A). RELEASE SHIPPED: Skins 1.9.0, Ledger 1.12.0, Hub 1.26.0.
+  * AetherSkins_Cursor.lua: cursor_glow.tga (tools/gen_cursor_glow.py, 128,
+    white soft disc) tinted (0.47,0.75,1,0.78), ADD, TOOLTIP strata, 128
+    screen px, centered 14,-12 px from the pointer tip; hidden while
+    IsMouselooking(). AetherSkinsDB.cursorGlow (nil = on), /skins cursor,
+    Hub: Window Look > Mouse pointer.
+  * AetherLedger_Rewards.lua: hooks quest blocks' UpdateHighlight (Quest and
+    Campaign trackers); card left of the block (or of GameTooltip when it
+    shows for that block): title, level, XP, money (GetCoinTextureString),
+    choices + fixed items (quality colors), chain line from Data[11]/[12].
+    Log quests only. AetherLedgerDB.rewardCard (nil = on), /ledger rewards,
+    Hub: Quests & Mobs > Quest tracker (visible).
+  * Fixed "x and false or nil" (always nil) in /ledger learnchat: turning
+    the learned-quest chat line off never stuck.
+  * Test: tools/rewards_cursor_test.py.
+  * Waiting from the user: AetherLedger.lua + AetherPathfinder.lua saved
+    variables (/ledger, /reload) + Soup's coordinates for the chain-aware
+    route comparison.

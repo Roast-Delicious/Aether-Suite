@@ -1348,6 +1348,11 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         if cmd == "turnin" then on = not on else on = (cmd == "turnin on") end
         AetherLedgerDB.turnInDirections = on
         print(PREFIX .. "click a finished quest's tracker icon for directions to turn in: " .. (on and "on" or "off"))
+    elseif cmd == "rewards" or cmd == "rewards on" or cmd == "rewards off" then
+        if AetherLedger_Rewards then
+            local on = AetherLedger_Rewards.Toggle(cmd == "rewards" and nil or (cmd == "rewards on"))
+            print(PREFIX .. "a quest's rewards when you point at it in the tracker: " .. (on and "on" or "off"))
+        end
     elseif cmd == "markers" or cmd == "markers on" or cmd == "markers off" then
         local on = AetherLedgerDB.routeMarkers ~= false
         if cmd == "markers" then on = not on else on = (cmd == "markers on") end
@@ -1358,6 +1363,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         -- Ledger's own switches (the suggestion interests live in AetherHub)
         AetherLedgerDB.suggest = true
         AetherLedgerDB.routeMarkers = nil
+        AetherLedgerDB.rewardCard = nil
         AetherLedgerDB.turnInDirections = nil
         AetherLedgerDB.tooltipSpot = nil
         AetherLedgerDB.learnNotice = nil
@@ -1387,7 +1393,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         local db = Settings()
         local on = db.learnNotice ~= false
         if cmd == "learnchat" then on = not on else on = (cmd == "learnchat on") end
-        db.learnNotice = (not on) and false or nil
+        if on then db.learnNotice = nil else db.learnNotice = false end   -- ("x and false or nil" is always nil)
         print(PREFIX .. "a chat line for each newly learned quest " .. (on and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "clearlearned" then
         if AetherLedger_Learn then
@@ -1432,6 +1438,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger tooltip   tooltips beside the quest tracker, or back in the corner")
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
         print("  /ledger markers   numbered markers on your next three quest hubs (map and minimap), on or off")
+        print("  /ledger rewards   a quest's rewards when you point at it in the tracker, on or off")
         print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
         print("  /ledger clearlearned   forget the learned quests")
         print("  /ledger learnchat a chat line for each newly learned quest, on or off")

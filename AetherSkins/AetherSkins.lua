@@ -690,9 +690,14 @@ SlashCmdList["AETHERSKINS"] = function(msg)
     elseif cmd == "mail remind on" or cmd == "mail remind off" then
         db.mailRemind = (cmd == "mail remind on")
         Print("mail reminder every 20 minutes " .. (db.mailRemind and "on" or "off") .. ".")
+    elseif cmd == "cursor" or cmd == "cursor on" or cmd == "cursor off" then
+        local on = AetherSkins_CursorGlow and AetherSkins_CursorGlow()
+        if cmd == "cursor" then on = not on else on = (cmd == "cursor on") end
+        if AetherSkins_CursorGlow then AetherSkins_CursorGlow(on) end
+        print(PREFIX .. "soft blue glow under your mouse pointer: " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
-        db.mailFly, db.mailRemind = nil, nil
+        db.mailFly, db.mailRemind, db.cursorGlow = nil, nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
     elseif cmd == "day" or cmd == "night" or cmd == "auto" then
