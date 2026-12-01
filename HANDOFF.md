@@ -2907,3 +2907,9 @@ changes).
   glow, Auberdine no longer "2 to turn in", hand-ins learned from the map.
   Still open: reward card B + key-stat weights (needs Beetle Clasps
   tooltip for the mockup).
+- Dec 1 05:35 reward-card mockup mock/reward_keystats.py (real items:
+  Collecting Memories = all worse/unusable -> "take the one that sells
+  best"; Gershala: Staghide +43% BEST FOR YOU). Weights High 1 / Med 0.5 /
+  Low 0.2, armor 0.02, own enchant counted. Waiting for choice + go.
+- Dec 1 05:36 USER: unit frames do not show elite vs normal (only a "+"
+  after the level, AetherFrames.lua:886). Suggestions given, waiting.
