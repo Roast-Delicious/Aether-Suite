@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: November 30, 2026 (16:42)
+Last updated: November 30, 2026 (17:08)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -205,7 +205,7 @@ AetherBars - cleaner action bars                               /cb
 
 AetherCoords - coordinates and waypoints                  /mc and /way
   Shows where you are, and lets you mark spots on the map with notes.
-  - Your coordinates under the minimap, in a navy pill with a fine blue
+  - Your coordinates under the minimap, in a navy pill with a fine gold
     edge (Shift-drag to move them). With AetherSkins' minimap they sit
     just under its bottom gold chevron, with the zone name and clock in
     a second pill below them.
@@ -889,11 +889,12 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins debug so it can be added for good.
 
   The minimap:
-  - A flat blue ring with four gold chevrons. The sun or moon button shows
-    the game time and opens the calendar; the tracking magnifier sits
-    across from it.
-  - Under the minimap: your coordinates, then a navy pill with the zone
-    name and the clock.
+  - A navy ring with a fine gold line on each edge, and four gold
+    chevrons. The sun or moon button (navy, gold rim) shows the game time
+    and opens the calendar; the gold tracking magnifier sits across from
+    it.
+  - Under the minimap: your coordinates, then a navy pill with a gold
+    edge holding the zone name and the clock.
   - Mail: an envelope beside the pill when you have mail. New mail (or
     logging in with unread mail) flies a gold envelope across the screen
     into place, and while it stays unread, a soft gold glow sweeps onto

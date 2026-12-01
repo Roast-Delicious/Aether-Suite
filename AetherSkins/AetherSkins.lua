@@ -102,9 +102,11 @@ local function HideTextures(frame)
 end
 
 -- ------------------------------------------
--- Pills: navy, rounded ends, a fine blue edge (shared with AetherCoords' look)
+-- Pills: navy, rounded ends, a fine edge (blue; gold under the minimap, look A
+-- Nov 30 17:04, matching AetherCoords' readout)
 -- ------------------------------------------
-local function Pill(parent, layer)
+local function Pill(parent, layer, edge)
+    edge = edge or BLUE
     local p = { parts = {} }
     local function T(file, sub, c, a)
         local t = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
@@ -115,8 +117,8 @@ local function Pill(parent, layer)
     end
     p.l = T("pill_cap", -6, NAVY, 0.94); p.r = T("pill_cap", -6, NAVY, 0.94); p.m = T(nil, -6, NAVY, 0.94)
     p.r:SetTexCoord(1, 0, 0, 1)
-    p.ll = T("pill_capline", -5, BLUE); p.rl = T("pill_capline", -5, BLUE); p.rl:SetTexCoord(1, 0, 0, 1)
-    p.top = T(nil, -5, BLUE); p.bot = T(nil, -5, BLUE)
+    p.ll = T("pill_capline", -5, edge); p.rl = T("pill_capline", -5, edge); p.rl:SetTexCoord(1, 0, 0, 1)
+    p.top = T(nil, -5, edge); p.bot = T(nil, -5, edge)
     function p:Place(anchor, padX, padY)
         local h = anchor:GetHeight() + 2 * (padY or 0)
         local cap = h / 2
@@ -203,11 +205,12 @@ local function MakeSunButton()
     local b = CreateFrame("Button", "AetherSkinsDayNight", Minimap)
     b:SetFrameStrata("MEDIUM")
     b:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 9)
-    local disc = b:CreateTexture(nil, "BACKGROUND"); disc:SetAllPoints(); disc:SetTexture(MEDIA .. "btn_disc")
+    -- look A (Nov 30 17:04): navy with a gold rim, like the ring's gold lines
+    local disc = b:CreateTexture(nil, "BACKGROUND"); disc:SetAllPoints(); disc:SetTexture(MEDIA .. "btn_disc_gold")
     local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("CENTER"); icon:SetSize(1, 1)
     b:SetScript("OnSizeChanged", function(self, w) icon:SetSize(w * 0.75, w * 0.75) end)
-    local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetTexture(MEDIA .. "btn_disc")
+    local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetTexture(MEDIA .. "btn_disc_gold")
     hl:SetBlendMode("ADD"); hl:SetAlpha(0.3)
     b.icon = icon
     b:RegisterForClicks("LeftButtonUp")
@@ -424,10 +427,10 @@ local function MoveTracking()
     trackDeco = CreateFrame("Frame", "AetherSkinsTracking", tracking)
     trackDeco:SetAllPoints(tracking); trackDeco:EnableMouse(false)
     trackDeco:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 11)
-    local disc = trackDeco:CreateTexture(nil, "BACKGROUND"); disc:SetAllPoints(); disc:SetTexture(MEDIA .. "btn_disc")
+    local disc = trackDeco:CreateTexture(nil, "BACKGROUND"); disc:SetAllPoints(); disc:SetTexture(MEDIA .. "btn_disc_gold")
     local icon = trackDeco:CreateTexture(nil, "ARTWORK"); icon:SetTexture(MEDIA .. "ico_track")
-    icon:SetVertexColor(BLUE[1], BLUE[2], BLUE[3], 1); icon:SetPoint("CENTER")
-    local hl = trackDeco:CreateTexture(nil, "OVERLAY"); hl:SetAllPoints(); hl:SetTexture(MEDIA .. "btn_disc")
+    icon:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1); icon:SetPoint("CENTER")   -- gold magnifier (look A)
+    local hl = trackDeco:CreateTexture(nil, "OVERLAY"); hl:SetAllPoints(); hl:SetTexture(MEDIA .. "btn_disc_gold")
     hl:SetBlendMode("ADD"); hl:SetAlpha(0)
     trackDeco:SetScript("OnSizeChanged", function(_, w) icon:SetSize(w * 0.68, w * 0.68) end)
     trackBtn:HookScript("OnEnter", function() hl:SetAlpha(0.3) end)
@@ -533,7 +536,7 @@ local function SkinTopBar()
     zonePill = CreateFrame("Frame", "AetherSkinsZonePill", (zoneButton and zoneButton:GetParent()) or cluster or UIParent)
     ours[zonePill] = true
     zonePill:EnableMouse(false)
-    local p = Pill(zonePill, "BACKGROUND")
+    local p = Pill(zonePill, "BACKGROUND", GOLD)
     zonePill:SetScript("OnSizeChanged", function() p:Place(zonePill, 0, 0) end)
     zonePill:SetSize(120, PILL_H); p:Place(zonePill, 0, 0)
     Keep(zoneButton); Keep(clock); Keep(indicator)

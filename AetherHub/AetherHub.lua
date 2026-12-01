@@ -1683,16 +1683,17 @@ UpdateMinimapButton = function()
         bg:SetSize(22, 22)
         bg:SetPoint("CENTER")
         bg:SetColorTexture(0.05, 0.08, 0.14, 1)
-        -- the Aether logo (Nov 30: it replaced a borrowed Blizzard spell icon);
-        -- it has its own navy disc and blue rim
+        -- the Aether logo (Nov 30: it replaced a borrowed Blizzard spell icon).
+        -- On the minimap: logo C (user 16:55), a bolder small version with its
+        -- own navy disc and gold rim (minimap look A); the crest keeps aether_logo.
         bg:Hide()
         local disc = b:CreateTexture(nil, "ARTWORK")
         disc:SetSize(27, 27)
         disc:SetPoint("CENTER")
-        disc:SetTexture("Interface\\AddOns\\AetherHub\\Media\\aether_logo")
+        disc:SetTexture("Interface\\AddOns\\AetherHub\\Media\\aether_logo_small")
         local hl = b:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints(disc)
-        hl:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc")
+        hl:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc_gold")
         hl:SetBlendMode("ADD"); hl:SetAlpha(0.3)
         b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         b:RegisterForDrag("LeftButton")
@@ -2164,7 +2165,7 @@ local function BuildWindow()
         local tab = CreateFrame("Button", nil, side)
         tab:SetSize(SIDE_W - 12, 36)
         if prev then tab:SetPoint("TOP", prev, "BOTTOM", 0, -3)
-        else tab:SetPoint("TOPLEFT", side, "TOPLEFT", 6, -7) end
+        else tab:SetPoint("TOPLEFT", side, "TOPLEFT", 6, -7 - 16) end   -- 16 lower: clear of the crest (user, Nov 30 16:52, option A)
 
         tab.selected = tab:CreateTexture(nil, "BACKGROUND")
         tab.selected:SetAllPoints()
