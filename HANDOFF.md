@@ -2792,3 +2792,15 @@ changes).
   BOTH SHIPPED Dec 1 03:00 ("go go go"): Coords 1.5.0, Ledger 1.11.1,
   Frames 1.14.11. Boat directions (item 4) still open: waiting for where
   Soup started.
+- Dec 1 03:16-03:38: quest recommendation explained; user wants chains
+  (one quest that leads to 10) and steady XP to count, dungeon quests lower.
+  Plan: chain-aware scoring (data has chain length + top level, fields 11-12,
+  unused by the planner), dungeon quests discounted; before/after check from
+  the user's SavedVariables (AetherLedger.lua + AetherPathfinder.lua, after
+  /ledger + /reload) - not received yet. Tracker reward hover: mockup
+  mock/tracker_rewards.py, USER PICKED A (full card left of the tracker; log
+  quests only: the game gives rewards for those). Cursor: mock/cursor_fun.py
+  (A ring, B orbit, C chevron trail, D glow, E reticle; addons can't change
+  the pointer over the 3D world, so these decorate around it); D on the
+  user's photo of the gauntlet: mock/cursor_glow_blizz.py (D1 fingertip, D2
+  under the hand, D3 blue only). Waiting for the cursor pick and a go.
