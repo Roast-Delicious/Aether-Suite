@@ -519,6 +519,20 @@ local function PoiLook(b)
     poi[b] = o
     return o
 end
+-- the picked (super-tracked) quest: colors inverted, gold disc with a navy
+-- ring and navy mark (user Dec 1: clicking a marker showed no selection,
+-- because Blizzard's "-SuperTracked" art is one of the pieces we hide)
+local function PoiSelect(o, sel)
+    local fg = sel and NAVY or GOLD
+    if sel then o.disc:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    else o.disc:SetVertexColor(NAVY[1], NAVY[2], NAVY[3], 1) end
+    o.ring:SetVertexColor(fg[1], fg[2], fg[3], 1)
+    o.dots:SetVertexColor(fg[1], fg[2], fg[3], 1)
+    o.mark:SetTextColor(fg[1], fg[2], fg[3])
+    o.sel = sel
+end
+P3.PoiSelect = PoiSelect
+P3.PoiLook = PoiLook
 local function PoiButton(t)     -- the icon sits in .Display inside the button
     local d = t.GetParent and t:GetParent()
     local b = d and d.GetParent and d:GetParent()
@@ -529,7 +543,11 @@ function P3.MapLogRule(t, a)
     if a:find("^UI%-QuestPoi%a*%-QuestNumber") then
         t:SetAlpha(0)
         local b = t.GetParent and t:GetParent()
-        if b and b.CreateTexture then PoiLook(b) end
+        if b and b.CreateTexture then
+            local o = PoiLook(b)
+            local sel = a:find("SuperTracked", 1, true) and true or false
+            if o.sel ~= sel then PoiSelect(o, sel) end
+        end
         return true
     end
     if a:find("^UI%-QuestPoi%a*%-%a+Glow$") then

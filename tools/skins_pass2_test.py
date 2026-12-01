@@ -518,4 +518,20 @@ L.execute('CB.hooks.OnEnter()')
 expect("coin hover: gold face, navy symbol", (E('CB.aetherCoin.hot.shown'), E('CB.aetherCoin.marks[1].vc[1] < 0.1')), (True, True))
 L.execute('CB.hooks.OnLeave()')
 expect("coin: back to rest", (E('CB.aetherCoin.hot.shown'), E('CB.aetherCoin.marks[1].vc[1]')), (False, 1))
+# world map / quest log quest markers (Dec 1, user screenshot): the picked
+# (super-tracked) quest shows inverted colors, gold disc + navy ring and mark
+L.execute(r"""
+PB = kid(WIN, "Button"); PB.NormalTexture = tex(PB, "UI-QuestPoi-QuestNumber")
+R3 = AetherSkins_Windows.P3.MapLogRule
+R3(PB.NormalTexture, "UI-QuestPoi-QuestNumber")
+PL = AetherSkins_Windows.P3.PoiLook(PB)
+function PC(x) local c = x.vc or {1, 1, 1, 1}; return math.floor(c[1] * 100 + 0.5) end
+""")
+expect("quest marker at rest: Blizzard art hidden, navy disc, gold ring", (E('PB.NormalTexture.alpha'), E('PC(PL.disc) < 20'), E('PC(PL.ring)')), (0, True, 100))
+L.execute('PB.NormalTexture.atlas = "UI-QuestPoi-QuestNumber-SuperTracked"; R3(PB.NormalTexture, PB.NormalTexture.atlas)')
+expect("quest marker picked: gold disc, navy ring and dots", (E('PC(PL.disc)'), E('PC(PL.ring) < 20'), E('PC(PL.dots) < 20')), (100, True, True))
+L.execute('R3(PB.NormalTexture, "UI-QuestPoi-QuestNumber-Pressed-SuperTracked")')
+expect("quest marker pressed while picked: stays inverted", E('PC(PL.disc)'), 100)
+L.execute('R3(PB.NormalTexture, "UI-QuestPoi-QuestNumber")')
+expect("quest marker unpicked: back to navy disc, gold ring", (E('PC(PL.disc) < 20'), E('PC(PL.ring)')), (True, 100))
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

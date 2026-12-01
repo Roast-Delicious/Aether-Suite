@@ -3014,3 +3014,13 @@ changes).
   RELEASE SHIPPED Dec 1 07:25 (with Ledger 1.13.1 money fix). In game: the
   heat layers need mask textures (falls back to the flickering glow);
   check strength, the night band, chevron gap, pill spacing.
+- Dec 1 14:39 USER (world map screenshot, Ashenvale): quest markers light up
+  on hover but clicking one shows no selection; "invert colors?". Cause:
+  Blizzard marks the picked quest by switching NormalTexture to
+  "UI-QuestPoi*-QuestNumber-SuperTracked" (wow-ui-source 12.1.7
+  POIButton.lua), and MapLogRule hides every "-QuestNumber" atlas, so our
+  disc never changed. Fix on branch poi-selected (Skins 1.11.1, NOT shipped,
+  waiting for go): PoiSelect inverts the picked marker (gold disc, navy
+  ring, navy dots/"?"), back on unpick; driven by the SetAtlas hook.
+  skins_pass2_test +4. NOT PUSHED: this session's GitHub push was refused
+  (add_repo denied); the branch exists only in this session.
