@@ -53,10 +53,59 @@ if mm == 1:
     d = math.hypot(pt[4], pt[5])
     check(abs(d - (70 - 17 / 2)) < 0.6, "far away: on the rim (%.1f from the center)" % d)
 # player standing close: inside the map, not on the rim
-L.execute('PLAYER.x, PLAYER.y = 0.21, 0.30; Tick()')
+L.execute('PLAYER.x, PLAYER.y = 0.215, 0.30; Tick()')
 pt = L.eval('RPins(Minimap)[1].point'); d = math.hypot(pt[4], pt[5])
 check(d < 40, "close by: inside the minimap (%.1f from the center)" % d)
+# right-click removes a marker (user, Nov 30 20:15), and it stays off when Ledger plans again
+L.execute('PLAYER.x, PLAYER.y = 0.5, 0.5; SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+L.execute('local p = RPins(%s)[1]; p.scripts.OnEnter(p)' % canvas)
+check("Right-click to remove" in list(L.eval('LINES').values()), "tooltip: Right-click to remove")
+L.execute('local p = RPins(%s)[1]; p.scripts.OnClick(p, "RightButton"); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()' % canvas)
+nums = [L.eval('RPins(%s)[%d].entry.n' % (canvas, i)) for i in range(1, L.eval('#RPins(%s)' % canvas) + 1)]
+check(nums == [2, 3], "right-click hub 1: gone; 2 and 3 keep their numbers: %s" % nums)
+check(list(L.eval('WENT').values()) == [2], "right-click doesn't start directions")
+L.execute('Tick()')
+check(L.eval('#RPins(Minimap)') == 1 and L.eval('RPins(Minimap)[1].entry.n') == 2, "minimap now shows hub 2")
+L.execute('''AetherCoords_API.SetRoute({
+  { map = 100, x = 0.20, y = 0.30, name = "Freewind Post" },
+  { map = 100, x = 0.70, y = 0.60, name = "Shimmering Flats" } }); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()''')
+nums = [L.eval('RPins(%s)[%d].entry.n' % (canvas, i)) for i in range(1, L.eval('#RPins(%s)' % canvas) + 1)]
+check(nums == [2], "a new plan with the same hub: it stays removed: %s" % nums)
 # cleared
 L.execute('AetherCoords_API.SetRoute({}); Tick(); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
 check(L.eval('#RPins(%s)' % canvas) == 0 and L.eval('#RPins(Minimap)') == 0, "SetRoute({}) clears every marker")
+# Dec 1 02:49: see-through on hover; walk over it or talk to its NPC and it's gone
+L.execute('''AetherCoords_API.SetRoute({
+  { map = 100, x = 0.40, y = 0.40, name = "Camp A", npc = "Gus" },
+  { map = 100, x = 0.60, y = 0.40, name = "Camp B", npc = "Ena" },
+  { map = 100, x = 0.80, y = 0.40, name = "Camp C", npc = "Rok" } })
+PLAYER.x, PLAYER.y = 0.5, 0.9; SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()''')
+L.execute('local p = RPins(%s)[1]; p.scripts.OnEnter(p)' % canvas)
+check(abs(L.eval('RPins(%s)[1].alpha' % canvas) - 0.3) < 1e-6, "route marker: see-through under the mouse (0.3)")
+L.execute('Tick(); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+check(abs(L.eval('RPins(%s)[1].alpha' % canvas) - 0.3) < 1e-6, "... and stays see-through while the map redraws")
+L.execute('local p = RPins(%s)[1]; p.scripts.OnLeave(p)' % canvas)
+check(L.eval('RPins(%s)[1].alpha' % canvas) == 1, "back to solid when the mouse leaves")
+# walk onto Camp A
+L.execute('PLAYER.x, PLAYER.y = 0.405, 0.40; Tick(); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+nums = [L.eval('RPins(%s)[%d].entry.name' % (canvas, i)) for i in range(1, L.eval('#RPins(%s)' % canvas) + 1)]
+check(nums == ["Camp B", "Camp C"], "walked onto hub 1 (10 yd): its marker is gone: %s" % nums)
+# talk to Ena (Camp B's quest giver) from afar
+L.execute('PLAYER.x, PLAYER.y = 0.5, 0.9; NPCNAME = "Ena"; UnitName = function(u) if u == "npc" then return NPCNAME end end')
+L.execute('for _,f in ipairs(FRAMES) do if f.scripts.OnEvent and f ~= EV then f.scripts.OnEvent(f, "GOSSIP_SHOW") end end; SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+nums = [L.eval('RPins(%s)[%d].entry.name' % (canvas, i)) for i in range(1, L.eval('#RPins(%s)' % canvas) + 1)]
+check(nums == ["Camp C"], "talked to Ena: Camp B's marker is gone: %s" % nums)
+# waypoints: walk over one, talk to another's NPC; a third stays
+L.execute('''OUT = {}
+W1 = AetherCoords_API.AddWaypoint(100, 0.30, 0.70, "Herbs")
+W2 = AetherCoords_API.AddWaypoint(100, 0.90, 0.10, "Quests: Camp Z", "Dorn")
+W3 = AetherCoords_API.AddWaypoint(100, 0.10, 0.10, "Far spot")
+PLAYER.x, PLAYER.y = 0.303, 0.70; Tick()''')
+def notes(): return [L.eval('AetherCoordsDB.waypoints[%d].note' % i) for i in range(1, L.eval('#AetherCoordsDB.waypoints') + 1)] if L.eval('AetherCoordsDB.waypoints') else []
+check("Herbs" not in notes() and "Far spot" in notes(), "walked onto a waypoint (6 yd): removed: %s" % notes())
+check(any("reached" in str(x) for x in L.eval('OUT').values()), "chat says you've reached it")
+L.execute('NPCNAME = "Dorn"; for _,f in ipairs(FRAMES) do if f.scripts.OnEvent and f ~= EV then f.scripts.OnEvent(f, "QUEST_DETAIL") end end')
+check("Quests: Camp Z" not in notes() and "Far spot" in notes(), "talked to Dorn: his waypoint removed, the other stays: %s" % notes())
+L.execute('local wps = AetherCoordsDB.waypoints; local p; for _,q in ipairs(Minimap.kids) do if rawget(q,"wp") and q.shown then p = q end end; if p then p.scripts.OnEnter(p); A1 = p.alpha; Tick(); A2 = p.alpha; p.scripts.OnLeave(p); A3 = p.alpha end')
+check(L.eval('A1') == 0.3 and L.eval('A2') == 0.3 and L.eval('A3') is not None and L.eval('A3') > 0.5, "waypoint star: see-through under the mouse, also on the minimap (%s, %s, %s)" % (L.eval('A1'), L.eval('A2'), L.eval('A3')))
 print("ALL OK" if ok else "FAILED")

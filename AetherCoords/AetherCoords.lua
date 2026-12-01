@@ -366,24 +366,28 @@ local function Describe(wp)
     return note .. "(" .. ZoneName(wp.map) .. " " .. Format(wp.x, wp.y) .. ")"
 end
 
-local function AddWaypoint(mapID, x, y, note)
-    local wp = { map = mapID, x = x, y = y, note = strtrim(note or "") }
+local function AddWaypoint(mapID, x, y, note, npc)
+    local wp = { map = mapID, x = x, y = y, note = strtrim(note or ""), npc = npc }
     table.insert(Waypoints(), wp)
     waypointsDirty = true
     Print("Waypoint added: " .. Describe(wp))
 end
 
-local function RemoveWaypoint(wp)
+local function RemoveWaypoint(wp, quiet)
     for i, w in ipairs(Waypoints()) do
         if w == wp then
             table.remove(Waypoints(), i)
             waypointsDirty = true
             GameTooltip:Hide()
-            Print("Waypoint removed: " .. Describe(wp))
+            if not quiet then Print("Waypoint removed: " .. Describe(wp)) end
             return
         end
     end
 end
+
+-- Markers (waypoints and route hubs) turn see-through under the mouse, so you
+-- can see the map under them (user, Dec 1 02:49); the tooltip still shows.
+local HOVER_ALPHA = 0.3
 
 local function PinTooltip(pin)
     local wp = pin.wp
@@ -435,8 +439,8 @@ local function MakeWaypointPin(parent, size)
     pin:SetScript("OnClick", function(self, button)
         if button == "RightButton" then RemoveWaypoint(self.wp) end
     end)
-    pin:SetScript("OnEnter", PinTooltip)
-    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pin:SetScript("OnEnter", function(self) self.hover = true; self:SetAlpha(HOVER_ALPHA); PinTooltip(self) end)
+    pin:SetScript("OnLeave", function(self) self.hover = nil; self:SetAlpha(self.baseAlpha or 1); GameTooltip:Hide() end)
     return pin
 end
 
@@ -446,7 +450,12 @@ end
 -- gold rim and a gold number; hub 1 is bigger with a soft steady glow, 2 and 3
 -- a little smaller and dimmer. Not saved: Ledger sets them with each plan.
 -- Left-click: directions (Ledger's Go); hover: which hub.
-local route = {}           -- { { map, x, y, n, name, zone, go }, ... }
+local route = {}           -- { { map, x, y, n, name, zone, go, npc }, ... }
+-- Right-click a marker to remove it, like a waypoint (user, Nov 30 20:15:
+-- "can't click off numbered waypoint"). It stays off for that hub until you
+-- log out or reload, even when Ledger plans again; the others keep their numbers.
+local dismissed, lastRouteList = {}, nil
+local function RouteKey(e) return format("%d:%.3f:%.3f", e.map or 0, e.x or 0, e.y or 0) end
 local function MakeRoutePin(parent, size)
     local pin = CreateFrame("Button", nil, parent)
     pin.isAetherPin = true
@@ -467,11 +476,19 @@ local function MakeRoutePin(parent, size)
         self.glow:SetSize(px * 2.4, px * 2.4); self.glow:SetShown(entry.n == 1)
         AetherSetFont(self.num, "Bold", math.max(8, math.floor(px * 0.62 + 0.5)))
         self.num:SetText(entry.n)
-        self:SetAlpha(entry.n == 1 and 1 or 0.8)
+        self:SetAlpha(self.hover and HOVER_ALPHA or (entry.n == 1 and 1 or 0.8))
     end
-    pin:RegisterForClicks("LeftButtonUp")
-    pin:SetScript("OnClick", function(self) if self.entry and self.entry.go then self.entry.go() end end)
+    pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    pin:SetScript("OnClick", function(self, button)
+        local e = self.entry; if not e then return end
+        if button == "RightButton" then
+            dismissed[RouteKey(e)] = true
+            GameTooltip:Hide()
+            AetherCoords_API.SetRoute(lastRouteList)
+        elseif e.go then e.go() end
+    end)
     pin:SetScript("OnEnter", function(self)
+        self.hover = true; self:SetAlpha(HOVER_ALPHA)      -- see what's under it (user, Dec 1)
         local e = self.entry; if not e then return end
         GameTooltip:SetOwner(self, self.tooltipAnchor or "ANCHOR_RIGHT")
         GameTooltip:AddLine((e.n == 1 and "Next quest hub: " or ("Quest hub " .. e.n .. ": ")) .. (e.name or "?"), 1, 0.69, 0)
@@ -479,9 +496,14 @@ local function MakeRoutePin(parent, size)
         local yards = YardsTo(e)
         if yards then GameTooltip:AddLine(format("%d yards away", yards), 0.7, 0.7, 0.7) end
         if e.go then GameTooltip:AddLine("Click for directions", 0.5, 0.5, 0.5) end
+        GameTooltip:AddLine("Right-click to remove", 0.5, 0.5, 0.5)
         GameTooltip:Show()
     end)
-    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pin:SetScript("OnLeave", function(self)
+        GameTooltip:Hide()
+        self.hover = nil
+        if self.entry then self:SetAlpha(self.entry.n == 1 and 1 or 0.8) end
+    end)
     return pin
 end
 local ROUTE_WORLD = { 22, 18 }      -- hub 1, hubs 2-3 (a waypoint star is 18)
@@ -770,7 +792,8 @@ local function LayoutMiniPins()
                     miniPins[used] = pin
                 end
                 pin.wp = wp
-                pin:SetAlpha(alpha)
+                pin.baseAlpha = alpha
+                pin:SetAlpha(pin.hover and HOVER_ALPHA or alpha)
                 pin:ClearAllPoints()
                 pin:SetPoint("CENTER", Minimap, "CENTER", east, north)
                 pin:Show()
@@ -819,6 +842,63 @@ miniDriver:SetScript("OnUpdate", function(_, dt)
     if miniT < 0.033 then return end
     miniT = 0
     if db then LayoutMiniPins() end
+end)
+
+-- Markers clear themselves (user, Dec 1 02:49: "any direction marker should
+-- disappear if you walk over the marker or speak with the relevant NPC"):
+-- a waypoint you reach (ARRIVE_YARDS), a route hub you reach (HUB_YARDS), or
+-- the one whose NPC you talk to. A route hub cleared this way stays off like a
+-- right-clicked one. Checked twice a second, and on talking to an NPC.
+local ARRIVE_YARDS, HUB_YARDS = 10, 20
+local function NpcOf(wp) return wp.npc or (wp.note and wp.note:match(": (.+)$")) end
+local function ClearRoute(match)
+    local any = false
+    for _, e in ipairs(route) do
+        if match(e) then dismissed[RouteKey(e)] = true; any = true end
+    end
+    if any then AetherCoords_API.SetRoute(lastRouteList) end
+end
+local function ClearArrived()
+    if not db then return end
+    local inst, px, py = PlayerWorld()
+    if not inst then return end
+    local list = Waypoints()
+    for i = #list, 1, -1 do
+        local yards = YardsTo(list[i])
+        if yards and yards <= ARRIVE_YARDS then
+            Print("You've reached " .. Describe(list[i]) .. ".")
+            RemoveWaypoint(list[i], true)
+        end
+    end
+    ClearRoute(function(e)
+        local winst, wx, wy = WorldOf(e.map, e.x, e.y)
+        return winst == inst and math.sqrt((wx - px) ^ 2 + (wy - py) ^ 2) <= HUB_YARDS
+    end)
+end
+local arriveT = 0
+local arriver = CreateFrame("Frame")
+arriver:SetScript("OnUpdate", function(_, dt)
+    arriveT = arriveT + (dt or 0)
+    if arriveT < 0.5 then return end
+    arriveT = 0
+    ClearArrived()
+end)
+for _, event in ipairs({ "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS",
+    "QUEST_COMPLETE", "MERCHANT_SHOW", "TRAINER_SHOW", "TAXIMAP_OPENED" }) do
+    pcall(arriver.RegisterEvent, arriver, event)
+end
+arriver:SetScript("OnEvent", function()
+    if not db then return end
+    local ok, name = pcall(UnitName, "npc")
+    if not ok or not name or (issecretvalue and issecretvalue(name)) then return end
+    local list = Waypoints()
+    for i = #list, 1, -1 do
+        if NpcOf(list[i]) == name then
+            Print("You've reached " .. Describe(list[i]) .. ".")
+            RemoveWaypoint(list[i], true)
+        end
+    end
+    ClearRoute(function(e) return e.npc == name end)
 end)
 
 -- Finds a zone by name (for /way Thousand Needles 26 42).
@@ -955,23 +1035,28 @@ AetherCoords_API = {
     -- AetherLedger's route: a list of { map, x, y, name, go } in order (hub 1
     -- first), or nil/{} to clear. Numbered markers, not saved.
     SetRoute = function(list)
+        lastRouteList = list
         wipe(route)
         for i, e in ipairs(list or {}) do
             if i > 3 then break end
-            if e.map and e.x and e.y then
-                route[#route + 1] = { map = e.map, x = e.x, y = e.y, n = i, name = e.name, go = e.go }
+            if e.map and e.x and e.y and not dismissed[RouteKey(e)] then
+                route[#route + 1] = { map = e.map, x = e.x, y = e.y, n = i, name = e.name, go = e.go, npc = e.npc }
             end
         end
         waypointsDirty = true
         if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
     end,
     -- x, y from 0 to 1. Returns the waypoint (pass it to RemoveWaypoint later).
-    AddWaypoint = function(mapID, x, y, note)
+    -- npc (optional): the NPC it leads to; talking to them clears it.
+    AddWaypoint = function(mapID, x, y, note, npc)
         if not db or not mapID or not x or not y then return nil end
         for _, wp in ipairs(Waypoints()) do       -- already there: don't double up
-            if wp.map == mapID and math.abs(wp.x - x) < 0.002 and math.abs(wp.y - y) < 0.002 then return wp end
+            if wp.map == mapID and math.abs(wp.x - x) < 0.002 and math.abs(wp.y - y) < 0.002 then
+                wp.npc = wp.npc or npc
+                return wp
+            end
         end
-        AddWaypoint(mapID, x, y, note)
+        AddWaypoint(mapID, x, y, note, npc)
         local list = Waypoints()
         return list[#list]
     end,

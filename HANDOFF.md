@@ -2759,3 +2759,26 @@ changes).
   at 55%, 6 full. RELEASE SHIPPED Nov 30: Skins 1.8.1. Layout(): s = 0.343R*f,
   center pulled in by INNER[dir]*0.343R*(1-f) so the inner edge stays put
   (INNER from the art: up/left 0.203, right/down 0.211). skins_minimap_test +1.
+- 20:15 USER (world map screenshot, marker 1 in Westfall): "can't click off
+  numbered waypoint". Fix on branch route-marker-dismiss (Coords 1.4.1, NOT
+  shipped yet, waiting for go): right-click a route marker removes it, like a
+  waypoint; it stays off for that hub (key map:x:y) until logout/reload, even
+  when Ledger replans; the others keep their numbers; the minimap shows the
+  first one left. Tooltip "Right-click to remove". coords_route_test +5.
+- Dec 1 02:49 USER: 1. markers removable 2. see-through on mouseover 3. any
+  direction marker disappears when you walk over it or talk to its NPC
+  4. travel directions said to take a boat when flying Stormwind -> Westfall
+  was all it took. Branch route-marker-dismiss (Coords 1.5.0, Ledger 1.11.1),
+  NOT shipped, waiting for go:
+  * 1: right-click (from Nov 30 20:15).
+  * 2: HOVER_ALPHA 0.3 on waypoint stars (world + minimap; pin.hover keeps it
+    through relayouts) and route markers.
+  * 3: AetherCoords ClearArrived twice a second: waypoint within 10 yd,
+    route hub within 20 yd (dismissed like right-click); talking to an NPC
+    (GOSSIP/QUEST_*/MERCHANT/TRAINER/TAXIMAP) clears waypoints whose npc
+    (new 5th arg of AddWaypoint; fallback: the note's text after ": ") or
+    route entry npc (stop.giver) matches. Ledger passes the giver name.
+  * 4: NOT fixed: can't reproduce without where Soup stood. Plan() allows one
+    ride; Teldrassil -> Eastern Kingdoms would need two (Rut'theran boat +
+    Auberdine boat). Asked the user for the start spot / directions window.
+  * coords_route_test +11.
