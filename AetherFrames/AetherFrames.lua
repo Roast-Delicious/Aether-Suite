@@ -821,6 +821,12 @@ local function SetFace(f, force, poll)
         if not key and poll then return end
     end
     f.modelLoaded = false
+    -- Empty the model first (user, Dec 1 02:56: in dungeons enemy portraits
+    -- showed "random humans, dwarves": the game wouldn't give a mob's model
+    -- there, and the frame kept the last one it had, often a party member).
+    -- Now a model that never loads leaves it empty, and the check below
+    -- falls back to the flat portrait.
+    if m.ClearModel then pcall(m.ClearModel, m) end
     local ok, done = pcall(m.SetUnit, m, u)
     f.setUnitResult = ok and (IsSecret(done) and "hidden" or tostring(done)) or ("error: " .. tostring(done))
     -- WoW Forever's SetUnit answers false even when the model loads (seen in

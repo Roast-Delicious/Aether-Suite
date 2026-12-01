@@ -2759,3 +2759,10 @@ changes).
   at 55%, 6 full. RELEASE SHIPPED Nov 30: Skins 1.8.1. Layout(): s = 0.343R*f,
   center pulled in by INNER[dir]*0.343R*(1-f) so the inner edge stays put
   (INNER from the art: up/left 0.203, right/down 0.211). skins_minimap_test +1.
+- Dec 1 02:56 USER: in dungeons, enemy 3D portraits show "random humans,
+  dwarves". Cause: the game won't give some mobs' models in instances,
+  SetUnit fails quietly, and the PlayerModel kept its last model (often a
+  party member); CheckModel saw a model file and kept 3D. Fix on branch
+  frames-dungeon-portrait (Frames 1.14.11, NOT shipped, waiting for go):
+  ClearModel() before SetUnit, so no model -> file 0 -> flat portrait after
+  0.75 s. tools/frames_portrait_test.py (fails on the old code, passes now).

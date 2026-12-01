@@ -31,7 +31,7 @@ every setting lives.
                                sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your bars
-  AetherFrames       1.14.10   Player, pet, target and party frames
+  AetherFrames       1.14.11   Player, pet, target and party frames
   AetherSkins        1.8.1     The Aether look for Blizzard's windows
                                and the minimap
 
