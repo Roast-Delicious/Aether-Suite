@@ -459,7 +459,7 @@ local function PushMarkers()
     if lastRoute and (AetherLedgerDB or {}).routeMarkers ~= false then
         for i, stop in ipairs(lastRoute) do
             if stop.map and stop.spot then
-                list[#list + 1] = { map = stop.map, x = stop.spot.x, y = stop.spot.y, name = stop.name,
+                list[#list + 1] = { map = stop.map, x = stop.spot.x, y = stop.spot.y, name = stop.name, npc = stop.giver,
                     go = function() if AetherLedger_API and AetherLedger_API.GoStop then AetherLedger_API.GoStop(i) end end }
             end
         end
@@ -883,7 +883,7 @@ GoTo = function(z)
     local db = Settings()
     if AetherCoords_API then
         if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-        db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. dest.name)
+        db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. dest.name, dest.name)
     end
     if AetherLedger_Travel and AetherLedger_Travel.Start then
         AetherLedger_Travel.Start(dest)
@@ -901,7 +901,7 @@ GoToQuest = function(id)
     local dest = { name = d[GIVER], map = d[MAP], x = d[X] / 100, y = d[Y] / 100, qid = id }
     if AetherCoords_API then
         if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-        db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, d[NAME] .. ": " .. d[GIVER])
+        db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, d[NAME] .. ": " .. d[GIVER], d[GIVER])
     end
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
 end
@@ -1509,7 +1509,7 @@ AetherLedger_API = {
         local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
         if AetherCoords_API then
             if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-            db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name)
+            db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name, stop.giver)
         end
         if AetherLedger_Travel and AetherLedger_Travel.Start then
             AetherLedger_Travel.Start(dest)

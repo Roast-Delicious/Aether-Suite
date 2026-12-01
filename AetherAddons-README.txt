@@ -18,14 +18,14 @@ every setting lives.
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars, a cooldown glow, and
                                one-click bar alignment
-  AetherCoords       1.4.1     Coordinates and your own map waypoints
+  AetherCoords       1.5.0     Coordinates and your own map waypoints
   AetherPathfinder   1.10.4    Trainers, vendors, flight masters and
                                mailboxes on your maps
   AetherMarks        1.6.15    Colors quest and rare mobs, and alerts
                                you to rares
   AetherItemID       1.2.3     Shows what an item is for when you
                                hover it
-  AetherLedger       1.11.0    Plans your quest route, and tells you
+  AetherLedger       1.11.1    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.6.8     Your bags in one window, sorted into
                                sections
