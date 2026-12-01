@@ -2913,3 +2913,6 @@ changes).
   Low 0.2, armor 0.02, own enchant counted. Waiting for choice + go.
 - Dec 1 05:36 USER: unit frames do not show elite vs normal (only a "+"
   after the level, AetherFrames.lua:886). Suggestions given, waiting.
+  Mockup mock/elite_frames.py: normal (blue) / elite (gold ring + gold
+  feather wings) / rare (silver) / rare elite (gold ring, silver wings) /
+  boss (skull badge). Waiting for choice + go.
