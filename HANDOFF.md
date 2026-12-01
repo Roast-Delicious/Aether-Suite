@@ -2755,3 +2755,7 @@ changes).
   * 17:18 USER also: smaller chevrons at 12, 3 and 9 (6 stays). Mockup
     mock/mm_chev_small.py (A 85%, B 70% recommended, C 55%; inner edge stays
     put). Waiting for a pick and a go.
+- 17:24 USER "go with C" (+ "go ahead with the build"): chevrons at 12, 3 and 9
+  at 55%, 6 full. RELEASE SHIPPED Nov 30: Skins 1.8.1. Layout(): s = 0.343R*f,
+  center pulled in by INNER[dir]*0.343R*(1-f) so the inner edge stays put
+  (INNER from the art: up/left 0.203, right/down 0.211). skins_minimap_test +1.
