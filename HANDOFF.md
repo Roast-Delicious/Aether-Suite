@@ -2986,3 +2986,5 @@ changes).
 - Dec 1 06:50 USER (minimap screenshot): "Solid gold ring?" -> mockup
   mock/minimap_gold_ring.py: A solid gold band, B solid gold + fine navy
   edges. Chevrons on the ring blend into the gold. Waiting.
+  06:53 USER: A but narrower -> mock/minimap_gold_thin.py (solid gold ~6 px
+  and ~4 px, hugging the map edge; outer part of the old band = world).
