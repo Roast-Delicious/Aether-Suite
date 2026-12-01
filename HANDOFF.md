@@ -2979,3 +2979,7 @@ changes).
   RELEASE SHIPPED Dec 1 06:40. Ask in game: marks on real elites/rares,
   ring colors, the card's grace/Alt, tooltips, scores vs the Blizzard
   comparison.
+- Dec 1 06:43 USER: reward card "Money 1100" = raw copper (Forever has no
+  GetCoinTextureString). Fix on branch money-format (Ledger 1.13.1, NOT
+  shipped, waiting for go): Coins() like AetherItemID's (C_CurrencyInfo /
+  old globals / own g-s-c with coin icons). rewards_test +1.

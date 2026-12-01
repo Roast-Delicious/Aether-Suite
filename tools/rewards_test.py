@@ -119,4 +119,9 @@ check("BEST FOR YOU" not in t and "sells best" in t and "Nothing here beats your
       "nothing beats your gear: the one that sells best")
 L.execute('JUDGE.choice3 = nil; B12.isHighlighted = false; B12:UpdateHighlight(); B12.isHighlighted = true; B12:UpdateHighlight()')
 check("checking..." in texts(), "an item the game hasn't sent yet: checking...")
+# Dec 1 06:43: Forever has no GetCoinTextureString: the card said "1100"
+L.execute('GetCoinTextureString = nil; AetherLedger_Rewards.Toggle(true); B12.isHighlighted = false; B12:UpdateHighlight(); B12.isHighlighted = true; B12:UpdateHighlight()')
+t = texts()
+check(any("45" in x and "UI-SilverIcon" in x and "20" in x and "UI-CopperIcon" in x for x in t) and "4520" not in t,
+      "no coin function in the game: 45 silver 20 copper with coin icons, not 4520")
 print("ALL OK" if ok else "FAILED")
