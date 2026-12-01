@@ -207,7 +207,11 @@ end
 -- SNAPSHOT
 -- ==========================================
 
-local function Snapshot()
+-- atLogout: while you log out the game has already let go of your quest data
+-- (the user's file, Nov 30 20:17: no finished quests, every quest level 0,
+-- no objectives; the same character's /ledger at 03:45 had 200 finished and
+-- real levels). Then keep the last good recording instead of overwriting it.
+local function Snapshot(atLogout)
     AetherLedgerDB = AetherLedgerDB or {}
     AetherLedgerDB.characters = AetherLedgerDB.characters or {}
     local _, class = UnitClass("player")
@@ -222,6 +226,14 @@ local function Snapshot()
         questLog = CollectQuestLog(),
         completed = CollectCompleted(),
     }
+    local old = AetherLedgerDB.characters[CharKey()]
+    if atLogout and old then
+        local levels = false
+        for _, q in ipairs(entry.questLog) do if (q.level or 0) > 0 then levels = true; break end end
+        if (#entry.completed == 0 and #(old.completed or {}) > 0) or (#entry.questLog > 0 and not levels) then
+            return old
+        end
+    end
     AetherLedgerDB.characters[CharKey()] = entry
     return entry
 end
@@ -230,8 +242,11 @@ end
 local function Status()
     local entry = AetherLedgerDB and AetherLedgerDB.characters and AetherLedgerDB.characters[CharKey()]
     if not entry then return "Nothing recorded yet for this character." end
-    return string.format("Last recorded %s: %d quests in your log, %d completed.",
+    local s = string.format("Last recorded %s: %d quests in your log, %d completed.",
         entry.exported or "?", #(entry.questLog or {}), #(entry.completed or {}))
+    -- the game's list of finished quests can come back empty (Dec 1); say so
+    if #(entry.completed or {}) == 0 then s = s .. " (The game's list of finished quests was empty: Ledger asks about each quest instead.)" end
+    return s
 end
 
 -- ==========================================
@@ -340,7 +355,11 @@ local function LogQuests()
         for _, q in ipairs(CollectQuestLog(true)) do   -- leave your collapsed zones alone
             if q.id then
                 local d = DATA[q.id]
-                log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = q.level, done = q.complete == true,
+                -- Forever reports level 0 for quests in the log (user's saved data, Dec 1):
+                -- read as-is, every quest you carry was worth almost no XP to the planner,
+                -- so hubs where you'd hand them in scored next to nothing. Use our data's level.
+                local lvl = (type(q.level) == "number" and q.level > 0) and q.level or (d and d[LEVEL]) or nil
+                log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = lvl, done = q.complete == true,
                                  title = q.title, group = q.group }
             end
         end
@@ -367,13 +386,28 @@ local function Me()
 end
 
 -- extra: quests the route planner pretends you've done (later stops).
+-- Have you finished this quest? The game's full list first; when that's empty
+-- (both characters' saved data showed no finished quests at all, user's
+-- files Dec 1 03:44, so the planner offered quests long done), ask the game
+-- about this one quest. A yes is kept; a no is asked again next time.
+local flagged = {}
+local IsFlagged = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted or IsQuestFlaggedCompleted
+local function Done(id)
+    if (completed and completed[id]) or flagged[id] then return true end
+    if IsFlagged then
+        local ok, yes = pcall(IsFlagged, id)
+        if ok and yes == true then flagged[id] = true; return true end
+    end
+    return false
+end
+
 local function AnyDone(list, extra)
-    for _, id in ipairs(list) do if completed[id] or (extra and extra[id]) then return true end end
+    for _, id in ipairs(list) do if Done(id) or (extra and extra[id]) then return true end end
     return false
 end
 
 local function AllDone(list, extra)
-    for _, id in ipairs(list) do if not (completed[id] or (extra and extra[id])) then return false end end
+    for _, id in ipairs(list) do if not (Done(id) or (extra and extra[id])) then return false end end
     return true
 end
 
@@ -381,15 +415,16 @@ local IsOnQuest = C_QuestLog and C_QuestLog.IsOnQuest
 
 -- Can you pick this quest up right now? low/high: quest level window around yours.
 local function Available(id, d, level, raceID, classID, side, log, low, high, extra)
-    if completed[id] or log[id] or (extra and extra[id]) then return false end
+    if log[id] or (extra and extra[id]) then return false end
     if d[REQ] > level or d[LEVEL] < level - (low or BAND_LOW) or d[LEVEL] > level + (high or BAND_HIGH) then return false end
     if side and d[SIDE] ~= "" and not d[SIDE]:find(side, 1, true) then return false end
     if not HasBit(d[RACES], raceID) or not HasBit(d[CLASSES], classID) then return false end
+    if Done(id) then return false end      -- after the cheap checks: it may ask the game
     if d[PRE_ANY] and not AnyDone(d[PRE_ANY], extra) then return false end
     if d[PRE_ALL] and not AllDone(d[PRE_ALL], extra) then return false end
     if d[NOT_WITH] then
         for _, other in ipairs(d[NOT_WITH]) do
-            if completed[other] or log[other] or (extra and extra[other]) then return false end
+            if Done(other) or log[other] or (extra and extra[other]) then return false end
         end
     end
     -- Quests under a collapsed zone header aren't listed, so ask directly.
@@ -1309,7 +1344,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
             CheckSoon(1)
         end)
     elseif event == "PLAYER_LOGOUT" then
-        pcall(Snapshot)
+        pcall(Snapshot, true)
     elseif event == "QUEST_TURNED_IN" then
         if completed and arg1 then completed[arg1] = true end
         CheckSoon(3)
@@ -1459,6 +1494,7 @@ AetherLedger_Internal = {
 
 AetherLedger_API = {
     Snapshot = function() return Snapshot() end,
+    SnapshotAtLogout = function() return Snapshot(true) end,
     Status = Status,
     Report = Report,
     HubReport = function() return Report(true) end,

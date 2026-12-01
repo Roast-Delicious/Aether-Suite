@@ -2823,3 +2823,23 @@ changes).
   * Waiting from the user: AetherLedger.lua + AetherPathfinder.lua saved
     variables (/ledger, /reload) + Soup's coordinates for the chain-aware
     route comparison.
+- Dec 1 03:44 USER sent SavedVariables AetherLedger.lua + AetherPathfinder.lua
+  (Soup's snapshot is from Nov 30 20:17; no coordinates). Found two planner
+  bugs: (1) "completed" is EMPTY for both characters: CollectCompleted gets
+  nothing from GetAllCompletedQuestIDs/GetQuestsCompleted on Forever, so the
+  planner offered finished quests; (2) quests in the log report level 0, so
+  carried/finished quests were worth ~0 XP and hubs where you hand them in
+  scored nothing. Fix on branch ledger-completed (Ledger 1.12.1, NOT shipped,
+  waiting for go): Done(id) = completed list or C_QuestLog.
+  IsQuestFlaggedCompleted (yes cached), checked after the cheap filters;
+  LogQuests level 0 -> our data's level. /ledger status notes an empty list.
+  ledger_planner_test +2. Asked the user for an in-game check of the API.
+  Offline route comparison isn't possible (map geometry lives in the game):
+  plan a /ledger compare command for the chain-aware scoring instead.
+- Dec 1 03:46 USER resent the files after /ledger + /reload (03:45): Soup now
+  has 200 finished quests and real quest levels. So the empty list / level 0
+  came from the recording taken AT LOGOUT (the game has dropped quest data by
+  then), not from the live data the planner reads 10 s after login. Added on
+  ledger-completed: Snapshot(atLogout) keeps the last good recording when the
+  new one has no finished quests or only level-0 quests. Done()/level-0
+  fallbacks stay as safety nets. Still NOT shipped (waiting for go).
