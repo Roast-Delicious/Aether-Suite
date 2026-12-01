@@ -2923,3 +2923,7 @@ changes).
   = level-bubble color (gray/green/gold/orange/red); elite+ get an upright
   feather at noon; elite "19+"; rare = silver side wings only; rare elite =
   silver wings + gold upright; boss = red ring, gold wings, skull.
+- Dec 1 06:00 USER: rares need a mark other than wings (wings = elite;
+  keep wings on rare elites). Mockup mock/rare_options.py: A silver gem at
+  noon, B silver sparkles (twinkle), C silver halo ring, D turning silver
+  arcs; each also with gold wings for rare elite. Waiting for a pick.
