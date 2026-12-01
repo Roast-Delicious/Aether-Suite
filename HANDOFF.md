@@ -3020,7 +3020,13 @@ changes).
   "UI-QuestPoi*-QuestNumber-SuperTracked" (wow-ui-source 12.1.7
   POIButton.lua), and MapLogRule hides every "-QuestNumber" atlas, so our
   disc never changed. Fix on branch poi-selected (Skins 1.11.1, NOT shipped,
-  waiting for go): PoiSelect inverts the picked marker (gold disc, navy
+  shipped Dec 1 14:50): PoiSelect inverts the picked marker (gold disc, navy
   ring, navy dots/"?"), back on unpick; driven by the SetAtlas hook.
   skins_pass2_test +4. NOT PUSHED: this session's GitHub push was refused
   (add_repo denied); the branch exists only in this session.
+- Dec 1 14:46 USER "go ahead with the build" + video of GitHub settings
+  (account connected, App installed on Roast-Delicious, repo check green;
+  note there are TWO repos, Aether and Aether-Suite; ours is Aether-Suite).
+  add_repo then succeeded on retry. RELEASE SHIPPED Dec 1 14:50: Skins
+  1.11.1 (picked quest marker inverted). Ask in game: click a marker, it
+  should turn gold; does it also follow quest-log clicks and the tracker.

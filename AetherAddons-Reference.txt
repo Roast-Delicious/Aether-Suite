@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (07:25)
+Last updated: December 1, 2026 (14:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -915,6 +915,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   - Quest and gossip pages are navy instead of parchment. In the loot
     window, quest items have a blue edge, and an item that starts a quest
     has a "!" badge: click it to get the quest.
+  - Quest markers on the map and in its quest log are navy discs with
+    a gold ring. The quest you're following (click its marker) turns
+    gold, with a navy ring and mark.
   - Character gear slots get a frame in the item's quality color. Talents
     and spells show their state at a glance: gold for maxed, blue for some
     points or learnable now, gray for locked.
