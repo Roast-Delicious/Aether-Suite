@@ -3061,3 +3061,13 @@ changes).
   flame layer as separate textures moved per frame like the minimap heat).
   Waiting for feedback + go. (Pale band under the ring in the mockup is
   left over from erasing the old chevron, not part of the design.)
+- Dec 1 16:17 USER: "a sword made of flame with a similar effect to the
+  shimmer around the minimap (which still looks wonderful)". Mockup
+  mock/flame_sword.py -> out_flame_sword.gif (minimap, actual + 3x) and
+  out_flame_sword_art.gif (6x): sword silhouette (pointing down, pommel at
+  the ring, pill moved down to RB+49) as a gold glow, two tileable noise
+  layers scrolling up (1x and 2x per 2 s loop, like mm_heat), the outline
+  resampled from below through the noise so tongues lick upward off every
+  edge, pale hot core line (blade, guard, pommel), breathing outer glow,
+  drawn additively like the ring glow. In game: sword mask + mm_heat-style
+  layers (same as the minimap glow code) or a 24-frame flipbook. Waiting.
