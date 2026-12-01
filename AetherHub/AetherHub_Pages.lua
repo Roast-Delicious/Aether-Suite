@@ -657,12 +657,12 @@ BUILDERS.Quests = function(p)
         AddMore(p, "tracker", 5, function()
             InterestCheck(p, "manageTracker")
             InterestCheck(p, "trackerLook")
-            AddCheck(p, "Tooltips beside the quest tracker",
+            AddCheck(p, "Tooltips in the open space left of the meter",
                 function() return (AetherLedgerDB or {}).tooltipSpot ~= false end,
                 function(v)
                     if ((AetherLedgerDB or {}).tooltipSpot ~= false) ~= v then Run("AETHERLEDGER", "tooltip") end
                 end, nil, nil, nil,
-                "Tooltips open just left of the quest tracker instead of in the corner.")
+                "Tooltips open just left of the meter, above the XP bar, instead of in the corner.")
             AddButtons(p, {
                 { "Sort Tracker Now", function() Run("AETHERLEDGER", "sort") end, "Re-sorts the quest tracker right away." },
                 { "Stop Directions", function() Run("AETHERLEDGER", "stop") end, "Ends the directions you're following." },
@@ -844,6 +844,13 @@ BUILDERS.Look = function(p)
                 function() return AetherSkins_CursorGlowSize() end,
                 function(v) AetherSkins_CursorGlowSize(v) end, " px",
                 "How wide the glow is, in screen pixels.")
+        end
+        if AetherSkins_TooltipLook then
+            AddBand(p, "Tooltips", "AetherSkins")
+            AddCheck(p, "Tooltips in the Aether look",
+                function() return AetherSkins_TooltipLook() end,
+                function(v) Run("AETHERSKINS", "tooltip " .. (v and "on" or "off")) end, nil, nil, nil,
+                "Navy tooltips with a blue edge, and a gold name for people and creatures (foes stay red).")
         end
     end
     AddDefaults(p, "Window Look", { "AetherSkins" }, { "minimapHidden", "minimapAngle" }, function()

@@ -2856,3 +2856,10 @@ changes).
   mock/tooltip_style.py: A match reward card (rec), B gold edge, C dark
   glass, D blue name band. Spot: bottom-right corner just left of the
   meter, above the XP bar; grows upward. Waiting for choice + go.
+- Dec 1 04:04 USER: tooltip A + go. SHIPPED Skins 1.10.0 (glow E: 48 real
+  px at 35%, Hub 'Glow size' slider; new AetherSkins_Tooltip.lua: navy +
+  blue edge + glow, gold name + gold line for units, hostile stays red;
+  /skins tooltip; Hub Window Look > Tooltips), Ledger 1.12.2 (default
+  tooltip spot: BOTTOMRIGHT just left of AetherMeterFrame, on top of the
+  XP bar container; falls back to beside the tracker), Hub 1.26.1.
+  Ask in game: glow size, tooltip look on items/units, the new spot.

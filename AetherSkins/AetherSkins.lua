@@ -695,9 +695,14 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         if cmd == "cursor" then on = not on else on = (cmd == "cursor on") end
         if AetherSkins_CursorGlow then AetherSkins_CursorGlow(on) end
         print(PREFIX .. "soft blue glow under your mouse pointer: " .. (on and "on" or "off"))
+    elseif cmd == "tooltip" or cmd == "tooltip on" or cmd == "tooltip off" then
+        local on = AetherSkins_TooltipLook and AetherSkins_TooltipLook()
+        if cmd == "tooltip" then on = not on else on = (cmd == "tooltip on") end
+        if AetherSkins_TooltipLook then AetherSkins_TooltipLook(on) end
+        print(PREFIX .. "tooltips in the Aether look: " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
-        db.mailFly, db.mailRemind, db.cursorGlow, db.cursorSize = nil, nil, nil, nil
+        db.mailFly, db.mailRemind, db.cursorGlow, db.cursorSize, db.tooltipLook = nil, nil, nil, nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
     elseif cmd == "day" or cmd == "night" or cmd == "auto" then

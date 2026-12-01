@@ -49,4 +49,20 @@ L.execute('GameTooltip.forbidden = false; GameTooltip.SetPoint = nil')
 expect("errors are contained", L.eval('(pcall(AetherLedger_TooltipSpot.Place, GameTooltip))'), False)
 L.execute('GameTooltip.SetPoint = function() end')
 expect("the hook itself never errors", L.eval('(pcall(_G.GameTooltip_SetDefaultAnchor, GameTooltip, {}))'), True)
+# Dec 1: the open space left of the meter, above the XP bar
+L.execute(r'''
+local function Box(l, r, t, b, s) return { l=l, r=r, t=t, b=b, s=s, shown=true,
+  IsShown=function(x) return x.shown end, GetLeft=function(x) return x.l end, GetRight=function(x) return x.r end,
+  GetTop=function(x) return x.t end, GetBottom=function(x) return x.b end, GetEffectiveScale=function(x) return x.s end } end
+GameTooltip.SetPoint = function(s, ...) s.points[#s.points + 1] = { ... } end
+AetherMeterFrame = Box(1500, 1700, 120, 20, 0.8)
+MainStatusTrackingBarContainer = Box(600, 1400, 90, 80, 0.8)
+GameTooltip_SetDefaultAnchor(GameTooltip, {})
+''')
+p = pt()
+expect("meter + XP bar -> corner left of the meter, on top of the XP bar", (p[1], p[3], p[4], p[5]), ("BOTTOMRIGHT", "BOTTOMLEFT", 1492, 98))
+L.execute('MainStatusTrackingBarContainer.shown = false; GameTooltip_SetDefaultAnchor(GameTooltip, {})')
+expect("no XP bar -> level with the meter's bottom", pt()[5], 28)
+L.execute('AetherMeterFrame.shown = false; GameTooltip_SetDefaultAnchor(GameTooltip, {})')
+expect("meter hidden -> beside the tracker as before", pt()[1], "RIGHT")
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)
