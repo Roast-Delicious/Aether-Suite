@@ -834,17 +834,6 @@ BUILDERS.Look = function(p)
         function(v) HubDB().minimapHidden = not v; UpdateMinimapButton() end, nil, nil, nil,
         "The Aether button on the edge of your minimap: left-click opens this window, right-click for shortcuts, drag to move it.")
     if IsLoaded("AetherSkins") then
-        AddBand(p, "Mouse pointer", "AetherSkins")
-        AddCheck(p, "Soft blue glow under your mouse pointer",
-            function() return (AetherSkinsDB or {}).cursorGlow ~= false end,
-            function(v) Run("AETHERSKINS", "cursor " .. (v and "on" or "off")) end, nil, nil, nil,
-            "A soft glow under the pointer so it's easy to find. It hides while you turn the camera.")
-        if AetherSkins_CursorGlowSize then
-            AddSlider(p, "Glow size", 24, 128, 8,
-                function() return AetherSkins_CursorGlowSize() end,
-                function(v) AetherSkins_CursorGlowSize(v) end, " px",
-                "How wide the glow is, in screen pixels.")
-        end
         if AetherSkins_TooltipLook then
             AddBand(p, "Tooltips", "AetherSkins")
             AddCheck(p, "Tooltips in the Aether look",

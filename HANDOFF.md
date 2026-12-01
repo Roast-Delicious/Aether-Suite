@@ -2863,3 +2863,15 @@ changes).
   tooltip spot: BOTTOMRIGHT just left of AetherMeterFrame, on top of the
   XP bar container; falls back to beside the tracker), Hub 1.26.1.
   Ask in game: glow size, tooltip look on items/units, the new spot.
+- Dec 1 04:18 USER tested the cursor glow: more distracting than useful,
+  remove it from code and docs. Branch remove-cursor-glow (NOT shipped,
+  waiting for go; push access was denied this session, so it's local only):
+  Skins 1.10.1 (AetherSkins_Cursor.lua + toc line, /skins cursor, the
+  defaults keys gone; one line clears AetherSkinsDB.cursorGlow/cursorSize
+  left by 1.10.0), Hub 1.26.2 (Window Look > Mouse pointer band, check and
+  Glow size slider gone), Media/cursor_glow.tga, tools/gen_cursor_glow.py,
+  mock cursor/glow-size scripts and images removed; test renamed
+  tools/rewards_test.py (glow checks dropped; tooltip_look_test updated).
+  README + Reference updated. 14 tests fail the same way on main
+  (hub_pages_test, itemid_test2/51, names_test2-10, meter_test2,
+  ledger_full_test): pre-existing, not from this change.

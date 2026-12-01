@@ -1,7 +1,7 @@
 # Tooltips in the Aether look (user, Dec 1 04:04, mock/tooltip_style.py A).
 import lupa.lua51 as lupa, sys
 L = lupa.LuaRuntime(unpack_returned_tuples=True)
-src = open('rewards_cursor_test.py').read()
+src = open('rewards_test.py').read()
 L.execute(src[src.index("L.execute(r'''") + 14: src.index("''')")].replace("local M = {}", "M = {}", 1))
 L.execute(r'''
 function M.SetShown(s, v) s.shown = v and true or false end
