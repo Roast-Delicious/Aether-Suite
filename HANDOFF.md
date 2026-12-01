@@ -2849,3 +2849,10 @@ changes).
   128 is in WoW UI units (768 tall), not real pixels: ~240 px on 1440p.
   Mockup mock/glow_size.py (A 80/45%, B 64/35%, C 96/30%, D 48/55%),
   recommended B + Hub size/strength control. Waiting for choice + go.
+- Dec 1 04:00 USER picked glow E (48 real px, 35%): built on branch
+  cursor-glow-e (+ Hub 'Glow size' slider 24-128). Not shipped. Also asked:
+  restyle the general tooltip + move it to the empty space left of the
+  meter, above the XP bar (it overlaps the reward card). Mockup
+  mock/tooltip_style.py: A match reward card (rec), B gold edge, C dark
+  glass, D blue name band. Spot: bottom-right corner just left of the
+  meter, above the XP bar; grows upward. Waiting for choice + go.
