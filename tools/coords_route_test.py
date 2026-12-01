@@ -56,6 +56,21 @@ if mm == 1:
 L.execute('PLAYER.x, PLAYER.y = 0.21, 0.30; Tick()')
 pt = L.eval('RPins(Minimap)[1].point'); d = math.hypot(pt[4], pt[5])
 check(d < 40, "close by: inside the minimap (%.1f from the center)" % d)
+# right-click removes a marker (user, Nov 30 20:15), and it stays off when Ledger plans again
+L.execute('PLAYER.x, PLAYER.y = 0.5, 0.5; SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
+L.execute('local p = RPins(%s)[1]; p.scripts.OnEnter(p)' % canvas)
+check("Right-click to remove" in list(L.eval('LINES').values()), "tooltip: Right-click to remove")
+L.execute('local p = RPins(%s)[1]; p.scripts.OnClick(p, "RightButton"); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()' % canvas)
+nums = [L.eval('RPins(%s)[%d].entry.n' % (canvas, i)) for i in range(1, L.eval('#RPins(%s)' % canvas) + 1)]
+check(nums == [2, 3], "right-click hub 1: gone; 2 and 3 keep their numbers: %s" % nums)
+check(list(L.eval('WENT').values()) == [2], "right-click doesn't start directions")
+L.execute('Tick()')
+check(L.eval('#RPins(Minimap)') == 1 and L.eval('RPins(Minimap)[1].entry.n') == 2, "minimap now shows hub 2")
+L.execute('''AetherCoords_API.SetRoute({
+  { map = 100, x = 0.20, y = 0.30, name = "Freewind Post" },
+  { map = 100, x = 0.70, y = 0.60, name = "Shimmering Flats" } }); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()''')
+nums = [L.eval('RPins(%s)[%d].entry.n' % (canvas, i)) for i in range(1, L.eval('#RPins(%s)' % canvas) + 1)]
+check(nums == [2], "a new plan with the same hub: it stays removed: %s" % nums)
 # cleared
 L.execute('AetherCoords_API.SetRoute({}); Tick(); SHOWNMAP = 50; Tick(); SHOWNMAP = 100; Tick()')
 check(L.eval('#RPins(%s)' % canvas) == 0 and L.eval('#RPins(Minimap)') == 0, "SetRoute({}) clears every marker")

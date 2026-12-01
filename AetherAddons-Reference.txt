@@ -382,7 +382,8 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Numbered markers: your next three hubs show as 1, 2 and 3 on the
     world map (navy discs with gold numbers; 1 is bigger and glows), and
     hub 1 on your minimap too, on its edge when it's further away.
-    Click a marker for directions there. Turn them off with "Number your
+    Click a marker for directions there; right-click one to remove it
+    (until you log out or reload). Turn them all off with "Number your
     next three quest hubs on the map" (Quests & Mobs) or /ledger markers.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
     the most of your quests, and opens a small directions window:

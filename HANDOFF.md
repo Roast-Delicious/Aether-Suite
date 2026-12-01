@@ -2759,3 +2759,9 @@ changes).
   at 55%, 6 full. RELEASE SHIPPED Nov 30: Skins 1.8.1. Layout(): s = 0.343R*f,
   center pulled in by INNER[dir]*0.343R*(1-f) so the inner edge stays put
   (INNER from the art: up/left 0.203, right/down 0.211). skins_minimap_test +1.
+- 20:15 USER (world map screenshot, marker 1 in Westfall): "can't click off
+  numbered waypoint". Fix on branch route-marker-dismiss (Coords 1.4.1, NOT
+  shipped yet, waiting for go): right-click a route marker removes it, like a
+  waypoint; it stays off for that hub (key map:x:y) until logout/reload, even
+  when Ledger replans; the others keep their numbers; the minimap shows the
+  first one left. Tooltip "Right-click to remove". coords_route_test +5.

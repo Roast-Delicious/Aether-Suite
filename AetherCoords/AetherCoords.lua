@@ -447,6 +447,11 @@ end
 -- a little smaller and dimmer. Not saved: Ledger sets them with each plan.
 -- Left-click: directions (Ledger's Go); hover: which hub.
 local route = {}           -- { { map, x, y, n, name, zone, go }, ... }
+-- Right-click a marker to remove it, like a waypoint (user, Nov 30 20:15:
+-- "can't click off numbered waypoint"). It stays off for that hub until you
+-- log out or reload, even when Ledger plans again; the others keep their numbers.
+local dismissed, lastRouteList = {}, nil
+local function RouteKey(e) return format("%d:%.3f:%.3f", e.map or 0, e.x or 0, e.y or 0) end
 local function MakeRoutePin(parent, size)
     local pin = CreateFrame("Button", nil, parent)
     pin.isAetherPin = true
@@ -469,8 +474,15 @@ local function MakeRoutePin(parent, size)
         self.num:SetText(entry.n)
         self:SetAlpha(entry.n == 1 and 1 or 0.8)
     end
-    pin:RegisterForClicks("LeftButtonUp")
-    pin:SetScript("OnClick", function(self) if self.entry and self.entry.go then self.entry.go() end end)
+    pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    pin:SetScript("OnClick", function(self, button)
+        local e = self.entry; if not e then return end
+        if button == "RightButton" then
+            dismissed[RouteKey(e)] = true
+            GameTooltip:Hide()
+            AetherCoords_API.SetRoute(lastRouteList)
+        elseif e.go then e.go() end
+    end)
     pin:SetScript("OnEnter", function(self)
         local e = self.entry; if not e then return end
         GameTooltip:SetOwner(self, self.tooltipAnchor or "ANCHOR_RIGHT")
@@ -479,6 +491,7 @@ local function MakeRoutePin(parent, size)
         local yards = YardsTo(e)
         if yards then GameTooltip:AddLine(format("%d yards away", yards), 0.7, 0.7, 0.7) end
         if e.go then GameTooltip:AddLine("Click for directions", 0.5, 0.5, 0.5) end
+        GameTooltip:AddLine("Right-click to remove", 0.5, 0.5, 0.5)
         GameTooltip:Show()
     end)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -955,10 +968,11 @@ AetherCoords_API = {
     -- AetherLedger's route: a list of { map, x, y, name, go } in order (hub 1
     -- first), or nil/{} to clear. Numbered markers, not saved.
     SetRoute = function(list)
+        lastRouteList = list
         wipe(route)
         for i, e in ipairs(list or {}) do
             if i > 3 then break end
-            if e.map and e.x and e.y then
+            if e.map and e.x and e.y and not dismissed[RouteKey(e)] then
                 route[#route + 1] = { map = e.map, x = e.x, y = e.y, n = i, name = e.name, go = e.go }
             end
         end
