@@ -6,13 +6,22 @@
 -- far its chain goes ("Leads to 2 more quests, up to level 23", from our quest
 -- data). Only for quests in your log: the game gives their rewards. Switch:
 -- AetherLedgerDB.rewardCard (nil = on), /ledger rewards, Hub > Quests & Mobs.
--- Nothing runs on its own: it shows on the tracker's own hover and hides when
--- the mouse leaves.
+-- Dec 1 06:21 (user, option B + key stats, mockup mock/reward_keystats.py):
+--   * it stays open while you move onto it: it closes half a second after
+--     the mouse is off both the quest and the card; hold Alt to keep it open
+--   * point at a reward for its item tooltip (Shift: compare with yours;
+--     Ctrl-click: try it on; Shift-click: link it)
+--   * each item is judged against what you wear by your key stats and their
+--     weights (AetherItemID, Hub > Bags & Items): "12% better" / "71% worse",
+--     "can't use" with the reason, the best choice tagged BEST FOR YOU, and
+--     when nothing beats your gear, the one that sells best
 -- ==========================================
 
 local GOLD, BLUE, GRAY = { 1, 0.69, 0 }, { 0.3, 0.65, 1 }, { 0.63, 0.65, 0.7 }
-local W = 290
-local ICON, ROW = 26, 32
+local W = 330
+local ICON, ROW = 28, 42
+local GRACE = 0.5           -- seconds the card waits after the mouse leaves
+local UP, DOWN, DIM = { 0.35, 0.86, 0.43 }, { 0.92, 0.35, 0.35 }, { 0.43, 0.45, 0.51 }
 
 local function On() return not AetherLedgerDB or AetherLedgerDB.rewardCard ~= false end
 
@@ -31,7 +40,7 @@ local function Build()
     card = CreateFrame("Frame", "AetherLedgerRewardCard", UIParent, "BackdropTemplate")
     card:SetFrameStrata("TOOLTIP")
     card:SetWidth(W)
-    card:EnableMouse(false)
+    card:EnableMouse(true)          -- you can move onto it (Dec 1 06:21)
     if card.SetBackdrop then
         card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
         card:SetBackdropColor(0.055, 0.1, 0.19, 0.95)
@@ -58,15 +67,38 @@ local function Line(i)
     end
     return l
 end
--- an item: icon and name (quality color); also used for headings (no icon)
+-- an item: icon, name (quality color), a second line (slot, type, stats),
+-- the verdict on the right, and a button over it all for the item tooltip;
+-- also used for headings and the footer (no icon)
+local OnRowEnter, OnRowClick
 local function Row(i)
     local r = card.rows[i]
     if not r then
-        r = { icon = card:CreateTexture(nil, "ARTWORK"), name = FS(card, "Regular", 12) }
+        r = { icon = card:CreateTexture(nil, "ARTWORK"), name = FS(card, "Regular", 12),
+              sub = FS(card, "Regular", 11), verdict = FS(card, "Regular", 11) }
         r.icon:SetSize(ICON, ICON); r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
+        r.sub:SetJustifyH("LEFT"); r.sub:SetWordWrap(false); r.verdict:SetJustifyH("RIGHT")
+        local b = CreateFrame("Button", nil, card, "BackdropTemplate")
+        b:SetScript("OnEnter", function(self) if OnRowEnter then OnRowEnter(self) end end)
+        b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+        b:SetScript("OnClick", function(self) if OnRowClick then OnRowClick(self) end end)
+        if b.SetBackdrop then
+            b:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+            b:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 0)
+        end
+        b:Hide()
+        r.button = b
+        -- BEST FOR YOU: a small gold tag on the row's top-right
+        r.tag = card:CreateTexture(nil, "OVERLAY"); r.tag:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+        r.tagText = FS(card, "SemiBold", 9); r.tagText:SetTextColor(0.055, 0.1, 0.19)
+        r.tag:Hide(); r.tagText:Hide()
         card.rows[i] = r
     end
     return r
+end
+local function HideRow(r)
+    for _, k in ipairs({ "icon", "name", "sub", "verdict", "tag", "tagText" }) do r[k]:Hide() end
+    r.button:Hide()
 end
 
 local function Call(f, ...)
@@ -75,21 +107,56 @@ local function Call(f, ...)
     if ok then return a, b, c, d, e, g end
 end
 
--- The rewards the game gives for a quest in your log.
-local function Rewards(id)
+-- The rewards the game gives for a quest in your log. Older game calls read
+-- the quest selected in the log: select it, read, and put the selection back.
+local function Selected(id, fn)
     local Q = C_QuestLog or {}
-    if Q.SetSelectedQuest then Call(Q.SetSelectedQuest, id) end      -- older calls read the selected quest
-    local r = { xp = Call(GetQuestLogRewardXP, id) or 0, money = Call(GetQuestLogRewardMoney, id) or 0,
-                items = {}, choices = {} }
-    for i = 1, Call(GetNumQuestLogRewards, id) or 0 do
-        local name, tex, count, quality = Call(GetQuestLogRewardInfo, i, id)
-        if name then r.items[#r.items + 1] = { name = name, tex = tex, count = count, quality = quality } end
-    end
-    for i = 1, Call(GetNumQuestLogChoices, id, true) or Call(GetNumQuestLogChoices, id) or 0 do
-        local name, tex, count, quality = Call(GetQuestLogChoiceInfo, i, id)
-        if name then r.choices[#r.choices + 1] = { name = name, tex = tex, count = count, quality = quality } end
-    end
+    if Q.SetSelectedQuest then Call(Q.SetSelectedQuest, id); return fn() end
+    local idx = Call(GetQuestLogIndexByID, id)
+    local prev = Call(GetQuestLogSelection)
+    if idx and SelectQuestLogEntry then Call(SelectQuestLogEntry, idx) end
+    local r = fn()
+    if prev and SelectQuestLogEntry then Call(SelectQuestLogEntry, prev) end
     return r
+end
+local function Rewards(id)
+    return Selected(id, function()
+        local r = { xp = Call(GetQuestLogRewardXP, id) or 0, money = Call(GetQuestLogRewardMoney, id) or 0,
+                    items = {}, choices = {} }
+        for i = 1, Call(GetNumQuestLogRewards, id) or 0 do
+            local name, tex, count, quality = Call(GetQuestLogRewardInfo, i, id)
+            if name then r.items[#r.items + 1] = { name = name, tex = tex, count = count, quality = quality,
+                link = Call(GetQuestLogItemLink, "reward", i) } end
+        end
+        for i = 1, Call(GetNumQuestLogChoices, id, true) or Call(GetNumQuestLogChoices, id) or 0 do
+            local name, tex, count, quality = Call(GetQuestLogChoiceInfo, i, id)
+            if name then r.choices[#r.choices + 1] = { name = name, tex = tex, count = count, quality = quality,
+                link = Call(GetQuestLogItemLink, "choice", i) } end
+        end
+        return r
+    end)
+end
+
+-- How an item compares with your gear (AetherItemID's key stats), or nil
+-- while the game hasn't sent the item yet.
+local pending
+local function Judge(it)
+    local KS = AetherItemID_Stats
+    if not (it.link and KS and KS.Judge) then return false end     -- false: nothing to judge
+    local ok, j = pcall(KS.Judge, it.link)
+    if not ok then return false end
+    if j == nil then pending = true end
+    return j
+end
+local function Verdict(j)
+    if j == nil then return "checking...", DIM end
+    if not j then return "", DIM end
+    if not j.usable then return "can't use", DIM end
+    if not j.change or not j.mine then return "", DIM end
+    local pct = math.floor(math.abs(j.change) * 100 + 0.5)
+    if pct == 0 then return "same as yours", GRAY end
+    if j.change > 0 then return pct .. "% better", UP end
+    return pct .. "% worse", DOWN
 end
 
 local function QualityColor(q)
@@ -108,7 +175,10 @@ local function Chain(id)
     end
 end
 
+local currentId, currentBlock, hideAt
+
 local function Fill(id)
+    pending = nil
     local Q = C_QuestLog or {}
     local title = Call(Q.GetTitleForQuestID, id) or (AetherLedger_Data and AetherLedger_Data[id] and AetherLedger_Data[id][1]) or "Quest"
     local idx = Call(Q.GetLogIndexForQuestID, id)
@@ -127,65 +197,141 @@ local function Fill(id)
     end
     if r.xp > 0 then Pair("Experience", (BreakUpLargeNumbers and BreakUpLargeNumbers(r.xp) or r.xp) .. " XP", BLUE) end
     if r.money > 0 then Pair("Money", GetCoinTextureString and GetCoinTextureString(r.money) or tostring(r.money)) end
-    local function Heading(text)
-        nr = nr + 1; local row = Row(nr)
-        row.icon:Hide()
-        row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 14, y - 4); row.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
-        row.name:SetText(text); row.name:SetTextColor(GOLD[1], GOLD[2], GOLD[3]); row.name:Show()
-        y = y - 22
+    local function Text(text, color, gap)
+        nr = nr + 1; local row = Row(nr); HideRow(row)
+        row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 14, y - (gap or 4)); row.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+        row.name:SetText(text); row.name:SetTextColor(color[1], color[2], color[3]); row.name:Show()
+        y = y - 22 - (gap or 4) + 4
+    end
+    -- judge the choices: the best upgrade you can use, else the one that sells best
+    for _, it in ipairs(r.choices) do it.j = Judge(it) end
+    for _, it in ipairs(r.items) do it.j = Judge(it) end
+    local best, sells
+    if #r.choices > 1 then
+        for _, it in ipairs(r.choices) do
+            local j = it.j
+            if j and j.usable and j.change and j.change > 0.005 and (not best or j.score > best.j.score) then best = it end
+        end
+        if not best then
+            local all = true
+            for _, it in ipairs(r.choices) do
+                if it.j == nil then all = false end
+                if it.j and (not sells or (it.j.sell or 0) > (sells.j.sell or 0)) then sells = it end
+            end
+            if not all or not sells or (sells.j.sell or 0) == 0 then sells = nil end
+        end
     end
     local function Items(list)
         for _, it in ipairs(list) do
-            nr = nr + 1; local row = Row(nr)
-            row.icon:ClearAllPoints(); row.icon:SetPoint("TOPLEFT", 14, y); row.icon:SetTexture(it.tex); row.icon:Show()
-            row.name:ClearAllPoints(); row.name:SetPoint("LEFT", row.icon, "RIGHT", 8, 0); row.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+            nr = nr + 1; local row = Row(nr); HideRow(row)
+            local j = it.j
+            local dim = j and not j.usable
+            row.icon:ClearAllPoints(); row.icon:SetPoint("TOPLEFT", 14, y - 2); row.icon:SetTexture(it.tex); row.icon:Show()
+            if row.icon.SetDesaturated then row.icon:SetDesaturated(dim and true or false) end
+            row.icon:SetAlpha(dim and 0.5 or 1)
+            row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, 1); row.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
             row.name:SetText(it.name .. ((it.count and it.count > 1) and (" x" .. it.count) or ""))
-            row.name:SetTextColor(QualityColor(it.quality)); row.name:Show()
+            local qr, qg, qb = QualityColor(it.quality)
+            if dim then qr, qg, qb = qr * 0.5, qg * 0.5, qb * 0.5 end
+            row.name:SetTextColor(qr, qg, qb); row.name:Show()
+            -- second line: slot, type and stats, or why you can't use it
+            local parts = {}
+            if j then
+                if j.slot then parts[#parts + 1] = j.slot end
+                if j.kind and j.kind ~= j.slot then parts[#parts + 1] = j.kind end
+                if j.statsText and j.statsText ~= "" then parts[#parts + 1] = j.statsText end
+                if not j.usable and j.reason then parts = { "Can't use yet: " .. j.reason } end
+            elseif j == nil then parts[1] = "stats not seen yet"
+            end
+            row.sub:ClearAllPoints(); row.sub:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -15); row.sub:SetPoint("RIGHT", card, "RIGHT", -96, 0)
+            row.sub:SetText(table.concat(parts, "  ·  ")); row.sub:SetTextColor(dim and DIM[1] or GRAY[1], dim and DIM[2] or GRAY[2], dim and DIM[3] or GRAY[3])
+            row.sub:SetShown(#parts > 0)
+            local vt, vc = Verdict(j)
+            if it == sells then vt, vc = "sells best", BLUE end
+            row.verdict:ClearAllPoints(); row.verdict:SetPoint("TOPRIGHT", card, "TOPLEFT", W - 14, y - 17)
+            row.verdict:SetText(vt); row.verdict:SetTextColor(vc[1], vc[2], vc[3]); row.verdict:SetShown(vt ~= "")
+            -- the hover button over the row, gold-edged for the best choice
+            local b = row.button
+            b:ClearAllPoints(); b:SetPoint("TOPLEFT", card, "TOPLEFT", 8, y + 3); b:SetPoint("RIGHT", card, "RIGHT", -8, 0)
+            b:SetHeight(ROW - 2); b.link = it.link; b:Show()
+            if b.SetBackdropBorderColor then b:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], it == best and 1 or 0) end
+            if it == best then
+                row.tagText:SetText("BEST FOR YOU")
+                local tw = (row.tagText.GetStringWidth and row.tagText:GetStringWidth()) or 64
+                row.tag:ClearAllPoints(); row.tag:SetPoint("TOPRIGHT", card, "TOPLEFT", W - 12, y + 1); row.tag:SetSize(tw + 10, 13)
+                row.tagText:ClearAllPoints(); row.tagText:SetPoint("CENTER", row.tag, "CENTER", 0, 0)
+                row.tag:Show(); row.tagText:Show()
+            end
             y = y - ROW
         end
     end
-    if #r.choices > 0 then Heading(#r.choices > 1 and "Choose one:" or "You'll get:"); Items(r.choices) end
-    if #r.items > 0 then Heading(#r.choices > 0 and "You'll also get:" or "You'll get:"); Items(r.items) end
+    if #r.choices > 0 then Text(#r.choices > 1 and "Choose one:" or "You'll get:", GOLD); Items(r.choices) end
+    if #r.items > 0 then Text(#r.choices > 0 and "You'll also get:" or "You'll get:", GOLD); Items(r.items) end
     if r.xp == 0 and r.money == 0 and #r.items == 0 and #r.choices == 0 then Pair("Rewards", "none listed") end
+    if sells then Text("Nothing here beats your gear: take the one that sells best.", BLUE, 6) end
     local chain = Chain(id)
-    nr = nr + 1; local foot = Row(nr); foot.icon:Hide()
-    if chain then
-        foot.name:ClearAllPoints(); foot.name:SetPoint("TOPLEFT", 14, y - 6); foot.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
-        foot.name:SetText(chain); foot.name:SetTextColor(BLUE[1], BLUE[2], BLUE[3]); foot.name:Show()
-        y = y - 26
-    else
-        foot.name:Hide()
-    end
+    if chain then Text(chain, BLUE, 6) end
     for i = nl + 1, #card.lines do card.lines[i].left:Hide(); card.lines[i].right:Hide() end
-    for i = nr + 1, #card.rows do card.rows[i].icon:Hide(); card.rows[i].name:Hide() end
-    card:SetHeight(-y + 8)
+    for i = nr + 1, #card.rows do HideRow(card.rows[i]) end
+    card:SetHeight(-y + 10)
+end
+
+-- point at a reward: its tooltip; Shift compares with yours
+OnRowEnter = function(b)
+    if not (b.link and GameTooltip) then return end
+    GameTooltip:SetOwner(b, "ANCHOR_LEFT")
+    pcall(GameTooltip.SetHyperlink, GameTooltip, b.link)
+    if IsShiftKeyDown and IsShiftKeyDown() and GameTooltip_ShowCompareItem then pcall(GameTooltip_ShowCompareItem, GameTooltip) end
+    GameTooltip:Show()
+end
+-- Ctrl-click tries it on, Shift-click links it (the game's own handling)
+OnRowClick = function(b)
+    if b.link and HandleModifiedItemClick then pcall(HandleModifiedItemClick, b.link) end
+end
+
+local function Hide()
+    if card then card:Hide() end
+    currentId, currentBlock, hideAt = nil, nil, nil
+end
+
+-- open while the mouse is on the quest or the card, or Alt is held
+local function KeepOpen()
+    if IsAltKeyDown and IsAltKeyDown() then return true end
+    if card.IsMouseOver and card:IsMouseOver() then return true end
+    return currentBlock ~= nil and currentBlock.isHighlighted == true
+end
+local function Tick()
+    if not (card and card:IsShown()) then return end
+    if KeepOpen() then hideAt = nil; return end
+    local now = GetTime and GetTime() or 0
+    hideAt = hideAt or (now + GRACE)
+    if now >= hideAt then Hide() end
 end
 
 local function ShowFor(block)
     local id = tonumber(block.id)
-    if not (On() and id) then return end
-    if C_QuestLog and C_QuestLog.GetLogIndexForQuestID and not Call(C_QuestLog.GetLogIndexForQuestID, id) then return end
-    if not card then Build() end
+    local inLog = id and not (C_QuestLog and C_QuestLog.GetLogIndexForQuestID and not Call(C_QuestLog.GetLogIndexForQuestID, id))
+    if not (On() and inLog) then Hide(); return end
+    if not card then Build(); card:SetScript("OnUpdate", function() pcall(Tick) end) end
+    currentId, currentBlock, hideAt = id, block, nil
     Fill(id)
     card:ClearAllPoints()
-    -- beside the game's own tooltip when it's showing for this quest, else beside the tracker
-    if GameTooltip and GameTooltip:IsShown() and GameTooltip:GetOwner() == block then
-        card:SetPoint("TOPRIGHT", GameTooltip, "TOPLEFT", -6, 0)
-    else
-        card:SetPoint("TOPRIGHT", block, "TOPLEFT", -40, 4)
-    end
+    -- right against the quest line, so the mouse crosses straight onto it
+    card:SetPoint("TOPRIGHT", block, "TOPLEFT", -4, 4)
     card:Show()
 end
-local function Hide() if card then card:Hide() end end
 
 local hooked = setmetatable({}, { __mode = "k" })
 local function Hook(block)
     if hooked[block] or not block.UpdateHighlight then return end
     hooked[block] = true
     hooksecurefunc(block, "UpdateHighlight", function(self)
-        if self.isHighlighted then pcall(ShowFor, self) else Hide() end
+        if self.isHighlighted then pcall(ShowFor, self)
+        elseif self == currentBlock and card and card:IsShown() then
+            hideAt = (GetTime and GetTime() or 0) + GRACE        -- wait: you may be moving onto the card
+        end
     end)
-    if block.HookScript then block:HookScript("OnHide", Hide) end
+    if block.HookScript then block:HookScript("OnHide", function(self) if self == currentBlock then Hide() end end) end
 end
 local function HookModule(module)
     local blocks = module and module.usedBlocks
@@ -215,8 +361,16 @@ local function Install()
 end
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN"); ev:RegisterEvent("ADDON_LOADED")
+ev:RegisterEvent("GET_ITEM_INFO_RECEIVED"); ev:RegisterEvent("MODIFIER_STATE_CHANGED")
 ev:SetScript("OnEvent", function(_, event, name)
-    if event == "PLAYER_LOGIN" or name == "Blizzard_ObjectiveTracker" then pcall(Install) end
+    if event == "GET_ITEM_INFO_RECEIVED" then
+        -- an item the card was waiting for: fill its stats in
+        if pending and card and card:IsShown() and currentId then pcall(Fill, currentId) end
+    elseif event == "MODIFIER_STATE_CHANGED" then
+        -- Shift pressed or let go over a reward: show or drop the comparison
+        local owner = GameTooltip and GameTooltip.GetOwner and GameTooltip:GetOwner()
+        if owner and owner.link and card and owner:GetParent() == card then pcall(OnRowEnter, owner) end
+    elseif event == "PLAYER_LOGIN" or name == "Blizzard_ObjectiveTracker" then pcall(Install) end
 end)
 
 AetherLedger_Rewards = { ShowFor = ShowFor, Hide = Hide, Install = Install,

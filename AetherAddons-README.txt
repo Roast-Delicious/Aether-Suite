@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 1, 2026 (05:10)
+Last updated: December 1, 2026 (06:40)
 
 Aether is a set of twelve addons for World of Warcraft: Forever that share
 one look and one settings window. You get a damage meter, cleaner action
@@ -13,7 +13,7 @@ every setting lives.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.26.2    The settings window. The other addons
+  AetherHub          1.27.0    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.12   Damage and healing meter
   AetherBars         1.14.7    Clean action bars, a cooldown glow, and
@@ -23,15 +23,15 @@ every setting lives.
                                mailboxes on your maps
   AetherMarks        1.6.15    Colors quest and rare mobs, and alerts
                                you to rares
-  AetherItemID       1.2.3     Shows what an item is for when you
+  AetherItemID       1.3.0     Shows what an item is for when you
                                hover it
-  AetherLedger       1.12.3    Plans your quest route, and tells you
+  AetherLedger       1.13.0    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.6.8     Your bags in one window, sorted into
                                sections
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your bars
-  AetherFrames       1.14.11   Player, pet, target and party frames
+  AetherFrames       1.15.0    Player, pet, target and party frames
   AetherSkins        1.10.1    The Aether look for Blizzard's windows
                                and the minimap
 

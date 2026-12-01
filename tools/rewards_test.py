@@ -1,4 +1,5 @@
-# Tracker reward card (user, Dec 1 03:38, option A)
+# Tracker reward card (user, Dec 1 03:38, option A); Dec 1 06:21: it stays
+# open while you move onto it (option B) and judges items by your key stats.
 # Light mocks.
 import lupa
 L = lupa.LuaRuntime(unpack_returned_tuples=True)
@@ -22,12 +23,14 @@ function M.ClearAllPoints(s) s.pts = {} end
 function M.Show(s) s.shown = true end
 function M.Hide(s) s.shown = false end
 function M.IsShown(s) return s.shown end
+function M.SetShown(s, v) s.shown = v and true or false end
 function M.SetScript(s, k, f) s.scripts[k] = f end
 function M.HookScript(s, k, f) s.scripts[k] = f end
 function M.GetEffectiveScale() return 0.8 end
 function M.RegisterEvent() end
 CreateFrame = function(kind, name, parent) local f = New(parent); if name then _G[name] = f end; return f end
 UIParent = New()
+NOW = 100; GetTime = function() return NOW end
 hooksecurefunc = function(t, k, f) local o = t[k]; t[k] = function(...) local r = o(...); f(...); return r end end
 ''')
 # ---- the reward card
@@ -75,7 +78,20 @@ qual = {o.text: tuple(o.color.values()) for o in card.kids.values() if o.text in
 check(qual.get("Militia Gloves") == (0.12, 1, 0) and qual.get("Militia Staff") == (0, 0.44, 0.87), "item names in their quality color")
 check(L.eval('AetherLedgerRewardCard.pts[1][1] == "TOPRIGHT" and AetherLedgerRewardCard.pts[1][2] == B12 and AetherLedgerRewardCard.pts[1][3] == "TOPLEFT"'), "left of the tracker, level with the quest")
 L.execute('B12.isHighlighted = false; B12:UpdateHighlight()')
-check(not card.shown, "mouse leaves: the card hides")
+def tick(dt):
+    L.execute('NOW = NOW + %f; local c = AetherLedgerRewardCard; if c.scripts.OnUpdate then c.scripts.OnUpdate(c, %f) end' % (dt, dt))
+tick(0.2)
+check(card.shown, "mouse leaves the quest: the card waits (you may be moving onto it)")
+L.execute('function AetherLedgerRewardCard:IsMouseOver() return OVER end; OVER = true')
+tick(1.0)
+check(card.shown, "mouse on the card: it stays open")
+L.execute('OVER = false; ALT = true; IsAltKeyDown = function() return ALT end')
+tick(2.0)
+check(card.shown, "Alt held: it stays open")
+L.execute('ALT = false')
+tick(0.3); check(card.shown, "... then half a second's grace")
+tick(0.6)
+check(not card.shown, "mouse off the quest and the card: the card hides")
 L.execute('B99.isHighlighted = true; B99:UpdateHighlight()')
 t = texts()
 check("Rewards" in t and "none listed" in t and not any(x.startswith("Leads to") for x in t), "no rewards, no chain: says so, no chain line")
@@ -83,4 +99,24 @@ L.execute('B99.isHighlighted = false; B99:UpdateHighlight(); B5.isHighlighted = 
 check(not card.shown, "a quest not in your log: no card")
 L.execute('B5.isHighlighted = false; B5:UpdateHighlight(); AetherLedger_Rewards.Toggle(false); B12.isHighlighted = true; B12:UpdateHighlight()')
 check(not card.shown and L.eval('AetherLedgerDB.rewardCard') is False, "switched off: no card")
+# ---- key stats (Dec 1 06:21): items judged against your gear
+L.execute(r"""
+AetherLedger_Rewards.Toggle(true)
+GetQuestLogItemLink = function(kind, i) return kind .. i end
+JUDGE = { choice1 = { usable = true, score = 5, mine = 4, change = 0.25, slot = "Hands", kind = "Leather", statsText = "+3 Agi", sell = 50 },
+          choice2 = { usable = false, reason = "Mail", score = 9, mine = 4, change = 1.2, slot = "Feet", kind = "Mail", statsText = "+3 Sta", sell = 90 },
+          choice3 = { usable = true, score = 2, mine = 6, change = -0.67, slot = "Two-Hand", kind = "Staff", statsText = "+2 Int", sell = 30 } }
+AetherItemID_Stats = { Judge = function(link) return JUDGE[link] end }
+B12.isHighlighted = true; B12:UpdateHighlight()
+""")
+t = texts()
+check("25% better" in t and "can't use" in t and "67% worse" in t, "verdicts: better / can't use / worse")
+check("BEST FOR YOU" in t, "the best usable upgrade is tagged")
+check(any(x.startswith("Can't use yet: Mail") for x in t), "why you can't use one")
+L.execute('JUDGE.choice1.change = -0.1; B12.isHighlighted = false; B12:UpdateHighlight(); B12.isHighlighted = true; B12:UpdateHighlight()')
+t = texts()
+check("BEST FOR YOU" not in t and "sells best" in t and "Nothing here beats your gear: take the one that sells best." in t,
+      "nothing beats your gear: the one that sells best")
+L.execute('JUDGE.choice3 = nil; B12.isHighlighted = false; B12:UpdateHighlight(); B12.isHighlighted = true; B12:UpdateHighlight()')
+check("checking..." in texts(), "an item the game hasn't sent yet: checking...")
 print("ALL OK" if ok else "FAILED")

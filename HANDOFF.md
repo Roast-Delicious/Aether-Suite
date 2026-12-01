@@ -2953,3 +2953,29 @@ changes).
   wings + upright gold feather + "+"; rare = gold crown w/ navy jewel; rare
   elite = gold side wings + crown in the middle; boss = red ring, wings +
   upright, skull badge. Waiting for go.
+- Dec 1 06:21 USER "wrap everything in the same build, go ahead":
+  * Frames 1.15.0: no chevrons on any unit frame (Chevron() and sideChev
+    gone). Target + target-of-target: f.marks (wings BORDER 6, upright
+    BORDER 7, crown OVERLAY 4; MARK_SCALE 2.0 x crest, centered) and
+    badge.skull; UpdateInfo: mob ring (crestBlue) = level color (boss red,
+    players blue); elite/rareelite/worldboss wings; elite/boss upright;
+    rare/rareelite crown; worldboss skull, no number. Art
+    tools/gen_unit_marks.py -> mark_wings/upright/crown, badge_skull.tga.
+    Test frames_marks_test.py; chev3d_test + frames_party_test updated.
+  * ItemID 1.3.0: weights per key stat per character (statWeights; High 1,
+    Med 0.5, Low 0.2; class High list, else str/int/spi Low, rest Med);
+    armor 0.02/pt; crit/hit % x10. Judge(link) via hidden scan tooltip
+    (AetherItemIDScanTip): stats, red line = can't-use reason, right column
+    = type; vs equipped by slot (rings/trinkets: weaker; 2H: MH+OH);
+    enchants count; set-bonus "(n) Set:", Use:, Chance on hit lines skipped.
+    Hub 1.27.0: High/Medium/Low choice per ticked stat (Bags & Items).
+  * Ledger 1.13.0 reward card: mouse on, anchored TOPRIGHT->block TOPLEFT
+    -4/+4, closes GRACE 0.5 s after the mouse is off both (Alt keeps it),
+    row buttons: item tooltip (Shift compare, MODIFIER_STATE_CHANGED),
+    HandleModifiedItemClick; verdicts, BEST FOR YOU (gold tag + edge),
+    "sells best" + footer, "checking..." (GET_ITEM_INFO_RECEIVED refills).
+    Rewards() selects the quest (SetSelectedQuest or SelectQuestLogEntry,
+    restored) and reads GetQuestLogItemLink.
+  RELEASE SHIPPED Dec 1 06:40. Ask in game: marks on real elites/rares,
+  ring colors, the card's grace/Alt, tooltips, scores vs the Blizzard
+  comparison.
