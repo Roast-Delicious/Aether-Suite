@@ -164,4 +164,15 @@ E("QUEST_DETAIL"); E("QUEST_ACCEPTED",702); RUN()
 expect("shared quest: still learned", ev('AetherLedgerDB.learned.quests[702] ~= nil'), True)
 expect("shared quest: the player isn't the giver", ev('AetherLedgerDB.learned.quests[702].giver'), None)
 expect("shared quest: no giver entry", ev('AetherLedger_Data[702] == nil'), True)
+# Dec 1 05:01: a finished delivery's hand-in, from where the map marks it,
+# on another zone of the same continent ("Trek to Ashenvale" from Auberdine).
+L.execute(r"""
+TALK=nil
+C_Map.GetMapInfo=function(m) if m==1415 then return {mapType=2, parentMapID=947} end return {mapType=3, parentMapID=1415} end
+C_Map.GetMapChildrenInfo=function(m) if m==1415 then return {{mapID=1436},{mapID=1437}} end return {} end
+LOG={ {"Westfall",nil,nil,true}, {"Trek Away",19,nil,false,nil,1,nil,801} }
+ONMAP[1436]={}; ONMAP[1437]={ {questID=801, x=0.25, y=0.40} }
+NOW=500; E("PLAYER_LOGIN"); RUN()
+""")
+expect("finished delivery: hand-in learned from the other zone's map", ev('AetherLedger_Plan[801] and (AetherLedger_Plan[801][5]..","..AetherLedger_Plan[801][6]..","..AetherLedger_Plan[801][7])'), "1437,25,40")
 print("ALL OK" if ok else "SOME FAILED")

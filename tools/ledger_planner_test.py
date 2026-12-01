@@ -125,6 +125,23 @@ r = route()
 stop = [x for x in r if x.ready == 2 and x.map == 102]
 expect("finished quests with no known hand-in count at their giver", (len(stop) == 1, stop[0].ready if stop else None), (True, 2))
 L.execute('LOG={}; AetherLedger_Data[40]=nil; AetherLedger_Data[41]=nil')
+# Dec 1 05:01 (user): Auberdine said "2 to turn in" for two finished
+# deliveries handed in over in Ashenvale. A quest whose objective names
+# another zone isn't counted back at its giver.
+L.execute(r"""
+SEL=0; SelectQuestLogEntry=function(i) SEL=i end; GetQuestLogSelection=function() return SEL end
+OBJ={[2]="Bring the crate to Rex.", [3]="Find Rex's cousin in Zone A."}
+GetQuestLogQuestText=function() return "Some story.", OBJ[SEL] end
+C_Map.GetMapChildrenInfo=function(m) if m==1414 then return {{mapID=101,name="Zone A"},{mapID=102,name="Zone B"},{mapID=103,name="Far Zone"}} end return {} end
+AetherLedger_Data[40]={"Ready Far",14,19,102,20,20,"Rex","A",0,0,19,1}; AetherLedger_Data[41]={"Ready Too",14,19,102,20.5,20,"Rex","A",0,0,19,1}
+LOG={ {"Zone B",nil,nil,true}, {"Ready Far",19,nil,false,nil,1,nil,40}, {"Ready Too",19,nil,false,nil,1,nil,41} }
+""")
+r = route()
+expect("no stop counts both at the giver", any(x.map == 102 and x.ready >= 2 for x in r), False)
+expect("the delivery is seen as handed in in Zone A; the other stays at its giver",
+       (L.eval("AetherLedger_Internal.TurnElsewhere(41,102,3)"), L.eval("AetherLedger_Internal.TurnElsewhere(40,102,2)")), (101, False))
+expect("the quest log selection is put back", L.eval('SEL'), 0)
+L.execute('LOG={}; AetherLedger_Data[40]=nil; AetherLedger_Data[41]=nil; SelectQuestLogEntry=nil; GetQuestLogQuestText=nil')
 # Nov 30 13:15 (user): Soup is "High Order Skyborne", race 95. The data marks
 # Alliance quests with race bits 1,3,4,7 and 33 (Skyborne); read as-is no
 # Alliance quest was open to her. A quest with that real mask must be open.

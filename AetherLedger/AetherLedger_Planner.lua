@@ -132,9 +132,12 @@ local function Gather(sim)
             -- game gives no waypoint): most are handed in where they were
             -- picked up, so use the giver's spot. (User, Nov 30 11:56: two
             -- finished Lakeshire quests and still "No quests nearby".)
+            -- Not when its objective names another zone ("Find Raene Wolfrunner in
+            -- Ashenvale."): that's a delivery, handed in over there (Dec 1 05:01).
             if not at then
                 local d = DATA[id]
-                if d and d[F.MAP] and d[F.MAP] ~= 0 and d[F.X] and d[F.Y] then
+                if d and d[F.MAP] and d[F.MAP] ~= 0 and d[F.X] and d[F.Y]
+                        and not (In.TurnElsewhere and In.TurnElsewhere(id, d[F.MAP], q.index)) then
                     at = Spot(d[F.MAP], d[F.X] / 100, d[F.Y] / 100)
                 end
             end

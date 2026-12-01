@@ -2876,3 +2876,34 @@ changes).
   (hub_pages_test, itemid_test2/51, names_test2-10, meter_test2,
   ledger_full_test): pre-existing, not from this change.
 - RELEASE SHIPPED Dec 1 04:45 (user "go"; merged remove-cursor-glow): Skins 1.10.1, Hub 1.26.2.
+- Dec 1 05:01 USER (flight map, Hub route, Darkshore map, Gershala reward
+  screenshots): (1) the flight-map stop glow is a green square -> make it
+  ours, round. (2) Route says Auberdine "2 to turn in"; the map shows none.
+  Cause: learned quests (not in our data) with no known hand-in fall back to
+  the giver's spot (Nov 30 Lakeshire rule), wrong for deliveries like "Trek
+  to Ashenvale" picked up in Auberdine. Branch route-fixes (Ledger 1.12.3,
+  NOT shipped, waiting for go): TurnElsewhere(id, giverMap, logIndex) reads
+  the objective line (SelectQuestLogEntry + GetQuestLogQuestText, selection
+  restored, cached) and skips the giver fallback when it names another zone
+  of Kalimdor/EK; Learn also learns finished quests' hand-in spots from
+  GetQuestsOnMap on every zone of the continent. Flight glow: wp_glow + 
+  wp_ring in Aether gold, pulse 0.9 s to 35% (like waypoint stars); chat
+  "fly to" name in gold; "your stop glows gold". Tests +3 planner, +1 learn.
+  Also from the user: route markers faded by default, solid on hover, with
+  route info in the tooltip (mockup next, on these screenshots); reward card
+  option B (stays open while you move onto it) + key-stat weights (High/Med/
+  Low), "Best for you", upgrade %, not-usable reasons, best-sell fallback.
+  Mockup mock/route_markers_fade.py (world 50% faded + hover tooltip with
+  route info; minimap 40%; flight glow round gold). Waiting for choice + go.
+- Dec 1 05:10 USER "go ahead with build": added the faded markers to
+  route-fixes: Coords 1.6.0 (FADED 0.5 for waypoint stars + route marker 1
+  on the world map, FADED_LOW 0.4 for markers 2-3, the minimap route
+  marker and off-edge minimap stars; HOVER_ALPHA 1 = solid while pointed
+  at; HitMiddle: SetHitRectInsets 22% each side), Ledger PushMarkers passes
+  summary (P.Summary) + after ("Then: <words> to <next>, <minutes>") for
+  the tooltip. coords_route_test updated to the new rule.
+- RELEASE SHIPPED Dec 1 05:10 (merged route-fixes): Ledger 1.12.3,
+  Coords 1.6.0. Ask in game: faded level, hover tooltip, flight-map gold
+  glow, Auberdine no longer "2 to turn in", hand-ins learned from the map.
+  Still open: reward card B + key-stat weights (needs Beetle Clasps
+  tooltip for the mockup).

@@ -336,6 +336,51 @@ local function ScanObjectives(force)
             Changed(id)
         end
     end
+    -- Finished quests with no known turn-in: the map marks where they're
+    -- handed in. Look on every zone of this continent, since a delivery is
+    -- usually handed in somewhere else (Dec 1 05:01: "Trek to Ashenvale").
+    local turnWanted
+    for id, q in pairs(log) do
+        local r = DB().quests[id]
+        local p = PLAN[id]
+        if q.complete and Gap(id) and not (r and r.turn) and (not p or (p[5] or 0) == 0) then
+            turnWanted = turnWanted or {}; turnWanted[id] = q
+        end
+    end
+    if turnWanted then
+        local maps, here = {}, C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+        local m = here
+        for _ = 1, 4 do
+            if not m then break end
+            maps[#maps + 1] = m
+            local mi = C_Map.GetMapInfo and C_Map.GetMapInfo(m)
+            if mi and mi.mapType and mi.mapType <= 2 then
+                if C_Map.GetMapChildrenInfo then
+                    local ok, kids = pcall(C_Map.GetMapChildrenInfo, m, 3)
+                    if ok and type(kids) == "table" then
+                        for _, k in ipairs(kids) do if k.mapID ~= here then maps[#maps + 1] = k.mapID end end
+                    end
+                end
+                break
+            end
+            m = mi and mi.parentMapID
+        end
+        for _, map in ipairs(maps) do
+            local ok, list = pcall(Q.GetQuestsOnMap, map)
+            if ok and type(list) == "table" then
+                for _, info in ipairs(list) do
+                    local id = info.questID
+                    if id and turnWanted[id] and type(info.x) == "number" and type(info.y) == "number" and info.x > 0 then
+                        local r = Record(id)
+                        FromLog(r, id, turnWanted[id])
+                        r.turn = { map, math.floor(info.x * 1000 + 0.5) / 10, math.floor(info.y * 1000 + 0.5) / 10 }
+                        turnWanted[id] = nil
+                        Changed(id)
+                    end
+                end
+            end
+        end
+    end
     if not wanted then return end
     local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     for _ = 1, 3 do
