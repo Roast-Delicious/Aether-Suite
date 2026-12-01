@@ -2947,3 +2947,9 @@ changes).
   06:16 USER: flat art, navy + gold crown -> rare_crown.py crown_flat: A navy
   body, thick gold edge, gold ball tips, gold band line; B gold body, navy
   edge, navy band. out_rare_crown_flat*.png. Waiting.
+  06:18 USER picked: the curved gold crown (06:15 design) + a NAVY jewel in
+  the middle of the band -> out_rare_crown_jewel*.png. Final unit-frame plan:
+  no chevrons on any frame; target ring = level-bubble color; elite = gold
+  wings + upright gold feather + "+"; rare = gold crown w/ navy jewel; rare
+  elite = gold side wings + crown in the middle; boss = red ring, wings +
+  upright, skull badge. Waiting for go.

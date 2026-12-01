@@ -27,8 +27,14 @@ def crown(im, col, dark):
     d.polygon(S(bottom + band_top[::-1]), fill=dark + (255,))            # curved band
     for tx, ty in balls:
         r = 2.6; d.ellipse(((tx - r) * SS, (ty - r) * SS, (tx + r) * SS, (ty + r) * SS), fill=col + (255,))
+    if JEWEL:   # Dec 1 06:18: a navy jewel in the middle of the band
+        jx, jy = x, arc_y(x, 2.4); r = 2.9
+        d.ellipse(((jx - r - 1.1) * SS, (jy - r - 1.1) * SS, (jx + r + 1.1) * SS, (jy + r + 1.1) * SS), fill=NAVY + (255,))
+        d.ellipse(((jx - r) * SS, (jy - r) * SS, (jx + r) * SS, (jy + r) * SS), fill=(30, 58, 104, 255))
+        d.ellipse(((jx - r * 0.55) * SS, (jy - r * 0.75) * SS, (jx + r * 0.05) * SS, (jy - r * 0.15) * SS), fill=(110, 160, 225, 255))   # glint
     return done(im, L)
 
+JEWEL = False
 
 # Dec 1 06:16: flat art, navy and gold (like the waypoint star: navy disc,
 # gold ring). A: navy crown with a gold outline and gold ball tips.
@@ -88,3 +94,23 @@ out = Image.new('RGBA', (full.size[0], full.size[1] + 36), (8, 12, 22, 255)); ou
 ImageDraw.Draw(out).text((12, 6), 'Actual size: rare target, navy crown with gold edge', font=ImageFont.truetype(FS, 22), fill=GOLD)
 out.save('out_rare_crown_flat_actual.png')
 print('ok')
+
+# Dec 1 06:18: the curved gold crown (06:15) with a navy jewel
+JEWEL = True
+GOLD_D = (196, 128, 0)
+def scene6(elite, diff='green'):
+    im = clean.copy()
+    if elite: im = wings(im, TARGET, GOLD)
+    im = ring(im, TARGET, DIFF[diff], width=3.2, navy=True)
+    im = crown(im, GOLD, GOLD_D)
+    lvl = {'green': '19', 'orange': '26', 'red': '28'}[diff]
+    return badge(im, TARGET, DIFF[diff], lvl + ('+' if elite else ''))
+grid([P(scene6(False), 'Rare', 'Gold crown, navy jewel'),
+      P(scene6(True), 'Rare elite', 'Crown between the gold wings'),
+      P(scene6(False, 'red'), 'Rare, red level', ''),
+      P(scene6(True, 'orange'), 'Rare elite, orange level', '')], 4, 'out_rare_crown_jewel.png')
+full = scene6(False).crop((40, 100, 943, 390))
+out = Image.new('RGBA', (full.size[0], full.size[1] + 36), (8, 12, 22, 255)); out.alpha_composite(full, (0, 36))
+ImageDraw.Draw(out).text((12, 6), 'Actual size: rare target, gold crown with jewel', font=ImageFont.truetype(FS, 22), fill=GOLD)
+out.save('out_rare_crown_jewel_actual.png')
+print('ok2')
