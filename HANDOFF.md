@@ -3030,3 +3030,9 @@ changes).
   add_repo then succeeded on retry. RELEASE SHIPPED Dec 1 14:50: Skins
   1.11.1 (picked quest marker inverted). Ask in game: click a marker, it
   should turn gold; does it also follow quest-log clicks and the tracker.
+- Dec 1 15:45 USER (screenshot refs/xp_percent_src.png): replace the XP bar's
+  top chevron with a small gold percentage (progress to next level). Mockup
+  mock/xp_percent.py -> out_xp_percent.png: A plain gold "34%" (dark
+  outline), B navy pill + gold edge, C gold "34%" + short gold tick to the
+  mark, D one decimal "34.1%". Bottom chevron kept. My pick A. Waiting for
+  a pick + go.
