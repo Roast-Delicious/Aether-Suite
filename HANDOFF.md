@@ -2933,3 +2933,5 @@ changes).
   ring every few s). Waiting for a pick.
   06:04 USER: try stardust below the ring, in gold -> mock/rare_stardust_gold.py
   (48 gold specks on the lower arc, level bubble kept clear). Waiting.
+  06:07 USER: sparkles all around the circle -> mock/rare_sparkles_around.py
+  (80 gold specks all round, bubble kept clear, drawn behind the wings).
