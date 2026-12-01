@@ -2845,3 +2845,7 @@ changes).
   fallbacks stay as safety nets. Still NOT shipped (waiting for go).
 - Dec 1 03:50 USER said go: merged ledger-completed. RELEASE SHIPPED:
   Ledger 1.12.1. ledger_full_test needs an old upload (not present).
+- Dec 1 03:52 USER: cursor glow far too big, hides characters. Cause: SIZE
+  128 is in WoW UI units (768 tall), not real pixels: ~240 px on 1440p.
+  Mockup mock/glow_size.py (A 80/45%, B 64/35%, C 96/30%, D 48/55%),
+  recommended B + Hub size/strength control. Waiting for choice + go.
