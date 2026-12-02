@@ -3030,3 +3030,54 @@ changes).
   add_repo then succeeded on retry. RELEASE SHIPPED Dec 1 14:50: Skins
   1.11.1 (picked quest marker inverted). Ask in game: click a marker, it
   should turn gold; does it also follow quest-log clicks and the tracker.
+- Dec 1 15:45 USER (screenshot refs/xp_percent_src.png): replace the XP bar's
+  top chevron with a small gold percentage (progress to next level). Mockup
+  mock/xp_percent.py -> out_xp_percent.png: A plain gold "34%" (dark
+  outline), B navy pill + gold edge, C gold "34%" + short gold tick to the
+  mark, D one decimal "34.1%". Bottom chevron kept. My pick A. Waiting for
+  a pick + go.
+  15:50 USER picked A. QUEUED for the next build (needs the go).
+- Dec 1 15:50 USER (minimap screenshot refs/minimap_bottom_src.png): loves the
+  minimap except the bottom (full-size) chevron. Mockup mock/minimap_bottom.py
+  -> out_minimap_bottom.png: A no chevron, pill moved up under the ring;
+  B small chevron like 12/3/9 + pill; C pill seated on the ring (straddles
+  the gold line); D small gold diamond on the ring at 6 + pill. My pick A.
+  Note: Coords' pill uses AetherSkins_CHEV_REACH; A/C need the pill anchored
+  to the ring instead. Waiting for a pick + go.
+- Dec 1 15:53 USER: "gold, flaming sword?" then "pointing down, of course"
+  (in place of the minimap's bottom chevron). Mockup mock/minimap_sword.py ->
+  out_minimap_sword.png + out_sword_art.png (6x): flat sword pointing down,
+  gold blade with navy fuller, gold guard, navy grip with gold wraps, gold
+  pommel, dark outline; gold flame tongues flaring out from both edges with
+  a pale core, dark rim, soft gold glow. A hilt at the ring / tip at pill
+  (40 px), B longer (50) pommel over the ring, C tip planted in the pill,
+  D no flames. My pick B. At actual size the flames read as a wider blade:
+  offered animated flicker (like the minimap glow) + bigger flames. Waiting.
+- Dec 1 16:15 USER: "more along the lines of an animated flaming sword".
+  Animated mockup (B placement): mock/out_sword_anim.gif/.mp4 (actual size +
+  3x), out_sword_anim_art.gif (6x). 24 frames, 12 fps, 2 s loop: each flame
+  tongue grows/shrinks and sways on its own loop (1-3 cycles), glow breathes,
+  7 embers drift up and out. In game: a 24-frame flipbook texture (or the
+  flame layer as separate textures moved per frame like the minimap heat).
+  Waiting for feedback + go. (Pale band under the ring in the mockup is
+  left over from erasing the old chevron, not part of the design.)
+- Dec 1 16:17 USER: "a sword made of flame with a similar effect to the
+  shimmer around the minimap (which still looks wonderful)". Mockup
+  mock/flame_sword.py -> out_flame_sword.gif (minimap, actual + 3x) and
+  out_flame_sword_art.gif (6x): sword silhouette (pointing down, pommel at
+  the ring, pill moved down to RB+49) as a gold glow, two tileable noise
+  layers scrolling up (1x and 2x per 2 s loop, like mm_heat), the outline
+  resampled from below through the noise so tongues lick upward off every
+  edge, pale hot core line (blade, guard, pommel), breathing outer glow,
+  drawn additively like the ring glow. In game: sword mask + mm_heat-style
+  layers (same as the minimap glow code) or a 24-frame flipbook. Waiting.
+  17:26 USER: thinner blade, move it down a bit -> blade half-width 3.8 -> 2.6 px,
+  hot core 1.6 -> 1.2, sword 5 px lower (pommel just under the ring), pill RB+54.
+  17:27 USER: blade hot center line a bit wider (handle fine) -> 1.2 -> 2.0 px.
+- 17:30-17:31 USER: move pill and sword down ~5 px and make the gaps ring ->
+  sword -> pill equal; sent a larger shot (refs/minimap_bottom_src2.png) with
+  the zone row (mail + "Stonetalon Peak 17:31") under the coordinates.
+  mock/flame_sword_full.py -> out_flame_sword_full.gif: sword 6 px under the
+  ring, coordinates 6 px under the tip; coordinates + zone row move down
+  22 px together (their 9 px gap kept). Open question: the quest tracker
+  under the zone row needs to move down too.
