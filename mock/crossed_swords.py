@@ -63,24 +63,25 @@ def scene(t, deg, scale, cy_off=0, crisp=False):
     im = fs.add(im, sw(t, -deg, False), *tl)
     im = fs.add(im, sw((t + 0.37) % 1, deg, True), *tl)
     return im.convert('RGB')
-font = ImageFont.truetype(FB, 16)
-opts = [('A', 'Crossed, the size they are now', dict(deg=30, scale=0.65)),
-        ('B', 'Crossed, bigger (90%)', dict(deg=30, scale=0.9, cy_off=-6)),
-        ('C', 'Crossed, bigger, sitting on the ring', dict(deg=30, scale=0.9, cy_off=6)),
-        ('D', 'B + the crisper silver ring at night', dict(deg=30, scale=0.9, cy_off=-6, crisp=True))]
-frames = []
-for i in range(24):
-    t = i / 24; tiles = []
-    for k, lab, kw in opts:
-        full = scene(t, **kw)
-        c = full.crop((40, 0, 410, 430))
-        z = full.crop((150, 10, 295, 110)); z = z.resize((z.width * 3, z.height * 3), Image.LANCZOS)
-        tl_ = Image.new('RGB', (c.width + z.width + 30, max(c.height, z.height) + 36), (20, 22, 28))
-        tl_.paste(c, (10, 30)); tl_.paste(z, (c.width + 20, 30))
-        ImageDraw.Draw(tl_).text((10, 6), k + '  ' + lab + '   (actual size; the top at 3x)', font=font, fill=(230, 230, 235)); tiles.append(tl_)
-    W_, H_ = tiles[0].size
-    sh = Image.new('RGB', (W_ * 2 + 10, H_ * 2 + 10), (10, 10, 12))
-    for j, t_ in enumerate(tiles): sh.paste(t_, ((j % 2) * (W_ + 10), (j // 2) * (H_ + 10)))
-    frames.append(sh)   # full size: "actual size" must stay actual
-frames[0].save(R + 'mock/out_crossed_swords.gif', save_all=True, append_images=frames[1:], duration=83, loop=0)
-frames[5].save('/tmp/cs.png'); print('done', frames[0].size)
+if __name__ == '__main__':
+    font = ImageFont.truetype(FB, 16)
+    opts = [('A', 'Crossed, the size they are now', dict(deg=30, scale=0.65)),
+            ('B', 'Crossed, bigger (90%)', dict(deg=30, scale=0.9, cy_off=-6)),
+            ('C', 'Crossed, bigger, sitting on the ring', dict(deg=30, scale=0.9, cy_off=6)),
+            ('D', 'B + the crisper silver ring at night', dict(deg=30, scale=0.9, cy_off=-6, crisp=True))]
+    frames = []
+    for i in range(24):
+        t = i / 24; tiles = []
+        for k, lab, kw in opts:
+            full = scene(t, **kw)
+            c = full.crop((40, 0, 410, 430))
+            z = full.crop((150, 10, 295, 110)); z = z.resize((z.width * 3, z.height * 3), Image.LANCZOS)
+            tl_ = Image.new('RGB', (c.width + z.width + 30, max(c.height, z.height) + 36), (20, 22, 28))
+            tl_.paste(c, (10, 30)); tl_.paste(z, (c.width + 20, 30))
+            ImageDraw.Draw(tl_).text((10, 6), k + '  ' + lab + '   (actual size; the top at 3x)', font=font, fill=(230, 230, 235)); tiles.append(tl_)
+        W_, H_ = tiles[0].size
+        sh = Image.new('RGB', (W_ * 2 + 10, H_ * 2 + 10), (10, 10, 12))
+        for j, t_ in enumerate(tiles): sh.paste(t_, ((j % 2) * (W_ + 10), (j // 2) * (H_ + 10)))
+        frames.append(sh)   # full size: "actual size" must stay actual
+    frames[0].save(R + 'mock/out_crossed_swords.gif', save_all=True, append_images=frames[1:], duration=83, loop=0)
+    frames[5].save('/tmp/cs.png'); print('done', frames[0].size)

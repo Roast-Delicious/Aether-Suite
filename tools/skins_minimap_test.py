@@ -150,19 +150,19 @@ expect("ring made, 2K wide", near(L.eval('AetherSkinsMinimapRing.w'), 2 * 1.2821
 expect("ring texture (day)", L.eval('AetherSkinsMinimapRing.lit.texture'), "Interface\\AddOns\\AetherHub\\Media\\ring_day")
 expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
-# Dec 1 18:58: two flame swords at 12, gold left and silver right
+# Dec 1 21:34: the swords crossed (B): both squares on one spot, 0.3987 R, centered 1.188 R above
 S1, S2 = 'AetherSkinsMinimapRing.swords[1]', 'AetherSkinsMinimapRing.swords[2]'
-for k, (S, f, side) in enumerate(((S1, "mm_sword", -1), (S2, "mm_sword_silver", 1))):
-    expect("flame sword %d: %s, 65%% size, bottom 1.029 radii above the center, %s" % (k + 1, f, "left" if side < 0 else "right"),
+for k, (S, f) in enumerate(((S1, "mm_sword_x_gold"), (S2, "mm_sword_x_silver"))):
+    expect("crossed sword %d: %s, square, centered 1.188 radii above the center" % (k + 1, f),
            (L.eval(S + '.texture').split('\\')[-1], round(L.eval(S + '.w'), 2), round(L.eval(S + '.h'), 2), [L.eval(S + '.points[1][%d]' % i) for i in (1, 3)], round(L.eval(S + '.points[1][4]'), 2), round(L.eval(S + '.points[1][5]'), 2)),
-           (f, round(0.1919 * R, 2), round(0.2880 * R, 2), ["BOTTOM", "CENTER"], round(side * 0.0638 * R, 2), round(1.029 * R, 2)))
+           (f, round(0.3987 * R, 2), round(0.3987 * R, 2), ["CENTER", "CENTER"], 0, round(1.188 * R, 2)))
 SW = S1
-expect("gold sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1562, 0, 0.2344])
-expect("silver sword: 9 frames behind (frame 10: row 2, column 4)", [round(v, 4) for v in L.eval(S2 + '.tc').values()], [0.4688, 0.625, 0.2344, 0.4688])
+expect("gold sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1953, 0, 0.1953])
+expect("silver sword: 9 frames behind (frame 10: row 2, column 5)", [round(v, 4) for v in L.eval(S2 + '.tc').values()], [0.7812, 0.9766, 0.1953, 0.3906])
 L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 7 / 12 + 0.01)')
-expect("flame sword: 12 fps -> frame 8 (row 2, column 2)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.1562, 0.3125, 0.2344, 0.4688])
+expect("flame sword: 12 fps -> frame 8 (row 2, column 3)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.3906, 0.5859, 0.1953, 0.3906])
 L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 2.0)')
-expect("flame sword: loops every 2 s (back to frame 8)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.1562, 0.3125, 0.2344, 0.4688])
+expect("flame sword: loops every 2 s (back to frame 8)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.3906, 0.5859, 0.1953, 0.3906])
 expect("sun button on the ring at the top-right", [round(v, 1) for v in L.eval('{AetherSkinsDayNight.points[1][4], AetherSkinsDayNight.points[1][5]}').values()], [50.3, 51.4])
 expect("sun icon, Aether gold", (L.eval('AetherSkinsDayNight.icon.texture'), tuple(round(v, 2) for v in list(L.eval('AetherSkinsDayNight.icon.vc').values())[:3])),
        ("Interface\\AddOns\\AetherHub\\Media\\ico_sun", (1, 0.69, 0)))

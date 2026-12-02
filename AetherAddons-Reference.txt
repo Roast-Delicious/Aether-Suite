@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (20:25)
+Last updated: December 1, 2026 (21:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -936,9 +936,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins debug so it can be added for good.
 
   The minimap:
-  - A thin solid gold ring. Above it at 12, two small swords made of
-    fire, one gold and one silver, point down at the map, with the same
-    rising heat as the glow.
+  - A thin solid gold ring. Above it at 12, two swords made of fire, one
+    gold and one silver, cross as they point down at the map, with the
+    same rising heat as the glow.
     The sun or moon button (navy, gold rim) shows the game
     time and opens the calendar; the gold tracking magnifier sits
     across from it.

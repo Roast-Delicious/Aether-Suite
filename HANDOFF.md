@@ -3179,3 +3179,11 @@ changes).
   straight up); gold hilt top-right / silver top-left; silver 0.37 behind.
   A 65% (as now), B 90%, C 90% crossing on the ring, D = B + crisp silver
   night ring. My pick D. In game: new flipbooks per turned sword (2 sheets).
+- 21:33 USER picked B (crossed, 90%, night ring unchanged); confirmed ring is
+  silver only at night. 21:34 "go". RELEASE SHIPPED Dec 1 21:40: Skins
+  1.15.0: swords crossed (tools/gen_crossed_swords.py -> mm_sword_x_gold /
+  mm_sword_x_silver, 5x5 flipbook of 200 px squares, 24 frames, outlines
+  turned -+30 deg about the blade middle, fire made after the turn); both
+  squares 0.3987 R, CENTER 1.188 R above the minimap center; gold under
+  silver; silver 9 frames behind. Old mm_sword / mm_sword_silver removed.
+  Hub 1.27.7 (media). skins_minimap_test updated. Suite 89/90.

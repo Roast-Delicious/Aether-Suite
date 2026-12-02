@@ -3,10 +3,10 @@
 -- First part: the minimap.
 --  * Blizzard's ring art is hidden; a thin solid Aether-gold ring takes its
 --    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"). No
---    chevrons (Dec 1 18:29). At 12, two small swords made of fire, one gold
---    and one silver, side by side and pointing down at the ring, with the
---    same rising heat as the glow (user, Dec 1 16:17-18:58, mockups
---    mock/flame_sword*.py).
+--    chevrons (Dec 1 18:29). At 12, two swords made of fire, one gold and
+--    one silver, crossed and pointing down at the ring, with the same rising
+--    heat as the glow (user, Dec 1 16:17-21:34, mockups mock/flame_sword*.py
+--    and mock/crossed_swords.py "B").
 --  * A soft glow around the map follows the game's day and night (realm
 --    time): by day gold, shimmering like heat rising off the ring; by night
 --    white, slower and crisper, with a pale band of light drifting round.
@@ -37,14 +37,14 @@ local CHEV_IN = 1.0594            -- the chevrons' inner edge, in map radii: 3 p
                                   -- user's minimap (ring outer edge 1.039, tools/gen_minimap_gold.py)
 AetherSkins_CHEV_REACH = 0.066                -- what hangs below the map's edge, in radii: just the ring now (its
                                               -- outer edge 0.039, + ~4 px on the user's map); the pills sit under it
--- the flame swords (tools/gen_flame_sword.py): 6 x 4 flipbooks of 24 frames,
--- each 160 x 240 of a 1024 sheet. At 65% (user 18:34) each is SWORD_W x
--- SWORD_H map radii; their frames' bottoms sit SWORD_AT radii above the
--- center, so the tips stop ~5 px above the ring on the user's map (R ~149),
--- SWORD_DX either side of the middle. The silver one runs SWORD_LAG frames
--- behind, so they don't flicker in step.
-local SWORD_AT, SWORD_W, SWORD_H, SWORD_DX = 1.029, 0.1919, 0.2880, 0.0638
-local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG = 12, 24, 6, 9
+-- the crossed flame swords (tools/gen_crossed_swords.py): 5 x 5 flipbooks of
+-- 24 frames, each 200 x 200 of a 1024 sheet, both squares on the same spot
+-- (the crossing point is in each square). Each square is SWORD_SIZE map
+-- radii; its center sits SWORD_AT radii above the minimap's center (90%,
+-- user 21:34, measured on the user's map, R ~149). The silver one runs
+-- SWORD_LAG frames behind, so they don't flicker in step.
+local SWORD_AT, SWORD_SIZE = 1.188, 0.3987
+local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG, SWORD_CELL = 12, 24, 5, 9, 200 / 1024
 
 AetherSkinsDB = AetherSkinsDB or {}
 AetherSkinsDB.cursorGlow, AetherSkinsDB.cursorSize = nil, nil   -- clear settings left by the removed 1.10.0 feature
@@ -175,9 +175,9 @@ local function Layout()
         c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * at, c.dy * at)
         c.gold:ClearAllPoints(); c.gold:SetAllPoints(c.dark)
     end
-    for i, sw in ipairs(ring.swords or {}) do
-        sw:SetSize(SWORD_W * R, SWORD_H * R)
-        sw:ClearAllPoints(); sw:SetPoint("BOTTOM", Minimap, "CENTER", (i == 1 and -1 or 1) * SWORD_DX * R, SWORD_AT * R)
+    for _, sw in ipairs(ring.swords or {}) do
+        sw:SetSize(SWORD_SIZE * R, SWORD_SIZE * R)
+        sw:ClearAllPoints(); sw:SetPoint("CENTER", Minimap, "CENTER", 0, SWORD_AT * R)
     end
     if ring.glow then ring.glow:SetSize(2 * K * R, 2 * K * R) end
     if PlaceTracking then PlaceTracking() end
@@ -733,17 +733,17 @@ local function InstallMinimap()
         ours[dark] = true; ours[gold] = true
         ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
-    -- the flame swords at 12, gold left and silver right: flipbooks stepped
+    -- the crossed flame swords at 12, gold under silver: flipbooks stepped
     -- at SWORD_FPS while they're shown
     ring.swords = {}
-    for i, file in ipairs({ "mm_sword", "mm_sword_silver" }) do
-        local t = ring:CreateTexture(nil, "OVERLAY", nil, 2)
+    for i, file in ipairs({ "mm_sword_x_gold", "mm_sword_x_silver" }) do
+        local t = ring:CreateTexture(nil, "OVERLAY", nil, 1 + i)
         t:SetTexture(MEDIA .. file)
         ours[t] = true
         ring.swords[i] = t
     end
     ring.sword = ring.swords[1]
-    local fw, fh = 160 / 1024, 240 / 1024
+    local fw, fh = SWORD_CELL, SWORD_CELL
     local function SwordFrame(i)
         for k, t in ipairs(ring.swords) do
             local j = (i + (k == 2 and SWORD_LAG or 0)) % SWORD_N
