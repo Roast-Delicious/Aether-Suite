@@ -28,6 +28,7 @@ local GOLD  = { 1, 0.69, 0 }
 local NAVY  = { 0.075, 0.157, 0.29 }
 local BLUE  = { 0.3, 0.65, 1 }
 local MOON  = { 0.88, 0.91, 0.96 }
+local SILVER_RING = { 206 / 255, 220 / 255, 240 / 255 }
 local PREFIX = "|cff4da6ffAetherSkins:|r "
 local K = 1.2821            -- ring art spans +-K map radii (tools/gen_skins_art.py)
 local SUN_AT = { 0.718, 0.735 }   -- the day/night button, in map radii from the center (right, up)
@@ -194,13 +195,16 @@ local fader = CreateFrame("Frame")
 local function ShowState(day, instant)
     if not ring then return end
     local function Apply(d)
-        ring.lit:SetTexture(MEDIA .. (d and "ring_day" or "ring_night"))
+        ring.lit:SetTexture(MEDIA .. "ring_white")
+        local rc = d and GOLD or SILVER_RING
+        ring.lit:SetVertexColor(rc[1], rc[2], rc[3], 1)
         if AetherSkins_GlowState then AetherSkins_GlowState(d) end
         sunButton.icon:SetTexture(MEDIA .. (d and "ico_sun" or "ico_moon"))
         local c = d and GOLD or MOON
         sunButton.icon:SetVertexColor(c[1], c[2], c[3], 1)
     end
     state.day = day
+    if AetherSkins_TwilightActive and AetherSkins_TwilightActive() then instant = true end   -- dawn/dusk does its own blend
     if instant then
         fader:SetScript("OnUpdate", nil); Apply(day); ring.lit:SetAlpha(1); sunButton.icon:SetAlpha(1)
         if ring.glow then ring.glow.fade = 1 end
@@ -285,22 +289,27 @@ function AetherSkins_MakeGlow(r)
     g:SetScript("OnUpdate", function(self, e)
         self.t = self.t + e
         local t, f = self.t, self.fade or 1
-        if self.isDay then
+        -- sw: how much of the day look shows (1 day, 0 night; between at dawn/dusk)
+        local sw = self.sunW or (self.isDay and 1 or 0)
+        if sw > 0 then
             -- heat: two noise layers rising, the faster one finer
             local v1, v2 = t * 0.16, t * 0.29
-            if self.heat1 then self.heat1:SetTexCoord(0, 3, v1, v1 + 3); self.heat1:SetAlpha(0.55 * f) end
-            if self.heat2 then self.heat2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.heat2:SetAlpha(0.35 * f) end
+            local fd = f * sw
+            if self.heat1 then self.heat1:SetTexCoord(0, 3, v1, v1 + 3); self.heat1:SetAlpha(0.55 * fd) end
+            if self.heat2 then self.heat2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.heat2:SetAlpha(0.35 * fd) end
             local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
-            self.day:SetAlpha(flicker * f)
-        else
+            self.day:SetAlpha(flicker * fd)
+        end
+        if sw < 1 then
+            local fn = f * (1 - sw)
             local breath = 0.72 + 0.28 * math.sin(t * 2 * math.pi / 4)
             local v1, v2 = t * 0.16 * NIGHT_SLOW, t * 0.29 * NIGHT_SLOW
-            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.5 * f) end
-            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.3 * f) end
-            self.halo:SetAlpha(f)
-            self.night:SetAlpha(0.75 * breath * f)
+            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.5 * fn) end
+            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.3 * fn) end
+            self.halo:SetAlpha(fn)
+            self.night:SetAlpha(0.75 * breath * fn)
             if self.band.SetRotation then self.band:SetRotation(-t * 2 * math.pi / 12) end
-            self.band:SetAlpha(0.6 * breath * f)
+            self.band:SetAlpha(0.6 * breath * fn)
         end
     end)
     r.glow = g
@@ -312,12 +321,112 @@ function AetherSkins_GlowState(day)
     if day ~= nil then g.isDay = day end
     local on = GlowOn()
     g:SetShown(on)
-    g.day:SetShown(g.isDay); g.night:SetShown(not g.isDay); g.band:SetShown(not g.isDay)
-    if g.heat1 then g.heat1:SetShown(g.isDay) end
-    if g.heat2 then g.heat2:SetShown(g.isDay) end
-    g.halo:SetShown(not g.isDay)
-    if g.cool1 then g.cool1:SetShown(not g.isDay) end
-    if g.cool2 then g.cool2:SetShown(not g.isDay) end
+    local sw = g.sunW or (g.isDay and 1 or 0)
+    local d, n = sw > 0, sw < 1
+    g.day:SetShown(d); g.night:SetShown(n); g.band:SetShown(n)
+    if g.heat1 then g.heat1:SetShown(d) end
+    if g.heat2 then g.heat2:SetShown(d) end
+    g.halo:SetShown(n)
+    if g.cool1 then g.cool1:SetShown(n) end
+    if g.cool2 then g.cool2:SetShown(n) end
+end
+
+-- ==========================================
+-- Dawn and dusk (user, Dec 2 05:22, mockup mock/dawn_dusk.py). Forever only
+-- says day or night, so Aether makes its own half hour either side of each
+-- switch (DAWN 5:30, DUSK 21:00 on the realm clock): at dawn the silver
+-- warms through rose-gold into gold, the night halo fades out and the moon
+-- cross-fades into the sun; at dusk the gold cools through amber and violet
+-- into silver, the halo comes back and the sun turns to the moon. The ring,
+-- the glow and its shimmer all take the color. /skins dawn and /skins dusk
+-- play one in 20 seconds to look at it.
+-- ==========================================
+local TWI = 30                  -- minutes either side of the switch
+local TW_COLORS = {
+    silver = { 206 / 255, 220 / 255, 240 / 255 }, rose = { 245 / 255, 168 / 255, 170 / 255 },
+    gold = { 1, 0.69, 0 }, amber = { 1, 0.5, 0.12 }, violet = { 0.65, 0.49, 0.92 },
+}
+local DAWN_PATH = { "silver", "rose", "gold" }
+local DUSK_PATH = { "gold", "amber", "violet", "silver" }
+local function PathColor(path, f)
+    local n = #path - 1
+    local k = math.min(math.floor(f * n), n - 1)
+    local u = f * n - k; u = u * u * (3 - 2 * u)
+    local a, b = TW_COLORS[path[k + 1]], TW_COLORS[path[k + 2]]
+    return { a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u }
+end
+local preview        -- { kind = "dawn"/"dusk", start = GetTime() } from /skins dawn|dusk
+local PREVIEW_LEN = 20
+-- "dawn"/"dusk" and how far through (0..1), or nil
+function AetherSkins_Twilight()
+    if preview then
+        local f = (GetTime() - preview.start) / PREVIEW_LEN
+        if f < 1 then return preview.kind, math.max(0, f) end
+        preview = nil
+    end
+    if forced then return nil end
+    local h, m = GetGameTime()
+    if not h then return nil end
+    local t = h * 60 + (m or 0)
+    if t >= DAWN - TWI and t < DAWN + TWI then return "dawn", (t - (DAWN - TWI)) / (2 * TWI) end
+    if t >= DUSK - TWI and t < DUSK + TWI then return "dusk", (t - (DUSK - TWI)) / (2 * TWI) end
+    return nil
+end
+function AetherSkins_TwilightActive() return AetherSkins_Twilight() ~= nil end
+local twiWas
+local function UpdateTwilight()
+    if not ring or not ring.lit then return end
+    local g = ring.glow
+    local kind, f = AetherSkins_Twilight()
+    if kind then
+        local col = PathColor(kind == "dawn" and DAWN_PATH or DUSK_PATH, f)
+        local sw = (kind == "dawn") and f or (1 - f)
+        ring.lit:SetTexture(MEDIA .. "ring_white"); ring.lit:SetAlpha(1)
+        ring.lit:SetVertexColor(col[1], col[2], col[3], 1)
+        if g then
+            g.sunW = sw
+            local pale = { 0.55 + 0.45 * col[1], 0.55 + 0.45 * col[2], 0.55 + 0.45 * col[3] }
+            for _, t in ipairs({ g.day, g.heat2, g.night, g.cool2 }) do if t then t:SetVertexColor(col[1], col[2], col[3], 1) end end
+            for _, t in ipairs({ g.heat1, g.cool1, g.band }) do if t then t:SetVertexColor(pale[1], pale[2], pale[3], 1) end end
+            AetherSkins_GlowState(nil)
+        end
+        if sunButton and sunButton.alt then
+            sunButton.icon:SetTexture(MEDIA .. "ico_sun"); sunButton.icon:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+            sunButton.icon:SetAlpha(sw)
+            sunButton.alt:SetTexture(MEDIA .. "ico_moon"); sunButton.alt:SetVertexColor(MOON[1], MOON[2], MOON[3], 1)
+            sunButton.alt:SetAlpha(1 - sw); sunButton.alt:Show()
+        end
+        twiWas = true
+    elseif twiWas then
+        -- back to plain day or night
+        twiWas = nil
+        if g then
+            g.sunW = nil
+            g.day:SetVertexColor(HEAT[1], HEAT[2], HEAT[3], 1)
+            if g.heat1 then g.heat1:SetVertexColor(HOT[1], HOT[2], HOT[3], 1) end
+            if g.heat2 then g.heat2:SetVertexColor(HEAT[1], HEAT[2], HEAT[3], 1) end
+            g.night:SetVertexColor(COLD[1], COLD[2], COLD[3], 1)
+            if g.cool1 then g.cool1:SetVertexColor(1, 1, 1, 1) end
+            if g.cool2 then g.cool2:SetVertexColor(COLD[1], COLD[2], COLD[3], 1) end
+            g.band:SetVertexColor(1, 1, 1, 1)
+        end
+        if sunButton and sunButton.alt then sunButton.alt:Hide() end
+        state.day = nil
+        if AetherSkins_CheckDayNow then AetherSkins_CheckDayNow(true) end
+    end
+end
+AetherSkins_UpdateTwilight = UpdateTwilight
+local twiClock = 0
+local twiFrame = CreateFrame("Frame", "AetherSkinsTwilight")
+twiFrame:SetScript("OnUpdate", function(_, e)
+    twiClock = twiClock + e
+    if twiClock < (preview and 0.05 or 1) then return end
+    twiClock = 0
+    UpdateTwilight()
+end)
+function AetherSkins_PreviewTwilight(kind)
+    preview = { kind = kind, start = GetTime() }
+    UpdateTwilight()
 end
 function AetherSkins_MinimapGlow(on)
     if on ~= nil then
@@ -332,6 +441,7 @@ local function CheckDay(instant)
     local day = IsDay()
     if day ~= state.day then ShowState(day, instant) end
 end
+AetherSkins_CheckDayNow = CheckDay
 
 local function GameTimeText()
     local h, m = GetGameTime()
@@ -353,6 +463,11 @@ local function MakeSunButton()
     local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetTexture(MEDIA .. "btn_disc_gold")
     hl:SetBlendMode("ADD"); hl:SetAlpha(0.3)
     b.icon = icon
+    -- dawn/dusk: the other icon, cross-fading with this one (Dec 2)
+    local alt = b:CreateTexture(nil, "ARTWORK", nil, 1)
+    alt:SetPoint("CENTER"); alt:SetSize(1, 1); alt:Hide()
+    b:HookScript("OnSizeChanged", function(self, w) alt:SetSize(w * 0.75, w * 0.75) end)
+    b.alt = alt
     b:RegisterForClicks("LeftButtonUp")
     b:SetScript("OnClick", function()
         GameTooltip:Hide()
@@ -865,6 +980,9 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow = nil, nil, nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
+    elseif cmd == "dawn" or cmd == "dusk" then
+        AetherSkins_PreviewTwilight(cmd)
+        Print("playing " .. cmd .. " in 20 seconds (in game it takes an hour, from " .. (cmd == "dawn" and "5:00 to 6:00" or "20:30 to 21:30") .. ").")
     elseif cmd == "day" or cmd == "night" or cmd == "auto" then
         forced = (cmd ~= "auto") and cmd or nil
         AetherSkins_Light = cmd     -- AetherHub reads it for its Sun or moon choice
@@ -898,6 +1016,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         print("  /skins this          style the Blizzard window under your mouse, if it was missed")
         print("  /skins tree          save the structure of the window under your mouse (for its next restyle)")
         print("  /skins day | night   preview the day or night light; /skins auto follows the game again")
+        print("  /skins dawn | dusk   play a dawn or dusk in 20 seconds")
         print("  /skins debug         what was found and hidden (send this if something looks off)")
     end
 end

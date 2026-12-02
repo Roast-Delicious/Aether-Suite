@@ -3200,3 +3200,14 @@ changes).
   older side-by-side swords): Aether-made dawn 5:00-6:00 silver -> rose-gold
   -> gold, dusk 20:30-21:30 gold -> amber -> violet -> silver, halo fades in
   at dusk / out at dawn, moon/sun icons cross-fade. Waiting.
+- Dec 2 05:22 USER "go" (dawn/dusk). RELEASE SHIPPED Dec 2 05:40: Skins
+  1.16.0: AetherSkins_Twilight() = "dawn"/"dusk" + f for +-30 min around
+  DAWN 5:30 / DUSK 21:00 (realm clock; /skins dawn|dusk previews in 20 s);
+  frame "AetherSkinsTwilight" (1 s, 0.05 s in a preview) tints the ring
+  (now ring_white + vertex color: GOLD / SILVER_RING; ring_day/ring_night
+  retired) and every glow layer along silver-rose-gold or gold-amber-violet-
+  silver, weights day vs night layers by g.sunW (glow OnUpdate draws both),
+  halo with the night weight, and cross-fades sunButton.icon (sun) with the
+  new sunButton.alt (moon). After the window: colors restored, CheckDay.
+  ShowState goes instant while twilight is on. Hub 1.27.8 (ring_white).
+  skins_minimap_test +6, minimap_a_test updated. Suite 89/90.

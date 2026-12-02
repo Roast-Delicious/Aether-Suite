@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (21:40)
+Last updated: December 2, 2026 (05:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -945,7 +945,10 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   - A soft glow around the map that follows the game's day and night:
     by day gold, shimmering like heat rising off the ring; by night the
     ring turns silver, over a soft night-sky shadow, with a slow silver
-    shimmer and a pale band of light drifting round.
+    shimmer and a pale band of light drifting round. Dawn (5:00-6:00)
+    warms the silver through rose-gold into gold; dusk (20:30-21:30)
+    cools the gold through amber and violet into silver, and the sun and
+    moon cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
     Switch: AetherHub > Window Look ("Glow around the minimap"), or
     /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold

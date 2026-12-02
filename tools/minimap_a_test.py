@@ -3,14 +3,14 @@
 # Hub's minimap button, the Hub's tabs 16 lower.
 import math, re
 from PIL import Image
-M = '/home/claude/brand/AetherHub/Media/'
+M = '/home/claude/Aether-Suite/AetherHub/Media/'
 ok = True
 def check(c, m):
     global ok
     print(("ok   " if c else "FAIL ") + m); ok = ok and c
 def near(p, q, tol=40): return sum(abs(a - b) for a, b in zip(p[:3], q)) <= tol and p[3] > 240
 GOLD, NAVY2 = (255, 176, 0), (24, 48, 92)
-for n in ('ring_plain', 'ring_day', 'ring_night'):
+for n in ('ring_plain', 'ring_white'):   # ring_day/ring_night retired Dec 2
     im = Image.open(M + n + '.tga').convert('RGBA')
     check(im.size == (1024, 1024), n + ": 1024x1024 (twice the old 512)")
 c = 512

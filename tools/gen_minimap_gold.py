@@ -35,11 +35,14 @@ d.ellipse((c - RO * S, c - RO * S, c + RO * S, c + RO * S), fill=GOLD + (255,))
 d.ellipse((c - RI * S, c - RI * S, c + RI * S, c + RI * S), fill=(0, 0, 0, 0))
 ring = np.asarray(im.resize((N, N), Image.LANCZOS)).copy()
 ring[..., :3][ring[..., 3] > 0] = GOLD        # straight (not premultiplied) gold, no dark fringe
-for n in ('ring_plain', 'ring_day'): write(n, ring)
+write('ring_plain', ring)   # (ring_day/ring_night retired Dec 2: ring_white is tinted in game)
 # night: the ring turns silver (user Dec 1 20:12, mockup mock/night_glow.py "A")
 SILVER = (206, 220, 240)
-ringN = ring.copy(); ringN[..., :3][ringN[..., 3] > 0] = SILVER
-write('ring_night', ringN)
+
+# dawn and dusk (Dec 2): one white ring tinted in game (gold, silver and the
+# colors in between)
+ringW = ring.copy(); ringW[..., :3][ringW[..., 3] > 0] = (255, 255, 255)
+write('ring_white', ringW)
 
 # --- glows (512: soft, no need for more)
 M = 512

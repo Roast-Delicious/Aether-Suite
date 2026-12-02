@@ -147,7 +147,7 @@ def near(a, b, e=0.02): return abs(a - b) <= e
 expect("no errors at login", L.eval('OUT'), "")
 expect("Blizzard ring hidden", (L.eval('MinimapCompassTexture.alpha'), L.eval('MinimapBackdrop.regs[1].alpha')), (0, 0))
 expect("ring made, 2K wide", near(L.eval('AetherSkinsMinimapRing.w'), 2 * 1.2821 * 70, 0.1), True)
-expect("ring texture (day)", L.eval('AetherSkinsMinimapRing.lit.texture'), "Interface\\AddOns\\AetherHub\\Media\\ring_day")
+expect("ring texture (day): the white ring tinted gold", (L.eval('AetherSkinsMinimapRing.lit.texture'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), ("Interface\\AddOns\\AetherHub\\Media\\ring_white", [1, 0.69, 0]))
 expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
 # Dec 1 21:34: the swords crossed (B): both squares on one spot, 0.3987 R, centered 1.188 R above
@@ -209,15 +209,29 @@ expect("clock art hidden, its highlight kept", (L.eval('TimeManagerClockButton.r
 expect("Hub told the ring is up", L.eval('AetherSkins_RingActive'), True)
 # night falls: fade out, swap, fade in
 L.execute('DAY = false; TIMERS[1]()')
-upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip then f = x end end; return f'
+upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip and x ~= AetherSkinsTwilight then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
-expect("fading out: still day art, half lit", (L.eval('AetherSkinsMinimapRing.lit.texture')[-8:], round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), ("ring_day", 0.5))
+expect("fading out: still day (gold) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.69, 0.5))
 L.execute('FADER.scripts.OnUpdate(FADER, 0.6)')
-expect("swapped to night art", (L.eval('AetherSkinsMinimapRing.lit.texture')[-10:], L.eval('AetherSkinsDayNight.icon.texture')[-8:]), ("ring_night", "ico_moon"))
+expect("swapped to night: silver ring, moon", ([round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], L.eval('AetherSkinsDayNight.icon.texture')[-8:]), ([0.81, 0.86, 0.94], "ico_moon"))
 L.execute('FADER.scripts.OnUpdate(FADER, 1.0)')
 expect("night fully lit, fade done", (L.eval('AetherSkinsMinimapRing.lit.alpha'), L.eval('FADER.scripts.OnUpdate')), (1, None))
 expect("moon tinted pale", tuple(round(v, 2) for v in list(L.eval('AetherSkinsDayNight.icon.vc').values())[:3]), (0.88, 0.91, 0.96))
+# Dec 2: dawn and dusk, half an hour either side of 5:30 and 21:00
+TW = 'AetherSkinsTwilight.scripts.OnUpdate(AetherSkinsTwilight, 2)'
+GL = 'AetherSkinsMinimapGlow'
+L.execute('GAME = {20, 45}; ' + TW)       # dusk, halfway through: amber -> violet
+k = L.eval('(AetherSkins_Twilight())'); f = L.eval('select(2, AetherSkins_Twilight())')
+expect("20:45 is dusk, a quarter through", (k, round(f, 2)), ("dusk", 0.25))
+expect("dusk: day and night looks both showing, weighted", (L.eval(GL + '.day.shown'), L.eval(GL + '.night.shown'), round(L.eval(GL + '.sunW'), 2)), (True, True, 0.75))
+expect("dusk: ring tinted on the gold-amber-violet-silver path (nearly amber)", [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], [1, 0.53, 0.1])
+expect("dusk: sun and moon both on the button", (round(L.eval('AetherSkinsDayNight.icon.alpha'), 2), round(L.eval('AetherSkinsDayNight.alt.alpha'), 2), L.eval('AetherSkinsDayNight.alt.shown')), (0.75, 0.25, True))
+L.execute('GAME = {5, 0}; ' + TW)
+expect("5:00: dawn starts at silver, all night", (L.eval('(AetherSkins_Twilight())'), round(L.eval(GL + '.sunW'), 2), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), ("dawn", 0, [0.81, 0.86, 0.94]))
+L.execute('GAME = {6, 0}; DAY = true; ' + TW)
+expect("6:00: plain day again (no blend, alt icon hidden, gold ring)", (L.eval('(AetherSkins_Twilight())'), L.eval(GL + '.sunW'), L.eval('AetherSkinsDayNight.alt.shown'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), (None, None, False, [1, 0.69, 0]))
+L.execute('GAME = {12, 0}; DAY = false; TIMERS[1](); FADER.scripts.OnUpdate(FADER, 3)')
 # without Forever's IsDayTime: the realm clock (5:30-21:00 is day)
 L.execute('C_DateAndTime = nil')
 for (h, m), want in (((5, 29), False), ((5, 30), True), ((20, 59), True), ((21, 0), False)):
