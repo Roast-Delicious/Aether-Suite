@@ -3143,3 +3143,10 @@ changes).
   Pre-existing hub_pages_test FAIL: "switch 'Tooltips beside the quest
   tracker' -> AETHERLEDGER tooltip" (fails on main before this too; the
   script exits 0 so suite loops miss it) - look at it next session.
+- Dec 1 20:04 USER: replace the (remaining) chevrons with the gold sword, what
+  would it look like? Mockup mock/sword_chevrons.py -> out_sword_chevrons.gif:
+  A window top chevron -> sword hanging over the edge pointing down (60%),
+  B standing on the edge pointing up, C XP bar bottom chevron -> small sword
+  (42%) under the mark pointing up (on the built 34% look). Waiting.
+- 20:05 USER (shot refs/minimap_night_src.png, swords built and in game at
+  12): the moon glow on the minimap doesn't look good or apparent.
