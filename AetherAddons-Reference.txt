@@ -391,8 +391,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     under Your route, every class and profession quest you can pick up
     now, with its profession (in blue), giver, place and a Go button.
   - Rewards: rest the mouse on a quest in the quest tracker (a moment,
-    so swiping past doesn't count) and a card opens beside it: experience, money, the items you get or choose from (in
-    their quality color), and how far its chain goes ("Leads to 2 more
+    so swiping past doesn't count) and a card opens beside it:
+    experience, money, the items you get or choose from (in their
+    quality color), and how far its chain goes ("Leads to 2 more
     quests, up to level 23"). Only for quests in your log.
     The card stays open while you move onto it (it closes half a second
     after the mouse leaves both; hold Alt to keep it open). Point at a
