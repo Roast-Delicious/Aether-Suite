@@ -3252,3 +3252,11 @@ changes).
   outline, slim weapon line); B navy/gold pill with a shield + the worst
   piece's % ; C round badge like the ring buttons (chestplate) + % under;
   D = A with a broken piece. Waiting.
+- 16:34 USER: not keen on those; wants one flat-art figure and one made of
+  flames: white = fine, yellow = damaged, red = destroyed (yellow = Aether
+  gold). mock/durability2.py -> out_durability_flat.png (armor pieces: helm
+  with visor slit, pauldrons, breastplate with ridge, vambraces+gauntlets,
+  belt with buckle, greaves, boots, bow; two-tone flat shading, dark rim)
+  and out_durability_flame.gif (each piece a fire shape in its color, licks
+  upward, hot pale core, soft glow); both 1.25x (about Blizzard's size), left
+  of the pills. Waiting.
