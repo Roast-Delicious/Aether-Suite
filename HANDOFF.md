@@ -3168,3 +3168,5 @@ changes).
   NIGHT_SLOW 0.25 of the day's speed. Hub 1.27.6 (media; generator now writes
   to the repo). skins_minimap_test +2. Chevron-sword options NOT built (no
   pick). Suite 89/90.
+- 20:58 USER: mockup of a whole window with the chevron replaced by the sword ->
+  out_window_sword_A.gif / _B.gif (Map & Quest Log at actual size + top edge 4x).

@@ -55,3 +55,19 @@ for i in range(24):
     frames.append(sh)
 frames[0].save(R + 'mock/out_sword_chevrons.gif', save_all=True, append_images=frames[1:], duration=83, loop=0)
 frames[5].save('/tmp/swc.png'); print('done')
+
+# the whole window (user Dec 1 20:58): A and B at actual size, each with a 4x
+# close-up of the top edge pasted in the top-right corner
+def whole(up):
+    out = []
+    for i in range(24):
+        im = window(i / 24, up)
+        z = im.crop((717, 0, 877, 70)).resize((640, 280), Image.LANCZOS)
+        cv = Image.new('RGB', (im.width, im.height + 320), (20, 22, 28))
+        cv.paste(im, (0, 0)); cv.paste(z, ((im.width - 640) // 2, im.height + 30))
+        ImageDraw.Draw(cv).text(((im.width - 640) // 2, im.height + 8), ('B  standing on the edge, pointing up' if up else 'A  hanging over the edge, pointing down') + '   (the top edge at 4x)', font=font, fill=(230, 230, 235))
+        out.append(cv.convert('P', palette=Image.ADAPTIVE, colors=255))
+    name = R + 'mock/out_window_sword_%s.gif' % ('B' if up else 'A')
+    out[0].save(name, save_all=True, append_images=out[1:], duration=83, loop=0)
+    out[5].convert('RGB').save('/tmp/win_%s.png' % ('B' if up else 'A'))
+whole(False); whole(True); print('windows done')
