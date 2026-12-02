@@ -249,6 +249,12 @@ expect("glow made, around the map", L.eval(G) is not None and L.eval(G + '.shown
 expect("night now: the white glow and its band, no gold", (L.eval(G + '.night.shown'), L.eval(G + '.band.shown'), L.eval(G + '.day.shown')), (True, True, False))
 L.execute(G + '.scripts.OnUpdate(' + G + ', 3.0)')
 expect("night: the band turns", L.eval(G + '.band.rot') not in (None, 0), True)
+# Dec 1 20:12: a navy night-sky halo under the silver glow (normal blend), so it shows on bright ground
+expect("night: navy halo shown, normal blend, under the glow", (L.eval(G + '.halo.shown'), L.eval(G + '.halo.texture').split('\\')[-1], [round(v, 3) for v in list(L.eval(G + '.halo.vc').values())[:3]]),
+       (True, "mm_night_halo", [0.04, 0.08, 0.165]))
+L.execute('AetherSkins_GlowState(true)')
+expect("day: no halo", L.eval(G + '.halo.shown'), False)
+L.execute('AetherSkins_GlowState(false)')
 L.execute('AetherSkins_MinimapGlow(false)')
 expect("/skins glow off: hidden, saved", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (False, False))
 L.execute('AetherSkins_MinimapGlow(true)')

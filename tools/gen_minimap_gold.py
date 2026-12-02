@@ -13,7 +13,7 @@
 # Same geometry as the ring: textures span +-K map radii, centered.
 import math, struct, numpy as np
 from PIL import Image, ImageDraw
-MEDIA = '/home/claude/brand/AetherHub/Media/'
+MEDIA = '/home/claude/Aether-Suite/AetherHub/Media/'
 GOLD = (255, 176, 0)
 
 def write(n, a):          # a: HxWx4 uint8, top-left origin
@@ -35,7 +35,11 @@ d.ellipse((c - RO * S, c - RO * S, c + RO * S, c + RO * S), fill=GOLD + (255,))
 d.ellipse((c - RI * S, c - RI * S, c + RI * S, c + RI * S), fill=(0, 0, 0, 0))
 ring = np.asarray(im.resize((N, N), Image.LANCZOS)).copy()
 ring[..., :3][ring[..., 3] > 0] = GOLD        # straight (not premultiplied) gold, no dark fringe
-for n in ('ring_plain', 'ring_day', 'ring_night'): write(n, ring)
+for n in ('ring_plain', 'ring_day'): write(n, ring)
+# night: the ring turns silver (user Dec 1 20:12, mockup mock/night_glow.py "A")
+SILVER = (206, 220, 240)
+ringN = ring.copy(); ringN[..., :3][ringN[..., 3] > 0] = SILVER
+write('ring_night', ringN)
 
 # --- glows (512: soft, no need for more)
 M = 512
@@ -50,10 +54,14 @@ def glow(width_px, k, top):
     a *= (1 - top) + top * (0.75 + 0.35 * up) / 1.1
     return a
 write('mm_glow_day', white(glow(22, 3.2, 1.0)))
-write('mm_glow_night', white(glow(18, 4.6, 0.0)))
+# night (Dec 1 20:12): wider and softer than before (falloff ~9 px, was ~4),
+# and a soft navy "night sky" halo under it (tinted navy, normal blend in
+# game) so the silver has something dark to shine against on bright ground
+write('mm_glow_night', white(glow(18, 2.0, 0.0)))
+write('mm_night_halo', white(0.55 * glow(13, 1.0, 0.0)))
 ang = np.arctan2(-(y - M / 2), x - M / 2)
 band = (np.cos(ang) * 0.5 + 0.5) ** 3                    # bright on the right, fading round
-write('mm_night_band', white(glow(18, 4.6, 0.0) * band))
+write('mm_night_band', white(glow(18, 2.0, 0.0) * band))
 
 # --- heat noise: tileable (made periodic in frequency space)
 T = 256

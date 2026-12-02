@@ -3157,3 +3157,14 @@ changes).
   noise layers, like the day heat, half speed); B same with the gold ring
   kept; C today's glow just brighter (no halo). My pick A (pairs with the
   silver sword). Waiting.
+- 20:12 USER: night glow A with a shimmer much slower than the sun's; also
+  the castsequence Aimed Shot macro sometimes does nothing (diagnosis: the
+  sequence stalls on !Auto Shot when Auto Shot is already running, e.g. after
+  reset=target; gave the one-press "/cast Aimed Shot /cast !Auto Shot").
+  20:20 "go". RELEASE SHIPPED Dec 1 20:25: Skins 1.14.0 night: ring_night
+  silver (206,220,240); mm_night_halo (navy 0.04,0.08,0.165, BLEND, sub -1,
+  0.55 * glow(13 px)); mm_glow_night + band wider (glow(18, 2.0): ~9 px
+  falloff, was ~4); cool shimmer = mm_heat through the night glow's mask at
+  NIGHT_SLOW 0.25 of the day's speed. Hub 1.27.6 (media; generator now writes
+  to the repo). skins_minimap_test +2. Chevron-sword options NOT built (no
+  pick). Suite 89/90.

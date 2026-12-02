@@ -226,13 +226,19 @@ end
 -- mock/minimap_glow.py; art tools/gen_minimap_gold.py).
 -- Day: a gold glow, stronger over the top, with two layers of soft noise
 -- scrolling upward through it at different speeds (heat rising off the
--- ring), and a light flicker. Night: a tighter white-blue glow that
--- breathes slowly, with a pale band of light turning once every 12 s.
+-- ring), and a light flicker. Night (user, Dec 1 20:12, mockup
+-- mock/night_glow.py "A"): the ring turns silver; a soft navy "night sky"
+-- halo just outside it (normal blend, so it shows on bright ground too)
+-- under a silver glow with the same rising shimmer as the day, at a quarter
+-- of the speed, breathing slowly, with a pale band of light turning once
+-- every 12 s.
 -- AetherSkinsDB.minimapGlow (nil = on), /skins glow, Hub > Window Look.
 -- ==========================================
 local HEAT = { 1, 0.69, 0 }
 local HOT = { 1, 0.86, 0.55 }
 local COLD = { 0.84, 0.91, 1 }
+local NIGHT_SKY = { 0.04, 0.08, 0.165 }
+local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~= false end
 function AetherSkins_MakeGlow(r)
     local g = CreateFrame("Frame", "AetherSkinsMinimapGlow", Minimap)
@@ -261,8 +267,20 @@ function AetherSkins_MakeGlow(r)
         end)
         if not ok then g.heat1, g.heat2 = nil, nil end
     end
+    -- night: the navy halo first (normal blend), the silver glow over it
+    g.halo = T("mm_night_halo", -1, NIGHT_SKY); g.halo:SetBlendMode("BLEND")
     g.night = T("mm_glow_night", 0, COLD)
     g.band = T("mm_night_band", 1, { 1, 1, 1 })
+    if g.CreateMaskTexture then
+        local ok = pcall(function()
+            local m = g:CreateMaskTexture()
+            m:SetTexture(MEDIA .. "mm_glow_night", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            m:SetAllPoints()
+            g.cool1 = T("mm_heat", 1, { 1, 1, 1 }, true); g.cool1:AddMaskTexture(m)
+            g.cool2 = T("mm_heat", 2, COLD, true); g.cool2:AddMaskTexture(m)
+        end)
+        if not ok then g.cool1, g.cool2 = nil, nil end
+    end
     g.t, g.fade = 0, 1
     g:SetScript("OnUpdate", function(self, e)
         self.t = self.t + e
@@ -276,6 +294,10 @@ function AetherSkins_MakeGlow(r)
             self.day:SetAlpha(flicker * f)
         else
             local breath = 0.72 + 0.28 * math.sin(t * 2 * math.pi / 4)
+            local v1, v2 = t * 0.16 * NIGHT_SLOW, t * 0.29 * NIGHT_SLOW
+            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.5 * f) end
+            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.3 * f) end
+            self.halo:SetAlpha(f)
             self.night:SetAlpha(0.75 * breath * f)
             if self.band.SetRotation then self.band:SetRotation(-t * 2 * math.pi / 12) end
             self.band:SetAlpha(0.6 * breath * f)
@@ -293,6 +315,9 @@ function AetherSkins_GlowState(day)
     g.day:SetShown(g.isDay); g.night:SetShown(not g.isDay); g.band:SetShown(not g.isDay)
     if g.heat1 then g.heat1:SetShown(g.isDay) end
     if g.heat2 then g.heat2:SetShown(g.isDay) end
+    g.halo:SetShown(not g.isDay)
+    if g.cool1 then g.cool1:SetShown(not g.isDay) end
+    if g.cool2 then g.cool2:SetShown(not g.isDay) end
 end
 function AetherSkins_MinimapGlow(on)
     if on ~= nil then
