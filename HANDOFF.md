@@ -3243,4 +3243,4 @@ changes).
   immediately; swiping past opens it. Fix on branch ledger-hover-delay (NOT
   shipped, waiting for go): OPEN_DELAY 0.4 s via C_Timer (cancelled if the
   mouse leaves first); when the card is already open, moving to another quest
-  switches at once. rewards_test +4. Would be Ledger 1.13.2.
+  switches at once. rewards_test +4. SHIPPED Dec 2 16:15 as Ledger 1.13.2.

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 2, 2026 (09:00)
+Last updated: December 2, 2026 (16:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -390,8 +390,8 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class & profession quests: on AetherHub's Quests & Mobs page, right
     under Your route, every class and profession quest you can pick up
     now, with its profession (in blue), giver, place and a Go button.
-  - Rewards: point at a quest in the quest tracker and a card opens
-    beside it: experience, money, the items you get or choose from (in
+  - Rewards: rest the mouse on a quest in the quest tracker (a moment,
+    so swiping past doesn't count) and a card opens beside it: experience, money, the items you get or choose from (in
     their quality color), and how far its chain goes ("Leads to 2 more
     quests, up to level 23"). Only for quests in your log.
     The card stays open while you move onto it (it closes half a second
