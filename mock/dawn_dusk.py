@@ -76,23 +76,24 @@ def frame(sec):
     reg = img[116 - 23:116 + 23, 329 - 23:329 + 23]
     img[116 - 23:116 + 23, 329 - 23:329 + 23] = reg * (1 - disc) + ic * disc
     return np.clip(img, 0, 255).astype(np.uint8), name
-font = ImageFont.truetype(FB, 17)
-frames = []
-FPS = 8
-for i in range(int(TOT * FPS)):
-    sec = i / FPS
-    im, name = frame(sec)
-    c = Image.fromarray(im).crop((40, 0, 405, 470))
-    canvas = Image.new('RGB', (c.width + 20, c.height + 44), (20, 22, 28))
-    canvas.paste(c, (10, 40))
-    d = ImageDraw.Draw(canvas)
-    d.text((12, 10), name, font=font, fill=(240, 240, 245))
-    # a little timeline bar
-    x0, x1 = 210, canvas.width - 14
-    d.rounded_rectangle([x0, 16, x1, 24], 4, fill=(45, 50, 62))
-    d.rounded_rectangle([x0, 16, x0 + (x1 - x0) * sec / TOT, 24], 4, fill=(255, 176, 0))
-    frames.append(canvas)
-frames[0].save(R + 'mock/out_dawn_dusk.gif', save_all=True, append_images=frames[1:], duration=int(1000 / FPS), loop=0)
-for k, s in (('night', 1.0), ('dawn', 4.0), ('day', 7.0), ('dusk', 9.0), ('dusk2', 10.6)):
-    Image.fromarray(frame(s)[0]).crop((40, 0, 405, 470)).save('/tmp/dd_%s.png' % k)
-print(len(frames))
+if __name__ == '__main__':
+    font = ImageFont.truetype(FB, 17)
+    frames = []
+    FPS = 8
+    for i in range(int(TOT * FPS)):
+        sec = i / FPS
+        im, name = frame(sec)
+        c = Image.fromarray(im).crop((40, 0, 405, 470))
+        canvas = Image.new('RGB', (c.width + 20, c.height + 44), (20, 22, 28))
+        canvas.paste(c, (10, 40))
+        d = ImageDraw.Draw(canvas)
+        d.text((12, 10), name, font=font, fill=(240, 240, 245))
+        # a little timeline bar
+        x0, x1 = 210, canvas.width - 14
+        d.rounded_rectangle([x0, 16, x1, 24], 4, fill=(45, 50, 62))
+        d.rounded_rectangle([x0, 16, x0 + (x1 - x0) * sec / TOT, 24], 4, fill=(255, 176, 0))
+        frames.append(canvas)
+    frames[0].save(R + 'mock/out_dawn_dusk.gif', save_all=True, append_images=frames[1:], duration=int(1000 / FPS), loop=0)
+    for k, s in (('night', 1.0), ('dawn', 4.0), ('day', 7.0), ('dusk', 9.0), ('dusk2', 10.6)):
+        Image.fromarray(frame(s)[0]).crop((40, 0, 405, 470)).save('/tmp/dd_%s.png' % k)
+    print(len(frames))

@@ -3211,3 +3211,12 @@ changes).
   new sunButton.alt (moon). After the window: colors restored, CheckDay.
   ShowState goes instant while twilight is on. Hub 1.27.8 (ring_white).
   skins_minimap_test +6, minimap_a_test updated. Suite 89/90.
+- Dec 2 08:29-08:31 USER: can we detect rain? /dump C_Weather.GetCurrentWeather()
+  in Forever -> {type=1, intensity=0.92} in Stranglethorn: WORKS (types 0 clear,
+  1 rain, 2 snow, 3 sandstorm, 4 misc; event WEATHER_CHANGED). Mockup
+  mock/weather.py -> out_weather.gif (day look from dawn_dusk.py): A rain =
+  steel-blue glow/ring + drops sliding down both sides of the ring + cloud
+  badge on the sun button; B snow = frosty white + drifting flakes + flake
+  badge; C sandstorm = dusty amber + grains streaming sideways + dust badge.
+  Strength would follow intensity. Waiting for picks (also: tint the ring too,
+  or only the glow?).
