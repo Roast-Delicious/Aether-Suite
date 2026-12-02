@@ -3170,3 +3170,12 @@ changes).
   pick). Suite 89/90.
 - 20:58 USER: mockup of a whole window with the chevron replaced by the sword ->
   out_window_sword_A.gif / _B.gif (Map & Quest Log at actual size + top edge 4x).
+- 21:11 USER (night shot refs/minimap_night2_src.png): "yellow ring
+  disappeared" = night silver ring (A) blends into its glow. Offered: gold
+  ring at night, or crisper silver (near-white + thin dark outer line).
+- 21:15 USER: cross the swords; show mockups for the minimap and swords.
+  mock/crossed_swords.py -> out_crossed_swords.gif: outlines turned +-30 deg
+  about the blades' middle, flames made after the turn (fire still rises
+  straight up); gold hilt top-right / silver top-left; silver 0.37 behind.
+  A 65% (as now), B 90%, C 90% crossing on the ring, D = B + crisp silver
+  night ring. My pick D. In game: new flipbooks per turned sword (2 sheets).
