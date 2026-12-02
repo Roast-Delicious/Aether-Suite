@@ -3135,3 +3135,11 @@ changes).
   media). skins_minimap_test updated. Suite 89/90 (ledger_full_test old).
   Ask in game: swords' spot/size, pill gap under the ring (Coords' formula
   ran ~5 px lower than measured before, so it may sit ~10 px under).
+- Dec 1 19:08 USER: remove reload buttons from the Hub if we can't use them.
+  Only one (footer Reload UI). 19:45 "go". RELEASE SHIPPED Dec 1 19:50: Hub
+  1.27.5: footer button gone; NeedReload() shows gold "Type /reload to
+  apply." (hub.reloadNote, bottom right) and prints once per session.
+  AetherHub_AskReload stays for Copy/Restore. hub_pages_test updated (+2).
+  Pre-existing hub_pages_test FAIL: "switch 'Tooltips beside the quest
+  tracker' -> AETHERLEDGER tooltip" (fails on main before this too; the
+  script exits 0 so suite loops miss it) - look at it next session.

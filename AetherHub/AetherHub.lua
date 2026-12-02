@@ -1623,14 +1623,17 @@ end
 -- ==========================================
 -- RELOAD HINT
 -- ==========================================
--- The few settings that need a reload turn the Reload UI button gold.
-local needsReload = false
+-- The few settings that need a reload show a gold "Type /reload to apply."
+-- at the bottom right of the Hub (and say so once in chat). There's no
+-- Reload UI button: Forever blocks addons from reloading (Dec 1 17:43), so
+-- it could only ever say the same thing (user, Dec 1 19:45).
+local needsReload, toldReload = false, false
 local function NeedReload()
     needsReload = true
-    local b = hub and hub.reload
-    if b then
-        if b.SetBackdropBorderColor then b:SetBackdropBorderColor(1, 0.69, 0, 1) end
-        b:SetText("|cffffb000Reload UI|r")
+    if hub and hub.reloadNote then hub.reloadNote:Show() end
+    if not toldReload then
+        toldReload = true
+        print("|cff4da6ffAetherHub:|r A change needs a reload: type |cffffb000/reload|r to apply.")
     end
 end
 
@@ -1882,7 +1885,7 @@ local function AddMore(page, key, n, build, label)
 end
 
 -- Restore Defaults... for a page: asks first, runs each addon's own defaults
--- command, then the Reload UI button turns gold.
+-- command, then the gold "Type /reload to apply." shows.
 -- addons: the page's addons; hubKeys: the Hub's own settings shown on it.
 -- run: each addon's own defaults command first (the base), then the Aether
 -- defaults go on top after the reload.
@@ -2216,14 +2219,12 @@ local function BuildWindow()
     end
 
     -- Footer
-    local reload = AetherButton(hub)
-    reload:SetSize(100, 22)
-    reload:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24, 12)
-    reload:SetText("Reload UI")
-    reload:SetScript("OnClick", function() AetherHub_AskReload() end)
-    Tip(reload, "Shows how to reload the interface (type /reload: the game no longer lets addons do it). Only a few settings need it; this button turns gold when one does.")
-    hub.reload = reload
-    if needsReload then NeedReload() end
+    local note = hub:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    note:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24, 17)
+    note:SetText("|cffffb000Type /reload to apply.|r")
+    note:Hide()
+    hub.reloadNote = note
+    if needsReload then note:Show() end
 
     -- Always at hand, on every page: move things, and put them back.
     local unlock = AetherButton(hub)

@@ -65,7 +65,8 @@ for t in ["Action Bar Area", "Unit Frames", "Map & Waypoints", "Quests & Mobs", 
 for t in ["Bars, Chat, Meter, XP bar", "Coords, Pathfinder", "Ledger, Marks", "Pack, ItemID", "Skins, minimap"]:
     check(t in texts, "tab sub-line: " + t)
 check(not any(isinstance(t, str) and "hit an error" in t for t in texts), "every page builds without an error")
-check("Unlock to Move" in texts and "Reset Positions..." in texts and "Reload UI" in texts, "footer: Unlock to Move, Reset Positions..., Reload UI")
+check("Unlock to Move" in texts and "Reset Positions..." in texts and "Reload UI" not in texts, "footer: Unlock to Move, Reset Positions..., no Reload UI button (Forever blocks addon reloads)")
+check(L.eval('AetherHubFrame and AetherHubFrame.reloadNote and AetherHubFrame.reloadNote:IsShown()') in (False, None), "no reload reminder until a setting needs one")
 check("Minimap button" not in texts, "minimap switch is no longer in the footer")
 check(L.eval('FINDALL("Restore Defaults...")') == 6, "Restore Defaults... on the six settings pages")
 check("Appearance" not in texts and "GENERAL" not in texts and "ADDONS" not in texts, "old shared pages and sections are gone")
@@ -162,4 +163,8 @@ check("Dancing character (click it for an emote, drag to turn it)" not in L.eval
 L.execute('AetherCoordsDB.waypoints = {}; AetherHub_Toggle("Map"); AetherHub_RebuildPage("Map")')
 check(any(isinstance(t, str) and t.endswith("No waypoints yet.|r") for t in L.eval('ALLTEXT').values()), "no waypoints: one line, 'No waypoints yet.'")
 check("Details" in L.eval("ALLTEXT").values(), "Quests & Mobs: the Details band (rank-ups, skinning) at the bottom")
+# Dec 1 19:45: a change that needs a reload shows the gold reminder (no button) and tells chat once
+L.execute('PRINTED = 0; local op = print; print = function(m) if tostring(m):find("/reload", 1, true) then PRINTED = PRINTED + 1 end end; AetherHub_Toggle("Skins"); TOGGLE("Blizzard\'s windows in the Aether look (needs a reload)"); TOGGLE("Blizzard\'s windows in the Aether look (needs a reload)"); print = op')
+check(L.eval('AetherHubFrame.reloadNote:IsShown()') is True, "a reload-needing change shows 'Type /reload to apply.'")
+check(L.eval('PRINTED') == 0, "chat was told once already (earlier switches in this test), not again: " + str(L.eval('PRINTED')))
 print("ALL OK" if ok else "FAILED")
