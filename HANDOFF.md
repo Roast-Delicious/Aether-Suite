@@ -3239,3 +3239,8 @@ changes).
   "Weather on the minimap". Art: tools/gen_weather_fx.py (fx_dot, fx_streak,
   badges). Hub 1.28.0. skins_minimap_test +8. Suite 89/90.
   Ask in game: drops' look/speed in real rain, particle counts, fps.
+- Dec 2 15:19 USER: the quest tracker tooltip (Ledger reward card) pops up
+  immediately; swiping past opens it. Fix on branch ledger-hover-delay (NOT
+  shipped, waiting for go): OPEN_DELAY 0.4 s via C_Timer (cancelled if the
+  mouse leaves first); when the card is already open, moving to another quest
+  switches at once. rewards_test +4. Would be Ledger 1.13.2.

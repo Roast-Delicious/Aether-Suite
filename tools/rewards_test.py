@@ -124,4 +124,15 @@ L.execute('GetCoinTextureString = nil; AetherLedger_Rewards.Toggle(true); B12.is
 t = texts()
 check(any("45" in x and "UI-SilverIcon" in x and "20" in x and "UI-CopperIcon" in x for x in t) and "4520" not in t,
       "no coin function in the game: 45 silver 20 copper with coin icons, not 4520")
+# Dec 2 15:19: the card waits 0.4 s on a quest; a swipe past never opens it
+L.execute('AetherLedger_Rewards.Hide(); TQ = {}; C_Timer = { After = function(d, f) TQ[#TQ + 1] = { d = d, f = f } end }')
+L.execute('B12.isHighlighted = true; B12:UpdateHighlight()')
+check(not L.eval('AetherLedgerRewardCard and AetherLedgerRewardCard:IsShown()') and L.eval('TQ[1].d') == 0.4, "pointing at a quest: waits 0.4 s first")
+L.execute('B12.isHighlighted = false; B12:UpdateHighlight(); TQ[1].f()')
+check(not L.eval('AetherLedgerRewardCard and AetherLedgerRewardCard:IsShown()'), "swiped past (gone before 0.4 s): never opens")
+L.execute('TQ = {}; B12.isHighlighted = true; B12:UpdateHighlight(); TQ[1].f()')
+check(L.eval('AetherLedgerRewardCard:IsShown()') is True, "rested 0.4 s: opens")
+L.execute('TQ = {}; B12.isHighlighted = false; B12:UpdateHighlight(); B99.isHighlighted = true; B99:UpdateHighlight()')
+check(L.eval('AetherLedgerRewardCard:IsShown()') is True and len(L.eval('TQ')) == 0, "open (moving between quests): follows at once, no wait")
+L.execute('C_Timer = nil; B99.isHighlighted = false; B99:UpdateHighlight(); AetherLedger_Rewards.Hide()')
 print("ALL OK" if ok else "FAILED")
