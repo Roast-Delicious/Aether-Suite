@@ -3098,3 +3098,17 @@ changes).
   zone pill crowds it, drag it down in Edit Mode. Suite: 89/90 pass
   (ledger_full_test failed before too).
   Ask in game: sword placement/speed, pill gaps, XP % size.
+- Dec 1 17:43-17:48 USER (as Jay): Copy Settings -> "Interface action failed
+  because of an AddOn"; error report: Blocked action, AetherHub: Reload().
+  FOREVER BLOCKS ReloadUI/C_UI.Reload FROM ADDONS (even on a button click).
+  Told user to type /reload (pending copy is saved before the reload call).
+  17:48 "go ahead with the build". RELEASE SHIPPED Dec 1 17:55: Hub 1.27.3:
+  no ReloadUI anywhere; AetherHub_AskReload(why) prints + shows the confirm
+  box as a notice (one OK) "Type /reload in chat ... (or log out and back
+  in)". Used by Copy Settings (pending saved first), Restore Aether Default
+  Settings / per-tab Restore (defaultsPending saved first) and the footer
+  Reload UI button. Confirm(question) with no action = notice. Wording on the
+  copy/restore questions + Reference updated. hub_copy_test and
+  hub_defaults_test now check: no ReloadUI, asks for /reload. Did NOT
+  prefill chat with /reload (ChatFrameUtil.OpenChat from addon code could
+  taint the slash command). Suite 89/90 (ledger_full_test old failure).

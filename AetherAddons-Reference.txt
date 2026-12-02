@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (17:45)
+Last updated: December 1, 2026 (17:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -82,8 +82,9 @@ AETHERHUB, TAB BY TAB
 
   Always at the bottom: Unlock to Move, Reset Positions... and Reload UI.
   Every settings tab ends with Restore Defaults..., which puts that
-  tab's settings back (it asks first, then reloads; waypoints and
-  learned data are kept).
+  tab's settings back (it asks first; waypoints and learned data are
+  kept). WoW Forever doesn't let addons reload the interface, so Reload
+  UI, Restore and Copy Settings ask you to type /reload to finish.
 
 
 THE ADDONS

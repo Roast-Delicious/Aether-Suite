@@ -73,8 +73,9 @@ EVENT("PLAYER_LOGIN")
 check(E('AetherBarsCharDB.size') == 30, "no copy until asked: Soup keeps her own bars")
 lst = E('(function() local t={} for _,o in ipairs(AetherHub_Copy.List(false)) do t[#t+1]=o[2] end return table.concat(t,"|") end)()')
 check(lst == "Jay (level 39 Hunter)", "list shows the other character with level and class: " + str(lst))
-L.execute('STARTED = AetherHub_Copy.Start("Jay-91")')
-check(E('STARTED') is True and E('RELOADS') == 1 and E('AetherHubCharsDB.pending.from') == "Jay-91", "Copy marks it pending and reloads")
+L.execute('local o = AetherHub_AskReload; AetherHub_AskReload = function(w) ASKED = w; o(w) end; STARTED = AetherHub_Copy.Start("Jay-91")')
+check(E('STARTED') is True and E('RELOADS') == 0 and E('AetherHubCharsDB.pending.from') == "Jay-91", "Copy marks it pending, never calls ReloadUI (Forever blocks it)")
+check(E('ASKED') == "The settings from Jay are ready to copy.", "... and asks you to type /reload: " + str(E('ASKED')))
 check(E('AetherHubCharsDB.chars["Soup-91"] ~= nil'), "Soup's own snapshot taken before copying")
 
 # --- 3. after the reload

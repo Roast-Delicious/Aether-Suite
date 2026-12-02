@@ -431,11 +431,30 @@ local function Confirm(question, action)
         no:SetPoint("BOTTOMLEFT", f, "BOTTOM", 6, 12)
         no:SetText(NO or "No")
         no:SetScript("OnClick", function() f:Hide() end)
+        f.yes, f.no = yes, no
         confirmBox = f
     end
     confirmBox.text:SetText(question)
     confirmBox.action = action
+    -- a notice (no action): one centered OK button
+    confirmBox.yes:ClearAllPoints()
+    if action then
+        confirmBox.yes:SetPoint("BOTTOMRIGHT", confirmBox, "BOTTOM", -6, 12)
+        confirmBox.yes:SetText(YES or "Yes"); confirmBox.no:Show()
+    else
+        confirmBox.yes:SetPoint("BOTTOM", confirmBox, "BOTTOM", 0, 12)
+        confirmBox.yes:SetText(OKAY or "OK"); confirmBox.no:Hide()
+    end
     confirmBox:Show()
+end
+
+-- Forever blocks addons from reloading the interface (AetherHub's own
+-- Reload() was refused, Dec 1 17:43): whatever needs a reload is saved
+-- first, then this asks you to type /reload, which always works.
+function AetherHub_AskReload(why)
+    local msg = (why and (why .. "\n\n") or "") .. "Type |cffffb000/reload|r in chat and press Enter to finish (or log out and back in)."
+    print("|cff4da6ffAetherHub:|r " .. (why and (why .. " ") or "") .. "Type |cffffb000/reload|r to finish.")
+    Confirm(msg)
 end
 
 -- A question with a one-line name box (Save This Setup...). action(text) on
@@ -1156,7 +1175,7 @@ AetherHub_Defaults_API = {
         else
             hubDB.defaultsPending = true
         end
-        if ReloadUI then ReloadUI() end
+        AetherHub_AskReload("Aether's default settings will be restored.")
     end,
     ShowAether = ShowAetherEditMode,
     ShowMine = ShowMyEditMode,
@@ -1207,7 +1226,7 @@ AetherHub_Copy = {
         if not from or not SnapOf(from) then return false end
         TakeSnapshot()
         CharsDB().pending = { from = from, to = KnownKey() }
-        if ReloadUI then ReloadUI() end
+        AetherHub_AskReload("The settings from " .. WhoOf(from) .. " are ready to copy.")
         return true
     end,
     GetNewFrom = function() return CharsDB().newFrom end,
@@ -1870,7 +1889,7 @@ end
 local function AddDefaults(page, what, addons, hubKeys, run)
     AddButtons(page, {
         { "Restore Defaults...", function()
-            Confirm("Put every " .. what .. " setting back to the Aether defaults and reload? Waypoints and learned data are kept.", function()
+            Confirm("Put every " .. what .. " setting back to the Aether defaults? You'll type /reload to finish. Waypoints and learned data are kept.", function()
                 if run then run() end
                 if AetherHub_Defaults_API and AetherHub_Defaults_API.Has() then
                     AetherHub_Defaults_API.Restore(addons, hubKeys)
@@ -1878,7 +1897,7 @@ local function AddDefaults(page, what, addons, hubKeys, run)
                     NeedReload()
                 end
             end)
-        end, "Every setting on this page back to the Aether defaults, then reloads (asks first). Waypoints and learned data are kept." },
+        end, "Every setting on this page back to the Aether defaults (asks first; type /reload to finish). Waypoints and learned data are kept." },
     })
     page.danger = page.danger or {}
 end
@@ -2201,8 +2220,8 @@ local function BuildWindow()
     reload:SetSize(100, 22)
     reload:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24, 12)
     reload:SetText("Reload UI")
-    reload:SetScript("OnClick", function() ReloadUI() end)
-    Tip(reload, "Reloads the interface. Only a few settings need it; this button turns gold when one does.")
+    reload:SetScript("OnClick", function() AetherHub_AskReload() end)
+    Tip(reload, "Shows how to reload the interface (type /reload: the game no longer lets addons do it). Only a few settings need it; this button turns gold when one does.")
     hub.reload = reload
     if needsReload then NeedReload() end
 

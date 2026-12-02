@@ -72,10 +72,10 @@ AetherPathfinderDB={trainerClass="MAGE", npcs={[1]={}}}; AetherLedgerDB={suggest
 AetherHubDB={size={400,400}, interests={["Newbie-91"]={cooking=true}}}
 AetherBarsDB={size=10}; AetherBarsCharDB={size=12, cdLearned={z=1}}
 SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")
-RELOADS=0; AetherHub_Defaults_API.Restore()
+RELOADS=0; local o = AetherHub_AskReload; AetherHub_AskReload = function(w) ASKED = w; o(w) end; AetherHub_Defaults_API.Restore()
 SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")
 ''')
-check(E('RELOADS') == 1, "restore reloads")
+check(E('RELOADS') == 0 and E('ASKED') == "Aether's default settings will be restored.", "restore never calls ReloadUI, asks for /reload")
 check(E('AetherBarsCharDB.size') == E(D + '.AetherBars.size') and E('AetherBarsCharDB.cdLearned.z') == 1, "restore: per-character Bars table too, learned cooldowns kept")
 check(E('AetherFramesDB.scale') == E(D + '.AetherFrames.scale') and E('AetherFramesDB.pos ~= nil'), "restore: Frames back to defaults")
 check(E('AetherItemIDDB.delay') == E(D + '.AetherItemID.delay') and E('AetherItemIDDB.statPicks["Newbie-91"].INT') is True and E('AetherItemIDDB.known.k') == 1,

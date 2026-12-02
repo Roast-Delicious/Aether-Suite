@@ -1011,9 +1011,9 @@ BUILDERS.Debug = function(p)
             "The character or saved setup whose Aether settings you want here.")
         local row = {
             { "Copy Settings...", function()
-                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. " and reload? Your key bindings are replaced; its Edit Mode layout opens to import. Waypoints and learned data stay.",
+                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings are replaced; its Edit Mode layout opens to import. Waypoints and learned data stay.",
                     function() C.Start(copyFromSel) end)
-            end, "Copies every Aether setting and the key bindings from that character or saved setup, then reloads (asks first). Its Edit Mode layout then opens as text to import (Blizzard doesn't let addons set it). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
+            end, "Copies every Aether setting and the key bindings from that character or saved setup (asks first; type /reload to finish). Its Edit Mode layout then opens as text to import (Blizzard doesn't let addons set it). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
             saveBtn,
         }
         if C.IsSaved(copyFromSel) then
@@ -1046,9 +1046,9 @@ BUILDERS.Debug = function(p)
         AddNote(p, "Restore puts every Aether setting back to how Aether starts. Class and profession choices, learned data and waypoints stay.")
         local defButtons = {
             { "Restore Aether Default Settings...", function()
-                Confirm("Put every Aether setting back to the Aether defaults and reload? Learned data, waypoints and class and profession choices stay.",
+                Confirm("Put every Aether setting back to the Aether defaults? You'll type /reload to finish. Learned data, waypoints and class and profession choices stay.",
                     function() AetherHub_Defaults_API.Restore() end)
-            end, "Every Aether addon back to how Aether starts, then reloads (asks first)." },
+            end, "Every Aether addon back to how Aether starts (asks first; type /reload to finish)." },
         }
         if AetherHub_Defaults_API.HasAetherEditMode() then
             defButtons[#defButtons + 1] = { "Show Aether Edit Mode Layout", function() AetherHub_Defaults_API.ShowAether() end,
