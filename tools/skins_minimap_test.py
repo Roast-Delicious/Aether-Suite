@@ -77,6 +77,8 @@ TIMERS = {}; AFTER = {}
 C_Timer = { NewTicker = function(t, f) TIMERS[#TIMERS+1] = f end, After = function(t, f) AFTER[#AFTER+1] = f end }
 GAME = { 12, 0 }
 GetGameTime = function() return GAME[1], GAME[2] end
+NOW = 100; GetTime = function() return NOW end
+WX = nil; C_Weather = { GetCurrentWeather = function() return WX or { type = 0, intensity = 0 } end }
 DAY = true
 C_DateAndTime = { IsDayTime = function() return DAY end }
 GetCVarBool = function() return true end
@@ -209,7 +211,7 @@ expect("clock art hidden, its highlight kept", (L.eval('TimeManagerClockButton.r
 expect("Hub told the ring is up", L.eval('AetherSkins_RingActive'), True)
 # night falls: fade out, swap, fade in
 L.execute('DAY = false; TIMERS[1]()')
-upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip and x ~= AetherSkinsTwilight then f = x end end; return f'
+upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip and x ~= AetherSkinsTwilight and x ~= AetherSkinsWeather then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
 expect("fading out: still day (gold) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.69, 0.5))
@@ -232,6 +234,27 @@ expect("5:00: dawn starts at silver, all night", (L.eval('(AetherSkins_Twilight(
 L.execute('GAME = {6, 0}; DAY = true; ' + TW)
 expect("6:00: plain day again (no blend, alt icon hidden, gold ring)", (L.eval('(AetherSkins_Twilight())'), L.eval(GL + '.sunW'), L.eval('AetherSkinsDayNight.alt.shown'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), (None, None, False, [1, 0.69, 0]))
 L.execute('GAME = {12, 0}; DAY = false; TIMERS[1](); FADER.scripts.OnUpdate(FADER, 3)')
+# Dec 2 08:38: weather. Rain 0.92 at night: the silver leans steel blue, drops, a cloud badge
+def mixc(a, b, m): return [round(a[i] + (b[i] - a[i]) * m, 2) for i in range(3)]
+SILV, RAIN, SNOW = (206 / 255, 220 / 255, 240 / 255), (120 / 255, 172 / 255, 232 / 255), (225 / 255, 238 / 255, 1)
+L.execute('WX = { type = 1, intensity = 0.92 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
+m = min(1, 0.35 + 0.65 * 0.92)
+expect("rain: ring leans steel blue (night silver mixed %.2f)" % m, [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], mixc(SILV, RAIN, m))
+expect("rain: particles shown, cloud badge", (L.eval('AetherSkinsWeather.shown'), L.eval('AetherSkinsDayNight.wx.shown'), L.eval('AetherSkinsDayNight.wx.texture')[-11:]), (True, True, "ico_wx_rain"))
+cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
+expect("rain 0.92: 34 side drops + 41 falling", cnt, 34 + 41)
+L.execute('WX = { type = 2, intensity = 0.5 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
+cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
+expect("snow 0.5: frosty ring, flake badge, 29 flakes, rain gone", ([round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], L.eval('AetherSkinsDayNight.wx.texture')[-11:], cnt),
+       (mixc(SILV, SNOW, 0.35 + 0.65 * 0.5), "ico_wx_snow", 29))
+L.execute('OUT = ""; SlashCmdList.AETHERSKINS("weather off")')
+expect("weather off: nothing shows though it snows", (L.eval('AetherSkinsWeather.shown'), L.eval('AetherSkinsDayNight.wx.shown'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), (False, False, mixc(SILV, SILV, 0)))
+L.execute('SlashCmdList.AETHERSKINS("weather on"); WX = nil; ' + TW)
+expect("clear: no particles, no badge", (L.eval('AetherSkinsWeather.shown'), L.eval('AetherSkinsDayNight.wx.shown')), (False, False))
+L.execute('SlashCmdList.AETHERSKINS("sand")')
+expect("/skins sand previews a sandstorm (amber, dust badge)", (L.eval('AetherSkinsWeather.shown'), L.eval('AetherSkinsDayNight.wx.texture')[-11:]), (True, "ico_wx_sand"))
+L.execute('NOW = NOW + 31; ' + TW)
+expect("... for 30 seconds", L.eval('AetherSkinsWeather.shown'), False)
 # without Forever's IsDayTime: the realm clock (5:30-21:00 is day)
 L.execute('C_DateAndTime = nil')
 for (h, m), want in (((5, 29), False), ((5, 30), True), ((20, 59), True), ((21, 0), False)):

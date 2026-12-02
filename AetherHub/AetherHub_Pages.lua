@@ -829,7 +829,13 @@ BUILDERS.Look = function(p)
             function() return db().minimapGlow ~= false end,
             function(v) Run("AETHERSKINS", "glow " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
-            "A soft glow around the map: gold and shimmering like heat by day, white and slow like cold air by night.")
+            "A soft glow around the map: gold and shimmering like heat by day, silver and slow by night, warming and cooling at dawn and dusk.")
+        -- weather on the minimap (user, Dec 2 08:38)
+        AddCheck(p, "Weather on the minimap",
+            function() return db().minimapWeather ~= false end,
+            function(v) Run("AETHERSKINS", "weather " .. (v and "on" or "off")) end, nil, nil,
+            function() return db().minimap ~= false end,
+            "Rain turns the ring steel blue with drops running down it and dripping off underneath; snow turns it frosty white with drifting flakes; a sandstorm turns it dusty amber with sand streaming past. A small badge joins the sun or moon. Stronger weather, stronger look.")
         -- the mail envelope's animations (user, Nov 30 08:59)
         AddCheck(p, "New mail flies in to the envelope",
             function() return db().mailFly ~= false end,

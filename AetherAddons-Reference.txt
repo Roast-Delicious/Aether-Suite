@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 2, 2026 (05:40)
+Last updated: December 2, 2026 (09:00)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -949,6 +949,13 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     warms the silver through rose-gold into gold; dusk (20:30-21:30)
     cools the gold through amber and violet into silver, and the sun and
     moon cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
+  - Weather: in rain the ring turns steel blue, drops run down it and
+    drip off underneath the minimap; in snow it turns frosty white with
+    flakes drifting through the glow; in a sandstorm it turns dusty
+    amber with sand streaming past. A small cloud, flake or dust badge
+    joins the sun or moon, and stronger weather looks stronger. Turn it
+    off with "Weather on the minimap" (AetherHub, Window Look) or
+    /skins weather off; /skins rain, snow or sand shows one for 30 s.
     Switch: AetherHub > Window Look ("Glow around the minimap"), or
     /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold

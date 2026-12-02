@@ -198,6 +198,7 @@ local function ShowState(day, instant)
         ring.lit:SetTexture(MEDIA .. "ring_white")
         local rc = d and GOLD or SILVER_RING
         ring.lit:SetVertexColor(rc[1], rc[2], rc[3], 1)
+        if AetherSkins_UpdateTwilight and not (AetherSkins_TwilightActive and AetherSkins_TwilightActive()) then AetherSkins_UpdateTwilight() end
         if AetherSkins_GlowState then AetherSkins_GlowState(d) end
         sunButton.icon:SetTexture(MEDIA .. (d and "ico_sun" or "ico_moon"))
         local c = d and GOLD or MOON
@@ -373,23 +374,71 @@ function AetherSkins_Twilight()
     return nil
 end
 function AetherSkins_TwilightActive() return AetherSkins_Twilight() ~= nil end
+-- ==========================================
+-- Weather (user, Dec 2 08:29-08:38, mockups mock/weather.py): Forever's
+-- C_Weather.GetCurrentWeather() says rain (1), snow (2) or sandstorm (3) and
+-- how strong. The ring and glow lean toward the weather's color (more as it
+-- gets stronger): steel blue for rain, frosty white for snow, dusty amber for
+-- a sandstorm; drops run down the ring and drip off underneath it, flakes
+-- drift through the glow, sand streams past; a small cloud, flake or dust
+-- badge joins the sun/moon. AetherSkinsDB.minimapWeather (nil = on),
+-- /skins weather, Hub > Window Look; /skins rain|snow|sand shows one for 30 s.
+-- ==========================================
+local WX = { [1] = "rain", [2] = "snow", [3] = "sand" }
+local WX_COL = { rain = { 120 / 255, 172 / 255, 232 / 255 }, snow = { 225 / 255, 238 / 255, 1 }, sand = { 225 / 255, 160 / 255, 80 / 255 } }
+local wxPreview, wxKind, wxStr
+local function WeatherOn() return not AetherSkinsDB or AetherSkinsDB.minimapWeather ~= false end
+function AetherSkins_Weather()
+    if wxPreview then
+        if GetTime() - wxPreview.start < 30 then return wxPreview.kind, 0.9 end
+        wxPreview = nil
+    end
+    if not WeatherOn() or not (C_Weather and C_Weather.GetCurrentWeather) then return nil end
+    local ok, info = pcall(C_Weather.GetCurrentWeather)
+    if not ok or type(info) ~= "table" then return nil end
+    local kind, i = WX[info.type], tonumber(info.intensity) or 0
+    if not kind or i < 0.05 then return nil end
+    return kind, math.min(1, i)
+end
+local function Mix(c, w, m) return { c[1] + (w[1] - c[1]) * m, c[2] + (w[2] - c[2]) * m, c[3] + (w[3] - c[3]) * m } end
+local function Pale(c) return { 0.55 + 0.45 * c[1], 0.55 + 0.45 * c[2], 0.55 + 0.45 * c[3] } end
+local WHITE = { 1, 1, 1 }
+
 local twiWas
 local function UpdateTwilight()
     if not ring or not ring.lit then return end
     local g = ring.glow
     local kind, f = AetherSkins_Twilight()
+    wxKind, wxStr = AetherSkins_Weather()
+    local wc, wm = wxKind and WX_COL[wxKind], wxKind and math.min(1, 0.35 + 0.65 * wxStr) or 0
+    local function W(c) if wc then return Mix(c, wc, wm) end return c end
+    local function WP(c) if wc then return Mix(c, Pale(wc), wm) end return c end
+    -- the colors before the weather: dawn/dusk's path, or plain day/night
+    local ringC, main, pale, cols
     if kind then
-        local col = PathColor(kind == "dawn" and DAWN_PATH or DUSK_PATH, f)
-        local sw = (kind == "dawn") and f or (1 - f)
-        ring.lit:SetTexture(MEDIA .. "ring_white"); ring.lit:SetAlpha(1)
-        ring.lit:SetVertexColor(col[1], col[2], col[3], 1)
-        if g then
-            g.sunW = sw
-            local pale = { 0.55 + 0.45 * col[1], 0.55 + 0.45 * col[2], 0.55 + 0.45 * col[3] }
-            for _, t in ipairs({ g.day, g.heat2, g.night, g.cool2 }) do if t then t:SetVertexColor(col[1], col[2], col[3], 1) end end
-            for _, t in ipairs({ g.heat1, g.cool1, g.band }) do if t then t:SetVertexColor(pale[1], pale[2], pale[3], 1) end end
-            AetherSkins_GlowState(nil)
+        ringC = PathColor(kind == "dawn" and DAWN_PATH or DUSK_PATH, f)
+        main, pale = ringC, Pale(ringC)
+        cols = { day = main, heat1 = pale, heat2 = main, night = main, cool1 = pale, cool2 = main, band = pale }
+    else
+        ringC = (state.day == false) and SILVER_RING or GOLD
+        cols = { day = HEAT, heat1 = HOT, heat2 = HEAT, night = COLD, cool1 = WHITE, cool2 = COLD, band = WHITE }
+    end
+    local rc = W(ringC)
+    ring.lit:SetTexture(MEDIA .. "ring_white")
+    ring.lit:SetVertexColor(rc[1], rc[2], rc[3], 1)
+    if g then
+        for k, c in pairs(cols) do
+            local t = g[k]
+            if t then
+                local v = (k == "heat1" or k == "cool1" or k == "band") and WP(c) or W(c)
+                t:SetVertexColor(v[1], v[2], v[3], 1)
+            end
         end
+    end
+    if kind then
+        local sw = (kind == "dawn") and f or (1 - f)
+        ring.lit:SetAlpha(1)
+        if g then g.sunW = sw; AetherSkins_GlowState(nil) end
         if sunButton and sunButton.alt then
             sunButton.icon:SetTexture(MEDIA .. "ico_sun"); sunButton.icon:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
             sunButton.icon:SetAlpha(sw)
@@ -400,20 +449,15 @@ local function UpdateTwilight()
     elseif twiWas then
         -- back to plain day or night
         twiWas = nil
-        if g then
-            g.sunW = nil
-            g.day:SetVertexColor(HEAT[1], HEAT[2], HEAT[3], 1)
-            if g.heat1 then g.heat1:SetVertexColor(HOT[1], HOT[2], HOT[3], 1) end
-            if g.heat2 then g.heat2:SetVertexColor(HEAT[1], HEAT[2], HEAT[3], 1) end
-            g.night:SetVertexColor(COLD[1], COLD[2], COLD[3], 1)
-            if g.cool1 then g.cool1:SetVertexColor(1, 1, 1, 1) end
-            if g.cool2 then g.cool2:SetVertexColor(COLD[1], COLD[2], COLD[3], 1) end
-            g.band:SetVertexColor(1, 1, 1, 1)
-        end
+        if g then g.sunW = nil; AetherSkins_GlowState(nil) end
         if sunButton and sunButton.alt then sunButton.alt:Hide() end
         state.day = nil
         if AetherSkins_CheckDayNow then AetherSkins_CheckDayNow(true) end
     end
+    if sunButton and sunButton.wx then
+        if wxKind then sunButton.wx:SetTexture(MEDIA .. "ico_wx_" .. wxKind); sunButton.wx:Show() else sunButton.wx:Hide() end
+    end
+    if AetherSkins_WeatherFx then AetherSkins_WeatherFx(wxKind, wxStr) end
 end
 AetherSkins_UpdateTwilight = UpdateTwilight
 local twiClock = 0
@@ -427,6 +471,122 @@ end)
 function AetherSkins_PreviewTwilight(kind)
     preview = { kind = kind, start = GetTime() }
     UpdateTwilight()
+end
+function AetherSkins_PreviewWeather(kind)
+    wxPreview = { kind = kind, start = GetTime() }
+    UpdateTwilight()
+end
+function AetherSkins_MinimapWeather(on)
+    if on ~= nil then
+        AetherSkinsDB = AetherSkinsDB or {}
+        if on then AetherSkinsDB.minimapWeather = nil else AetherSkinsDB.minimapWeather = false end
+    end
+    UpdateTwilight()
+    return WeatherOn()
+end
+pcall(function() twiFrame:RegisterEvent("WEATHER_CHANGED") end)
+twiFrame:SetScript("OnEvent", function() UpdateTwilight() end)
+
+-- the weather's particles, laid out as on the mockup (its numbers are pixels
+-- on the user's map, R ~148.7; K turns them into this map's size). Each
+-- particle has fixed random numbers; MAXN of each kind, fewer when it's light.
+local FX_R = 148.7
+local MAXN = { side = 36, fall = 44, snow = 46, sand = 70 }
+local FX_C = { rain = { 225 / 255, 240 / 255, 1 }, snow = { 250 / 255, 252 / 255, 1 }, sand = { 240 / 255, 205 / 255, 150 / 255 } }
+local function Rnd(i, k) local x = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - math.floor(x) end
+local fx, pool, fxKind, fxStr
+local function Tex(name, i, file)
+    pool[name] = pool[name] or {}
+    local t = pool[name][i]
+    if not t then
+        t = fx:CreateTexture(nil, "ARTWORK"); t:SetTexture(MEDIA .. file); t:SetBlendMode("BLEND")
+        ours[t] = true; pool[name][i] = t
+    end
+    return t
+end
+local function HideFrom(name, n)
+    for i = n + 1, #(pool[name] or {}) do pool[name][i]:Hide() end
+end
+local function Place(t, x, y, w, h, rot, a, c)
+    -- x, y: mockup pixels from the map's center, y downward
+    t:ClearAllPoints(); t:SetPoint("CENTER", Minimap, "CENTER", x, -y)
+    t:SetSize(math.max(0.5, w), math.max(0.5, h))
+    if t.SetRotation then t:SetRotation(rot or 0) end
+    t:SetVertexColor(c[1], c[2], c[3], 1); t:SetAlpha(math.max(0, math.min(1, a))); t:Show()
+end
+local function FxUpdate()
+    local R = (Minimap:GetWidth() or 140) / 2
+    local K = R / FX_R
+    local RO = 1.039 * FX_R
+    local tt = GetTime() / 2.16
+    local n = function(m) return math.floor(m * (0.25 + 0.75 * (fxStr or 1)) + 0.5) end
+    local used = { side = 0, fall = 0, snow = 0, sand = 0 }
+    local col = FX_C[fxKind]
+    if fxKind == "rain" then
+        for i = 1, n(MAXN.side) do      -- drops running down both sides of the ring
+            local side = Rnd(i, 1) * 2 - 1; local ph, sp = Rnd(i, 2), 0.7 + 0.6 * Rnd(i, 3)
+            local sg = side > 0 and 1 or -1
+            local u = (tt * sp * 2 + ph) % 1
+            local a = -math.pi / 2 + (0.1 + 0.85 * u) * math.pi * sg
+            local r = RO + 1.5 + 2 * math.abs(side)
+            local x, y = r * math.cos(a), r * math.sin(a)
+            local tx, ty = -math.sin(a) * sg, math.cos(a) * sg
+            local ln = 9 + 6 * sp
+            Place(Tex("side", i, "fx_streak"), (x - tx * ln / 2) * K, (y - ty * ln / 2) * K, 2.6 * K, ln * K,
+                math.atan2(-tx, -ty), math.min(1, 1.6 * math.sin(math.pi * u)), col)
+            used.side = i
+        end
+        for i = 1, n(MAXN.fall) do      -- drops gathering under the ring and falling away
+            local a = (0.22 + 0.56 * Rnd(i, 4)) * math.pi
+            local ph, sp, depth = Rnd(i, 5), 0.8 + 0.5 * Rnd(i, 6), 60 + 60 * Rnd(i, 7)
+            local u = (tt * sp * 2 + ph) % 1
+            local x0, y0 = (RO + 1) * math.cos(a), (RO + 1) * math.sin(a)
+            local t = Tex("fall", i, "fx_streak")
+            if u < 0.18 then
+                local r = 0.8 + 6 * u
+                t:SetTexture(MEDIA .. "fx_dot")
+                Place(t, x0 * K, (y0 + r * 0.3) * K, r * 1.3 * K, r * 1.3 * K, 0, u / 0.18, col)
+            else
+                local v = (u - 0.18) / 0.82
+                local y, ln = y0 + depth * v * v * 1.6 + 6 * v, 6 + 10 * v
+                t:SetTexture(MEDIA .. "fx_streak")
+                Place(t, x0 * K, (y - ln / 2) * K, 2.4 * K, ln * K, 0, 0.94 * (1 - v) ^ 0.7, col)
+            end
+            used.fall = i
+        end
+    elseif fxKind == "snow" then
+        for i = 1, n(MAXN.snow) do
+            local a0, off, ph, sp = Rnd(i, 8) * 2 * math.pi, 2 + 24 * Rnd(i, 9), Rnd(i, 10), 0.6 + 0.8 * Rnd(i, 11)
+            local u = (tt * sp + ph) % 1
+            local x = (RO + off) * math.cos(a0) + 3 * math.sin(2 * math.pi * (u * 2 + ph))
+            local y = (RO + off) * math.sin(a0) - 14 + 28 * u
+            local r = 0.9 + 0.8 * sp
+            Place(Tex("snow", i, "fx_dot"), x * K, y * K, 2.6 * r * K, 2.6 * r * K, 0, 0.94 * math.sin(math.pi * u), col)
+            used.snow = i
+        end
+    elseif fxKind == "sand" then
+        for i = 1, n(MAXN.sand) do
+            local a0, off, ph, sp = Rnd(i, 12) * 2 * math.pi, 1 + 23 * Rnd(i, 13), Rnd(i, 14), 0.7 + 0.8 * Rnd(i, 15)
+            local u = (tt * sp * 2 + ph) % 1
+            local x = (RO + off) * math.cos(a0) - 20 + 40 * u - 1.5
+            local y = (RO + off) * math.sin(a0) + 3 * math.sin(2 * math.pi * u)
+            Place(Tex("sand", i, "fx_streak"), x * K, y * K, 1.6 * K, 4 * K, math.pi / 2, 0.86 * math.sin(math.pi * u), col)
+            used.sand = i
+        end
+    end
+    for k in pairs(MAXN) do HideFrom(k, used[k]) end
+end
+function AetherSkins_WeatherFx(kind, str)
+    if not ring then return end
+    if not fx then
+        fx = CreateFrame("Frame", "AetherSkinsWeather", Minimap)
+        fx:SetAllPoints(Minimap); fx:EnableMouse(false)
+        fx:SetFrameLevel(math.max(0, (Minimap:GetFrameLevel() or 1)))
+        ours[fx] = true; pool = {}
+        fx:SetScript("OnUpdate", FxUpdate)
+    end
+    fxKind, fxStr = kind, str
+    fx:SetShown(kind ~= nil)
 end
 function AetherSkins_MinimapGlow(on)
     if on ~= nil then
@@ -468,6 +628,13 @@ local function MakeSunButton()
     alt:SetPoint("CENTER"); alt:SetSize(1, 1); alt:Hide()
     b:HookScript("OnSizeChanged", function(self, w) alt:SetSize(w * 0.75, w * 0.75) end)
     b.alt = alt
+    -- weather badge (Dec 2): a cloud, flake or dust badge at the lower right
+    local wx = b:CreateTexture(nil, "OVERLAY", nil, 2)
+    wx:SetSize(1, 1); wx:Hide()
+    b:HookScript("OnSizeChanged", function(self, w)
+        wx:SetSize(w * 0.76, w * 0.76); wx:ClearAllPoints(); wx:SetPoint("CENTER", self, "CENTER", w * 0.36, -w * 0.32)
+    end)
+    b.wx = wx
     b:RegisterForClicks("LeftButtonUp")
     b:SetScript("OnClick", function()
         GameTooltip:Hide()
@@ -977,9 +1144,17 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         Print("glow around the minimap (gold by day, white by night): " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
-        db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow = nil, nil, nil, nil
+        db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow, db.minimapWeather = nil, nil, nil, nil, nil
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
+    elseif cmd == "rain" or cmd == "snow" or cmd == "sand" then
+        AetherSkins_PreviewWeather(cmd)
+        Print("showing " .. (cmd == "sand" and "a sandstorm" or cmd) .. " for 30 seconds.")
+    elseif cmd == "weather" or cmd == "weather on" or cmd == "weather off" then
+        local on = WeatherOn()
+        if cmd == "weather" then on = not on else on = (cmd == "weather on") end
+        AetherSkins_MinimapWeather(on)
+        Print("weather on the minimap (rain, snow, sandstorms): " .. (on and "on" or "off"))
     elseif cmd == "dawn" or cmd == "dusk" then
         AetherSkins_PreviewTwilight(cmd)
         Print("playing " .. cmd .. " in 20 seconds (in game it takes an hour, from " .. (cmd == "dawn" and "5:00 to 6:00" or "20:30 to 21:30") .. ").")
@@ -1017,6 +1192,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         print("  /skins tree          save the structure of the window under your mouse (for its next restyle)")
         print("  /skins day | night   preview the day or night light; /skins auto follows the game again")
         print("  /skins dawn | dusk   play a dawn or dusk in 20 seconds")
+        print("  /skins weather [on|off]   rain, snow and sandstorms on the minimap; /skins rain | snow | sand shows one for 30 s")
         print("  /skins debug         what was found and hidden (send this if something looks off)")
     end
 end

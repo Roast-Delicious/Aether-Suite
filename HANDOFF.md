@@ -3224,3 +3224,18 @@ changes).
   the minimap -> out_weather2.gif: drops gather on the ring's lower edge
   (0.22-0.78 pi) and fall 60-120 px underneath, stretching and fading, behind
   the pills (side drops + steel-blue glow + cloud badge kept). Waiting.
+- 08:38 USER "perfect. go ahead" (ring takes the weather's color, as mocked).
+  RELEASE SHIPPED Dec 2 09:00: Skins 1.17.0 weather: AetherSkins_Weather()
+  reads C_Weather.GetCurrentWeather() (1 rain, 2 snow, 3 sand; < 0.05 = none;
+  /skins rain|snow|sand previews 30 s at 0.9); the 1 s tick (UpdateTwilight,
+  now the one place that colors ring + glow layers every second) mixes the
+  day/night/twilight colors toward WX_COL by 0.35 + 0.65 * intensity; frame
+  "AetherSkinsWeather" (Minimap level) draws pooled particles laid out from
+  mock/weather.py in mockup px * R/148.7: rain side drops (36) + drops
+  gathering and falling 60-120 px under the ring (44), snow flakes (46),
+  sand grains (70), count * (0.25 + 0.75 * intensity); sunButton.wx badge
+  (ico_wx_rain/snow/sand). WEATHER_CHANGED also ticks. AetherSkinsDB.
+  minimapWeather (nil = on), /skins weather [on|off], Hub > Window Look
+  "Weather on the minimap". Art: tools/gen_weather_fx.py (fx_dot, fx_streak,
+  badges). Hub 1.28.0. skins_minimap_test +8. Suite 89/90.
+  Ask in game: drops' look/speed in real rain, particle counts, fps.
