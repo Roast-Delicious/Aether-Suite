@@ -3220,3 +3220,7 @@ changes).
   badge; C sandstorm = dusty amber + grains streaming sideways + dust badge.
   Strength would follow intensity. Waiting for picks (also: tint the ring too,
   or only the glow?).
+- 08:33 USER: loves B (snow) and C (sandstorm); for A wants rain falling below
+  the minimap -> out_weather2.gif: drops gather on the ring's lower edge
+  (0.22-0.78 pi) and fall 60-120 px underneath, stretching and fading, behind
+  the pills (side drops + steel-blue glow + cloud badge kept). Waiting.

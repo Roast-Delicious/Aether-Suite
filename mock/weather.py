@@ -83,8 +83,39 @@ def badge(kind):
         for k, yy_ in enumerate((-4.5, 0, 4.5)):
             d.line([((bx - 8 + 1.5 * k) * SS, (by + yy_) * SS), ((bx + 8 - 1.5 * k) * SS, (by + yy_) * SS)], fill=(240, 200, 140, 255), width=int(2.0 * SS))
     return L.resize((dd.W, dd.H), Image.LANCZOS)
+
+# A2 (user 08:33): rain falling below the minimap: drops gather on the ring's
+# lower edge and fall away underneath it, behind the pills
+FALL = [(rnd.uniform(0.22, 0.78) * math.pi, rnd.uniform(0, 1), rnd.uniform(0.8, 1.3), rnd.uniform(60, 120)) for _ in range(44)]
+import cv2
+_s = dd.src
+_pill = ((_s[..., 2] > 40) & (_s[..., 0] < 45) & (_s[..., 1] < 70)) | ((_s[..., 0] > 170) & (_s[..., 1] > 110) & (_s[..., 2] < 100)) \
+    | ((_s[..., 1] > 170) & (_s[..., 0] < 120)) | ((_s[..., 0] > 200) & (_s[..., 1] > 200) & (_s[..., 2] > 200))
+_pill &= (dd.yy > 385)
+PILLS = cv2.dilate(cv2.morphologyEx(_pill.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)), np.ones((2, 2), np.uint8)).astype(np.float32)
+MASK = np.maximum(np.where(dd.yy > 385, 0, dd.keep), PILLS)
+KEEP = None
+def rain_below(t):
+    global KEEP
+    L = layer(); d = ImageDraw.Draw(L)
+    for a, ph, sp, depth in FALL:
+        u = (t * sp * 2 + ph) % 1.0
+        x0, y0 = CX + (RO + 1) * math.cos(a), CY + (RO + 1) * math.sin(a)
+        if u < 0.18:      # a drop gathering on the ring
+            r = 0.8 + 6 * u; al = int(255 * u / 0.18)
+            d.ellipse([(x0 - r * 0.6) * SS, (y0 - r * 0.3) * SS, (x0 + r * 0.6) * SS, (y0 + r * 0.9) * SS], fill=(230, 242, 255, al))
+        else:             # falling, stretching, fading
+            v = (u - 0.18) / 0.82
+            y = y0 + depth * v * v * 1.6 + 6 * v; ln = 6 + 10 * v
+            al = int(240 * (1 - v) ** 0.7)
+            d.line([(x0 * SS, (y - ln) * SS), (x0 * SS, y * SS)], fill=(225, 240, 255, al), width=int(1.9 * SS))
+    lay = np.asarray(L.resize((dd.W, dd.H), Image.LANCZOS)).astype(np.float32)
+    lay[..., 3] *= (1 - MASK)               # behind the pills and buttons
+    return Image.fromarray(lay.astype(np.uint8))
+def rain2(t):
+    a = rain(t); a.alpha_composite(rain_below(t)); return a
 BADGES = {k: badge(k) for k in ('rain', 'snow', 'sand')}
-OPTS = [('A', 'Rain', (120, 172, 232), rain, 'rain'),
+OPTS = [('A', 'Rain, falling below the minimap', (120, 172, 232), rain2, 'rain'),
         ('B', 'Snow', (225, 238, 255), snow, 'snow'),
         ('C', 'Sandstorm', (225, 160, 80), sand, 'sand')]
 if __name__ == '__main__':
@@ -102,5 +133,5 @@ if __name__ == '__main__':
         sh = Image.new('RGB', (sum(x.width for x in tiles) + 20, tiles[0].height), (10, 10, 12)); x = 0
         for x_ in tiles: sh.paste(x_, (x, 0)); x += x_.width + 10
         frames.append(sh)
-    frames[0].save(R + 'mock/out_weather.gif', save_all=True, append_images=frames[1:], duration=90, loop=0)
+    frames[0].save(R + 'mock/out_weather2.gif', save_all=True, append_images=frames[1:], duration=90, loop=0)
     frames[6].save('/tmp/wx.png'); print(frames[0].size)
