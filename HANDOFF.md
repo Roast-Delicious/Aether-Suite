@@ -3187,3 +3187,16 @@ changes).
   squares 0.3987 R, CENTER 1.188 R above the minimap center; gold under
   silver; silver 9 frames behind. Old mm_sword / mm_sword_silver removed.
   Hub 1.27.7 (media). skins_minimap_test updated. Suite 89/90.
+- Dec 2 03:00-03:41 USER: "ForceTaint_Strong ... blocked" on right-click of a
+  recipe, then food/potions too (Aether Pack). taint.log: tainted read of
+  BankPanel.bankType (BankFrameTemplates.lua:869 via GetActiveBankType in
+  ContainerFrameItemButton_OnClick) -> UseContainerItem blocked. Known
+  pattern (other addons: bankType gets tainted on a bank visit). Forced
+  taint = /run script per the wiki; user says the only /run were ones Claude
+  suggested (not found in past chats). Asked: /reload, test, bank visit,
+  then taintLog 2. OPEN, not fixed. Clean-up/AbandonQuest guess retracted.
+- 04:01-04:14 USER: dawn/dusk in Forever? (UI has only IsDayTime on/off.)
+  Mockup mock/dawn_dusk.py -> out_dawn_dusk.gif (12 s loop on the night shot,
+  older side-by-side swords): Aether-made dawn 5:00-6:00 silver -> rose-gold
+  -> gold, dusk 20:30-21:30 gold -> amber -> violet -> silver, halo fades in
+  at dusk / out at dawn, moon/sun icons cross-fade. Waiting.
