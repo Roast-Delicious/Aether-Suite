@@ -3121,3 +3121,4 @@ changes).
   refs/minimap_sword_src.png): chevrons at 12/3/9 gone (patched with the
   ring/glow from 20 deg round), sword at 80% (40 px), pommel where it is,
   coordinates pill 11 px up (gap kept). Waiting for feedback + go.
+  18:34 USER: smaller sword -> 65% (32.5 px), pill 18 px up.

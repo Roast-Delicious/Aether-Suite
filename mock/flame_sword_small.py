@@ -9,7 +9,7 @@ src = np.asarray(Image.open(R + 'refs/minimap_sword_src.png').convert('RGB')).co
 H0, W0 = src.shape[:2]
 CX = 210
 POMMEL, OLD_TIP, OLD_PILL = 373, 424, 429      # measured on the shot
-SCALE = 0.8
+SCALE = 0.65
 # 1) the three chevrons: inpaint (they sit in the smooth glow)
 #    -> the ring and glow from 20 degrees round (the glow is the same all the
 #    way round), feathered in, so nothing is smeared
