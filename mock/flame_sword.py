@@ -67,14 +67,14 @@ def add(base, spr, x, y):
     return Image.fromarray(b.astype(np.uint8)).convert('RGBA')
 CX, RB = mb.CX, mb.RING_BOT
 def scene(t):
-    im0 = mb.clean.copy(); im = Image.new('RGBA', (im0.width, im0.height + 20), (0, 0, 0, 255))
-    im.paste(im0, (0, 0)); im.paste(im0.crop((0, im0.height - 20, im0.width, im0.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, im0.height))
+    im0 = mb.clean.copy(); im = Image.new('RGBA', (im0.width, im0.height + 26), (0, 0, 0, 255))
+    im.paste(im0, (0, 0)); im.paste(im0.crop((0, im0.height - 26, im0.width, im0.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, im0.height))
     spr = frame(t)
-    im = add(im, spr, int(CX - SW / 2), int(RB - 3))
-    mb.H = im.height; im = Image.alpha_composite(im, mb.pill(RB + 54))
+    im = add(im, spr, int(CX - SW / 2), int(RB))
+    mb.H = im.height; im = Image.alpha_composite(im, mb.pill(RB + 62))
     return im.convert('RGB')
 if __name__ == '__main__':
-    crop = (150, 280, 315, 431)
+    crop = (150, 280, 315, 437)
     fr = []
     for i in range(24):
         c = scene(i / 24).crop(crop); z = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)

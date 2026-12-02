@@ -3074,3 +3074,10 @@ changes).
   17:26 USER: thinner blade, move it down a bit -> blade half-width 3.8 -> 2.6 px,
   hot core 1.6 -> 1.2, sword 5 px lower (pommel just under the ring), pill RB+54.
   17:27 USER: blade hot center line a bit wider (handle fine) -> 1.2 -> 2.0 px.
+- 17:30-17:31 USER: move pill and sword down ~5 px and make the gaps ring ->
+  sword -> pill equal; sent a larger shot (refs/minimap_bottom_src2.png) with
+  the zone row (mail + "Stonetalon Peak 17:31") under the coordinates.
+  mock/flame_sword_full.py -> out_flame_sword_full.gif: sword 6 px under the
+  ring, coordinates 6 px under the tip; coordinates + zone row move down
+  22 px together (their 9 px gap kept). Open question: the quest tracker
+  under the zone row needs to move down too.
