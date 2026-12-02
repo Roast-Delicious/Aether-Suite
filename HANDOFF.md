@@ -3081,3 +3081,20 @@ changes).
   ring, coordinates 6 px under the tip; coordinates + zone row move down
   22 px together (their 9 px gap kept). Open question: the quest tracker
   under the zone row needs to move down too.
+- Dec 1 17:36 USER "go ahead with the build" (+ asked where Copy Settings is:
+  AetherHub > Help & Debug > Your setups). RELEASE SHIPPED Dec 1 17:45:
+  * Bars 1.14.8: XP bar's top chevron -> gold whole-number percentage above
+    the mark (FiraSans-Bold OUTLINE, 72% of bar height, floor, max 99%).
+    Test tools/bars_xp_pct_test.py.
+  * Skins 1.12.0: bottom chevron -> animated flame sword (AetherHub/Media/
+    mm_sword.tga from tools/gen_flame_sword.py, 6x4 flipbook of 160x240,
+    12 fps, 2 s loop, frame "AetherSkinsSwordFlip"). Frame TOP at 1.020 R
+    under the minimap center, 0.2953 x 0.4430 R (fit to the user's map,
+    R ~149 px: ring outer r ~155). CHEV_REACH 0.261 -> 0.4087 so the
+    coordinates + zone pills sit 22 px lower (equal 6 px gaps). Stays gold at
+    night. skins_minimap_test updated (3 chevrons + sword checks).
+  * Hub 1.27.2: new media mm_sword.tga.
+  Quest tracker NOT moved: it's Blizzard's, placed in Edit Mode; if the
+  zone pill crowds it, drag it down in Edit Mode. Suite: 89/90 pass
+  (ledger_full_test failed before too).
+  Ask in game: sword placement/speed, pill gaps, XP % size.

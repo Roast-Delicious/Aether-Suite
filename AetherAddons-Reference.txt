@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (14:50)
+Last updated: December 1, 2026 (17:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -132,7 +132,9 @@ AetherBars - cleaner action bars                               /cb
     and chat" on the same tab (or /cb trim off).
   - The Aether XP bar (part of the trim): navy is the XP you've earned,
     bright blue ahead of it is your rested bonus, and gold ticks mark
-    every 5%. Hover it for Blizzard's XP text and rested tooltip.
+    every 5%. Above the gold mark where you are, a small gold number
+    shows how far you are into the level (34%). Hover the bar for
+    Blizzard's XP text and rested tooltip.
   - Bars stay fully solid. If you'd like them to dim when you're not
     using them, lower "When idle" on AetherHub's Action Bar Area page (or
     /cb alpha);
@@ -210,8 +212,8 @@ AetherCoords - coordinates and waypoints                  /mc and /way
   Shows where you are, and lets you mark spots on the map with notes.
   - Your coordinates under the minimap, in a navy pill with a fine gold
     edge (Shift-drag to move them). With AetherSkins' minimap they sit
-    just under its bottom gold chevron, with the zone name and clock in
-    a second pill below them.
+    just under the tip of its flaming sword, with the zone name and
+    clock in a second pill below them.
   - On the world map: the coordinates under your cursor, and your own
     position in the top-right corner.
   - Waypoints: the Aether star (a gold star in a thin gold ring on a navy
@@ -932,9 +934,10 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins debug so it can be added for good.
 
   The minimap:
-  - A thin solid gold ring, and four gold chevrons standing just off
-    it: small ones at 12, 3 and 9, a full-size one at 6 over your
-    coordinates. The sun or moon button (navy, gold rim) shows the game
+  - A thin solid gold ring, with small gold chevrons standing just off
+    it at 12, 3 and 9. At 6 hangs a sword made of gold fire, pointing
+    down at your coordinates, with the same rising heat as the glow.
+    The sun or moon button (navy, gold rim) shows the game
     time and opens the calendar; the gold tracking magnifier sits
     across from it.
   - A soft glow around the map that follows the game's day and night:

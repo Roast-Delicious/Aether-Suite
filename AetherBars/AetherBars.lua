@@ -1951,8 +1951,8 @@ end
 -- The Aether XP bar: a pill-shaped bar drawn over Blizzard's (whose own fill,
 -- background and ticks are hidden; its hover text and rested tooltip still
 -- work). Navy = XP earned, bright blue = your rested bonus ahead of it, faint
--- gold ticks every 5%, a gold mark where you are, and gold chevrons at 12, 3,
--- 6 and 9 sized from the bar's height (sides 175%, top and bottom 130%).
+-- gold ticks every 5%, a gold mark where you are, your progress as a small gold
+-- percentage above the mark and a gold chevron under it (130% of the bar's height).
 local XP_MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local XPC = {
     edge = { 0.3, 0.65, 1, 1 }, gap = { 0.04, 0.05, 0.07, 1 }, back = { 0.04, 0.05, 0.07, 1 },
@@ -2057,14 +2057,26 @@ local function LayoutXPArt()
     a.tip:ClearAllPoints(); a.tip:SetSize(math.max(1, line), fy1 - fy0)
     a.tip:SetPoint("TOP", ov, "TOPLEFT", fx0 + fw * earned, -fy0)
     a.tip:SetShown(earned > 0.002 and earned < 0.998)
-    -- chevrons: the up/down pair, 130% of the bar's height, 3 px out
+    -- above the gold mark: your progress to the next level as a small gold
+    -- percentage (user, Dec 1 15:50, mockup mock/xp_percent.py "A"); whole
+    -- numbers, never rounded up to 100
+    local mx = fx0 + fw * math.min(1, math.max(0, earned))
+    if a.pct then
+        local size = math.max(8, math.floor(h * 0.72 + 0.5))
+        if a.pct.size ~= size then
+            a.pct.size = size
+            if not a.pct:SetFont(XP_MEDIA .. "Fonts\\FiraSans-Bold.ttf", size, "OUTLINE") then a.pct:SetFont(STANDARD_TEXT_FONT, size, "OUTLINE") end
+        end
+        a.pct:SetText(math.floor(math.min(0.999, math.max(0, earned)) * 100) .. "%")
+        a.pct:ClearAllPoints(); a.pct:SetPoint("BOTTOM", ov, "TOPLEFT", mx, push)
+    end
+    -- chevrons: the bottom one, 130% of the bar's height, 3 px out
     for key, set in pairs(a.chev) do
         for _, t in ipairs(set) do
             t:ClearAllPoints()
             local size = (key == "left" or key == "right") and side or mid
             t:SetSize(size, size)
-            -- the pair sits on the gold mark at your current XP
-            local mx = fx0 + fw * math.min(1, math.max(0, earned))
+            -- it sits on the gold mark at your current XP
             if key == "top" then t:SetPoint("CENTER", ov, "TOPLEFT", mx, push)
             elseif key == "bottom" then t:SetPoint("CENTER", ov, "TOPLEFT", mx, -h - push)
             elseif key == "left" then t:SetPoint("CENTER", ov, "TOPLEFT", x0 - push, -h / 2)
@@ -2103,9 +2115,12 @@ local function BuildXPArt()
     end
     a.tip = XPTex(ov, "ARTWORK", 5, "Interface\\Buttons\\WHITE8X8", XPC.gold)
     a.chev = {}
-    -- end chevrons dropped Nov 27 (user, XP option B): only the up/down pair,
-    -- which marks your current XP
-    for _, c in ipairs({ { "top", 0, "up" }, { "bottom", math.pi, "down" } }) do
+    -- end chevrons dropped Nov 27 (user, XP option B); the top one became the
+    -- gold percentage Dec 1: only the bottom chevron, under your current XP
+    a.pct = ov:CreateFontString(nil, "OVERLAY")
+    a.pct:SetTextColor(XPC.gold[1], XPC.gold[2], XPC.gold[3])
+    a.pct:SetShadowOffset(0, 0)
+    for _, c in ipairs({ { "bottom", math.pi, "down" } }) do
         local set = {}
         for _, g in ipairs({ { "dark", { 0.04, 0.05, 0.07, 1 }, 6 }, { "gold", { 1, 1, 1, 1 }, 7 } }) do
             -- gold: the 3D bevel, one image per direction (lit from the top-right), never rotated

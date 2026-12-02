@@ -39,7 +39,7 @@ def tile_noise(h, w, sigma, seed):
 NH = H * 2
 N1 = tile_noise(NH, W, 3.2 * K, 1)     # coarse tongues
 N2 = tile_noise(NH, W, 1.3 * K, 2)     # fine shimmer
-def frame(t):
+def frame(t, size=None):
     # noise scrolls up: layer 1 one full height per loop, layer 2 twice
     o1 = int(round(t * NH)) % NH; o2 = int(round(2 * t * NH)) % NH
     n1 = np.roll(N1, -o1, axis=0)[:H]; n2 = np.roll(N2, -o2, axis=0)[:H]
@@ -57,7 +57,7 @@ def frame(t):
     hot = np.clip(cv2.GaussianBlur(CORE.astype(np.float32), (0, 0), 0.6 * K) * (0.7 + 0.3 * heat), 0, 1)
     col = GOLD[None, None] * (1 - hot[..., None]) + PALE[None, None] * hot[..., None]
     rgba = np.concatenate([col, a[..., None] * 255], axis=2).astype(np.uint8)
-    return Image.fromarray(rgba, 'RGBA').resize((SW, SH), Image.LANCZOS)
+    return Image.fromarray(rgba, 'RGBA').resize(size or (SW, SH), Image.LANCZOS)
 def add(base, spr, x, y):
     b = np.asarray(base.convert('RGB')).astype(float)
     s = np.asarray(spr).astype(float); al = s[..., 3:4] / 255

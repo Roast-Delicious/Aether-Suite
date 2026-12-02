@@ -2,8 +2,10 @@
 -- AetherSkins: Blizzard's windows in the Aether look
 -- First part: the minimap.
 --  * Blizzard's ring art is hidden; a thin solid Aether-gold ring takes its
---    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"), with the
---    four gold chevrons (12, 3, 6, 9) standing just off it, a few pixels out.
+--    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"), with gold
+--    chevrons at 12, 3 and 9 standing just off it, a few pixels out. At 6
+--    hangs a sword made of gold fire, pointing down, with the same rising
+--    heat as the glow (user, Dec 1 16:17-17:36, mock/flame_sword_full.py).
 --  * A soft glow around the map follows the game's day and night (realm
 --    time): by day gold, shimmering like heat rising off the ring; by night
 --    white, slower and crisper, with a pale band of light drifting round.
@@ -11,7 +13,7 @@
 --  * The day/night button is our own: a navy button with an Aether-gold
 --    sun or a pale moon. Click it for the calendar.
 --  * Under the minimap: AetherCoords' coordinates pill just under the
---    bottom chevron, then a navy pill with the zone name and the clock
+--    sword's tip, then a navy pill with the zone name and the clock
 --    (yellow zone text turns Aether gold, the only yellow). The tracking
 --    magnifier moves onto the ring across from the sun; the calendar button
 --    (our sun opens it), the addon compartment and Forever's own minimap
@@ -32,7 +34,14 @@ local SUN_SIZE = 0.29             -- button diameter, in map diameters' halves (
 local FADE = 0.8                  -- seconds for each half of a day/night change
 local CHEV_IN = 1.0594            -- the chevrons' inner edge, in map radii: 3 px off the gold ring on the
                                   -- user's minimap (ring outer edge 1.039, tools/gen_minimap_gold.py)
-AetherSkins_CHEV_REACH = 0.261                -- how far the bottom chevron's backing reaches below the map, in radii
+AetherSkins_CHEV_REACH = 0.4087               -- how far the flame sword reaches below the map, in radii (was the
+                                              -- bottom chevron's 0.261; the pills sit 22 px lower on the user's map)
+-- the flame sword (tools/gen_flame_sword.py): a 6 x 4 flipbook of 24 frames,
+-- each 160 x 240 of a 1024 sheet; the frame's top sits SWORD_AT map radii
+-- below the center (on the user's map: 6 px of frame, then the pommel 3 px
+-- under the ring), SWORD_W x SWORD_H radii big
+local SWORD_AT, SWORD_W, SWORD_H = 1.020, 0.2953, 0.4430
+local SWORD_FPS, SWORD_N, SWORD_COLS = 12, 24, 6
 
 AetherSkinsDB = AetherSkinsDB or {}
 AetherSkinsDB.cursorGlow, AetherSkinsDB.cursorSize = nil, nil   -- clear settings left by the removed 1.10.0 feature
@@ -150,7 +159,7 @@ local function Layout()
     local R = Radius()
     ring:SetSize(2 * K * R, 2 * K * R)
     -- The chevrons at 12, 3 and 9 are 55% size (user, Nov 30 17:24, mockup
-    -- mm_chev_small.py C); the one at 6, over the coordinates, stays full size.
+    -- mm_chev_small.py C); the one at 6 became the flame sword (Dec 1).
     -- Each sits with its inner edge at CHEV_IN, just off the ring: the art's
     -- inner edge is INNER of the texture's size inside its center.
     local INNER = { up = 0.203, left = 0.203, right = 0.211, down = 0.211 }
@@ -162,6 +171,10 @@ local function Layout()
         c.dark:SetSize(s, s); c.gold:SetSize(s, s)
         c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * at, c.dy * at)
         c.gold:ClearAllPoints(); c.gold:SetAllPoints(c.dark)
+    end
+    if ring.sword then
+        ring.sword:SetSize(SWORD_W * R, SWORD_H * R)
+        ring.sword:ClearAllPoints(); ring.sword:SetPoint("TOP", Minimap, "CENTER", 0, -SWORD_AT * R)
     end
     if ring.glow then ring.glow:SetSize(2 * K * R, 2 * K * R) end
     if PlaceTracking then PlaceTracking() end
@@ -684,7 +697,7 @@ local function InstallMinimap()
     ring.chevrons = {}
     -- 3D gold chevrons (bevel ridge), lit from the top-right like the ring: one
     -- baked texture per direction, so the light stays put (no rotation).
-    for _, c in ipairs({ { 0, 1, 0, "up" }, { 1, 0, -math.pi / 2, "right" }, { 0, -1, math.pi, "down" }, { -1, 0, math.pi / 2, "left" } }) do
+    for _, c in ipairs({ { 0, 1, 0, "up" }, { 1, 0, -math.pi / 2, "right" }, { -1, 0, math.pi / 2, "left" } }) do
         local dark = ring:CreateTexture(nil, "OVERLAY", nil, 0); dark:SetTexture(MEDIA .. "win_chev_dark")
         dark:SetVertexColor(0.04, 0.045, 0.055, 1)
         local gold = ring:CreateTexture(nil, "OVERLAY", nil, 1); gold:SetTexture(MEDIA .. "chev3d_" .. c[4])
@@ -692,6 +705,23 @@ local function InstallMinimap()
         ours[dark] = true; ours[gold] = true
         ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
+    -- the flame sword at 6: a flipbook stepped at SWORD_FPS while it's shown
+    ring.sword = ring:CreateTexture(nil, "OVERLAY", nil, 2)
+    ring.sword:SetTexture(MEDIA .. "mm_sword")
+    ours[ring.sword] = true
+    local fw, fh = 160 / 1024, 240 / 1024
+    local function SwordFrame(i)
+        local r, c = math.floor(i / SWORD_COLS), i % SWORD_COLS
+        ring.sword:SetTexCoord(c * fw, (c + 1) * fw, r * fh, (r + 1) * fh)
+    end
+    SwordFrame(0)
+    local flip = CreateFrame("Frame", "AetherSkinsSwordFlip", ring)
+    local clockT, shown = 0, -1
+    flip:SetScript("OnUpdate", function(_, e)
+        clockT = (clockT + e) % (SWORD_N / SWORD_FPS)
+        local i = math.floor(clockT * SWORD_FPS) % SWORD_N
+        if i ~= shown then shown = i; SwordFrame(i) end
+    end)
     -- Glow around the map (user, Dec 1 06:58-07:08)
     pcall(AetherSkins_MakeGlow, ring)
     -- 3) Day/night button: ours in place of Forever's
@@ -716,7 +746,7 @@ local function InstallMinimap()
     Minimap:HookScript("OnSizeChanged", Layout)
     _G.AetherSkins_RingActive = true
     if AetherHub_RefreshMinimapButton then pcall(AetherHub_RefreshMinimapButton) end
-    if AetherCoords_RefreshMini then pcall(AetherCoords_RefreshMini) end   -- coordinates go under the bottom chevron
+    if AetherCoords_RefreshMini then pcall(AetherCoords_RefreshMini) end   -- coordinates go under the sword
     CheckDay(true)
     C_Timer.NewTicker(15, function() CheckDay(false); HideForeverCoords(); Rehide(); AetherSkins_PlaceZonePill() end)
 end

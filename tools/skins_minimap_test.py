@@ -30,6 +30,7 @@ function M.GetTextColor(s) return s.color[1], s.color[2], s.color[3] end
 function M.SetAlpha(s, a) s.alpha = a end
 function M.GetAlpha(s) return s.alpha end
 function M.SetRotation(s, r) s.rot = r end
+function M.SetTexCoord(s, ...) s.tc = {...} end
 function M.Show(s) s.shown = true end
 function M.Hide(s) s.shown = false end
 function M.IsShown(s) return s.shown end
@@ -147,15 +148,25 @@ expect("no errors at login", L.eval('OUT'), "")
 expect("Blizzard ring hidden", (L.eval('MinimapCompassTexture.alpha'), L.eval('MinimapBackdrop.regs[1].alpha')), (0, 0))
 expect("ring made, 2K wide", near(L.eval('AetherSkinsMinimapRing.w'), 2 * 1.2821 * 70, 0.1), True)
 expect("ring texture (day)", L.eval('AetherSkinsMinimapRing.lit.texture'), "Interface\\AddOns\\AetherHub\\Media\\ring_day")
-expect("four 3D chevrons, one texture per direction (not rotated)",
-       [(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.texture' % i).split('\\')[-1], L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.rot' % i)) for i in (1, 2, 3, 4)],
-       [("chev3d_up", None), ("chev3d_right", None), ("chev3d_down", None), ("chev3d_left", None)])
+expect("three 3D chevrons (12, 3, 9), one texture per direction (not rotated)",
+       [(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.texture' % i).split('\\')[-1], L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.rot' % i)) for i in (1, 2, 3)] + [L.eval('AetherSkinsMinimapRing.chevrons[4] == nil')],
+       [("chev3d_up", None), ("chev3d_right", None), ("chev3d_left", None), True])
 # Nov 30 17:24: 12, 3 and 9 at 55%, 6 full; each keeps its inner edge
 R = L.eval('Minimap:GetWidth()') / 2
-sizes = [round(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.w or AetherSkinsMinimapRing.chevrons[%d].dark.w or 0' % (i, i)), 2) for i in (1, 2, 3, 4)]
-expect("chevron sizes: 12, 3 and 9 at 55%, 6 full", sizes, [round(0.343 * R * 0.55, 2), round(0.343 * R * 0.55, 2), round(0.343 * R, 2), round(0.343 * R * 0.55, 2)])
-expect("dark outlines rotated", [L.eval('AetherSkinsMinimapRing.chevrons[%d].dark.rot' % i) for i in (1, 2, 3, 4)],
-       [None, -3.141592653589793 / 2, 3.141592653589793, 3.141592653589793 / 2])
+sizes = [round(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.w or AetherSkinsMinimapRing.chevrons[%d].dark.w or 0' % (i, i)), 2) for i in (1, 2, 3)]
+expect("chevron sizes: 12, 3 and 9 at 55%", sizes, [round(0.343 * R * 0.55, 2)] * 3)
+expect("dark outlines rotated", [L.eval('AetherSkinsMinimapRing.chevrons[%d].dark.rot' % i) for i in (1, 2, 3)],
+       [None, -3.141592653589793 / 2, 3.141592653589793 / 2])
+# Dec 1: the flame sword hangs at 6 in place of the bottom chevron
+SW = 'AetherSkinsMinimapRing.sword'
+expect("flame sword: flipbook texture, size, top 1.020 radii under the center",
+       (L.eval(SW + '.texture').split('\\')[-1], round(L.eval(SW + '.w'), 2), round(L.eval(SW + '.h'), 2), [L.eval(SW + '.points[1][%d]' % i) for i in (1, 3, 4)], round(L.eval(SW + '.points[1][5]'), 2)),
+       ("mm_sword", round(0.2953 * R, 2), round(0.4430 * R, 2), ["TOP", "CENTER", 0], round(-1.020 * R, 2)))
+expect("flame sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1562, 0, 0.2344])
+L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 7 / 12 + 0.01)')
+expect("flame sword: 12 fps -> frame 8 (row 2, column 2)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.1562, 0.3125, 0.2344, 0.4688])
+L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 2.0)')
+expect("flame sword: loops every 2 s (back to frame 8)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.1562, 0.3125, 0.2344, 0.4688])
 expect("sun button on the ring at the top-right", [round(v, 1) for v in L.eval('{AetherSkinsDayNight.points[1][4], AetherSkinsDayNight.points[1][5]}').values()], [50.3, 51.4])
 expect("sun icon, Aether gold", (L.eval('AetherSkinsDayNight.icon.texture'), tuple(round(v, 2) for v in list(L.eval('AetherSkinsDayNight.icon.vc').values())[:3])),
        ("Interface\\AddOns\\AetherHub\\Media\\ico_sun", (1, 0.69, 0)))
@@ -180,7 +191,7 @@ expect("mail: our flat envelope on Blizzard's mail frame (Nov 30, A1)", L.eval(E
 expect("mail: Blizzard's envelope hidden", L.eval('(MAILICON.alpha or 1) == 0'), True)
 expect("mail: envelope 30x20, just left of the pill", (L.eval(ENV + '.w'), L.eval(ENV + '.h'), L.eval(ENV + '.points[1][1]'), L.eval(ENV + '.points[1][2] == AetherSkinsZonePill'), L.eval(ENV + '.points[1][3]')), (30, 20, "RIGHT", True, "LEFT"))
 L.execute('COORDPILL.shown = false; AetherSkins_PlaceZonePill()')
-expect("coordinates off: pill takes its spot under the chevron", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.261 + 2), 2)))
+expect("coordinates off: pill takes its spot under the sword", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.4087 + 2), 2)))
 L.execute('COORDPILL.shown = true; AetherSkins_PlaceZonePill()')
 L.execute('ZONEBTN:SetPoint("LEFT", MinimapCluster.BorderTop, "LEFT", 4, 0); for _, f in ipairs(AFTER) do f() end')
 expect("Blizzard re-anchors the zone name: back in the pill", L.eval('ZONEBTN.points[1][2] == AetherSkinsZonePill'), True)
@@ -202,7 +213,7 @@ expect("clock art hidden, its highlight kept", (L.eval('TimeManagerClockButton.r
 expect("Hub told the ring is up", L.eval('AetherSkins_RingActive'), True)
 # night falls: fade out, swap, fade in
 L.execute('DAY = false; TIMERS[1]()')
-upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow then f = x end end; return f'
+upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
 expect("fading out: still day art, half lit", (L.eval('AetherSkinsMinimapRing.lit.texture')[-8:], round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), ("ring_day", 0.5))
