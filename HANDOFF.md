@@ -3125,3 +3125,13 @@ changes).
   18:55 USER: another sword with a silver glow, side by side -> mockup
   out_flame_swords_pair.gif: gold left, silver right (196,210,230 / core
   248,251,255), centers 9.5 px either side, own flicker (t + 0.37). 65%.
+- Dec 1 18:58 USER "go ahead with the build but place the swords at the 12
+  position". RELEASE SHIPPED Dec 1 19:05: Skins 1.13.0: no chevrons at all;
+  two flame swords (gold left mm_sword, silver right mm_sword_silver, both
+  from tools/gen_flame_sword.py) at 12, pointing down, 65% (0.1919 x 0.2880
+  R), frame BOTTOM at 1.029 R above the center (tips ~5 px over the ring),
+  +-0.0638 R from the middle, silver 9 frames behind. CHEV_REACH 0.066: the
+  coordinates + zone pills go back up just under the ring. Hub 1.27.4 (new
+  media). skins_minimap_test updated. Suite 89/90 (ledger_full_test old).
+  Ask in game: swords' spot/size, pill gap under the ring (Coords' formula
+  ran ~5 px lower than measured before, so it may sit ~10 px under).

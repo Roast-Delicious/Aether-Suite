@@ -148,21 +148,17 @@ expect("no errors at login", L.eval('OUT'), "")
 expect("Blizzard ring hidden", (L.eval('MinimapCompassTexture.alpha'), L.eval('MinimapBackdrop.regs[1].alpha')), (0, 0))
 expect("ring made, 2K wide", near(L.eval('AetherSkinsMinimapRing.w'), 2 * 1.2821 * 70, 0.1), True)
 expect("ring texture (day)", L.eval('AetherSkinsMinimapRing.lit.texture'), "Interface\\AddOns\\AetherHub\\Media\\ring_day")
-expect("three 3D chevrons (12, 3, 9), one texture per direction (not rotated)",
-       [(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.texture' % i).split('\\')[-1], L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.rot' % i)) for i in (1, 2, 3)] + [L.eval('AetherSkinsMinimapRing.chevrons[4] == nil')],
-       [("chev3d_up", None), ("chev3d_right", None), ("chev3d_left", None), True])
-# Nov 30 17:24: 12, 3 and 9 at 55%, 6 full; each keeps its inner edge
+expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
-sizes = [round(L.eval('AetherSkinsMinimapRing.chevrons[%d].gold.w or AetherSkinsMinimapRing.chevrons[%d].dark.w or 0' % (i, i)), 2) for i in (1, 2, 3)]
-expect("chevron sizes: 12, 3 and 9 at 55%", sizes, [round(0.343 * R * 0.55, 2)] * 3)
-expect("dark outlines rotated", [L.eval('AetherSkinsMinimapRing.chevrons[%d].dark.rot' % i) for i in (1, 2, 3)],
-       [None, -3.141592653589793 / 2, 3.141592653589793 / 2])
-# Dec 1: the flame sword hangs at 6 in place of the bottom chevron
-SW = 'AetherSkinsMinimapRing.sword'
-expect("flame sword: flipbook texture, size, top 1.020 radii under the center",
-       (L.eval(SW + '.texture').split('\\')[-1], round(L.eval(SW + '.w'), 2), round(L.eval(SW + '.h'), 2), [L.eval(SW + '.points[1][%d]' % i) for i in (1, 3, 4)], round(L.eval(SW + '.points[1][5]'), 2)),
-       ("mm_sword", round(0.2953 * R, 2), round(0.4430 * R, 2), ["TOP", "CENTER", 0], round(-1.020 * R, 2)))
-expect("flame sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1562, 0, 0.2344])
+# Dec 1 18:58: two flame swords at 12, gold left and silver right
+S1, S2 = 'AetherSkinsMinimapRing.swords[1]', 'AetherSkinsMinimapRing.swords[2]'
+for k, (S, f, side) in enumerate(((S1, "mm_sword", -1), (S2, "mm_sword_silver", 1))):
+    expect("flame sword %d: %s, 65%% size, bottom 1.029 radii above the center, %s" % (k + 1, f, "left" if side < 0 else "right"),
+           (L.eval(S + '.texture').split('\\')[-1], round(L.eval(S + '.w'), 2), round(L.eval(S + '.h'), 2), [L.eval(S + '.points[1][%d]' % i) for i in (1, 3)], round(L.eval(S + '.points[1][4]'), 2), round(L.eval(S + '.points[1][5]'), 2)),
+           (f, round(0.1919 * R, 2), round(0.2880 * R, 2), ["BOTTOM", "CENTER"], round(side * 0.0638 * R, 2), round(1.029 * R, 2)))
+SW = S1
+expect("gold sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1562, 0, 0.2344])
+expect("silver sword: 9 frames behind (frame 10: row 2, column 4)", [round(v, 4) for v in L.eval(S2 + '.tc').values()], [0.4688, 0.625, 0.2344, 0.4688])
 L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 7 / 12 + 0.01)')
 expect("flame sword: 12 fps -> frame 8 (row 2, column 2)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.1562, 0.3125, 0.2344, 0.4688])
 L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 2.0)')
@@ -191,7 +187,7 @@ expect("mail: our flat envelope on Blizzard's mail frame (Nov 30, A1)", L.eval(E
 expect("mail: Blizzard's envelope hidden", L.eval('(MAILICON.alpha or 1) == 0'), True)
 expect("mail: envelope 30x20, just left of the pill", (L.eval(ENV + '.w'), L.eval(ENV + '.h'), L.eval(ENV + '.points[1][1]'), L.eval(ENV + '.points[1][2] == AetherSkinsZonePill'), L.eval(ENV + '.points[1][3]')), (30, 20, "RIGHT", True, "LEFT"))
 L.execute('COORDPILL.shown = false; AetherSkins_PlaceZonePill()')
-expect("coordinates off: pill takes its spot under the sword", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.4087 + 2), 2)))
+expect("coordinates off: pill takes its spot just under the ring", (L.eval('AetherSkinsZonePill.points[1][2] == Minimap'), round(L.eval('AetherSkinsZonePill.points[1][5]'), 2)), (True, round(-(70 * 0.066 + 2), 2)))
 L.execute('COORDPILL.shown = true; AetherSkins_PlaceZonePill()')
 L.execute('ZONEBTN:SetPoint("LEFT", MinimapCluster.BorderTop, "LEFT", 4, 0); for _, f in ipairs(AFTER) do f() end')
 expect("Blizzard re-anchors the zone name: back in the pill", L.eval('ZONEBTN.points[1][2] == AetherSkinsZonePill'), True)

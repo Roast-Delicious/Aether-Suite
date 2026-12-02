@@ -2,10 +2,11 @@
 -- AetherSkins: Blizzard's windows in the Aether look
 -- First part: the minimap.
 --  * Blizzard's ring art is hidden; a thin solid Aether-gold ring takes its
---    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"), with gold
---    chevrons at 12, 3 and 9 standing just off it, a few pixels out. At 6
---    hangs a sword made of gold fire, pointing down, with the same rising
---    heat as the glow (user, Dec 1 16:17-17:36, mock/flame_sword_full.py).
+--    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"). No
+--    chevrons (Dec 1 18:29). At 12, two small swords made of fire, one gold
+--    and one silver, side by side and pointing down at the ring, with the
+--    same rising heat as the glow (user, Dec 1 16:17-18:58, mockups
+--    mock/flame_sword*.py).
 --  * A soft glow around the map follows the game's day and night (realm
 --    time): by day gold, shimmering like heat rising off the ring; by night
 --    white, slower and crisper, with a pale band of light drifting round.
@@ -13,7 +14,7 @@
 --  * The day/night button is our own: a navy button with an Aether-gold
 --    sun or a pale moon. Click it for the calendar.
 --  * Under the minimap: AetherCoords' coordinates pill just under the
---    sword's tip, then a navy pill with the zone name and the clock
+--    ring, then a navy pill with the zone name and the clock
 --    (yellow zone text turns Aether gold, the only yellow). The tracking
 --    magnifier moves onto the ring across from the sun; the calendar button
 --    (our sun opens it), the addon compartment and Forever's own minimap
@@ -34,14 +35,16 @@ local SUN_SIZE = 0.29             -- button diameter, in map diameters' halves (
 local FADE = 0.8                  -- seconds for each half of a day/night change
 local CHEV_IN = 1.0594            -- the chevrons' inner edge, in map radii: 3 px off the gold ring on the
                                   -- user's minimap (ring outer edge 1.039, tools/gen_minimap_gold.py)
-AetherSkins_CHEV_REACH = 0.4087               -- how far the flame sword reaches below the map, in radii (was the
-                                              -- bottom chevron's 0.261; the pills sit 22 px lower on the user's map)
--- the flame sword (tools/gen_flame_sword.py): a 6 x 4 flipbook of 24 frames,
--- each 160 x 240 of a 1024 sheet; the frame's top sits SWORD_AT map radii
--- below the center (on the user's map: 6 px of frame, then the pommel 3 px
--- under the ring), SWORD_W x SWORD_H radii big
-local SWORD_AT, SWORD_W, SWORD_H = 1.020, 0.2953, 0.4430
-local SWORD_FPS, SWORD_N, SWORD_COLS = 12, 24, 6
+AetherSkins_CHEV_REACH = 0.066                -- what hangs below the map's edge, in radii: just the ring now (its
+                                              -- outer edge 0.039, + ~4 px on the user's map); the pills sit under it
+-- the flame swords (tools/gen_flame_sword.py): 6 x 4 flipbooks of 24 frames,
+-- each 160 x 240 of a 1024 sheet. At 65% (user 18:34) each is SWORD_W x
+-- SWORD_H map radii; their frames' bottoms sit SWORD_AT radii above the
+-- center, so the tips stop ~5 px above the ring on the user's map (R ~149),
+-- SWORD_DX either side of the middle. The silver one runs SWORD_LAG frames
+-- behind, so they don't flicker in step.
+local SWORD_AT, SWORD_W, SWORD_H, SWORD_DX = 1.029, 0.1919, 0.2880, 0.0638
+local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG = 12, 24, 6, 9
 
 AetherSkinsDB = AetherSkinsDB or {}
 AetherSkinsDB.cursorGlow, AetherSkinsDB.cursorSize = nil, nil   -- clear settings left by the removed 1.10.0 feature
@@ -172,9 +175,9 @@ local function Layout()
         c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * at, c.dy * at)
         c.gold:ClearAllPoints(); c.gold:SetAllPoints(c.dark)
     end
-    if ring.sword then
-        ring.sword:SetSize(SWORD_W * R, SWORD_H * R)
-        ring.sword:ClearAllPoints(); ring.sword:SetPoint("TOP", Minimap, "CENTER", 0, -SWORD_AT * R)
+    for i, sw in ipairs(ring.swords or {}) do
+        sw:SetSize(SWORD_W * R, SWORD_H * R)
+        sw:ClearAllPoints(); sw:SetPoint("BOTTOM", Minimap, "CENTER", (i == 1 and -1 or 1) * SWORD_DX * R, SWORD_AT * R)
     end
     if ring.glow then ring.glow:SetSize(2 * K * R, 2 * K * R) end
     if PlaceTracking then PlaceTracking() end
@@ -697,7 +700,7 @@ local function InstallMinimap()
     ring.chevrons = {}
     -- 3D gold chevrons (bevel ridge), lit from the top-right like the ring: one
     -- baked texture per direction, so the light stays put (no rotation).
-    for _, c in ipairs({ { 0, 1, 0, "up" }, { 1, 0, -math.pi / 2, "right" }, { -1, 0, math.pi / 2, "left" } }) do
+    for _, c in ipairs({}) do   -- no chevrons since Dec 1 18:29 (was 12, 3, 9; 6 went Dec 1 17:45)
         local dark = ring:CreateTexture(nil, "OVERLAY", nil, 0); dark:SetTexture(MEDIA .. "win_chev_dark")
         dark:SetVertexColor(0.04, 0.045, 0.055, 1)
         local gold = ring:CreateTexture(nil, "OVERLAY", nil, 1); gold:SetTexture(MEDIA .. "chev3d_" .. c[4])
@@ -705,14 +708,23 @@ local function InstallMinimap()
         ours[dark] = true; ours[gold] = true
         ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
-    -- the flame sword at 6: a flipbook stepped at SWORD_FPS while it's shown
-    ring.sword = ring:CreateTexture(nil, "OVERLAY", nil, 2)
-    ring.sword:SetTexture(MEDIA .. "mm_sword")
-    ours[ring.sword] = true
+    -- the flame swords at 12, gold left and silver right: flipbooks stepped
+    -- at SWORD_FPS while they're shown
+    ring.swords = {}
+    for i, file in ipairs({ "mm_sword", "mm_sword_silver" }) do
+        local t = ring:CreateTexture(nil, "OVERLAY", nil, 2)
+        t:SetTexture(MEDIA .. file)
+        ours[t] = true
+        ring.swords[i] = t
+    end
+    ring.sword = ring.swords[1]
     local fw, fh = 160 / 1024, 240 / 1024
     local function SwordFrame(i)
-        local r, c = math.floor(i / SWORD_COLS), i % SWORD_COLS
-        ring.sword:SetTexCoord(c * fw, (c + 1) * fw, r * fh, (r + 1) * fh)
+        for k, t in ipairs(ring.swords) do
+            local j = (i + (k == 2 and SWORD_LAG or 0)) % SWORD_N
+            local r, c = math.floor(j / SWORD_COLS), j % SWORD_COLS
+            t:SetTexCoord(c * fw, (c + 1) * fw, r * fh, (r + 1) * fh)
+        end
     end
     SwordFrame(0)
     local flip = CreateFrame("Frame", "AetherSkinsSwordFlip", ring)
@@ -746,7 +758,7 @@ local function InstallMinimap()
     Minimap:HookScript("OnSizeChanged", Layout)
     _G.AetherSkins_RingActive = true
     if AetherHub_RefreshMinimapButton then pcall(AetherHub_RefreshMinimapButton) end
-    if AetherCoords_RefreshMini then pcall(AetherCoords_RefreshMini) end   -- coordinates go under the sword
+    if AetherCoords_RefreshMini then pcall(AetherCoords_RefreshMini) end   -- coordinates go just under the ring
     CheckDay(true)
     C_Timer.NewTicker(15, function() CheckDay(false); HideForeverCoords(); Rehide(); AetherSkins_PlaceZonePill() end)
 end

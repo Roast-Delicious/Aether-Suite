@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 1, 2026 (17:55)
+Last updated: December 1, 2026 (19:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -213,8 +213,8 @@ AetherCoords - coordinates and waypoints                  /mc and /way
   Shows where you are, and lets you mark spots on the map with notes.
   - Your coordinates under the minimap, in a navy pill with a fine gold
     edge (Shift-drag to move them). With AetherSkins' minimap they sit
-    just under the tip of its flaming sword, with the zone name and
-    clock in a second pill below them.
+    just under its gold ring, with the zone name and clock in a second
+    pill below them.
   - On the world map: the coordinates under your cursor, and your own
     position in the top-right corner.
   - Waypoints: the Aether star (a gold star in a thin gold ring on a navy
@@ -935,9 +935,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins debug so it can be added for good.
 
   The minimap:
-  - A thin solid gold ring, with small gold chevrons standing just off
-    it at 12, 3 and 9. At 6 hangs a sword made of gold fire, pointing
-    down at your coordinates, with the same rising heat as the glow.
+  - A thin solid gold ring. Above it at 12, two small swords made of
+    fire, one gold and one silver, point down at the map, with the same
+    rising heat as the glow.
     The sun or moon button (navy, gold rim) shows the game
     time and opens the calendar; the gold tracking magnifier sits
     across from it.
