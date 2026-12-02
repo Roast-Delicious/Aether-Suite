@@ -3244,3 +3244,11 @@ changes).
   shipped, waiting for go): OPEN_DELAY 0.4 s via C_Timer (cancelled if the
   mouse leaves first); when the card is already open, moving to another quest
   switches at once. rewards_test +4. SHIPPED Dec 2 16:15 as Ledger 1.13.2.
+- Dec 2 16:19 USER (shot refs/durability_src.png): redesign the armor
+  (durability) figure and move it left (Blizzard's DurabilityFrame sits
+  under the coordinates/zone pills). Mockup mock/durability.py ->
+  out_durability.png, all left of the pills, amber = damaged, red = broken
+  (gold is the only yellow): A flat Aether figure (navy fine parts, dark
+  outline, slim weapon line); B navy/gold pill with a shield + the worst
+  piece's % ; C round badge like the ring buttons (chestplate) + % under;
+  D = A with a broken piece. Waiting.
