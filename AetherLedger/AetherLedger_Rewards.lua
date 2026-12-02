@@ -6,6 +6,8 @@
 -- far its chain goes ("Leads to 2 more quests, up to level 23", from our quest
 -- data). Only for quests in your log: the game gives their rewards. Switch:
 -- AetherLedgerDB.rewardCard (nil = on), /ledger rewards, Hub > Quests & Mobs.
+-- Dec 2 15:19 (user): it opens after the mouse rests on a quest for 0.4 s, so
+-- swiping past the tracker doesn't open it; once open, it follows at once.
 -- Dec 1 06:21 (user, option B + key stats, mockup mock/reward_keystats.py):
 --   * it stays open while you move onto it: it closes half a second after
 --     the mouse is off both the quest and the card; hold Alt to keep it open
@@ -21,6 +23,9 @@ local GOLD, BLUE, GRAY = { 1, 0.69, 0 }, { 0.3, 0.65, 1 }, { 0.63, 0.65, 0.7 }
 local W = 330
 local ICON, ROW = 28, 42
 local GRACE = 0.5           -- seconds the card waits after the mouse leaves
+local OPEN_DELAY = 0.4      -- seconds on a quest before the card opens (user, Dec 2 15:19:
+                            -- swiping past the tracker was enough to open it); moving to
+                            -- another quest while it's open switches at once
 local UP, DOWN, DIM = { 0.35, 0.86, 0.43 }, { 0.92, 0.35, 0.35 }, { 0.43, 0.45, 0.51 }
 
 local function On() return not AetherLedgerDB or AetherLedgerDB.rewardCard ~= false end
@@ -342,12 +347,28 @@ local function ShowFor(block)
     card:Show()
 end
 
+-- the mouse came onto a quest: open after OPEN_DELAY if it's still there
+local waitFor, waitToken = nil, 0
+local function Hover(block)
+    if card and card:IsShown() then pcall(ShowFor, block); return end
+    waitToken = waitToken + 1
+    local token = waitToken
+    waitFor = block
+    local function Open()
+        if token ~= waitToken or waitFor ~= block then return end
+        waitFor = nil
+        if block.isHighlighted then pcall(ShowFor, block) end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(OPEN_DELAY, Open) else Open() end
+end
+
 local hooked = setmetatable({}, { __mode = "k" })
 local function Hook(block)
     if hooked[block] or not block.UpdateHighlight then return end
     hooked[block] = true
     hooksecurefunc(block, "UpdateHighlight", function(self)
-        if self.isHighlighted then pcall(ShowFor, self)
+        if self.isHighlighted then Hover(self)
+        elseif self == waitFor then waitFor = nil          -- swiped past: never opens
         elseif self == currentBlock and card and card:IsShown() then
             hideAt = (GetTime and GetTime() or 0) + GRACE        -- wait: you may be moving onto the card
         end
