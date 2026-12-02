@@ -3112,3 +3112,12 @@ changes).
   hub_defaults_test now check: no ReloadUI, asks for /reload. Did NOT
   prefill chat with /reload (ChatFrameUtil.OpenChat from addon code could
   taint the slash command). Suite 89/90 (ledger_full_test old failure).
+- Dec 1 18:19 USER idea: replace the minimap's gold quest arrow (game's own
+  super-track arrow, engine-drawn: Forever's Minimap API has no setter for
+  it, checked wus 12.1.7 MinimapFrameAPI) with a small sword, drop the sword
+  + chevrons. Told user it can't be replaced/hidden; offered options.
+  18:29 USER: mockup without the chevrons and a slightly smaller sword.
+  mock/flame_sword_small.py -> out_flame_sword_small.gif (on the in-game shot
+  refs/minimap_sword_src.png): chevrons at 12/3/9 gone (patched with the
+  ring/glow from 20 deg round), sword at 80% (40 px), pommel where it is,
+  coordinates pill 11 px up (gap kept). Waiting for feedback + go.
