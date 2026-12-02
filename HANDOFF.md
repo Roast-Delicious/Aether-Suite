@@ -3073,3 +3073,4 @@ changes).
   layers (same as the minimap glow code) or a 24-frame flipbook. Waiting.
   17:26 USER: thinner blade, move it down a bit -> blade half-width 3.8 -> 2.6 px,
   hot core 1.6 -> 1.2, sword 5 px lower (pommel just under the ring), pill RB+54.
+  17:27 USER: blade hot center line a bit wider (handle fine) -> 1.2 -> 2.0 px.

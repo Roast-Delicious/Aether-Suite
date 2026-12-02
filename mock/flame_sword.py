@@ -24,7 +24,7 @@ def silhouette(L=50, guard_w=22):
     d.rectangle([cx - 2.2 * S, y0 + 2 * pom - S, cx + 2.2 * S, gy], fill=255)
     d.ellipse([cx - pom, y0, cx + pom, y0 + 2 * pom], fill=255)
     core = Image.new('L', (W, H), 0); cd = ImageDraw.Draw(core)    # the blade's hot center line
-    cd.line([(cx, by0 + 1 * S), (cx, by1 - 4 * S)], fill=255, width=int(1.2 * S))
+    cd.line([(cx, by0 + 1 * S), (cx, by1 - 4 * S)], fill=255, width=int(2.0 * S))
     cd.ellipse([cx - pom * 0.45, y0 + pom * 0.55, cx + pom * 0.45, y0 + pom * 1.45], fill=255)
     cd.line([(cx - gh * 0.7, gy + guard / 2), (cx + gh * 0.7, gy + guard / 2)], fill=255, width=int(1.0 * S))
     sz = (SW * K, SH * K)
