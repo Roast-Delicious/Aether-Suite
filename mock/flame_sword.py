@@ -17,14 +17,14 @@ def silhouette(L=50, guard_w=22):
     S = 8; W, H = SW * S, SH * S; cx = W / 2
     im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
     y0 = 6 * S; pom, grip, guard = 3.4 * S, 9 * S, 3.2 * S
-    gy = y0 + 2 * pom + grip; by0 = gy + guard; by1 = y0 + L * S; bw = 3.8 * S; tip = 7 * S
+    gy = y0 + 2 * pom + grip; by0 = gy + guard; by1 = y0 + L * S; bw = 2.6 * S; tip = 6 * S
     d.polygon([(cx - bw, by0), (cx + bw, by0), (cx + bw, by1 - tip), (cx, by1), (cx - bw, by1 - tip)], fill=255)
     gh = guard_w / 2 * S
     d.rounded_rectangle([cx - gh, gy, cx + gh, gy + guard], 1.6 * S, fill=255)
     d.rectangle([cx - 2.2 * S, y0 + 2 * pom - S, cx + 2.2 * S, gy], fill=255)
     d.ellipse([cx - pom, y0, cx + pom, y0 + 2 * pom], fill=255)
     core = Image.new('L', (W, H), 0); cd = ImageDraw.Draw(core)    # the blade's hot center line
-    cd.line([(cx, by0 + 1 * S), (cx, by1 - 4 * S)], fill=255, width=int(1.6 * S))
+    cd.line([(cx, by0 + 1 * S), (cx, by1 - 4 * S)], fill=255, width=int(1.2 * S))
     cd.ellipse([cx - pom * 0.45, y0 + pom * 0.55, cx + pom * 0.45, y0 + pom * 1.45], fill=255)
     cd.line([(cx - gh * 0.7, gy + guard / 2), (cx + gh * 0.7, gy + guard / 2)], fill=255, width=int(1.0 * S))
     sz = (SW * K, SH * K)
@@ -67,14 +67,14 @@ def add(base, spr, x, y):
     return Image.fromarray(b.astype(np.uint8)).convert('RGBA')
 CX, RB = mb.CX, mb.RING_BOT
 def scene(t):
-    im0 = mb.clean.copy(); im = Image.new('RGBA', (im0.width, im0.height + 14), (0, 0, 0, 255))
-    im.paste(im0, (0, 0)); im.paste(im0.crop((0, im0.height - 14, im0.width, im0.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, im0.height))
+    im0 = mb.clean.copy(); im = Image.new('RGBA', (im0.width, im0.height + 20), (0, 0, 0, 255))
+    im.paste(im0, (0, 0)); im.paste(im0.crop((0, im0.height - 20, im0.width, im0.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, im0.height))
     spr = frame(t)
-    im = add(im, spr, int(CX - SW / 2), int(RB - 8))
-    mb.H = im.height; im = Image.alpha_composite(im, mb.pill(RB + 49))
+    im = add(im, spr, int(CX - SW / 2), int(RB - 3))
+    mb.H = im.height; im = Image.alpha_composite(im, mb.pill(RB + 54))
     return im.convert('RGB')
 if __name__ == '__main__':
-    crop = (150, 280, 315, 425)
+    crop = (150, 280, 315, 431)
     fr = []
     for i in range(24):
         c = scene(i / 24).crop(crop); z = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)
