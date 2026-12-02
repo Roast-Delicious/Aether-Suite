@@ -3150,3 +3150,10 @@ changes).
   (42%) under the mark pointing up (on the built 34% look). Waiting.
 - 20:05 USER (shot refs/minimap_night_src.png, swords built and in game at
   12): the moon glow on the minimap doesn't look good or apparent.
+  Why: night glow is white ADD onto the scene; on bright ground (sand, snow)
+  there's nothing to brighten. Mockup mock/night_glow.py -> out_night_glow.gif:
+  A silver ring at night + soft navy "night sky" halo (normal blend, 55%,
+  falloff 13 px) under a silver glow with a slow cool rising shimmer (two
+  noise layers, like the day heat, half speed); B same with the gold ring
+  kept; C today's glow just brighter (no halo). My pick A (pairs with the
+  silver sword). Waiting.
