@@ -3260,3 +3260,8 @@ changes).
   and out_durability_flame.gif (each piece a fire shape in its color, licks
   upward, hot pale core, soft glow); both 1.25x (about Blizzard's size), left
   of the pills. Waiting.
+  16:36 USER: the shape is awkward -> round 3: natural standing figure
+  (rounded helm with cheek guards, broad pauldrons, tapered chest, arms at the
+  sides, legs slightly apart, boots turned out, bow upright in the left hand),
+  rounded corners, one dark outline, thin gaps between pieces, lower-right
+  shade band. Same files. Waiting.
