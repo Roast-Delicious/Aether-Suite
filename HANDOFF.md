@@ -3122,3 +3122,6 @@ changes).
   ring/glow from 20 deg round), sword at 80% (40 px), pommel where it is,
   coordinates pill 11 px up (gap kept). Waiting for feedback + go.
   18:34 USER: smaller sword -> 65% (32.5 px), pill 18 px up.
+  18:55 USER: another sword with a silver glow, side by side -> mockup
+  out_flame_swords_pair.gif: gold left, silver right (196,210,230 / core
+  248,251,255), centers 9.5 px either side, own flicker (t + 0.37). 65%.

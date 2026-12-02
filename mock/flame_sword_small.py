@@ -40,9 +40,17 @@ out = out[:H0 - shift]
 # the rows between the new tip and the pill: background from the left of the sword
 base = Image.fromarray(out).convert('RGBA')
 SW, SH = round(fs.SW * SCALE), round(fs.SH * SCALE)
+SILVER, SILVER_CORE = np.array([196, 210, 230], float), np.array([248, 251, 255], float)
+GOLD0, PALE0 = fs.GOLD.copy(), fs.PALE.copy()
+PAIR = 9.5          # each sword's center this far from the middle (user 18:55: a silver one beside the gold)
+def sword(t, silver=False):
+    fs.GOLD, fs.PALE = (SILVER, SILVER_CORE) if silver else (GOLD0, PALE0)
+    return fs.frame(t, (SW, SH))
 def scene(t):
-    spr = fs.frame(t, (SW, SH))
-    return fs.add(base, spr, int(CX - SW / 2), int(round(POMMEL - 6 * SCALE))).convert('RGB')
+    top = int(round(POMMEL - 6 * SCALE))
+    im = fs.add(base, sword(t), int(round(CX - PAIR - SW / 2)), top)
+    im = fs.add(im, sword((t + 0.37) % 1, True), int(round(CX + PAIR - SW / 2)), top)   # its own flicker
+    return im.convert('RGB')
 if __name__ == '__main__':
     print('sword', L, 'px; pill up', shift, 'px')
     fr = []
@@ -51,5 +59,5 @@ if __name__ == '__main__':
         z = c.resize((c.width * 2, c.height * 2), Image.LANCZOS)
         tl = Image.new('RGB', (c.width + z.width + 30, z.height + 20), (20, 22, 28))
         tl.paste(c, (10, 10 + z.height - c.height)); tl.paste(z, (c.width + 20, 10)); fr.append(tl)
-    fr[0].save(R + 'mock/out_flame_sword_small.gif', save_all=True, append_images=fr[1:], duration=83, loop=0)
+    fr[0].save(R + 'mock/out_flame_swords_pair.gif', save_all=True, append_images=fr[1:], duration=83, loop=0)
     fr[5].save('/tmp/fss.png'); print('done')
