@@ -3287,3 +3287,71 @@ changes).
   embers only off lit pieces; shards round broken ones. Slots: hands = the
   gauntlets only (forearms + quiver unscored). States: Normal, Damaged
   boots, Damaged bow, Broken gloves, Several pieces. Waiting.
+- Dec 2 17:29 - Dec 3 02:24, armor figure rounds 7-15 (mock/durability5-8.py,
+  then tools/armor/*.py): traced ref3's stance; mirrored to fix the hunch;
+  all 11 of Blizzard's slots (INVENTORY_ALERT_STATUS_SLOTS: Head, Shoulders,
+  Chest, Waist, Legs, Feet, Wrists, Hands, Weapon, Shield, Ranged). 17:54
+  USER: per-race outlines -> the user exported all 18 race/sex models with
+  wow.export (Characters tab, Stand, GLB; in /home/claude/models, NOT in the
+  repo: Blizzard's, ~100 MB each; Forever's 10 races = 8 classic + High
+  Order/Windshaper Skyborne sharing one body). tools/armor/gl.py poses a GLB
+  (Stand frame 0), figs.py renders it front-on (view x+) and splits pieces by
+  the HD body atlas region each triangle maps to (u<0.25: upper arm =
+  shoulders, lower arm = wrists, hand = hands; u 0.25-0.5: torso = chest,
+  lower torso+belt = waist, upper leg = legs, lower leg+foot = feet; u>=0.5
+  and head geosets = head; hair/facial hair behind the body). Look chosen
+  after many rounds: figure never changes (near-black, gray outline round
+  every piece); damage = flames only, B-style (sparse, only the hottest spots
+  flare), rising off the piece's outline and kept near it, half speed, Aether
+  gold = damaged, true red (no orange core) = broken, red flaring a little
+  more. Weapons stand to the LEFT of the figure (user 02:28), off hand in the
+  left hand, ranged on the back (wand/thrown at the hip).
+- Dec 3 02:32-02:35 USER: minimap flicker video with weather OFF (so not
+  weather; recorded outside dusk): every 2.0 s, for one frame, the navy halo
+  vanished and the silver glow popped bright. And a hard circle round the
+  halo on dark ground (measured: tails cut at the glow art's edge, and the
+  navy halo lighter than very dark ground).
+- 02:36 USER "go ahead". RELEASE: AetherSkins 1.18.0, AetherHub 1.29.0.
+  * AetherSkins_Armor.lua (new) + AetherSkins_ArmorData.lua (generated):
+    frame AetherSkinsArmor (strata LOW), body FIG_H = 1.16 minimap radii
+    tall, its right edge GAP 6 left of AetherSkinsZonePill, feet level with
+    the pill's bottom (no pill: under the minimap's left). Figure key from
+    UnitRace file (Scourge -> scourge, anything with "sky" -> skyborne,
+    unknown -> human) + UnitSex. Each piece: 2 textures of flame.tga (REPEAT,
+    scrolled up at 1/16 tile/s and x1.37) masked by fz_<fig>_<piece>
+    (outline lifted up; tools/armor/gen_armor_art.py zone()); color from
+    GetInventoryAlertStatus(i): 1 = gold, 2 = red, else hidden. Weapons:
+    GetItemInfoInstant class/subclass (2: 0 axe 1 axe2h 4 mace 5 mace2h 6
+    polearm 7 sword 8 sword2h 10 staff 13 fist 15 dagger 20 fishing->staff;
+    ranged 2 bow 3 gun 16 thrown 18 crossbow 19 wand; off hand shield /
+    INVTYPE_HOLDABLE -> tome / weapon -> offdagger). Data: each weapon's crop
+    center (dx, dy) and side in body heights from its anchor (beside: body
+    left - 0.07 h, top + yf h; off: left hand; back: cx, top). Bow/crossbow/
+    gun under the body (BACKGROUND), wand/thrown over it. Hover area = body
+    bbox only (frame.hit). Blizzard's DurabilityFrame faded (alpha 0, no
+    mouse), not hidden (Blizzard lays it out). Events: PLAYER_ENTERING_WORLD
+    (1.5 s later, after the pills), UPDATE_INVENTORY_ALERTS,
+    PLAYER_EQUIPMENT_CHANGED, UNIT_INVENTORY_CHANGED(player); also after
+    every PlaceZonePill. AetherSkinsDB.armorFigure / armorAlways (nil = on /
+    always). /skins armor on|off|always|damaged|test|debug. Hub > Window
+    Look: "Armor figure by the minimap", "Show the armor figure only when
+    something needs repair".
+  * Art: AetherHub/Media/armor/ (201 TGAs, 128x128, 14 MB raw, ~430 KB
+    zipped): fig_*, fz_*_<piece>, wp_*/wz_*, flame. Regenerate with
+    tools/armor/gen_armor_art.py (needs /tmp/fig_<key>.pkl from figs.build on
+    the GLBs; clean() reassigns stray atlas bits by height bands).
+  * Minimap flicker: glow frame now Minimap+1, weather fx +2, ring +3 (the
+    glow and fx were TIED with the minimap's level, so draw order could flip);
+    UpdateTwilight returns early unless kind/f/weather/day changed (lastKey;
+    AetherSkins_TwilightDirty() from ShowState's Apply). NOTE if it persists:
+    the sword flipbook loops in exactly 2.0 s (24 frames at 12 fps), the
+    same period as the pop; check that next.
+  * Halo edge: glow art now spans KG = 1.75 map radii (Layout), regenerated
+    by tools/gen_minimap_gold.py with a long smoothstep fade ending 30
+    texels before the edge; NIGHT_SKY 0.012, 0.025, 0.055 (only darkens).
+  * Tests: tools/armor_figure_test.py (new, 21 checks); skins_minimap_test
+    +4 (levels, glow size, change-only refresh), halo color updated.
+    Suite 90/91 (ledger_full_test pre-existing; hub_pages_test still has its
+    pre-existing "Tooltips beside the quest tracker" FAIL with exit 0).
+  * ASKED the user to check the minimap flicker after this build, and to
+    turn weather back on (/skins weather on; left off from the test).

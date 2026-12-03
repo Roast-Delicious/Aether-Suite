@@ -286,9 +286,10 @@ expect("glow made, around the map", L.eval(G) is not None and L.eval(G + '.shown
 expect("night now: the white glow and its band, no gold", (L.eval(G + '.night.shown'), L.eval(G + '.band.shown'), L.eval(G + '.day.shown')), (True, True, False))
 L.execute(G + '.scripts.OnUpdate(' + G + ', 3.0)')
 expect("night: the band turns", L.eval(G + '.band.rot') not in (None, 0), True)
-# Dec 1 20:12: a navy night-sky halo under the silver glow (normal blend), so it shows on bright ground
-expect("night: navy halo shown, normal blend, under the glow", (L.eval(G + '.halo.shown'), L.eval(G + '.halo.texture').split('\\')[-1], [round(v, 3) for v in list(L.eval(G + '.halo.vc').values())[:3]]),
-       (True, "mm_night_halo", [0.04, 0.08, 0.165]))
+# Dec 1 20:12: a navy night-sky halo under the silver glow (normal blend), so it shows on bright ground;
+# Dec 3: a deep navy, so on dark ground it can only darken
+expect("night: deep navy halo shown, normal blend, under the glow", (L.eval(G + '.halo.shown'), L.eval(G + '.halo.texture').split('\\')[-1], [round(v, 3) for v in list(L.eval(G + '.halo.vc').values())[:3]]),
+       (True, "mm_night_halo", [0.012, 0.025, 0.055]))
 L.execute('AetherSkins_GlowState(true)')
 expect("day: no halo", L.eval(G + '.halo.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
@@ -296,4 +297,16 @@ L.execute('AetherSkins_MinimapGlow(false)')
 expect("/skins glow off: hidden, saved", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (False, False))
 L.execute('AetherSkins_MinimapGlow(true)')
 expect("back on (nil = on)", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (True, None))
+
+# Dec 3 (user video 02:32: the halo blinked out for a frame every 2 s): the glow,
+# the weather and the ring each have their own level, none tied with the minimap
+lv = L.eval('Minimap.level')
+expect("glow above the map, ring above the glow", (L.eval(G + '.level') - lv, L.eval('AetherSkinsMinimapRing.level') - lv), (1, 3))
+# its art spans 1.75 map radii, so its tails fade out before the edge
+expect("glow art spans 1.75 radii", round(L.eval(G + '.w') / L.eval('Minimap.w'), 2), 1.75)
+# the once-a-second check leaves the ring and glow alone unless something changed
+L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight(); AetherSkinsMinimapRing.lit.vc = nil; ' + G + '.night.vc = nil; AetherSkins_UpdateTwilight()')
+expect("nothing changed: nothing re-applied", (L.eval('AetherSkinsMinimapRing.lit.vc'), L.eval(G + '.night.vc')), (None, None))
+L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight()')
+expect("marked dirty: applied again", L.eval('AetherSkinsMinimapRing.lit.vc') is not None and L.eval(G + '.night.vc') is not None, True)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

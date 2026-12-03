@@ -961,6 +961,21 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold
     edge holding the zone name and the clock.
+  - The armor figure, left of those pills, in place of Blizzard's
+    durability figure: your own race and sex (all ten races, traced from
+    the game's models), near-black with a gray outline round each piece.
+    When a piece needs repair, flames rise off its outline, a few at a
+    time and slowly: gold when it's damaged, red when it's broken (the
+    same moments Blizzard's figure turns it yellow or red). Your main
+    hand weapon stands beside it, by type (staff, polearm, two-hand
+    sword, axe or mace, one-hand sword, axe or mace, dagger, fist
+    weapon); your off hand is in its left hand (shield, dagger, or a
+    tome for held items); your ranged weapon is on its back (bow,
+    crossbow, gun) or at its hip (wand, thrown). They burn the same way.
+    Hover it for every piece's durability. Switches: AetherHub > Window
+    Look ("Armor figure by the minimap", and "only when something needs
+    repair"), or /skins armor on|off, /skins armor always|damaged;
+    /skins armor test shows some damage for 20 seconds.
   - Mail: an envelope beside the pill when you have mail. New mail (or
     logging in with unread mail) flies a gold envelope across the screen
     into place, and while it stays unread, a soft gold glow sweeps onto
@@ -975,7 +990,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     (the Aether pill shows them).
   - Commands: /skins minimap and /skins windows (each on or off, then
     /reload), /skins this, /skins day and /skins night to preview the
-    sun or moon (/skins auto follows the game again), /skins debug
+    sun or moon (/skins auto follows the game again), /skins armor
+    (on, off, always, damaged, test; /skins armor debug says which
+    figure and weapons it picked), /skins debug
     (what it found and changed: send this if something looks off),
     /skins tree (point at a window: saves its structure for AetherHub's
     Help & Debug page; up to 1,500 lines, with hidden parts folded into

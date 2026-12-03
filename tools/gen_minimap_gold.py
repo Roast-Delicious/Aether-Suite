@@ -44,16 +44,20 @@ SILVER = (206, 220, 240)
 ringW = ring.copy(); ringW[..., :3][ringW[..., 3] > 0] = (255, 255, 255)
 write('ring_white', ringW)
 
-# --- glows (512: soft, no need for more)
+# --- glows (512: soft, no need for more). Dec 3 (user 02:35, a hard edge
+# round the halo on dark ground): the glow art spans KG = 1.75 map radii, not
+# the ring's K, so the tails have room to fade right out before the edge.
 M = 512
+K_RING, KG = 1.2821, 1.75
 y, x = np.mgrid[0:M, 0:M] + 0.5
-r = np.hypot(x - M / 2, y - M / 2) * (1024 / M)          # in ring texels
+r = np.hypot(x - M / 2, y - M / 2) * (1024 / M) * (KG / K_RING)   # in ring texels
+R_EDGE = 512 * KG / K_RING
 up = np.clip((M / 2 - y) / (M * 0.31), -1, 1)            # +1 at the top
 PX = 2.68                                                # ring texels per screen pixel (user's minimap)
 def glow(width_px, k, top):
     o = np.clip((r - RO) / (width_px * PX), 0, None)
     a = np.where(r >= RO - 2, np.exp(-k * o), 0.0)
-    a = a * np.clip(1 - (r - 505) / 7, 0, 1)               # fade to nothing before the edge
+    w = np.clip((R_EDGE - 30 - r) / 140, 0, 1); a = a * w * w * (3 - 2 * w)   # a long, smooth fade to nothing well before the edge
     a *= (1 - top) + top * (0.75 + 0.35 * up) / 1.1
     return a
 write('mm_glow_day', white(glow(22, 3.2, 1.0)))

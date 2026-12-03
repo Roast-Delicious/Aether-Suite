@@ -31,6 +31,7 @@ local MOON  = { 0.88, 0.91, 0.96 }
 local SILVER_RING = { 206 / 255, 220 / 255, 240 / 255 }
 local PREFIX = "|cff4da6ffAetherSkins:|r "
 local K = 1.2821            -- ring art spans +-K map radii (tools/gen_skins_art.py)
+local KG = 1.75             -- the glow art spans +-KG (tools/gen_minimap_gold.py; Dec 3: room for its tails)
 local SUN_AT = { 0.718, 0.735 }   -- the day/night button, in map radii from the center (right, up)
 local SUN_SIZE = 0.29             -- button diameter, in map diameters' halves (radii)
 local FADE = 0.8                  -- seconds for each half of a day/night change
@@ -180,7 +181,7 @@ local function Layout()
         sw:SetSize(SWORD_SIZE * R, SWORD_SIZE * R)
         sw:ClearAllPoints(); sw:SetPoint("CENTER", Minimap, "CENTER", 0, SWORD_AT * R)
     end
-    if ring.glow then ring.glow:SetSize(2 * K * R, 2 * K * R) end
+    if ring.glow then ring.glow:SetSize(2 * KG * R, 2 * KG * R) end
     if PlaceTracking then PlaceTracking() end
     if AetherSkins_PlaceZonePill then AetherSkins_PlaceZonePill() end
     if sunButton then
@@ -198,6 +199,7 @@ local function ShowState(day, instant)
         ring.lit:SetTexture(MEDIA .. "ring_white")
         local rc = d and GOLD or SILVER_RING
         ring.lit:SetVertexColor(rc[1], rc[2], rc[3], 1)
+        if AetherSkins_TwilightDirty then AetherSkins_TwilightDirty() end   -- the plain colors just went on: re-tint
         if AetherSkins_UpdateTwilight and not (AetherSkins_TwilightActive and AetherSkins_TwilightActive()) then AetherSkins_UpdateTwilight() end
         if AetherSkins_GlowState then AetherSkins_GlowState(d) end
         sunButton.icon:SetTexture(MEDIA .. (d and "ico_sun" or "ico_moon"))
@@ -242,13 +244,16 @@ end
 local HEAT = { 1, 0.69, 0 }
 local HOT = { 1, 0.86, 0.55 }
 local COLD = { 0.84, 0.91, 1 }
-local NIGHT_SKY = { 0.04, 0.08, 0.165 }
+local NIGHT_SKY = { 0.012, 0.025, 0.055 }   -- deep: on dark ground it must not lighten (Dec 3)
 local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~= false end
 function AetherSkins_MakeGlow(r)
     local g = CreateFrame("Frame", "AetherSkinsMinimapGlow", Minimap)
     g:SetPoint("CENTER")
-    g:SetFrameLevel(math.max(0, (Minimap:GetFrameLevel() or 1)))
+    -- its own level, above the map and under the ring: tied with the minimap,
+    -- the game could swap which drew first for a frame (the halo blinking out,
+    -- user Dec 3 02:32 video)
+    g:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 1)
     g:EnableMouse(false)
     ours[g] = true
     local function T(file, sub, color, wrap)
@@ -404,12 +409,19 @@ local function Mix(c, w, m) return { c[1] + (w[1] - c[1]) * m, c[2] + (w[2] - c[
 local function Pale(c) return { 0.55 + 0.45 * c[1], 0.55 + 0.45 * c[2], 0.55 + 0.45 * c[3] } end
 local WHITE = { 1, 1, 1 }
 
-local twiWas
+local twiWas, lastKey
 local function UpdateTwilight()
     if not ring or not ring.lit then return end
     local g = ring.glow
     local kind, f = AetherSkins_Twilight()
     wxKind, wxStr = AetherSkins_Weather()
+    -- re-applying the same texture and colors every second could make the
+    -- game redraw a layer for a frame (user Dec 2-3: a pop every 2 s); only
+    -- touch them when something changed
+    local key = (kind or "-") .. string.format("%.3f", f or 0) .. (wxKind or "-") .. string.format("%.2f", wxStr or 0)
+        .. tostring(state.day) .. tostring(g and g.isDay)
+    if key == lastKey then return end
+    lastKey = key
     local wc, wm = wxKind and WX_COL[wxKind], wxKind and math.min(1, 0.35 + 0.65 * wxStr) or 0
     local function W(c) if wc then return Mix(c, wc, wm) end return c end
     local function WP(c) if wc then return Mix(c, Pale(wc), wm) end return c end
@@ -451,7 +463,7 @@ local function UpdateTwilight()
         twiWas = nil
         if g then g.sunW = nil; AetherSkins_GlowState(nil) end
         if sunButton and sunButton.alt then sunButton.alt:Hide() end
-        state.day = nil
+        state.day = nil; lastKey = nil
         if AetherSkins_CheckDayNow then AetherSkins_CheckDayNow(true) end
     end
     if sunButton and sunButton.wx then
@@ -460,6 +472,7 @@ local function UpdateTwilight()
     if AetherSkins_WeatherFx then AetherSkins_WeatherFx(wxKind, wxStr) end
 end
 AetherSkins_UpdateTwilight = UpdateTwilight
+function AetherSkins_TwilightDirty() lastKey = nil end
 local twiClock = 0
 local twiFrame = CreateFrame("Frame", "AetherSkinsTwilight")
 twiFrame:SetScript("OnUpdate", function(_, e)
@@ -581,7 +594,7 @@ function AetherSkins_WeatherFx(kind, str)
     if not fx then
         fx = CreateFrame("Frame", "AetherSkinsWeather", Minimap)
         fx:SetAllPoints(Minimap); fx:EnableMouse(false)
-        fx:SetFrameLevel(math.max(0, (Minimap:GetFrameLevel() or 1)))
+        fx:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 2)
         ours[fx] = true; pool = {}
         fx:SetScript("OnUpdate", FxUpdate)
     end
@@ -821,6 +834,7 @@ function AetherSkins_PlaceZonePill()
     end)
     placing = false
     if not ok then found.zonePill = "error: " .. tostring(err) end
+    if AetherSkins_ArmorUpdate then pcall(AetherSkins_ArmorUpdate) end
 end
 
 -- The tracking magnifier on the ring, across from the sun (top-left): Blizzard's
@@ -998,7 +1012,7 @@ local function InstallMinimap()
     -- 2) Our ring: plain underneath, the lit one (day or night) on top
     ring = CreateFrame("Frame", "AetherSkinsMinimapRing", Minimap)
     ring:SetPoint("CENTER")
-    ring:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 1)
+    ring:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 3)
     ring:EnableMouse(false)
     ours[ring] = true
     ring.plain = ring:CreateTexture(nil, "ARTWORK", nil, 0); ring.plain:SetAllPoints(); ring.plain:SetTexture(MEDIA .. "ring_plain")
@@ -1145,6 +1159,8 @@ SlashCmdList["AETHERSKINS"] = function(msg)
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
         db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow, db.minimapWeather = nil, nil, nil, nil, nil
+        db.armorFigure, db.armorAlways = nil, nil
+        if AetherSkins_ArmorUpdate then AetherSkins_ArmorUpdate() end
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
     elseif cmd == "rain" or cmd == "snow" or cmd == "sand" then
@@ -1155,6 +1171,19 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         if cmd == "weather" then on = not on else on = (cmd == "weather on") end
         AetherSkins_MinimapWeather(on)
         Print("weather on the minimap (rain, snow, sandstorms): " .. (on and "on" or "off"))
+    elseif cmd == "armor" or cmd == "armor on" or cmd == "armor off" then
+        local on = AetherSkins_ArmorFigure()
+        if cmd == "armor" then on = not on else on = (cmd == "armor on") end
+        AetherSkins_ArmorFigure(on)
+        Print("armor figure by the minimap: " .. (on and "on" or "off (Blizzard's is back)"))
+    elseif cmd == "armor always" or cmd == "armor damaged" then
+        AetherSkins_ArmorFigure(nil, cmd == "armor always")
+        Print("armor figure shown " .. (cmd == "armor always" and "all the time" or "only when something needs repair"))
+    elseif cmd == "armor test" then
+        AetherSkins_ArmorTest()
+        Print("showing some damage on the armor figure for 20 seconds.")
+    elseif cmd == "armor debug" then
+        Print(AetherSkins_ArmorDebug())
     elseif cmd == "dawn" or cmd == "dusk" then
         AetherSkins_PreviewTwilight(cmd)
         Print("playing " .. cmd .. " in 20 seconds (in game it takes an hour, from " .. (cmd == "dawn" and "5:00 to 6:00" or "20:30 to 21:30") .. ").")
@@ -1193,6 +1222,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         print("  /skins day | night   preview the day or night light; /skins auto follows the game again")
         print("  /skins dawn | dusk   play a dawn or dusk in 20 seconds")
         print("  /skins weather [on|off]   rain, snow and sandstorms on the minimap; /skins rain | snow | sand shows one for 30 s")
+        print("  /skins armor [on|off]     the armor figure left of the pills; /skins armor always | damaged; /skins armor test")
         print("  /skins debug         what was found and hidden (send this if something looks off)")
     end
 end

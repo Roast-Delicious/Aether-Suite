@@ -32,7 +32,7 @@ every setting lives.
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your bars
   AetherFrames       1.15.0    Player, pet, target and party frames
-  AetherSkins        1.17.0    The Aether look for Blizzard's windows
+  AetherSkins        1.18.0    The Aether look for Blizzard's windows
                                and the minimap
 
 Two more files come with this one:
@@ -71,6 +71,10 @@ what you'll notice.
   - The minimap has a thin gold ring with a soft glow (gold by day,
     white by night), your coordinates underneath, and a small Aether
     logo button on its edge. Click the logo to open AetherHub.
+  - Left of the coordinates stands a gray outline of your own race,
+    with your weapon beside it. When a piece of gear needs repair, it
+    burns: gold flames when it's damaged, red when it's broken. Hover it
+    for every piece's durability.
   - Chat sits beside your action bars, and the meter sits on the other
     side.
   - Mob names are colored: blue for quest mobs, purple for named quest

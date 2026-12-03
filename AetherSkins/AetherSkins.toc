@@ -2,11 +2,13 @@
 ## Title: AetherSkins
 ## Notes: The Aether look for Blizzard's windows and the minimap.
 ## Author: Aether
-## Version: 1.17.0
+## Version: 1.18.0
 ## Dependencies: AetherHub
 ## SavedVariables: AetherSkinsDB
 
 AetherSkins.lua
+AetherSkins_ArmorData.lua
+AetherSkins_Armor.lua
 AetherSkins_Mail.lua
 AetherSkins_Tooltip.lua
 AetherSkins_Windows.lua
