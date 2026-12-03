@@ -19,8 +19,7 @@ PIECES = {
     'head': [[(23, 0.6), (26.2, 3.2), (28, 7.5), (27.6, 11.4), (25.8, 13.6), (20.2, 13.6), (18.4, 11.4), (18, 7.5), (19.8, 3.2)]],
     'shoulders': [[(11.2, 17.6), (12.6, 13.6), (17.6, 12.8), (19.2, 15), (17.4, 18.6)], [(34.8, 17.6), (33.4, 13.6), (28.4, 12.8), (26.8, 15), (28.6, 18.6)]],
     'chest': [[(18.2, 14), (27.8, 14), (29.4, 18.4), (28.4, 26), (26.6, 31.4), (19.4, 31.4), (17.6, 26), (16.6, 18.4)]],
-    'hands': [[(12, 18.2), (16, 18.8), (15, 28.4), (12.2, 28.8), (11.2, 23)], ell(13.5, 31, 2.3, 2.9),
-              [(30, 18.8), (34, 18.2), (34.8, 23), (33.8, 28.8), (31, 28.4)], ell(32.5, 31, 2.3, 2.9)],
+    'hands': [ell(13.5, 31, 2.4, 3.0), ell(32.5, 31, 2.4, 3.0)],
     'waist': [[(19.2, 31.8), (26.8, 31.8), (27.2, 35), (23, 35.8), (18.8, 35)],
               [(18.2, 35), (22.4, 35.8), (21.6, 43.5), (17.4, 42.2)], [(23.6, 35.8), (27.8, 35), (28.6, 42.2), (24.4, 43.5)]],
     'legs': [[(19, 36.4), (22.6, 37), (22.2, 46), (21.6, 55), (18.9, 55), (18.6, 46)],
@@ -42,10 +41,13 @@ def mask_of(polys, lines=None, width=0):
     return np.clip((a - 0.5) * 6 + 0.5, 0, 1)
 MS = {k: mask_of(v) for k, v in PIECES.items()}
 arc, string = bow_line(S)
-MS['weapon'] = np.clip(mask_of([QUIVER]) + mask_of(None, arc, int(1.8 * S)), 0, 1)
+MS['weapon'] = mask_of(None, arc, int(1.8 * S))
+# not slots of their own: the forearms (under the gauntlets) and the quiver
+EXTRA = np.clip(mask_of([[(12, 18.2), (16, 18.8), (15, 28.4), (12.2, 28.8), (11.2, 23)],
+                         [(30, 18.8), (34, 18.2), (34.8, 23), (33.8, 28.8), (31, 28.4)], QUIVER]), 0, 1)
 STR = np.zeros((Hp, Wp), np.float32)
 _si = Image.new('L', (Wp, Hp), 0); ImageDraw.Draw(_si).line(string, fill=255, width=max(1, int(0.4 * S))); STR = np.asarray(_si, np.float32) / 255
-ALL0 = np.clip(sum(MS.values()), 0, 1)
+ALL0 = np.clip(sum(MS.values()) + EXTRA, 0, 1)
 # one solid silhouette: the small gaps between pieces closed up
 ALL = cv2.morphologyEx(ALL0, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(1.6 * S) * 2 + 1,) * 2))
 ALL = np.maximum(ALL, ALL0)
@@ -71,6 +73,15 @@ def render(t, pct):
         dist.append(dmap); cols.append(COND[conds[part]])
     near = np.argmin(np.stack(dist), axis=0)
     FIELD = np.array(cols, np.float32)[near]
+    # round 6 (user 17:11, refs/durability_ref3.png "only the damaged pieces
+    # stand out"): fine pieces stay dark, worn ones glow softly, damaged and
+    # broken ones burn
+    LIGHT = {'good': 0.0, 'worn': 0.45, 'damaged': 1.0, 'broken': 1.0}
+    parts_order = ['weapon', 'legs', 'feet', 'hands', 'waist', 'chest', 'shoulders', 'head']
+    WT = np.array([LIGHT[conds[p_]] for p_ in parts_order], np.float32)[near]
+    # only near the lit piece (the field fades a few px out from it)
+    dmin = np.min(np.stack(dist), axis=0)
+    WT = WT * np.clip(1 - dmin / (7 * S), 0, 1)
     o1 = int(t * Hp * 2) % (Hp * 2); o2 = int(2 * t * Hp * 2) % (Hp * 2)
     n1 = np.roll(N1, -o1, axis=0)[:Hp]; n2 = np.roll(N2, -o2, axis=0)[:Hp]
     # fire round the whole figure: the outline pulled upward through rising noise
@@ -80,8 +91,15 @@ def render(t, pct):
     heat = np.clip(0.5 + 0.4 * (0.7 * n1 + 0.3 * n2), 0, 1) ** 1.3
     fire = np.clip(lick * (0.35 + 0.75 * heat) - ALL * 0.2, 0, 1)
     glow = cv2.GaussianBlur(ALL, (0, 0), 4 * S) * (1.4 + 0.25 * math.sin(2 * math.pi * 2 * t))
-    add(glow * 0.7, FIELD * 0.9)
-    add(np.clip(fire * 1.5, 0, 1), FIELD * (1 - heat[..., None] * 0.3) + (0.55 * FIELD + 0.45 * 255) * heat[..., None] * 0.3)
+    # each lit piece's own fire: its outline pulled up through the noise
+    lit = np.zeros((Hp, Wp), np.float32)
+    for k_, part in enumerate(parts_order):
+        if LIGHT[conds[part]] > 0: lit = np.maximum(lit, MS[part] * LIGHT[conds[part]])
+    soft2 = cv2.GaussianBlur(lit, (0, 0), 0.9 * S)
+    lick2 = cv2.remap(soft2, xx + dx.astype(np.float32), yy + np.maximum(dy * 0.8, 0).astype(np.float32), cv2.INTER_LINEAR, borderValue=0)
+    fire2 = np.clip(lick2 * (0.4 + 0.8 * heat), 0, 1)
+    add(cv2.GaussianBlur(lit, (0, 0), 2.5 * S) * 0.9 * (0.85 + 0.15 * math.sin(2 * math.pi * 2 * t)), FIELD)
+    add(np.clip(fire2 * 1.6, 0, 1), FIELD * (1 - heat[..., None] * 0.3) + (0.55 * FIELD + 0.45 * 255) * heat[..., None] * 0.3)
     # the figure: near-black, a faint cool light from above
     body = np.array([16, 18, 24.]) + 22 * np.clip(1 - (yy / Hp), 0, 1)[..., None] * np.array([0.6, 0.7, 1.0])
     over(ALL * 0.97, (12, 14, 18))
@@ -93,16 +111,25 @@ def render(t, pct):
         # a hairline of dark between pieces, so each one's rim reads
         rgb[:] = rgb * (1 - m[..., None]) + body * m[..., None]; al[:] = al * (1 - m) + m
         rim = np.clip(m - cv2.erode(m, np.ones((int(0.35 * S) * 2 + 1,) * 2, np.uint8)), 0, 1)
-        over(rim * 0.22 * pulse, c)                 # a faint seam inside the silhouette
+        over(rim * 0.35, (58, 64, 76))             # a faint steel seam between pieces
     # the silhouette's outer edge, lit in each piece's color
-    edge = np.clip(ALL - cv2.erode(ALL, np.ones((int(0.6 * S) * 2 + 1,) * 2, np.uint8)), 0, 1)
-    over(edge * pulse, FIELD)
+    edge = np.clip(ALL - cv2.erode(ALL, np.ones((int(0.5 * S) * 2 + 1,) * 2, np.uint8)), 0, 1)
+    STEELC = np.array([92, 100, 116.], np.float32)
+    over(edge * 0.9, STEELC[None, None] * (1 - WT[..., None]) + FIELD * WT[..., None])
+    # a lit piece's own surface glows a little, with a bright rim
+    for part in parts_order:
+        w_ = LIGHT[conds[part]]
+        if w_ <= 0: continue
+        m = MS[part]; c = np.array(COND[conds[part]], np.float32)
+        over(m * 0.28 * w_ * pulse, c * 0.6)
+        rim = np.clip(m - cv2.erode(m, np.ones((int(0.45 * S) * 2 + 1,) * 2, np.uint8)), 0, 1)
+        over(rim * w_ * pulse, 0.7 * c + 0.3 * 255)
     # eyes under the hood
     ey = Image.new('L', (Wp, Hp), 0); ed = ImageDraw.Draw(ey)
     for ex in (21.3, 24.7):
         ed.ellipse([((ex - 0.9) + PAD) * S, ((8.3 - 0.5) + PAD) * S, ((ex + 0.9) + PAD) * S, ((8.3 + 0.5) + PAD) * S], fill=255)
     em = cv2.GaussianBlur(np.asarray(ey, np.float32) / 255, (0, 0), 0.35 * S)
-    add(cv2.GaussianBlur(em, (0, 0), 1.0 * S) * 1.2, A); over(em, Apale)
+    over(em * 0.6, (40, 44, 52))      # just a hint of the hood's dark face
     # embers rising off the figure
     el = Image.new('L', (Wp, Hp), 0); edd = ImageDraw.Draw(el)
     for sx, ph, sp in EMBERS:
@@ -110,7 +137,7 @@ def render(t, pct):
         x = (23 + sx * 17 + 2 * math.sin(2 * math.pi * (u * 2 + ph)) + PAD) * S; y = (58 - 60 * u + PAD) * S
         r = 0.5 * S
         edd.ellipse([x - r, y - r, x + r, y + r], fill=int(255 * math.sin(math.pi * u)))
-    add(np.asarray(el, np.float32) / 255, Apale)
+    add(np.asarray(el, np.float32) / 255 * (WT > 0.3), FIELD * 0.6 + 100)   # embers only off lit pieces
     # broken: dark shards round the broken piece
     for part, cnd in conds.items():
         if cnd != 'broken': continue
@@ -151,8 +178,10 @@ def card(pct):
     return im.resize((W_, H_ - 50), Image.LANCZOS) if False else im.crop((0, 0, W_ * SS, 146 * SS)).resize((W_, 146), Image.LANCZOS)
 if __name__ == '__main__':
     font = ImageFont.truetype(FB, 18); small = ImageFont.truetype(FB, 15)
-    states = [('Good', {k: 90 for k in SAMPLE}), ('Worn', dict(SAMPLE, head=45, shoulders=40, legs=47, hands=60)),
-              ('Damaged', dict(SAMPLE, shoulders=18)), ('Broken', SAMPLE)]
+    ok = {k: 90 for k in SAMPLE}
+    states = [('Normal', ok), ('Damaged boots', dict(ok, feet=15)), ('Damaged bow', dict(ok, weapon=12)),
+              ('Broken gloves', dict(ok, hands=0)), ('Several pieces', dict(ok, feet=15, weapon=12, hands=0, legs=40))]
+    SAMPLE = dict(ok, feet=15, weapon=12, hands=0, legs=40)
     CARD = card(SAMPLE)
     frames = []
     for i in range(24):
@@ -161,13 +190,13 @@ if __name__ == '__main__':
         for name, pct in states:
             big = render(t, pct).resize((CW * 3, CH * 3), Image.LANCZOS)
             tl = Image.new('RGBA', (big.width, big.height + 30), (16, 18, 24, 255)); tl.alpha_composite(big, (0, 0))
-            ImageDraw.Draw(tl).text((big.width // 2 - 32, big.height + 4), name, font=font, fill=(235, 236, 240, 255))
+            _d = ImageDraw.Draw(tl); _w = _d.textlength(name, font=font); _d.text((big.width / 2 - _w / 2, big.height + 4), name, font=font, fill=(235, 236, 240, 255))
             tiles.append(tl)
         top = Image.new('RGB', (sum(x.width for x in tiles) + CARD.width + 60, tiles[0].height + 40), (12, 13, 17))
         x = 10
         for tl in tiles: top.paste(tl.convert('RGB'), (x, 30)); x += tl.width + 10
         top.paste(Image.alpha_composite(Image.new('RGBA', CARD.size, (12, 13, 17, 255)), CARD).convert('RGB'), (x + 10, 60))
-        ImageDraw.Draw(top).text((10, 6), 'Close up (3x). The fire and edge around each piece burn in that piece\'s color.', font=small, fill=(220, 222, 230))
+        ImageDraw.Draw(top).text((10, 6), 'Close up (3x). Fine pieces stay dark; worn ones glow gold, damaged burn orange, broken burn red.', font=small, fill=(220, 222, 230))
         g = du.BASE.copy()
         spr = render(t, SAMPLE).resize((round(CW * 1.2), round(CH * 1.2)), Image.LANCZOS)
         g.alpha_composite(spr, (154 - round(PAD * 1.2), 140 - spr.height + round(PAD * 1.2)))

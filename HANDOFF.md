@@ -3278,3 +3278,12 @@ changes).
   piece-specific; eyes glow under the hood; embers rise; dark shards orbit a
   broken piece. Hover card: Armor, average, broken count, 8 slots with dots.
   Waiting.
+- 17:11 USER reference refs/durability_ref3.png ("only the damaged pieces
+  stand out", dark figure, damaged pieces burn orange, broken red, weapon
+  variants, quiet when nothing's wrong). mock/durability4.py round 6 (same
+  output file): fine pieces stay dark with a cool steel outline; worn glow
+  gold softly (0.45), damaged burn orange, broken burn red: each lit piece
+  gets its own rising fire, a soft glow, a lit surface and a bright rim;
+  embers only off lit pieces; shards round broken ones. Slots: hands = the
+  gauntlets only (forearms + quiver unscored). States: Normal, Damaged
+  boots, Damaged bow, Broken gloves, Several pieces. Waiting.
