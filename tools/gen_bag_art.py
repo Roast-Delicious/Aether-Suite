@@ -7,6 +7,7 @@
 # then run: python3 tools/compress_tga.py
 import os, sys, struct
 import numpy as np
+from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, os.path.join(ROOT, 'mock'))
@@ -29,13 +30,25 @@ def write_tga(path, im):
     hdr = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)
     with open(path, 'wb') as fh: fh.write(hdr); fh.write(bgra.tobytes())
 
+def centered(kind, tier):
+    # glyph alone, then centered on the navy square by its real outline
+    # (user Dec 3 11:38: stacks of 3-4 bags sat off-center)
+    keep = B.tile; B.tile = lambda d, n: None
+    art = B.draw3(kind, tier, PX)
+    B.tile = keep
+    bb = art.split()[3].point(lambda v: 255 if v > 40 else 0).getbbox()
+    out = Image.new('RGBA', (PX, PX), B.NAVY + (255,))
+    if bb:
+        out.alpha_composite(art, (round(PX / 2 - (bb[0] + bb[2]) / 2), round(PX / 2 - (bb[1] + bb[3]) / 2)))
+    return out
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     n = 0
     for lua, mk in KINDS.items():
         for t in range(4):
-            write_tga(os.path.join(OUT, '%s_%d.tga' % (lua, t + 1)), B.draw3(mk, t, PX)); n += 1
-    write_tga(os.path.join(OUT, 'backpack.tga'), B.draw3('backpack', 3, PX)); n += 1
+            write_tga(os.path.join(OUT, '%s_%d.tga' % (lua, t + 1)), centered(mk, t)); n += 1
+    write_tga(os.path.join(OUT, 'backpack.tga'), centered('backpack', 3)); n += 1
     print('%d bag images -> %s' % (n, OUT))
 
 if __name__ == '__main__':

@@ -74,8 +74,12 @@ BUILDERS.ActionBar = function(p)
             "The small name text on macro buttons.")
         AddCheck(p, "Flat Aether art on the bag buttons",
             function() return db().bagArt ~= false end,
-            function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, nil, nil, nil,
+            function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, 0, true, nil,
             "Gold bags on navy: the number of bags shows how big each one is, the mark on the front bag shows its kind. Quivers show arrows, ammo pouches bullets.")
+        AddCheck(p, "Flat Aether micro menu",
+            function() return db().microArt ~= false end,
+            function(v) Run("AETHERBARS", "micro " .. (v and "on" or "off")) end, 210, nil, nil,
+            "Navy tiles with a blue outline and gold glyphs for the menu buttons. Your portrait keeps its picture inside the same outline.")
         AddButtons(p, {
             { "Align Bars...", function()
                 Confirm("Line up your action bars, bag bar and micro menu around Action Bar 1?", function()

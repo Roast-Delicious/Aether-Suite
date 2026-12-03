@@ -95,14 +95,36 @@ local function On()
     return not (AetherBarsDB and AetherBarsDB.bagArt == false)
 end
 
+-- A 1px Aether-blue outline around a region (pixel-snapped where possible).
+-- Shared with AetherBars_Micro.lua.
+function AetherBars_Outline(owner, region, layer, sub)
+    local lines = {}
+    local function L() local t = owner:CreateTexture(nil, layer or "ARTWORK", nil, sub or 7)
+        t:SetColorTexture(0.3, 0.7, 1, 1); lines[#lines + 1] = t; return t end
+    local px = (PixelUtil and PixelUtil.GetNearestPixelSize) and PixelUtil.GetNearestPixelSize(1, owner:GetEffectiveScale(), 1) or 1
+    local top, bot, lef, rig = L(), L(), L(), L()
+    top:SetPoint("TOPLEFT", region, "TOPLEFT"); top:SetPoint("TOPRIGHT", region, "TOPRIGHT"); top:SetHeight(px)
+    bot:SetPoint("BOTTOMLEFT", region, "BOTTOMLEFT"); bot:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT"); bot:SetHeight(px)
+    lef:SetPoint("TOPLEFT", region, "TOPLEFT"); lef:SetPoint("BOTTOMLEFT", region, "BOTTOMLEFT"); lef:SetWidth(px)
+    rig:SetPoint("TOPRIGHT", region, "TOPRIGHT"); rig:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT"); rig:SetWidth(px)
+    return lines
+end
+
 local function Art(button)
     if button.aetherBagArt then return button.aetherBagArt end
     local icon = button.cleanIcon or button.icon or _G[(button:GetName() or "") .. "IconTexture"]
-    local t = button:CreateTexture(nil, "ARTWORK", nil, 7)
+    local t = button:CreateTexture(nil, "ARTWORK", nil, 6)
     if icon then t:SetAllPoints(icon) else t:SetAllPoints(button) end
     t:Hide()
+    -- Blue outline round the whole button, like the micro menu (user Dec 3 11:42).
+    button.aetherBagLines = AetherBars_Outline(button, button, "ARTWORK", 7)
+    for _, l in ipairs(button.aetherBagLines) do l:Hide() end
     button.aetherBagArt = t
     return t
+end
+
+local function Lines(button, show)
+    for _, l in ipairs(button.aetherBagLines or {}) do l:SetShown(show) end
 end
 
 function AetherBars_UpdateBagArt()
@@ -113,9 +135,9 @@ function AetherBars_UpdateBagArt()
             if name then
                 local t = Art(button)
                 t:SetTexture(MEDIA .. name)
-                t:Show()
+                t:Show(); Lines(button, true)
             elseif button.aetherBagArt then
-                button.aetherBagArt:Hide()
+                button.aetherBagArt:Hide(); Lines(button, false)
             end
         end
     end

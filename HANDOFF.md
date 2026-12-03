@@ -3558,3 +3558,34 @@ changes).
   * Ask in game: /cb bags probe output (confirm the green bag is the reagent
     bag, see Forever's family/class values), art looks right at size,
     backpack count single.
+- Dec 3 10:21-11:42 USER: flat micro menu (mock/micro_flat.py,
+  micro_bags_combo.py, out_micro_*.png). Approved style A (all gold, navy
+  cut-outs), arrow INTO the target (tip at bullseye), portrait kept inside
+  the same navy tile + blue outline, bag buttons get the same blue outline.
+  11:38 "they don't look quite aligned": glyphs/stacks now centered by their
+  real outline (bag art regenerated that way too). 11:42 "go ahead".
+- RELEASE AetherBars 1.16.0, AetherHub 1.32.0:
+  * AetherBars_Micro.lua (new): per known button name
+    (AetherBars_MicroKinds; unknown names keep Blizzard's look) a tile frame
+    over the HIT RECT (classic micro buttons are taller than their art),
+    navy fill ARTWORK -7, glyph ARTWORK 5 (square = tile width, centered),
+    HIGHLIGHT white .12, AetherBars_Outline lines ARTWORK 7. Fades every
+    Blizzard texture region to alpha 0 EXCEPT names/keys containing
+    Portrait, Flash, Notification, Alert, Performance, Latency; also fades
+    the older MicroSocket edge/socket. Portrait (b.Portrait or
+    MicroButtonPortrait) re-anchored 2 px inside the tile. Pressed /
+    SetButtonState PUSHED: lighter navy + glyph 1 px down-right. Disabled:
+    glyph alpha .35. Re-applied 0.5 s after PLAYER_ENTERING_WORLD and every
+    1 s (Blizzard redraws). AetherBarsDB.microArt (nil = on), /cb micro
+    on|off|probe, Hub switch beside the bag-art one.
+  * AetherBars_Bags.lua: art now ARTWORK 6, plus a 1px Aether-blue outline
+    round each bag button (ARTWORK 7), shown/hidden with the art.
+    AetherBars_Outline(owner, region, layer, sub) is global (Micro uses it).
+  * Art: AetherHub/Media/micro/<kind>.tga (10, transparent glyphs) from
+    tools/gen_micro_art.py; bag art regenerated centered by outline
+    (gen_bag_art.py centered()).
+  * Tests: tools/micro_art_test.py (new), bags_art_test.py (outline);
+    both now on lupa.lua51. Suite: all pass except the two old ones.
+  * Unverified in game: Forever's micro button names, hit-rect insets and
+    portrait texture name. /cb micro probe shows them; any button still in
+    Blizzard's look has a name we don't know yet.

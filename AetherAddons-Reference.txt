@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 3, 2026 (10:45)
+Last updated: December 3, 2026 (12:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -15,7 +15,8 @@ AETHERHUB, TAB BY TAB
 ---------------------
   Action Bar Area
     Action bars: the Aether panels, cooldown glow, Blizzard's bar art,
-      macro names, flat bag art, Align Bars..., Open Edit Mode.
+      macro names, flat bag art, flat micro menu, Align Bars...,
+      Open Edit Mode.
       More options: how solid the panels are in and out of combat, how
       solid idle bars are, solid in combat or under your mouse, icon
       edge darkness, matching button sizes.
@@ -141,10 +142,21 @@ AetherBars - cleaner action bars                               /cb
     silver sparkles for enchanting, a blue gear for engineering, a
     pickaxe for mining, a little ghost for soul shards, a purple potion
     for alchemy. Quivers show more arrows and ammo pouches more bullets
-    as they get bigger. The backpack is always the backpack. Clicking,
-    dragging and tooltips work as before. Turn it off with "Flat Aether
-    art on the bag buttons" (Action Bar Area tab) or /cb bags off;
-    /cb bags probe lists what each bag slot holds.
+    as they get bigger. The backpack is always the backpack. Each bag
+    button has a thin blue outline. Clicking, dragging and tooltips work
+    as before. Turn it off with "Flat Aether art on the bag buttons"
+    (Action Bar Area tab) or /cb bags off; /cb bags probe lists what
+    each bag slot holds.
+  - The micro menu gets the same look: navy tiles with a blue outline
+    and gold glyphs (crossed tools for professions, an open book for
+    the spellbook, a target for talents, a shield for achievements, "!"
+    for the quest log, a banner for the guild, an eye for the group
+    finder, a horseshoe for collections, a gear for the game menu, "?"
+    for help). Your portrait keeps its picture inside the same outline.
+    A pressed button, or one whose window is open, turns a lighter
+    navy. Blizzard's notification pips and tooltips stay. Turn it off
+    with "Flat Aether micro menu" (Action Bar Area tab) or
+    /cb micro off; /cb micro probe lists the buttons.
   - Aether trim: each bar sits on an Aether panel, and the bag bar and
     micro menu (with the keyring) share one strip. Buttons get a thin blue
     outline. The panels fade out of combat as much as "Panels out of

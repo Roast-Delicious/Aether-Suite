@@ -2,10 +2,11 @@
 ## Title: AetherBars
 ## Notes: Minimal, clean action buttons with thin borders and fade-out transparency. (Formerly CleanBars.)
 ## Author: Aether
-## Version: 1.15.0
+## Version: 1.16.0
 ## Dependencies: AetherHub
 ## SavedVariables: AetherBarsDB
 ## SavedVariablesPerCharacter: AetherBarsCharDB
 
 AetherBars.lua
 AetherBars_Bags.lua
+AetherBars_Micro.lua

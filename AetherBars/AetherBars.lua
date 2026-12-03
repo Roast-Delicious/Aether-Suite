@@ -2403,6 +2403,8 @@ SlashCmdList.AETHERBARS = function(input)
         db.hideMacro = (val ~= "on"); Print("Macro names: " .. OnOff(not db.hideMacro))
     elseif cmd == "bags" then
         if AetherBars_BagArtCommand then AetherBars_BagArtCommand(val, Print) end
+    elseif cmd == "micro" then
+        if AetherBars_MicroArtCommand then AetherBars_MicroArtCommand(val, Print) end
     elseif cmd == "align" and (val == "center on" or val == "center off") then
         db.alignCenter = (val == "center on")
         Print("Align centers the bars: " .. OnOff(db.alignCenter) .. ". Click Align Bars to apply.")
@@ -2525,6 +2527,7 @@ SlashCmdList.AETHERBARS = function(input)
         print("  /cb mouseover on|off  solid on hover (now " .. OnOff(db.mouseover) .. ")")
         print("  /cb macro on|off   show macro names (now " .. OnOff(not db.hideMacro) .. ")")
         print("  /cb bags on|off|probe   flat Aether art on the bag buttons")
+        print("  /cb micro on|off|probe  flat Aether micro menu")
         print("  /cb art on|off     show default bar art (now " .. OnOff(not db.hideArt) .. ")")
         print("  /cb glow on|off    orange-to-green cooldown glow (now " .. OnOff(db.readyGlow) .. ")")
         print("  /cb size bar2|all|off  match button size to Action Bar 1 (now " .. db.size .. ")")

@@ -2,7 +2,7 @@
 # slot gets, the tiers, the reagent slot, on/off, and that every image exists.
 # Also: AetherPack hides Blizzard's backpack count while its own is on.
 import os, re, sys
-from lupa import LuaRuntime
+from lupa.lua51 import LuaRuntime
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def src(p): return open(os.path.join(ROOT, p)).read()
 fails = 0
@@ -20,6 +20,9 @@ function M.SetTexture(s, f) s.file = f end
 function M.Show(s) s.shown = true end
 function M.Hide(s) s.shown = false end
 function M.SetAllPoints(s, o) s.anchor = o end
+function M.SetColorTexture(s, r, g, b, a) s.color = {r, g, b, a} end
+function M.SetShown(s, v) s.shown = v and true or false end
+function M.GetEffectiveScale() return 1 end
 function M.GetName(s) return s.name end
 function M.RegisterEvent(s, e) end
 function M.SetScript(s, k, f) s[k] = f end
@@ -93,12 +96,16 @@ G.AetherBars_UpdateBagArt()
 b1 = G.CharacterBag0Slot.aetherBagArt
 check('bag 1 art shown, path in AetherHub/Media/bags',
       b1 is not None and b1.shown and b1.file == 'Interface\\AddOns\\AetherHub\\Media\\bags\\bag_3')
-check('art drawn over the icon (ARTWORK 7, on the cropped icon)',
-      b1.layer == 'ARTWORK' and b1.sub == 7 and L.eval('CharacterBag0Slot.aetherBagArt.anchor == CharacterBag0Slot.cleanIcon'))
+check('art drawn over the icon (ARTWORK 6, on the cropped icon)',
+      b1.layer == 'ARTWORK' and b1.sub == 6 and L.eval('CharacterBag0Slot.aetherBagArt.anchor == CharacterBag0Slot.cleanIcon'))
+check('blue outline: 4 lines, Aether blue, above the art, shown with it',
+      L.eval('#CharacterBag0Slot.aetherBagLines') == 4 and L.eval('CharacterBag0Slot.aetherBagLines[1].shown')
+      and L.eval('CharacterBag0Slot.aetherBagLines[1].sub') == 7 and L.eval('CharacterBag0Slot.aetherBagLines[1].color[3]') == 1)
 check('backpack art shown', G.MainMenuBarBackpackButton.aetherBagArt.file.endswith('backpack'))
 check('empty reagent slot: no art made', G.CharacterReagentBag0Slot.aetherBagArt is None)
 L.execute('BAGS[1] = nil'); G.AetherBars_UpdateBagArt()
-check('bag removed -> art hidden', not G.CharacterBag0Slot.aetherBagArt.shown)
+check('bag removed -> art and outline hidden', not G.CharacterBag0Slot.aetherBagArt.shown
+      and not L.eval('CharacterBag0Slot.aetherBagLines[1].shown'))
 out = []
 G.AetherBars_BagArtCommand('off', lambda s: out.append(s))
 check('/cb bags off -> saved false, all art hidden', G.AetherBarsDB.bagArt is False and
