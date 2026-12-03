@@ -90,7 +90,7 @@ L.execute('AetherHub_ShowReload(HUB, "BOTTOMRIGHT", -24, 13); COMBAT = true; B.s
 check('never touched in combat (stays as it was)', not B.shown)
 L.execute('COMBAT = true; B.shown = false; AetherHub_ShowReload(HUB, "BOTTOMRIGHT", -24, 13)')
 check('not shown while in combat', not B.shown)
-check('Hub footer uses it', 'hub.ShowReloadButton()' in hub and 'AetherHub_HideReload(hub)' in hub)
+check('Hub footer: always there while the Hub is open', 'hub:HookScript("OnShow", hub.ShowReloadButton)' in hub and 'AetherHub_HideReload(hub)' in hub)
 
 # ---------------------------------------------------------------- Grip
 L = LuaRuntime(unpack_returned_tuples=True)
@@ -149,7 +149,15 @@ a = bars.index('    -- 5b) The green "equipped item" outline')
 b = bars.index('    -- 6) Remove any other slot/background art')
 L.execute('''
 BTN = New("CheckButton", "ActionButton1"); ICON = New("Texture"); BORDER = New("Texture"); BTN.Border = BORDER; BORDER.shown = false
-local function Style(button, icon, name)
+local function IsSecret() return false end
+local M = getmetatable(New("x")); unpack = unpack or table.unpack
+function M.GetVertexColor(s) return unpack(s.vc or {1, 1, 1, 1}) end
+function M.IsObjectType(s, t) return s.kind == t end
+function M.GetAlpha(s) return s.alpha end
+function M.GetRegions(s) return unpack(s.regions or {}) end
+function M.GetChildren(s) return unpack(s.children or {}) end
+function Style(button, icon, name)
+    local edge = { socket = {} }
 ''' + bars[a:b] + '''
 end
 Style(BTN, ICON, "ActionButton1")
@@ -164,6 +172,21 @@ L.execute('BORDER:SetAlpha(1)')
 check('Blizzard turning its art back up stays hidden', L.eval('BORDER.alpha') == 0)
 L.execute('BORDER:Hide()')
 check('unequipped: outline gone', not any(lines[i].shown for i in range(1, 5)))
+
+L.execute('''
+BTN2 = New("CheckButton", "ActionButton2"); ICON2 = New("Texture"); B2 = New("Texture"); BTN2.Border = B2; B2.shown = false
+GLOW = New("Texture"); GLOW.vc = {0, 1, 0, 0.35}
+KID = New("Frame"); KGLOW = New("Texture"); KGLOW.vc = {0.1, 0.9, 0.2, 1}; KID.regions = { KGLOW }
+GOLDT = New("Texture"); GOLDT.vc = {1, 0.69, 0, 1}
+BTN2.regions = { GLOW, GOLDT, ICON2, B2 }; BTN2.children = { KID }
+Style(BTN2, ICON2, "ActionButton2")
+B2:Show()
+''')
+check('equipped: other green art on the button hidden too', L.eval('GLOW.alpha') == 0 and L.eval('KGLOW.alpha') == 0)
+check('...but not other colors', L.eval('GOLDT.alpha') == 1)
+L.execute('GLOW:SetAlpha(0.8)')
+check('...and it stays hidden', L.eval('GLOW.alpha') == 0)
+check('/cb probe exists', 'cmd == "probe"' in bars)
 
 print('ALL PASSED' if not fails else '%d FAILED' % fails)
 sys.exit(1 if fails else 0)

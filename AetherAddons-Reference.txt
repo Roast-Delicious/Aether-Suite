@@ -85,7 +85,8 @@ AETHERHUB, TAB BY TAB
   settings back (it asks first; waypoints and learned data are kept).
   WoW Forever doesn't let addons reload the interface themselves: when a
   change needs a reload, a gold "Type /reload or click to apply." shows
-  at the bottom right with a Reload button beside it. The button works
+  beside the Reload button at the bottom right (the button is always
+  there while the Hub is open). The button works
   like your own /reload macro (you click it, so it is you reloading). It
   can't be shown or moved in combat, so it hides while you fight and
   comes back after. Restore and Copy Settings still ask you to type
@@ -215,7 +216,8 @@ AetherBars - cleaner action bars                               /cb
   - Commands: /cb alpha 0-1, edge 0-1, combat on|off, mouseover on|off,
     trim on|off, glow on|off, macro on|off, art on|off, size
     bar2|all|off, align, align undo, align center on|off, xp,
-    xp width N, xp height N, xp reset, reset.
+    xp width N, xp height N, xp reset, reset, and probe (point at an
+    action button: lists every picture on it, for when art sits wrong).
 
 AetherCoords - coordinates and waypoints                  /mc and /way
   Shows where you are, and lets you mark spots on the map with notes.
@@ -1013,7 +1015,8 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /reload), /skins this, /skins day and /skins night to preview the
     sun or moon (/skins auto follows the game again), /skins armor
     (on, off, always, damaged, test; /skins armor debug says which
-    figure and weapons it picked), /skins debug
+    figure and weapons it picked), /skins rle (a 20-second test: do
+    compressed images load in this game?), /skins debug
     (what it found and changed: send this if something looks off),
     /skins tree (point at a window: saves its structure for AetherHub's
     Help & Debug page; up to 1,500 lines, with hidden parts folded into

@@ -30,9 +30,6 @@ local DEFAULTS = {
 
 local RADAR_DISTANCE = 41   -- nameplate range while Rare Radar is on (the game caps it)
 
--- Settings from the "clean nameplates" version (1.4.x), no longer used.
-local RETIRED = { "namesOnly", "barScale", "farScale", "plateScale", "barWidth", "barAlpha", "skull" }
-
 local COLORS = {
     quest = { 0.54, 0.81, 0.94 },   -- baby blue
     named = { 0.64, 0.21, 0.93 },   -- purple, like epic items
@@ -919,7 +916,6 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if arg1 == ADDON_NAME then
             LoadSettings()
             self:UnregisterEvent("ADDON_LOADED")
-            for _, key in ipairs(RETIRED) do db[key] = nil end
             restorePending = not RestoreOldSettings()
             rangePending = not ApplyRadarRange()
         end

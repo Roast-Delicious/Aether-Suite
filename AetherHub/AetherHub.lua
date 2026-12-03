@@ -1437,12 +1437,6 @@ local function Tip(frame, text)
     frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-local function AddHeader(page, text)
-    local fs = page:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
-    fs:SetPoint("TOPLEFT", page, "TOPLEFT", 0, page.y)
-    fs:SetText(text)
-    page.y = page.y - 22
-end
 
 local function AddNote(page, text, getText, minLines)
     local fs = page:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")   -- easy-to-read size
@@ -1718,7 +1712,7 @@ end
 local needsReload, toldReload = false, false
 local function NeedReload()
     needsReload = true
-    if hub and hub.reloadNote then hub.reloadNote:Show(); hub.ShowReloadButton() end
+    if hub and hub.reloadNote then hub.reloadNote:Show() end
     if not toldReload then
         toldReload = true
         print("|cff4da6ffAetherHub:|r A change needs a reload: type |cffffb000/reload|r to apply.")
@@ -2319,9 +2313,12 @@ local function BuildWindow()
     function hub.ShowReloadButton()
         AetherHub_ShowReload(hub, "BOTTOMRIGHT", -24, 13)
     end
-    hub:HookScript("OnShow", function() if needsReload then hub.ShowReloadButton() end end)
+    -- Always there while the Hub is open (user, Dec 3 04:18: he couldn't
+    -- find it when it only came with a change that needs a reload).
+    hub:HookScript("OnShow", hub.ShowReloadButton)
     hub:HookScript("OnHide", function() AetherHub_HideReload(hub) end)
-    if needsReload then note:Show(); hub.ShowReloadButton() end
+    if needsReload then note:Show() end
+    if hub:IsShown() then hub.ShowReloadButton() end
 
     -- Always at hand, on every page: move things, and put them back.
     local unlock = AetherButton(hub)

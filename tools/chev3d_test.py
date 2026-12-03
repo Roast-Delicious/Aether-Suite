@@ -29,6 +29,8 @@ expect("frame crests: no chevrons any more (Dec 1 06:21: marks and level-colored
 for addon in ['AetherHub']:   # Nov 29: all art lives in AetherHub\Media
     miss = [d for d in ('up', 'right', 'down', 'left') if not os.path.exists(BRAND + addon + '/Media/chev3d_%s.tga' % d)]
     expect(addon + ": chev3d art for all four directions", not miss)
-miss = [(S, d) for S in (58, 80) for d in ('up', 'right', 'down', 'left') if not os.path.exists(BRAND + 'AetherHub/Media/chev%d_%s_gold3d.tga' % (S, d))]
-expect("AetherFrames: crest chev58/chev80 gold3d art, all directions", not miss)
+# Dec 3 cleanup: the frame crests dropped chevrons (Dec 1), so only the two
+# AetherItemID uses are left of the chev58/chev80 sets.
+miss = [f for f in ('chev58_left_dark', 'chev58_left_gold3d') if not os.path.exists(BRAND + 'AetherHub/Media/%s.tga' % f)]
+expect("AetherItemID: its chev58 art exists", not miss)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

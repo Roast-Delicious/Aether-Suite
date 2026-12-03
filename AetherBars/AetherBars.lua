@@ -605,9 +605,40 @@ local function StyleButton(button)
             t:Hide()
             lines[#lines + 1] = t
         end
+        -- Dec 3 04:14 video: with our lines up, a soft green square still
+        -- showed off to the lower right, so Blizzard draws the equipped look
+        -- with another texture too. Whenever the outline is up, any other
+        -- green-tinted texture on the button (or a child frame of it) is
+        -- hidden the same way (/cb probe lists them all).
+        local ours = {}
+        for _, t in ipairs(lines) do ours[t] = true end
+        local hushed = {}
+        local function Hush(r)
+            if hushed[r] or ours[r] or r == icon or r == edge or r == edge.socket then return end
+            local ok, cr, cg, cb = pcall(r.GetVertexColor, r)
+            if not (ok and type(cg) == "number" and not IsSecret(cg)) then return end
+            if cg > 0.7 and cr < 0.5 and cb < 0.5 and r:IsShown() and r:GetAlpha() > 0 then
+                hushed[r] = true
+                r:SetAlpha(0)
+                hooksecurefunc(r, "SetAlpha", function(self, a) if a and a > 0 then self:SetAlpha(0) end end)
+            end
+        end
+        local function HushAll()
+            for _, r in ipairs({ button:GetRegions() }) do
+                if r:IsObjectType("Texture") then Hush(r) end
+            end
+            for _, child in ipairs({ button:GetChildren() }) do
+                if not (child.IsForbidden and child:IsForbidden()) then
+                    for _, r in ipairs({ child:GetRegions() }) do
+                        if r:IsObjectType("Texture") then Hush(r) end
+                    end
+                end
+            end
+        end
         local function Sync()
             local on = border:IsShown() and true or false
             for _, t in ipairs(lines) do t:SetShown(on) end
+            if on then pcall(HushAll) end
         end
         hooksecurefunc(border, "Show", Sync)
         hooksecurefunc(border, "Hide", Sync)
@@ -2433,6 +2464,38 @@ SlashCmdList.AETHERBARS = function(input)
         for i = 1, math.min(#shown, 12) do print("    " .. shown[i]) end
         if focus and focus.GetParent and focus:GetParent() and focus:GetParent().GetName then
             print("  Its parent: " .. tostring(focus:GetParent():GetName()))
+        end
+        return
+    elseif cmd == "probe" then
+        -- every texture on the action button under the mouse (and its child
+        -- frames): key, layer, shown/alpha, size, art, color, offset from the
+        -- button's center. For art that sits wrong (Dec 3: the equipped look).
+        local focus = GetMouseFoci and GetMouseFoci()[1] or (GetMouseFocus and GetMouseFocus())
+        local b = focus
+        while b and b ~= UIParent and not (b.action or (b.GetAttribute and b:GetAttribute("action"))) do b = b:GetParent() end
+        if not b or b == UIParent then Print("point at an action button first, then type /cb probe.") return end
+        local keys = {}
+        for k, v in pairs(b) do if type(v) == "table" and type(k) == "string" then keys[v] = k end end
+        local bx, by = b:GetCenter()
+        Print("probe " .. tostring(b:GetName()) .. string.format(" %dx%d", b:GetWidth() or 0, b:GetHeight() or 0))
+        local function One(r, where)
+            if not r:IsObjectType("Texture") then return end
+            local cr, cg, cb, ca = r:GetVertexColor()
+            local x, y = r:GetCenter()
+            local art = (r.GetAtlas and r:GetAtlas()) or (r.GetTexture and r:GetTexture()) or "?"
+            local layer, sub = r:GetDrawLayer()
+            print(string.format("  %s%s %s/%s %s a%.2f %dx%d off %+d,%+d c%.1f,%.1f,%.1f,%.1f %s", where,
+                keys[r] or r:GetName() or "-", tostring(layer), tostring(sub), r:IsShown() and "shown" or "hidden",
+                r:GetAlpha() or 0, r:GetWidth() or 0, r:GetHeight() or 0,
+                (x and bx) and (x - bx) or 0, (y and by) and (y - by) or 0,
+                cr or 0, cg or 0, cb or 0, ca or 0, tostring(art)))
+        end
+        for _, r in ipairs({ b:GetRegions() }) do pcall(One, r, "") end
+        for _, child in ipairs({ b:GetChildren() }) do
+            if not (child.IsForbidden and child:IsForbidden()) then
+                local cn = keys[child] or child:GetName() or "child"
+                for _, r in ipairs({ child:GetRegions() }) do pcall(One, r, cn .. ".") end
+            end
         end
         return
     elseif cmd == "reset" then

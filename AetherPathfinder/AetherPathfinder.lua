@@ -397,15 +397,6 @@ local function AetherButton(parent, name, small)
     return b
 end
 
--- A small square close button that hides its parent (set OnClick to change that).
-local function AetherClose(parent)
-    local b = AetherButton(parent, nil, true)
-    b:SetSize(18, 18)
-    b:SetText("x")
-    b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -6)
-    b:SetScript("OnClick", function() parent:Hide() end)
-    return b
-end
 
 -- ==========================================
 -- DISCOVERED FLIGHT PATHS

@@ -649,15 +649,6 @@ local function AetherButton(parent, name, small)
     return b
 end
 
--- A small square close button that hides its parent (set OnClick to change that).
-local function AetherClose(parent)
-    local b = AetherButton(parent, nil, true)
-    b:SetSize(18, 18)
-    b:SetText("x")
-    b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -6)
-    b:SetScript("OnClick", function() parent:Hide() end)
-    return b
-end
 
 -- ==========================================
 -- BUTTONS: TEST, SPLIT / JOIN
@@ -900,12 +891,6 @@ mainWindow:SetScript("OnEvent", function(self, event, arg1)
         saved = type(saved) == "table" and saved or {}
         for key, value in pairs(DEFAULTS) do
             if saved[key] == nil then saved[key] = value end
-        end
-        -- Settings from older versions, no longer used.
-        saved.mode = nil
-        if saved.width then
-            saved.combinedW, saved.combinedH = saved.width, saved.height
-            saved.width, saved.height = nil, nil
         end
         db = saved
         AetherMeterDB = db

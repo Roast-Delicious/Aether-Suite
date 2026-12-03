@@ -13,26 +13,26 @@ every setting lives.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.30.0    The settings window. The other addons
+  AetherHub          1.30.1    The settings window. The other addons
                                need it, so keep it installed.
-  AetherMeter        1.13.12   Damage and healing meter
-  AetherBars         1.14.9    Clean action bars, a cooldown glow, and
+  AetherMeter        1.13.13   Damage and healing meter
+  AetherBars         1.14.10   Clean action bars, a cooldown glow, and
                                one-click bar alignment
-  AetherCoords       1.6.2     Coordinates and your own map waypoints
-  AetherPathfinder   1.10.4    Trainers, vendors, flight masters and
+  AetherCoords       1.6.3     Coordinates and your own map waypoints
+  AetherPathfinder   1.10.5    Trainers, vendors, flight masters and
                                mailboxes on your maps
-  AetherMarks        1.6.15    Colors quest and rare mobs, and alerts
+  AetherMarks        1.6.16    Colors quest and rare mobs, and alerts
                                you to rares
   AetherItemID       1.3.0     Shows what an item is for when you
                                hover it
-  AetherLedger       1.13.3    Plans your quest route, and tells you
+  AetherLedger       1.13.4    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.6.8     Your bags in one window, sorted into
                                sections
   AetherChat         1.1.2     Chat with the Aether look, fitted beside
                                your bars
-  AetherFrames       1.15.0    Player, pet, target and party frames
-  AetherSkins        1.20.0    The Aether look for Blizzard's windows
+  AetherFrames       1.15.1    Player, pet, target and party frames
+  AetherSkins        1.20.1    The Aether look for Blizzard's windows
                                and the minimap
 
 Two more files come with this one:
@@ -125,9 +125,8 @@ At the bottom of every tab:
   - Unlock to Move: drag your frames, the meter and the XP bar, then
     click Lock.
   - Reset Positions...: puts them back where they started.
-  - Reload: when a change needs a reload, a gold note and a Reload
-    button show at the bottom right. The button is the same as typing
-    /reload (it is hidden during combat).
+  - Reload (bottom right): the same as typing /reload. A gold note
+    beside it says when a change needs one. Hidden during combat.
 
 A button name ending in "..." always asks before it does anything.
 

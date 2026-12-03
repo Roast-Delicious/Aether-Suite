@@ -188,31 +188,7 @@ local function PlaceCenter(f, t, x, y)
     t:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - x) or x, -y)
 end
 
--- A ring drawn from short segments, so it's hollow (and fades cleanly).
-local function Ring(f, layer, sub, cx, cy, r, thick, color, a)
-    local n = math.max(24, math.floor(2 * math.pi * r / 2.5))
-    local len = 2 * math.pi * r / n
-    for i = 0, n - 1 do
-        local ang = (i + 0.5) / n * 2 * math.pi
-        local t = Tex(f, layer, sub, color, a, true)
-        t:SetSize(len + 0.3, thick)
-        PlaceCenter(f, t, cx + r * math.cos(ang), cy + r * math.sin(ang))
-        if t.SetRotation then t:SetRotation(f.mirror and (ang - math.pi / 2) or (math.pi / 2 - ang)) end
-    end
-end
 
--- A filled circle (the circle mask used as a texture, tinted).
-local function Disc(f, layer, sub, cx, cy, d, color, a, soft)
-    local t = f:CreateTexture(nil, layer, nil, sub)
-    t:SetTexture(CIRCLE)
-    t:SetVertexColor(color[1], color[2], color[3], 1)
-    t.baseAlpha = a or 1
-    t:SetAlpha(t.baseAlpha)
-    if soft then f.soft[#f.soft + 1] = t end
-    t:SetSize(d, d)
-    PlaceCenter(f, t, cx, cy)
-    return t
-end
 
 -- Marks around a mob's crest (user, Dec 1 06:21; mockups mock/elite_frames2.py
 -- and mock/rare_crown.py; art from tools/gen_unit_marks.py). The chevrons

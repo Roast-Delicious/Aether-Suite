@@ -3462,3 +3462,40 @@ changes).
     alpha 0 (a SetAlpha hook keeps it there); four 2px green lines on the
     icon's edges mirror its Show/Hide/SetShown.
   * tools/round_dec3_test.py (34 checks).
+- Dec 3 04:13 USER "Cleanup time": review code, unused images, artifacts.
+  Proposed (ranked): 1 compress armor art (226 MB TGA on disk; books are
+  one color + alpha, ~83% empty), 2 stale fz/wz/flame art, 3 25 unused
+  images, 4 helpers copied into 7-9 addons (~770 lines; Hub could provide
+  them), 5 dead functions + old-settings code, 6 mock/ 405 MB + 124 MB git
+  history, 7 unused refs, 8 scratch scripts, 9 two stale tests. 04:17 USER
+  "go with your plan" (= 2,3,5,7,8 now, test 1 with one file; 4, 6 later)
+  + video: equipped button now shows our green line AND a soft green
+  square offset down-right; after his /reload neither shows for ~8 s
+  (Blizzard's equipped state comes late), then both return. 04:18/04:21:
+  couldn't find the Reload button (it only came with a reload-needing
+  change). 04:22: check git access (fetch + push fine).
+- RELEASE AetherHub 1.30.1, AetherBars 1.14.10, AetherSkins 1.20.1,
+  AetherFrames 1.15.1, AetherMarks 1.6.16, AetherMeter 1.13.13,
+  AetherPathfinder 1.10.5, AetherLedger 1.13.4, AetherCoords 1.6.3:
+  * Reload button always shown while the Hub is open (note still only when
+    needed).
+  * Equipped look: whenever button.Border is shown, every other texture on
+    the button or its child frames tinted green (g > 0.7, r and b < 0.5)
+    is set to alpha 0 and kept there (SetAlpha hook). The offset square is
+    NOT button.Border (its alpha 0 held); unknown which region it is.
+    /cb probe (point at a button) prints every texture: key, layer,
+    shown/alpha, size, offset from center, color, art. If the square
+    survives, ask the user for /cb probe output.
+  * Removed: 25 unused images (chev80_*, chev58 except left_dark and
+    left_gold3d, gl_check, gl_scales, page_aether); the stale armor art
+    (fz_*, wz_*, flame.tga; git rm worked this time); unused locals
+    AetherClose (Pathfinder, Ledger, Coords, Meter), AddHeader (Hub),
+    Ring/Disc (Frames); Marks RETIRED keys and Meter's old width/mode
+    migration; 5 refs no script uses; 18 scratch scripts in tools.
+    chev3d_test's stale crest check now checks ItemID's chev58 art.
+  * RLE test: AetherHub/Media/armor/rle_test_fig.tga + rle_test_book.tga
+    (PIL compression='tga_rle'; 262 KB -> 30 KB, 512 KB -> 106 KB, pixel
+    identical). /skins rle shows them beside the normal files for 20 s. If
+    they look the same in game: recompress every armor TGA (and maybe all
+    Media), then delete the test files and the command.
+  * Not done yet: 4 (shared helpers), 6 (mock + history), 9 (stale tests).
