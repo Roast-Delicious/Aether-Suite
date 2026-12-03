@@ -965,15 +965,20 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     of Blizzard's durability figure, and like it shown only while
     something needs repair: your own race and sex (all ten races, traced from
     the game's models), near-black with a gray outline round each piece.
-    When a piece needs repair, flames rise off its outline, a few at a
-    time and slowly: gold when it's damaged, red when it's broken (the
-    same moments Blizzard's figure turns it yellow or red). Your main
+    When a piece needs repair, flames lick off its outline, each piece
+    burning on its own: gold when it's damaged, red and fuller when it's
+    broken (the same moments Blizzard's figure turns it yellow or red).
+    The moment a piece gets worse it flares up for 2 seconds, then
+    settles (not when you log in or zone). The figure is about the height
+    of the minimap's radius, centered between the minimap and the Quests
+    header, and kept clear of the ring and the Aether button. Your main
     hand weapon stands beside it, by type (staff, polearm, two-hand
     sword, axe or mace, one-hand sword, axe or mace, dagger, fist
     weapon); your off hand is in its left hand (shield, dagger, or a
     tome for held items); your ranged weapon is on its back (bow,
     crossbow, gun) or at its hip (wand, thrown). They burn the same way.
-    Hover it for every piece's durability. Switches: AetherHub > Window
+    Hover it for every piece's durability; click it to open your
+    character. Switches: AetherHub > Window
     Look ("Armor figure by the minimap", and "Keep the armor figure up
     even when nothing needs repair"), or /skins armor on|off, /skins
     armor always|damaged;

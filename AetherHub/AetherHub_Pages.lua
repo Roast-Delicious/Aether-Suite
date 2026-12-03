@@ -841,7 +841,7 @@ BUILDERS.Look = function(p)
             function() return db().armorFigure ~= false end,
             function(v) Run("AETHERSKINS", "armor " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
-            "Your own race and sex, outlined in gray, in place of Blizzard's durability figure. A piece that needs repair burns: gold flames when it's damaged, red when it's broken. Your weapon stands beside it. Hover it for every piece's durability. It shows only while something needs repair. /skins armor test shows some damage.")
+            "Your own race and sex, outlined in gray, in place of Blizzard's durability figure. A piece that needs repair burns: gold flames when it's damaged, red when it's broken. Your weapon stands beside it. A piece that just got worse flares up for a moment. Hover it for every piece's durability; click it to open your character. It shows only while something needs repair. /skins armor test shows some damage.")
         AddCheck(p, "Keep the armor figure up even when nothing needs repair",
             function() return db().armorAlways == true end,
             function(v) Run("AETHERSKINS", v and "armor always" or "armor damaged") end, nil, nil,

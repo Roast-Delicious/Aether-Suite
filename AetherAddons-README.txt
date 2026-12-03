@@ -32,7 +32,7 @@ every setting lives.
   AetherChat         1.1.1     Chat with the Aether look, fitted beside
                                your bars
   AetherFrames       1.15.0    Player, pet, target and party frames
-  AetherSkins        1.18.1    The Aether look for Blizzard's windows
+  AetherSkins        1.19.0    The Aether look for Blizzard's windows
                                and the minimap
 
 Two more files come with this one:
@@ -74,7 +74,8 @@ what you'll notice.
   - When a piece of gear needs repair, a gray outline of your own race
     appears left of the coordinates, with your weapon beside it, and
     that piece burns: gold flames when it's damaged, red when it's
-    broken. Hover it for every piece's durability.
+    broken. A piece that just got worse flares up for a moment. Hover
+    it for every piece's durability; click it to open your character.
   - Chat sits beside your action bars, and the meter sits on the other
     side.
   - Mob names are colored: blue for quest mobs, purple for named quest

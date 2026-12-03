@@ -3385,3 +3385,42 @@ changes).
   * armor_figure_test: 28 checks (layout on a 1440p-like mock: right edge
     clear of both pills, clear of the ring, polearm pushes further left;
     frame levels; default visibility).
+- Dec 3 03:03-03:42 USER on 1.18.1: bow touched the Aether button; pick a
+  bigger size (mock/out_armor_sizes.png: B = 1.05 radii); center between the
+  minimap's leftmost point and the Quests header's left end; flames moved as
+  one, then (03:17) the scrolling-noise fake "looks like lines washing down,
+  not flames". The game can't bend images like the mockup's remap, and flame
+  tongue sprites (tools/armor/gen_flame_sprite.py, unused now) looked like
+  candles. FIX: flipbooks of the approved mockup's own flame code
+  (tools/armor/gen_flame_books.py flames(), the glow2/glow3 'E' formula with a
+  vertical noise period of Hp/2 so 32 frames make a seamless 4 s loop),
+  previewed in mock/out_armor_flipbook.mp4. 03:30 screenshot: the bow STILL
+  showed through the chest in 1.18.1 (child frames' levels aren't kept) ->
+  now one frame, draw layers only. 03:42 USER options
+  (mock/out_armor_options.png): 1 keep flat-colored flames; 2 broken burns
+  fuller (own book set); 3 flare on change; 4 hover card says click opens
+  your character. "go ahead".
+- RELEASE AetherSkins 1.19.0, AetherHub 1.29.2:
+  * Art per figure piece: fb_<fig>_<piece> (damaged: th 0.44 gain 1.4),
+    _b (broken: th 0.36 gain 1.6), _f (flare: th 0.26 gain 2.0, reach x1.6,
+    16 frames = first 2 s, 4x4, own bigger square); same three per weapon
+    (fb_w_<shape>[_b|_f], covering the weapon's crop square). Data:
+    figures[k].books / .flares = { x, y, side } fractions of the figure
+    square. 64 px cells; ~10 MB zipped with everything.
+  * Lua: all textures on AetherSkinsArmor (layers: ranged BACKGROUND, figure
+    BORDER, body flames ARTWORK, off hand OVERLAY 0-1, main hand OVERLAY 3-4,
+    wand/thrown move to OVERLAY); frame.hit is the only child (a Button:
+    OnClick ToggleCharacter("PaperDollFrame")). Each flame n (SLOTS order,
+    then ranged 9, off 10, main 11) starts at (n*0.618 % 1) * 4 s in its loop,
+    speed 0.85-1.15x; frame k and k+1 cross-faded. Flare when a slot's status
+    rises vs the last update (lastStatus; reset on PLAYER_ENTERING_WORLD):
+    the _f book once over 2 s (fade in 0.2 s, out over the last 0.6 s) on
+    top of the settled flames. FIG_H 1.05; centered between Minimap left -
+    1.03 R and (QuestObjectiveTracker or ObjectiveTrackerFrame).Header:GetLeft()
+    - 4; then cleared of the ring (CLEAR 1.12) and AetherHubMinimapButton
+    (+GAP) using each weapon's true extent (ex0..ey1 in the data).
+  * Stale, unused (left in the repo: a safety check here blocked deleting
+    them; NOT shipped in the zip): AetherHub/Media/armor/fz_*, wz_*,
+    flame.tga, flame_tongue.tga, flame_core.tga. The user can delete them.
+  * armor_figure_test rewritten (~40 checks: layers, books, cross-fade,
+    per-piece offsets, flare on change/not at login, click, files).

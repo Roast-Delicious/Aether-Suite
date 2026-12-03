@@ -6,13 +6,21 @@
 -- The figure is your own race and sex, traced from the game's models
 -- (tools/armor/gen_armor_art.py): near-black with a gray outline round every
 -- piece. Nothing else changes until a piece needs repair: then flames rise
--- off that piece's outline, gold when it's damaged and red when it's broken,
--- the same moments Blizzard's figure turns it yellow or red (the game's own
--- GetInventoryAlertStatus). Only the hottest spots flare at a time, slowly.
+-- off that piece's outline, gold when it's damaged and red when it's broken
+-- (fuller), the same moments Blizzard's figure turns it yellow or red (the
+-- game's own GetInventoryAlertStatus). The flames are the approved mockup's,
+-- pre-rendered per piece as flipbooks (tools/armor/gen_flame_books.py: 32
+-- frames of a 4 s loop, cross-faded), each piece starting somewhere else in
+-- its loop at its own speed so they burn apart. When a piece first turns
+-- damaged or broken it flares up for 2 s (a taller, fuller book), then settles.
+-- Everything is drawn on one frame in draw layers (bow at the back, then the
+-- body, its flames, then the off and main hand): separate frames were
+-- re-levelled by the game and the bow showed through the chest.
 -- Your equipped weapon stands to the left of the figure (its type: staff,
 -- two-hand sword, dagger...); the off hand item is in the left hand and the
 -- ranged weapon on the back (bow, crossbow, gun) or at the hip (wand,
--- thrown). They burn the same way. Hover it for every piece's durability.
+-- thrown). They burn the same way. Hover it for every piece's durability;
+-- click it to open your character.
 --
 -- AetherSkinsDB.armorFigure (nil = on), AetherSkinsDB.armorAlways (nil = only
 -- while something needs repair, like Blizzard's; true = always); /skins armor,
@@ -24,10 +32,12 @@ local GOLD = { 1, 0.69, 0 }
 local GOLD_HOT = { 1, 0.86, 0.45 }
 local RED = { 0.86, 0.06, 0.08 }
 local RED_HOT = { 1, 0.16, 0.1 }
-local FIG_H = 0.78          -- the body's height, in minimap radii (Dec 3 02:50: 1.16 crowded the minimap)
+local FIG_H = 1.05          -- the body's height, in minimap radii (Dec 3 03:08: size B of out_armor_sizes.png)
+local RING_OUT = 1.03       -- the ring's outer edge, in minimap radii
 local GAP = 8               -- screen px between the figure and the pills
 local CLEAR = 1.12          -- keep the figure outside this many minimap radii (the ring and its brightest glow)
-local FLAME_SPEED = 1 / 16  -- noise tiles per second (half the first speed, user Dec 2)
+local NF, COLS, LOOP = 32, 8, 4.0    -- flame books: frames, columns, seconds per loop
+local FLARE_NF, FLARE_COLS, FLARE_T = 16, 4, 2.0
 
 -- Blizzard's slots, in INVENTORY_ALERT_STATUS_SLOTS order
 local SLOTS = {
@@ -76,26 +86,34 @@ local function ItemShape(slot)
 end
 
 -- ------------------------------------------
-local frame, fig, art, pieces, weapons, shown
+local frame, fig, art, pieces, weapons
 local test                     -- { start = GetTime() } during /skins armor test
+local lastStatus               -- each slot's status at the last update (for the flare)
 
-local function MakeFlame(parent, layer, sub, zoneFile, rect)
-    local p = { tex = {} }
-    local mask = parent:CreateMaskTexture()
-    mask:SetTexture(zoneFile, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    p.mask = mask
+-- a flame: two textures of its book (this frame and the next, cross-faded),
+-- and two of its flare book; each with its own place in the loop and speed
+local flameN = 0
+local function MakeFlame(layer, sub)
+    flameN = flameN + 1
+    local n = flameN
+    local p = { off = (n * 0.618) % 1 * LOOP, sp = 0.85 + (n * 0.379) % 0.3, tex = {}, ftex = {}, a = 0 }
     for i = 1, 2 do
-        local t = parent:CreateTexture(nil, layer, nil, sub + i - 1)
-        t:SetTexture(MEDIA .. "flame", "REPEAT", "REPEAT")
-        t:AddMaskTexture(mask)
-        t:Hide()
-        p.tex[i] = t
-    end
-    p.Place = function(self, anchorTo)
-        self.mask:ClearAllPoints(); self.mask:SetAllPoints(anchorTo)
-        for _, t in ipairs(self.tex) do t:ClearAllPoints(); t:SetAllPoints(anchorTo) end
+        local t = art:CreateTexture(nil, layer, nil, sub); t:Hide(); p.tex[i] = t
+        local ft = art:CreateTexture(nil, layer, nil, sub); ft:Hide(); p.ftex[i] = ft
     end
     return p
+end
+local function Cell(t, k, nf, cols)
+    k = k % nf
+    local c, r = k % cols, math.floor(k / cols)
+    local rows = nf / cols
+    local du, dv = 0.5 / (64 * cols), 0.5 / (64 * rows)          -- half a texel in, so cells don't bleed
+    t:SetTexCoord(c / cols + du, (c + 1) / cols - du, r / rows + dv, (r + 1) / rows - dv)
+end
+-- place a flame's textures: x, y (frame offsets of the book's top-left, y down) and side
+local function PlaceFlame(p, x, y, side, fx, fy, fside)
+    for _, t in ipairs(p.tex) do t:ClearAllPoints(); t:SetPoint("TOPLEFT", art, "TOPLEFT", x, -y); t:SetSize(side, side) end
+    for _, t in ipairs(p.ftex) do t:ClearAllPoints(); t:SetPoint("TOPLEFT", art, "TOPLEFT", fx or x, -(fy or y)); t:SetSize(fside or side, fside or side) end
 end
 
 local function Make()
@@ -103,32 +121,25 @@ local function Make()
     frame:SetFrameStrata("LOW")
     frame:EnableMouse(false)
     frame:SetSize(100, 100)
-    -- the hover area is just the body, so the square never blocks the pills or the world
-    frame.hit = CreateFrame("Frame", nil, frame)
+    -- the hover/click area is just the body, so the square never blocks the pills or the world
+    frame.hit = CreateFrame("Button", nil, frame)
     frame.hit:EnableMouse(true)
-    -- the figure (one square texture; everything else is placed from it)
-    art = CreateFrame("Frame", nil, frame); art:SetAllPoints()
-    art:SetFrameLevel(frame:GetFrameLevel() + 2)
-    fig = art:CreateTexture(nil, "ARTWORK", nil, 0); fig:SetAllPoints()
+    frame.hit:RegisterForClicks("LeftButtonUp")
+    art = frame
+    fig = art:CreateTexture(nil, "BORDER", nil, 0); fig:SetAllPoints()
     pieces = {}
-    for key in pairs(BODY) do
-        pieces[key] = MakeFlame(art, "ARTWORK", 2, MEDIA .. "flame", nil)
-        pieces[key]:Place(art)
+    for _, s in ipairs(SLOTS) do
+        if BODY[s.key] then pieces[s.key] = MakeFlame("ARTWORK", 0) end
     end
-    -- weapons: ranged under the body, the others over it
+    -- weapons: the image and its flames; ranged behind the body (BACKGROUND),
+    -- off and main hand in front (OVERLAY); a wand or thrown weapon at the hip
+    -- moves to the front when it's the one you carry
     weapons = {}
-    -- each in its own frame: a frame draws over its parent whatever the layer,
-    -- so the bow's frame sits a level under the figure's (it showed through
-    -- the chest, user Dec 3 02:51) and the others a level over it
-    for _, w in ipairs({ { "ranged", "ARTWORK", 0 }, { "off", "ARTWORK", 0 }, { "main", "ARTWORK", 0 } }) do
+    for _, w in ipairs({ { "ranged", "BACKGROUND", 0 }, { "off", "OVERLAY", 0 }, { "main", "OVERLAY", 3 } }) do
         local key, layer, sub = w[1], w[2], w[3]
-        local holder = CreateFrame("Frame", nil, frame)
-        holder:SetFrameLevel(frame:GetFrameLevel() + (key == "ranged" and 1 or 3))
-        local img = holder:CreateTexture(nil, layer, nil, sub)
-        img:SetAllPoints()
-        local flame = MakeFlame(holder, layer, sub + 1, MEDIA .. "flame", nil)
-        flame:Place(holder)
-        weapons[key] = { holder = holder, img = img, flame = flame, layered = (key == "ranged") }
+        local img = art:CreateTexture(nil, layer, nil, sub)
+        local flame = MakeFlame(layer, sub + 1)
+        weapons[key] = { img = img, flame = flame, layer = layer, sub = sub, layered = (key == "ranged") }
     end
     frame.hit:SetScript("OnEnter", function(hit)
         local self = frame
@@ -147,18 +158,35 @@ local function Make()
             end
         end
         if not any then GameTooltip:AddLine("Nothing equipped wears down.", 0.7, 0.72, 0.78) end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Click: open your character", 0.3, 0.65, 1)     -- user Dec 3 03:42, option 4
         GameTooltip:Show()
     end)
     frame.hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    -- flames rise slowly through the noise; only while something burns
+    frame.hit:SetScript("OnClick", function() if ToggleCharacter then ToggleCharacter("PaperDollFrame") end end)
+    -- the flames play while something burns
     local t = 0
     frame:SetScript("OnUpdate", function(self, e)
         if not self.burning then return end
         t = t + e
-        local v1, v2 = -t * FLAME_SPEED, -t * FLAME_SPEED * 1.37 + 0.43
+        local now = GetTime()
         for _, p in pairs(self.burning) do
-            p.tex[1]:SetTexCoord(0, 1.6, v1, v1 + 1.6)
-            p.tex[2]:SetTexCoord(0.31, 1.31, v2, v2 + 1)
+            local f = ((t * p.sp + p.off) / LOOP * NF) % NF
+            local k = math.floor(f); local w = f - k
+            Cell(p.tex[1], k, NF, COLS); Cell(p.tex[2], k + 1, NF, COLS)
+            p.tex[1]:SetAlpha(p.a * (1 - w)); p.tex[2]:SetAlpha(p.a * w)
+            -- the flare: once through its book, over the settled flames
+            if p.flareAt then
+                local age = now - p.flareAt
+                if age >= FLARE_T then
+                    p.flareAt = nil; p.ftex[1]:Hide(); p.ftex[2]:Hide()
+                else
+                    local ff = age / FLARE_T * FLARE_NF; local fk = math.floor(ff); local fw = ff - fk
+                    local env = math.min(1, age / 0.2) * math.min(1, (FLARE_T - age) / 0.6)
+                    Cell(p.ftex[1], fk, FLARE_NF, FLARE_COLS); Cell(p.ftex[2], math.min(fk + 1, FLARE_NF - 1), FLARE_NF, FLARE_COLS)
+                    p.ftex[1]:SetAlpha(env * (1 - fw)); p.ftex[2]:SetAlpha(env * fw)
+                end
+            end
         end
     end)
 end
@@ -179,40 +207,52 @@ local function Status(i)
     return GetInventoryAlertStatus(i) or 0
 end
 
-local function Light(p, st)
+-- file: the book's base name (fb_<figure>_<piece> or fb_w_<weapon>); st: 1/2; flare: start one
+local function Light(p, file, st, flare)
     if frame then frame.Status = Status end
     if st == 1 or st == 2 then
-        local c, hot = (st == 2) and RED or GOLD, (st == 2) and RED_HOT or GOLD_HOT
-        p.tex[1]:SetVertexColor(c[1], c[2], c[3], 1); p.tex[1]:SetAlpha(1); p.tex[1]:Show()
-        p.tex[2]:SetVertexColor(hot[1], hot[2], hot[3], 1); p.tex[2]:SetAlpha(st == 2 and 0.8 or 0.6); p.tex[2]:Show()
+        local c = (st == 2) and RED or GOLD
+        local book = MEDIA .. file .. ((st == 2) and "_b" or "")
+        if p.book ~= book then p.book = book; for _, t in ipairs(p.tex) do t:SetTexture(book) end end
+        for _, t in ipairs(p.tex) do t:SetVertexColor(c[1], c[2], c[3], 1); t:Show() end
+        p.a = 1
+        if flare then
+            p.flareAt = GetTime()
+            for _, t in ipairs(p.ftex) do t:SetTexture(MEDIA .. file .. "_f"); t:SetVertexColor(c[1], c[2], c[3], 1); t:SetAlpha(0); t:Show() end
+        end
         return true
     end
-    p.tex[1]:Hide(); p.tex[2]:Hide()
+    p.flareAt = nil
+    for _, t in ipairs(p.tex) do t:Hide() end
+    for _, t in ipairs(p.ftex) do t:Hide() end
 end
 
 local function PlaceWeapon(w, shape, f, size)
     local d = shape and DATA.weapons[shape]
-    if not d then w.holder:Hide(); return end
+    w.shape = d and shape or nil
+    if not d then w.img:Hide(); w.box = nil; return end
     local H = (f.bottom - f.top) * size            -- the body's height on screen
     local ax, ay                                   -- the anchor, from the figure's top-left
     if d.kind == "beside" then ax, ay = (f.left * size) - 0.07 * H, f.top * size + d.yf * H
     elseif d.kind == "off" then ax, ay = f.lx * size, f.ly * size
     else ax, ay = f.cx * size, f.top * size end
     local s = d.size * H
-    w.holder:ClearAllPoints()
-    w.holder:SetSize(s, s)
-    w.holder:SetPoint("CENTER", frame, "TOPLEFT", ax + d.dx * H, -(ay + d.dy * H))
-    w.box = { x0 = ax + d.dx * H - s / 2, x1 = ax + d.dx * H + s / 2, y0 = ay + d.dy * H - s / 2 }   -- for clearing the minimap
+    local cx, cy = ax + d.dx * H, ay + d.dy * H
     if w.layered then
         -- a bow, crossbow or gun hangs behind the body; a wand or thrown weapon sits in front, at the hip
         local front = (shape == "wand" or shape == "thrown")
-        w.holder:SetFrameLevel(frame:GetFrameLevel() + (front and 3 or 1))
+        local layer, sub = front and "OVERLAY" or "BACKGROUND", 0
+        w.img:SetDrawLayer(layer, sub)
+        for _, t in ipairs(w.flame.tex) do t:SetDrawLayer(layer, sub + 1) end
+        for _, t in ipairs(w.flame.ftex) do t:SetDrawLayer(layer, sub + 1) end
     end
-    w.img:SetTexture(MEDIA .. "wp_" .. shape)
-    w.flame.mask:SetTexture(MEDIA .. "wz_" .. shape, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    w.holder:Show()
+    w.img:ClearAllPoints(); w.img:SetSize(s, s); w.img:SetPoint("CENTER", art, "TOPLEFT", cx, -cy)
+    w.img:SetTexture(MEDIA .. "wp_" .. shape); w.img:Show()
+    PlaceFlame(w.flame, cx - s / 2, cy - s / 2, s)
+    -- the shape's own extent (frame offsets, y down), for keeping clear of the minimap
+    w.box = { x0 = ax + (d.ex0 or -d.size / 2) * H, x1 = ax + (d.ex1 or d.size / 2) * H,
+              y0 = ay + (d.ey0 or -d.size / 2) * H, y1 = ay + (d.ey1 or d.size / 2) * H }
 end
-
 local function Update()
     if not On() then
         if frame then frame:Hide() end
@@ -236,7 +276,11 @@ local function Update()
     frame.hit:SetPoint("TOPLEFT", frame, "TOPLEFT", f.left * size, -f.top * size)
     frame.hit:SetSize((f.right - f.left) * size, (f.bottom - f.top) * size)
     fig:SetTexture(MEDIA .. "fig_" .. key)
-    for k, p in pairs(pieces) do p.mask:SetTexture(MEDIA .. "fz_" .. key .. "_" .. k, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE") end
+    -- each piece's flame books sit on their own squares of the figure
+    for k, p in pairs(pieces) do
+        local b, fl = f.books and f.books[k], f.flares and f.flares[k]
+        if b then PlaceFlame(p, b[1] * size, b[2] * size, b[3] * size, fl and fl[1] * size, fl and fl[2] * size, fl and fl[3] * size) end
+    end
     PlaceWeapon(weapons.main, test and "staff" or ItemShape(16), f, size)
     PlaceWeapon(weapons.off, test and "shield" or ItemShape(17), f, size)
     PlaceWeapon(weapons.ranged, test and "bow" or ItemShape(18), f, size)
@@ -259,32 +303,70 @@ local function Update()
     -- the frame's left/top from the body's right/bottom
     local left = right - f.right * size
     local top = bottom + f.bottom * size
+    -- centered (body and weapons together) between the minimap's leftmost
+    -- point and the quest tracker header's left end (user Dec 3 03:08)
+    local hdr
+    for _, h in ipairs({ _G.QuestObjectiveTracker and _G.QuestObjectiveTracker.Header, _G.ObjectiveTrackerFrame and _G.ObjectiveTrackerFrame.Header }) do
+        if h and h.IsVisible and h:IsVisible() and Px(h, "GetLeft") then hdr = h; break end
+    end
+    if hdr and Minimap.GetCenter then
+        local cx = Minimap:GetCenter()
+        if cx then
+            local mapLeft = cx * Minimap:GetEffectiveScale() / us - RING_OUT * mR
+            local mid = (mapLeft + Px(hdr, "GetLeft") - 4) / 2
+            local x0, x1 = f.left * size, f.right * size
+            for _, w in pairs(weapons) do if w.shape and w.box then x0, x1 = math.min(x0, w.box.x0), math.max(x1, w.box.x1) end end
+            left = mid - (x0 + x1) / 2
+        end
+    end
     if mx then
-        local need = 0
-        local function Clear(x, y)    -- a corner at frame offset (x, y from top-left, y down)
-            local px, py = left + x, top - y
-            local rc = CLEAR * mR
-            local dy = my - py
-            if math.abs(dy) < rc then
-                local maxX = mx - math.sqrt(rc * rc - dy * dy)
-                if px > maxX then need = math.max(need, px - maxX) end
+        -- every box (frame offsets x0..x1, y0..y1, y down) must keep out of the
+        -- ring and its glow, and GAP clear of the buttons on the ring (the Aether
+        -- logo sits at its lower left: the bow touched it, user Dec 3 03:03)
+        local boxes = { { x0 = f.left * size, x1 = f.right * size, y0 = f.top * size, y1 = f.bottom * size } }
+        for _, w in pairs(weapons) do if w.shape and w.box then boxes[#boxes + 1] = w.box end end
+        local obstacles = {}
+        for _, name in ipairs({ "AetherHubMinimapButton" }) do
+            local o = _G[name]
+            if o and o.IsShown and o:IsShown() and Px(o, "GetLeft") and Px(o, "GetTop") then
+                obstacles[#obstacles + 1] = { l = Px(o, "GetLeft") - GAP, t = Px(o, "GetTop") + GAP, b = Px(o, "GetBottom") - GAP }
             end
         end
-        Clear(f.right * size, f.top * size)
-        for _, w in pairs(weapons) do
-            if w.holder:IsShown() and w.box then Clear(math.min(w.box.x1, f.right * size), math.max(w.box.y0, 0)) end
+        local rc = CLEAR * mR
+        for _ = 1, 3 do                 -- moving left can't make a box hit something new to its left, but settle anyway
+            local need = 0
+            for _, bx in ipairs(boxes) do
+                local x1, ytop, ybot = left + bx.x1, top - bx.y0, top - bx.y1
+                -- the ring: the box's right edge, wherever it is closest to the center's height
+                local py = math.max(ybot, math.min(ytop, my))
+                local dy = my - py
+                if math.abs(dy) < rc then
+                    local maxX = mx - math.sqrt(rc * rc - dy * dy)
+                    if x1 > maxX then need = math.max(need, x1 - maxX) end
+                end
+                for _, o in ipairs(obstacles) do
+                    if ytop > o.b and ybot < o.t and x1 > o.l then need = math.max(need, x1 - o.l) end
+                end
+            end
+            if need <= 0 then break end
+            left = left - need
         end
-        left = left - need
     end
     frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-    -- light what needs repair
+    -- light what needs repair; a piece that just got worse flares (not at login)
     local burning, any = {}, false
+    local now = {}
     for i, s in ipairs(SLOTS) do
-        local p = pieces[s.key] or (weapons[s.key] and weapons[s.key].holder:IsShown() and weapons[s.key].flame)
+        local st = Status(i); now[i] = st
+        local p, file
+        if pieces[s.key] then p, file = pieces[s.key], "fb_" .. key .. "_" .. s.key
+        elseif weapons[s.key] and weapons[s.key].shape then p, file = weapons[s.key].flame, "fb_w_" .. weapons[s.key].shape end
         if p then
-            if Light(p, Status(i)) then burning[#burning + 1] = p; any = true end
+            local flare = lastStatus and st > (lastStatus[i] or 0)
+            if Light(p, file, st, flare) then burning[#burning + 1] = p; any = true end
         end
     end
+    lastStatus = now
     frame.burning = any and burning or nil
     frame:SetShown(any or Always())
 end
@@ -321,6 +403,7 @@ end
 ev:SetScript("OnEvent", function(_, e, unit)
     if e == "UNIT_INVENTORY_CHANGED" and unit ~= "player" then return end
     -- the pills are laid out a moment after login; place after them
-    if e == "PLAYER_ENTERING_WORLD" then C_Timer.After(1.5, Update) else Update() end
+    -- logging in or zoning isn't a change: nothing flares then
+    if e == "PLAYER_ENTERING_WORLD" then lastStatus = nil; C_Timer.After(1.5, Update) else Update() end
 end)
 if DurabilityFrame then DurabilityFrame:HookScript("OnShow", function(self) if On() then self:SetAlpha(0) end end) end
