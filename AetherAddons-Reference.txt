@@ -922,7 +922,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   world map, vendors, Group Finder and every other standard window):
   - The Aether frame, navy buttons and tabs, gold checks, and Aether gold
     in place of Blizzard's yellow text.
-  - Most windows have a small gold grip in the bottom-right corner: drag
+  - Most windows have a small blue grip in the bottom-right corner: drag
     it to resize the window (it's remembered), and right-click it for the
     normal size. Reset Window Sizes... on the Window Look tab puts them
     all back.

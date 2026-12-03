@@ -1062,14 +1062,16 @@ function P3.Grip(win)
     gripped[win] = true
     local resize = RESIZE[name] or win.aetherResize
     local g = CreateFrame("Button", nil, win)
-    g:SetSize(14, 14); g:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", 6, -6)   -- on the rim, clear of scroll bars
+    g:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", 2, -2)   -- on the corner, clear of scroll bars
     g:SetFrameLevel((win.GetFrameLevel and win:GetFrameLevel() or 1) + 20)
-    for i, len in ipairs({ 12, 8, 4 }) do      -- three short gold strokes, corner to corner
-        local l = Tex(g, "OVERLAY", 1, WHITE, { GOLD[1], GOLD[2], GOLD[3], 0.9 })
-        l:SetSize(len * 1.41, 2); l:SetPoint("CENTER", g, "BOTTOMRIGHT", -len / 2 - 1, len / 2 + 1)
-        if l.SetRotation then l:SetRotation(math.pi / 4) end
+    -- The blue grip AetherHub and AetherMeter use (user, Dec 3 04:29: one
+    -- grip look everywhere, the blue one; the gold strokes are gone).
+    g:SetSize(16, 16)
+    if g.SetNormalTexture then
+        g:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+        g:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+        g:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
     end
-    local hl = Tex(g, "HIGHLIGHT", 0, WHITE, { GOLD[1], GOLD[2], GOLD[3], 0.25 }); hl:SetAllPoints()
     g:RegisterForClicks("RightButtonUp")
     g:SetScript("OnClick", function()
         if InCombatLockdown and InCombatLockdown() then return end

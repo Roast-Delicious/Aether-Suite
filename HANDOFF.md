@@ -3499,3 +3499,13 @@ changes).
     they look the same in game: recompress every armor TGA (and maybe all
     Media), then delete the test files and the command.
   * Not done yet: 4 (shared helpers), 6 (mock + history), 9 (stale tests).
+- Dec 3 04:29 USER: grips gold on some windows, blue on others: "I like the
+  blue better, go with it." Asked for gold corner accents (like the chat and
+  bar panels) on Aether and game windows: mockups mk/accents.py (A small
+  double brackets, B bigger, C one long thin) on his Hub and Reputation
+  screenshots. 04:34 USER: forget the accents (don't fit the other window
+  elements); do the blue grip everywhere. "proceed with build".
+- RELEASE AetherSkins 1.20.2: P3.Grip uses Blizzard's chat size grabber
+  (UI-ChatIM-SizeGrabber Up/Highlight/Down, 16 px), the one AetherHub,
+  AetherMeter and the AetherBars XP bar already use; anchored BOTTOMRIGHT
+  +2,-2. The gold strokes are gone. No gold grip is left in the suite.
