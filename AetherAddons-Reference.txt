@@ -1015,8 +1015,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /reload), /skins this, /skins day and /skins night to preview the
     sun or moon (/skins auto follows the game again), /skins armor
     (on, off, always, damaged, test; /skins armor debug says which
-    figure and weapons it picked), /skins rle (a 20-second test: do
-    compressed images load in this game?), /skins debug
+    figure and weapons it picked), /skins debug
     (what it found and changed: send this if something looks off),
     /skins tree (point at a window: saves its structure for AetherHub's
     Help & Debug page; up to 1,500 lines, with hidden parts folded into

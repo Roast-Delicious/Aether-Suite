@@ -34,6 +34,8 @@ function M.IsShown(s) return s.shown end
 function M.IsVisible(s) return s.shown end
 function M.SetAlpha(s,a) s.alpha=a; for _,f in ipairs(s.hooks.SetAlpha or {}) do f(s,a) end end
 function M.SetScale(s,v) s.scale=v end
+function M.SetTexture(s,f) s.file=f; for _,h in ipairs(s.hooks.SetTexture or {}) do h(s,f) end end
+function M.SetAtlas(s,f) s.file=f; for _,h in ipairs(s.hooks.SetAtlas or {}) do h(s,f) end end
 function M.GetScale(s) return s.scale end
 function M.GetEffectiveScale(s) return s.scale end
 function M.SetAttribute(s,k,v) s.attr[k]=v end
@@ -170,6 +172,8 @@ check('equipped: four green lines shown', all(lines[i].shown for i in range(1, 5
 check('lines sit on the icon edge', all(L.eval('BTN.cleanEquipped[%d].pt[2] == ICON' % i) for i in range(1, 5)) and lines[1].color[2] == 1)
 L.execute('BORDER:SetAlpha(1)')
 check('Blizzard turning its art back up stays hidden', L.eval('BORDER.alpha') == 0)
+L.execute('BORDER:SetAtlas("UI-HUD-ActionBar-IconFrame-Border")')
+check('Blizzard\'s border has no picture left (probe: its alpha came back to 0.5)', L.eval('BORDER.file') is None)
 L.execute('BORDER:Hide()')
 check('unequipped: outline gone', not any(lines[i].shown for i in range(1, 5)))
 

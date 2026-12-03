@@ -13,10 +13,10 @@ every setting lives.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.30.1    The settings window. The other addons
+  AetherHub          1.30.2    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.13   Damage and healing meter
-  AetherBars         1.14.10   Clean action bars, a cooldown glow, and
+  AetherBars         1.14.11   Clean action bars, a cooldown glow, and
                                one-click bar alignment
   AetherCoords       1.6.3     Coordinates and your own map waypoints
   AetherPathfinder   1.10.5    Trainers, vendors, flight masters and
@@ -32,7 +32,7 @@ every setting lives.
   AetherChat         1.1.2     Chat with the Aether look, fitted beside
                                your bars
   AetherFrames       1.15.1    Player, pet, target and party frames
-  AetherSkins        1.20.2    The Aether look for Blizzard's windows
+  AetherSkins        1.20.3    The Aether look for Blizzard's windows
                                and the minimap
 
 Two more files come with this one:

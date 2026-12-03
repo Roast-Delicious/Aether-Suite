@@ -1184,38 +1184,6 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         Print("showing some damage on the armor figure for 20 seconds.")
     elseif cmd == "armor debug" then
         Print(AetherSkins_ArmorDebug())
-    elseif cmd == "rle" then
-        -- Can Forever load compressed (RLE) TGA images? Left: today's file;
-        -- right: the same picture compressed (5-9x smaller on disk). If the
-        -- right pair matches the left, every armor image can be compressed.
-        -- (Dec 3 cleanup; delete with the two rle_test files afterwards.)
-        local f = _G.AetherSkinsRLETest or CreateFrame("Frame", "AetherSkinsRLETest", UIParent, "BackdropTemplate")
-        f:SetSize(560, 300); f:ClearAllPoints(); f:SetPoint("CENTER", 0, 80); f:SetFrameStrata("DIALOG")
-        if f.SetBackdrop then
-            f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-            f:SetBackdropColor(0.05, 0.06, 0.09, 0.95); f:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)
-        end
-        if not f.made then
-            f.made = true
-            local A = MEDIA .. "armor\\"
-            local function Pic(file, x, book)
-                local t = f:CreateTexture(nil, "ARTWORK")
-                t:SetSize(book and 120 or 240, book and 120 or 240)
-                t:SetPoint("TOPLEFT", f, "TOPLEFT", x, book and -150 or -40)
-                t:SetTexture(A .. file)
-                if book then t:SetTexCoord(0, 1 / 8, 0, 1 / 4); t:SetVertexColor(1, 0.69, 0) end
-                return t
-            end
-            Pic("fig_trollmale", 20); Pic("fb_trollmale_chest", 150, true)
-            Pic("rle_test_fig", 300); Pic("rle_test_book", 430, true)
-            for i, label in ipairs({ "today's files", "compressed" }) do
-                local fs = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-                fs:SetPoint("TOP", f, "TOPLEFT", i == 1 and 140 or 420, -14); fs:SetText(label)
-            end
-        end
-        f:Show()
-        C_Timer.After(20, function() f:Hide() end)
-        Print("comparing compressed images for 20 seconds: do both sides look the same?")
     elseif cmd == "dawn" or cmd == "dusk" then
         AetherSkins_PreviewTwilight(cmd)
         Print("playing " .. cmd .. " in 20 seconds (in game it takes an hour, from " .. (cmd == "dawn" and "5:00 to 6:00" or "20:30 to 21:30") .. ").")

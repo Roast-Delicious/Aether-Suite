@@ -646,6 +646,20 @@ local function StyleButton(button)
         hooksecurefunc(border, "SetAlpha", function(self, a)
             if a and a > 0 then self:SetAlpha(0) end   -- keep Blizzard's own art hidden
         end)
+        -- Dec 3 05:02 /cb probe: the Border still showed at alpha 0.5 (45x45,
+        -- off +5,-4), so its alpha gets set some way SetAlpha doesn't see.
+        -- Take its picture away instead: nothing left to draw at any alpha.
+        -- Shown/hidden still works, and our lines follow that.
+        local clearing = false
+        local function Blank(self)
+            if clearing then return end
+            clearing = true
+            pcall(self.SetTexture, self, nil)
+            clearing = false
+        end
+        Blank(border)
+        hooksecurefunc(border, "SetAtlas", Blank)
+        hooksecurefunc(border, "SetTexture", Blank)
         button.cleanEquipped = lines
         Sync()
     end

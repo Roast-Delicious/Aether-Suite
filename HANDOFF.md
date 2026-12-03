@@ -3509,3 +3509,18 @@ changes).
   (UI-ChatIM-SizeGrabber Up/Highlight/Down, 16 px), the one AetherHub,
   AetherMeter and the AetherBars XP bar already use; anchored BOTTOMRIGHT
   +2,-2. The gold strokes are gone. No gold grip is left in the suite.
+- Dec 3 05:02 USER: /cb probe on MultiBarLeftButton7 (35x35 button):
+  Border OVERLAY/0 SHOWN alpha 0.50, 45x45, off +5,-4, color 0,1,0,0.5,
+  atlas UI-HUD-ActionBar-IconFrame-Border. So the offset square IS
+  button.Border; its alpha is set some way our SetAlpha hook doesn't catch.
+  All of Blizzard's 45x45 overlay art (Flash, Highlight, Checked,
+  NewAction, SpellHighlight) sits at +5,-4 on our 35 px buttons. /skins rle
+  screenshot: compressed and normal images identical in game.
+- RELEASE AetherHub 1.30.2, AetherBars 1.14.11, AetherSkins 1.20.3:
+  * Border: SetTexture(nil) at style time and again after any SetAtlas or
+    SetTexture on it (guarded hook). Nothing left to draw; Show/Hide still
+    drive our four green lines.
+  * Every TGA in the suite RLE-compressed, pixel-identical:
+    tools/compress_tga.py (717 files, 246 MB -> 40 MB on disk). RUN IT after
+    any art generator (they write uncompressed). Test files and /skins rle
+    removed.
