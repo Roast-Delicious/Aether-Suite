@@ -3265,3 +3265,16 @@ changes).
   sides, legs slightly apart, boots turned out, bow upright in the left hand),
   rounded corners, one dark outline, thin gaps between pieces, lower-right
   shade band. Same files. Waiting.
+- 17:04-17:06 USER: references refs/durability_ref.png (aura knight, card)
+  and refs/durability_ref2.png ("too much detail, but the visuals are cool"):
+  animated, weapon type visible, piece-specific colors, legs visible,
+  combine. Tried a steel knight (mock/durability3.py, out_durability_aura.gif,
+  crude); then the reference's low-profile silhouette style:
+  mock/durability4.py -> out_durability_silhouette.gif: dark hooded hunter
+  (hood, pauldrons, chest, arms+gauntlets, belt+coat flaps, legs, boots, bow +
+  quiver), one solid silhouette; every pixel round it takes the NEAREST
+  piece's condition color (green > 50, gold 26-50, orange 1-25, red 0), so
+  the rising fire (minimap-heat technique), the outer edge and the glow are
+  piece-specific; eyes glow under the hood; embers rise; dark shards orbit a
+  broken piece. Hover card: Armor, average, broken count, 8 slots with dots.
+  Waiting.
