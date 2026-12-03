@@ -818,7 +818,11 @@ local function BuildNotice()
     notice = CreateFrame("Frame", "AetherLedgerNotice", UIParent, "BackdropTemplate")
     notice:SetSize(390, 110)
     notice:SetPoint("TOP", UIParent, "TOP", 0, -140)
-    notice:SetFrameStrata("FULLSCREEN_DIALOG")   -- above AetherHub
+    -- The normal window layer, not always on top (user, Dec 3: it stayed over
+    -- everything until closed). Toplevel: a click brings it to the front, and
+    -- clicking another window puts that one in front of it.
+    notice:SetFrameStrata("MEDIUM")
+    notice:SetToplevel(true)
     notice:SetMovable(true)
     notice:SetClampedToScreen(true)
     notice:EnableMouse(true)
@@ -834,6 +838,7 @@ local function BuildNotice()
         notice:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)
     end
     AetherDecorate(notice, 28)
+    if AetherSkins_Grip then AetherSkins_Grip(notice) end   -- corner grip: drag to size it (AetherSkins)
     local title = notice:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText("|cff4da6ffAetherLedger|r")
@@ -1220,6 +1225,7 @@ local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
     AetherLedger_LayoutNoticeButtons(notice)
     AetherLedger_PlaceBeside(notice, { "TOP", UIParent, "TOP", 0, -140 }, "notice")
     notice:Show()
+    notice:Raise()                       -- new suggestions come to the front once
     LayoutNotice()
     C_Timer.After(0, LayoutNotice)       -- again once the text has wrapped to its real height
 end

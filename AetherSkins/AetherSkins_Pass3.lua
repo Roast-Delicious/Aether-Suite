@@ -1011,14 +1011,56 @@ function P3.ApplyScale(win)
     if s and not (InCombatLockdown and InCombatLockdown()) then pcall(win.SetScale, win, s) end
 end
 local gripped = weak()      -- windows that have a grip, for Reset Window Sizes
+-- Windows whose content is a list that stretches with the window: their grip
+-- changes the window's width and height and keeps the text size (user,
+-- Dec 3: "window resizing resizes the interface and font size, not the
+-- window size"). Every other window is a fixed panel, and its grip still
+-- scales it. Sizes are saved per window in AetherSkinsDB.size; the smallest
+-- is Blizzard's own size, the largest the screen.
+local RESIZE = {
+    PVEFrame = true, LFGBrowseFrame = true, LFGListingFrame = true,   -- Looking For Group
+    QuestLogFrame = true,                                             -- quest log
+}
+local function SizeDB()
+    AetherSkinsDB = AetherSkinsDB or {}
+    AetherSkinsDB.size = AetherSkinsDB.size or {}
+    return AetherSkinsDB.size
+end
+local baseSize = weak()     -- Blizzard's own size, the smallest we allow
+local function Base(win)
+    if not baseSize[win] then
+        local w, h = win:GetWidth(), win:GetHeight()
+        if not (w and h and w > 0 and h > 0) then return end
+        baseSize[win] = { w, h }
+    end
+    return baseSize[win]
+end
+local function SetBox(win, w, h)
+    if InCombatLockdown and InCombatLockdown() then return end
+    if win.SetResizable then pcall(win.SetResizable, win, true) end
+    pcall(win.SetSize, win, w, h)
+end
+function P3.ApplySize(win)
+    local name = win.GetName and win:GetName()
+    local sz = name and SizeDB()[name]
+    if not (sz and Base(win)) then return end
+    local b = baseSize[win]
+    SetBox(win, math.max(b[1], sz[1]), math.max(b[2], sz[2]))
+end
 function P3.ResetScales()
     if InCombatLockdown and InCombatLockdown() then return end
-    for win in pairs(gripped) do pcall(win.SetScale, win, 1) end
+    for win in pairs(gripped) do
+        pcall(win.SetScale, win, 1)
+        local b = baseSize[win]
+        if b then SetBox(win, b[1], b[2]) end
+    end
+    local sz = SizeDB(); for k in pairs(sz) do sz[k] = nil end
 end
 function P3.Grip(win)
     local name = win.GetName and win:GetName()
     if not name or NO_GRIP[name] or not Once(win, "grip") then return end
     gripped[win] = true
+    local resize = RESIZE[name] or win.aetherResize
     local g = CreateFrame("Button", nil, win)
     g:SetSize(14, 14); g:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", 6, -6)   -- on the rim, clear of scroll bars
     g:SetFrameLevel((win.GetFrameLevel and win:GetFrameLevel() or 1) + 20)
@@ -1031,14 +1073,39 @@ function P3.Grip(win)
     g:RegisterForClicks("RightButtonUp")
     g:SetScript("OnClick", function()
         if InCombatLockdown and InCombatLockdown() then return end
-        DB()[name] = nil; pcall(win.SetScale, win, 1)
+        if resize then
+            SizeDB()[name] = nil
+            local b = baseSize[win]
+            if b then SetBox(win, b[1], b[2]) end
+        else
+            DB()[name] = nil; pcall(win.SetScale, win, 1)
+        end
     end)
     g:SetScript("OnMouseDown", function(self, btn)
         if btn ~= "LeftButton" or (InCombatLockdown and InCombatLockdown()) then return end
         local cx, cy = GetCursorPosition()
-        local s0, w0 = win:GetScale() or 1, win:GetWidth() or 400
+        local s0, w0, h0 = win:GetScale() or 1, win:GetWidth() or 400, win:GetHeight() or 400
+        if resize then Base(win) end
         self:SetScript("OnUpdate", function()
             local x, y = GetCursorPosition()
+            if resize then
+                -- the top-left corner stays put; the grip follows the cursor
+                local k = win:GetEffectiveScale() or 1
+                local b = baseSize[win] or { w0, h0 }
+                local maxW = (UIParent:GetWidth() or 2000) / (win:GetScale() or 1)
+                local maxH = (UIParent:GetHeight() or 1200) / (win:GetScale() or 1)
+                local w = math.max(b[1], math.min(maxW, w0 + (x - cx) / k))
+                local h = math.max(b[2], math.min(maxH, h0 - (y - cy) / k))
+                local l, t = win:GetLeft(), win:GetTop()
+                SetBox(win, w, h)
+                if l and t and not (UIPanelWindows and UIPanelWindows[name]) then   -- Blizzard places its panels itself
+                    -- keep the top-left where it was, whatever the anchor
+                    win:ClearAllPoints()
+                    win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
+                end
+                SizeDB()[name] = { math.floor(w + 0.5), math.floor(h + 0.5) }
+                return
+            end
             local ui = (UIParent and UIParent:GetEffectiveScale()) or 1
             local d = ((x - cx) - (y - cy)) / 2 / ui           -- right and down grow it
             local s = math.max(MIN_S, math.min(MAX_S, s0 * (1 + d / (w0 * s0))))
@@ -1050,13 +1117,29 @@ function P3.Grip(win)
     g:SetScript("OnEnter", function(self)
         if not GameTooltip then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Drag to resize", GOLD[1], GOLD[2], GOLD[3])
+        GameTooltip:SetText(resize and "Drag to resize the window" or "Drag to resize", GOLD[1], GOLD[2], GOLD[3])
+        GameTooltip:AddLine(resize and "The text stays the same size." or "Scales the whole window, text too.", 1, 1, 1)
         GameTooltip:AddLine("Right-click: normal size", 1, 1, 1)
         GameTooltip:Show()
     end)
     g:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
-    if win.HookScript then win:HookScript("OnShow", function() P3.ApplyScale(win) end) end
-    P3.ApplyScale(win)
+    if resize then
+        Base(win)
+        -- Blizzard sets some of these sizes again when they open: ours after
+        if win.HookScript then win:HookScript("OnShow", function()
+            Base(win)
+            P3.ApplySize(win)
+            if C_Timer then C_Timer.After(0, function() P3.ApplySize(win) end) end
+        end) end
+        P3.ApplySize(win)
+    else
+        if win.HookScript then win:HookScript("OnShow", function() P3.ApplyScale(win) end) end
+        P3.ApplyScale(win)
+    end
+end
+-- Aether's own windows ask for the same grip (they are fixed panels: scale).
+function AetherSkins_Grip(win)
+    if win then pcall(P3.Grip, win) end
 end
 
 -- ------------------------------------------

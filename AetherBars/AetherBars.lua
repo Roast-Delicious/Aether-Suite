@@ -586,6 +586,39 @@ local function StyleButton(button)
     local macro = button.Name or _G[name .. "Name"]
     if macro then macro:SetAlpha(db.hideMacro and 0 or 1) end
 
+    -- 5b) The green "equipped item" outline (user, Dec 3: it sat off the
+    --     Aether icon, Blizzard's art is sized for its own bigger frame). Ours:
+    --     a flat 2px green line on the icon's edge, shown exactly when
+    --     Blizzard shows its own (which stays, invisible, for its logic).
+    local border = button.Border or _G[name .. "Border"]
+    if border and icon and border.SetAlpha then
+        border:SetAlpha(0)
+        local lines = {}
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local t = button:CreateTexture(nil, "OVERLAY", nil, 6)
+            t:SetColorTexture(0.25, 1, 0.25, 0.9)
+            if side == "TOP" or side == "BOTTOM" then
+                t:SetPoint(side .. "LEFT", icon); t:SetPoint(side .. "RIGHT", icon); t:SetHeight(2)
+            else
+                t:SetPoint("TOP" .. side, icon); t:SetPoint("BOTTOM" .. side, icon); t:SetWidth(2)
+            end
+            t:Hide()
+            lines[#lines + 1] = t
+        end
+        local function Sync()
+            local on = border:IsShown() and true or false
+            for _, t in ipairs(lines) do t:SetShown(on) end
+        end
+        hooksecurefunc(border, "Show", Sync)
+        hooksecurefunc(border, "Hide", Sync)
+        if border.SetShown then hooksecurefunc(border, "SetShown", Sync) end
+        hooksecurefunc(border, "SetAlpha", function(self, a)
+            if a and a > 0 then self:SetAlpha(0) end   -- keep Blizzard's own art hidden
+        end)
+        button.cleanEquipped = lines
+        Sync()
+    end
+
     -- 6) Remove any other slot/background art built into the button itself,
     --    keeping only the icon, our edge, highlights, and useful indicators.
     local keep = {

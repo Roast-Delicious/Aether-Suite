@@ -389,6 +389,7 @@ local function BuildWindow()
     win:SetSize(300, 100)
     win:SetPoint("RIGHT", UIParent, "RIGHT", -40, 120)
     win:SetFrameStrata("MEDIUM")
+    win:SetToplevel(true)                  -- front when clicked, behind other windows when they are
     win:SetMovable(true)
     win:SetClampedToScreen(true)
     win:EnableMouse(true)
@@ -412,6 +413,7 @@ local function BuildWindow()
         win:SetBackdropBorderColor(0.3, 0.65, 1, 0.8)
     end
     AetherDecorate(win, 26)
+    if AetherSkins_Grip then AetherSkins_Grip(win) end   -- corner grip: drag to size it (AetherSkins)
     win.title = win:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     win.title:SetPoint("TOPLEFT", 10, -8)
     win.title:SetPoint("RIGHT", win, "RIGHT", -26, 0)
@@ -687,7 +689,7 @@ function AetherLedger_Travel.Start(dest)
     end
     trip = { dest = dest, steps = steps, at = 1, target = target }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
-    win:Show()
+    win:Show(); win:Raise()
     Wake()
     if AetherLedger_Tracker and AetherLedger_Tracker.Apply then AetherLedger_Tracker.Apply() end
     AetherLedger_Travel.Update()

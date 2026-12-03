@@ -83,9 +83,13 @@ AETHERHUB, TAB BY TAB
   Always at the bottom: Unlock to Move and Reset Positions.... Every
   settings tab ends with Restore Defaults..., which puts that tab's
   settings back (it asks first; waypoints and learned data are kept).
-  WoW Forever doesn't let addons reload the interface: when a change
-  needs a reload, a gold "Type /reload to apply." shows at the bottom
-  right, and Restore and Copy Settings ask you to type /reload.
+  WoW Forever doesn't let addons reload the interface themselves: when a
+  change needs a reload, a gold "Type /reload or click to apply." shows
+  at the bottom right with a Reload button beside it. The button works
+  like your own /reload macro (you click it, so it is you reloading). It
+  can't be shown or moved in combat, so it hides while you fight and
+  comes back after. Restore and Copy Settings still ask you to type
+  /reload.
 
 
 THE ADDONS
@@ -126,6 +130,9 @@ AetherBars - cleaner action bars                               /cb
   beside Action Bar 1 (paging with your keybinds still works). Untick
   "Hide Blizzard's bar art" on the Action Bar Area tab and /reload to get
   them back.
+  - An item you have equipped (a trinket or weapon on your bars) gets a
+    thin green line around its icon, in place of Blizzard's green frame,
+    which didn't fit the Aether buttons.
   - Aether trim: each bar sits on an Aether panel, and the bag bar and
     micro menu (with the keyring) share one strip. Buttons get a thin blue
     outline. The panels fade out of combat as much as "Panels out of
@@ -917,6 +924,13 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     it to resize the window (it's remembered), and right-click it for the
     normal size. Reset Window Sizes... on the Window Look tab puts them
     all back.
+    - List windows (Group Finder / Looking For Group, the quest log, the
+      chat copy window) get bigger or smaller and the text stays the same
+      size; they never go below Blizzard's own size.
+    - Fixed windows (Character, talents and the like) and Aether's own
+      small windows (Ledger's suggestions, directions and quest cleanup,
+      the waypoint note box) scale instead: everything in them, text
+      too, grows or shrinks together.
   - Quest and gossip pages are navy instead of parchment. In the loot
     window, quest items have a blue edge, and an item that starts a quest
     has a "!" badge: click it to get the quest.

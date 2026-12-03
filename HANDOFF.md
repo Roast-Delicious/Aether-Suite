@@ -3424,3 +3424,41 @@ changes).
     flame.tga, flame_tongue.tga, flame_core.tga. The user can delete them.
   * armor_figure_test rewritten (~40 checks: layers, books, cross-fade,
     per-piece offsets, flare on change/not at login, click, files).
+- Dec 3 03:55-04:04 USER video on 1.19.0: the window grip scales (text too)
+  instead of sizing the window; some Aether windows have no grip; Ledger's
+  direction window stays on top until closed; the equipped-item icon halfway
+  down a right-hand bar looks misaligned. Then: can a Reload button work like
+  his own /reload macro? "go ahead".
+- RELEASE AetherHub 1.30.0, AetherSkins 1.20.0, AetherBars 1.14.9,
+  AetherLedger 1.13.3, AetherChat 1.1.2, AetherCoords 1.6.2:
+  * Reload button (AetherHub.lua, after AetherHub_AskReload):
+    AetherHub_ShowReload(owner, point, x, y) / AetherHub_HideReload(owner).
+    One button "AetherHubReloadButton", SecureActionButtonTemplate, type
+    "macro", macrotext "/reload", RegisterForClicks AnyUp+AnyDown. Parent
+    UIParent (anchoring it to the Hub would make the Hub protected), strata
+    FULLSCREEN_DIALOG, placed by absolute position from the owner's rect on
+    a plain helper frame's OnUpdate, only out of combat; hidden on
+    PLAYER_REGEN_DISABLED, back on PLAYER_REGEN_ENABLED. SHIPPED IN ONE PLACE
+    ONLY: the Hub footer beside "Type /reload or click to apply." The user
+    tests it before it goes into Restore Defaults / Copy Settings (those
+    still use AetherHub_AskReload's notice).
+  * Grip (AetherSkins_Pass3.lua P3.Grip): RESIZE = PVEFrame, LFGBrowseFrame,
+    LFGListingFrame, QuestLogFrame, plus any window with win.aetherResize:
+    the grip SetSize()s the window (top-left stays; Blizzard UIPanelWindows
+    are not re-anchored), min = Blizzard's size when first seen, max = the
+    screen; saved in AetherSkinsDB.size[name], reapplied OnShow and a frame
+    later (Blizzard resizes some on show). Others still scale (db.scale).
+    Reset (/skins sizes, Hub) clears both. AetherSkins_Grip(win) is global:
+    Ledger notice, Travel, Cleanup, the coords note box (scale) and the chat
+    copy window (aetherResize; its edit box follows the scroll width) call
+    it. AetherPack's bag windows were left alone (secure item buttons; the
+    open BankPanel taint).
+    UNVERIFIED in game: whether Blizzard's LFG/quest log contents stretch
+    with the frame. If they don't, drop that name from RESIZE.
+  * Ledger: the suggestion window ("Take me there" choices, AetherLedger
+    Notice) MEDIUM + toplevel (was FULLSCREEN_DIALOG); Cleanup DIALOG +
+    toplevel; Travel toplevel; each Raise()s when it opens.
+  * AetherBars StyleButton 5b: button.Border kept for Blizzard's logic at
+    alpha 0 (a SetAlpha hook keeps it there); four 2px green lines on the
+    icon's edges mirror its Show/Hide/SetShown.
+  * tools/round_dec3_test.py (34 checks).

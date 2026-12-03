@@ -596,6 +596,7 @@ local function GetNoteBox()
         f:SetBackdropBorderColor(0.3, 0.7, 1, 0.8)
     end
     AetherDecorate(f, 28)
+    if AetherSkins_Grip then AetherSkins_Grip(f) end   -- corner grip: drag to size it (AetherSkins)
 
     f.title = f:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     f.title:SetPoint("TOP", 0, -10)

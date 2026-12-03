@@ -580,7 +580,10 @@ local function BuildWindow()
     win = CreateFrame("Frame", "AetherLedgerCleanup", UIParent, "BackdropTemplate")
     win:SetSize(330, 120)
     win:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
-    win:SetFrameStrata("FULLSCREEN_DIALOG")   -- above AetherHub
+    -- The Hub's own layer (it is opened from there), not always on top
+    -- (user, Dec 3); toplevel, so clicking a window brings it to the front.
+    win:SetFrameStrata("DIALOG")
+    win:SetToplevel(true)
     win:SetMovable(true)
     win:SetClampedToScreen(true)
     win:EnableMouse(true)
@@ -596,6 +599,7 @@ local function BuildWindow()
         win:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)
     end
     AetherDecorate(win, 28)
+    if AetherSkins_Grip then AetherSkins_Grip(win) end   -- corner grip: drag to size it (AetherSkins)
     tinsert(UISpecialFrames, "AetherLedgerCleanup")   -- Esc closes it
     local title = win:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
@@ -688,7 +692,7 @@ function AetherLedger_Tracker.ShowCleanup()
     win.footer:SetText(table.concat(notes, "\n"))
     win:SetHeight(-y + win.footer:GetStringHeight() + 22)
     if AetherLedger_PlaceBeside then AetherLedger_PlaceBeside(win, { "CENTER", UIParent, "CENTER", 0, 80 }, "cleanup") end
-    win:Show()
+    win:Show(); win:Raise()
     C_Timer.After(0, function()          -- again once the text has wrapped to its real height
         if win:IsShown() then win:SetHeight(-y + win.footer:GetStringHeight() + 22) end
     end)

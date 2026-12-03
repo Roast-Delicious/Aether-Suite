@@ -490,6 +490,8 @@ local function MakeCopyWindow()
         w:SetBackdropBorderColor(0.3, 0.7, 1, 1)
     end
     AetherDecorate(w, 24)
+    w.aetherResize = true   -- a text list: the grip sizes the window, not the text
+    if AetherSkins_Grip then AetherSkins_Grip(w) end   -- corner grip: drag to size it (AetherSkins)
     w:Hide()
     tinsert(UISpecialFrames, "AetherChatCopy")      -- Esc closes it
     w.title = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -530,6 +532,7 @@ local function MakeCopyWindow()
     -- read-only: typing puts the text back
     edit:SetScript("OnTextChanged", function(self, user) if user and w.text then self:SetText(w.text); self:HighlightText() end end)
     scroll:SetScrollChild(edit)
+    scroll:SetScript("OnSizeChanged", function(self, sw) if sw and sw > 40 then edit:SetWidth(sw - 6) end end)
     box:SetScript("OnMouseDown", function() edit:SetFocus() end)
     w.edit, w.scroll = edit, scroll
     return w

@@ -214,8 +214,8 @@ function AetherHub_Round(f, R, fill)
 end
 
 -- A button (use SetText/SetSize/SetScript as usual). small: smaller text.
-local function AetherButton(parent, name, small)
-    local b = CreateFrame("Button", name, parent, "BackdropTemplate")
+local function AetherButton(parent, name, small, template)
+    local b = CreateFrame("Button", name, parent, template or "BackdropTemplate")
     b:SetSize(100, 22)
     if b.SetBackdrop then
         b:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -455,6 +455,93 @@ function AetherHub_AskReload(why)
     local msg = (why and (why .. "\n\n") or "") .. "Type |cffffb000/reload|r in chat and press Enter to finish (or log out and back in)."
     print("|cff4da6ffAetherHub:|r " .. (why and (why .. " ") or "") .. "Type |cffffb000/reload|r to finish.")
     Confirm(msg)
+end
+
+-- ==========================================
+-- A Reload button that works like your own /reload macro (user, Dec 3): a
+-- secure button whose click runs the macro text "/reload", so it is you
+-- reloading, not the addon (an addon's ReloadUI() is refused in Forever).
+-- Secure buttons can't be shown, hidden or moved in combat, so this one:
+--   * belongs to UIParent, never to the window it sits on (anchoring it to
+--     the Hub would make the Hub itself locked in combat);
+--   * follows its owner by position, checked every frame out of combat;
+--   * hides the moment combat starts and comes back when it ends.
+-- AetherHub_ShowReload(owner, point, x, y) puts it at that point of owner;
+-- AetherHub_HideReload(owner) takes it away (only if owner still has it).
+-- ==========================================
+local reloadBtn, reloadOwner, reloadPoint, reloadX, reloadY
+
+local function ReloadPos()
+    local o = reloadOwner
+    if not (o and o:IsVisible()) then return end
+    local l, b, w, h = o:GetRect()
+    if not l then return end
+    local k = (o:GetEffectiveScale() or 1) / (UIParent:GetEffectiveScale() or 1)
+    local p = reloadPoint or "CENTER"
+    local fx = p:find("LEFT") and 0 or (p:find("RIGHT") and 1 or 0.5)
+    local fy = p:find("BOTTOM") and 0 or (p:find("TOP") and 1 or 0.5)
+    return (l + w * fx + (reloadX or 0)) * k, (b + h * fy + (reloadY or 0)) * k
+end
+
+local function ReloadSync()
+    if not reloadBtn or InCombatLockdown() then return end
+    local x, y = ReloadPos()
+    if x then
+        reloadBtn:ClearAllPoints()
+        reloadBtn:SetPoint(reloadPoint or "CENTER", UIParent, "BOTTOMLEFT", x, y)
+        if not reloadBtn:IsShown() then reloadBtn:Show() end
+    elseif reloadBtn:IsShown() then
+        reloadBtn:Hide()
+    end
+end
+
+local function MakeReloadButton()
+    if reloadBtn then return reloadBtn end
+    local b = AetherButton(UIParent, "AetherHubReloadButton", true, "SecureActionButtonTemplate,BackdropTemplate")
+    b:SetSize(70, 20)
+    b:SetText("Reload")
+    b:SetFrameStrata("FULLSCREEN_DIALOG")
+    b:SetToplevel(true)
+    b:RegisterForClicks("AnyUp", "AnyDown")
+    b:SetAttribute("type", "macro")
+    b:SetAttribute("macrotext", "/reload")
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Reload the interface")
+        GameTooltip:AddLine("Same as typing /reload.", 0.8, 0.8, 0.8)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:Hide()
+    -- a plain helper frame does the following, never the secure button itself
+    local watch = CreateFrame("Frame")
+    watch:RegisterEvent("PLAYER_REGEN_DISABLED")
+    watch:RegisterEvent("PLAYER_REGEN_ENABLED")
+    watch:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_REGEN_DISABLED" then
+            if not InCombatLockdown() then b:Hide() end
+        else
+            ReloadSync()
+        end
+    end)
+    watch:SetScript("OnUpdate", function()
+        if reloadOwner then ReloadSync() end
+    end)
+    reloadBtn = b
+    return b
+end
+
+function AetherHub_ShowReload(owner, point, x, y)
+    if not owner then return end
+    MakeReloadButton()
+    reloadOwner, reloadPoint, reloadX, reloadY = owner, point, x, y
+    ReloadSync()
+end
+
+function AetherHub_HideReload(owner)
+    if owner and reloadOwner ~= owner then return end
+    reloadOwner = nil
+    if reloadBtn and reloadBtn:IsShown() and not InCombatLockdown() then reloadBtn:Hide() end
 end
 
 -- A question with a one-line name box (Save This Setup...). action(text) on
@@ -1623,14 +1710,15 @@ end
 -- ==========================================
 -- RELOAD HINT
 -- ==========================================
--- The few settings that need a reload show a gold "Type /reload to apply."
--- at the bottom right of the Hub (and say so once in chat). There's no
--- Reload UI button: Forever blocks addons from reloading (Dec 1 17:43), so
--- it could only ever say the same thing (user, Dec 1 19:45).
+-- The few settings that need a reload show a gold "Type /reload or click to
+-- apply." at the bottom right of the Hub (and say so once in chat), with a
+-- secure Reload button beside it (AetherHub_ShowReload above): Forever
+-- blocks addons from calling ReloadUI (Dec 1 17:43), but a button running
+-- the macro text /reload is the same as the player's own macro (Dec 3).
 local needsReload, toldReload = false, false
 local function NeedReload()
     needsReload = true
-    if hub and hub.reloadNote then hub.reloadNote:Show() end
+    if hub and hub.reloadNote then hub.reloadNote:Show(); hub.ShowReloadButton() end
     if not toldReload then
         toldReload = true
         print("|cff4da6ffAetherHub:|r A change needs a reload: type |cffffb000/reload|r to apply.")
@@ -2221,10 +2309,19 @@ local function BuildWindow()
     -- Footer
     local note = hub:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
     note:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24, 17)
-    note:SetText("|cffffb000Type /reload to apply.|r")
+    note:SetText("|cffffb000Type /reload or click to apply.|r")
     note:Hide()
     hub.reloadNote = note
-    if needsReload then note:Show() end
+    -- The Reload button sits just right of the note (first place it ships,
+    -- user, Dec 3: try it here before it goes anywhere else).
+    note:ClearAllPoints()
+    note:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24 - 78, 17)
+    function hub.ShowReloadButton()
+        AetherHub_ShowReload(hub, "BOTTOMRIGHT", -24, 13)
+    end
+    hub:HookScript("OnShow", function() if needsReload then hub.ShowReloadButton() end end)
+    hub:HookScript("OnHide", function() AetherHub_HideReload(hub) end)
+    if needsReload then note:Show(); hub.ShowReloadButton() end
 
     -- Always at hand, on every page: move things, and put them back.
     local unlock = AetherButton(hub)
