@@ -33,10 +33,19 @@ function M.SetTexCoord(s, ...) s.tc = {...} end
 function M.SetDrawLayer(s, layer, sub) s.layer, s.sub = layer, sub end
 function M.EnableMouse(s, v) s.mouse = v end
 function M.RegisterEvent() end
+function M.GetEffectiveScale(s) return s.scale or 1 end
+function M.GetFrameLevel(s) return s.level or 1 end
+function M.SetFrameLevel(s, v) s.level = v end
+function M.GetLeft(s) return s.l end
+function M.GetBottom(s) return s.b end
+function M.GetCenter(s) return s.cx, s.cy end
 function CreateFrame(kind, name, parent) local f = new(kind, name); f.parent = parent; if parent then parent.kids[#parent.kids+1] = f end; return f end
 UIParent = new("Frame", "UIParent")
-Minimap = new("Frame", "Minimap"); Minimap.w = 140
-AetherSkinsZonePill = new("Frame", "AetherSkinsZonePill")
+-- a 1440p-like layout: minimap at the top right, the pills under it
+Minimap = new("Frame", "Minimap"); Minimap.w = 280; Minimap.cx, Minimap.cy = 2240, 1220
+AetherSkinsZonePill = new("Frame", "AetherSkinsZonePill"); AetherSkinsZonePill.l, AetherSkinsZonePill.b = 2145, 1000
+COORDS = new("Frame", "COORDS"); COORDS.l, COORDS.b = 2185, 1035
+function AetherCoords_MiniUnderMap() return COORDS end
 DurabilityFrame = new("Frame", "DurabilityFrame")
 C_Timer = { After = function(_, f) f() end, NewTicker = function(_, f) return { Cancel = function() end } end }
 NOW = 0; function GetTime() return NOW end
@@ -63,9 +72,9 @@ def expect(name, got, want):
     ok = ok and good
     print(("ok   " if good else "FAIL ") + name, got if good else (got, "want", want))
 
-L.execute('AetherSkins_ArmorUpdate()')
+L.execute('ALERT = { [7] = 1 }; AetherSkins_ArmorUpdate()')
 A = 'AetherSkinsArmor'
-expect("shown, Blizzard's figure faded", (L.eval(A + '.shown'), L.eval('DurabilityFrame.alpha')), (True, 0))
+expect("shown (worn wrists), Blizzard's figure faded", (L.eval(A + '.shown'), L.eval('DurabilityFrame.alpha')), (True, 0))
 fig = L.eval('(function() for _, r in ipairs(' + A + '.regs) do end; local art; for k, v in pairs(' + A + ') do end; return nil end)()')
 # the figure texture: find it among the art frame's regions
 L.execute('''function FIND(pat) local out = {}
@@ -76,7 +85,8 @@ L.execute('''function FIND(pat) local out = {}
   walk(AetherSkinsArmor, {}); return out end''')
 expect("male troll figure", L.eval('#FIND("fig_trollmale$")'), 1)
 expect("eight flame masks for it", L.eval('#FIND("fz_trollmale_")'), 8)
-expect("nothing burns when all is fine", L.eval('AetherSkinsArmor.burning'), None)
+L.execute('ALERT = {}; AetherSkins_ArmorUpdate()')
+expect("nothing burns (and nothing shows) when all is fine", (L.eval('AetherSkinsArmor.burning'), L.eval(A + '.shown')), (None, False))
 L.execute('RACE, SEX = "Scourge", 3; AetherSkins_ArmorUpdate()')
 expect("female undead figure (Scourge)", L.eval('#FIND("fig_scourgefemale$")'), 1)
 L.execute('RACE = "SkyborneHighOrder"; AetherSkins_ArmorUpdate()')
@@ -102,30 +112,44 @@ expect("the noise scrolls on the burning pieces", L.eval('(function() for _, t i
 # weapons by type
 L.execute('ITEMS = { [16] = { class = 2, sub = 10 }, [17] = { class = 4, sub = 6, loc = "INVTYPE_SHIELD" }, [18] = { class = 2, sub = 18 } }; AetherSkins_ArmorUpdate()')
 expect("staff beside, shield in hand, crossbow on the back", (L.eval('#FIND("wp_staff$")'), L.eval('#FIND("wp_shield$")'), L.eval('#FIND("wp_crossbow$")')), (1, 1, 1))
-expect("the crossbow is behind the body", L.eval('FIND("wp_crossbow$")[1].layer'), "BACKGROUND")
+expect("the crossbow's frame is under the figure's", L.eval('FIND("wp_crossbow$")[1].parent.level') < L.eval('FIND("fig_")[1].parent.level'), True)
 L.execute('ITEMS = { [16] = { class = 2, sub = 7 }, [17] = { class = 2, sub = 15 }, [18] = { class = 2, sub = 19 } }; AetherSkins_ArmorUpdate()')
 expect("one-hand sword, off hand dagger, wand", (L.eval('#FIND("wp_sword$")'), L.eval('#FIND("wp_offdagger$")'), L.eval('#FIND("wp_wand$")')), (1, 1, 1))
-expect("the wand is in front of the body, at the hip", L.eval('FIND("wp_wand$")[1].layer'), "OVERLAY")
+expect("the wand's frame is over the figure's (at the hip)", L.eval('FIND("wp_wand$")[1].parent.level') > L.eval('FIND("fig_")[1].parent.level'), True)
 L.execute('ALERT = { [9] = 2 }; AetherSkins_ArmorUpdate()')
 expect("a broken main hand burns red", L.eval('(function() for _, t in ipairs(FIND("\\\\flame$")) do if t.shown then return t.vc[1] end end end)()'), 0.86)
-# only when something needs repair
-L.execute('ALERT = {}; AetherSkins_ArmorFigure(nil, false)')
-expect("'only when needed': hidden while all is fine", (L.eval(A + '.shown'), L.eval('AetherSkinsDB.armorAlways')), (False, False))
+# by default only while something needs repair (user Dec 3 02:55)
+L.execute('ALERT = {}; AetherSkins_ArmorUpdate()')
+expect("default: hidden while all is fine", (L.eval(A + '.shown'), L.eval('AetherSkinsDB and AetherSkinsDB.armorAlways')), (False, None))
 L.execute('ALERT = { [5] = 1 }; AetherSkins_ArmorUpdate()')
-expect("... and back when the chest is damaged", L.eval(A + '.shown'), True)
-L.execute('AetherSkins_ArmorFigure(nil, true)')
-expect("always again (nil = always)", L.eval('AetherSkinsDB.armorAlways'), None)
+expect("... and up when the chest is damaged", L.eval(A + '.shown'), True)
+L.execute('ALERT = {}; AetherSkins_ArmorFigure(nil, true)')
+expect("'keep it up': shown with nothing to repair", (L.eval(A + '.shown'), L.eval('AetherSkinsDB.armorAlways')), (True, True))
+L.execute('AetherSkins_ArmorFigure(nil, false)')
+expect("back to the default (nil)", (L.eval(A + '.shown'), L.eval('AetherSkinsDB.armorAlways')), (False, None))
 # hover
 L.execute('LINES = {}; AetherSkinsArmor.hit.scripts.OnEnter(AetherSkinsArmor.hit)')
 expect("hover lists the pieces", L.eval('LINES[1]') == "Armor" and L.eval('LINES[2]') == "Head=50%", True)
 # off: Blizzard's figure back
 L.execute('AetherSkins_ArmorFigure(false)')
 expect("off: hidden, Blizzard's back, saved", (L.eval(A + '.shown'), L.eval('DurabilityFrame.alpha'), L.eval('AetherSkinsDB.armorFigure')), (False, 1, False))
-L.execute('AetherSkins_ArmorFigure(true)')
+L.execute('ALERT = { [1] = 2 }; AetherSkins_ArmorFigure(true)')
 expect("on again (nil = on)", (L.eval(A + '.shown'), L.eval('AetherSkinsDB.armorFigure')), (True, None))
-# placed left of the zone pill
+# placed left of both pills, clear of the minimap's ring and glow (user Dec 3 02:50)
+L.execute('ITEMS = {}; AetherSkins_ArmorUpdate()')
 pt = L.eval('AetherSkinsArmor.points[1]')
-expect("anchored to the zone pill's left", (pt[1], pt[3]), ("BOTTOMRIGHT", "BOTTOMLEFT"))
+F = L.eval('AetherSkinsArmor.w'); fd = L.eval('AetherSkins_ArmorData.figures.trollmale')
+left, top = pt[4], pt[5]
+bright, btop, bbot = left + fd['right'] * F, top - fd['top'] * F, top - fd['bottom'] * F
+import math
+expect("body height 0.78 minimap radii", round((btop - bbot) / 140, 2), 0.78)
+expect("right edge at least 8 px left of both pills", bright <= 2145 - 8 + 0.01, True)
+expect("feet at or below the zone pill's bottom, never above", bbot <= 1000 + 0.01, True)
+expect("its top-right corner clear of the ring and glow", math.hypot(2240 - bright, 1220 - btop) >= 1.12 * 140 - 0.01, True)
+L.execute('ITEMS = { [16] = { class = 2, sub = 6 } }; AetherSkins_ArmorUpdate()')
+pt2 = L.eval('AetherSkinsArmor.points[1]')
+expect("a tall polearm pushes it further left if it must", pt2[4] <= pt[4], True)
+
 expect("only the body takes the mouse", (L.eval(A + '.mouse'), L.eval(A + '.hit.mouse'), L.eval(A + '.hit.w') < L.eval(A + '.w')), (False, True, True))
 # every art file the data names exists
 import re

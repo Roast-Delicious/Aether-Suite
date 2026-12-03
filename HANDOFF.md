@@ -3355,3 +3355,33 @@ changes).
     pre-existing "Tooltips beside the quest tracker" FAIL with exit 0).
   * ASKED the user to check the minimap flicker after this build, and to
     turn weather back on (/skins weather on; left off from the test).
+- Dec 3 02:50-02:55 USER (screenshot + video of 1.18.0): figure low-res,
+  too big, touching the minimap and the coordinates pill; flames read as
+  solid gold outlines; the bow showed through the chest; it should only show
+  when something is damaged/broken. 02:53: the minimap flicker AND the halo
+  edge are FIXED (confirmed in game).
+  * tools/armor/emu.py draws exactly what the game draws (figure texture +
+    two REPEAT flame layers masked by the zone, bilinear) and place.py lays it
+    out like the Lua; used to match the approved mockup (glow3 'E') side by
+    side and to preview on the user's screenshot (mock/out_armor_onscreen_fix.png).
+  * The holders were children of the art frame, so they drew OVER it whatever
+    the draw layer: now every holder is a child of AetherSkinsArmor with an
+    explicit level (bow/crossbow/gun +1, figure +2, off/main and wand/thrown +3).
+- 02:58 USER "go ahead". RELEASE AetherSkins 1.18.1, AetherHub 1.29.1:
+  * Art: figure and weapon images 256 px (zones 128); zone() = 0.5 S
+    outline band blurred 0.45 S, lifted up to 2.4 S, x1.25, inside the piece
+    dilated 0.5 S (no outer lick); flame tile = isotropic noise 3.0 S + 1.2 S
+    (at 1.6 repeats per figure), gated (heat - 0.50) x 3.4; layer alphas 1 and
+    0.6 (gold) / 0.8 (red). ~2 MB zipped.
+  * Size FIG_H 0.78 minimap radii (was 1.16). Placement in screen px: body
+    right = min(zone pill left, coordinates pill left) - 8, feet = zone pill
+    bottom; then slid left until the body's top-right and each weapon box's
+    top-right are outside CLEAR = 1.12 minimap radii of its center. Anchored
+    TOPLEFT to UIParent BOTTOMLEFT; re-placed on DISPLAY_SIZE_CHANGED and
+    UI_SCALE_CHANGED too.
+  * Shown only while something is damaged/broken by default
+    (AetherSkinsDB.armorAlways: nil = only then, true = always). Hub switch
+    renamed "Keep the armor figure up even when nothing needs repair".
+  * armor_figure_test: 28 checks (layout on a 1440p-like mock: right edge
+    clear of both pills, clear of the ring, polearm pushes further left;
+    frame levels; default visibility).

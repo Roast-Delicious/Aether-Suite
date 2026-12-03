@@ -961,8 +961,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold
     edge holding the zone name and the clock.
-  - The armor figure, left of those pills, in place of Blizzard's
-    durability figure: your own race and sex (all ten races, traced from
+  - The armor figure, left of those pills (clear of the ring), in place
+    of Blizzard's durability figure, and like it shown only while
+    something needs repair: your own race and sex (all ten races, traced from
     the game's models), near-black with a gray outline round each piece.
     When a piece needs repair, flames rise off its outline, a few at a
     time and slowly: gold when it's damaged, red when it's broken (the
@@ -973,8 +974,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     tome for held items); your ranged weapon is on its back (bow,
     crossbow, gun) or at its hip (wand, thrown). They burn the same way.
     Hover it for every piece's durability. Switches: AetherHub > Window
-    Look ("Armor figure by the minimap", and "only when something needs
-    repair"), or /skins armor on|off, /skins armor always|damaged;
+    Look ("Armor figure by the minimap", and "Keep the armor figure up
+    even when nothing needs repair"), or /skins armor on|off, /skins
+    armor always|damaged;
     /skins armor test shows some damage for 20 seconds.
   - Mail: an envelope beside the pill when you have mail. New mail (or
     logging in with unread mail) flies a gold envelope across the screen

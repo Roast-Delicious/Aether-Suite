@@ -29,7 +29,8 @@ OUT = R + 'AetherHub/Media/armor/'
 os.makedirs(OUT, exist_ok=True)
 SQ = Hp                       # figures are padded to a square, Hp on a side
 PADX = (SQ - Wp) // 2
-TEX = 128
+TEX = 256          # the figure (Dec 3 02:50: 128 was blurry on a 1440p screen)
+ZTEX = 128         # flame zones are soft: half that is plenty
 BODY_RGB = np.array([16, 18, 24.])
 EDGE_RGB = np.array([112, 120, 136.])
 PIECES = ['head', 'shoulders', 'chest', 'waist', 'legs', 'feet', 'wrists', 'hands']
@@ -55,21 +56,19 @@ def flat(masks, H, Wd):
     return np.dstack([rgb, al * 255])
 
 def zone(m):
-    """where a piece's flames show: its outline, lifted up a little (inner
-    flames, kept near the piece) plus a softer reach off its upper edge"""
+    """where a piece's flames show: a thin band at its outline, lifted up a
+    little (Dec 3 02:50: matched to the approved mockup in tools/armor/emu.py,
+    which draws what the game draws)"""
     band = np.clip(m - cv2.erode(m, k(0.5 * S)), 0, 1)
-    sb = cv2.GaussianBlur(band, (0, 0), 0.6 * S)
-    soft = cv2.GaussianBlur(m, (0, 0), 0.9 * S)
+    sb = cv2.GaussianBlur(band, (0, 0), 0.45 * S)
     def lift(a, D):
-        out = a.copy(); steps = int(D)
-        for s in range(1, steps + 1, 2):
-            sh = np.zeros_like(a); sh[:-s] = a[s:]
-            out = np.maximum(out, sh * (1 - s / (D + 1)) ** 0.8)
+        out = a.copy()
+        for s_ in range(1, int(D) + 1):
+            sh = np.zeros_like(a); sh[:-s_] = a[s_:]
+            out = np.maximum(out, sh * (1 - s_ / (D + 1)))
         return out
-    inner = lift(sb, 1.5 * S) * np.clip(cv2.dilate(m, k(0.5 * S)), 0, 1)
-    outer = lift(soft, 2.7 * S) * np.clip(cv2.dilate(m, k(1.1 * S)), 0, 1) * (1 - m) * 0.8
-    z = np.clip(np.maximum(inner * 1.6, outer), 0, 1)
-    return z
+    inner = lift(sb, 2.4 * S) * np.clip(cv2.dilate(m, k(0.5 * S)), 0, 1)
+    return np.clip(inner * 1.25, 0, 1)
 
 def to_tex(a, size=TEX):
     """canvas (Hp x Wp, float or rgba) -> padded square -> size x size"""
@@ -115,7 +114,7 @@ for race in RACES:
         masks = [f.MS[p] for p in PIECES]
         write('fig_' + key, to_tex(flat(masks, Hp, Wp)))
         for p in PIECES:
-            write(f'fz_{key}_{p}', to_tex(zone(f.MS[p])))
+            write(f'fz_{key}_{p}', to_tex(zone(f.MS[p]), ZTEX))
         ys, xs = np.where(f.BODY > 0.5)
         fx = lambda x: (x + PADX) / SQ
         fy = lambda y: y / SQ
@@ -153,7 +152,7 @@ for name, fn, kind, yf in WEAPONS:
     crop = m[Y0:Y0 + side, X0:X0 + side]
     img = flat([crop], side, side)
     z = zone(crop)
-    sz = 128
+    sz = 256
     def sq(a):
         if a.ndim == 2:
             r = cv2.resize(a, (sz, sz), interpolation=cv2.INTER_AREA)
@@ -161,24 +160,27 @@ for name, fn, kind, yf in WEAPONS:
         pm = a.copy(); pm[..., :3] *= pm[..., 3:4] / 255
         r = cv2.resize(pm, (sz, sz), interpolation=cv2.INTER_AREA); a_ = r[..., 3:4]
         r[..., :3] = np.where(a_ > 0, r[..., :3] * 255 / np.maximum(a_, 1e-3), 0); return r
-    write('wp_' + name, sq(img)); write('wz_' + name, sq(z))
+    write('wp_' + name, sq(img))
+    sz = ZTEX; write('wz_' + name, sq(z)); sz = 256
     # the crop's center from the anchor, and its side, in figure heights
     lua.append('  %s = { kind = "%s", yf = %.3f, dx = %.4f, dy = %.4f, size = %.4f },'
                % (name, kind, yf, (X0 + side / 2 - AX) / H, (Y0 + side / 2 - AY) / H, side / H))
 lua.append('} }')
 open(R + 'AetherSkins/AetherSkins_ArmorData.lua', 'w').write('\n'.join(lua) + '\n')
 
-# ---- the flame noise: tileable, tall soft tongues, sparse (only the hot spots)
+# ---- the flame noise: tileable, like the mockup's (coarse 1.5 S + fine 0.6 S,
+# at the game's 1.6 repeats across the figure), gated so only the hot spots show
 T = 128
 rng = np.random.default_rng(11)
-def noise(sx, sy):
+def noise(sig):
     n = rng.standard_normal((T, T)); F = np.fft.fft2(n)
     ky = np.fft.fftfreq(T)[:, None]; kx = np.fft.fftfreq(T)[None, :]
-    F *= np.exp(-2 * math.pi ** 2 * ((sx * kx) ** 2 + (sy * ky) ** 2))
+    F *= np.exp(-2 * math.pi ** 2 * sig ** 2 * (kx ** 2 + ky ** 2))
     n = np.real(np.fft.ifft2(F)); return (n - n.mean()) / n.std()
-n = 0.7 * noise(3.0, 9.0) + 0.3 * noise(1.6, 4.0)
+PER = T / (SQ * 1.6)                         # tile px per canvas px
+n = 0.7 * noise(3.0 * S * PER) + 0.3 * noise(1.2 * S * PER)
 heat = np.clip(0.5 + 0.4 * n, 0, 1) ** 1.3
-fl = np.clip((heat - 0.42) * 3.0, 0, 1)
+fl = np.clip((heat - 0.50) * 3.4, 0, 1)
 o = np.zeros((T, T, 4), np.float32); o[..., :3] = 255; o[..., 3] = fl * 255
 write('flame', o)
 print('wrote', len(os.listdir(OUT)), 'files')

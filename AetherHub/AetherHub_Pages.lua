@@ -841,12 +841,12 @@ BUILDERS.Look = function(p)
             function() return db().armorFigure ~= false end,
             function(v) Run("AETHERSKINS", "armor " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
-            "Your own race and sex, outlined in gray, in place of Blizzard's durability figure. A piece that needs repair burns: gold flames when it's damaged, red when it's broken. Your weapon stands beside it. Hover it for every piece's durability. /skins armor test shows some damage.")
-        AddCheck(p, "Show the armor figure only when something needs repair",
-            function() return db().armorAlways == false end,
-            function(v) Run("AETHERSKINS", v and "armor damaged" or "armor always") end, nil, nil,
+            "Your own race and sex, outlined in gray, in place of Blizzard's durability figure. A piece that needs repair burns: gold flames when it's damaged, red when it's broken. Your weapon stands beside it. Hover it for every piece's durability. It shows only while something needs repair. /skins armor test shows some damage.")
+        AddCheck(p, "Keep the armor figure up even when nothing needs repair",
+            function() return db().armorAlways == true end,
+            function(v) Run("AETHERSKINS", v and "armor always" or "armor damaged") end, nil, nil,
             function() return db().minimap ~= false and db().armorFigure ~= false end,
-            "Off: the figure is always there. On: it appears, like Blizzard's, only when a piece is damaged or broken.")
+            "Off (the default): like Blizzard's, it appears only while a piece is damaged or broken. On: the gray figure stays up all the time.")
         -- the mail envelope's animations (user, Nov 30 08:59)
         AddCheck(p, "New mail flies in to the envelope",
             function() return db().mailFly ~= false end,
