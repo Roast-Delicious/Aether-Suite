@@ -354,6 +354,13 @@ local function UpdateBackpackCount(st)
         backpackText = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
         backpackText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
     end
+    -- Blizzard's own "(16)" free-slot count sits in the same corner (user's
+    -- Dec 3 screenshot: both drawn on top of each other). Ours replaces it
+    -- while it's on; turning ours off gives Blizzard's back.
+    local blizz = button.Count or _G.MainMenuBarBackpackButtonCount
+    if type(blizz) == "table" and blizz ~= backpackText and blizz.SetAlpha then
+        blizz:SetAlpha(db.backpackCount and 0 or 1)
+    end
     if not db.backpackCount then backpackText:Hide(); return end
     st = st or Stats()
     local free = st.bagTotal - st.bagUsed

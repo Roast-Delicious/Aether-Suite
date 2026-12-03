@@ -3524,3 +3524,37 @@ changes).
     tools/compress_tga.py (717 files, 246 MB -> 40 MB on disk). RUN IT after
     any art generator (they write uncompressed). Test files and /skins rle
     removed.
+- Dec 3 08:25-10:05 USER: flat art for the bag buttons, by type and size.
+  Mockups mock/bags_flat.py (rounds 1-6, out_bags_*.png). Approved round 6:
+  gold satchels on navy; SIZE = number of bags (1 <= 7 slots, 2 8-11,
+  3 12-19, 4 20+), front bag carries the KIND mark centered on its body by
+  the mark's real outline: reagent = mortar & pestle (stone gray), alchemy
+  = round potion, purple liquid, herb = green leaf turned 40 deg, enchanting
+  = three SILVER sparkles, engineering = blue gear, mining = pickaxe, soul
+  = little ghost (pale lavender). Quiver: 1-4 arrows; ammo pouch: 1-4 gray
+  bullets side by side, turned 40 deg. Backpack stays one backpack.
+  10:05 USER "love them. Go ahead".
+- RELEASE AetherBars 1.15.0, AetherHub 1.31.0, AetherPack 1.6.9:
+  * AetherBars_Bags.lua (new): texture button.aetherBagArt (ARTWORK 7) over
+    the cropped icon (Blizzard's icon untouched underneath). Kind: family
+    flags from GetContainerNumFreeSlots (1 quiver, 2 ammo, 4 soul, 32 herb,
+    64 enchant, 128 engineer, 1024 mining), else item class 11/1 subclass,
+    else AetherBars_AlchemyBags[itemID] (EMPTY: no alchemy bag type exists;
+    add IDs from /cb bags probe), else plain bag. Reagent slot
+    (Enum.BagIndex.ReagentBag) = reagent unless soul. Other families (LW,
+    inscription, gem, ...) show a plain bag. Events BAG_UPDATE,
+    BAG_CONTAINER_UPDATE, PLAYER_EQUIPMENT_CHANGED, UNIT_INVENTORY_CHANGED
+    (player), BAG_SLOT_FLAGS_UPDATED, PLAYER_ENTERING_WORLD -> 0.1 s later.
+    AetherBarsDB.bagArt (nil = on). /cb bags on|off|probe; Hub > Action
+    Bar Area "Flat Aether art on the bag buttons".
+  * Art: AetherHub/Media/bags/<kind>_<1-4>.tga + backpack.tga (128 px, 41
+    files, 0.5 MB RLE) from tools/gen_bag_art.py (imports mock/bags_flat.py
+    with TILE = False: plain navy square, AetherBars draws the edge). Slow:
+    ~6 min. Then tools/compress_tga.py.
+  * AetherPack: the backpack showed Blizzard's "(16)" and our green count
+    on top of each other: Blizzard's Count is alpha 0 while ours is on.
+  * Test tools/bags_art_test.py (37 checks). Suite 92/94 (ledger_full_test
+    and hub_pages_test's "Tooltips beside the quest tracker": both old).
+  * Ask in game: /cb bags probe output (confirm the green bag is the reagent
+    bag, see Forever's family/class values), art looks right at size,
+    backpack count single.

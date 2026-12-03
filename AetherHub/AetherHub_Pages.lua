@@ -72,6 +72,10 @@ BUILDERS.ActionBar = function(p)
             function() return not db().hideMacro end,
             function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, 210, nil, nil,
             "The small name text on macro buttons.")
+        AddCheck(p, "Flat Aether art on the bag buttons",
+            function() return db().bagArt ~= false end,
+            function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Gold bags on navy: the number of bags shows how big each one is, the mark on the front bag shows its kind. Quivers show arrows, ammo pouches bullets.")
         AddButtons(p, {
             { "Align Bars...", function()
                 Confirm("Line up your action bars, bag bar and micro menu around Action Bar 1?", function()

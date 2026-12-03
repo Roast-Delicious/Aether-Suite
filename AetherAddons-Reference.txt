@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 2, 2026 (16:15)
+Last updated: December 3, 2026 (10:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -15,7 +15,7 @@ AETHERHUB, TAB BY TAB
 ---------------------
   Action Bar Area
     Action bars: the Aether panels, cooldown glow, Blizzard's bar art,
-      macro names, Align Bars..., Open Edit Mode.
+      macro names, flat bag art, Align Bars..., Open Edit Mode.
       More options: how solid the panels are in and out of combat, how
       solid idle bars are, solid in combat or under your mouse, icon
       edge darkness, matching button sizes.
@@ -134,6 +134,17 @@ AetherBars - cleaner action bars                               /cb
   - An item you have equipped (a trinket or weapon on your bars) gets a
     thin green line around its icon, in place of Blizzard's green frame,
     which didn't fit the Aether buttons.
+  - Bag buttons show flat Aether art: gold bags on navy. The number of
+    bags shows how big each bag is (1 bag: up to 7 slots, 2: 8 to 11,
+    3: 12 to 19, 4: 20 or more). A mark on the front bag shows its kind:
+    a mortar and pestle for the reagent bag, a green leaf for herbs,
+    silver sparkles for enchanting, a blue gear for engineering, a
+    pickaxe for mining, a little ghost for soul shards, a purple potion
+    for alchemy. Quivers show more arrows and ammo pouches more bullets
+    as they get bigger. The backpack is always the backpack. Clicking,
+    dragging and tooltips work as before. Turn it off with "Flat Aether
+    art on the bag buttons" (Action Bar Area tab) or /cb bags off;
+    /cb bags probe lists what each bag slot holds.
   - Aether trim: each bar sits on an Aether panel, and the bag bar and
     micro menu (with the keyring) share one strip. Buttons get a thin blue
     outline. The panels fade out of combat as much as "Panels out of
@@ -634,7 +645,8 @@ AetherPack - your bags, sorted into sections                    /pack
     no room. /pack deposit off hides it. (The lettering is drawn with
     the Amatic SC font, SIL Open Font License.)
   - Your free bag slots also show as a small number on the backpack
-    button, so you can check without opening anything.
+    button, so you can check without opening anything. It takes the
+    place of Blizzard's own count there.
   - B (or any key you've bound to your bags) and the backpack button
     open AetherPack instead of Blizzard's bags (including Blizzard's
     combined backpack window). Press the key again to close it, along
