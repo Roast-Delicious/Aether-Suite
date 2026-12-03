@@ -3589,3 +3589,21 @@ changes).
   * Unverified in game: Forever's micro button names, hit-rect insets and
     portrait texture name. /cb micro probe shows them; any button still in
     Blizzard's look has a name we don't know yet.
+- Dec 3 11:53 USER video (1.16.0): shield + "W" unchanged; portrait zoom
+  jump, ears clipped. Probe: all 12 names known (32x40, hit insets 0).
+  Causes: KEEP had "Flash" -> Blizzard's glowing icon COPY on pip buttons
+  covered our glyph; Forever's HelpMicroButton is the SHOP (W logo), its
+  MainMenuMicroButton shows a red "?" (got the gear: correct). Flat portrait
+  is a round picture: ears outside the circle can't show.
+- USER 11:57: 3D head; shop glyph "looks good" (taken as cart, mock
+  micro_shop.py option A); go.
+- RELEASE AetherBars 1.16.1, AetherHub 1.32.1:
+  * KEEP = Notification, Performance, Latency (Flash and Alert now fade).
+  * HelpMicroButton and StoreMicroButton -> "shop" (cart,
+    Media/micro/shop.tga via gen_micro_art.py + micro_shop.py).
+  * Portrait: PlayerModel m.head over the tile (1 px in, level +1, no
+    mouse), SetUnit player + SetPortraitZoom(PORTRAIT_ZOOM = 0.62) on show,
+    UNIT_MODEL_CHANGED, UNIT_PORTRAIT_UPDATE. Flat portrait faded (b.Portrait
+    or MicroButtonPortrait); off brings it back.
+  * Ask: does the head fit with ears (tune PORTRAIT_ZOOM), shield and Shop
+    flat with pips.

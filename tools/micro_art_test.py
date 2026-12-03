@@ -47,14 +47,18 @@ function M.IsEnabled(s) return not s.disabled end
 function M.GetButtonState(s) return s.state or "NORMAL" end
 function M.SetButtonState(s, st) s.state = st end
 function M.RegisterEvent() end
+function M.RegisterUnitEvent(s, e, u) s.events = s.events or {}; s.events[e] = u end
+function M.SetUnit(s, u) s.unit = u end
+function M.SetPortraitZoom(s, z) s.zoom = z end
 function M.SetScript(s, k, f) s[k] = f end
 CreateFrame = function(kind, name, parent) return New(kind, name, parent) end
 function hooksecurefunc(t, k, f) local o = t[k]; t[k] = function(...) local r = o(...); f(...); return r end end
 function wipe(t) for k in pairs(t) do t[k] = nil end end
+UnitExists = function() return true end
 C_Timer = { After = function(t, f) f() end, NewTicker = function() return {} end }
 MICRO_BUTTONS = { "CharacterMicroButton", "ProfessionMicroButton", "SpellbookMicroButton", "TalentMicroButton",
   "AchievementMicroButton", "QuestLogMicroButton", "GuildMicroButton", "LFDMicroButton",
-  "CollectionsMicroButton", "MainMenuMicroButton", "HelpMicroButton", "StoreMicroButton" }
+  "CollectionsMicroButton", "MainMenuMicroButton", "HelpMicroButton", "EJMicroButton" }
 for _, n in ipairs(MICRO_BUTTONS) do
   local b = New("Button", n)
   b.normal = b:CreateTexture(n .. "NormalTexture", "ARTWORK")
@@ -80,9 +84,9 @@ L.execute('AetherBars_UpdateMicroArt()')
 KINDS = {'ProfessionMicroButton': 'prof', 'SpellbookMicroButton': 'book', 'TalentMicroButton': 'talents',
          'AchievementMicroButton': 'achieve', 'QuestLogMicroButton': 'quest', 'GuildMicroButton': 'guild',
          'LFDMicroButton': 'lfg', 'CollectionsMicroButton': 'collect', 'MainMenuMicroButton': 'menu',
-         'HelpMicroButton': 'help'}
+         'HelpMicroButton': 'shop'}
 ok = all(E('%s.aetherMicro.glyph.file' % n) == 'Interface\\AddOns\\AetherHub\\Media\\micro\\' + k for n, k in KINDS.items())
-check('each of the 10 buttons gets its glyph', ok)
+check('each of the 10 buttons gets its glyph (Help = Shop in Forever: cart)', ok)
 check('glyphs shown, gold art over the navy fill (ARTWORK 5 over -7)',
       E('QuestLogMicroButton.aetherMicro.glyph.shown') and E('QuestLogMicroButton.aetherMicro.glyph.sub') == 5
       and E('QuestLogMicroButton.aetherMicro.fill.sub') == -7)
@@ -92,18 +96,26 @@ check('blue outline, 4 lines on top (ARTWORK 7)', E('#QuestLogMicroButton.aether
 check('tile covers only the clickable part (hit rect top inset 18)',
       E('QuestLogMicroButton.aetherMicro.tile.points[1][4]') == 0 and E('QuestLogMicroButton.aetherMicro.tile.points[1][5]') == -18)
 check("Blizzard's picture faded", E('QuestLogMicroButton.normal.alpha') == 0)
-check('notification flash kept', E('AchievementMicroButton.Flash.alpha') == 1)
+check("Blizzard's glowing icon copy (Flash) faded too: it hid our glyph on pip buttons",
+      E('AchievementMicroButton.Flash.alpha') == 0 and E('HelpMicroButton.Flash.alpha') == 0)
+L.execute('AchievementMicroButton.NotificationOverlay = AchievementMicroButton:CreateTexture("AchievementMicroButtonNotification", "OVERLAY")')
+L.execute('AetherBars_UpdateMicroArt()')
+check('notification pip kept', E('AchievementMicroButton.NotificationOverlay.alpha') == 1)
 check('latency bar kept', E('MainMenuBarPerformanceBar.alpha') == 1)
 check("AetherBars' older socket and edge faded", E('QuestLogMicroButton.aetherEdge.alpha') == 0
       and E('QuestLogMicroButton.aetherEdge.socket.alpha') == 0 and E('QuestLogMicroButton.aetherEdge.lines[1].alpha') == 0)
 check('portrait: no glyph, outline and tile', E('CharacterMicroButton.aetherMicro.glyph') is None
       and E('CharacterMicroButton.aetherMicro.lines[1].shown'))
-check('portrait kept and fitted inside the tile (2 px in)', E('MicroButtonPortrait.alpha') == 1
-      and E('MicroButtonPortrait.points[1][2] == CharacterMicroButton.aetherMicro.tile')
-      and E('MicroButtonPortrait.points[1][4]') == 2 and E('MicroButtonPortrait.layer') == 'ARTWORK')
+check('portrait: live 3D head of the player, framed to fit, over the tile', E('CharacterMicroButton.aetherMicro.head.unit') == 'player'
+      and abs(E('CharacterMicroButton.aetherMicro.head.zoom') - 0.62) < 1e-9 and E('CharacterMicroButton.aetherMicro.head.shown')
+      and E('CharacterMicroButton.aetherMicro.head.points[1][2] == CharacterMicroButton.aetherMicro.tile')
+      and E('CharacterMicroButton.aetherMicro.head.points[1][4]') == 1)
+check('head redraws when your look changes', E('CharacterMicroButton.aetherMicro.head.events.UNIT_MODEL_CHANGED') == 'player'
+      and E('CharacterMicroButton.aetherMicro.head.events.UNIT_PORTRAIT_UPDATE') == 'player')
+check('flat portrait faded under the head', E('MicroButtonPortrait.alpha') == 0)
 check('portrait button frame faded', E('CharacterMicroButton.normal.alpha') == 0)
-check("unknown button (Store) keeps Blizzard's look", E('StoreMicroButton.aetherMicro') is None
-      and E('StoreMicroButton.normal.alpha') == 1)
+check("unknown button keeps Blizzard's look", E('EJMicroButton.aetherMicro') is None
+      and E('EJMicroButton.normal.alpha') == 1)
 check('glyph square = tile width', E('QuestLogMicroButton.aetherMicro.glyph.w') == 28)
 
 L.execute('QuestLogMicroButton:SetButtonState("PUSHED")')
@@ -120,17 +132,18 @@ out = []
 G.AetherBars_MicroArtCommand('off', lambda s: out.append(s))
 check('/cb micro off: saved false, ours hidden, Blizzard back', G.AetherBarsDB.microArt is False
       and not E('QuestLogMicroButton.aetherMicro.glyph.shown') and not E('QuestLogMicroButton.aetherMicro.lines[1].shown')
-      and E('QuestLogMicroButton.normal.alpha') == 1 and E('QuestLogMicroButton.aetherEdge.alpha') == 1)
+      and E('QuestLogMicroButton.normal.alpha') == 1 and E('QuestLogMicroButton.aetherEdge.alpha') == 1
+      and not E('CharacterMicroButton.aetherMicro.head.shown') and E('MicroButtonPortrait.alpha') == 1)
 G.AetherBars_MicroArtCommand('on', lambda s: out.append(s))
 check('/cb micro on: setting cleared, flat again', G.AetherBarsDB.microArt is None
       and E('QuestLogMicroButton.aetherMicro.glyph.shown') and E('QuestLogMicroButton.normal.alpha') == 0)
 out.clear(); G.AetherBars_MicroArtCommand('probe', lambda s: out.append(s))
 check('probe: one line per button, names the glyph', len(out) == 12 and any('QuestLogMicroButton -> quest' in s for s in out)
-      and any("StoreMicroButton -> Blizzard's look" in s for s in out))
+      and any("EJMicroButton -> Blizzard's look" in s for s in out))
 
 media = os.path.join(ROOT, 'AetherHub', 'Media', 'micro')
 missing = [k for k in KINDS.values() if not os.path.exists(os.path.join(media, k + '.tga'))]
-check('all 10 glyph images exist', not missing)
+check('all glyph images exist', not missing)
 toc = src('AetherBars/AetherBars.toc')
 check('toc: Micro loads after Bags (needs AetherBars_Outline)',
       'AetherBars_Micro.lua' in toc and toc.index('AetherBars_Bags.lua') < toc.index('AetherBars_Micro.lua'))

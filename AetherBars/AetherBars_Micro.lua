@@ -1,10 +1,10 @@
 -- AetherBars: flat Aether micro menu (user, Dec 3 2026, style A).
 -- Each micro button becomes a navy tile with a 1px Aether-blue outline and a
 -- gold glyph (professions, spellbook, talents, achievements, quest log,
--- guild, group finder, collections, game menu, help). The character button
--- keeps your portrait, inside the same tile and outline.
+-- guild, group finder, collections, shop, game menu). The character button
+-- shows your character as a live 3D head, inside the same tile and outline.
 -- Blizzard's own pictures are faded out (alpha 0), not removed: clicks,
--- tooltips, the notification pips (Flash...), and the latency bar all stay.
+-- tooltips, the notification pips and the latency bar all stay.
 -- Glyphs: AetherHub/Media/micro (tools/gen_micro_art.py).
 
 local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\micro\\"
@@ -22,12 +22,14 @@ AetherBars_MicroKinds = {
     LFDMicroButton = "lfg", LFGMicroButton = "lfg", GroupFinderMicroButton = "lfg",
     CollectionsMicroButton = "collect",
     MainMenuMicroButton = "menu",
-    HelpMicroButton = "help",
+    HelpMicroButton = "shop",   -- in WoW Forever this button opens the Shop (user, Dec 3)
+    StoreMicroButton = "shop",
 }
 
--- Blizzard pieces that stay: the portrait, notification pips and flashes,
--- the latency bar.
-local KEEP = { "Portrait", "Flash", "Notification", "Alert", "Performance", "Latency" }
+-- Blizzard pieces that stay: the notification pip and the latency bar.
+-- (Not "Flash": a button with an alert draws a glowing COPY of its icon
+-- under that name, which hid our glyph on the shield and the Shop, Dec 3.)
+local KEEP = { "Notification", "Performance", "Latency" }
 
 local function Keep(region, b)
     local n = region.GetName and region:GetName() or ""
@@ -57,10 +59,6 @@ local function Buttons()
         if b and not seen[b] then seen[b] = true; list[#list + 1] = b end
     end
     return list
-end
-
-local function Portrait(b)
-    return b.Portrait or b.portrait or _G.MicroButtonPortrait
 end
 
 -- Our pieces for one button, made once.
@@ -107,15 +105,38 @@ local function Fade(b, m)
             m.hidden[region] = true
         end
     end
-    local p = Portrait(b)
-    if p and m.kind == "portrait" and not m.portraitSet then
-        m.portraitSet = true
-        p:ClearAllPoints()
-        p:SetPoint("TOPLEFT", m.tile, "TOPLEFT", 2, -2)
-        p:SetPoint("BOTTOMRIGHT", m.tile, "BOTTOMRIGHT", -2, 2)
-        p:SetDrawLayer("ARTWORK", 0)
-        p:SetAlpha(1)
+    -- The flat portrait may live outside the button's own regions: fade it too
+    -- (the 3D head replaces it; turning the look off brings it back).
+    if m.kind == "portrait" then
+        local p = b.Portrait or _G.MicroButtonPortrait
+        if p and p.SetAlpha then p:SetAlpha(0); m.hidden[p] = true end
     end
+end
+
+-- Your portrait as a live 3D head (user's pick, Dec 3): Blizzard's flat
+-- portrait is a round picture that clips big ears; the model is framed so
+-- the whole head fits the tile. PORTRAIT_ZOOM: 1 = face only, 0 = full body.
+local PORTRAIT_ZOOM = 0.62
+local function Head(b, m)
+    if m.head then return m.head end
+    local h = CreateFrame("PlayerModel", nil, b)
+    h:SetPoint("TOPLEFT", m.tile, "TOPLEFT", 1, -1)
+    h:SetPoint("BOTTOMRIGHT", m.tile, "BOTTOMRIGHT", -1, 1)
+    h:SetFrameLevel(b:GetFrameLevel() + 1)
+    h:EnableMouse(false)
+    function h:Refresh()
+        if not UnitExists or UnitExists("player") then
+            self:SetUnit("player")
+            self:SetPortraitZoom(PORTRAIT_ZOOM)
+        end
+    end
+    h:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
+    h:RegisterUnitEvent("UNIT_PORTRAIT_UPDATE", "player")
+    h:SetScript("OnEvent", h.Refresh)
+    h:SetScript("OnShow", h.Refresh)
+    m.head = h
+    h:Refresh()
+    return h
 end
 
 function AetherBars_UpdateMicroButton(b)
@@ -123,6 +144,9 @@ function AetherBars_UpdateMicroButton(b)
     if not m then return end
     local on = On() and m.kind
     m.fill:SetShown(on); m.hl:SetShown(on)
+    if m.kind == "portrait" then
+        if on then Head(b, m):Show() elseif m.head then m.head:Hide() end
+    end
     for _, x in ipairs(m.lines) do x:SetShown(on) end
     if m.glyph then m.glyph:SetShown(on) end
     if not on then return end

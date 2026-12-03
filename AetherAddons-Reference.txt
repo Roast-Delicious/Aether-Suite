@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 3, 2026 (12:30)
+Last updated: December 3, 2026 (12:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -151,12 +151,12 @@ AetherBars - cleaner action bars                               /cb
     and gold glyphs (crossed tools for professions, an open book for
     the spellbook, a target for talents, a shield for achievements, "!"
     for the quest log, a banner for the guild, an eye for the group
-    finder, a horseshoe for collections, a gear for the game menu, "?"
-    for help). Your portrait keeps its picture inside the same outline.
-    A pressed button, or one whose window is open, turns a lighter
-    navy. Blizzard's notification pips and tooltips stay. Turn it off
-    with "Flat Aether micro menu" (Action Bar Area tab) or
-    /cb micro off; /cb micro probe lists the buttons.
+    finder, a horseshoe for collections, a cart for the shop, a gear for
+    the game menu). Your character shows as a live 3D head, framed so
+    the whole head fits. A pressed button, or one whose window is open,
+    turns a lighter navy. Blizzard's notification pips and tooltips
+    stay. Turn it off with "Flat Aether micro menu" (Action Bar Area
+    tab) or /cb micro off; /cb micro probe lists the buttons.
   - Aether trim: each bar sits on an Aether panel, and the bag bar and
     micro menu (with the keyring) share one strip. Buttons get a thin blue
     outline. The panels fade out of combat as much as "Panels out of
