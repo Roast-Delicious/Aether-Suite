@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 3, 2026 (12:05)
+Last updated: December 3, 2026 (12:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -149,8 +149,8 @@ AetherBars - cleaner action bars                               /cb
     each bag slot holds.
   - The micro menu gets the same look: navy tiles with a blue outline
     and gold glyphs (crossed tools for professions, an open book for
-    the spellbook, a target for talents, a shield for achievements, "!"
-    for the quest log, a banner for the guild, an eye for the group
+    the spellbook, a target for talents, a shield for Legacy, "!" for
+    the quest log, a banner for the guild, an eye for the group
     finder, a horseshoe for collections, a cart for the shop, a gear for
     the game menu). Your character shows as a live 3D head, framed so
     the whole head fits. A pressed button, or one whose window is open,

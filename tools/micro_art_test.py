@@ -47,6 +47,7 @@ function M.IsEnabled(s) return not s.disabled end
 function M.GetButtonState(s) return s.state or "NORMAL" end
 function M.SetButtonState(s, st) s.state = st end
 function M.RegisterEvent() end
+function M.GetChildren(s) return unpack(s.children or {}) end
 function M.RegisterUnitEvent(s, e, u) s.events = s.events or {}; s.events[e] = u end
 function M.SetUnit(s, u) s.unit = u end
 function M.SetPortraitZoom(s, z) s.zoom = z end
@@ -58,7 +59,7 @@ UnitExists = function() return true end
 C_Timer = { After = function(t, f) f() end, NewTicker = function() return {} end }
 MICRO_BUTTONS = { "CharacterMicroButton", "ProfessionMicroButton", "SpellbookMicroButton", "TalentMicroButton",
   "AchievementMicroButton", "QuestLogMicroButton", "GuildMicroButton", "LFDMicroButton",
-  "CollectionsMicroButton", "MainMenuMicroButton", "HelpMicroButton", "EJMicroButton" }
+  "CollectionsMicroButton", "MainMenuMicroButton", "HelpMicroButton", "EJMicroButton", "LegacyMicroButton" }
 for _, n in ipairs(MICRO_BUTTONS) do
   local b = New("Button", n)
   b.normal = b:CreateTexture(n .. "NormalTexture", "ARTWORK")
@@ -67,6 +68,8 @@ for _, n in ipairs(MICRO_BUTTONS) do
   b.aetherEdge.socket = b:CreateTexture(nil, "BACKGROUND", nil, -7)
   b.aetherEdge.lines = { b:CreateTexture(nil, "BACKGROUND") }
 end
+MicroMenu = New("Frame", "MicroMenu"); MicroMenu.children = { New("Button", "ForeverNewMicroButton") }
+ForeverNewMicroButton.normal = ForeverNewMicroButton:CreateTexture(nil, "ARTWORK")
 MicroButtonPortrait = CharacterMicroButton:CreateTexture("MicroButtonPortrait", "OVERLAY")
 MainMenuBarPerformanceBar = MainMenuMicroButton:CreateTexture("MainMenuBarPerformanceBar", "OVERLAY")
 AetherBarsDB = {}
@@ -84,9 +87,9 @@ L.execute('AetherBars_UpdateMicroArt()')
 KINDS = {'ProfessionMicroButton': 'prof', 'SpellbookMicroButton': 'book', 'TalentMicroButton': 'talents',
          'AchievementMicroButton': 'achieve', 'QuestLogMicroButton': 'quest', 'GuildMicroButton': 'guild',
          'LFDMicroButton': 'lfg', 'CollectionsMicroButton': 'collect', 'MainMenuMicroButton': 'menu',
-         'HelpMicroButton': 'shop'}
+         'HelpMicroButton': 'shop', 'LegacyMicroButton': 'achieve'}
 ok = all(E('%s.aetherMicro.glyph.file' % n) == 'Interface\\AddOns\\AetherHub\\Media\\micro\\' + k for n, k in KINDS.items())
-check('each of the 10 buttons gets its glyph (Help = Shop in Forever: cart)', ok)
+check("each button gets its glyph (Help = Shop, Forever's Legacy = shield)", ok)
 check('glyphs shown, gold art over the navy fill (ARTWORK 5 over -7)',
       E('QuestLogMicroButton.aetherMicro.glyph.shown') and E('QuestLogMicroButton.aetherMicro.glyph.sub') == 5
       and E('QuestLogMicroButton.aetherMicro.fill.sub') == -7)
@@ -116,6 +119,15 @@ check('flat portrait faded under the head', E('MicroButtonPortrait.alpha') == 0)
 check('portrait button frame faded', E('CharacterMicroButton.normal.alpha') == 0)
 check("unknown button keeps Blizzard's look", E('EJMicroButton.aetherMicro') is None
       and E('EJMicroButton.normal.alpha') == 1)
+L.execute('QuestLogMicroButton.normal:SetAlpha(1)')
+check("Blizzard setting a faded picture's alpha again (hover/click) is undone at once",
+      E('QuestLogMicroButton.normal.alpha') == 0)
+L.execute('QuestLogMicroButton.pushedNew = QuestLogMicroButton:CreateTexture(nil, "ARTWORK"); QuestLogMicroButton.hooks.OnMouseDown()')
+check('a picture Blizzard adds on click is faded on the click itself', E('QuestLogMicroButton.pushedNew.alpha') == 0)
+L.execute('QuestLogMicroButton.hooks.OnMouseUp()')
+L.execute('CharacterMicroButton.aetherMicro.head.zoom = 0; CharacterMicroButton.aetherMicro.head.OnModelLoaded(CharacterMicroButton.aetherMicro.head)')
+check('portrait zoom set again once the model has loaded (1.16.1 showed the whole body)',
+      abs(E('CharacterMicroButton.aetherMicro.head.zoom') - 0.62) < 1e-9)
 check('glyph square = tile width', E('QuestLogMicroButton.aetherMicro.glyph.w') == 28)
 
 L.execute('QuestLogMicroButton:SetButtonState("PUSHED")')
@@ -133,12 +145,14 @@ G.AetherBars_MicroArtCommand('off', lambda s: out.append(s))
 check('/cb micro off: saved false, ours hidden, Blizzard back', G.AetherBarsDB.microArt is False
       and not E('QuestLogMicroButton.aetherMicro.glyph.shown') and not E('QuestLogMicroButton.aetherMicro.lines[1].shown')
       and E('QuestLogMicroButton.normal.alpha') == 1 and E('QuestLogMicroButton.aetherEdge.alpha') == 1
+      and (L.execute('QuestLogMicroButton.normal:SetAlpha(1)') or E('QuestLogMicroButton.normal.alpha') == 1)
       and not E('CharacterMicroButton.aetherMicro.head.shown') and E('MicroButtonPortrait.alpha') == 1)
 G.AetherBars_MicroArtCommand('on', lambda s: out.append(s))
 check('/cb micro on: setting cleared, flat again', G.AetherBarsDB.microArt is None
       and E('QuestLogMicroButton.aetherMicro.glyph.shown') and E('QuestLogMicroButton.normal.alpha') == 0)
 out.clear(); G.AetherBars_MicroArtCommand('probe', lambda s: out.append(s))
-check('probe: one line per button, names the glyph', len(out) == 12 and any('QuestLogMicroButton -> quest' in s for s in out)
+check('probe: one line per button, incl. unknown micro-menu buttons', len(out) == 14
+      and any("ForeverNewMicroButton -> Blizzard's look" in s for s in out) and any('QuestLogMicroButton -> quest' in s for s in out)
       and any("EJMicroButton -> Blizzard's look" in s for s in out))
 
 media = os.path.join(ROOT, 'AetherHub', 'Media', 'micro')

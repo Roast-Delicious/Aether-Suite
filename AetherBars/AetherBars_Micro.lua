@@ -17,6 +17,7 @@ AetherBars_MicroKinds = {
     SpellbookMicroButton = "book", PlayerSpellsMicroButton = "book",
     TalentMicroButton = "talents",
     AchievementMicroButton = "achieve",
+    LegacyMicroButton = "achieve",   -- WoW Forever's "Legacy" (Y): the visible shield button (Dec 3 /fstack)
     QuestLogMicroButton = "quest",
     GuildMicroButton = "guild", SocialsMicroButton = "guild",
     LFDMicroButton = "lfg", LFGMicroButton = "lfg", GroupFinderMicroButton = "lfg",
@@ -58,8 +59,21 @@ local function Buttons()
         local b = _G[n]
         if b and not seen[b] then seen[b] = true; list[#list + 1] = b end
     end
+    -- Anything else in the micro menu (Forever adds its own buttons, like
+    -- Legacy): listed by the probe even when we don't know its name yet.
+    for _, holder in ipairs({ _G.MicroMenu, _G.MicroMenuContainer }) do
+        if holder and holder.GetChildren and not (holder.IsForbidden and holder:IsForbidden()) then
+            for _, c in ipairs({ holder:GetChildren() }) do
+                if c.IsObjectType and c:IsObjectType("Button") and not seen[c] then
+                    seen[c] = true; list[#list + 1] = c
+                end
+            end
+        end
+    end
     return list
 end
+
+local Fade   -- below
 
 -- Our pieces for one button, made once.
 local function Make(b, kind)
@@ -90,18 +104,41 @@ local function Make(b, kind)
     b.aetherMicro = m
     -- Pressed (or its window open): a lighter tile, the glyph a pixel down.
     if b.SetButtonState then
-        hooksecurefunc(b, "SetButtonState", function() AetherBars_UpdateMicroButton(b) end)
+        hooksecurefunc(b, "SetButtonState", function() if On() then Fade(b, m) end; AetherBars_UpdateMicroButton(b) end)
     end
-    b:HookScript("OnMouseDown", function() m.down = true; AetherBars_UpdateMicroButton(b) end)
-    b:HookScript("OnMouseUp", function() m.down = false; AetherBars_UpdateMicroButton(b) end)
+    local function Again() if On() then Fade(b, m) end end
+    b:HookScript("OnMouseDown", function() m.down = true; Again(); AetherBars_UpdateMicroButton(b) end)
+    b:HookScript("OnMouseUp", function() m.down = false; Again(); AetherBars_UpdateMicroButton(b) end)
+    b:HookScript("OnEnter", Again)
+    b:HookScript("OnLeave", Again)
     return m
 end
 
 -- Fade Blizzard's pictures (and AetherBars' older socket/edge) on this button.
-local function Fade(b, m)
+-- A faded picture stays faded: if Blizzard sets its alpha again (its pressed
+-- and hover pictures did, Dec 3: the old icon poked through on click), it
+-- goes straight back to 0 in the same moment.
+local function Lock(region)
+    region.aetherLock = true
+    if region.aetherHooked then return end
+    region.aetherHooked = true
+    hooksecurefunc(region, "SetAlpha", function(r, a)
+        if r.aetherLock and not r.aetherSetting and a and a > 0 then
+            r.aetherSetting = true; r:SetAlpha(0); r.aetherSetting = nil
+        end
+    end)
+end
+
+local function Unlock(region)
+    region.aetherLock = nil
+    region.aetherSetting = true; region:SetAlpha(1); region.aetherSetting = nil
+end
+
+Fade = function(b, m)
     for _, region in ipairs({ b:GetRegions() }) do
         if region:IsObjectType("Texture") and not m.ours[region] and not Keep(region, b) then
             if region:GetAlpha() > 0 then region:SetAlpha(0) end
+            Lock(region)
             m.hidden[region] = true
         end
     end
@@ -109,7 +146,7 @@ local function Fade(b, m)
     -- (the 3D head replaces it; turning the look off brings it back).
     if m.kind == "portrait" then
         local p = b.Portrait or _G.MicroButtonPortrait
-        if p and p.SetAlpha then p:SetAlpha(0); m.hidden[p] = true end
+        if p and p.SetAlpha then p:SetAlpha(0); Lock(p); m.hidden[p] = true end
     end
 end
 
@@ -134,6 +171,9 @@ local function Head(b, m)
     h:RegisterUnitEvent("UNIT_PORTRAIT_UPDATE", "player")
     h:SetScript("OnEvent", h.Refresh)
     h:SetScript("OnShow", h.Refresh)
+    -- The model loads a moment after SetUnit; a zoom set before that is
+    -- dropped (1.16.1 showed the whole body). Set it again once it's in.
+    h:SetScript("OnModelLoaded", function(self) self:SetPortraitZoom(PORTRAIT_ZOOM) end)
     m.head = h
     h:Refresh()
     return h
@@ -177,7 +217,7 @@ function AetherBars_UpdateMicroArt()
                     for _, x in ipairs(b.aetherEdge.lines or {}) do x:SetAlpha(0) end
                 end
             else
-                for region in pairs(m.hidden) do region:SetAlpha(1) end
+                for region in pairs(m.hidden) do Unlock(region) end
                 wipe(m.hidden)
                 if b.aetherEdge then
                     b.aetherEdge:SetAlpha(1)

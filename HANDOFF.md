@@ -3607,3 +3607,17 @@ changes).
     or MicroButtonPortrait); off brings it back.
   * Ask: does the head fit with ears (tune PORTRAIT_ZOOM), shield and Shop
     flat with pips.
+- Dec 3 12:03-12:09 USER (1.16.1 video): old icon pokes through on hover/
+  click; Legacy (Y) still Blizzard's shield; portrait = whole body.
+  /fstack: the visible button is LegacyMicroButton (Forever-only;
+  AchievementMicroButton exists but hidden; pip = .NotificationOverlay).
+- RELEASE AetherBars 1.16.2:
+  * LegacyMicroButton -> "achieve" (shield).
+  * Buttons() also walks MicroMenu / MicroMenuContainer children, so the
+    probe lists unknown Forever buttons ("-> Blizzard's look").
+  * Faded regions LOCKED: hooksecurefunc(region, "SetAlpha") puts alpha
+    back to 0 at once (aetherLock / aetherSetting guard); Fade re-runs on
+    OnMouseDown/Up, OnEnter/Leave, SetButtonState. Off: Unlock -> alpha 1.
+  * Head: OnModelLoaded sets SetPortraitZoom again (zoom before the model
+    loaded was dropped -> whole body).
+  * Ask: Legacy flat with pip; no pop-through; head fits with ears.
