@@ -412,7 +412,7 @@ BUILDERS.Map = function(p)
         AddCheck(p, "Quest shields on the continent map",
             function() return db().badges ~= false end,
             function(v) Run("AETHERCOORDS", "badges " .. (v and "on" or "off")) end,
-            nil, nil, nil, "A shield on each zone: gold = ready to turn in, navy = in progress, white = quests you can pick up there (within 2 levels). Hover for each quest's level and Elite or Dungeon tags; click for the zone's map.")
+            nil, nil, nil, "A shield on each zone: gold = ready to turn in, blue = in progress, white = quests you can pick up there (within 2 levels). Hover for each quest's level and Elite or Dungeon tags; click for the zone's map.")
         AddMore(p, "coords", 1, function()
             AddChoice(p, "Decimal places",
                 { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },

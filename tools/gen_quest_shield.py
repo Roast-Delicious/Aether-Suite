@@ -1,5 +1,5 @@
 # Continent-map quest shield (AetherCoords 1.8.0, user Dec 4 12:06 "go with
-# M"): flat shield with a gold rim, navy rivets, Aether blue panels split by
+# M"; 1.8.1, 12:30: navy panels): flat shield with a gold rim, navy rivets, navy panels split by
 # gold seams, silver-bladed gold-hilted swords crossed behind it, navy
 # outline. Our colours only. The numbers are FontStrings in game.
 # Writes AetherHub/Media/mq_shield.tga (128x128, art in the top-left
@@ -11,6 +11,7 @@ os.chdir(os.path.join(HERE, '..', 'mock'))
 import quest_shield_flat as Q
 from PIL import Image
 Q.PALETTE_ONLY = True
+Q.PANEL, Q.PROG = Q.NAVY, Q.ABLUE      # 12:30: navy panels (the in-progress number is blue, in Lua)
 H = 73
 art = Q.flat_marker(H, (0, 0, 0), False)
 print('art', art.size)

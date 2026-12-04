@@ -693,8 +693,8 @@ end
 -- ==========================================
 -- QUEST COUNTS ON THE CONTINENT MAP (user, Dec 4)
 -- ==========================================
--- One shield per zone at the zone's middle (Dec 4, 12:06: mockup M): gold
--- number top left = ready to turn in, navy top right = in progress, white at
+-- One shield per zone at the zone's middle (Dec 4, 12:06: mockup M; navy
+-- panels 12:30): gold number top left = ready to turn in, blue top right = in progress, white at
 -- the bottom = quests you can pick up there within 2 levels of yours. An
 -- empty panel is zero; 10 or more shows 9+. Hover: each quest with its level
 -- (difficulty colour) and Elite / Dungeon tags. Click: that zone's map.
@@ -740,7 +740,7 @@ local function MakeBadge(canvas)
         return fs
     end
     pin.ready = Num(0.30, 0.33, WP_GOLD)
-    pin.open = Num(0.70, 0.33, WP_NAVY)
+    pin.open = Num(0.70, 0.33, { 0.3, 0.65, 1 })   -- Aether blue on the navy panels (12:30)
     pin.avail = Num(0.50, 0.72, WP_WHITE)
     function pin:Set(z)
         self.zone = z

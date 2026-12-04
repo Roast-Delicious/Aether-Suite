@@ -11,6 +11,7 @@ SILVER = (200, 210, 225); SILVER_D = (150, 160, 176)   # our silver (bag sparkle
 GOLD_D = (214, 140, 0); GOLD_L = (255, 214, 110); BLUE_D = (58, 140, 230)
 EDGE = NAVY + (255,)
 PALETTE_ONLY = True   # user 12:06: M, our colours only
+PANEL = ABLUE; PROG = NAVY   # 12:29 try: navy panels, blue in-progress number
 
 def flat_sword(L, two):
     W = int(L * 0.34); im = Image.new('RGBA', (W, L), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -44,7 +45,7 @@ def flat_shield(h, counts, two=False, S=8):
     col = np.zeros((Hp, Wp, 4), np.uint8)
     col[M] = GOLD + (255,)
     xx = np.arange(Wp)[None, :].repeat(Hp, 0)
-    col[I] = ABLUE + (255,)
+    col[I] = PANEL + (255,)
     if two:
         col[I & (xx < cx)] = BLUE_D + (255,)
         col[M & ~I & (xx < cx)] = GOLD_D + (255,)
@@ -69,7 +70,7 @@ def flat_shield(h, counts, two=False, S=8):
         px, py = c[np.searchsorted(seg, s)]
         d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=NAVY if PALETTE_ONLY else GOLD_L)
     f = F(int(Hp * 0.31), 'Bold')
-    for nm, x, y, cc in ((counts[0], 0.30, 0.33, GOLD), (counts[1], 0.70, 0.33, NAVY), (counts[2], 0.5, 0.72, WHITE)):
+    for nm, x, y, cc in ((counts[0], 0.30, 0.33, GOLD), (counts[1], 0.70, 0.33, PROG), (counts[2], 0.5, 0.72, WHITE)):
         if nm > 0:
             d.text((Wp * x, Hp * y), str(nm) if nm < 10 else '9+', font=f, fill=cc, anchor='mm')
     # dark outline around the whole shield

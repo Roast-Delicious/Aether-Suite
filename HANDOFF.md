@@ -3740,3 +3740,10 @@ changes).
   * Ask in game: shield size and spots on the continent, the white counts
     (too many?), tooltip tags on a real elite/dungeon quest, Not now,
     the x on directions, the 30/40 yard clearing.
+
+- RELEASE AetherCoords 1.8.1, AetherHub 1.34.2 (Dec 4, 12:30 "go"): the
+  quest shield's panels are navy (mock/quest_shield_navy.py, user: "I like
+  that a lot"); the in-progress number is Aether blue (0.3, 0.65, 1)
+  instead of navy. gen_quest_shield sets Q.PANEL/Q.PROG; mq_shield.tga
+  regenerated. Hub tooltip + Reference say blue. Stamps 12:35 (the 12:45
+  ones were ahead of the clock).

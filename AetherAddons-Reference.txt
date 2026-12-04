@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 4, 2026 (12:45)
+Last updated: December 4, 2026 (12:35)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -268,9 +268,10 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     to the NPC it leads to. Stars are faded so town and NPC icons show
     through them; point at one and it turns solid, with its details.
   - Quest shields on the continent map: each zone with quests for you
-    shows a small shield, crossed swords behind it, at its middle:
+    shows a small navy shield, crossed swords behind it, at its
+    middle:
       gold number (top left)   quests ready to turn in
-      navy number (top right)  quests still in progress
+      blue number (top right)  quests still in progress
       white number (bottom)    quests you can pick up there, within
                                2 levels of yours
     An empty panel means none; 10 or more shows 9+. Quests count under
