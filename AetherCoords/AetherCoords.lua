@@ -60,6 +60,7 @@ local defaults = {
     decimals = 1,     -- 0, 1 or 2 decimal places
     minimap  = true,  -- show the readout under the minimap
     popup    = true,  -- show the cursor popup on the world map
+    badges   = true,  -- quest counts per zone on the continent map (Dec 4)
     -- saved position of the minimap readout (nil = under the minimap)
 }
 local db
@@ -689,6 +690,138 @@ local function TopLevel(canvas)
     return math.min(top + 25, 9000)
 end
 
+-- ==========================================
+-- QUEST COUNTS ON THE CONTINENT MAP (user, Dec 4)
+-- ==========================================
+-- One badge per zone with quests in your journal, at the zone's middle:
+-- a gold "?" + how many are ready to turn in, a "..." + how many are still
+-- open (the journal's own icons). Hover: the quests. Click: that zone's map.
+-- Counted by the journal's zone headers (AetherLedger_API.JournalZones);
+-- dungeons on the zone with their entrance.
+local zoneBadges = {}
+local BADGE_H = 18
+local badgesReadAt = -10      -- reading the journal opens/closes collapsed zones: its own events are ignored for a moment
+local function BadgeIcon(pin, kind)
+    local holder = CreateFrame("Frame", nil, pin)
+    holder:SetSize(BADGE_H - 4, BADGE_H - 4)
+    local disc = holder:CreateTexture(nil, "ARTWORK", nil, 0); disc:SetAllPoints(); disc:SetTexture(WP_MEDIA .. "trk_disc")
+    disc:SetVertexColor(WP_NAVY[1], WP_NAVY[2], WP_NAVY[3], 1)
+    local ring = holder:CreateTexture(nil, "ARTWORK", nil, 1); ring:SetAllPoints(); ring:SetTexture(WP_MEDIA .. "trk_ring")
+    ring:SetVertexColor(WP_GOLD[1], WP_GOLD[2], WP_GOLD[3], 1)
+    if kind == "ready" then
+        local q = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        if AetherSetFont then AetherSetFont(q, "Bold", 9) end
+        q:SetPoint("CENTER", 0, 0); q:SetTextColor(WP_GOLD[1], WP_GOLD[2], WP_GOLD[3]); q:SetText("?")
+    else
+        local d = holder:CreateTexture(nil, "OVERLAY"); d:SetAllPoints(); d:SetTexture(WP_MEDIA .. "trk_dots")
+        d:SetVertexColor(WP_GOLD[1], WP_GOLD[2], WP_GOLD[3], 1)
+    end
+    holder.count = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    if AetherSetFont then AetherSetFont(holder.count, "Bold", 11) end
+    holder.count:SetTextColor(1, 1, 1)
+    return holder
+end
+local function MakeBadge(canvas)
+    local pin = CreateFrame("Button", nil, canvas)
+    pin.isAetherPin = true
+    pin:SetHeight(BADGE_H)
+    local bg = pin:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(WP_NAVY[1], WP_NAVY[2], WP_NAVY[3], 0.92)
+    for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+                         { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
+        local l = pin:CreateTexture(nil, "BORDER"); l:SetColorTexture(0.3, 0.7, 1, 1)
+        l:SetPoint(e[1]); l:SetPoint(e[2])
+        if e[3] then l:SetHeight(1) else l:SetWidth(1) end
+    end
+    pin.ready = BadgeIcon(pin, "ready")
+    pin.open = BadgeIcon(pin, "open")
+    function pin:Set(z)
+        self.zone = z
+        local x = 3
+        for _, part in ipairs({ { self.ready, #z.ready }, { self.open, #z.open } }) do
+            local icon, n = part[1], part[2]
+            icon:SetShown(n > 0); icon.count:SetShown(n > 0)
+            if n > 0 then
+                icon:ClearAllPoints(); icon:SetPoint("LEFT", self, "LEFT", x, 0)
+                icon.count:SetText(n)
+                icon.count:ClearAllPoints(); icon.count:SetPoint("LEFT", icon, "RIGHT", 3, 0)
+                x = x + (BADGE_H - 4) + 3 + math.max(8, icon.count:GetStringWidth()) + 6
+            end
+        end
+        self:SetWidth(x - 2)
+    end
+    pin:RegisterForClicks("LeftButtonUp")
+    pin:SetScript("OnClick", function(self)
+        if self.zone and WorldMapFrame and WorldMapFrame.SetMapID then WorldMapFrame:SetMapID(self.zone.map) end
+    end)
+    pin:SetScript("OnEnter", function(self)
+        local z = self.zone; if not z then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(z.name, WP_GOLD[1], WP_GOLD[2], WP_GOLD[3])
+        if #z.ready > 0 then
+            GameTooltip:AddLine("Ready to turn in:", 0.3, 0.65, 1)
+            for _, t in ipairs(z.ready) do GameTooltip:AddLine("  " .. t, 1, 1, 1) end
+        end
+        if #z.open > 0 then
+            GameTooltip:AddLine("In progress:", 0.3, 0.65, 1)
+            for _, t in ipairs(z.open) do GameTooltip:AddLine("  " .. t, 1, 1, 1) end
+        end
+        GameTooltip:AddLine("Click: open this zone's map", 0.59, 0.61, 0.67)
+        GameTooltip:Show()
+    end)
+    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return pin
+end
+local function IsContinent(mapID)
+    local info = mapID and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    local continent = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
+    return info and info.mapType == continent
+end
+local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
+    local used = 0
+    local api = AetherLedger_API
+    if db.badges ~= false and api and api.JournalZones and IsContinent(mapID) then
+        badgesReadAt = GetTime and GetTime() or 0
+        for _, z in ipairs(api.JournalZones()) do
+            if #z.ready + #z.open > 0 then
+                local x, y = OnMap({ map = z.map, x = 0.5, y = 0.5 }, mapID)
+                if x then
+                    used = used + 1
+                    local pin = zoneBadges[used] or MakeBadge(canvas)
+                    zoneBadges[used] = pin
+                    pin:Set(z)
+                    pin:SetScale(pinScale)
+                    pin:SetFrameLevel(level)
+                    pin:ClearAllPoints()
+                    pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale, -y * h / pinScale)
+                    pin:Show()
+                end
+            end
+        end
+    end
+    for i = used + 1, #zoneBadges do zoneBadges[i]:Hide() end
+end
+AetherCoords_ZoneBadges = zoneBadges     -- for tests
+
+-- Your journal changed while the map is open: count again (once, shortly).
+local badgeEvents = CreateFrame("Frame")
+for _, e in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "UNIT_QUEST_LOG_CHANGED" }) do
+    pcall(badgeEvents.RegisterEvent, badgeEvents, e)
+end
+local badgePending = false
+local BADGE_EVENTS = { QUEST_ACCEPTED = true, QUEST_REMOVED = true, QUEST_TURNED_IN = true, UNIT_QUEST_LOG_CHANGED = true }
+badgeEvents:SetScript("OnEvent", function(_, event, unit)
+    if not BADGE_EVENTS[event] or not C_Timer then return end
+    if event == "UNIT_QUEST_LOG_CHANGED" and unit ~= "player" then return end
+    if (GetTime and GetTime() or 0) - badgesReadAt < 1 then return end
+    if badgePending or not (WorldMapFrame and WorldMapFrame:IsShown()) then return end
+    badgePending = true
+    C_Timer.After(0.3, function()
+        badgePending = false
+        waypointsDirty = true
+        if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
+    end)
+end)
+
 LayoutWorldPins = function()
     local wm = WorldMapFrame
     local sc = wm and wm.ScrollContainer
@@ -737,6 +870,7 @@ LayoutWorldPins = function()
         end
     end
     for i = used + 1, #routeWorldPins do routeWorldPins[i]:Hide() end
+    LayoutBadges(canvas, mapID, pinScale, level - 1, w, h)
 end
 
 -- Minimap pins: follow you, turn with "Rotate Minimap", scale with zoom.
@@ -1015,6 +1149,10 @@ SlashCmdList.AETHERCOORDS = function(input)
     elseif cmd == "popup" then
         db.popup = (val ~= "off")
         Print("Map cursor popup " .. (db.popup and "on" or "off"))
+    elseif cmd == "badges" then
+        db.badges = (val ~= "off"); waypointsDirty = true
+        if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
+        Print("Quest counts on the continent map " .. (db.badges and "on" or "off"))
     elseif cmd == "defaults" then
         -- settings back to how they started; waypoints and the readout's spot are kept
         for k, v in pairs(defaults) do db[k] = v end
@@ -1028,6 +1166,7 @@ SlashCmdList.AETHERCOORDS = function(input)
         print("  /mc decimals 0-2     coordinate precision (now " .. db.decimals .. ")")
         print("  /mc minimap on|off   readout under the minimap")
         print("  /mc popup on|off     cursor popup on the world map")
+        print("  /mc badges on|off    quest counts per zone on the continent map")
         print("  /mc reset            move the readout back under the minimap")
         print("  /mc defaults         settings back to their defaults (waypoints kept)")
         print("  Shift-drag the readout to move it.")

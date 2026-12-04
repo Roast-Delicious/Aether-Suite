@@ -409,6 +409,10 @@ BUILDERS.Map = function(p)
             function() return db().popup end,
             function(v) Run("AETHERCOORDS", "popup " .. (v and "on" or "off")) end,
             nil, nil, nil, "The map spot under your mouse, shown on the world map.")
+        AddCheck(p, "Quest counts on the continent map",
+            function() return db().badges ~= false end,
+            function(v) Run("AETHERCOORDS", "badges " .. (v and "on" or "off")) end,
+            nil, nil, nil, "Each zone with quests in your journal: how many are ready to turn in (?) and how many are still open. Hover for the list, click for the zone's map.")
         AddMore(p, "coords", 1, function()
             AddChoice(p, "Decimal places",
                 { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },
@@ -531,7 +535,7 @@ BUILDERS.Quests = function(p)
             function() return api().Suggesting and api().Suggesting() end,
             function(v) Run("AETHERLEDGER", v and "suggest on" or "suggest off") end, nil, nil, nil,
             "A small window shows your route (the next three hubs) with a Go button for directions.")
-        AddCheck(p, "Number your next three quest hubs on the map",
+        AddCheck(p, "Number your quest stops on the map",
             function() return (AetherLedgerDB or {}).routeMarkers ~= false end,
             function(v) Run("AETHERLEDGER", "markers " .. (v and "on" or "off")) end, nil, nil, nil,
             "Gold numbers 1, 2 and 3 on the world map; hub 1 on your minimap too (on its edge when it's further away). Click one for directions.")
@@ -544,19 +548,53 @@ BUILDERS.Quests = function(p)
             InterestCheck(p, "skinning", 0, true); InterestCheck(p, "rankUps", 210)
         end, "What to suggest")
         AddMore(p, "route", nil, function()
-            -- Your route (Nov 28, design "A"): the next three quest hubs, with the
-            -- travel between them; Go on the first stop away from you.
-            local ROUTE_H = 196                            -- room for three stops (rows hide when fewer)
+            -- Your quest stops (Dec 4; was "the next three hubs" since Nov 28): every
+            -- hub in your zone with quests at your level, in the order you pick
+            -- (Nearest / Most quests). Go on any stop makes it your next one.
+            -- The list stays put until Plan Again.
+            local ROWS, ROUTE_H = 5, 5 * 62 + 30          -- rows hide when fewer
+            local orderBtns = {}
+            local Fill
+            local label = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+            label:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
+            label:SetTextColor(0.59, 0.61, 0.67)
+            label:SetText("Order:")
+            local prevBtn
+            for _, o in ipairs({ { "nearest", "Nearest" }, { "most", "Most Quests" } }) do
+                local b = AetherButton(p)
+                b:SetText(o[2])
+                b:SetSize(math.max(80, b:GetFontString():GetStringWidth() + 24), 20)
+                if prevBtn then b:SetPoint("LEFT", prevBtn, "RIGHT", 6, 0) else b:SetPoint("LEFT", label, "RIGHT", 8, 0) end
+                b.mode = o[1]
+                Tip(b, o[1] == "nearest" and "Closest stop first, then the closest from there."
+                    or "The stop with the most quests at your level first.")
+                b:SetScript("OnClick", function(self)
+                    if api().SetOrder then Fill(api().SetOrder(self.mode)) end
+                end)
+                orderBtns[#orderBtns + 1] = b
+                prevBtn = b
+            end
+            local function ShowOrder()
+                local mode = api().Order and api().Order() or "nearest"
+                for _, b in ipairs(orderBtns) do
+                    local fs = b:GetFontString()
+                    if b.mode == mode then fs:SetTextColor(1, 0.69, 0) else fs:SetTextColor(1, 1, 1) end
+                end
+            end
+            p.y = p.y - 30
             local steps
             if AetherLedger_Planner and AetherLedger_Planner.NewSteps then
                 steps = AetherLedger_Planner.NewSteps(p, false, function(row)
                     local go = AetherButton(row, nil, true)
                     go:SetSize(60, 22)
                     go:SetText("Go")
-                    Tip(go, "Waypoint on this hub's main quest giver, plus step-by-step directions.")
-                    go:SetScript("OnClick", function(self) if api().GoStop then api().GoStop(self.stop or 1) end end)
+                    Tip(go, "Make this your next stop: waypoint on its main quest giver, plus step-by-step directions.")
+                    go:SetScript("OnClick", function(self)
+                        if api().GoStop then api().GoStop(self.stop or 1) end
+                        if Fill and api().Route then Fill(api().Route()) end
+                    end)
                     return go
-                end)
+                end, ROWS)
                 steps:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 4)
                 steps:SetPoint("RIGHT", p, "RIGHT", -8, 0)
             end
@@ -568,13 +606,14 @@ BUILDERS.Quests = function(p)
             again:SetText("Plan Again")
             again:SetSize(math.max(90, again:GetFontString():GetStringWidth() + 24), 22)
             again:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y)
-            Tip(again, "Works out your route again (it also updates by itself as you quest, level and travel).")
+            Tip(again, "Builds your quest stops again from where you are. Until you press this the list stays put: finished stops just drop off.")
             local est = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
             est:SetPoint("RIGHT", p, "RIGHT", -12, 0)
             est:SetPoint("TOP", again, "TOP", 0, -5)
             est:SetTextColor(0.59, 0.61, 0.67)
             est:SetText("Levels are estimates")
-            local function Fill(route)
+            Fill = function(route)
+                ShowOrder()
                 local has = route and route[1] ~= nil
                 if steps then steps:SetShown(has); if has then steps:SetRoute(route) end end
                 empty:SetShown(not has)

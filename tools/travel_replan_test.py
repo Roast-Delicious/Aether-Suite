@@ -1,0 +1,79 @@
+# Directions re-plan when you leave the route (AetherLedger, Dec 4): the user,
+# in Stormwind, saw a route that started at the Ashenvale flight master (planned
+# earlier on Kalimdor, kept after a portal). Now: another continent than the
+# route expects -> plan again; a flight not taken at the planned flight master
+# -> plan again on landing; a failed request closes the old window.
+import lupa.lua51 as l, sys
+L = l.LuaRuntime(unpack_returned_tuples=True)
+L.execute(r'''
+OUT={}; print=function(m) OUT[#OUT+1]=tostring(m) end
+local function Obj() return setmetatable({shown=false}, {__index=function(t,k)
+  if k=="Show" then return function(s) s.shown=true end end
+  if k=="Hide" then return function(s) s.shown=false end end
+  if k=="IsShown" then return function(s) return s.shown end end
+  if k=="SetText" then return function(s,x) s.text=x end end
+  if k=="GetText" then return function(s) return s.text end end
+  if k=="GetStringHeight" or k=="GetStringWidth" or k=="GetWidth" or k=="GetHeight" then return function() return 14 end end
+  if k=="CreateFontString" or k=="CreateTexture" then return function() return Obj() end end
+  if type(k)=="string" and k:match("^%u") then return function() end end
+  return nil end}) end
+CreateFrame=function(_, name) local o=Obj(); if name then _G[name]=o end; o.RegisterEvent=function() end; o.SetScript=function(s,n,fn) s[n]=fn end; return o end
+UIParent=Obj(); UISpecialFrames={}; tinsert=table.insert
+C_Timer={After=function(t,fn) end, NewTicker=function() return {} end}
+GetTime=function() return 0 end
+UnitFactionGroup=function() return "Alliance" end
+TAXI=false; UnitOnTaxi=function() return TAXI end
+-- fake world: map -> { continent, north edge, west edge, size in yards }
+WORLD={[101]={1,0,0,6000},[102]={1,0,-6000,6000},[201]={0,0,0,6000}}
+NAMES={[101]="Zone A",[102]="Zone B",[201]="Other Continent"}
+CreateVector2D=function(x,y) return {x=x,y=y,GetXY=function(s) return s.x,s.y end} end
+PLAYER={map=101,x=0.10,y=0.50}
+C_Map={GetMapInfo=function(m) return {name=NAMES[m] or ("Zone"..m), mapType=3, parentMapID=1414} end,
+  GetBestMapForUnit=function() return PLAYER.map end,
+  GetPlayerMapPosition=function(m) return CreateVector2D(PLAYER.x,PLAYER.y) end,
+  GetWorldPosFromMapPos=function(m,v) local w=WORLD[m]; if not w then return nil end
+     return w[1], {x=w[2]-v.y*w[4], y=w[3]-v.x*w[4]} end,
+  GetMapChildrenInfo=function() return {} end}
+-- two known flight masters: A where you start, B near the destination
+FMS={ {name="Ann", map=101, x=0.12, y=0.50, known=true}, {name="Bea", map=102, x=0.90, y=0.50, known=true} }
+AetherPathfinder_API={FlightMasters=function() local t={} for i,f in ipairs(FMS) do t[i]={name=f.name,map=f.map,x=f.x,y=f.y,known=f.known} end return t end}
+''')
+L.execute(open('/home/claude/aether-suite/AetherLedger/AetherLedger_Travel.lua').read())
+L.execute('REPLANS={}; AetherLedger_Travel.debug=function(m) REPLANS[#REPLANS+1]=m end')
+ok = True
+def expect(name, got, want):
+    global ok; good = got == want; ok &= good
+    print(("ok   " if good else "FAIL ") + name + ("" if good else "   got %r, want %r" % (got, want)))
+W = 'AetherLedgerTravel'
+DEST = '{ name = "Gus", map = 102, x = 0.92, y = 0.50 }'
+
+# a route on continent 1: walk to Ann, fly to Bea, walk
+L.execute('AetherLedger_Travel.Start(%s)' % DEST)
+expect("planned: the window shows", L.eval(W + '.shown'), True)
+first = L.eval('#REPLANS')
+# a portal to another continent (the user's case): plan again from there
+L.execute('PLAYER.map = 201; PLAYER.x = 0.5; AetherLedger_Travel.Update()')
+expect("on another continent than the route expects: planned again", L.eval('REPLANS[%d + 1]' % first), "replan: continent")
+expect("...no way from there: the OLD route closes (not left on screen)", L.eval(W + '.shown'), False)
+expect("...and chat says why", any('no directions' in str(L.eval('OUT[%d]' % i)) for i in range(1, L.eval('#OUT') + 1)), True)
+
+# a failed request closes an open window too
+L.execute('PLAYER.map = 101; PLAYER.x = 0.10; AetherLedger_Travel.Start(%s)' % DEST)
+expect("back on continent 1: a route again", L.eval(W + '.shown'), True)
+L.execute('AetherLedger_Travel.Start({ name = "Nowhere", map = 999, x = 0.5, y = 0.5 })')
+expect("a request that fails closes the old window", L.eval(W + '.shown'), False)
+
+# a flight taken somewhere else than the planned flight master -> plan again on landing
+L.execute('REPLANS = {}; PLAYER.map = 101; PLAYER.x = 0.10; AetherLedger_Travel.Start(%s)' % DEST)
+L.execute('PLAYER.x = 0.60; TAXI = true; AetherLedger_Travel.Update()')    # 2,900 yd from Ann, in the air
+expect("in the air, but not from Ann: no re-plan yet", L.eval('#REPLANS'), 0)
+L.execute('PLAYER.x = 0.70; TAXI = false; AetherLedger_Travel.Update()')
+expect("...landed: planned again from where you are", L.eval('REPLANS[1]'), "replan: landed off the route")
+
+# the planned flight: no re-plan
+L.execute('REPLANS = {}; PLAYER.map = 101; PLAYER.x = 0.12; AetherLedger_Travel.Start(%s)' % DEST)
+L.execute('TAXI = true; AetherLedger_Travel.Update()')
+L.execute('PLAYER.map = 102; PLAYER.x = 0.90; TAXI = false; AetherLedger_Travel.Update()')
+expect("boarded at Ann and landed at Bea: the route goes on, no re-plan", L.eval('#REPLANS'), 0)
+expect("...window still open for the last walk", L.eval(W + '.shown'), True)
+print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 3, 2026 (18:30)
+Last updated: December 4, 2026 (10:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -43,10 +43,10 @@ AETHERHUB, TAB BY TAB
       faction, minimap markers.
 
   Quests & Mobs
-    Route: suggest your next quest hub, number your next three hubs on
-      the map, Show Route Now. Folded below:
-      what to suggest, your route (next three hubs with Go), class and
-      profession quests, your professions.
+    Route: suggest your quest stops, number them on the map, Show
+      Route Now. Folded below: what to suggest, your quest stops (with
+      Nearest / Most Quests and Go), class and profession quests, your
+      professions.
     Quest tracker: click a quest's icon for directions, a quest's
       rewards when you point at it, Clean Up Quest Log. More options:
       keep the tracker on your zone, its Aether look, tooltips left of
@@ -267,6 +267,15 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     clears itself when you reach it, or when you talk to the NPC it
     leads to. Stars are faded so town and NPC icons show through them;
     point at one and it turns solid, with its details.
+  - Quest counts on the continent map: each zone with quests in your
+    journal shows a small badge at its middle: a gold "?" with how many
+    are ready to turn in, and "..." with how many are still open (the
+    journal's own icons). Quests count under their journal zone;
+    dungeon quests count on the zone with the dungeon's entrance. Point
+    at a badge for the list; click it for that zone's map. Collapsed
+    zones in your journal are read too (they stay collapsed). Turn it
+    off with "Quest counts on the continent map" (Map & Waypoints) or
+    /mc badges off.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
   - Commands: /mc decimals 0-2, minimap on|off, popup on|off, reset,
@@ -390,30 +399,30 @@ AetherLedger - where to quest, train and skin next             /ledger
   out which ones you could pick up right now: near your level, right
   for your race, class and faction, with any earlier quests in the
   chain already done.
-  - Your route: your next three quest hubs (a town or camp where
-    several quest givers stand), planned so you go from chain to chain
-    with as little travel as possible. Each hub is rated by how much
-    you'd level per minute there: its quests (estimated from their
-    level), minus the time to get there and to reach their objectives.
-    You stay where you are until your hub is nearly used up. The next
-    stops are planned as if you'd done the ones before, so follow-up
-    quests open up, and a quest that's handed in somewhere else pulls
-    the route that way. Elite quests take longer but still count, and
-    are labeled. The levels are estimates (quest XP isn't in the data).
-    Every quest that isn't gray for you counts (the yellow "!" ones),
-    lower ones for a bit less XP.
-  - It shows on AetherHub's Quests & Mobs page (Your route): numbered
-    stops on a line, "Now" for where you are, then "Next" and "Then",
-    each with its quests, elites (purple), quests to turn in (blue) and
-    about how many levels; between them, how you get there and about
-    how long ("Boat to Booty Bay, fly to Sentinel Hill, ~7 min"). Go
-    sits on the first stop away from you. Plan Again works it out
-    again (it also updates by itself as you quest, level and travel).
-  - When your hub is nearly done, a small window shows the route the same
-    way: "Ratchet is nearly done for your level. Your route:", with Show
-    Route (opens the Hub page), Go to <next hub>, and Not now. It comes up
-    once per next hub and level. The same window also mentions rank-ups
-    due and quests that turned gray, and lists new class or profession
+  - Your quest stops: every quest hub (a town or camp where several
+    quest givers stand) in your zone that has quests at your level
+    (within 2 levels of yours), plus the places your journal's quests
+    are handed in. You finish your zone first: only when it has nothing
+    left at your level does the list move on, to the zone with the most
+    quests at your level. Travel time is shown for every stop but never
+    decides anything. Elite quests are labeled. The levels are estimates
+    (quest XP isn't in the data).
+  - It shows on AetherHub's Quests & Mobs page (Your quest stops): each
+    stop with its quests, elites (purple), quests to turn in (blue),
+    quests in progress, about how many levels, and how you get there
+    from where you are and about how long ("Boat to Booty Bay, fly to
+    Sentinel Hill, ~7 min"). Order: Nearest (the closest stop, then the
+    closest from there) or Most Quests (the busiest stop first). Go on
+    any stop makes it your next stop (gold in the list). The list stays
+    put: stops you've emptied drop off, but nothing new is added and
+    nothing is re-ordered until you press Plan Again (or the list runs
+    out). /ledger order nearest or /ledger order most.
+  - When your zone is used up, a small window shows the next zone's
+    stops the same way: "Duskwood is done for your level. Quest stops in
+    Redridge Mountains:", with Show Route (opens the Hub page), Go to
+    <stop>, and Not now. It comes up once per new zone. The same
+    window also mentions rank-ups due and quests that turned gray, and
+    lists new class or profession
     quests, each with its own Go button. Show Route Now (or /ledger check)
     lists all of them again, not only new ones. Clean up opens the
     gray-quest window. Drag the window (or the cleanup or directions
@@ -437,7 +446,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     you can use is tagged BEST FOR YOU; when nothing beats your gear,
     the one that sells best is marked instead. Enchants on your own gear
     count, so you see what you'd lose.
-  - Numbered markers: your next three hubs show as 1, 2 and 3 on the
+  - Numbered markers: your first three stops show as 1, 2 and 3 on the
     world map (navy discs with gold numbers; 1 is bigger and glows), and
     hub 1 on your minimap too, on its edge when it's further away.
     Click a marker for directions there; right-click one to remove it
@@ -446,8 +455,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     icons under them show; point at one and it turns solid, with the
     hub's quests, hand-ins, levels and the next leg of the trip. Only
     a marker's middle takes the mouse, so icons around it stay easy to
-    point at. Turn them all off with "Number your
-    next three quest hubs on the map" (Quests & Mobs) or /ledger markers.
+    point at. Turn them all off with "Number your quest stops on the
+    map" (Quests & Mobs) or /ledger markers.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
     the most of your quests, and opens a small directions window:
     the zeppelin or boat to take, the flight master to fly from (one
@@ -465,6 +474,11 @@ AetherLedger - where to quest, train and skin next             /ledger
     and their name flash in big letters in the upper middle of the
     screen, the waypoint comes off your map and the window closes. Its
     x closes it early (the waypoint stays).
+  - Directions plan again by themselves when you leave their route: a
+    portal, hearthstone or boat that takes you to another continent,
+    or a flight you didn't take at the flight master they named (on
+    landing). If a new request can't find a way, the old directions
+    close (they used to stay up), and chat says why.
   - Quest givers on the move (61 quests, like Cork and Rigger
     Gizelton's caravan in Desolace) say "on the move" in the lists
     and the directions window. The walk aims at the nearest point of

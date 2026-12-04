@@ -204,6 +204,7 @@ local function CollectQuestLog(keepHeaders)
     return quests
 end
 
+
 -- ==========================================
 -- SNAPSHOT
 -- ==========================================
@@ -279,6 +280,7 @@ local MIN_SCORE = 4                   -- a zone needs at least this much to be s
 local completed      -- set of completed quest IDs
 local lastReport     -- result of the last check, for /ledger zones and AetherHub
 local lastRoute      -- the quest route (AetherLedger_Planner), worked out with each check
+local replanAsked = false   -- Plan Again: build the stop list from scratch on the next check
 local routeError
 local RankUpText     -- below
 
@@ -347,6 +349,76 @@ local function ZoneByName(name)
         end
     end
     return name and zoneByName[name]
+end
+
+-- ==========================================
+-- JOURNAL BY ZONE (user, Dec 4: counts on the continent map)
+-- ==========================================
+-- Your journal's quests grouped by its zone headers: { map, name, ready =
+-- { titles }, open = { titles } }. Collapsed zones hide their quests from
+-- addons, so they're opened for a moment and closed again right away (your
+-- journal looks the same). Dungeon headers count on the zone with the
+-- dungeon's entrance.
+local DUNGEON_ZONE = {
+    ["Ragefire Chasm"] = "Orgrimmar", ["Wailing Caverns"] = "The Barrens", ["The Deadmines"] = "Westfall",
+    ["Deadmines"] = "Westfall", ["Shadowfang Keep"] = "Silverpine Forest", ["Blackfathom Deeps"] = "Ashenvale",
+    ["The Stockade"] = "Stormwind City", ["Stormwind Stockade"] = "Stormwind City", ["Gnomeregan"] = "Dun Morogh",
+    ["Razorfen Kraul"] = "The Barrens", ["Scarlet Monastery"] = "Tirisfal Glades", ["Razorfen Downs"] = "The Barrens",
+    ["Uldaman"] = "Badlands", ["Zul'Farrak"] = "Tanaris", ["Maraudon"] = "Desolace",
+    ["The Temple of Atal'Hakkar"] = "Swamp of Sorrows", ["Sunken Temple"] = "Swamp of Sorrows",
+    ["Blackrock Depths"] = "Searing Gorge", ["Blackrock Spire"] = "Burning Steppes", ["Dire Maul"] = "Feralas",
+    ["Scholomance"] = "Western Plaguelands", ["Stratholme"] = "Eastern Plaguelands",
+    ["Onyxia's Lair"] = "Dustwallow Marsh", ["Molten Core"] = "Burning Steppes", ["Zul'Gurub"] = "Stranglethorn Vale",
+}
+AetherLedger_DungeonZone = DUNGEON_ZONE
+
+local function LogEntry(i)
+    if C_QuestLog and C_QuestLog.GetInfo then
+        local info = C_QuestLog.GetInfo(i)
+        if info then return info.title, info.isHeader, info.isCollapsed end
+    elseif GetQuestLogTitle then
+        local t, _, _, hdr, collapsed = GetQuestLogTitle(i)
+        return t, hdr, collapsed
+    end
+end
+local function LogCount()
+    if C_QuestLog and C_QuestLog.GetNumQuestLogEntries then return C_QuestLog.GetNumQuestLogEntries() or 0 end
+    return GetNumQuestLogEntries and (GetNumQuestLogEntries()) or 0
+end
+
+local function JournalZones()
+    local closed = {}
+    for i = 1, LogCount() do
+        local title, isHeader, isCollapsed = LogEntry(i)
+        if isHeader and isCollapsed and title then closed[title] = true end
+    end
+    local any = next(closed) ~= nil
+    if any then ExpandAllHeaders() end
+    local ok, quests = pcall(CollectQuestLog, true)
+    if any and CollapseQuestHeader then       -- close them again, from the bottom up (indexes stay put)
+        for i = LogCount(), 1, -1 do
+            local title, isHeader = LogEntry(i)
+            if isHeader and title and closed[title] then pcall(CollapseQuestHeader, i) end
+        end
+    end
+    local byMap, list = {}, {}
+    for _, q in ipairs(ok and quests or {}) do
+        if q.zone and q.complete ~= "failed" then
+            local map = ZoneByName(DUNGEON_ZONE[q.zone] or q.zone)
+            if map then
+                local z = byMap[map]
+                if not z then
+                    z = { map = map, name = q.zone, ready = {}, open = {} }
+                    byMap[map] = z; list[#list + 1] = z
+                elseif z.name ~= q.zone and not z.name:find(q.zone, 1, true) then
+                    z.name = z.name .. ", " .. q.zone          -- a zone and its dungeon on one badge
+                end
+                local line = (q.level and q.level > 0) and ("[" .. q.level .. "] " .. q.title) or q.title
+                if q.complete == true then z.ready[#z.ready + 1] = line else z.open[#z.open + 1] = line end
+            end
+        end
+    end
+    return list
 end
 
 -- Quests in your log right now: id -> zone map (if known).
@@ -587,7 +659,19 @@ local function Check(level)
     lastReport = report
     if AetherLedger_Planner then
         local ok, route = pcall(AetherLedger_Planner.Route)
-        lastRoute, routeError = ok and route or nil, (not ok) and route or nil
+        local fresh = ok and route or nil
+        routeError = (not ok) and route or nil
+        -- Dec 4: the list stays put unless you ask (Plan Again): checks only
+        -- trim it (fresh counts, emptied stops drop out), keeping your order
+        -- and your chosen stop.
+        if fresh and lastRoute and not replanAsked and AetherLedger_Planner.Prune then
+            local chosen
+            for _, st in ipairs(lastRoute) do if st.chosen then chosen = st.key end end
+            fresh = AetherLedger_Planner.Prune(lastRoute, fresh)
+            for _, st in ipairs(fresh) do st.chosen = (chosen ~= nil and st.key == chosen) or nil end
+        end
+        replanAsked = false
+        if fresh or not ok then lastRoute = fresh end
         if lastRoute then lastRoute.level, lastRoute.zone = level, current end
         PushMarkers()
     end
@@ -1254,16 +1338,15 @@ local function Suggest(force, level)
     local route = lastRoute
     local routeHeader
     if route and route[1] then
-        local first = route[1]
-        if not first.here then
-            local last = db.shown[key]
-            if force or not (last and last.hub == first.key and last.level == report.level) then
-                db.shown[key] = { hub = first.key, level = report.level }
-                routeHeader = route.hereName and (route.hereName .. " is nearly done for your level. Your route:")
-                    or "Your quest route:"
-            end
-        elseif force then
-            routeHeader = "Your quest route:"
+        -- Dec 4: the list only changes when you ask, or when your zone is used
+        -- up and it moves on: say so once per new zone.
+        local last = db.shown[key]
+        if force then
+            routeHeader = "Your quest stops:"
+        elseif route.moved and not (last and last.zone == route.zone) then
+            db.shown[key] = { zone = route.zone, level = report.level }
+            routeHeader = (route.hereName and (route.hereName .. " is done for your level. ") or "")
+                .. "Quest stops in " .. MapName(route.zone) .. ":"
         end
     elseif force then
         routeHeader = "No quests for your level nearby right now."
@@ -1407,11 +1490,15 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         -- Ledger's own switches (the suggestion interests live in AetherHub)
         AetherLedgerDB.suggest = true
         AetherLedgerDB.routeMarkers = nil
+        AetherLedgerDB.routeOrder = nil
         AetherLedgerDB.rewardCard = nil
         AetherLedgerDB.turnInDirections = nil
         AetherLedgerDB.tooltipSpot = nil
         AetherLedgerDB.learnNotice = nil
         print(PREFIX .. "settings back to their defaults.")
+    elseif cmd == "order nearest" or cmd == "order most" then
+        AetherLedger_API.SetOrder(cmd == "order most" and "most" or "nearest")
+        print(PREFIX .. "quest stops: " .. (cmd == "order most" and "most quests first" or "nearest first"))
     elseif cmd == "status" then
         print(PREFIX .. Status())
     elseif cmd == "zones" then
@@ -1585,7 +1672,17 @@ AetherLedger_API = {
         end
         return lastRoute, routeError
     end,
-    PlanAgain = function() pcall(Check); return lastRoute end,
+    PlanAgain = function() replanAsked = true; pcall(Check); return lastRoute end,
+    -- The continent map's quest counts (AetherCoords draws them, Dec 4).
+    JournalZones = function() local ok, list = pcall(JournalZones); return ok and list or {} end,
+    -- Nearest / Most quests (Dec 4): re-sorts the stops you have, no re-plan.
+    Order = function() return AetherLedger_Planner and AetherLedger_Planner.OrderMode() or "nearest" end,
+    SetOrder = function(mode)
+        Settings().routeOrder = (mode == "most") and "most" or nil
+        if lastRoute and AetherLedger_Planner then AetherLedger_Planner.Sort(lastRoute, Settings().routeOrder or "nearest") end
+        PushMarkers()
+        return lastRoute
+    end,
     -- Class and profession quests you can pick up now (Hub band, Nov 29).
     Special = function()
         if not lastReport or lastReport.level ~= UnitLevel("player") then pcall(Check) end
@@ -1601,6 +1698,8 @@ AetherLedger_API = {
     GoStop = function(i)
         local stop = lastRoute and lastRoute[i]
         if not stop then print(PREFIX .. "no route right now."); return end
+        for _, st in ipairs(lastRoute) do st.chosen = nil end
+        stop.chosen = true                          -- your pick (Dec 4): gold in the list
         local db = Settings()
         local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
         if AetherCoords_API then

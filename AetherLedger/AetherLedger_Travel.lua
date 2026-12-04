@@ -77,6 +77,7 @@ local TRANSPORTS = {
       a = { "Zephras Isle", 65.8, 83.8, "the Alliance skydock in Valanaar", "Valanaar" },
       b = { 1416, 12.8, 51.2, "the skyship dock at Dalaran", "Dalaran" } },
 }
+local BOARD_YARDS = 300       -- took off this close to the planned flight master: it's the planned flight
 local LANDED_YARDS = 150      -- off a ride on the same continent: this close to where it docks
 
 local ARRIVED_YARDS = 20      -- close enough to the quest giver
@@ -684,10 +685,14 @@ function AetherLedger_Travel.Start(dest)
     dest.route = RouteOf(dest)
     local steps, why, target = Plan(dest)
     if not steps then
+        -- Dec 4: a failed request left the OLD route on screen (the user, in
+        -- Stormwind, saw a route that started in Ashenvale). Close it.
+        AetherLedger_Travel.Stop()
         print(PREFIX .. "no directions: " .. why .. ". The waypoint is on your map.")
         return
     end
-    trip = { dest = dest, steps = steps, at = 1, target = target }
+    local here = PlayerWorld()
+    trip = { dest = dest, steps = steps, at = 1, target = target, inst = here and here.inst }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
     win:Show(); win:Raise()
     Wake()
@@ -761,6 +766,15 @@ function AetherLedger_Travel.Arrived(how)
     AetherLedger_Travel.Stop()
 end
 
+-- Plan the same trip again from where you are now (quietly: same window).
+local function Replan(why)
+    if not trip then return end
+    local dest = trip.dest
+    if AetherLedger_Travel.debug then AetherLedger_Travel.debug("replan: " .. why) end
+    AetherLedger_Travel.Start(dest)
+end
+AetherLedger_Travel.Replan = Replan
+
 function AetherLedger_Travel.Update()
     if not trip then return end
     if trip.doneAt then
@@ -770,6 +784,24 @@ function AetherLedger_Travel.Update()
     local here = PlayerWorld()
     if not here then Render("(position unknown here)"); return end
     local onTaxi = UnitOnTaxi and UnitOnTaxi("player")
+    -- Dec 4: off the route? Plan again from here.
+    --  * on another continent than the route expects (a portal, hearthstone,
+    --    a boat it didn't call for): unless the step you're on is the ride
+    --    that brings you here
+    if not onTaxi and trip.inst and here.inst ~= trip.inst then
+        local step = trip.steps[trip.at]
+        local nextStep = trip.steps[trip.at + 1]
+        local expected = (step and step.kind == "ride" and step.inst == here.inst)
+            or (nextStep and nextStep.kind == "ride" and nextStep.inst == here.inst)
+        if expected then trip.inst = here.inst else Replan("continent"); return end
+    end
+    --  * landed from a flight you didn't board at the planned flight master
+    if onTaxi then
+        trip.flying = true
+    elseif trip.flying then
+        trip.flying = nil
+        if trip.offRoute then Replan("landed off the route"); return end
+    end
     -- Already at the quest giver (whatever way you came)? For one on the
     -- move: anywhere along his route, and the last walk aims at its nearest point.
     local route = trip.dest.route
@@ -797,11 +829,16 @@ function AetherLedger_Travel.Update()
         elseif step.kind == "fly" then
             done = not onTaxi and Dist(here, step.w) <= 150
         else
+            if nextStep and nextStep.kind == "fly" and onTaxi and Dist(here, step.w) > BOARD_YARDS
+                and not trip.boarded then
+                trip.offRoute = true     -- a flight, but not from the planned flight master
+            end
             done = Dist(here, step.w) <= REACHED_YARDS
-                or (nextStep and nextStep.kind == "fly" and onTaxi)
+                or (nextStep and nextStep.kind == "fly" and onTaxi and not trip.offRoute)
                 or (nextStep and nextStep.kind == "ride" and not nextStep.same and here.inst == nextStep.inst)
                 or (nextStep and nextStep.kind == "ride" and nextStep.same and Dist(here, nextStep.w) <= LANDED_YARDS)
         end
+        if done and step.kind ~= "fly" and nextStep and nextStep.kind == "fly" and onTaxi then trip.boarded = true end
         if done then
             trip.at = trip.at + 1
             advanced = true

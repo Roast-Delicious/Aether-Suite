@@ -1,6 +1,6 @@
 -- ==========================================
--- AetherLedger quest route planner (Nov 28)
--- Plans your next three quest HUBS (a town or camp where several quest
+-- AetherLedger quest route planner (Nov 28; Dec 4: a stop list, see P.Route)
+-- (History) Planned your next three quest HUBS (a town or camp where several quest
 -- givers stand) so you move from chain to chain with as little travel as
 -- possible (user, Nov 28: zone picks sent you back and forth).
 --   * hubs: givers close together (and the places your quests are handed in)
@@ -32,7 +32,7 @@ local STAY_LEVELS = 0.25       -- your hub is "nearly done" below this much XP..
 local STAY_RATIO = 0.6         -- ...or when another is this much better (with travel)
 local MIN_LEVELS = 0.1        -- a hub worth a stop gives at least this (turn-ins you carry count)
 local CARRY_PULL = 0.5         -- a carried quest's turn-in counts this much of its XP
-local STOPS = 3
+local STOPS = 3                -- rows in the compact popup (the Hub shows more: NewSteps' maxRows)
 
 local function I() return AetherLedger_Internal end
 
@@ -252,68 +252,120 @@ local function Visit(sim, stop)
     sim.at = stop.hub.spot
 end
 
--- The route: up to three stops, { here, name, zone, quests, ready, elite,
--- levels, travel, words, spot, giver, key }.
+-- ==========================================
+-- THE STOP LIST (user, Dec 4: "finish this zone first")
+-- ==========================================
+-- Every quest hub in your zone with quests at your level (within BAND levels
+-- of yours, the game's yellow) plus your journal's turn-ins and unfinished
+-- quests handed in there. When your zone has none left: the zone with the
+-- most of them. Travel time is shown for each stop but chooses nothing
+-- (user: "show travel time, forget about cost"). The order is yours:
+-- "nearest" (the closest stop, then the closest from there...) or "most"
+-- (most quests first). The list doesn't re-plan by itself: AetherLedger
+-- trims it as you go (P.Prune) and builds it again only on Plan Again.
+local BAND = 2
+P.BAND = BAND
+
+function P.OrderMode()
+    local m = AetherLedgerDB and AetherLedgerDB.routeOrder
+    return (m == "most") and "most" or "nearest"
+end
+
+local function Count(stop) return (stop.quests or 0) + (stop.ready or 0) + (stop.working or 0) end
+P.Count = Count
+
+-- Sort the stops in place by the chosen order; from = where you are.
+function P.Sort(route, mode, from)
+    if not route then return route end
+    mode = mode or P.OrderMode()
+    local stops = {}
+    for i = 1, #route do stops[i] = route[i] end
+    local out = {}
+    if mode == "most" then
+        table.sort(stops, function(a, b)
+            if Count(a) ~= Count(b) then return Count(a) > Count(b) end
+            return (a.travel or 0) < (b.travel or 0)
+        end)
+        out = stops
+    else
+        local at = from or PlayerSpot()
+        while #stops > 0 do
+            local bi, bd = 1, math.huge
+            for i, s in ipairs(stops) do
+                local d = at and s.spot and Yards(at, s.spot) or math.huge
+                if d == math.huge then d = 1e9 + (s.travel or 0) end      -- no straight line (another zone or continent): by travel time
+                if d < bd then bi, bd = i, d end
+            end
+            out[#out + 1] = table.remove(stops, bi)
+            at = out[#out].spot or at
+        end
+    end
+    for i = 1, #route do route[i] = out[i] end
+    route.order = mode
+    return route
+end
+
+local function AtLevel(it, level)
+    if it.kind ~= "pick" then return true end          -- your journal: always
+    return math.abs((it.level or level) - level) <= BAND
+end
+
 function P.Route()
     local In = I()
     if not In then return nil end
     In.Ready()
     local level = UnitLevel("player")
-    local frac = 0
-    if UnitXP and UnitXPMax then
-        local xp, max = UnitXP("player"), UnitXPMax("player")
-        if type(xp) == "number" and type(max) == "number" and max > 0 then frac = xp / max end
-    end
-    local sim = { level = level, start = level, frac = frac, gained = 0, done = {}, taken = {}, carry = {},
+    local sim = { level = level, start = level, frac = 0, gained = 0, done = {}, taken = {}, carry = {},
                   log = In.LogQuests(), at = PlayerSpot() }
+    local items = {}
+    for _, it in ipairs(Gather(sim)) do if AtLevel(it, level) then items[#items + 1] = it end end
+    local hubs = Hubs(items)
+    local byZone, counts = {}, {}
+    for _, h in ipairs(hubs) do
+        byZone[h.map] = byZone[h.map] or {}
+        table.insert(byZone[h.map], h)
+        counts[h.map] = (counts[h.map] or 0) + #h.items
+    end
+    local here = In.CurrentZone()
+    local zone = here and byZone[here] and here
+    if not zone then                                   -- your zone is used up: the one with the most
+        for map, n in pairs(counts) do
+            if not zone or n > counts[zone] then zone = map end
+        end
+    end
     local flights = Flights()
-    local route = {}
-    for n = 1, STOPS do
-        local rated, here, best = {}, nil, nil
-        for _, h in ipairs(Hubs(Gather(sim))) do
-            local r = Rate(h, sim.at, sim, flights)
-            if r then
-                rated[#rated + 1] = r
-                if r.here and (not here or r.levels > here.levels) then here = r end
-                if r.levels + (r.carried or 0) >= MIN_LEVELS and (not best or r.score > best.score) then best = r end
-            end
-        end
-        if P.debug then P.debug(n, rated, sim) end
-        local pick = best
-        if n == 1 and here and here.levels >= STAY_LEVELS and (not best or here.score >= best.score * STAY_RATIO) then
-            pick = here
-        end
-        if not pick then break end
-        local h = pick.hub
-        pick.spot, pick.key, pick.map = h.spot, h.key, h.map
-        pick.zone = In.MapName(h.map)
-        pick.giver = h.giver
-        local place = AetherLedger_Travel and AetherLedger_Travel.PlaceName
-        pick.name = place and place(h.map, h.spot.x, h.spot.y, h.giver or pick.zone) or (h.giver or pick.zone)
-        if n == 1 then route.hereHub = here end
-        route[#route + 1] = pick
-        Visit(sim, pick)
-        -- follow-ups that open at the same hub are done in the same stop
-        for _ = 1, 4 do
-            local more
-            for _, h2 in ipairs(Hubs(Gather(sim))) do
-                if Yards(h2.spot, h.spot) <= HUB_YARDS then more = h2; break end
-            end
-            local r2 = more and Rate(more, more.spot, sim, flights)
-            if not r2 or (r2.levels + (r2.carried or 0)) <= 0 then break end
-            pick.quests, pick.ready, pick.elite = pick.quests + r2.quests, pick.ready + r2.ready, pick.elite + r2.elite
-            pick.levels, pick.work = pick.levels + r2.levels, pick.work + r2.work - SETTLE_SECONDS
-            for _, it in ipairs(more.items) do h.items[#h.items + 1] = it end
-            Visit(sim, r2)
+    local route = { zone = zone, moved = (zone ~= nil and zone ~= here) }
+    for _, h in ipairs(zone and byZone[zone] or {}) do
+        local r = Rate(h, sim.at, sim, flights)
+        if r then
+            r.working = 0
+            for _, it in ipairs(h.items) do if it.kind == "work" then r.working = r.working + 1 end end
+            r.spot, r.key, r.map = h.spot, h.key, h.map
+            r.zone = In.MapName(h.map)
+            r.giver = h.giver
+            local place = AetherLedger_Travel and AetherLedger_Travel.PlaceName
+            r.name = place and place(h.map, h.spot.x, h.spot.y, h.giver or r.zone) or (h.giver or r.zone)
+            if Count(r) > 0 then route[#route + 1] = r end
         end
     end
-    -- you're not at your first stop: tell why ("Ratchet is nearly done")
-    if route[1] and not route[1].here and route.hereHub then
-        local h = route.hereHub.hub
-        local place = AetherLedger_Travel and AetherLedger_Travel.PlaceName
-        route.hereName = place and place(h.map, h.spot.x, h.spot.y, h.giver or In.MapName(h.map)) or In.MapName(h.map)
+    if route.moved and here then route.hereName = In.MapName(here) end
+    return P.Sort(route, nil, sim.at)
+end
+
+-- No re-planning by itself (user, Dec 4): keep the list you were given, in
+-- its order, with fresh counts; stops you've emptied drop out. Empty -> the
+-- fresh list (your zone is used up, or there was none yet).
+function P.Prune(old, fresh)
+    if not old or not old[1] then return fresh end
+    local byKey = {}
+    for _, s in ipairs(fresh or {}) do byKey[s.key] = s end
+    local kept = { zone = old.zone, moved = old.moved, hereName = old.hereName, order = old.order }
+    for _, s in ipairs(old) do
+        local now = byKey[s.key]
+        if now and Count(now) > 0 then kept[#kept + 1] = now end
     end
-    return route
+    if not kept[1] then return fresh end
+    return kept
 end
 
 -- Words for a stop's numbers: "~0.6 level", "~7 min".
@@ -344,6 +396,7 @@ function P.Summary(stop)
     local parts = { Hex("light", stop.quests .. (stop.quests == 1 and " quest" or " quests")) }
     if stop.elite > 0 then parts[#parts + 1] = Hex("elite", stop.elite .. " elite") end
     if stop.ready > 0 then parts[#parts + 1] = Hex("blue", stop.ready .. " to turn in") end
+    if (stop.working or 0) > 0 then parts[#parts + 1] = Hex("light", stop.working .. " in progress") end
     parts[#parts + 1] = Hex("light", P.LevelsText(stop.levels))
     return table.concat(parts, Hex("dim", "  ·  "))
 end
@@ -355,12 +408,12 @@ function P.Tag(route, i)
     return "Next"
 end
 
-function P.NewSteps(parent, compact, makeGo)
+function P.NewSteps(parent, compact, makeGo, maxRows)
     local w = CreateFrame("Frame", nil, parent)
     w.rows = {}
     local D = compact and 14 or 16                  -- disc size
     local STEP = compact and 34 or 62               -- row height
-    for i = 1, STOPS do
+    for i = 1, (maxRows or STOPS) do
         local row = CreateFrame("Frame", nil, w)
         row:SetHeight(STEP)
         row.line = row:CreateTexture(nil, "BACKGROUND")
@@ -398,13 +451,15 @@ function P.NewSteps(parent, compact, makeGo)
     w.lead = w:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     w.lead:SetPoint("TOPLEFT", w, "TOPLEFT", 0, 0)
     w.lead:SetJustifyH("LEFT")
+    -- Dec 4: a list to choose from. Each stop: its name and zone, what's
+    -- there, and the trip from where you are now (shown, never counted). Go on
+    -- every stop you're not at: that one becomes your next stop.
     function w:SetRoute(route)
         local y = 0
-        local first = route and route[1]
-        self.lead:SetShown(first ~= nil and not first.here)
-        if first and not first.here then
-            self.lead:SetText(Hex("dim", "From here:") .. "  " .. Hex("travel", "›  " .. (first.words or "Walk"))
-                .. "  " .. Hex(compact and "travel" or "dim", P.MinutesText(first.travel or 0)))
+        self.lead:SetShown(route ~= nil and route.moved == true)
+        if route and route.moved then
+            self.lead:SetText(Hex("dim", (route.hereName and (route.hereName .. " is done for your level. ") or "")
+                .. "Next zone, most quests at your level:"))
             y = compact and 20 or 24
         end
         for i, row in ipairs(self.rows) do
@@ -415,32 +470,27 @@ function P.NewSteps(parent, compact, makeGo)
                 row:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
                 row:SetPoint("RIGHT", self, "RIGHT", 0, 0)
                 local here = stop.here
-                local ring = here and C.gold or C.blue
+                local ring = (here or stop.chosen) and C.gold or C.blue
                 row.ring:SetVertexColor(ring[1], ring[2], ring[3], 1)
-                row.num:SetText((here and "|cffffb000" or "|cffffffff") .. i .. "|r")
-                local name = Hex(here and "gold" or "white", stop.name)
+                row.num:SetText(((here or stop.chosen) and "|cffffb000" or "|cffffffff") .. i .. "|r")
+                local name = Hex((here or stop.chosen) and "gold" or "white", stop.name)
                 if compact then
                     row.title:SetText(name)
                 else
-                    row.title:SetText(Hex("dim", P.Tag(route, i) .. ":") .. "  " .. name .. "  "
-                        .. Hex("dim", (stop.zone or "") .. (here and "  (you're here)" or "")))
+                    row.title:SetText(name .. "  " .. Hex("dim", (stop.zone or "")
+                        .. (here and "  (you're here)" or (stop.chosen and "  (your next stop)" or ""))))
                 end
                 row.sum:SetText(P.Summary(stop))
                 local nextStop = route[i + 1]
                 row.line:SetShown(nextStop ~= nil)
-                row.travel:SetShown(nextStop ~= nil)
-                if nextStop then
-                    local t = Hex("travel", "›  " .. (nextStop.words or "Walk"))
-                    row.travel:SetText(t .. (compact and "," or "") .. "  " .. Hex(compact and "travel" or "dim", P.MinutesText(nextStop.travel or 0)))
+                row.travel:SetShown(not here)
+                if not here then
+                    row.travel:SetText(Hex("dim", "From here:") .. "  " .. Hex("travel", "›  " .. (stop.words or "Walk"))
+                        .. "  " .. Hex(compact and "travel" or "dim", P.MinutesText(stop.travel or 0)))
                 end
-                if row.go then row.go:SetShown(false) end
-                y = y + (nextStop and STEP or (compact and 18 or 40))
+                if row.go then row.go:SetShown(not here); row.go.stop = i end
+                y = y + (nextStop and STEP or (compact and 34 or 62))
             end
-        end
-        -- Go sits on the first stop away from you
-        for i, row in ipairs(self.rows) do
-            local stop = route and route[i]
-            if row.go and stop and not stop.here then row.go:SetShown(true); row.go.stop = i; break end
         end
         self:SetHeight(math.max(y, 1))
         return y

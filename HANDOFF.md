@@ -3654,3 +3654,52 @@ changes).
   with a SetAlpha hook (aetherPackHide / aetherPackSetting guard); off ->
   alpha 1 and unlocked. bags_art_test runs the real function on a mock (+4).
   Ask: backpack shows one count.
+- Dec 4 06:17-09:42 USER: Ledger's travel-weighted planning kept sending
+  them to other zones. Agreed: (1) finish your zone first; (2) quests "my
+  level" = within 2 levels (no orange); no re-planning until they refresh;
+  (3) show travel time, never use it as a cost; stop order is THEIR choice:
+  Nearest / Most quests, and they pick the stop. Also: directions from
+  Stormwind to a Wetlands mark began at the Ashenvale flight master (/run:
+  Stormwind = map 1453, continent 0: position fine -> a stale route kept
+  after a portal). And: journal counts per zone on the continent map.
+  09:42 "go" (all three).
+- RELEASE AetherLedger 1.14.0, AetherCoords 1.7.0, AetherHub 1.34.0:
+  * Planner: P.Route = every hub in your zone with at-level picks (BAND 2,
+    |quest level - yours| <= 2) + all journal items; zone used up -> the zone
+    with the most items (travel ignored), route.moved/hereName. P.Sort(route,
+    mode): "nearest" (greedy chain from you by yards; other zone/continent
+    by travel) or "most" (quests+ready+working). P.Prune(old, fresh): keeps
+    the old list's stops (fresh counts), drops emptied ones, empty -> fresh.
+    No simulation of later stops any more (Visit/STAY_* unused).
+  * AetherLedger.lua Check: prunes instead of re-planning unless replanAsked
+    (API.PlanAgain); keeps .chosen (API.GoStop marks it gold, "your next
+    stop"). API.Order/SetOrder (AetherLedgerDB.routeOrder nil = nearest,
+    "most"); /ledger order nearest|most; defaults clear it. Popup: once per
+    new zone when the list moves on ("X is done for your level. Quest stops
+    in Y:"), or forced ("Your quest stops:").
+  * Steps UI (P.NewSteps(parent, compact, makeGo, maxRows)): every stop has
+    "From here: › <words>  ~N min" and a Go (not on the one you're at);
+    lead line only when the list moved zones. Hub band: Order: [Nearest]
+    [Most Quests] (selected = gold text), 5 rows, Plan Again tooltip
+    updated; markers switch renamed "Number your quest stops on the map".
+  * Travel: trip.inst = continent at planning; Update re-plans (Replan ->
+    Start) on another continent unless the current/next step is the ride
+    there; a flight boarded > BOARD_YARDS (300) from the planned flight
+    master sets offRoute -> re-plan on landing; Start closes the old window
+    when planning fails. AetherLedger_Travel.debug(msg) hook.
+  * Journal by zone: JournalZones() reads every quest (collapsed headers
+    expanded, then collapsed again bottom-up), groups by header ->
+    ZoneByName(DUNGEON_ZONE[h] or h); API.JournalZones.
+  * Coords badges (continent maps only, IsContinent via mapType): navy pill,
+    blue 1px edge, [disc+ring "?"] n ready + [disc+ring dots] n open at the
+    zone's middle (OnMap {map,0.5,0.5}); hover lists, click SetMapID.
+    db.badges (default true), /mc badges on|off, Hub Map & Waypoints switch.
+    Re-counted on QUEST_ACCEPTED/REMOVED/TURNED_IN/UNIT_QUEST_LOG_CHANGED
+    (player) while the map is open; ignores events < 1 s after its own read.
+  * Tests: travel_replan_test (new, 10), coords_badges_test (new, 8),
+    ledger_journal_zones_test (new, 5), ledger_planner_test (+12, old 3-stop
+    cases rewritten), hub_route_test (stop list + switch). Suite 95/97 (the
+    two old failures).
+  * Ask in game: the stop list in a real zone (Nearest vs Most), the list
+    staying put, the badges' spots (zone middles vs the route "2" circles),
+    a collapsed zone staying collapsed, directions after a portal.
