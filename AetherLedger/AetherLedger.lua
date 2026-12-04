@@ -1077,15 +1077,60 @@ local function Destination(z)
     return best
 end
 
+-- Ledger's waypoints (Dec 4, user: "markers persist on the map"). Each one
+-- Ledger places is marked owner = "AetherLedger"; new directions clear all
+-- of Ledger's first, so there's one destination star (plus the directions'
+-- step star). Yours (/way, the map) are never touched. A waypoint that was
+-- already on that spot (yours) is used but not taken over.
+local OWNER = "AetherLedger"
+function AetherLedger_ClearWaypoints()
+    local db = Settings()
+    if AetherCoords_API and AetherCoords_API.RemoveOwned then AetherCoords_API.RemoveOwned(OWNER) end
+    db.waypoint = nil
+end
+local function PlaceWaypoint(map, x, y, note, npc)
+    if not AetherCoords_API then return end
+    AetherLedger_ClearWaypoints()
+    local w, isNew = AetherCoords_API.AddWaypoint(map, x, y, note, npc)
+    if w and isNew ~= false then w.owner = OWNER end
+    Settings().waypoint = w and isNew ~= false and w or nil
+end
+AetherLedger_PlaceWaypoint = PlaceWaypoint
+
+-- Once per character: older versions' waypoints weren't marked; they're
+-- known by their labels (or an NPC, which only Ledger gives). And at every
+-- login: Ledger's own stars from the last session (no directions are open
+-- after a reload, so they'd only linger).
+local LEGACY = { "^Quests: ", "^Turn in: ", "^Quest: ", "^Exit to ", "^Flight master: " }
+local function SweepAtLogin()
+    local api = AetherCoords_API
+    if not (api and api.List and api.Remove) then return end
+    local db = Settings()
+    db.swept = db.swept or {}
+    local key = CharKey()
+    local legacy = not db.swept[key]
+    local n = 0
+    for _, w in ipairs(api.List()) do
+        local mine = w.owner == OWNER
+        if not mine and legacy and not w.owner then
+            if w.npc then mine = true end
+            for _, pat in ipairs(LEGACY) do if tostring(w.note or ""):find(pat) then mine = true end end
+        end
+        if mine then api.Remove(w, true); n = n + 1 end
+    end
+    db.swept[key] = true
+    db.waypoint = nil
+    if legacy and n > 0 then print(PREFIX .. "cleared " .. n .. " old waypoint" .. (n == 1 and "" or "s") .. " left on your map by earlier directions.") end
+    return n
+end
+AetherLedger_SweepAtLogin = SweepAtLogin       -- for tests
+
 -- Sends you to the best zone: waypoint on its main quest giver, plus travel directions.
 GoTo = function(z)
     local dest = z and Destination(z)
     if not dest then return end
     local db = Settings()
-    if AetherCoords_API then
-        if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-        db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. dest.name, dest.name)
-    end
+    PlaceWaypoint(dest.map, dest.x, dest.y, "Quests: " .. dest.name, dest.name)
     if AetherLedger_Travel and AetherLedger_Travel.Start then
         AetherLedger_Travel.Start(dest)
     else
@@ -1100,10 +1145,7 @@ GoToQuest = function(id)
     if not d then return end
     local db = Settings()
     local dest = { name = d[GIVER], map = d[MAP], x = d[X] / 100, y = d[Y] / 100, qid = id }
-    if AetherCoords_API then
-        if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-        db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, d[NAME] .. ": " .. d[GIVER], d[GIVER])
-    end
+    PlaceWaypoint(dest.map, dest.x, dest.y, d[NAME] .. ": " .. d[GIVER], d[GIVER])
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
 end
 
@@ -1211,10 +1253,7 @@ function AetherLedger_GoToQuest(qid)
     end
     local label = "Quest: " .. (title or "quest")
     local dest = { name = label, map = map, x = x, y = y, qid = qid }
-    if AetherCoords_API then
-        if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-        db.waypoint = AetherCoords_API.AddWaypoint(map, x, y, label)
-    end
+    PlaceWaypoint(map, x, y, label)
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
     return true
 end
@@ -1242,10 +1281,7 @@ function AetherLedger_GoToTurnIn(qid)
     local where = Q.GetNextWaypointText and select(2, pcall(Q.GetNextWaypointText, qid))
     if type(where) ~= "string" or where == "" or (issecretvalue and issecretvalue(where)) then where = nil end
     local dest = { name = where or ("Turn in: " .. (title or "quest")), map = map, x = x, y = y, qid = qid }
-    if AetherCoords_API then
-        if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-        db.waypoint = AetherCoords_API.AddWaypoint(map, x, y, "Turn in: " .. (title or "quest"))
-    end
+    PlaceWaypoint(map, x, y, "Turn in: " .. (title or "quest"))
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
     return true
 end
@@ -1384,6 +1420,7 @@ end
 -- rank, or class/profession quests you haven't been told about.
 -- force: say it even if it was already said.
 local checkErrorSaid = false
+local suggestHeld        -- a suggestion waiting for your directions to end
 local function Suggest(force, level)
     local db = Settings()
     if not force and IsInInstance and IsInInstance() then return end
@@ -1399,6 +1436,13 @@ local function Suggest(force, level)
         return
     end
     if not force and db.suggest == false then return end
+    -- Sticky (user, Dec 4 14:58): while you follow directions, no new
+    -- suggestion pops up (passing through zones on the way used to bring
+    -- one for a different zone). Held until you arrive or close them.
+    if not force and AetherLedger_Travel and AetherLedger_Travel.DestMap and AetherLedger_Travel.DestMap() then
+        suggestHeld = level or true
+        return
+    end
     local key = CharKey()
     db.told = db.told or {}
     local firstTime = db.told[key] == nil
@@ -1495,6 +1539,19 @@ local function CheckSoon(delay, level)
     end)
 end
 
+AetherLedger_Suggest = function(force, level) return Suggest(force, level) end    -- for tests
+AetherLedger_SuggestHeld = function() return suggestHeld ~= nil end
+-- Directions ended (arrived, closed, or stopped): a held suggestion comes now.
+AetherLedger_Travel = AetherLedger_Travel or {}       -- AetherLedger_Travel.lua loads after this file
+do
+    AetherLedger_Travel.OnEnd = function()
+        if not suggestHeld then return end
+        local level = suggestHeld ~= true and suggestHeld or nil
+        suggestHeld = nil
+        CheckSoon(4, level)
+    end
+end
+
 for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_LOGOUT", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN",
     "QUEST_ACCEPTED", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED", "SKILL_LINES_CHANGED" }) do
     pcall(f.RegisterEvent, f, event)   -- an event this version doesn't know is skipped, not an error
@@ -1506,6 +1563,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     end
     if event == "PLAYER_LOGIN" then
         Settings()
+        C_Timer.After(3, function() pcall(SweepAtLogin) end)      -- Ledger's leftover stars (Dec 4)
         -- Give the server a moment to send quest data, then take a snapshot.
         C_Timer.After(10, function()
             pcall(Snapshot)
@@ -1589,6 +1647,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         AetherLedgerDB.routeOrder = nil
         AetherLedgerDB.rewardCard = nil
         AetherLedgerDB.turnInDirections = nil
+        AetherLedgerDB.cleanupNearFull = nil
         AetherLedgerDB.tooltipSpot = nil
         AetherLedgerDB.learnNotice = nil
         print(PREFIX .. "settings back to their defaults.")
@@ -1602,6 +1661,11 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         for line in Report():gmatch("[^\n]+") do print(line) end
     elseif cmd == "check" then
         Suggest(true)
+    elseif cmd == "cleanup auto on" or cmd == "cleanup auto off" or cmd == "cleanup auto" then
+        local on = AetherLedgerDB.cleanupNearFull ~= false
+        if cmd == "cleanup auto" then on = not on else on = (cmd == "cleanup auto on") end
+        AetherLedgerDB.cleanupNearFull = (not on) and false or nil
+        print(PREFIX .. "open the cleanup window by itself when your quest log is nearly full: " .. (on and "on" or "off"))
     elseif cmd == "cleanup" then
         if AetherLedger_Tracker then AetherLedger_Tracker.ShowCleanup() end
     elseif cmd == "tracker" then
@@ -1661,7 +1725,8 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger go        directions to the next hub on your route (/ledger stop ends them)")
         print("  /ledger crossings zone crossings you've walked (/ledger crossings forget clears them)")
         print("  /ledger suggest   turn zone suggestions on or off")
-        print("  /ledger cleanup   gray quests you could drop; /ledger sort re-sorts the quest tracker")
+        print("  /ledger cleanup   gray quests, and green ones that lead nowhere, you could drop; /ledger sort re-sorts the quest tracker")
+        print("  /ledger cleanup auto   open it by itself when your quest log is nearly full, on or off")
         print("  /ledger tracker   why each quest is or isn't on the tracker")
         print("  /ledger tooltip   tooltips left of the meter, or back in the corner")
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
@@ -1801,10 +1866,7 @@ AetherLedger_API = {
         if markersHiddenIn then markersHiddenIn = nil; PushMarkers() end
         local db = Settings()
         local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
-        if AetherCoords_API then
-            if db.waypoint then AetherCoords_API.RemoveWaypoint(db.waypoint) end
-            db.waypoint = AetherCoords_API.AddWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name, stop.giver)
-        end
+        PlaceWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name, stop.giver)
         if AetherLedger_Travel and AetherLedger_Travel.Start then
             AetherLedger_Travel.Start(dest)
         else

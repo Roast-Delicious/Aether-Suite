@@ -697,9 +697,13 @@ BUILDERS.Quests = function(p)
             function() return (AetherLedgerDB or {}).rewardCard ~= false end,
             function(v) Run("AETHERLEDGER", "rewards " .. (v and "on" or "off")) end, nil, nil, nil,
             "A card beside the tracker: experience, money, the items you get or choose from, and how far the quest's chain goes.")
+        AddCheck(p, "Offer quests to drop when your quest log is nearly full",
+            function() return (AetherLedgerDB or {}).cleanupNearFull ~= false end,
+            function(v) Run("AETHERLEDGER", "cleanup auto " .. (v and "on" or "off")) end, nil, nil, nil,
+            "With 5 or fewer free slots left, the cleanup window opens by itself (once each time it fills up), if there's anything to drop.")
         AddButtons(p, {
             { "Clean Up Quest Log", function() if api().Cleanup then api().Cleanup() end end,
-              "Gray quests you could drop, each with an Abandon button." },
+              "Gray quests, and green ones that lead nowhere, each with an Abandon button. Green ones still give some XP: your call." },
         })
         AddMore(p, "tracker", 5, function()
             InterestCheck(p, "manageTracker")

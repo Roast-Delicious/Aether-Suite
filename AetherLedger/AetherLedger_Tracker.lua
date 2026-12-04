@@ -116,6 +116,7 @@ local function LogQuests()
                 local id = info.questID
                 list[#list + 1] = {
                     id = id, title = info.title, level = info.level or 0, index = i, header = header,
+                    group = info.suggestedGroup,
                     watched = Q.GetQuestWatchType and Q.GetQuestWatchType(id) ~= nil,
                     complete = Q.IsComplete and Q.IsComplete(id) or false,
                 }
@@ -123,11 +124,11 @@ local function LogQuests()
         end
     elseif GetNumQuestLogEntries and GetQuestLogTitle then
         for i = 1, GetNumQuestLogEntries() or 0 do
-            local title, level, _, isHeader, _, isComplete, _, id = GetQuestLogTitle(i)
+            local title, level, group, isHeader, _, isComplete, _, id = GetQuestLogTitle(i)
             if isHeader then header = title end
             if title and not isHeader then
                 list[#list + 1] = {
-                    id = id or title, title = title, level = level or 0, index = i, header = header,
+                    id = id or title, title = title, level = level or 0, index = i, header = header, group = group,
                     watched = IsQuestWatched and IsQuestWatched(i) and true or false,
                     complete = isComplete == 1 or isComplete == true,
                 }
@@ -557,6 +558,106 @@ local function Cleanup()
     return drop, turnIn
 end
 
+-- ==========================================
+-- GREEN QUESTS THAT LEAD NOWHERE (user, Dec 4 14:52; layout A, 14:58)
+-- ==========================================
+-- Still some XP, so each is your call: offered (never ticked for you) when
+-- nothing follows it, and it isn't ready to turn in, a dungeon or elite
+-- quest, a class or profession quest, nearly done (3/4 of its objectives),
+-- or handed in at a stop on your quest route.
+local NEARLY_DONE = 0.75
+local function Level(q)
+    if q.level and q.level > 0 then return q.level end
+    local d = AetherLedger_Data and AetherLedger_Data[q.id]
+    return d and d[3] or 0
+end
+local function IsGreen(level)
+    local me = UnitLevel("player") or 1
+    return level > 0 and level <= me - 3 and Difficulty(level) ~= "gray"
+end
+-- Objectives done / needed, summed (nil when the quest has no counts).
+local function Progress(q)
+    local done, need = 0, 0
+    local list = Q.GetQuestObjectives and select(2, pcall(Q.GetQuestObjectives, q.id))
+    if type(list) == "table" and #list > 0 then
+        for _, o in ipairs(list) do
+            if o.numRequired and o.numRequired > 0 then
+                done = done + math.min(o.numFulfilled or 0, o.numRequired); need = need + o.numRequired
+            elseif o.finished ~= nil then
+                done = done + (o.finished and 1 or 0); need = need + 1
+            end
+        end
+    elseif GetNumQuestLeaderBoards and GetQuestLogLeaderBoard and q.index then
+        local ok, n = pcall(GetNumQuestLeaderBoards, q.index)
+        for j = 1, (ok and n) or 0 do
+            local ok2, text, _, finished = pcall(GetQuestLogLeaderBoard, j, q.index)
+            if ok2 and text then
+                local a, b = tostring(text):match("(%d+)%s*/%s*(%d+)")
+                a, b = tonumber(a), tonumber(b)
+                if a and b and b > 0 then done = done + math.min(a, b); need = need + b
+                else done = done + (finished and 1 or 0); need = need + 1 end
+            end
+        end
+    end
+    if need == 0 then return nil end
+    return done, need
+end
+local function DungeonOrElite(q)
+    if q.group and q.group > 0 then return true end
+    if AetherLedger_DungeonZone and q.header and AetherLedger_DungeonZone[q.header] then return true end
+    local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
+    if plan and plan[1] == 1 then return true end
+    local fn = (Q.GetQuestTagInfo) or GetQuestTagInfo
+    if fn then
+        local ok, a, b = pcall(fn, q.id)
+        if ok and a then
+            local tagID, name = a, b
+            if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+            if tagID == 1 or tagID == 81 or tagID == 62 or name == "Elite" or name == "Group" or name == "Dungeon" then return true end
+        end
+    end
+    return false
+end
+-- Handed in at one of your route's stops?
+local ROUTE_NEAR = 0.06              -- map units: a hub's givers sit closer than this
+local function TurnInOnRoute(q)
+    local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
+    if not plan or not plan[5] or plan[5] == 0 then return false end
+    local api = AetherLedger_API
+    local ok, route = false, nil
+    if api and api.Route then ok, route = pcall(api.Route) end
+    if not ok or type(route) ~= "table" then return false end
+    for _, stop in ipairs(route) do
+        if stop.map == plan[5] and stop.spot and math.abs(stop.spot.x - plan[6] / 100) < ROUTE_NEAR
+            and math.abs(stop.spot.y - plan[7] / 100) < ROUTE_NEAR then
+            return true
+        end
+    end
+    return false
+end
+local function GreenCleanup()
+    local list = {}
+    local data = AetherLedger_Data or {}
+    for _, q in ipairs(LogQuests()) do
+        local level = Level(q)
+        local d = data[q.id]
+        if not q.complete and d and IsGreen(level) and not d[16] and (d[12] or 1) <= 1
+            and not DungeonOrElite(q) then
+            local done, need = Progress(q)
+            if not (need and done / need >= NEARLY_DONE) and not TurnInOnRoute(q) then
+                local r = AetherLedger_Rewards and AetherLedger_Rewards.Get and AetherLedger_Rewards.Get(q.id)
+                local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
+                list[#list + 1] = { quest = q, level = level, xp = r and r.xp or 0,
+                    reward = r and (#(r.items or {}) + #(r.choices or {}) > 0) or false,
+                    turnIn = plan and plan[5] ~= 0 and MapName(plan[5]) or nil, done = done, need = need }
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.level < b.level end)
+    return list
+end
+AetherLedger_Tracker_GreenCleanup = GreenCleanup      -- for tests
+
 local function Abandon(q)
     local ok = pcall(function()
         if MODERN and Q.SetSelectedQuest and Q.SetAbandonQuest and Q.AbandonQuest then
@@ -641,6 +742,52 @@ local function BuildWindow()
         end)
         win.rows[i] = row
     end
+    -- Layout A (Dec 4): the log count, gray quests, a line, then green ones
+    -- with a second line: XP, where it's handed in, how far along.
+    win.count = win:CreateFontString(nil, "OVERLAY", "AetherFontNormalSmall")
+    win.count:SetJustifyH("LEFT")
+    win.count:SetTextColor(1, 0.69, 0)
+    win.grayHead = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    win.grayHead:SetJustifyH("LEFT")
+    win.greenHead = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    win.greenHead:SetJustifyH("LEFT")
+    win.rule = win:CreateTexture(nil, "ARTWORK")
+    win.rule:SetColorTexture(0.16, 0.2, 0.29, 1)
+    win.rule:SetHeight(1)
+    win.greens = {}
+    for i = 1, ROWS do
+        local row = CreateFrame("Frame", nil, win)
+        row:SetHeight(36)
+        row.drop = AetherButton(row, nil, true)
+        row.drop:SetSize(70, 20)
+        row.drop:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+        row.text = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        row.text:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -1)
+        row.text:SetJustifyH("LEFT")
+        row.tag = row:CreateFontString(nil, "OVERLAY", "AetherFontNormalSmall")
+        row.tag:SetPoint("LEFT", row.text, "RIGHT", 6, 0)
+        row.tag:SetTextColor(1, 0.69, 0)
+        row.sub = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        row.sub:SetPoint("TOPLEFT", row.text, "BOTTOMLEFT", 0, -3)
+        row.sub:SetPoint("RIGHT", row.drop, "LEFT", -6, 0)
+        row.sub:SetJustifyH("LEFT")
+        row.sub:SetTextColor(0.55, 0.57, 0.63)
+        row.drop:SetScript("OnClick", function(self)
+            if not row.quest then return end
+            if self.armed then
+                self.armed = false
+                Abandon(row.quest)
+                C_Timer.After(0.5, function() if win:IsShown() then AetherLedger_Tracker.ShowCleanup() end end)
+            else
+                self.armed = true
+                self:SetText("|cffffb000Sure?|r")
+                C_Timer.After(3, function()
+                    if self.armed then self.armed = false; self:SetText("Abandon") end
+                end)
+            end
+        end)
+        win.greens[i] = row
+    end
     win.footer = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     win.footer:SetJustifyH("LEFT")
     win:Hide()
@@ -656,12 +803,47 @@ AetherLedger_Tracker = {}
 -- for the tracker look's "Ready for turn-in: <zone>".
 function AetherLedger_Tracker.ElsewhereZone(questID) return questID and elsewhereZone[questID] end
 
+-- Quests in your log, and how many it can hold.
+local function LogCount()
+    local n = #LogQuests()
+    local max = (Q.GetMaxNumQuestsCanAccept and select(2, pcall(Q.GetMaxNumQuestsCanAccept)))
+    if type(max) ~= "number" then max = (type(MAX_QUESTS) == "number" and MAX_QUESTS) or 40 end
+    return n, max
+end
+AetherLedger_Tracker_LogCount = LogCount      -- for tests
+
+local function Number(n)
+    n = math.floor((n or 0) + 0.5)
+    local s = tostring(n)
+    while true do
+        local t, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
+        s = t
+        if k == 0 then return s end
+    end
+end
+
 function AetherLedger_Tracker.ShowCleanup()
     if not win then BuildWindow() end
     local drop, turnIn = Cleanup()
-    win.intro:SetText(#drop > 0 and "Gray quests give little XP now. Drop the ones you don't need:"
-        or "No gray quests to drop.")
-    local y = -36 - win.intro:GetStringHeight() - 8
+    local green = GreenCleanup()
+    local n, max = LogCount()
+    win.count:ClearAllPoints(); win.count:SetPoint("TOPLEFT", win, "TOPLEFT", 12, -36)
+    win.count:SetText(string.format("Quest log %d / %d", n, max))
+    win.intro:ClearAllPoints()
+    win.intro:SetPoint("TOPLEFT", win.count, "BOTTOMLEFT", 0, -8)
+    win.intro:SetPoint("RIGHT", win, "RIGHT", -12, 0)
+    win.intro:SetText((#drop == 0 and #green == 0) and "Nothing to drop: no gray quests, and no green ones that lead nowhere." or "")
+    local y = -36 - 14 - 8 - ((#drop == 0 and #green == 0) and (win.intro:GetStringHeight() + 8) or 0)
+    -- gray
+    win.grayHead:ClearAllPoints()
+    if #drop > 0 then
+        win.grayHead:SetPoint("TOPLEFT", win, "TOPLEFT", 12, y)
+        win.grayHead:SetText("|cffffffffGray: almost no XP now|r")
+        win.grayHead:Show()
+        y = y - 20
+    else
+        win.grayHead:Hide()
+    end
     for i, row in ipairs(win.rows) do
         local q = drop[i]
         row.quest = q
@@ -678,18 +860,61 @@ function AetherLedger_Tracker.ShowCleanup()
             row:Hide()
         end
     end
+    -- green
+    win.rule:ClearAllPoints()
+    if #green > 0 then
+        if #drop > 0 then
+            y = y - 6
+            win.rule:SetPoint("TOPLEFT", win, "TOPLEFT", 12, y)
+            win.rule:SetPoint("RIGHT", win, "RIGHT", -12, 0)
+            win.rule:Show()
+            y = y - 10
+        else
+            win.rule:Hide()
+        end
+        win.greenHead:SetPoint("TOPLEFT", win, "TOPLEFT", 12, y)
+        win.greenHead:SetText("|cffffffffGreen, nothing follows it: still some XP|r")
+        win.greenHead:Show()
+        y = y - 20
+    else
+        win.rule:Hide(); win.greenHead:Hide()
+    end
+    for i, row in ipairs(win.greens) do
+        local g = green[i]
+        row.quest = g and g.quest
+        if g then
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", win, "TOPLEFT", 12, y)
+            row:SetPoint("RIGHT", win, "RIGHT", -12, 0)
+            row.text:SetText(string.format("|cff40bf40[%d] %s|r", g.level, tostring(g.quest.title)))
+            row.tag:SetText(g.reward and "reward" or "")
+            local parts = {}
+            if g.xp and g.xp > 0 then parts[#parts + 1] = "~" .. Number(g.xp) .. " XP" end
+            if g.turnIn then parts[#parts + 1] = "turn in: " .. g.turnIn end
+            if g.need then parts[#parts + 1] = g.done .. "/" .. g.need end
+            row.sub:SetText(table.concat(parts, "   \194\183   "))
+            row.drop.armed = false
+            row.drop:SetText("Abandon")
+            row:Show()
+            y = y - 40
+        else
+            row:Hide()
+        end
+    end
     local notes = {}
-    if #drop > ROWS then notes[#notes + 1] = "...and " .. (#drop - ROWS) .. " more after these." end
+    if #drop > ROWS then notes[#notes + 1] = "...and " .. (#drop - ROWS) .. " more gray quests after these." end
+    if #green > ROWS then notes[#notes + 1] = "...and " .. (#green - ROWS) .. " more green quests after these." end
     if #turnIn > 0 then
         local names = {}
         for _, q in ipairs(turnIn) do names[#names + 1] = GrayText(q) end
         notes[#notes + 1] = "Ready to turn in (worth the XP): " .. table.concat(names, ", ")
     end
-    notes[#notes + 1] = "|cff888888Class and profession quests, and ones that lead on to quests at your level, aren't listed.|r"
+    notes[#notes + 1] = "|cff888888Not listed: ready to turn in, dungeon and elite, class and profession quests, quests nearly done, ones that lead on, and ones handed in at a stop on your route.|r"
     win.footer:ClearAllPoints()
     win.footer:SetPoint("TOPLEFT", win, "TOPLEFT", 12, y - 6)
     win.footer:SetPoint("RIGHT", win, "RIGHT", -12, 0)
     win.footer:SetText(table.concat(notes, "\n"))
+    win:SetWidth(380)
     win:SetHeight(-y + win.footer:GetStringHeight() + 22)
     if AetherLedger_PlaceBeside then AetherLedger_PlaceBeside(win, { "CENTER", UIParent, "CENTER", 0, 80 }, "cleanup") end
     win:Show(); win:Raise()
@@ -797,7 +1022,25 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         lastAccepted = tonumber(arg2) or tonumber(arg1)     -- (questID) newer, (logIndex, questID) older
         quietUntil = GetTime() + 2
         ApplySoon(1.5)   -- after the game's own auto-tracking of the new quest
+        C_Timer.After(1, function() pcall(AetherLedger_Tracker.NearFull) end)
     else
         ApplySoon(1)
     end
 end)
+
+-- Your log nearly full (Dec 4): the cleanup window opens by itself, once
+-- each time the log fills up to NEAR_FULL free slots or fewer, if there's
+-- anything to drop. AetherLedgerDB.cleanupNearFull = false turns it off.
+local NEAR_FULL = 5
+local nearFullArmed = true
+function AetherLedger_Tracker.NearFull()
+    local n, max = LogCount()
+    if n < max - NEAR_FULL then nearFullArmed = true; return false end
+    if not nearFullArmed or (AetherLedgerDB and AetherLedgerDB.cleanupNearFull == false) then return false end
+    if InCombatLockdown and InCombatLockdown() then return false end      -- next quest you accept
+    local drop = Cleanup()
+    if #drop == 0 and #GreenCleanup() == 0 then return false end
+    nearFullArmed = false
+    AetherLedger_Tracker.ShowCleanup()
+    return true
+end

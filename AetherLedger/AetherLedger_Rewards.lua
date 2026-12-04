@@ -416,6 +416,7 @@ ev:SetScript("OnEvent", function(_, event, name)
 end)
 
 AetherLedger_Rewards = { ShowFor = ShowFor, Hide = Hide, Install = Install,
+    Get = function(id) local ok, r = pcall(Rewards, id); return ok and r or nil end,     -- xp, items, choices (cleanup window)
     Toggle = function(on)
         AetherLedgerDB = AetherLedgerDB or {}
         if on == nil then on = not On() end

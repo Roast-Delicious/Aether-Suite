@@ -3846,3 +3846,34 @@ changes).
     AetherLedger_Travel table now made at the top of Travel.lua.
   * travel_exits_test 38 (+16). Ask in game: /ledger crossings after a
     few zone walks; does Hillsbrad route through the right exits now?
+
+- RELEASE AetherLedger 1.18.0, AetherCoords 1.8.3, AetherHub 1.34.3
+  (Dec 4, 15:00 "goooooooo!"):
+  * Green cleanup (mock/cleanup_green.py, layout A): Tracker GreenCleanup()
+    = log quests, not complete, data known, green (level <= you-3 and not
+    gray; level 0 -> data level), not kind c/p (d[16]), chain LEN (d[12])
+    <= 1, not DungeonOrElite (suggestedGroup, dungeon header via
+    AetherLedger_DungeonZone, Plan elite flag, tag 1/81/62), not >= 75%
+    of objectives (Progress: C_QuestLog objectives or leaderboard x/y),
+    not handed in within 0.06 of a route stop (Plan turn-in vs
+    API.Route()). XP + reward from AetherLedger_Rewards.Get (new). Window:
+    count "Quest log n / max" (GetMaxNumQuestsCanAccept, else 40), gray
+    head + rows, rule, green head + two-line rows (win.greens), same
+    Abandon/Sure?. NearFull() on QUEST_ACCEPTED (+1 s): n >= max-5,
+    armed again below that, not in combat, not when nothing to drop;
+    AetherLedgerDB.cleanupNearFull (nil = on), /ledger cleanup auto, Hub
+    switch on Quests (tracker band). LogQuests now has q.group.
+  * Sticky: Suggest(non-forced) returns early while
+    AetherLedger_Travel.DestMap() (directions open, not arrived), setting
+    suggestHeld; Travel.Stop() calls AetherLedger_Travel.OnEnd ->
+    CheckSoon(4). AetherLedger.lua creates AetherLedger_Travel early.
+  * Waypoints: the pile-up was db.waypoint being a saved COPY after a
+    /reload (RemoveWaypoint compares by identity, so the old star was
+    never removed). Now PlaceWaypoint() marks owner = "AetherLedger" and
+    first calls AetherLedger_ClearWaypoints() (Coords RemoveOwned); step
+    stars marked too; Close/Arrived clear by owner. A reused star (isNew
+    false: yours) is not owned. SweepAtLogin (3 s after login): marked
+    stars always; once per character (db.swept[CharKey]) unmarked ones
+    with an npc or labels Quests:/Turn in:/Quest:/Exit to/Flight master:.
+    Coords API: RemoveOwned, List, Remove.
+  * Tests: cleanup_green_test (new, 17), ledger_sticky_test (new, 12).

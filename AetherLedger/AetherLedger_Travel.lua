@@ -956,6 +956,7 @@ local function SyncStepWaypoint()
     if wp and AetherCoords_API and AetherCoords_API.AddWaypoint then
         local w, isNew = AetherCoords_API.AddWaypoint(wp.map, wp.x, wp.y, wp.note, wp.npc)
         stepWp = (isNew ~= false) and w or nil     -- one that was already there (yours, the destination's) stays yours
+        if stepWp then stepWp.owner = "AetherLedger" end      -- found again after a reload (swept at login)
     end
 end
 AetherLedger_Travel_StepWaypoint = function() return stepWp end     -- for tests
@@ -988,19 +989,25 @@ end
 
 function AetherLedger_Travel.Stop()
     ClearStepWaypoint()
+    local had = trip ~= nil
     trip = nil
     GlowOff()
     if win then win:Hide() end
+    if had and AetherLedger_Travel.OnEnd then pcall(AetherLedger_Travel.OnEnd) end
 end
 
 -- You closed the directions (Dec 4): the waypoint they put on your map goes
 -- with them. A waypoint you placed yourself stays.
-function AetherLedger_Travel.Close()
-    local db = AetherLedgerDB
+local function ClearLedgerWaypoints()
+    if AetherLedger_ClearWaypoints then AetherLedger_ClearWaypoints(); return end
+    local db = AetherLedgerDB          -- (AetherLedger.lua not loaded: tests)
     if db and db.waypoint and AetherCoords_API and AetherCoords_API.RemoveWaypoint then
         AetherCoords_API.RemoveWaypoint(db.waypoint)
         db.waypoint = nil
     end
+end
+function AetherLedger_Travel.Close()
+    ClearLedgerWaypoints()
     AetherLedger_Travel.Stop()
 end
 
@@ -1051,11 +1058,7 @@ function AetherLedger_Travel.Arrived(how)
     else
         Flash("You're there!", trip.dest.name)
     end
-    local db = AetherLedgerDB
-    if db and db.waypoint and AetherCoords_API then
-        AetherCoords_API.RemoveWaypoint(db.waypoint)
-        db.waypoint = nil
-    end
+    ClearLedgerWaypoints()
     AetherLedger_Travel.Stop()
 end
 

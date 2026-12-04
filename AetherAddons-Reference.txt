@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 4, 2026 (14:20)
+Last updated: December 4, 2026 (15:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -426,9 +426,11 @@ AetherLedger - where to quest, train and skin next             /ledger
   - When your zone is used up, a small window shows the next zone's
     stops the same way: "Duskwood is done for your level. Quest stops in
     Redridge Mountains:", with Show Route (opens the Hub page), Go to
-    <stop>, and Not now. It comes up once per new zone. Not now also
-    takes the numbered stop markers off your map until you press Plan
-    Again, pick a stop, or reach another zone. The same
+    <stop>, and Not now. It comes up once per new zone, but never while
+    you're following directions: zones you pass through on the way
+    don't bring it up, and it waits until you arrive or close them.
+    Not now also takes the numbered stop markers off your map until
+    you press Plan Again, pick a stop, or reach another zone. The same
     window also mentions rank-ups due and quests that turned gray, and
     lists new class or profession
     quests, each with its own Go button. Show Route Now (or /ledger check)
@@ -482,6 +484,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     and their name flash in big letters in the upper middle of the
     screen, the waypoint comes off your map and the window closes. Its
     x closes it early, and takes its waypoint off your map too.
+    Directions keep one star of their own on your map: new directions
+    replace it, and stars left from an earlier session are cleared when
+    you log in. Waypoints you set yourself are never touched.
     Numbered stop markers clear when you're within 40 yards.
   - When a walk crosses into other zones, the directions go zone by
     zone: "Wetlands: head south to Loch Modan (54, 70)", then the next
@@ -578,6 +583,17 @@ AetherLedger - where to quest, train and skin next             /ledger
     to turn in are listed as worth turning in instead, and class and
     profession quests, or ones that lead on to quests at your level,
     are left out.
+  - Green quests that lead nowhere are listed under the gray ones:
+    still some XP, so each is your call. Each shows its level, about
+    how much XP you'd give up, where it's handed in, how far along you
+    are, and a "reward" tag if it gives an item. Never listed: quests
+    ready to turn in, dungeon and elite quests, class and profession
+    quests, quests three-quarters done or more, ones that lead on to
+    another quest, and ones handed in at a stop on your route.
+  - When your quest log has 5 or fewer free slots, the cleanup window
+    opens by itself (once each time it fills up), if there's anything
+    to drop. Switch: "Offer quests to drop when your quest log is
+    nearly full" (Quests), or /ledger cleanup auto.
   - Class and profession quests you can take are listed on their own
     (they don't count toward a zone), and you're told about new ones.
   - Skinning: lists zones with beasts close to the highest level you
@@ -624,7 +640,9 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Commands: /ledger route (your route, in chat), /ledger zones (quests
     by zone, in chat), /ledger check (plan now and show the window),
     /ledger go (directions to your next hub) and /ledger stop, /ledger
-    suggest (on or off), /ledger cleanup (gray quests to drop), /ledger
+    suggest (on or off), /ledger cleanup (quests to drop), /ledger
+    cleanup auto (open it when the log is nearly full, on or off),
+    /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
     directions, on or off), /ledger markers (the numbered hubs, on or

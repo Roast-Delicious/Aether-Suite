@@ -1218,4 +1218,24 @@ AetherCoords_API = {
             end
         end
     end,
+    -- Waypoints another addon placed carry its name (owner), saved with them,
+    -- so it can find them again after a reload (Dec 4: AetherLedger kept a
+    -- saved copy, which no longer matched after a /reload, and its stars
+    -- piled up). Removes them quietly; keep (optional) stays.
+    RemoveOwned = function(owner, keep)
+        if not db or not owner then return 0 end
+        local n = 0
+        for i = #Waypoints(), 1, -1 do
+            local w = Waypoints()[i]
+            if w.owner == owner and w ~= keep then RemoveWaypoint(w, true); n = n + 1 end
+        end
+        return n
+    end,
+    -- A copy of the waypoint list (to read; change them through this API).
+    List = function()
+        local t = {}
+        if db then for i, w in ipairs(Waypoints()) do t[i] = w end end
+        return t
+    end,
+    Remove = function(wp, quiet) if db and wp then RemoveWaypoint(wp, quiet) end end,
 }
