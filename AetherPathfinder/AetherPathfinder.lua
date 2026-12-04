@@ -405,12 +405,51 @@ end
 -- ring and blink. Discovery is learned by talking to a flight master and, more
 -- completely, whenever a flight map is open (it lists every known path).
 
+-- Kept per character by the character's GUID (Dec 4): name + realm split
+-- one character in two, because Forever's realm name isn't always the same
+-- (the user's Jay had "Jay-CAMWOW US2 Realm 7 PvE" and "Jay-"); a flight map
+-- corrected one list while directions read the other. Old name lists of
+-- this character are merged once: a flight point counts only if every old
+-- list has it (a wrong mark in one stays out; one that's really discovered
+-- comes back the next time a flight map opens on its continent or you talk
+-- to its flight master).
+local function OldKeys(name)
+    local keys = {}
+    for who in pairs(db.knownFlights) do
+        if type(who) == "string" and who:sub(1, #name + 1) == name .. "-" and type(db.knownFlights[who]) == "table" then
+            keys[#keys + 1] = who
+        end
+    end
+    return keys
+end
 local function KnownFlights()
     if not db then return {} end
     db.knownFlights = db.knownFlights or {}
-    local who = (UnitName("player") or "?") .. "-" .. ((GetRealmName and GetRealmName()) or "?")
-    db.knownFlights[who] = db.knownFlights[who] or {}
-    return db.knownFlights[who]
+    local guid = UnitGUID and UnitGUID("player")
+    local name = UnitName("player") or "?"
+    if type(guid) ~= "string" or guid == "" then        -- too early in loading: read the old list, save nothing new
+        local who = name .. "-" .. ((GetRealmName and GetRealmName()) or "?")
+        return db.knownFlights[who] or {}
+    end
+    local list = db.knownFlights[guid]
+    if not list then
+        list = {}
+        local old, full = OldKeys(name), {}
+        for _, who in ipairs(old) do if next(db.knownFlights[who]) then full[#full + 1] = who end end
+        if #full > 0 then
+            for id, v in pairs(db.knownFlights[full[1]]) do
+                local all = v == true
+                for i = 2, #full do all = all and db.knownFlights[full[i]][id] == true end
+                if all then list[id] = true end
+            end
+            if #full > 1 then
+                print("|cff4da6ffAetherPathfinder:|r your discovered flight points were tidied up. Open a flight map once on each continent to refresh them.")
+            end
+        end
+        for _, who in ipairs(old) do db.knownFlights[who] = nil end
+        db.knownFlights[guid] = list
+    end
+    return list
 end
 
 local function MarkFlightKnown(id)

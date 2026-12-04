@@ -73,7 +73,8 @@ strsplit = function(sep, str) local o={} for p in string.gmatch(str,"([^"..sep..
 UnitExists = function() return true end
 UnitIsPlayer = function() return false end
 NPC_GUID = nil
-UnitGUID = function() return NPC_GUID end
+PLAYER_GUID = "Player-1-0ABC"
+UnitGUID = function(u) if u == "player" then return PLAYER_GUID end return NPC_GUID end
 TAXI = {}
 C_TaxiMap = { GetAllTaxiNodes = function(m) return TAXI[m] or {} end }
 GetTaxiMapID = function() return 100 end
@@ -111,7 +112,7 @@ def expect(label, got, want):
 L.execute("""TAXI[100] = { {position={x=0.5,y=0.5}, state=0}, {position={x=0.2,y=0.2}, state=1}, {position={x=0.8,y=0.8}, state=2} }; openTaxi()""")
 expect("greyed-out (unreachable) flight point is not known", L.eval('known()'), "Here Guy,Near Town")
 # 2) an older version wrongly marked Far Town and a point on another continent
-L.execute("""local who = "Tester-Forever"; AetherPathfinderDB.knownFlights[who][13] = true; AetherPathfinderDB.knownFlights[who][14] = true; openTaxi()""")
+L.execute("""local who = PLAYER_GUID; AetherPathfinderDB.knownFlights[who][13] = true; AetherPathfinderDB.knownFlights[who][14] = true; openTaxi()""")
 expect("next flight map clears the wrong one on this continent, keeps the other continent", L.eval('known()'), "Here Guy,Near Town,Other Continent")
 # 3) a read that matches nothing never wipes the list
 L.execute("""TAXI[100] = {}; openTaxi()""")
@@ -119,4 +120,20 @@ expect("empty flight map read keeps the list", L.eval('known()'), "Here Guy,Near
 # 4) the flight master you're standing at stays known even if the map read misses it
 L.execute("""TAXI[100] = { {position={x=0.2,y=0.2}, state=1} }; openTaxi()""")
 expect("the one you're talking to stays known", L.eval('known()'), "Here Guy,Near Town,Other Continent")
+# 5) Dec 4: one character under two old name keys (the realm name changed):
+# merged into the GUID list; only flight points both lists have count
+L.execute("""PLAYER_GUID = "Player-1-0DEF"
+AetherPathfinderDB.knownFlights["Tester-Realm 7"] = { [11] = true, [12] = true, [14] = true }
+AetherPathfinderDB.knownFlights["Tester-"] = { [11] = true, [12] = true }
+AetherPathfinderDB.knownFlights["Tester-?"] = {}      -- an empty list doesn't wipe the merge
+AetherPathfinderDB.knownFlights["Other-Realm 7"] = { [13] = true }""")
+expect("two old lists merged: only what both have (the wrong Other Continent mark stays out)", L.eval('known()'), "Here Guy,Near Town")
+expect("...the old name lists are gone, another character's stays",
+       (L.eval('AetherPathfinderDB.knownFlights["Tester-Realm 7"] or AetherPathfinderDB.knownFlights["Tester-?"]'), L.eval('AetherPathfinderDB.knownFlights["Tester-"]'),
+        L.eval('AetherPathfinderDB.knownFlights["Other-Realm 7"][13]')), (None, None, True))
+L.execute('GetRealmName = function() return "" end')
+expect("the realm name changes: same list (by GUID)", L.eval('known()'), "Here Guy,Near Town")
+L.execute('PLAYER_GUID = nil')
+expect("no GUID yet (early in loading): nothing new saved, the GUID list kept",
+       (L.eval('AetherPathfinderDB.knownFlights["Tester-"]'), L.eval('AetherPathfinderDB.knownFlights["Player-1-0DEF"][11]')), (None, True))
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

@@ -3767,3 +3767,18 @@ changes).
 - RELEASE AetherSkins 1.21.3 (Dec 4, 12:47 "too big, slightly smaller"):
   EMBLEM_SCALE 1.6 -> 1.4 (shield about the sun button's height; option A
   of the size mock). Tips still kept in place by the same formula.
+
+- RELEASE AetherPathfinder 1.10.6 (Dec 4, 12:54 "go"): directions said
+  "Fly to Badlands (Gorrik)" on Jay, who hasn't discovered Kargath. Jay's
+  knownFlights had two keys, "Jay-CAMWOW US2 Realm 7 PvE" (Gorrik true,
+  an old wrong mark) and "Jay-" (GetRealmName() was ""/differs in
+  Forever); the flight map corrected "Jay-" while directions read the
+  other. Now KnownFlights is keyed by UnitGUID("player"). First call with
+  a GUID merges this name's old "Name-*" lists: a point counts only if
+  every non-empty old list has it (wrong marks drop; real ones come back
+  on the next flight map / talk), old keys removed, chat asks to open a
+  flight map once per continent when 2+ lists were merged. No GUID yet:
+  read the old list, never save a new one (an empty one would wipe the
+  merge). Caveat: a same-named character on another realm would be
+  merged too. pf_known_flights_test +4. Workaround given in chat:
+  /run AetherPathfinderDB.knownFlights["Jay-CAMWOW US2 Realm 7 PvE"][2861]=nil

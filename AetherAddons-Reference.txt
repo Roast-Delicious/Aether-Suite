@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 4, 2026 (12:55)
+Last updated: December 4, 2026 (13:00)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -309,7 +309,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     yourself.
   - Flight masters you haven't discovered yet have a red ring and
     blink. Open the flight map at any flight master once on each
-    character and the ones you already know stop blinking. Only the
+    continent, on each character, and the ones you already know stop
+    blinking. Only the
     points you can fly to count as known, so the Ledger's directions
     never send you to a flight path you haven't unlocked (it walks you
     there instead).
