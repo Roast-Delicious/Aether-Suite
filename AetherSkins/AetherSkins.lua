@@ -48,7 +48,7 @@ AetherSkins_CHEV_REACH = 0.066                -- what hangs below the map's edge
 local SWORD_AT, SWORD_SIZE = 1.188, 0.3987
 local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG, SWORD_CELL = 12, 24, 5, 9, 200 / 1024
 -- Behind the swords (user Dec 3 18:18, mock/sword_shield_mist.py; art from
--- tools/gen_sword_shield_smoke.py): an Aether-blue heater shield with a gold
+-- tools/gen_sword_shield_smoke.py): a navy heater shield (Dec 4; was Aether blue) with a gold
 -- rim (mm_sword_shield: the same square as a sword cell, so it sits on the
 -- same spot), and white smoke rising off the blades between the shield and
 -- the swords: a 96-frame flipbook (16 x 8 cells of 128 in a 2048 x 1024

@@ -1,8 +1,9 @@
 # Shield and smoke behind the crossed flame swords (user approved Dec 3 18:18:
 # mock/sword_shield_mist.py -> out_sword_shield_smoke_sim.gif).
 #   mm_sword_shield.tga  256 x 256, the same square as one sword flipbook cell
-#                        (crossing at x 0.5, y 31/66 from the top): Aether-blue
-#                        heater shield, gold rim, centered on the crossing.
+#                        (crossing at x 0.5, y 31/66 from the top): navy
+#                        heater shield (Dec 4 12:34; was Aether blue), gold
+#                        rim, centered on the crossing.
 #   mm_sword_smoke.tga   2048 x 1024 flipbook, 16 x 8 cells of 128 px, 96
 #                        frames = 12 s at 8 fps. Each cell covers the mockup's
 #                        smoke canvas (170 x 160 px at a 59 px sword square),
@@ -25,7 +26,7 @@ CROSS_Y = 31 / 66                # crossing, from the square's top
 def shield_tex(px=256):
     k = px / SQ
     w, h = round(M['SHW'] * k), round(M['SHH'] * k)
-    sh = M['shield'](w, h, M['GOLD'], 2 * k, M['BLUE'])
+    sh = M['shield'](w, h, M['GOLD'], 2 * k, M['NAVY'])
     im = Image.new('RGBA', (px, px), (0, 0, 0, 0))
     cx, cy = px / 2, CROSS_Y * px + 1 * k          # shield centered on the crossing, 1 px (mockup) lower
     im.alpha_composite(sh, (round(cx - w / 2), round(cy - h / 2)))
@@ -53,5 +54,7 @@ def smoke_atlas():
 
 if __name__ == '__main__':
     write_tga(os.path.join(OUT, 'mm_sword_shield.tga'), shield_tex())
+    if 'shield' in sys.argv[1:]:              # python3 tools/gen_sword_shield_smoke.py shield: the shield only
+        print('mm_sword_shield.tga -> %s' % OUT); sys.exit(0)
     write_tga(os.path.join(OUT, 'mm_sword_smoke.tga'), smoke_atlas())
     print('mm_sword_shield.tga, mm_sword_smoke.tga (%d frames, %d fps) -> %s' % (N, FPS, OUT))

@@ -3747,3 +3747,10 @@ changes).
   instead of navy. gen_quest_shield sets Q.PANEL/Q.PROG; mq_shield.tga
   regenerated. Hub tooltip + Reference say blue. Stamps 12:35 (the 12:45
   ones were ahead of the clock).
+
+- RELEASE AetherSkins 1.21.1 (Dec 4, 12:34 "go"): the minimap's shield
+  behind the crossed swords is navy (mock/minimap_shield_navy.py ->
+  out_minimap_shield_navy.gif), matching the quest shields and the ring
+  buttons. mm_sword_shield.tga regenerated (gen_sword_shield_smoke.py
+  shield = shield only; the smoke atlas is unchanged). Note the art lives
+  in AetherHub/Media, but AetherSkins draws it, so AetherSkins is bumped.
