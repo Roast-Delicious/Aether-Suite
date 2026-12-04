@@ -3621,3 +3621,29 @@ changes).
   * Head: OnModelLoaded sets SetPortraitZoom again (zoom before the model
     loaded was dropped -> whole body).
   * Ask: Legacy flat with pip; no pop-through; head fits with ears.
+- Dec 3 17:09-18:18 USER: shield + mist/smoke behind the crossed swords.
+  mock/sword_shield_mist.py (rounds -> out_sword_shield_mist*.gif,
+  ..._mist_vs_smoke.gif, ..._smoke_wispy.gif, ..._smoke_sim.gif) on the
+  user's day shot refs/minimap_day_shield_src.png. Picked: Aether-blue
+  heater shield (77,166,255), GOLD rim; SMOKE (not mist), between the shield
+  and the swords, 0.6 strength ("right level"), much slower than the flames,
+  modeled on the user's reference (Pixabay 326933 "Smoke, White Smoke,
+  Rising": one smooth stream breaking into folded sheets): particle sim,
+  curl-noise flow weak at the blades (smooth stream) and strong higher up,
+  particles from along both blades (tips to hilts), soft white. Rejected on
+  the way: circle edge, sinking, too contained, "fireworks". 18:18 "go go go".
+- RELEASE AetherSkins 1.21.0, AetherHub 1.33.0 (media):
+  * mm_sword_shield.tga (256, same square as a sword cell, shield centered on
+    the crossing) and mm_sword_smoke.tga (2048x1024, 16x8 cells of 128, 96
+    frames = 12 s at 8 fps, white + alpha; first 8 frames cross-faded with
+    one loop later) from tools/gen_sword_shield_smoke.py (uses the mock's
+    simulate/shield). Smoke cell = 170/59 sword squares, crossing at
+    125/170 down it.
+  * AetherSkins: ring.shield (OVERLAY 0) at the swords' spot/size;
+    ring.smoke (OVERLAY 1, alpha SMOKE_ALPHA 0.6) sized/placed in Layout;
+    swords stay 2/3. Smoke steps on its own clock in AetherSkinsSwordFlip's
+    OnUpdate (SMOKE_FPS 8, SMOKE_N 96).
+  * skins_minimap_test +7 (mock CreateTexture now records layer/sublevel).
+  * Ask in game: smoke amount/reach at real size, shield size, any fps hit.
+  * STILL WAITING FOR GO: AetherPack backpack count fix (hide every other
+    text on MainMenuBarBackpackButton while ours shows, alpha-locked).

@@ -14,7 +14,7 @@ local function new(kind, name)
   end })
 end
 NEW = new
-function M.CreateTexture(s) local t = new("Texture"); t.parent = s; s.regs[#s.regs+1] = t; return t end
+function M.CreateTexture(s, n, layer, tmpl, sub) local t = new("Texture"); t.parent = s; t.layer = layer; t.sub = sub; s.regs[#s.regs+1] = t; return t end
 function M.CreateFontString(s) local t = new("FontString"); t.parent = s; s.regs[#s.regs+1] = t; return t end
 function M.GetObjectType(s) return s.kind end
 function M.GetRegions(s) return unpack(s.regs) end
@@ -158,6 +158,20 @@ for k, (S, f) in enumerate(((S1, "mm_sword_x_gold"), (S2, "mm_sword_x_silver")))
     expect("crossed sword %d: %s, square, centered 1.188 radii above the center" % (k + 1, f),
            (L.eval(S + '.texture').split('\\')[-1], round(L.eval(S + '.w'), 2), round(L.eval(S + '.h'), 2), [L.eval(S + '.points[1][%d]' % i) for i in (1, 3)], round(L.eval(S + '.points[1][4]'), 2), round(L.eval(S + '.points[1][5]'), 2)),
            (f, round(0.3987 * R, 2), round(0.3987 * R, 2), ["CENTER", "CENTER"], 0, round(1.188 * R, 2)))
+# Dec 3 18:18: an Aether-blue shield behind the swords, smoke between them
+SH, SM = 'AetherSkinsMinimapRing.shield', 'AetherSkinsMinimapRing.smoke'
+expect("shield: on the swords' square and spot",
+       (L.eval(SH + '.texture').split('\\')[-1], round(L.eval(SH + '.w'), 2), round(L.eval(SH + '.points[1][5]'), 2)),
+       ("mm_sword_shield", round(0.3987 * R, 2), round(1.188 * R, 2)))
+expect("layers: shield 0, smoke 1, gold sword 2, silver sword 3 (all OVERLAY)",
+       [L.eval(x + '.sub') for x in (SH, SM, S1, S2)] + [L.eval(SM + '.layer')], [0, 1, 2, 3, "OVERLAY"])
+sq = 0.3987 * R; size = 170 / 59 * sq
+expect("smoke: 170/59 sword squares, the crossing 125/170 down it",
+       (L.eval(SM + '.texture').split('\\')[-1], round(L.eval(SM + '.w'), 2),
+        round(L.eval(SM + '.points[1][5]'), 2)),
+       ("mm_sword_smoke", round(size, 2), round(1.188 * R + (0.5 - 31 / 66) * sq + 40 / 170 * size, 2)))
+expect("smoke at 0.6 (the strength the user picked)", L.eval(SM + '.alpha'), 0.6)
+expect("smoke: frame 1 at rest (cells 128 of 2048 x 1024)", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0, 0.0625, 0, 0.125])
 SW = S1
 expect("gold sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1953, 0, 0.1953])
 expect("silver sword: 9 frames behind (frame 10: row 2, column 5)", [round(v, 4) for v in L.eval(S2 + '.tc').values()], [0.7812, 0.9766, 0.1953, 0.3906])
@@ -165,6 +179,10 @@ L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 7 / 12 + 
 expect("flame sword: 12 fps -> frame 8 (row 2, column 3)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.3906, 0.5859, 0.1953, 0.3906])
 L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 2.0)')
 expect("flame sword: loops every 2 s (back to frame 8)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.3906, 0.5859, 0.1953, 0.3906])
+# smoke: 8 fps, 96 frames (12 s); after 0.5933 + 2.0 s -> frame 20 (row 2, column 5)
+expect("smoke: its own slower clock (8 fps): frame 21 after 2.59 s", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0.25, 0.3125, 0.125, 0.25])
+L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 12.0)')
+expect("smoke: loops every 12 s (same frame again)", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0.25, 0.3125, 0.125, 0.25])
 expect("sun button on the ring at the top-right", [round(v, 1) for v in L.eval('{AetherSkinsDayNight.points[1][4], AetherSkinsDayNight.points[1][5]}').values()], [50.3, 51.4])
 expect("sun icon, Aether gold", (L.eval('AetherSkinsDayNight.icon.texture'), tuple(round(v, 2) for v in list(L.eval('AetherSkinsDayNight.icon.vc').values())[:3])),
        ("Interface\\AddOns\\AetherHub\\Media\\ico_sun", (1, 0.69, 0)))

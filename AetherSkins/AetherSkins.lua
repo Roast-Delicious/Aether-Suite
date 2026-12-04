@@ -47,6 +47,16 @@ AetherSkins_CHEV_REACH = 0.066                -- what hangs below the map's edge
 -- SWORD_LAG frames behind, so they don't flicker in step.
 local SWORD_AT, SWORD_SIZE = 1.188, 0.3987
 local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG, SWORD_CELL = 12, 24, 5, 9, 200 / 1024
+-- Behind the swords (user Dec 3 18:18, mock/sword_shield_mist.py; art from
+-- tools/gen_sword_shield_smoke.py): an Aether-blue heater shield with a gold
+-- rim (mm_sword_shield: the same square as a sword cell, so it sits on the
+-- same spot), and white smoke rising off the blades between the shield and
+-- the swords: a 96-frame flipbook (16 x 8 cells of 128 in a 2048 x 1024
+-- sheet), 12 s at 8 fps, far slower than the flames. Each smoke cell spans
+-- SMOKE_SCALE sword squares; the swords' crossing sits at 125/170 down it.
+local SMOKE_FPS, SMOKE_N, SMOKE_COLS, SMOKE_CW, SMOKE_CH = 8, 96, 16, 128 / 2048, 128 / 1024
+local SMOKE_SCALE, SMOKE_ALPHA = 170 / 59, 0.6
+local SWORD_CROSS = 0.5 - 31 / 66      -- the crossing, above the sword square's center, in squares
 
 AetherSkinsDB = AetherSkinsDB or {}
 AetherSkinsDB.cursorGlow, AetherSkinsDB.cursorSize = nil, nil   -- clear settings left by the removed 1.10.0 feature
@@ -180,6 +190,18 @@ local function Layout()
     for _, sw in ipairs(ring.swords or {}) do
         sw:SetSize(SWORD_SIZE * R, SWORD_SIZE * R)
         sw:ClearAllPoints(); sw:SetPoint("CENTER", Minimap, "CENTER", 0, SWORD_AT * R)
+    end
+    if ring.shield then
+        ring.shield:SetSize(SWORD_SIZE * R, SWORD_SIZE * R)
+        ring.shield:ClearAllPoints(); ring.shield:SetPoint("CENTER", Minimap, "CENTER", 0, SWORD_AT * R)
+    end
+    if ring.smoke then
+        local sq = SWORD_SIZE * R
+        local size = SMOKE_SCALE * sq
+        local crossY = SWORD_AT * R + SWORD_CROSS * sq
+        ring.smoke:SetSize(size, size)
+        ring.smoke:ClearAllPoints()
+        ring.smoke:SetPoint("CENTER", Minimap, "CENTER", 0, crossY + (125 - 85) / 170 * size)
     end
     if ring.glow then ring.glow:SetSize(2 * KG * R, 2 * KG * R) end
     if PlaceTracking then PlaceTracking() end
@@ -1039,6 +1061,18 @@ local function InstallMinimap()
         ring.swords[i] = t
     end
     ring.sword = ring.swords[1]
+    -- shield, then smoke, then the swords (OVERLAY sublevels 0, 1, then 2 and 3)
+    ring.shield = ring:CreateTexture(nil, "OVERLAY", nil, 0)
+    ring.shield:SetTexture(MEDIA .. "mm_sword_shield")
+    ring.smoke = ring:CreateTexture(nil, "OVERLAY", nil, 1)
+    ring.smoke:SetTexture(MEDIA .. "mm_sword_smoke")
+    ring.smoke:SetAlpha(SMOKE_ALPHA)
+    ours[ring.shield] = true; ours[ring.smoke] = true
+    local function SmokeFrame(i)
+        local r, c = math.floor(i / SMOKE_COLS), i % SMOKE_COLS
+        ring.smoke:SetTexCoord(c * SMOKE_CW, (c + 1) * SMOKE_CW, r * SMOKE_CH, (r + 1) * SMOKE_CH)
+    end
+    SmokeFrame(0)
     local fw, fh = SWORD_CELL, SWORD_CELL
     local function SwordFrame(i)
         for k, t in ipairs(ring.swords) do
@@ -1049,11 +1083,14 @@ local function InstallMinimap()
     end
     SwordFrame(0)
     local flip = CreateFrame("Frame", "AetherSkinsSwordFlip", ring)
-    local clockT, shown = 0, -1
+    local clockT, shown, smokeT, smokeShown = 0, -1, 0, -1
     flip:SetScript("OnUpdate", function(_, e)
         clockT = (clockT + e) % (SWORD_N / SWORD_FPS)
         local i = math.floor(clockT * SWORD_FPS) % SWORD_N
         if i ~= shown then shown = i; SwordFrame(i) end
+        smokeT = (smokeT + e) % (SMOKE_N / SMOKE_FPS)
+        local j = math.floor(smokeT * SMOKE_FPS) % SMOKE_N
+        if j ~= smokeShown then smokeShown = j; SmokeFrame(j) end
     end)
     -- Glow around the map (user, Dec 1 06:58-07:08)
     pcall(AetherSkins_MakeGlow, ring)
