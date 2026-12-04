@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 4, 2026 (13:45)
+Last updated: December 4, 2026 (14:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -491,6 +491,11 @@ AetherLedger - where to quest, train and skin next             /ledger
     its step. Where two zones share an open border, the step just says
     which way to head. A zone with no known crossing gets one straight
     walk, as before.
+  - The crossings come from WoW Forever guides, and from your own
+    walking: each time you walk from one zone into another, the spot is
+    recorded, and the directions use it first from then on (walk it
+    again and it's refined). Flights, portals and boats don't count.
+    /ledger crossings lists them; /ledger crossings forget clears them.
   - Directions plan again by themselves when you leave their route: a
     portal, hearthstone or boat that takes you to another continent,
     or a flight you didn't take at the flight master they named (on

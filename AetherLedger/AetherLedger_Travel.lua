@@ -12,6 +12,7 @@
 -- ==========================================
 
 local PREFIX = "|cff4da6ffAetherLedger:|r "
+AetherLedger_Travel = AetherLedger_Travel or {}
 
 -- Zeppelins, boats, skyships and the tram. Spots are map coordinates (0-100)
 -- of the tower or dock (Wowhead's WoW Forever transport guide, Nov 28).
@@ -233,21 +234,149 @@ end
 -- can be crossed anywhere: that step aims at the next exit (or the end).
 -- The waypoint follows the step you're on (SyncStepWaypoint).
 local zoneSet, crossings
+local LEARNED_REPLACES = 250      -- yards: a recorded crossing this close to a built-in one replaces it
+local function Learned()
+    local db = AetherLedgerDB
+    return db and db.crossings or {}
+end
+local function ZoneID(z)
+    if type(z) == "string" then return MapByName(z) end
+    return z
+end
 local function Crossings()
     if crossings then return crossings end
     crossings, zoneSet = {}, {}
-    for i, c in ipairs(AetherLedger_Exits or {}) do
-        local za, ax, ay, zb, bx, by = c[1], c[2], c[3], c[4], c[5], c[6]
+    local function Add(id, za, ax, ay, zb, bx, by, learned)
+        za, zb = ZoneID(za), ZoneID(zb)
+        if not (za and zb) then return end
         zoneSet[za] = true; zoneSet[zb] = true
-        local open = (ax == 0 and ay == 0) or (bx == 0 and by == 0)
-        local wa = not open and World(za, ax / 100, ay / 100) or nil
-        local wb = not open and World(zb, bx / 100, by / 100) or nil
-        if open or (wa and wb) then
-            crossings[#crossings + 1] = { id = i .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, open = open }
-            crossings[#crossings + 1] = { id = i .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx, ay = by, open = open }
+        local open = ax == 0 and ay == 0 and (bx or 0) == 0 and (by or 0) == 0
+        local wa, wb
+        if not open then
+            wa = World(za, ax / 100, ay / 100)
+            -- one side given: the same spot on both sides of the border
+            wb = bx and World(zb, bx / 100, by / 100) or wa
+            if not (wa and wb) then return end
+        end
+        -- ax, ay are on map "on": the exit's own zone, or (one-sided, coming
+        -- the other way) the zone across the border
+        crossings[#crossings + 1] = { id = id .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned }
+        crossings[#crossings + 1] = { id = id .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
+                                      on = bx and zb or za, open = open, learned = learned }
+    end
+    for i, c in ipairs(Learned()) do Add("L" .. i, c[1], c[2], c[3], c[4], c[5], c[6], true) end
+    local learnedN = #crossings
+    for i, c in ipairs(AetherLedger_Exits or {}) do
+        local before = #crossings
+        Add(i, c[1], c[2], c[3], c[4], c[5], c[6])
+        -- a crossing you've walked near this one, between the same zones, replaces it
+        local a = crossings[before + 1]
+        if a and not a.open then
+            for j = 1, learnedN do
+                local l = crossings[j]
+                if l.za == a.za and l.zb == a.zb and Dist(l.wa, a.wa) <= LEARNED_REPLACES then
+                    table.remove(crossings, before + 2); table.remove(crossings, before + 1)
+                    break
+                end
+            end
         end
     end
     return crossings
+end
+AetherLedger_Travel_ForgetCrossings = function() crossings = nil end   -- after the data changes (and for tests)
+
+-- ==========================================
+-- CROSSINGS YOU WALK (Dec 4, part 2): twice a second, where you are; when
+-- the zone changes between two readings close together (you walked, not
+-- flew or ported), the spot is kept on both zones' maps. Walked again
+-- nearby, it's averaged in. These replace the built-in crossings near them.
+-- ==========================================
+local RECORD_GAP, RECORD_STEP, RECORD_MERGE, RECORD_MAX = 1.5, 40, 60, 400
+-- The zone-level map you're in (not a town or cave map inside it).
+local zoneLevel = {}
+local function ZoneLevel(map)
+    if not map then return nil end
+    if zoneLevel[map] ~= nil then return zoneLevel[map] or nil end
+    local m = map
+    for _ = 1, 6 do
+        local info = C_Map.GetMapInfo and C_Map.GetMapInfo(m)
+        if not info then break end
+        local zoneType = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
+        if info.mapType == zoneType then zoneLevel[map] = m; return m end
+        if not info.mapType or info.mapType < zoneType or not info.parentMapID or info.parentMapID == 0 then break end
+        m = info.parentMapID
+    end
+    zoneLevel[map] = false
+    return nil
+end
+local function Learn(za, xa, ya, zb, xb, yb)
+    AetherLedgerDB = AetherLedgerDB or {}
+    local db = AetherLedgerDB
+    db.crossings = db.crossings or {}
+    local wa = World(za, xa, ya)
+    for _, c in ipairs(db.crossings) do
+        local same = c[1] == za and c[4] == zb
+        local flipped = c[1] == zb and c[4] == za
+        if same or flipped then
+            local cw = same and World(c[1], c[2] / 100, c[3] / 100) or World(c[4], c[5] / 100, c[6] / 100)
+            if Dist(cw, wa) <= RECORD_MERGE then
+                local n = math.min(c[7] or 1, 19)
+                local ax, ay, bx, by = xa * 100, ya * 100, xb * 100, yb * 100
+                if flipped then ax, ay, bx, by = bx, by, ax, ay end
+                c[2], c[3] = (c[2] * n + ax) / (n + 1), (c[3] * n + ay) / (n + 1)
+                c[5], c[6] = (c[5] * n + bx) / (n + 1), (c[6] * n + by) / (n + 1)
+                c[7] = n + 1
+                crossings = nil
+                return c, false
+            end
+        end
+    end
+    if #db.crossings >= RECORD_MAX then return nil end
+    local c = { za, xa * 100, ya * 100, zb, xb * 100, yb * 100, 1 }
+    db.crossings[#db.crossings + 1] = c
+    crossings = nil
+    return c, true
+end
+local rec
+local function RecordTick()
+    local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local inside = IsInInstance and IsInInstance()
+    if not map or inside or (UnitOnTaxi and UnitOnTaxi("player")) then rec = nil; return end
+    local zone = ZoneLevel(map)
+    local pos = zone and C_Map.GetPlayerMapPosition(zone, "player")
+    if not pos then rec = nil; return end
+    local x, y = pos:GetXY()
+    if not x or (x == 0 and y == 0) or (issecretvalue and issecretvalue(x)) then rec = nil; return end
+    local w = World(zone, x, y)
+    if not w then rec = nil; return end
+    local now = GetTime()
+    if rec and rec.zone ~= zone and now - rec.t <= RECORD_GAP and Dist(rec.w, w) <= RECORD_STEP then
+        local c, new = Learn(rec.zone, rec.x, rec.y, zone, x, y)
+        if AetherLedger_Travel.debug and c then
+            AetherLedger_Travel.debug(string.format("crossing %s: %s %.1f, %.1f -> %s %.1f, %.1f", new and "new" or "seen again",
+                MapName(c[1]), c[2], c[3], MapName(c[4]), c[5], c[6]))
+        end
+    end
+    rec = { zone = zone, x = x, y = y, w = w, t = now }
+end
+AetherLedger_Travel_RecordTick = RecordTick     -- for tests
+local recordT = 0
+local recorder = CreateFrame and CreateFrame("Frame")
+if recorder then
+    recorder:SetScript("OnUpdate", function(_, dt)
+        recordT = recordT + (dt or 0)
+        if recordT < 0.5 then return end
+        recordT = 0
+        pcall(RecordTick)
+    end)
+end
+function AetherLedger_Travel.CrossingsInfo()
+    local list = Learned()
+    return #list, list
+end
+function AetherLedger_Travel.ForgetCrossings()
+    if AetherLedgerDB then AetherLedgerDB.crossings = nil end
+    crossings = nil
 end
 
 -- The zone (one with crossings) a map belongs to: itself or a parent.
@@ -307,7 +436,7 @@ local function ExitPath(fromW, fromZone, toW, toZone)
     local n = goal.prev
     while n and n.via do
         table.insert(path, 1, { from = n.via.za, to = n.via.zb, w = (not n.via.open) and n.via.wa or nil,
-                                x = n.via.ax, y = n.via.ay })
+                                x = n.via.ax, y = n.via.ay, on = n.via.on })
         n = n.prev
     end
     return #path > 0 and path or nil
@@ -328,13 +457,15 @@ local function AddExits(steps, fromW, fromMap, toW, toMap)
             aim = aim or toW
         end
         local text
-        if t.w then
+        if t.w and t.on == t.from then
             text = string.format("%s: head %s to %s (%.0f, %.0f)", MapName(t.from), Direction(prev, t.w), MapName(t.to), t.x, t.y)
+        elseif t.w then          -- the spot is only known on the other zone's map: the waypoint shows it
+            text = string.format("%s: head %s to %s", MapName(t.from), Direction(prev, t.w), MapName(t.to))
         else
             text = string.format("%s: head %s into %s", MapName(t.from), Direction(prev, aim), MapName(t.to))
         end
         steps[#steps + 1] = { kind = "walk", w = aim, exit = true, after = after, text = text,
-                              wp = t.w and { map = t.from, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
+                              wp = t.w and { map = t.on, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
         prev = t.w or prev
     end
 end
@@ -723,7 +854,7 @@ end
 -- PROGRESS
 -- ==========================================
 
-AetherLedger_Travel = {}
+AetherLedger_Travel = AetherLedger_Travel or {}
 
 -- ==========================================
 -- TRIP TIME (for the quest route planner)

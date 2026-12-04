@@ -3,7 +3,7 @@
 # border (user, Nov 25: Cork Gizelton in Desolace routed via Thunder Bluff).
 import lupa, re, sys
 src = open('/home/claude/brand/AetherLedger/AetherLedger_Travel.lua').read()
-part = src[src.index('local function Dist('):src.index('local DIRS')] + src[src.index('local function Nearest('):src.index('-- Steps to get from spot')]
+part = src[src.index('local function Dist('):src.index('local DIRS')] + src[src.index('local function Nearest('):src.index('-- ZONE EXITS (user')]
 L = lupa.LuaRuntime()
 L.execute(part + '\nLANDING = Landing')
 ok = True

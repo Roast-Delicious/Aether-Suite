@@ -1563,6 +1563,25 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         AetherLedgerDB.routeMarkers = on
         PushMarkers()
         print(PREFIX .. "numbered markers on your next quest hubs: " .. (on and "on" or "off"))
+    elseif cmd == "crossings" or cmd == "crossings forget" then
+        -- zone crossings you've walked (Dec 4): the directions use them first
+        local T = AetherLedger_Travel
+        if not (T and T.CrossingsInfo) then return end
+        if cmd == "crossings forget" then
+            T.ForgetCrossings()
+            print(PREFIX .. "forgot the zone crossings you've walked; the directions use the built-in ones again.")
+            return
+        end
+        local n, list = T.CrossingsInfo()
+        print(PREFIX .. n .. " zone crossings recorded as you walked (the directions use these first).")
+        local function Name(m) local i = C_Map.GetMapInfo and C_Map.GetMapInfo(m); return i and i.name or tostring(m) end
+        for i = math.max(1, n - 9), n do
+            local c = list[i]
+            print(string.format("  %s %.1f, %.1f  <->  %s %.1f, %.1f%s", Name(c[1]), c[2], c[3], Name(c[4]), c[5], c[6],
+                (c[7] or 1) > 1 and ("  (" .. c[7] .. " times)") or ""))
+        end
+        if n > 10 then print("  (the last 10 shown)") end
+        print("  /ledger crossings forget  clears them.")
     elseif cmd == "defaults" then
         -- Ledger's own switches (the suggestion interests live in AetherHub)
         AetherLedgerDB.suggest = true
@@ -1640,6 +1659,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger check     check now and show the suggestion window")
         print("  /ledger route     your quest route: the next three hubs")
         print("  /ledger go        directions to the next hub on your route (/ledger stop ends them)")
+        print("  /ledger crossings zone crossings you've walked (/ledger crossings forget clears them)")
         print("  /ledger suggest   turn zone suggestions on or off")
         print("  /ledger cleanup   gray quests you could drop; /ledger sort re-sorts the quest tracker")
         print("  /ledger tracker   why each quest is or isn't on the tracker")

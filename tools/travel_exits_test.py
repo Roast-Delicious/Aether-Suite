@@ -31,12 +31,13 @@ NAMES={[101]="Zone A",[102]="Zone B",[103]="Zone C",[104]="Zone D",[105]="Island
 PARENT={[110]=101}
 CreateVector2D=function(x,y) return {x=x,y=y,GetXY=function(s) return s.x,s.y end} end
 PLAYER={map=101,x=0.10,y=0.50}
-C_Map={GetMapInfo=function(m) return {name=NAMES[m] or ("Zone"..m), mapType=3, parentMapID=PARENT[m] or 1414} end,
+C_Map={GetMapInfo=function(m) return {name=NAMES[m] or ("Zone"..m), mapType=(m==110) and 5 or 3, parentMapID=PARENT[m] or 1414} end,
   GetBestMapForUnit=function() return PLAYER.map end,
   GetPlayerMapPosition=function(m) return CreateVector2D(PLAYER.x,PLAYER.y) end,
   GetWorldPosFromMapPos=function(m,v) local w=WORLD[m]; if not w then return nil end
      return w[1], {x=w[2]-v.y*w[4], y=w[3]-v.x*w[4]} end,
-  GetMapChildrenInfo=function() return {} end}
+  GetMapChildrenInfo=function() return CHILDREN or {} end}
+CHILDREN = { { name = "Zone B", mapID = 102 } }   -- the game's zone names (read once, on the first directions)
 FMS={}
 AetherPathfinder_API={FlightMasters=function() local t={} for i,f in ipairs(FMS) do t[i]={name=f.name,map=f.map,x=f.x,y=f.y,known=true} end return t end}
 AetherLedger_Exits = {
@@ -111,6 +112,42 @@ L.execute('AetherLedger_Travel.Close()')
 expect("...closing the directions leaves it", (L.eval('#WPS'), L.eval('WPS[1].note')), (1, "mine"))
 L.execute('FMS = {}; WPS = {}; PLAYER.map = 101; AetherLedger_Travel.Start({ name = "Gus", map = 103, x = 0.5, y = 0.5 }); AetherLedger_Travel.Close()')
 expect("closing the directions takes the step waypoint off", L.eval('#WPS'), 0)
+# 11) one side given: the same spot on both sides; the other way, no numbers in the text (the waypoint has them)
+L.execute('AetherLedger_Travel.Stop(); FMS = {}; WPS = {}; AetherLedger_Exits = { { 101, 50, 99, 104 } }; AetherLedger_Travel_ForgetCrossings()')
+L.execute('PLAYER.map = 101; PLAYER.x = 0.5; PLAYER.y = 0.5; AetherLedger_Travel.Start({ name = "Dee", map = 104, x = 0.5, y = 0.5 })')
+t = list(L.eval('TEXTS()').values())
+expect("one-sided crossing: A -> D at A's spot", t[:1], ["Zone A: head south to Zone D (50, 99)"])
+L.execute('PLAYER.map = 104; PLAYER.x = 0.5; PLAYER.y = 0.5; AetherLedger_Travel.Start({ name = "Gus", map = 101, x = 0.5, y = 0.2 })')
+t = list(L.eval('TEXTS()').values())
+expect("...D -> A: the way, no numbers from the other map", t[:1], ["Zone D: head north to Zone A"])
+expect("...its waypoint on Zone A's map at 50, 99", (L.eval('AetherLedger_Travel_StepWaypoint().map'), round(L.eval('AetherLedger_Travel_StepWaypoint().y'), 2)), (101, 0.99))
+# 12) a new Forever zone by name
+L.execute('AetherLedger_Travel.Stop(); AetherLedger_Exits = { { "Zone B", 1, 20, 101, 99, 20 } }; AetherLedger_Travel_ForgetCrossings()')
+L.execute('PLAYER.map = 101; PLAYER.x = 0.5; PLAYER.y = 0.5; AetherLedger_Travel.Start({ name = "Bo", map = 102, x = 0.5, y = 0.5 })')
+t = list(L.eval('TEXTS()').values())
+expect("a zone given by name is found in the game", t[:1], ["Zone A: head northeast to Zone B (99, 20)"])
+# 13) crossings you walk are recorded on both maps
+L.execute('AetherLedger_Travel.Stop(); AetherLedgerDB = {}; AetherLedger_Exits = { { 101, 99, 20, 102, 1, 20 } }; AetherLedger_Travel_ForgetCrossings()')
+L.execute('PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.5; AetherLedger_Travel_RecordTick(); PLAYER.map = 102; PLAYER.x = 0.002; AetherLedger_Travel_RecordTick()')
+expect("walked from A into B: recorded, on A's map and on B's", (L.eval('#AetherLedgerDB.crossings'), L.eval('AetherLedgerDB.crossings[1][1]'), round(L.eval('AetherLedgerDB.crossings[1][2]'), 1), L.eval('AetherLedgerDB.crossings[1][4]'), round(L.eval('AetherLedgerDB.crossings[1][5]'), 1)), (1, 101, 99.8, 102, 0.2))
+L.execute('PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.505; AetherLedger_Travel_RecordTick()')
+expect("walked back nearby: the same one, seen twice (averaged)", (L.eval('#AetherLedgerDB.crossings'), L.eval('AetherLedgerDB.crossings[1][7]'), round(L.eval('AetherLedgerDB.crossings[1][3]'), 1)), (1, 2, round(50.25, 1)))
+L.execute('PLAYER.map = 102; PLAYER.x = 0.5; PLAYER.y = 0.5; AetherLedger_Travel_RecordTick(); PLAYER.map = 101; PLAYER.x = 0.5; AetherLedger_Travel_RecordTick()')
+expect("a jump (flight, portal): not a crossing", L.eval('#AetherLedgerDB.crossings'), 1)
+L.execute('UnitOnTaxi = function() return true end; PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.9; AetherLedger_Travel_RecordTick(); PLAYER.map = 102; PLAYER.x = 0.002; AetherLedger_Travel_RecordTick(); UnitOnTaxi = function() return false end')
+expect("on a flight: nothing recorded", L.eval('#AetherLedgerDB.crossings'), 1)
+L.execute('PLAYER.map = 110; PLAYER.x = 0.5; PLAYER.y = 0.5; AetherLedger_Travel_RecordTick(); PLAYER.map = 101; AetherLedger_Travel_RecordTick()')
+expect("a town inside the zone isn't a zone crossing", L.eval('#AetherLedgerDB.crossings'), 1)
+# 14) the directions use it: a walked crossing far from the built-in one is another way; close to it, it replaces it
+L.execute('PLAYER.map = 101; PLAYER.x = 0.9; PLAYER.y = 0.5; AetherLedger_Travel.Start({ name = "Bo", map = 102, x = 0.5, y = 0.5 })')
+t = list(L.eval('TEXTS()').values())
+expect("your crossing (A 100, 50) is the closer way: used", t[:1], ["Zone A: head east to Zone B (100, 50)"])
+L.execute('AetherLedgerDB.crossings = { { 101, 99.6, 21, 102, 0.4, 21, 3 } }; AetherLedger_Travel_ForgetCrossings()')
+L.execute('PLAYER.x = 0.9; PLAYER.y = 0.2; AetherLedger_Travel.Start({ name = "Bo", map = 102, x = 0.5, y = 0.2 })')
+t = list(L.eval('TEXTS()').values())
+expect("walked near the built-in crossing: yours replaces it", t[:1], ["Zone A: head east to Zone B (100, 21)"])
+L.execute('AetherLedger_Travel.Stop(); AetherLedger_Travel.ForgetCrossings()')
+expect("forget: your crossings are gone", L.eval('AetherLedgerDB.crossings'), None)
 # 10) the shipped data
 L.execute('AetherLedger_Exits = nil')
 L.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Exits.lua').read())
@@ -120,4 +157,9 @@ for i in range(1, L.eval('#AetherLedger_Exits') + 1):
 expect("data: Wetlands <-> Loch Modan (Dun Algaz)", frozenset((1437, 1432)) in pairs_, True)
 expect("data: Loch Modan <-> Badlands", frozenset((1432, 1418)) in pairs_, True)
 expect("data: no Loch Modan <-> Searing Gorge (a locked gate)", frozenset((1432, 1427)) in pairs_, False)
+expect("data: The Great Lift (Barrens <-> Thousand Needles)", frozenset((1413, 1441)) in pairs_, True)
+expect("data: Mount Hyjal, by name", frozenset((1452, "Mount Hyjal")) in pairs_, True)
+expect("data: no Hillsbrad <-> Western Plaguelands (it's through Alterac)", frozenset((1424, 1422)) in pairs_, False)
+hb = [L.eval('AetherLedger_Exits[%d][2]' % i) for i in range(1, L.eval('#AetherLedger_Exits') + 1) if L.eval('AetherLedger_Exits[%d][1]' % i) == 1424 and L.eval('AetherLedger_Exits[%d][4]' % i) == 1417]
+expect("data: Hillsbrad -> Arathi at the user's 82.6 (not 69.3)", hb, [82.6])
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

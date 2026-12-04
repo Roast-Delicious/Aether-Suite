@@ -3813,3 +3813,36 @@ changes).
   * tools/travel_exits_test.py (new, 22). The map markers with numbered
     exits and dashed lines in the mockup are NOT built: the map shows
     the current step's star only.
+
+- RELEASE AetherLedger 1.17.0 (Dec 4, 14:01 "yep"): zone exits part 2.
+  * The user found Carbonite's crossings wrong in Hillsbrad (69, 70 is
+    open farmland) and asked for WoW Forever coordinates from 5+ sources.
+    AetherLedger_Exits rewritten with a source tag per line: [H]
+    wowhandbook.com/how-to-get-to, [W] Wowhead Explore Azeroth (Forever,
+    datamined area centres), [Q] foreverquestlog Algaz Gauntlet, [Y] four
+    Hyjal guides, [R] wowforeveratlas Riverglades, [U] the user's hovers
+    (Hillsbrad: Arathi 82.6, 56.2; Silverpine forks 5.1, 38.8 / 5.2, 42.5;
+    Alterac 53.5, 5.8; NE pass 84.5, 30.2 shows "Alterac Mountains"), [C]
+    Carbonite only where a Forever source agrees or the zones aren't the
+    ones it gets wrong (Hillsbrad, Barrens, Silverpine, Arathi, Stormwind
+    dropped or reduced to the other zone's side). Added: Great Lift,
+    Mount Hyjal ("Mount Hyjal" by name), Shen'dralas -> Desolace,
+    Riverglades -> Badlands / Redridge (Riverglades sides only), Far
+    Watch, Mor'shan. Dropped: Hillsbrad <-> WPL (via Alterac in Forever).
+    Gemini's list (user paste) NOT used: no per-number sources, Hyjal
+    and Powderfuse wrong against 4 / Wowhead sources.
+  * Format: { zoneA, x, y, zoneB [, x, y] }; zone B's x, y left out =
+    same spot both sides (world point), and coming the other way the
+    step text has no numbers (they're on the other map), the waypoint
+    sits on zone A's map. Zone names resolved by MapByName.
+  * Recording: RecordTick every 0.5 s (zone-level map via ZoneLevel:
+    mapType Zone, climbing past towns/caves); a zone change between two
+    readings <= 1.5 s and <= 40 yd apart, not on a taxi or in an
+    instance -> Learn(): AetherLedgerDB.crossings { za, x, y, zb, x, y,
+    n } (0-100), merged within 60 yd of the same pair (average, n capped
+    at 20), max 400. Crossings() adds them first; a built-in crossing of
+    the same zone pair within 250 yd of a recorded one is dropped.
+    /ledger crossings (list, last 10) and /ledger crossings forget.
+    AetherLedger_Travel table now made at the top of Travel.lua.
+  * travel_exits_test 38 (+16). Ask in game: /ledger crossings after a
+    few zone walks; does Hillsbrad route through the right exits now?
