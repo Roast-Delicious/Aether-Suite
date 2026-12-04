@@ -3782,3 +3782,34 @@ changes).
   merge). Caveat: a same-named character on another realm would be
   merged too. pf_known_flights_test +4. Workaround given in chat:
   /run AetherPathfinderDB.knownFlights["Jay-CAMWOW US2 Realm 7 PvE"][2861]=nil
+
+- RELEASE AetherLedger 1.16.0, AetherCoords 1.8.2 (Dec 4, 13:22 "go"):
+  zone exits in directions (mock/zone_exits.py -> out_zone_exits.png).
+  * AetherLedger_Exits.lua (new, in the toc before Travel): 55 walking
+    crossings { mapA, x, y, mapB, x, y } (0-100; 0,0 = open border),
+    from Carbonite Classic Data/ZoneConnections.lua (GPLv3, "7|1||"
+    rows; DATA_NOTICE updated). Left out: Loch Modan <-> Searing Gorge
+    (locked gate). Spot checks: Dun Algaz pair matches the wiki route;
+    Searing Gorge side of the Badlands pass (72.4, 55.6) ~ the wiki's
+    (70, 54). NOT in the data: Barrens <-> Mulgore, Barrens <-> Thousand
+    Needles (Great Lift), Alterac, several Kalimdor borders: those walks
+    stay one straight step. Part 2 (asked for): learn crossings as you
+    walk (record the spot where the zone changes) to fix/add these.
+  * Travel: Crossings() (world spots, lazily), ZoneOf(map) (self or a
+    parent in the graph), ExitPath (Dijkstra over crossing points by
+    straight-line yards; open borders keep the point and change zone),
+    AddExits -> one walk step per zone ("<Zone>: head <dir> to <Next>
+    (x, y)" / "into <Next>" for open borders) with step.after = zones
+    from there on; Update ticks an exit step when zoneNow is in .after.
+    OverLand(..., toMap, fromMap) adds exits before the walk to the
+    flight master and after the landing; Plan passes hereMap and the
+    ride's maps. Step waypoints (wp = map/x/y/note): exits, the flight
+    master ("Flight master: X"), the dock. SyncStepWaypoint keeps one
+    owned waypoint on the current step (added via Coords; cleared on
+    Stop/Close/Start). Coords AddWaypoint now also returns isNew; a
+    reused waypoint (yours, the destination's) is never removed.
+    Note: the step waypoint clears itself at 30 yards (Coords) with a
+    "You've reached" line in chat.
+  * tools/travel_exits_test.py (new, 22). The map markers with numbered
+    exits and dashed lines in the mockup are NOT built: the map shows
+    the current step's star only.

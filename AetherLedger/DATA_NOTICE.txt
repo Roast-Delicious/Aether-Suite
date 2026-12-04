@@ -11,3 +11,9 @@ LICENSE.md).
 
 This copy is for personal use. If you share AetherLedger publicly, keep this notice,
 release it under the GPL, and read QuestieDB's license first.
+
+AetherLedger_Exits.lua (the walking crossings between zones used by the
+directions) is derived from Carbonite Classic's Data/ZoneConnections.lua,
+https://github.com/mikepauer/CarboniteClassic, licensed under the GPLv3.
+The same terms apply: keep this notice and release under the GPL if you
+share AetherLedger publicly.

@@ -1196,19 +1196,20 @@ AetherCoords_API = {
         waypointsDirty = true
         if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
     end,
-    -- x, y from 0 to 1. Returns the waypoint (pass it to RemoveWaypoint later).
+    -- x, y from 0 to 1. Returns the waypoint (pass it to RemoveWaypoint later)
+    -- and true when it's a new one (false: one already there was reused).
     -- npc (optional): the NPC it leads to; talking to them clears it.
     AddWaypoint = function(mapID, x, y, note, npc)
         if not db or not mapID or not x or not y then return nil end
         for _, wp in ipairs(Waypoints()) do       -- already there: don't double up
             if wp.map == mapID and math.abs(wp.x - x) < 0.002 and math.abs(wp.y - y) < 0.002 then
                 wp.npc = wp.npc or npc
-                return wp
+                return wp, false
             end
         end
         AddWaypoint(mapID, x, y, note, npc)
         local list = Waypoints()
-        return list[#list]
+        return list[#list], true
     end,
     RemoveWaypoint = function(wp)
         if db and wp then

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 4, 2026 (13:00)
+Last updated: December 4, 2026 (13:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -483,6 +483,14 @@ AetherLedger - where to quest, train and skin next             /ledger
     screen, the waypoint comes off your map and the window closes. Its
     x closes it early, and takes its waypoint off your map too.
     Numbered stop markers clear when you're within 40 yards.
+  - When a walk crosses into other zones, the directions go zone by
+    zone: "Wetlands: head south to Loch Modan (54, 70)", then the next
+    zone, then the walk to the quest giver. A second waypoint sits on
+    the step you're on (the exit, the flight master, the dock) and
+    moves along as steps tick off; crossing into the next zone ticks
+    its step. Where two zones share an open border, the step just says
+    which way to head. A zone with no known crossing gets one straight
+    walk, as before.
   - Directions plan again by themselves when you leave their route: a
     portal, hearthstone or boat that takes you to another continent,
     or a flight you didn't take at the flight master they named (on

@@ -223,16 +223,137 @@ local function LandLeg(from, to, flights, toMap)
     return walk
 end
 
+-- ==========================================
+-- ZONE EXITS (user, Dec 4 13:15: "I'm running through the Wetlands to the
+-- Badlands. I don't know where the exit is, or what map I should go to next")
+-- ==========================================
+-- A walk that leaves its zone goes zone by zone through the crossings in
+-- AetherLedger_Exits (one step per zone: which way, which zone is next, the
+-- exit's spot), cheapest chain by straight-line yards. An open border (0, 0)
+-- can be crossed anywhere: that step aims at the next exit (or the end).
+-- The waypoint follows the step you're on (SyncStepWaypoint).
+local zoneSet, crossings
+local function Crossings()
+    if crossings then return crossings end
+    crossings, zoneSet = {}, {}
+    for i, c in ipairs(AetherLedger_Exits or {}) do
+        local za, ax, ay, zb, bx, by = c[1], c[2], c[3], c[4], c[5], c[6]
+        zoneSet[za] = true; zoneSet[zb] = true
+        local open = (ax == 0 and ay == 0) or (bx == 0 and by == 0)
+        local wa = not open and World(za, ax / 100, ay / 100) or nil
+        local wb = not open and World(zb, bx / 100, by / 100) or nil
+        if open or (wa and wb) then
+            crossings[#crossings + 1] = { id = i .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, open = open }
+            crossings[#crossings + 1] = { id = i .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx, ay = by, open = open }
+        end
+    end
+    return crossings
+end
+
+-- The zone (one with crossings) a map belongs to: itself or a parent.
+local function ZoneOf(map)
+    if type(map) == "string" then map = MapByName(map) end
+    Crossings()
+    for _ = 1, 6 do
+        if not map then return nil end
+        if zoneSet[map] then return map end
+        local info = C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+        if not info or not info.parentMapID or info.parentMapID == 0 then return nil end
+        map = info.parentMapID
+    end
+end
+
+-- The zones to walk through from (fromW in fromZone) to (toW in toZone):
+-- a list of { from, to, w = the exit (nil on an open border), x, y (0-100) }.
+-- nil when it's one zone, or no chain of crossings joins them.
+local function ExitPath(fromW, fromZone, toW, toZone)
+    if not (fromW and toW and fromZone and toZone) or fromZone == toZone or fromW.inst ~= toW.inst then return nil end
+    local list = Crossings()
+    local best, done = {}, {}
+    local start = { z = fromZone, w = fromW, pid = "s", cost = 0 }
+    best[fromZone .. ":s"] = start
+    local goal
+    while true do
+        local node, key
+        for k, n in pairs(best) do
+            if not done[k] and (not node or n.cost < node.cost) then node, key = n, k end
+        end
+        if not node then break end
+        if node.goal then goal = node; break end
+        done[key] = true
+        local function Offer(k, n)
+            local old = best[k]
+            if not done[k] and (not old or n.cost < old.cost) then best[k] = n end
+        end
+        if node.z == toZone then
+            Offer("goal", { goal = true, cost = node.cost + Dist(node.w, toW), prev = node })
+        end
+        for _, c in ipairs(list) do
+            if c.za == node.z then
+                if c.open then
+                    Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, prev = node, via = c })
+                else
+                    local d = Dist(node.w, c.wa)
+                    if d < math.huge then
+                        Offer(c.zb .. ":" .. c.id, { z = c.zb, w = c.wb, pid = c.id, prev = node, via = c,
+                                                    cost = node.cost + d + Dist(c.wa, c.wb) })
+                    end
+                end
+            end
+        end
+    end
+    if not goal then return nil end
+    local path = {}
+    local n = goal.prev
+    while n and n.via do
+        table.insert(path, 1, { from = n.via.za, to = n.via.zb, w = (not n.via.open) and n.via.wa or nil,
+                                x = n.via.ax, y = n.via.ay })
+        n = n.prev
+    end
+    return #path > 0 and path or nil
+end
+AetherLedger_Travel_ExitPath = ExitPath      -- for tests
+
+-- The exit steps on a walk (not the walk's last step).
+local function AddExits(steps, fromW, fromMap, toW, toMap)
+    local path = ExitPath(fromW, ZoneOf(fromMap), toW, ZoneOf(toMap))
+    if not path then return end
+    local prev = fromW
+    for i, t in ipairs(path) do
+        local after = {}
+        for j = i, #path do after[path[j].to] = true end
+        local aim = t.w
+        if not aim then                          -- open border: toward the next exit, or the end
+            for j = i + 1, #path do if path[j].w then aim = path[j].w; break end end
+            aim = aim or toW
+        end
+        local text
+        if t.w then
+            text = string.format("%s: head %s to %s (%.0f, %.0f)", MapName(t.from), Direction(prev, t.w), MapName(t.to), t.x, t.y)
+        else
+            text = string.format("%s: head %s into %s", MapName(t.from), Direction(prev, aim), MapName(t.to))
+        end
+        steps[#steps + 1] = { kind = "walk", w = aim, exit = true, after = after, text = text,
+                              wp = t.w and { map = t.from, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
+        prev = t.w or prev
+    end
+end
+
 -- Steps to get from spot "from" to spot "to" on the same continent.
-local function OverLand(steps, from, to, toLabel, flights, toMap)
+-- fromMap / toMap: the maps those spots are on (for the zone exits).
+local function OverLand(steps, from, to, toLabel, flights, toMap, fromMap)
     local _, fs, toFs, ft = LandLeg(from, to, flights, toMap)
     if fs then
         if toFs > REACHED_YARDS then
+            AddExits(steps, from, fromMap, fs.w, fs.map)
             steps[#steps + 1] = { kind = "walk", w = fs.w, text = string.format("Go to %s, the flight master in %s (%.0f, %.0f)",
-                fs.name, MapName(fs.map), fs.x * 100, fs.y * 100) }
+                fs.name, MapName(fs.map), fs.x * 100, fs.y * 100),
+                wp = { map = fs.map, x = fs.x, y = fs.y, note = "Flight master: " .. fs.name, npc = fs.name } }
         end
         steps[#steps + 1] = { kind = "fly", w = ft.w, flight = ft, text = "Fly to " .. MapName(ft.map) .. " (" .. ft.name .. ")" }
+        from, fromMap = ft.w, ft.map
     end
+    AddExits(steps, from, fromMap, to, toMap)
     steps[#steps + 1] = { kind = "walk", w = to, final = (toLabel ~= nil), text = toLabel or "" }
 end
 
@@ -259,6 +380,7 @@ end
 -- the Teldrassil boat, the Feathermoon ferry).
 local function Plan(dest)
     local here = PlayerWorld()
+    local hereMap = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     if not here then return nil, "couldn't tell where you are (try again outside)" end
     local target = World(dest.map, dest.x, dest.y)
     if not target then return nil, "couldn't place " .. dest.name .. " on the map" end
@@ -282,19 +404,23 @@ local function Plan(dest)
     end
     if not best then
         if sameLand then
-            OverLand(steps, here, target, label, flights, dest.map)
+            OverLand(steps, here, target, label, flights, dest.map, hereMap)
             return steps, nil, target
         end
         return nil, "no zeppelin, boat or skyship route known to " .. MapName(dest.map)
     end
-    OverLand(steps, here, best.fromW, nil, flights)
+    OverLand(steps, here, best.fromW, nil, flights, best.from[1], hereMap)
     local last = steps[#steps]
     last.text = "Go to " .. best.from[4] .. " (" .. MapName(best.from[1]) .. string.format(" %.0f, %.0f)", best.from[2], best.from[3])
+    local dockMap = type(best.from[1]) == "string" and MapByName(best.from[1]) or best.from[1]
+    if dockMap then
+        last.wp = { map = dockMap, x = best.from[2] / 100, y = best.from[3] / 100, note = best.from[4]:gsub("^%l", string.upper) }
+    end
     local text = "Take the " .. best.t.kind .. " to " .. best.to[5]
     if best.t.via then text = text .. " (stay aboard past " .. best.t.via .. ")" end
     steps[#steps + 1] = { kind = "ride", inst = best.toW.inst, w = best.toW,
                           same = (best.fromW.inst == best.toW.inst), text = text }
-    OverLand(steps, best.toW, target, label, flights, dest.map)
+    OverLand(steps, best.toW, target, label, flights, dest.map, best.to[1])
     return steps, nil, target
 end
 
@@ -680,6 +806,29 @@ local function Nearest(here, pts)
 end
 AetherLedger_Travel_RouteOf = RouteOf     -- for tests
 
+-- The waypoint for the step you're on (Dec 4): an exit, the flight master,
+-- the dock. Directions add it next to the destination's own waypoint and
+-- move it as steps tick off; none while you fly or ride, or on the last walk.
+local stepWp
+local function ClearStepWaypoint()
+    if stepWp and AetherCoords_API and AetherCoords_API.RemoveWaypoint then AetherCoords_API.RemoveWaypoint(stepWp) end
+    stepWp = nil
+end
+local function SyncStepWaypoint()
+    local step = trip and not trip.doneAt and trip.steps[trip.at]
+    local wp = step and step.wp
+    if trip then
+        if trip.wpStep == trip.at and (stepWp ~= nil) == (wp ~= nil) then return end
+        trip.wpStep = trip.at
+    end
+    ClearStepWaypoint()
+    if wp and AetherCoords_API and AetherCoords_API.AddWaypoint then
+        local w, isNew = AetherCoords_API.AddWaypoint(wp.map, wp.x, wp.y, wp.note, wp.npc)
+        stepWp = (isNew ~= false) and w or nil     -- one that was already there (yours, the destination's) stays yours
+    end
+end
+AetherLedger_Travel_StepWaypoint = function() return stepWp end     -- for tests
+
 function AetherLedger_Travel.Start(dest)
     if not win then BuildWindow() end
     dest.route = RouteOf(dest)
@@ -692,6 +841,7 @@ function AetherLedger_Travel.Start(dest)
         return
     end
     local here = PlayerWorld()
+    ClearStepWaypoint()
     trip = { dest = dest, steps = steps, at = 1, target = target, inst = here and here.inst }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
     win:Show(); win:Raise()
@@ -706,6 +856,7 @@ function AetherLedger_Travel.DestMap()
 end
 
 function AetherLedger_Travel.Stop()
+    ClearStepWaypoint()
     trip = nil
     GlowOff()
     if win then win:Hide() end
@@ -826,6 +977,7 @@ function AetherLedger_Travel.Update()
         return
     end
     -- Skip ahead past every step that's done.
+    local zoneNow = ZoneOf(C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player"))
     local advanced = true
     while advanced and trip.at <= #trip.steps do
         advanced = false
@@ -845,6 +997,7 @@ function AetherLedger_Travel.Update()
                 trip.offRoute = true     -- a flight, but not from the planned flight master
             end
             done = Dist(here, step.w) <= REACHED_YARDS
+                or (step.exit and zoneNow and step.after[zoneNow])     -- crossed into the next zone (or one past it)
                 or (nextStep and nextStep.kind == "fly" and onTaxi and not trip.offRoute)
                 or (nextStep and nextStep.kind == "ride" and not nextStep.same and here.inst == nextStep.inst)
                 or (nextStep and nextStep.kind == "ride" and nextStep.same and Dist(here, nextStep.w) <= LANDED_YARDS)
@@ -866,6 +1019,7 @@ function AetherLedger_Travel.Update()
         extra = "Waiting for the ride..."
     end
     Render(extra)
+    SyncStepWaypoint()
 end
 
 local events = CreateFrame("Frame")
