@@ -355,11 +355,24 @@ local function UpdateBackpackCount(st)
         backpackText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -3, 3)
     end
     -- Blizzard's own "(16)" free-slot count sits in the same corner (user's
-    -- Dec 3 screenshot: both drawn on top of each other). Ours replaces it
-    -- while it's on; turning ours off gives Blizzard's back.
-    local blizz = button.Count or _G.MainMenuBarBackpackButtonCount
-    if type(blizz) == "table" and blizz ~= backpackText and blizz.SetAlpha then
-        blizz:SetAlpha(db.backpackCount and 0 or 1)
+    -- Dec 3 screenshots: both drawn on top of each other, still in 1.6.9,
+    -- where only button.Count was hidden). While ours is on, EVERY other text
+    -- on the backpack button is hidden and locked: if Blizzard sets its alpha
+    -- again, it goes straight back to 0. Turning ours off gives Blizzard's back.
+    local hideOthers = db.backpackCount and true or false
+    for _, r in ipairs({ button:GetRegions() }) do
+        if r ~= backpackText and r.IsObjectType and r:IsObjectType("FontString") then
+            if not r.aetherPackHooked then
+                r.aetherPackHooked = true
+                hooksecurefunc(r, "SetAlpha", function(fs, a)
+                    if fs.aetherPackHide and not fs.aetherPackSetting and a and a > 0 then
+                        fs.aetherPackSetting = true; fs:SetAlpha(0); fs.aetherPackSetting = nil
+                    end
+                end)
+            end
+            r.aetherPackHide = hideOthers
+            r.aetherPackSetting = true; r:SetAlpha(hideOthers and 0 or 1); r.aetherPackSetting = nil
+        end
     end
     if not db.backpackCount then backpackText:Hide(); return end
     st = st or Stats()

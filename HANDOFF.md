@@ -3647,3 +3647,10 @@ changes).
   * Ask in game: smoke amount/reach at real size, shield size, any fps hit.
   * STILL WAITING FOR GO: AetherPack backpack count fix (hide every other
     text on MainMenuBarBackpackButton while ours shows, alpha-locked).
+- Dec 3 12:37 USER: backpack still shows "(18)" over our green count (the
+  1.6.9 fix hid only button.Count). 18:24 "go".
+- RELEASE AetherPack 1.6.10: UpdateBackpackCount hides EVERY other FontString
+  region on MainMenuBarBackpackButton while db.backpackCount is on, locked
+  with a SetAlpha hook (aetherPackHide / aetherPackSetting guard); off ->
+  alpha 1 and unlocked. bags_art_test runs the real function on a mock (+4).
+  Ask: backpack shows one count.

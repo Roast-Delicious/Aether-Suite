@@ -129,8 +129,39 @@ check('/cb bags routed', 'AetherBars_BagArtCommand(val, Print)' in src('AetherBa
 check('Hub switch', 'Flat Aether art on the bag buttons' in src('AetherHub/AetherHub_Pages.lua')
       and '"bags " .. (v and "on" or "off")' in src('AetherHub/AetherHub_Pages.lua'))
 pk = src('AetherPack/AetherPack.lua')
-check("Pack hides Blizzard's backpack count while its own is on",
-      re.search(r'blizz:SetAlpha\(db\.backpackCount and 0 or 1\)', pk) is not None)
+# Dec 3 (1.6.10): every other text on the backpack button hides (and stays
+# hidden) while our count shows. Run the real UpdateBackpackCount on a mock.
+fn = pk[pk.index('local backpackText'):pk.index('-- ==========================================', pk.index('local backpackText'))]
+P = LuaRuntime(unpack_returned_tuples=True)
+P.execute(r"""
+local M = {}; M.__index = M
+function New(k) return setmetatable({kind = k, alpha = 1, regions = {}}, M) end
+function M.CreateFontString(s) local f = New("FontString"); s.regions[#s.regions + 1] = f; return f end
+function M.GetRegions(s) return unpack(s.regions) end
+function M.IsObjectType(s, k) return s.kind == k end
+function M.SetAlpha(s, a) s.alpha = a end
+function M.SetPoint() end
+function M.SetText(s, t) s.text = t end
+function M.SetTextColor() end
+function M.Show(s) s.shown = true end
+function M.Hide(s) s.shown = false end
+function hooksecurefunc(t, k, f) local o = t[k]; t[k] = function(...) local r = o(...); f(...); return r end end
+MainMenuBarBackpackButton = New("Button")
+BLIZZ = MainMenuBarBackpackButton:CreateFontString()     -- Forever's "(18)", whatever its name
+ICON = New("Texture"); table.insert(MainMenuBarBackpackButton.regions, ICON)
+db = { backpackCount = true }
+function Stats() return { bagTotal = 20, bagUsed = 5 } end
+function FillColor() return 1, 1, 1 end
+""")
+P.execute(fn + "\nUpdate = UpdateBackpackCount\nfunction BT() return backpackText end")
+P.execute('Update()')
+check("backpack: Blizzard's count hidden while ours shows", P.eval('BLIZZ.alpha') == 0 and P.eval('BT().shown') and P.eval('BT().text') == 15)
+P.execute('BLIZZ:SetAlpha(1)')
+check("backpack: Blizzard setting its count's alpha again is undone at once", P.eval('BLIZZ.alpha') == 0)
+check("backpack: our own count and the icon untouched", P.eval('BT().alpha') == 1 and P.eval('ICON.alpha') == 1)
+P.execute('db.backpackCount = false; Update()')
+check("backpack: ours off -> Blizzard's count back (and stays settable)", P.eval('BLIZZ.alpha') == 1 and not P.eval('BT().shown')
+      and (P.execute('BLIZZ:SetAlpha(0.5)') or P.eval('BLIZZ.alpha') == 0.5))
 
 print('%d failed' % fails)
 sys.exit(1 if fails else 0)
