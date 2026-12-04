@@ -45,7 +45,12 @@ AetherSkins_CHEV_REACH = 0.066                -- what hangs below the map's edge
 -- radii; its center sits SWORD_AT radii above the minimap's center (90%,
 -- user 21:34, measured on the user's map, R ~149). The silver one runs
 -- SWORD_LAG frames behind, so they don't flicker in step.
-local SWORD_AT, SWORD_SIZE = 1.188, 0.3987
+-- Dec 4 12:44 (mock/minimap_shield_size_full.py, B): the whole emblem 1.6x
+-- (the shield a bit taller than the sun button); the sword tips, 0.30 of a
+-- square below its center, stay where they were, so the center moves up.
+local EMBLEM_SCALE, SWORD_TIP = 1.6, 0.30
+local SWORD_AT = 1.188 + (EMBLEM_SCALE - 1) * SWORD_TIP * 0.3987
+local SWORD_SIZE = 0.3987 * EMBLEM_SCALE
 local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG, SWORD_CELL = 12, 24, 5, 9, 200 / 1024
 -- Behind the swords (user Dec 3 18:18, mock/sword_shield_mist.py; art from
 -- tools/gen_sword_shield_smoke.py): a navy heater shield (Dec 4; was Aether blue) with a gold

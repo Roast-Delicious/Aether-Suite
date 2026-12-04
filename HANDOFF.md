@@ -3754,3 +3754,12 @@ changes).
   buttons. mm_sword_shield.tga regenerated (gen_sword_shield_smoke.py
   shield = shield only; the smoke atlas is unchanged). Note the art lives
   in AetherHub/Media, but AetherSkins draws it, so AetherSkins is bumped.
+
+- RELEASE AetherSkins 1.21.2 (Dec 4, 12:44 "B. Go ahead"): the minimap
+  emblem (shield, swords, smoke) 1.6x: EMBLEM_SCALE 1.6, SWORD_SIZE =
+  0.3987 x 1.6, SWORD_AT = 1.188 + 0.6 x SWORD_TIP (0.30, the tips' row
+  159/200 below the cell centre) x 0.3987, so the tips stay just above the
+  ring. Mocks: minimap_shield_size.py (on our map) and
+  minimap_shield_size_full.py (on the user's 2560x1600 screenshot, their
+  shield 25x30 px = our mock scale; old emblem inpainted). The user said
+  the old size got lost among the map icons. skins_minimap_test updated.

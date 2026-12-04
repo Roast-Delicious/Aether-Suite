@@ -153,23 +153,25 @@ expect("ring texture (day): the white ring tinted gold", (L.eval('AetherSkinsMin
 expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
 # Dec 1 21:34: the swords crossed (B): both squares on one spot, 0.3987 R, centered 1.188 R above
+# Dec 4: the emblem 1.6x, tips kept: SZ = 0.3987*1.6, AT = 1.188 + 0.6*0.30*0.3987
+SZ = 0.3987 * 1.6; AT = 1.188 + 0.6 * 0.30 * 0.3987
 S1, S2 = 'AetherSkinsMinimapRing.swords[1]', 'AetherSkinsMinimapRing.swords[2]'
 for k, (S, f) in enumerate(((S1, "mm_sword_x_gold"), (S2, "mm_sword_x_silver"))):
-    expect("crossed sword %d: %s, square, centered 1.188 radii above the center" % (k + 1, f),
+    expect("crossed sword %d: %s, square, centered %.3f radii above the center (tips where they were)" % (k + 1, f, AT),
            (L.eval(S + '.texture').split('\\')[-1], round(L.eval(S + '.w'), 2), round(L.eval(S + '.h'), 2), [L.eval(S + '.points[1][%d]' % i) for i in (1, 3)], round(L.eval(S + '.points[1][4]'), 2), round(L.eval(S + '.points[1][5]'), 2)),
-           (f, round(0.3987 * R, 2), round(0.3987 * R, 2), ["CENTER", "CENTER"], 0, round(1.188 * R, 2)))
-# Dec 3 18:18: an Aether-blue shield behind the swords, smoke between them
+           (f, round(SZ * R, 2), round(SZ * R, 2), ["CENTER", "CENTER"], 0, round(AT * R, 2)))
+# Dec 3 18:18: a shield behind the swords (navy since Dec 4), smoke between them
 SH, SM = 'AetherSkinsMinimapRing.shield', 'AetherSkinsMinimapRing.smoke'
 expect("shield: on the swords' square and spot",
        (L.eval(SH + '.texture').split('\\')[-1], round(L.eval(SH + '.w'), 2), round(L.eval(SH + '.points[1][5]'), 2)),
-       ("mm_sword_shield", round(0.3987 * R, 2), round(1.188 * R, 2)))
+       ("mm_sword_shield", round(SZ * R, 2), round(AT * R, 2)))
 expect("layers: shield 0, smoke 1, gold sword 2, silver sword 3 (all OVERLAY)",
        [L.eval(x + '.sub') for x in (SH, SM, S1, S2)] + [L.eval(SM + '.layer')], [0, 1, 2, 3, "OVERLAY"])
-sq = 0.3987 * R; size = 170 / 59 * sq
+sq = SZ * R; size = 170 / 59 * sq
 expect("smoke: 170/59 sword squares, the crossing 125/170 down it",
        (L.eval(SM + '.texture').split('\\')[-1], round(L.eval(SM + '.w'), 2),
         round(L.eval(SM + '.points[1][5]'), 2)),
-       ("mm_sword_smoke", round(size, 2), round(1.188 * R + (0.5 - 31 / 66) * sq + 40 / 170 * size, 2)))
+       ("mm_sword_smoke", round(size, 2), round(AT * R + (0.5 - 31 / 66) * sq + 40 / 170 * size, 2)))
 expect("smoke at 0.6 (the strength the user picked)", L.eval(SM + '.alpha'), 0.6)
 expect("smoke: frame 1 at rest (cells 128 of 2048 x 1024)", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0, 0.0625, 0, 0.125])
 SW = S1
