@@ -3763,3 +3763,7 @@ changes).
   minimap_shield_size_full.py (on the user's 2560x1600 screenshot, their
   shield 25x30 px = our mock scale; old emblem inpainted). The user said
   the old size got lost among the map icons. skins_minimap_test updated.
+
+- RELEASE AetherSkins 1.21.3 (Dec 4, 12:47 "too big, slightly smaller"):
+  EMBLEM_SCALE 1.6 -> 1.4 (shield about the sun button's height; option A
+  of the size mock). Tips still kept in place by the same formula.

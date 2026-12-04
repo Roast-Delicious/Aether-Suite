@@ -153,8 +153,8 @@ expect("ring texture (day): the white ring tinted gold", (L.eval('AetherSkinsMin
 expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
 # Dec 1 21:34: the swords crossed (B): both squares on one spot, 0.3987 R, centered 1.188 R above
-# Dec 4: the emblem 1.6x, tips kept: SZ = 0.3987*1.6, AT = 1.188 + 0.6*0.30*0.3987
-SZ = 0.3987 * 1.6; AT = 1.188 + 0.6 * 0.30 * 0.3987
+# Dec 4: the emblem 1.4x (1.6 was too big), tips kept: SZ = 0.3987*1.4, AT = 1.188 + 0.4*0.30*0.3987
+SZ = 0.3987 * 1.4; AT = 1.188 + 0.4 * 0.30 * 0.3987
 S1, S2 = 'AetherSkinsMinimapRing.swords[1]', 'AetherSkinsMinimapRing.swords[2]'
 for k, (S, f) in enumerate(((S1, "mm_sword_x_gold"), (S2, "mm_sword_x_silver"))):
     expect("crossed sword %d: %s, square, centered %.3f radii above the center (tips where they were)" % (k + 1, f, AT),
