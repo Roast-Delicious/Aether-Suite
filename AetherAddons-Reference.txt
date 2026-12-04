@@ -264,18 +264,22 @@ AetherCoords - coordinates and waypoints                  /mc and /way
         zone), or /way Thousand Needles 26 42 Rok'Alim.
     To remove one: right-click its star, or /way remove 2. /way list
     shows them all and /way clear removes them all. A waypoint also
-    clears itself when you reach it, or when you talk to the NPC it
-    leads to. Stars are faded so town and NPC icons show through them;
-    point at one and it turns solid, with its details.
-  - Quest counts on the continent map: each zone with quests in your
-    journal shows a small badge at its middle: a gold "?" with how many
-    are ready to turn in, and "..." with how many are still open (the
-    journal's own icons). Quests count under their journal zone;
-    dungeon quests count on the zone with the dungeon's entrance. Point
-    at a badge for the list; click it for that zone's map. Collapsed
-    zones in your journal are read too (they stay collapsed). Turn it
-    off with "Quest counts on the continent map" (Map & Waypoints) or
-    /mc badges off.
+    clears itself when you're within 30 yards of it, or when you talk
+    to the NPC it leads to. Stars are faded so town and NPC icons show
+    through them; point at one and it turns solid, with its details.
+  - Quest shields on the continent map: each zone with quests for you
+    shows a small shield, crossed swords behind it, at its middle:
+      gold number (top left)   quests ready to turn in
+      navy number (top right)  quests still in progress
+      white number (bottom)    quests you can pick up there, within
+                               2 levels of yours
+    An empty panel means none; 10 or more shows 9+. Quests count under
+    their journal zone; dungeon quests count on the zone with the
+    dungeon's entrance. Point at a shield for each quest with its
+    level (in difficulty colour) and Elite or Dungeon tags; click it
+    for that zone's map. Collapsed zones in your journal are read too
+    (they stay collapsed). Turn it off with "Quest shields on the
+    continent map" (Map & Waypoints) or /mc badges off.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
   - Commands: /mc decimals 0-2, minimap on|off, popup on|off, reset,
@@ -420,7 +424,9 @@ AetherLedger - where to quest, train and skin next             /ledger
   - When your zone is used up, a small window shows the next zone's
     stops the same way: "Duskwood is done for your level. Quest stops in
     Redridge Mountains:", with Show Route (opens the Hub page), Go to
-    <stop>, and Not now. It comes up once per new zone. The same
+    <stop>, and Not now. It comes up once per new zone. Not now also
+    takes the numbered stop markers off your map until you press Plan
+    Again, pick a stop, or reach another zone. The same
     window also mentions rank-ups due and quests that turned gray, and
     lists new class or profession
     quests, each with its own Go button. Show Route Now (or /ledger check)
@@ -470,10 +476,11 @@ AetherLedger - where to quest, train and skin next             /ledger
     the meter's transparency when you're not using it, and turns solid
     while your mouse is over it, and for a few seconds when you click
     it or a step is done. When you
-    click the quest giver (or walk right up to them), "You're there!"
+    click the quest giver (or come within 40 yards), "You're there!"
     and their name flash in big letters in the upper middle of the
     screen, the waypoint comes off your map and the window closes. Its
-    x closes it early (the waypoint stays).
+    x closes it early, and takes its waypoint off your map too.
+    Numbered stop markers clear when you're within 40 yards.
   - Directions plan again by themselves when you leave their route: a
     portal, hearthstone or boat that takes you to another continent,
     or a flight you didn't take at the flight master they named (on
@@ -1019,8 +1026,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     edge holding the zone name and the clock.
   - The armor figure, left of those pills (clear of the ring), in place
     of Blizzard's durability figure, and like it shown only while
-    something needs repair: your own race and sex (all ten races, traced from
-    the game's models), near-black with a gray outline round each piece.
+    something needs repair: your own race and sex (all ten races,
+    traced from the game's models), near-black with a gray outline
+    round each piece.
     When a piece needs repair, flames lick off its outline, each piece
     burning on its own: gold when it's damaged, red and fuller when it's
     broken (the same moments Blizzard's figure turns it yellow or red).

@@ -386,6 +386,20 @@ local function LogCount()
     return GetNumQuestLogEntries and (GetNumQuestLogEntries()) or 0
 end
 
+-- The game's tag on a quest in your journal: "dungeon", "elite" or nil.
+local function QuestTag(id)
+    local fn = (C_QuestLog and C_QuestLog.GetQuestTagInfo) or GetQuestTagInfo
+    if not fn then return nil end
+    local ok, a, b = pcall(fn, id)
+    if not ok or not a then return nil end
+    local tagID, name = a, b
+    if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+    if tagID == 81 or name == "Dungeon" then return "dungeon" end
+    if tagID == 1 or name == "Elite" or name == "Group" then return "elite" end
+    return nil
+end
+local AvailableByZone      -- below Available
+
 local function JournalZones()
     local closed = {}
     for i = 1, LogCount() do
@@ -408,15 +422,32 @@ local function JournalZones()
             if map then
                 local z = byMap[map]
                 if not z then
-                    z = { map = map, name = q.zone, ready = {}, open = {} }
+                    z = { map = map, name = q.zone, ready = {}, open = {}, avail = {} }
                     byMap[map] = z; list[#list + 1] = z
                 elseif z.name ~= q.zone and not z.name:find(q.zone, 1, true) then
                     z.name = z.name .. ", " .. q.zone          -- a zone and its dungeon on one badge
                 end
-                local line = (q.level and q.level > 0) and ("[" .. q.level .. "] " .. q.title) or q.title
+                -- Dec 4: level (ours when Forever says 0), Elite and Dungeon for the map's tooltip
+                local d = q.id and DATA[q.id]
+                local lvl = (type(q.level) == "number" and q.level > 0) and q.level or (d and d[LEVEL]) or nil
+                local elite, dungeon = q.group ~= nil, DUNGEON_ZONE[q.zone] and q.zone or nil
+                local tag = q.id and QuestTag(q.id)
+                if tag == "dungeon" then dungeon = dungeon or q.zone elseif tag == "elite" then elite = true end
+                if dungeon then elite = false end
+                local line = { level = lvl, title = q.title, elite = elite or nil, dungeon = dungeon, id = q.id }
                 if q.complete == true then z.ready[#z.ready + 1] = line else z.open[#z.open + 1] = line end
             end
         end
+    end
+    -- quests you could pick up in each zone, within 2 levels of yours (white number)
+    local okA, avail = pcall(AvailableByZone)
+    for map, items in pairs(okA and avail or {}) do
+        local z = byMap[map]
+        if not z then
+            z = { map = map, name = MapName(map), ready = {}, open = {}, avail = {} }
+            byMap[map] = z; list[#list + 1] = z
+        end
+        z.avail = items
     end
     return list
 end
@@ -508,6 +539,37 @@ local function Available(id, d, level, raceID, classID, side, log, low, high, ex
     return true
 end
 
+-- Quests you could pick up, by zone, within AVAIL_BAND levels of yours
+-- (continent map, white number; Dec 4). Class and profession quests aren't
+-- counted. Kept for a few seconds: the map asks again on every redraw.
+local AVAIL_BAND = 2
+local availCache, availAt, availLevel
+AvailableByZone = function()
+    local level = UnitLevel("player")
+    local now = GetTime and GetTime() or 0
+    if availCache and availLevel == level and now - availAt < 5 then return availCache end
+    if not completed then LoadCompleted() end
+    local raceID, classID, side = Me()
+    local log = LogQuests()
+    local by = {}
+    for id, d in pairs(DATA) do
+        if not d[KIND] and d[MAP] and Available(id, d, level, raceID, classID, side, log, AVAIL_BAND, AVAIL_BAND) then
+            local t = by[d[MAP]]
+            if not t then t = {}; by[d[MAP]] = t end
+            t[#t + 1] = { level = d[LEVEL], title = d[NAME], id = id }
+        end
+    end
+    for _, t in pairs(by) do
+        table.sort(t, function(a, b)
+            if a.level ~= b.level then return a.level < b.level end
+            return a.title < b.title
+        end)
+    end
+    availCache, availAt, availLevel = by, now, level
+    return by
+end
+local function ForgetAvailable() availCache = nil end
+
 local function Profile()
     return AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
 end
@@ -561,10 +623,18 @@ end
 -- Numbered markers on the route's hubs (user, Nov 30 17:18, option A): drawn
 -- by AetherCoords (world map: 1-3; minimap: hub 1). Click one: Go. On unless
 -- AetherLedgerDB.routeMarkers is false (/ledger markers, Hub: Quests & Mobs).
+-- Not now on the suggestion (Dec 4): its numbered stop markers leave the map
+-- until you Plan Again, pick a stop, or reach another zone.
+local markersHiddenIn
+local function MarkersHidden()
+    if not markersHiddenIn then return false end
+    if markersHiddenIn ~= (CurrentZone() or true) then markersHiddenIn = nil; return false end
+    return true
+end
 local function PushMarkers()
     if not AetherCoords_API or not AetherCoords_API.SetRoute then return end
     local list = {}
-    if lastRoute and (AetherLedgerDB or {}).routeMarkers ~= false then
+    if lastRoute and (AetherLedgerDB or {}).routeMarkers ~= false and not MarkersHidden() then
         for i, stop in ipairs(lastRoute) do
             if stop.map and stop.spot then
                 -- route info for the marker's tooltip (user, Dec 1 04:41)
@@ -973,7 +1043,11 @@ local function BuildNotice()
     later:SetSize(80, 22)
     later:SetPoint("BOTTOMLEFT", notice, "BOTTOMLEFT", 12, 10)
     later:SetText("Not now")
-    later:SetScript("OnClick", function() notice:Hide() end)
+    later:SetScript("OnClick", function()
+        notice:Hide()
+        markersHiddenIn = CurrentZone() or true     -- and its markers go too (Dec 4)
+        PushMarkers()
+    end)
     notice.later = later
     -- the route, as mini steps (popup P1, Nov 28)
     if AetherLedger_Planner then
@@ -1427,6 +1501,9 @@ for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_LOGOUT", "PLAYER_LEVEL_UP", "QU
 end
 
 f:SetScript("OnEvent", function(_, event, arg1)
+    if event == "QUEST_ACCEPTED" or event == "QUEST_TURNED_IN" or event == "PLAYER_LEVEL_UP" then
+        ForgetAvailable()               -- the continent map's white numbers count again
+    end
     if event == "PLAYER_LOGIN" then
         Settings()
         -- Give the server a moment to send quest data, then take a snapshot.
@@ -1672,7 +1749,8 @@ AetherLedger_API = {
         end
         return lastRoute, routeError
     end,
-    PlanAgain = function() replanAsked = true; pcall(Check); return lastRoute end,
+    PlanAgain = function() replanAsked = true; markersHiddenIn = nil; pcall(Check); return lastRoute end,
+    MarkersHidden = function() return MarkersHidden() end,
     -- The continent map's quest counts (AetherCoords draws them, Dec 4).
     JournalZones = function() local ok, list = pcall(JournalZones); return ok and list or {} end,
     -- Nearest / Most quests (Dec 4): re-sorts the stops you have, no re-plan.
@@ -1700,6 +1778,7 @@ AetherLedger_API = {
         if not stop then print(PREFIX .. "no route right now."); return end
         for _, st in ipairs(lastRoute) do st.chosen = nil end
         stop.chosen = true                          -- your pick (Dec 4): gold in the list
+        if markersHiddenIn then markersHiddenIn = nil; PushMarkers() end
         local db = Settings()
         local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
         if AetherCoords_API then

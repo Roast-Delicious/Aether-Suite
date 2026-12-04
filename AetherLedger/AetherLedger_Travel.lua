@@ -80,7 +80,7 @@ local TRANSPORTS = {
 local BOARD_YARDS = 300       -- took off this close to the planned flight master: it's the planned flight
 local LANDED_YARDS = 150      -- off a ride on the same continent: this close to where it docks
 
-local ARRIVED_YARDS = 20      -- close enough to the quest giver
+local ARRIVED_YARDS = 40      -- close enough to the quest giver (Dec 4: was 20)
 local REACHED_YARDS = 35      -- close enough to a flight master or dock
 local FLY_RATIO = 0.95        -- fly (or ride on the same continent) when it's faster than walking
 local WALK_DETOUR = 1.3       -- a walk is longer than the straight line: roads, hills, rivers
@@ -425,7 +425,7 @@ local function BuildWindow()
     win.extra = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     win.extra:SetJustifyH("LEFT")
     local close = AetherClose(win)
-    close:SetScript("OnClick", function() AetherLedger_Travel.Stop() end)
+    close:SetScript("OnClick", function() AetherLedger_Travel.Close() end)
     win:SetScript("OnUpdate", function(_, elapsed)
         tick = tick + elapsed
         if tick < 0.5 then return end
@@ -709,6 +709,17 @@ function AetherLedger_Travel.Stop()
     trip = nil
     GlowOff()
     if win then win:Hide() end
+end
+
+-- You closed the directions (Dec 4): the waypoint they put on your map goes
+-- with them. A waypoint you placed yourself stays.
+function AetherLedger_Travel.Close()
+    local db = AetherLedgerDB
+    if db and db.waypoint and AetherCoords_API and AetherCoords_API.RemoveWaypoint then
+        AetherCoords_API.RemoveWaypoint(db.waypoint)
+        db.waypoint = nil
+    end
+    AetherLedger_Travel.Stop()
 end
 
 -- ==========================================

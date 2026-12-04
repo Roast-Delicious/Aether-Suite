@@ -2,7 +2,7 @@
 ## Title: AetherCoords
 ## Notes: Always-on player coordinates, a cursor coordinate popup on the world map, and waypoints with notes on the world map and minimap. (Formerly MapCoords.)
 ## Author: Aether
-## Version: 1.7.0
+## Version: 1.8.0
 ## Dependencies: AetherHub
 ## SavedVariables: AetherCoordsDB
 ## SavedVariablesPerCharacter: AetherCoordsCharDB

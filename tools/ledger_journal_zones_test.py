@@ -78,7 +78,7 @@ for f in ['AetherLedger/AetherLedger.lua']:
 L.execute(r"""
 -- a journal with headers, one collapsed (Ashenvale) and a dungeon (Blackfathom Deeps)
 ENTRIES = {
-  { "Zone A", true }, { "Ready Here", false, false, 17, 1, 101 }, { "Going Here", false, false, 17, nil, 102 },
+  { "Zone A", true }, { "Ready Here", false, false, 17, 1, 101, 3 }, { "Going Here", false, false, 17, nil, 102 },
   { "Ashenvale", true, true }, { "Ash Quest", false, false, 22, nil, 201 },
   { "Blackfathom Deeps", true }, { "BFD Quest", false, false, 24, 1, 301 },
 }
@@ -93,7 +93,7 @@ GetNumQuestLogEntries = function() return #Visible() end
 GetQuestLogTitle = function(i)
   local e = Visible()[i]; if not e then return end
   if e[2] then return e[1], nil, nil, true, e[3] end
-  return e[1], e[4], nil, false, nil, e[5], nil, e[6]
+  return e[1], e[4], e[7], false, nil, e[5], nil, e[6]
 end
 EXPANDED = 0; ExpandQuestHeader = function(i) if i == 0 then for _, e in ipairs(ENTRIES) do if e[2] then e[3] = false end end end; EXPANDED = EXPANDED + 1 end
 CollapseQuestHeader = function(i) local e = Visible()[i]; if e and e[2] then e[3] = true end end
@@ -115,5 +115,25 @@ expect("a collapsed zone (Ashenvale) is read too", zones.get("Ashenvale, Blackfa
 expect("...the dungeon counts on its entrance zone (Blackfathom Deeps -> Ashenvale), on the same badge",
        "Ashenvale, Blackfathom Deeps" in zones, True)
 expect("...and Ashenvale is collapsed again afterwards (your journal looks the same)", L.eval('ENTRIES[4][3]'), True)
-expect("titles carry their level", L.eval('AetherLedger_API.JournalZones()[1].ready[1]'), "[17] Ready Here")
+L.execute('JZ = {}; for _, z in ipairs(AetherLedger_API.JournalZones()) do JZ[z.name] = z end')
+expect("a quest carries its level and title", (L.eval('JZ["Zone A"].ready[1].level'), L.eval('JZ["Zone A"].ready[1].title')), (17, "Ready Here"))
+expect("a group quest is Elite", L.eval('JZ["Zone A"].ready[1].elite'), True)
+expect("a normal quest isn't", L.eval('JZ["Zone A"].open[1].elite'), None)
+L.execute('for _, q in ipairs(JZ["Ashenvale, Blackfathom Deeps"].ready) do if q.title == "BFD Quest" then BFD = q end end')
+expect("a quest under a dungeon's header: Dungeon, with its name (and not Elite)", (L.eval('BFD.dungeon'), L.eval('BFD.elite')), ("Blackfathom Deeps", None))
+# available within 2 levels of 17: Zone A's 7 Alliance quests (17-19), Far Zone's 6; not the Horde one,
+# not Follow Up (needs East A), not Ash Giver (22)
+expect("available in Zone A: 7 (levels 17-19, not the Horde quest)", L.eval('#JZ["Zone A"].avail'), 7)
+expect("a zone with only quests to pick up gets a shield too (Far Zone: 6)", L.eval('JZ["Far Zone"] and #JZ["Far Zone"].avail'), 6)
+expect("...sorted by level", [L.eval('JZ["Zone A"].avail[%d].level' % i) for i in (1, 7)], [17, 19])
+expect("Ash Giver (22) is out of the band, Follow Up is locked", L.eval('JZ["Ashenvale, Blackfathom Deeps"].avail and #JZ["Ashenvale, Blackfathom Deeps"].avail or 0'), 0)
+# Forever says level 0 for quests in the journal: our data's level is used
+L.execute('ENTRIES[3] = { "East A", false, false, 0, nil, 3 }; GetTime = function() return 100 end')
+L.execute('JZ = {}; for _, z in ipairs(AetherLedger_API.JournalZones()) do JZ[z.name] = z end')
+expect("level 0 from the game -> our data's level (East A, 17)", L.eval('JZ["Zone A"].open[1].level'), 17)
+expect("...and a quest in your journal isn't also counted as available (6 now)", L.eval('#JZ["Zone A"].avail'), 6)
+# the game's own tag: Dungeon (81) / Elite (1)
+L.execute('GetQuestTagInfo = function(id) if id == 3 then return 81, "Dungeon" end end; GetTime = function() return 200 end')
+L.execute('JZ = {}; for _, z in ipairs(AetherLedger_API.JournalZones()) do JZ[z.name] = z end')
+expect("the game's Dungeon tag counts too", L.eval('JZ["Zone A"].open[1].dungeon'), "Zone A")
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

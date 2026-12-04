@@ -693,61 +693,62 @@ end
 -- ==========================================
 -- QUEST COUNTS ON THE CONTINENT MAP (user, Dec 4)
 -- ==========================================
--- One badge per zone with quests in your journal, at the zone's middle:
--- a gold "?" + how many are ready to turn in, a "..." + how many are still
--- open (the journal's own icons). Hover: the quests. Click: that zone's map.
+-- One shield per zone at the zone's middle (Dec 4, 12:06: mockup M): gold
+-- number top left = ready to turn in, navy top right = in progress, white at
+-- the bottom = quests you can pick up there within 2 levels of yours. An
+-- empty panel is zero; 10 or more shows 9+. Hover: each quest with its level
+-- (difficulty colour) and Elite / Dungeon tags. Click: that zone's map.
 -- Counted by the journal's zone headers (AetherLedger_API.JournalZones);
 -- dungeons on the zone with their entrance.
 local zoneBadges = {}
-local BADGE_H = 18
+local SHIELD_H = 30                     -- shield height on the map
+local SHIELD_ART = 73                   -- shield height inside mq_shield.tga
+local SHIELD_TEX_W, SHIELD_TEX_H = 117, 128
+local SHIELD_X, SHIELD_Y, SHIELD_W = 27.9, 26.25, 60.83   -- shield face inside the art, px
+local WP_WHITE = { 0.96, 0.97, 0.99 }
 local badgesReadAt = -10      -- reading the journal opens/closes collapsed zones: its own events are ignored for a moment
-local function BadgeIcon(pin, kind)
-    local holder = CreateFrame("Frame", nil, pin)
-    holder:SetSize(BADGE_H - 4, BADGE_H - 4)
-    local disc = holder:CreateTexture(nil, "ARTWORK", nil, 0); disc:SetAllPoints(); disc:SetTexture(WP_MEDIA .. "trk_disc")
-    disc:SetVertexColor(WP_NAVY[1], WP_NAVY[2], WP_NAVY[3], 1)
-    local ring = holder:CreateTexture(nil, "ARTWORK", nil, 1); ring:SetAllPoints(); ring:SetTexture(WP_MEDIA .. "trk_ring")
-    ring:SetVertexColor(WP_GOLD[1], WP_GOLD[2], WP_GOLD[3], 1)
-    if kind == "ready" then
-        local q = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        if AetherSetFont then AetherSetFont(q, "Bold", 9) end
-        q:SetPoint("CENTER", 0, 0); q:SetTextColor(WP_GOLD[1], WP_GOLD[2], WP_GOLD[3]); q:SetText("?")
-    else
-        local d = holder:CreateTexture(nil, "OVERLAY"); d:SetAllPoints(); d:SetTexture(WP_MEDIA .. "trk_dots")
-        d:SetVertexColor(WP_GOLD[1], WP_GOLD[2], WP_GOLD[3], 1)
+local function CountText(n) return n >= 10 and "9+" or tostring(n) end
+-- A journal line: a table { level, title, elite, dungeon } (or older plain text).
+local function QuestLineOf(q)
+    if type(q) ~= "table" then return tostring(q), 1, 1, 1 end
+    local r, g, b = 1, 1, 1
+    if q.level and q.level > 0 and GetQuestDifficultyColor then
+        local ok, c = pcall(GetQuestDifficultyColor, q.level)
+        if ok and type(c) == "table" and c.r then r, g, b = c.r, c.g, c.b end
     end
-    holder.count = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    if AetherSetFont then AetherSetFont(holder.count, "Bold", 11) end
-    holder.count:SetTextColor(1, 1, 1)
-    return holder
+    local text = (q.level and q.level > 0) and ("[" .. q.level .. "] " .. q.title) or tostring(q.title)
+    if q.elite then text = text .. " |cffb36bffElite|r" end
+    if q.dungeon then text = text .. " |cff80ccffDungeon: " .. q.dungeon .. "|r" end
+    return text, r, g, b
 end
+AetherCoords_QuestLine = QuestLineOf     -- for tests
 local function MakeBadge(canvas)
     local pin = CreateFrame("Button", nil, canvas)
     pin.isAetherPin = true
-    pin:SetHeight(BADGE_H)
-    local bg = pin:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(WP_NAVY[1], WP_NAVY[2], WP_NAVY[3], 0.92)
-    for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
-                         { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
-        local l = pin:CreateTexture(nil, "BORDER"); l:SetColorTexture(0.3, 0.7, 1, 1)
-        l:SetPoint(e[1]); l:SetPoint(e[2])
-        if e[3] then l:SetHeight(1) else l:SetWidth(1) end
+    local k = SHIELD_H / SHIELD_ART
+    pin:SetSize(SHIELD_TEX_W * k, SHIELD_TEX_H * k)
+    local art = pin:CreateTexture(nil, "ARTWORK")
+    art:SetAllPoints(); art:SetTexture(WP_MEDIA .. "mq_shield")
+    art:SetTexCoord(0, SHIELD_TEX_W / 128, 0, SHIELD_TEX_H / 128)
+    pin.art = art
+    local function Num(fx, fy, col)
+        local fs = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        if AetherSetFont then AetherSetFont(fs, "Bold", 10) end
+        fs:SetShadowOffset(0, 0)                    -- no shadow under the numbers (12:31)
+        fs:SetTextColor(col[1], col[2], col[3])
+        fs:SetPoint("CENTER", pin, "TOPLEFT", (SHIELD_X + fx * SHIELD_W) * k, -(SHIELD_Y + fy * SHIELD_ART) * k)
+        return fs
     end
-    pin.ready = BadgeIcon(pin, "ready")
-    pin.open = BadgeIcon(pin, "open")
+    pin.ready = Num(0.30, 0.33, WP_GOLD)
+    pin.open = Num(0.70, 0.33, WP_NAVY)
+    pin.avail = Num(0.50, 0.72, WP_WHITE)
     function pin:Set(z)
         self.zone = z
-        local x = 3
-        for _, part in ipairs({ { self.ready, #z.ready }, { self.open, #z.open } }) do
-            local icon, n = part[1], part[2]
-            icon:SetShown(n > 0); icon.count:SetShown(n > 0)
-            if n > 0 then
-                icon:ClearAllPoints(); icon:SetPoint("LEFT", self, "LEFT", x, 0)
-                icon.count:SetText(n)
-                icon.count:ClearAllPoints(); icon.count:SetPoint("LEFT", icon, "RIGHT", 3, 0)
-                x = x + (BADGE_H - 4) + 3 + math.max(8, icon.count:GetStringWidth()) + 6
-            end
+        for _, part in ipairs({ { self.ready, #z.ready }, { self.open, #z.open }, { self.avail, #(z.avail or {}) } }) do
+            local fs, n = part[1], part[2]
+            fs:SetText(n > 0 and CountText(n) or "")
+            fs:SetShown(n > 0)
         end
-        self:SetWidth(x - 2)
     end
     pin:RegisterForClicks("LeftButtonUp")
     pin:SetScript("OnClick", function(self)
@@ -757,13 +758,15 @@ local function MakeBadge(canvas)
         local z = self.zone; if not z then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(z.name, WP_GOLD[1], WP_GOLD[2], WP_GOLD[3])
-        if #z.ready > 0 then
-            GameTooltip:AddLine("Ready to turn in:", 0.3, 0.65, 1)
-            for _, t in ipairs(z.ready) do GameTooltip:AddLine("  " .. t, 1, 1, 1) end
-        end
-        if #z.open > 0 then
-            GameTooltip:AddLine("In progress:", 0.3, 0.65, 1)
-            for _, t in ipairs(z.open) do GameTooltip:AddLine("  " .. t, 1, 1, 1) end
+        for _, part in ipairs({ { z.ready, "Ready to turn in:" }, { z.open, "In progress:" },
+                                { z.avail or {}, "Available to pick up:" } }) do
+            if #part[1] > 0 then
+                GameTooltip:AddLine(part[2], 0.3, 0.65, 1)
+                for _, q in ipairs(part[1]) do
+                    local text, r, g, b = QuestLineOf(q)
+                    GameTooltip:AddLine("  " .. text, r, g, b)
+                end
+            end
         end
         GameTooltip:AddLine("Click: open this zone's map", 0.59, 0.61, 0.67)
         GameTooltip:Show()
@@ -782,7 +785,7 @@ local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
     if db.badges ~= false and api and api.JournalZones and IsContinent(mapID) then
         badgesReadAt = GetTime and GetTime() or 0
         for _, z in ipairs(api.JournalZones()) do
-            if #z.ready + #z.open > 0 then
+            if #z.ready + #z.open + #(z.avail or {}) > 0 then
                 local x, y = OnMap({ map = z.map, x = 0.5, y = 0.5 }, mapID)
                 if x then
                     used = used + 1
@@ -991,7 +994,7 @@ end)
 -- a waypoint you reach (ARRIVE_YARDS), a route hub you reach (HUB_YARDS), or
 -- the one whose NPC you talk to. A route hub cleared this way stays off like a
 -- right-clicked one. Checked twice a second, and on talking to an NPC.
-local ARRIVE_YARDS, HUB_YARDS = 10, 20
+local ARRIVE_YARDS, HUB_YARDS = 30, 40     -- Dec 4: was 10 / 20 ("running around in circles")
 local function NpcOf(wp) return wp.npc or (wp.note and wp.note:match(": (.+)$")) end
 local function ClearRoute(match)
     local any = false

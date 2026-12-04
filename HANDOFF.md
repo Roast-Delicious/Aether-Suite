@@ -3703,3 +3703,40 @@ changes).
   * Ask in game: the stop list in a real zone (Nearest vs Most), the list
     staying put, the badges' spots (zone middles vs the route "2" circles),
     a collapsed zone staying collapsed, directions after a portal.
+
+- RELEASE AetherCoords 1.8.0, AetherLedger 1.15.0, AetherHub 1.34.1
+  (Dec 4, 12:11 "go"):
+  * Continent-map quest shields replace the badge pill (mockup M, picked
+    12:06 after rounds of 3D: quest_shield*.py in mock/, M =
+    quest_shield_flat.py with PALETTE_ONLY). Art: tools/gen_quest_shield.py
+    -> AetherHub/Media/mq_shield.tga (128x128, art 117x128, shield 73 px
+    tall at x 27.9, y 26.25, w 60.83 in it): gold rim, navy rivets, Aether
+    blue panels, gold seams, silver-bladed gold-hilted swords behind, navy
+    outline. Our colours only (user asked 12:04). Shown 30 px tall.
+    Numbers are FontStrings (Bold 10, no shadow): gold top-left = ready,
+    navy top-right = in progress, white bottom = available; 0 = empty,
+    10+ = "9+".
+  * JournalZones lines are tables { level, title, elite, dungeon, id }
+    (level: the game's, else our data's when Forever says 0; elite =
+    suggestedGroup or the game's tag 1; dungeon = the header is a dungeon
+    (DUNGEON_ZONE) or tag 81). z.avail = AvailableByZone(): Available()
+    over DATA, band +-2 (AVAIL_BAND), class/profession quests out,
+    cached 5 s, cleared on QUEST_ACCEPTED/TURNED_IN/LEVEL_UP. Zones with
+    only available quests get a shield too. Coords' QuestLineOf colours
+    the level (GetQuestDifficultyColor) and adds "Elite" (purple) /
+    "Dungeon: <name>" (light blue); older plain-text lines still work.
+  * Not now on the Ledger popup: markersHiddenIn = current zone;
+    PushMarkers sends no stops until Plan Again, GoStop, or a new zone.
+    API.MarkersHidden for tests.
+  * Directions' x: AetherLedger_Travel.Close() removes db.waypoint (only
+    waypoints Ledger placed), then Stop(). Arrival: Travel ARRIVED_YARDS
+    20 -> 40; Coords ARRIVE_YARDS 10 -> 30 (waypoints), HUB_YARDS 20 -> 40
+    (stop markers).
+  * Hub switch renamed "Quest shields on the continent map". Reference
+    updated (also rewrapped two old over-74 lines).
+  * Tests: coords_badges_test (+5), ledger_journal_zones_test (+10),
+    hub_route_test (+4 Not now), travel_replan_test (+5). Suite 96/97
+    (ledger_full_test, as before).
+  * Ask in game: shield size and spots on the continent, the white counts
+    (too many?), tooltip tags on a real elite/dungeon quest, Not now,
+    the x on directions, the 30/40 yard clearing.
