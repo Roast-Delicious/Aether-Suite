@@ -3953,3 +3953,21 @@ changes).
   sorted class ("c") first, profession ("p") next, then level/title;
   ClassOrProfession returns the kind. Finished elsewhere-quests stay at
   the bottom. tracker_classquests_test +1.
+
+- RELEASE AetherFrames 1.17.0 (Dec 6, 10:02 "go go go"; Roast, warlock):
+  * Target portrait bigger than yours and cut off: player group tune was
+    zoom 1.8 / x 6 / y 2, "all" 1.3 / 0 / -2. CameraGroup(unit): any
+    UnitIsPlayer unit (target, tot, party) uses the "player" group; all
+    character portraits x PLAYER_PULLBACK 1.12 and y + PLAYER_RAISE 2.
+    Mobs/NPCs unchanged.
+  * Target of target follows the pet frame's shape: art pet12 + 12 px
+    power bar with text when petPower (warlocks), else pet4. New art
+    bar_pet12_{1,2}_maskm.tga (mirrored masks; gen_frame_art pet4/pet12
+    now mirror_masks=True).
+  * Nudging: unlocked, click a mover (gold edge, "x N, y N" in physical
+    pixels above it), arrow keys move 1 physical px (Shift 10) via db.pos +
+    PlaceFrames; other keys propagate. Cleared on lock.
+  * Measured the user's screenshot: player/target capsules identical rows,
+    inner ends of player/pet and target/tot match to the pixel; pet vs tot
+    capsule height differed (pet12 vs pet4) by 5 px top and bottom.
+  frames_camera_nudge_test (12 checks).

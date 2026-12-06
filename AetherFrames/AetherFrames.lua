@@ -226,10 +226,28 @@ local function Tune(unit, k)
     if g and g[k] ~= nil then return g[k] end
     return t.all and t.all[k]
 end
+-- Players (you, and a player in the target, target of target or party
+-- frames) all get exactly your portrait's camera, so a character looks the
+-- same size everywhere (user, Dec 6: the target's was bigger and cut off at
+-- the bottom), pulled back a little and raised so the shoulders sit inside
+-- the ring. Mobs and NPCs keep their own framing.
+local PLAYER_PULLBACK, PLAYER_RAISE = 1.12, 2
+local function CameraGroup(unit)
+    if unit == "player" then return "player" end
+    if unit ~= "pet" and UnitIsPlayer and UnitExists and UnitExists(unit) then
+        local ok, isPlayer = pcall(UnitIsPlayer, unit)
+        if ok and isPlayer == true then return "player" end
+    end
+    return unit
+end
 local function FitCamera(m, unit)
+    local u = CameraGroup(unit)
+    local isCharacter = (u == "player")
     pcall(m.SetPortraitZoom, m, 1)
-    if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale, m, Tune(unit, "zoom") or CAM[unit] or 1) end
-    local x, y = Tune(unit, "x") or 0, Tune(unit, "y") or 0
+    local zoom = Tune(u, "zoom") or CAM[u] or 1
+    if isCharacter then zoom = zoom * PLAYER_PULLBACK end
+    if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale, m, zoom) end
+    local x, y = Tune(u, "x") or 0, (Tune(u, "y") or 0) + (isCharacter and PLAYER_RAISE or 0)
     if m.SetViewTranslation then pcall(m.SetViewTranslation, m, x, y) end
 end
 
@@ -1836,6 +1854,43 @@ local movers = {}
 local movedSinceUnlock = false   -- yours, pet, target or target of target dragged since unlocking
 local MOVE_LABEL = { player = "Your frame", pet = "Your pet's frame", target = "Target frame", tot = "Target of target", party = "Party frames" }
 local SetLocked
+
+-- Nudging (user, Dec 6: "really difficult to move by 5 px with a mouse"):
+-- while unlocked, click a frame, then the arrow keys move it 1 pixel (Shift:
+-- 10). The chosen frame gets a gold edge and shows where it sits.
+local nudgeKey
+local function OnePixel()
+    local e = frames.player and frames.player:GetEffectiveScale() or 1
+    if GetPhysicalScreenSize then
+        local ok, _, h = pcall(GetPhysicalScreenSize)
+        if ok and type(h) == "number" and h > 0 then return 768 / (h * e) end
+    end
+    return 1
+end
+local NUDGE = { UP = { 0, 1 }, DOWN = { 0, -1 }, LEFT = { -1, 0 }, RIGHT = { 1, 0 } }
+local function ShowNudge(chosen)
+    nudgeKey = chosen
+    for k, mv in pairs(movers) do
+        local on = (k == chosen)
+        mv.goldEdge:SetShown(on)
+        mv.posFS:SetShown(on)
+        mv.hint:SetText(MOVE_LABEL[k] .. (on and " - arrow keys: 1 px, Shift: 10" or " - drag to move"))
+        if mv.EnableKeyboard then mv:EnableKeyboard(on) end
+    end
+end
+local function Nudge(key, f, dir)
+    local d = NUDGE[dir]
+    if not d or InCombatLockdown() then return false end
+    local l, t = f:GetLeft(), f:GetTop()
+    if not l then return false end
+    local step = OnePixel() * (IsShiftKeyDown() and 10 or 1)
+    db.pos = db.pos or {}
+    db.pos[key] = { l + d[1] * step, t + d[2] * step }
+    PlaceFrames()
+    if key ~= "party" then movedSinceUnlock = true end
+    return true
+end
+
 local function Mover(key, f)
     if movers[key] then return movers[key] end
     local m = CreateFrame("Frame", nil, UIParent)
@@ -1847,6 +1902,36 @@ local function Mover(key, f)
     t:SetAllPoints(); t:SetColorTexture(0.3, 0.7, 1, 0.25)
     local fs = m:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     fs:SetPoint("CENTER", m, "CENTER", 0, 8); fs:SetText(MOVE_LABEL[key] .. " - drag to move")
+    m.hint = fs
+    -- chosen for the arrow keys: a gold edge, and where it sits (in pixels)
+    local gold = CreateFrame("Frame", nil, m, "BackdropTemplate")
+    gold:SetPoint("TOPLEFT", -1, 1); gold:SetPoint("BOTTOMRIGHT", 1, -1)
+    if gold.SetBackdrop then
+        gold:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        gold:SetBackdropBorderColor(1, 0.69, 0, 1)
+    end
+    gold:Hide()
+    m.goldEdge = gold
+    local pos = m:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    pos:SetPoint("BOTTOM", m, "TOP", 0, 3)
+    pos:Hide()
+    m.posFS = pos
+    m:SetScript("OnUpdate", function(self)
+        if not self.posFS:IsShown() then return end
+        local l, t = f:GetLeft(), f:GetTop()
+        if l then
+            local px = OnePixel()
+            self.posFS:SetText(string.format("|cffffb000x %d, y %d|r", math.floor(l / px + 0.5), math.floor(t / px + 0.5)))
+        end
+    end)
+    m:SetScript("OnMouseDown", function(_, button) if button == "LeftButton" then ShowNudge(key) end end)
+    if m.SetPropagateKeyboardInput then m:SetPropagateKeyboardInput(true) end
+    m:SetScript("OnKeyDown", function(self, k)
+        local used = (nudgeKey == key) and NUDGE[k] ~= nil and Nudge(key, f, k)
+        if self.SetPropagateKeyboardInput and not InCombatLockdown() then
+            self:SetPropagateKeyboardInput(not used)   -- other keys keep working
+        end
+    end)
     -- A Done button on each frame, so you never need a command to finish.
     local done = CreateFrame("Button", nil, m)
     done:SetSize(56, 18)
@@ -1922,6 +2007,7 @@ SetLocked = function(locked)
             if not locked then UnregisterUnitWatch(f); f:Show(); Placeholder(f) else RegisterUnitWatch(f) end
         end
     end
+    if locked then nudgeKey = nil; for _, mv in pairs(movers) do mv.goldEdge:Hide(); mv.posFS:Hide(); if mv.EnableKeyboard then mv:EnableKeyboard(false) end end end
     if AetherFrames_OnLockChanged then AetherFrames_OnLockChanged(locked) end
 end
 
@@ -1984,12 +2070,14 @@ local function CreateAll()
     -- it's gone too; this one takes its place.
     if db.tot then
         -- the same size and shape as your pet's frame: health with numbers,
-        -- a thin resource bar without
+        -- and its resource bar the same as your pet's (thin, or taller with
+        -- its number when your pet shows numbers), so the two line up
+        -- (user, Dec 6: 5 px off on a warlock)
         Build("AetherFramesTargetTarget", {
-            unit = "targettarget", art = "pet4", badge = "level", mirror = true, S = 58, capW = 29 + 151, padTop = 2,
-            nameH = 14, padBottom = 3, textInset = 45, padRight = 14, small = true,
+            unit = "targettarget", art = petPower and "pet12" or "pet4", badge = "level", mirror = true, S = 58,
+            capW = 29 + 151, padTop = 2, nameH = 14, padBottom = 3, textInset = 45, padRight = 14, small = true,
             bars = { { kind = "health", h = 12, gap = 3, text = true },
-                     { kind = "power", h = 4, gap = 2, text = false } },
+                     { kind = "power", h = petPower and 12 or 4, gap = 2, text = petPower } },
         })
     end
 

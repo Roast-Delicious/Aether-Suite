@@ -118,8 +118,8 @@ def capsule(key, sp, mirror_masks):
 
 crest(80); crest(58)
 capsule('player', SPECS['player'], True)
-capsule('pet4', SPECS['pet4'], False)
-capsule('pet12', SPECS['pet12'], False)
+capsule('pet4', SPECS['pet4'], True)    # the target of target (mirrored)
+capsule('pet12', SPECS['pet12'], True)   # the target of target when your pet shows numbers
 # Badges (level and pet happiness): a disc, a dark rim just outside it, and
 # three faces drawn in the disc's 20-unit box.
 D = 20
