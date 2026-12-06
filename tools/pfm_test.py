@@ -125,7 +125,7 @@ print("mask on dot:", L.eval('Minimap.kids[1].dot.mask ~= nil'), "size:", L.eval
 # globals leak check
 print("leaked globals:", [k for k in ['rebuildIn','nearby','miniPins','MakePin','Round','pinsDirty','db'] if L.eval(f'rawget(_G,"{k}")') is not None])
 
-L.execute('PLAYER.map=100; PLAYER.x=0.5; AetherPathfinderDB.filters.prof=true; AetherPathfinder_API.Refresh(); tick(2)')
+L.execute('PLAYER.map=100; PLAYER.x=0.5; AetherPathfinderDB.filters.profall=true; AetherPathfinder_API.Refresh(); tick(2)')
 L.execute("""ICONS={} for _,p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown then ICONS[#ICONS+1]=p.npc.name.." -> "..tostring(p.icon.shown and p.icon.path or "DOT").." ring="..table.concat(p.border.color,",",1,3) end end""")
 for x in sorted(L.eval('ICONS').values()): print("  ", x)
 L.execute("MISSING[ [[Interface\\Minimap\\Tracking\\StableMaster]] ]=true; for _,p in ipairs(Minimap.kids) do p.iconKey=nil end; AetherPathfinder_API.Refresh(); tick(2)")

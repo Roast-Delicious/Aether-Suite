@@ -103,6 +103,10 @@ local CATEGORIES = {
                 "trade goods", "trade supplies", "trade supplier", "tradesman" } },
     { key = "ammo",    label = "Ammo / Bows / Guns", color = { 0.95, 0.45, 0.25 }, on = true,
       words = { "bow", "gun", "arrow", "ammunition", "fletcher" } },
+    -- Only the ones who teach a weapon your class can use that you haven't
+    -- learned yet (WEAPON_MASTERS below), so they drop off as you learn.
+    { key = "weapons", label = "Weapon Masters",     color = { 0.80, 0.80, 0.90 }, on = true,
+      words = { "weapon master" } },
     { key = "food",    label = "Food & Drink",       color = { 0.95, 0.75, 0.55 }, on = false,
       words = { "food", "drink", "baker", "butcher", "fruit", "cheese", "meat", "bartender", "barmaid" } },
     { key = "inn",     label = "Innkeeper",          color = { 0.90, 0.45, 0.85 }, on = false,
@@ -115,7 +119,10 @@ local CATEGORIES = {
     { key = "mail",    label = "Mailbox",            color = { 0.30, 0.55, 1.00 }, on = true },
     { key = "repair",  label = "Repair",             color = { 0.75, 0.75, 0.80 }, on = false,
       words = { "armorer", "weapon merchant", "blacksmithing supplies" } },
-    { key = "prof",    label = "Profession Trainer", color = { 0.55, 0.55, 1.00 }, on = false },
+    -- Your professions' trainers and supplies follow what this character has
+    -- learned; the "All" pair shows everyone else's too.
+    { key = "prof",    label = "Your Profession Trainers", color = { 0.55, 0.55, 1.00 }, on = true },
+    { key = "profall", label = "All Profession Trainers",  color = { 0.55, 0.55, 1.00 }, on = false },
     { key = "class",   label = "Other Class Trainer",color = { 0.60, 0.60, 0.60 }, on = false },
     { key = "bank",    label = "Banker",             color = { 1.00, 1.00, 1.00 }, on = false,
       words = { "banker" } },
@@ -123,8 +130,68 @@ local CATEGORIES = {
       words = { "auctioneer" } },
     { key = "battle",  label = "Battlemaster",       color = { 0.85, 0.20, 0.20 }, on = false,
       words = { "battlemaster" } },
-    { key = "supplies",label = "Profession Supplies",color = { 0.45, 0.85, 0.95 }, on = false,
+    { key = "supplies",label = "Your Profession Supplies", color = { 0.45, 0.85, 0.95 }, on = true,
       words = { "supplies", "supplier", "reagent" } },
+    { key = "supplyall", label = "All Supplies & Reagents", color = { 0.45, 0.85, 0.95 }, on = false },
+}
+
+-- ==========================================
+-- THIS CHARACTER (Dec 2026)
+-- ==========================================
+-- Which NPC types show is kept per character. The ones that depend on your
+-- class or professions are on Auto until you tick or untick them yourself:
+-- they follow your class (pet, stable, ammo), what you've learned (your
+-- profession trainers and supplies, weapon masters), and change by
+-- themselves when you learn or drop a profession. The rest (flight masters,
+-- mailboxes...) start from your last choice on any character.
+local AUTO_KEYS = { mytrainer = true, classpet = true, stable = true, ammo = true,
+                    weapons = true, prof = true, supplies = true }
+local STABLE_CLASSES = { HUNTER = true }
+local AMMO_CLASSES = { HUNTER = true, WARRIOR = true, ROGUE = true }
+
+-- Words in a trainer's or vendor's title for each profession (AetherHub's keys).
+local PROF_WORDS = {
+    alchemy = { "alchem" }, blacksmithing = { "blacksmith", "armorsmith", "weaponsmith" },
+    enchanting = { "enchant" }, engineering = { "engineer" }, leatherworking = { "leatherwork" },
+    tailoring = { "tailor" }, herbalism = { "herbalis" }, mining = { "mining", "miner" },
+    skinning = { "skinn" }, cooking = { "cook", "chef" }, firstaid = { "first aid" },
+    fishing = { "fishing", "fisherman" },
+}
+
+-- Weapon skills each class can learn in WoW Forever (RankedBoost's weapon
+-- table, Nov 12; checked against Warcraft Tavern's trainer list).
+local CLASS_WEAPONS = {
+    WARRIOR = { "daggers", "swords", "2hswords", "maces", "2hmaces", "axes", "2haxes", "polearms",
+                "staves", "fist", "bows", "guns", "crossbows", "thrown" },
+    PALADIN = { "swords", "2hswords", "maces", "2hmaces", "axes", "2haxes", "polearms" },
+    HUNTER  = { "daggers", "swords", "2hswords", "axes", "2haxes", "polearms", "staves", "fist",
+                "bows", "guns", "crossbows", "thrown" },
+    ROGUE   = { "daggers", "swords", "maces", "axes", "fist", "bows", "guns", "crossbows", "thrown" },
+    PRIEST  = { "daggers", "maces", "staves" },
+    SHAMAN  = { "daggers", "maces", "2hmaces", "axes", "2haxes", "staves", "fist" },
+    MAGE    = { "daggers", "swords", "staves" },
+    WARLOCK = { "daggers", "swords", "staves" },
+    DRUID   = { "daggers", "maces", "2hmaces", "staves", "fist" },
+}
+-- What each Weapon Master teaches, by NPC id.
+local WEAPON_MASTERS = {
+    [11867] = { "swords", "2hswords", "polearms", "staves", "crossbows", "daggers" },          -- Woo Ping, Stormwind
+    [11865] = { "maces", "axes", "2hmaces", "2haxes", "fist", "guns" },                       -- Buliwyf Stonehand, Ironforge
+    [13084] = { "daggers", "crossbows", "thrown" },                                           -- Bixi Wobblebonk, Ironforge
+    [11866] = { "daggers", "fist", "staves", "bows", "thrown" },                              -- Ilyenia Moonfire, Darnassus
+    [11870] = { "daggers", "swords", "2hswords", "polearms", "crossbows" },                   -- Archibald, Undercity
+    [11868] = { "daggers", "fist", "staves", "bows", "thrown", "axes", "2haxes" },            -- Sayoc, Orgrimmar
+    [2704]  = { "axes", "2haxes", "staves", "bows", "thrown" },                               -- Hanashi, Orgrimmar
+    [11869] = { "maces", "2hmaces", "staves", "guns" },                                       -- Ansekhwa, Thunder Bluff
+}
+-- Skill names in your skills list (Classic's and Forever's spellings).
+local WEAPON_SKILL = {
+    ["daggers"] = "daggers", ["swords"] = "swords", ["one-handed swords"] = "swords",
+    ["two-handed swords"] = "2hswords", ["maces"] = "maces", ["one-handed maces"] = "maces",
+    ["two-handed maces"] = "2hmaces", ["axes"] = "axes", ["one-handed axes"] = "axes",
+    ["two-handed axes"] = "2haxes", ["polearms"] = "polearms", ["staves"] = "staves",
+    ["fist weapons"] = "fist", ["bows"] = "bows", ["guns"] = "guns", ["crossbows"] = "crossbows",
+    ["thrown"] = "thrown",
 }
 
 local CATEGORY_BY_KEY = {}
@@ -173,6 +240,7 @@ end
 -- per-character table, and the two are merged when the addon loads.
 
 local db
+local pinsDirty = true   -- the map pins need redrawing
 
 local OPTION_DEFAULTS = {
     useSeed      = true,    -- show the built-in NPC locations (from QuestieDB)
@@ -184,9 +252,12 @@ local OPTION_DEFAULTS = {
 local CLASS_BY_TOKEN = {}
 for _, c in ipairs(CLASS_LIST) do CLASS_BY_TOKEN[c.token] = c end
 
+local Mine   -- this character's choices (below)
+
 -- The class the trainer filters follow right now.
 local function SelectedClass()
-    local choice = db and db.trainerClass
+    local mine = Mine and Mine()
+    local choice = mine and mine.trainerClass
     if not choice or choice == "AUTO" or not CLASS_BY_TOKEN[choice] then
         choice = select(2, UnitClass("player"))
     end
@@ -200,6 +271,72 @@ end
 
 local function HasClassPet()
     return CLASS_PET[SelectedClass()] ~= nil
+end
+
+-- What this character knows, read once and again when its skills change.
+local known        -- { profs = { words... }, any = bool, weapons = { key = true }, read = bool }
+local function Known()
+    if known then return known end
+    known = { profs = {}, any = false, weapons = {}, read = false }
+    local me = AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
+    for _, prof in ipairs((me and me.professions) or {}) do
+        for _, w in ipairs(PROF_WORDS[prof.key] or {}) do known.profs[#known.profs + 1] = w end
+        known.any = true
+    end
+    if GetNumSkillLines and GetSkillLineInfo then
+        pcall(function()
+            for i = 1, GetNumSkillLines() or 0 do
+                local name, isHeader = GetSkillLineInfo(i)
+                if not isHeader and type(name) == "string" then
+                    local key = WEAPON_SKILL[name:lower()]
+                    if key then known.weapons[key] = true; known.read = true end
+                end
+            end
+        end)
+    end
+    return known
+end
+local function ForgetKnown() known = nil end
+
+local function IsMine(sub)
+    local s = sub and sub:lower()
+    if not s then return false end
+    for _, w in ipairs(Known().profs) do if s:find(w, 1, true) then return true end end
+    return false
+end
+
+-- True when this Weapon Master teaches a weapon your class can use that you
+-- haven't learned. One we don't have a list for counts.
+local function TeachesYou(npc)
+    local teaches = npc and npc.id and WEAPON_MASTERS[npc.id]
+    if not teaches then return true end
+    local can = {}
+    for _, w in ipairs(CLASS_WEAPONS[select(2, UnitClass("player")) or ""] or {}) do can[w] = true end
+    local k = Known()
+    for _, w in ipairs(teaches) do
+        if can[w] and not k.weapons[w] then return true end
+    end
+    return false
+end
+
+-- Whether an NPC type fits this character's class at all (the others are
+-- left out of the lists unless you ask to see every type).
+local function Fits(key)
+    local class = SelectedClass()
+    if key == "stable" then return STABLE_CLASSES[class] == true end
+    if key == "ammo" then return AMMO_CLASSES[class] == true end
+    if key == "classpet" then return CLASS_PET[class] ~= nil end
+    return true
+end
+
+-- What Auto means for each type on this character.
+local function AutoOn(key)
+    if key == "mytrainer" or key == "weapons" then return true end
+    if key == "classpet" or key == "stable" or key == "ammo" then return Fits(key) end
+    if key == "prof" or key == "supplies" then return Known().any end
+    local cat = CATEGORY_BY_KEY and CATEGORY_BY_KEY[key]
+    if db and db.filters and db.filters[key] ~= nil then return db.filters[key] and true or false end
+    return cat and cat.on or false
 end
 
 local function LabelFor(cat)
@@ -280,6 +417,63 @@ local function MergeInto(target, source)
     end
 end
 
+-- This character's choices, keyed by its GUID (available once you're in the
+-- world). Made the first time: the types that don't follow your class start
+-- from your last choice on any character; a hunter keeps the class choices
+-- it had (before this, every character shared the hunter's).
+local function MyChoices()
+    if not db then return nil end
+    local guid = UnitGUID and UnitGUID("player")
+    if type(guid) ~= "string" or guid == "" then return nil end
+    db.mine = type(db.mine) == "table" and db.mine or {}
+    local mine = db.mine[guid]
+    if type(mine) ~= "table" then
+        mine = {}
+        db.mine[guid] = mine
+        for _, cat in ipairs(CATEGORIES) do
+            if not AUTO_KEYS[cat.key] and db.filters[cat.key] ~= nil then mine[cat.key] = db.filters[cat.key] and true or false end
+        end
+        -- an existing hunter (it has discovered flight paths) keeps its choices
+        if select(2, UnitClass("player")) == "HUNTER" and type(db.knownFlights) == "table" and db.knownFlights[guid] then
+            for _, k in ipairs({ "mytrainer", "classpet", "stable", "ammo" }) do
+                if db.filters[k] ~= nil and (db.filters[k] and true or false) ~= AutoOn(k) then mine[k] = db.filters[k] and true or false end
+            end
+            -- "Profession Trainer" used to mean every profession's
+            if db.filters.prof then mine.profall = true end
+            if db.filters.supplies then mine.supplyall = true end
+            if db.trainerClass and db.trainerClass ~= "AUTO" then mine.trainerClass = db.trainerClass end
+        end
+    end
+    return mine
+end
+Mine = MyChoices
+
+-- Whether an NPC type shows on this character's maps.
+local function Shown(key)
+    if not db then return false end
+    if not Fits(key) and not db.allTypes then return false end
+    local mine = Mine()
+    if mine and mine[key] ~= nil then return mine[key] and true or false end
+    return AutoOn(key)
+end
+local function IsAuto(key)
+    local mine = Mine()
+    return not (mine and mine[key] ~= nil)
+end
+local function SetShown(key, value)
+    if not db then return end
+    value = value and true or false
+    local mine = Mine()
+    if mine then mine[key] = value end
+    if not AUTO_KEYS[key] then db.filters[key] = value end   -- where a new character starts
+    pinsDirty = true
+end
+local function SetAuto(key)
+    local mine = Mine()
+    if mine then mine[key] = nil end
+    pinsDirty = true
+end
+
 local function LoadData()
     local merged = { filters = {}, npcs = {} }
     MergeInto(merged, AetherPathfinderCharDB)
@@ -357,8 +551,6 @@ local function GetPlayerSpot()
     if not x or (x == 0 and y == 0) then return nil end
     return mapID, x, y
 end
-
-local pinsDirty = true
 
 -- ==========================================
 -- AETHER LOOK
@@ -458,7 +650,7 @@ end
 
 -- True for a flight master of a faction you can use whose path you haven't discovered.
 local function NeedsDiscovery(npc)
-    if not db or not db.filters.flight or not (npc.cats and npc.cats.flight) then return false end
+    if not db or not Shown("flight") or not (npc.cats and npc.cats.flight) then return false end
     local group = UnitFactionGroup("player")
     local mine = (group == "Alliance" and 1) or (group == "Horde" and 2) or 3
     if npc.faction and npc.faction ~= 3 and npc.faction ~= mine then return false end
@@ -466,9 +658,15 @@ local function NeedsDiscovery(npc)
 end
 
 local function SetClassChoice(choice)
-    if not db then return end
-    db.trainerClass = (choice and CLASS_BY_TOKEN[choice]) and choice or "AUTO"
+    local mine = Mine()
+    if not mine then return end
+    choice = (choice and CLASS_BY_TOKEN[choice]) and choice or nil
+    mine.trainerClass = choice      -- nil = Auto, your character's class
     pinsDirty = true
+end
+local function ClassChoice()
+    local mine = Mine()
+    return (mine and mine.trainerClass) or "AUTO"
 end
 
 -- Saves an NPC. exact = true when you are talking to it (you're standing next to it).
@@ -572,6 +770,7 @@ events:RegisterEvent("TAXIMAP_OPENED")
 events:RegisterEvent("BANKFRAME_OPENED")
 events:RegisterEvent("AUCTION_HOUSE_SHOW")
 events:RegisterEvent("MAIL_SHOW")
+pcall(events.RegisterEvent, events, "SKILL_LINES_CHANGED")   -- a profession or weapon learned or dropped
 
 events:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" then
@@ -584,6 +783,10 @@ events:SetScript("OnEvent", function(self, event, arg1)
         return
     elseif event == "PLAYER_LOGIN" then
         SetupMap()
+        return
+    elseif event == "SKILL_LINES_CHANGED" then
+        ForgetKnown()
+        pinsDirty = true
         return
     end
 
@@ -642,6 +845,12 @@ local function ResolveKey(npc, key)
         return npc.forClass == SelectedClass() and "mytrainer" or "class"
     elseif key == "classpet" then
         return npc.forClass == SelectedClass() and "classpet" or "class"
+    elseif key == "prof" then
+        return IsMine(npc.sub) and "prof" or "profall"
+    elseif key == "supplies" then
+        return IsMine(npc.sub) and "supplies" or "supplyall"
+    elseif key == "weapons" then
+        return TeachesYou(npc) and "weapons" or nil
     end
     return key
 end
@@ -650,8 +859,8 @@ local function MainCategory(npc)
     local best
     for stored in pairs(npc.cats) do
         local key = ResolveKey(npc, stored)
-        local cat = CATEGORY_BY_KEY[key]
-        if cat and db.filters[key] and (not best or cat.order < best.order) then
+        local cat = key and CATEGORY_BY_KEY[key]
+        if cat and Shown(key) and (not best or cat.order < best.order) then
             best = cat
         end
     end
@@ -775,6 +984,9 @@ local ICONS = {
     general  = { "Interface\\Icons\\INV_Misc_Bag_10", TRACKING .. "Banker" },
     ammo     = { "Interface\\Icons\\INV_Ammo_Arrow_02", TRACKING .. "Ammunition" },
     prof     = { TRACKING .. "Profession" },
+    profall  = { TRACKING .. "Profession" },
+    supplyall = { TRACKING .. "Reagents", "Interface\\Icons\\INV_Misc_Dust_02" },
+    weapons  = { "Interface\\Icons\\INV_Sword_04", TRACKING .. "Class" },
     class    = { TRACKING .. "Class" },
     battle   = { TRACKING .. "BattleMaster", "Interface\\Icons\\INV_BannerPVP_02" },
 }
@@ -845,7 +1057,7 @@ local function SetIcon(pin, cat, npc)
     if key == "classpet" then
         return TryIcon(tex, { npc and npc.forClass and PetIcon(npc.forClass), TRACKING .. "StableMaster" })
     end
-    if key == "prof" then
+    if key == "prof" or key == "profall" then
         local sub = npc and npc.sub and npc.sub:lower() or ""
         for _, pair in ipairs(PROFESSION_ICONS) do
             if sub:find(pair[1], 1, true) then return TryIcon(tex, { pair[2], TRACKING .. "Profession" }) end
@@ -992,7 +1204,7 @@ local function ForEachNPC(mapID, fn)
         end
     end
     -- Mailboxes: built-in ones (your faction's unless the other faction is on), then learned ones.
-    if db and mapID and db.filters.mail then
+    if db and mapID and Shown("mail") then
         local builtIn = db.useSeed and AetherPathfinder_Mailboxes and AetherPathfinder_Mailboxes[mapID]
         if builtIn then
             local mine = MyFactionCode()
@@ -1193,7 +1405,7 @@ local function ColorText(cat)
 end
 
 local function ClassChoiceText()
-    local choice = db and db.trainerClass or "AUTO"
+    local choice = ClassChoice()
     if choice == "AUTO" or not CLASS_BY_TOKEN[choice] then
         return "Auto (" .. ClassName(SelectedClass()) .. ")"
     end
@@ -1201,7 +1413,9 @@ local function ClassChoiceText()
 end
 
 local function SetAll(value)
-    for _, cat in ipairs(CATEGORIES) do db.filters[cat.key] = value end
+    for _, cat in ipairs(CATEGORIES) do
+        if Fits(cat.key) or db.allTypes then SetShown(cat.key, value) end
+    end
     pinsDirty = true
 end
 
@@ -1211,25 +1425,27 @@ local function OpenFilterMenu(owner)
         root:CreateTitle("Show on Map")
         local classMenu = root:CreateButton("Class: " .. ClassChoiceText())
         classMenu:CreateRadio("Auto (your character's class)",
-            function() return (db.trainerClass or "AUTO") == "AUTO" end,
+            function() return ClassChoice() == "AUTO" end,
             function() SetClassChoice("AUTO") end)
         for _, c in ipairs(CLASS_LIST) do
             classMenu:CreateRadio(ClassName(c.token),
-                function() return db.trainerClass == c.token end,
+                function() return ClassChoice() == c.token end,
                 function() SetClassChoice(c.token) end)
         end
         for _, cat in ipairs(CATEGORIES) do
-            local box = root:CreateCheckbox(ColorText(cat),
-                function() return db.filters[cat.key] end,
-                function() db.filters[cat.key] = not db.filters[cat.key]; pinsDirty = true end)
-            if cat.key == "classpet" and not HasClassPet() and box.SetEnabled then
-                pcall(box.SetEnabled, box, false)
+            if Fits(cat.key) or db.allTypes then
+                root:CreateCheckbox(ColorText(cat),
+                    function() return Shown(cat.key) end,
+                    function() SetShown(cat.key, not Shown(cat.key)) end)
             end
         end
         root:CreateDivider()
         root:CreateButton("Show All", function() SetAll(true) end)
         root:CreateButton("Hide All", function() SetAll(false) end)
         root:CreateDivider()
+        root:CreateCheckbox("Show NPC types for other classes",
+            function() return db.allTypes end,
+            function() db.allTypes = not db.allTypes or nil; pinsDirty = true end)
         root:CreateCheckbox("Built-in NPC locations",
             function() return db.useSeed end,
             function() db.useSeed = not db.useSeed; pinsDirty = true end)
@@ -1713,6 +1929,15 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
         for k, v in pairs(OPTION_DEFAULTS) do db[k] = v end
         db.filters = db.filters or {}
         for _, cat in ipairs(CATEGORIES) do db.filters[cat.key] = cat.on and true or false end
+        -- this character: types that follow your class back on Auto
+        local mine = Mine()
+        if mine then
+            for k in pairs(mine) do mine[k] = nil end
+            for _, cat in ipairs(CATEGORIES) do
+                if not AUTO_KEYS[cat.key] then mine[cat.key] = cat.on and true or false end
+            end
+        end
+        db.allTypes = nil
         pinsDirty = true; rebuildIn = 0
         print(prefix .. "settings back to their defaults (learned NPCs kept).")
     elseif command == "reset" then
@@ -1738,7 +1963,23 @@ AetherPathfinder_API = {
     ClassName      = ClassName,
     SelectedClass  = SelectedClass,
     HasClassPet    = HasClassPet,
-    GetClassChoice = function() return db and db.trainerClass or "AUTO" end,
+    GetClassChoice = ClassChoice,
+    -- This character's NPC types (Your Character in AetherHub): Shown / Set,
+    -- and whether each follows Auto (your class and professions).
+    CATEGORIES     = (function()
+        local list = {}
+        for _, cat in ipairs(CATEGORIES) do list[#list + 1] = { key = cat.key, label = cat.label, auto = AUTO_KEYS[cat.key] or false } end
+        return list
+    end)(),
+    Shown          = Shown,
+    SetShown       = SetShown,
+    IsAuto         = IsAuto,
+    SetAuto        = SetAuto,
+    AutoOn         = AutoOn,
+    Fits           = Fits,
+    AllTypes       = function() return db and db.allTypes and true or false end,
+    SetAllTypes    = function(v) if db then db.allTypes = v and true or nil; pinsDirty = true end end,
+    ForgetKnown    = function() ForgetKnown(); pinsDirty = true end,
     SetClassChoice = SetClassChoice,
     LabelFor       = function(key) return CATEGORY_BY_KEY[key] and LabelFor(CATEGORY_BY_KEY[key]) or key end,
     Refresh        = function() pinsDirty = true; rebuildIn = 0 end,
