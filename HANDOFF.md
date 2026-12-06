@@ -3971,3 +3971,12 @@ changes).
     inner ends of player/pet and target/tot match to the pixel; pet vs tot
     capsule height differed (pet12 vs pet4) by 5 px top and bottom.
   frames_camera_nudge_test (12 checks).
+
+- RELEASE AetherPathfinder 1.12.0 + AetherHub 1.35.1 (Dec 6, 10:15 "go"):
+  new NPC types transmog ("transmogrif") and barber ("barber"), both on,
+  non-class (Map & Waypoints grid). Forever's transmogrifiers aren't in
+  QuestieDB's foreverNpcDB (checked the Dec 6 file), so EXTRA_NPCS adds
+  them by name: Fyrenz Vishonar 1453 (48.0, 84.5, A), Mon'ye 1454 (46.2,
+  53.5, H), Spellweaver Thaldris 1416 (17.8, 60.5, A); a learned NPC with
+  the same name on that map replaces the built-in one. Icons: tracking
+  Transmogrifier / Barbershop, item-icon fallbacks. pfm_transmog_test.

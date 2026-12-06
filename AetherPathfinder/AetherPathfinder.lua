@@ -130,6 +130,11 @@ local CATEGORIES = {
       words = { "auctioneer" } },
     { key = "battle",  label = "Battlemaster",       color = { 0.85, 0.20, 0.20 }, on = false,
       words = { "battlemaster" } },
+    -- Forever's transmogrifiers and barbers (user, Dec 6)
+    { key = "transmog", label = "Transmogrifier",    color = { 0.72, 0.45, 1.00 }, on = true,
+      words = { "transmogrif" } },
+    { key = "barber",  label = "Barber",             color = { 0.95, 0.60, 0.75 }, on = true,
+      words = { "barber" } },
     { key = "supplies",label = "Your Profession Supplies", color = { 0.45, 0.85, 0.95 }, on = true,
       words = { "supplies", "supplier", "reagent" } },
     { key = "supplyall", label = "All Supplies & Reagents", color = { 0.45, 0.85, 0.95 }, on = false },
@@ -987,6 +992,8 @@ end
 -- found, the marker falls back to a plain colored dot.
 local TRACKING = "Interface\\Minimap\\Tracking\\"
 local ICONS = {
+    transmog = { TRACKING .. "Transmogrifier", "Interface\\Icons\\INV_Enchant_ShardShadowfrostLarge", "Interface\\Icons\\INV_Misc_Gem_Variety_02" },
+    barber   = { TRACKING .. "Barbershop", "Interface\\Icons\\INV_Misc_Comb_02", "Interface\\Icons\\INV_Misc_Comb_01" },
     flight   = { TRACKING .. "FlightMaster" },
     inn      = { TRACKING .. "Innkeeper" },
     bank     = { TRACKING .. "Banker" },
@@ -1145,6 +1152,17 @@ local FLAG_CATEGORY = {
 }
 
 local seedCache = {}   -- data entry -> pin object (built the first time it's shown)
+
+-- Forever's three transmogrifiers aren't in the built-in data (it comes
+-- from Classic's NPCs): name, title, faction (1 Alliance, 2 Horde), x, y.
+-- Spots: Warcraft Tavern / ConquestCapped (Dec 2026). Once you've hovered
+-- or talked to one, the learned one (with its real id) takes its place.
+local EXTRA_NPCS = {
+    [1453] = { { "Fyrenz Vishonar", "Transmogrifier", 1, 0.480, 0.845 } },       -- Stormwind, Mage Quarter
+    [1454] = { { "Mon'ye", "Transmogrifier", 2, 0.462, 0.535 } },                -- Orgrimmar, Cleft of Shadow
+    [1416] = { { "Spellweaver Thaldris", "Transmogrifier", 1, 0.178, 0.605 } },  -- Dalaran, Alterac Mountains
+}
+local extraCache = {}
 local mailCache = setmetatable({}, { __mode = "k" })   -- mailbox entry -> pin object
 
 local function HasFlag(flags, bit)
@@ -1214,6 +1232,25 @@ local function ForEachNPC(mapID, fn)
             if not (learned and learned[entry[1]])
                     and (faction == 3 or faction == mine or db.otherFaction) then
                 local obj = SeedObject(entry)
+                if obj then fn(obj) end
+            end
+        end
+    end
+    local extra = db and db.useSeed and mapID and EXTRA_NPCS[mapID]
+    if extra then
+        local mine = MyFactionCode()
+        for _, entry in ipairs(extra) do
+            local name, sub, faction, x, y = entry[1], entry[2], entry[3], entry[4], entry[5]
+            local met = false
+            for _, npc in pairs(learned or {}) do if npc.name == name then met = true end end
+            if not met and (faction == 3 or faction == mine or db.otherFaction) then
+                local obj = extraCache[entry]
+                if not obj then
+                    local key = Classify(sub)
+                    obj = key and { id = "extra:" .. name, name = name, sub = sub, cats = { [key] = true },
+                                    x = x, y = y, exact = true, seed = true, faction = faction } or false
+                    extraCache[entry] = obj
+                end
                 if obj then fn(obj) end
             end
         end
