@@ -37,4 +37,11 @@ chk(names(1434) == ["Oily Blackmouth School"], "not a pool: nothing learned")
 # no Fishing: off
 L.execute('PROFS = {}; AetherPathfinder_API.ForgetKnown()')
 chk(E('AetherPathfinder_API.Shown("fishing")') is False and names(1434) == [], "no Fishing: no fishing spots")
+# zone levels on a continent map
+def st(z, k): return tuple(L.eval('{AetherPathfinder_API.FishZoneState("%s", %d)}' % (z, k)).values())
+chk(st("Elwynn Forest", 100)[:2] == (25, "green"), "Elwynn: 25, green at 100")
+chk(st("Redridge Mountains", 100)[:2] == (150, "yellow"), "Redridge: 150 (as Method says), yellow at 100")
+chk(st("Stranglethorn Vale", 100)[:2] == (225, "gray"), "Stranglethorn: 225, gray at 100")
+chk(st("Feralas", 300)[:2] == (300, "green"), "Feralas: 300")
+chk(st("Nowhere", 100) == (), "zones without a level: none")
 sys.exit(bad)

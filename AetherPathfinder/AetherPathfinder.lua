@@ -249,6 +249,7 @@ end
 
 local db
 local pinsDirty = true   -- the map pins need redrawing
+local LayoutFishZones    -- zone fishing levels on continent maps (with the pins)
 
 local OPTION_DEFAULTS = {
     useSeed      = true,    -- show the built-in NPC locations (from QuestieDB)
@@ -1215,6 +1216,39 @@ local FISH_SPOTS = {
 }
 local fishCache = {}
 
+-- Each zone's fishing level: the Classic minimum (Fishbringer's table,
+-- github.com/Bruners/Fishbringer); every catch succeeds at that + 95, as in
+-- Classic. Matches what the Forever guides give (Redridge 150, Desolace and
+-- Stranglethorn 225, Feralas and Tanaris 300, starter zones 25). Zephras
+-- Isle, Forever's starter island, is grouped with the starter zones.
+local FISH_ZONE_MIN = {
+    ["Dun Morogh"] = -70, ["Durotar"] = -70, ["Elwynn Forest"] = -70, ["Mulgore"] = -70,
+    ["Teldrassil"] = -70, ["Tirisfal Glades"] = -70, ["Zephras Isle"] = -70,
+    ["Orgrimmar"] = -20, ["Ironforge"] = -20, ["Stormwind City"] = -20, ["Thunder Bluff"] = -20,
+    ["Darnassus"] = -20, ["Undercity"] = -20, ["The Barrens"] = -20, ["Darkshore"] = -20,
+    ["Loch Modan"] = -20, ["Silverpine Forest"] = -20, ["Westfall"] = -20,
+    ["Ashenvale"] = 55, ["Duskwood"] = 55, ["Hillsbrad Foothills"] = 55, ["Redridge Mountains"] = 55,
+    ["Stonetalon Mountains"] = 55, ["Wetlands"] = 55,
+    ["Alterac Mountains"] = 130, ["Arathi Highlands"] = 130, ["Desolace"] = 130, ["Dustwallow Marsh"] = 130,
+    ["Stranglethorn Vale"] = 130, ["Swamp of Sorrows"] = 130, ["Thousand Needles"] = 130,
+    ["Azshara"] = 205, ["Felwood"] = 205, ["Feralas"] = 205, ["The Hinterlands"] = 205, ["Moonglade"] = 205,
+    ["Tanaris"] = 205, ["Un'Goro Crater"] = 205, ["Western Plaguelands"] = 205,
+    ["Burning Steppes"] = 330, ["Deadwind Pass"] = 330, ["Eastern Plaguelands"] = 330,
+    ["Silithus"] = 330, ["Winterspring"] = 330,
+}
+local FISH_FULL = 95     -- every catch succeeds this far above the zone's minimum
+-- A zone's fishing level for your skill: the skill where every catch
+-- succeeds, and "green" (you're there), "yellow" (fishable, some get away)
+-- or "gray" (too hard); nil for zones without one.
+local function FishZoneState(zone, skill)
+    local min = FISH_ZONE_MIN[zone]
+    if not min then return nil end
+    local full = math.max(1, min + FISH_FULL)
+    if skill >= full then return full, "green", min end
+    if skill >= math.max(1, min) then return full, "yellow", min end
+    return full, "gray", min
+end
+
 -- Pools you hover (any character): remembered where you stood, which is
 -- close enough to find them again.
 local POOL_WORDS = { "school", "debris", "wreckage", "flotsam", "swarm", "whimsyfin" }
@@ -1510,6 +1544,74 @@ local function PinLevel()
     return math.min(top + 20, 9000)
 end
 
+-- On a continent map, each zone shows its fishing level, colored for your
+-- skill (user, Dec 6): green, every catch succeeds; yellow, you can fish
+-- there but some get away; gray, too hard for now. Characters with Fishing,
+-- while Fishing Spots is on.
+local fishBadges = {}
+local function FishBadge(i)
+    local b = fishBadges[i]
+    if b then return b end
+    b = CreateFrame("Frame", nil, canvas)
+    b:SetSize(46, 16)
+    local bg = b:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints(); bg:SetColorTexture(0.02, 0.05, 0.10, 0.80)
+    local edge = b:CreateTexture(nil, "BORDER")
+    edge:SetPoint("TOPLEFT", -1, 1); edge:SetPoint("BOTTOMRIGHT", 1, -1)
+    edge:SetColorTexture(0.30, 0.65, 1, 0.6)
+    bg:SetDrawLayer("ARTWORK")
+    local icon = b:CreateTexture(nil, "OVERLAY")
+    icon:SetSize(12, 12); icon:SetPoint("LEFT", 2, 0)
+    icon:SetTexture("Interface\\Icons\\Trade_Fishing")
+    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", icon, "RIGHT", 3, 0)
+    b.fs = fs
+    b:EnableMouse(true)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(self.zone or "", 1, 1, 1)
+        GameTooltip:AddLine("Every catch succeeds at Fishing " .. (self.full or "?") .. " (you: " .. (self.skill or "?") .. ")", 0.8, 0.8, 0.8)
+        if self.min and self.min > 0 then
+            GameTooltip:AddLine("Fishing " .. self.min .. " or more to catch anything", 0.6, 0.6, 0.6)
+        end
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    fishBadges[i] = b
+    return b
+end
+LayoutFishZones = function(mapID, w, h, scale)
+    local used = 0
+    local skill = db and Shown("fishing") and Known().fishing
+    local info = skill and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    local CONTINENT = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
+    if info and info.mapType == CONTINENT and C_Map.GetMapChildrenInfo and C_Map.GetMapRectOnMap then
+        local ok, children = pcall(C_Map.GetMapChildrenInfo, mapID)
+        for _, child in ipairs((ok and children) or {}) do
+            local full, state, min = FishZoneState(child.name, skill)
+            if full then
+                local ok2, l, r, t, btm = pcall(C_Map.GetMapRectOnMap, child.mapID, mapID)
+                if ok2 and l and r then
+                    used = used + 1
+                    local b = FishBadge(used)
+                    b.zone, b.full, b.min, b.skill = child.name, full, min, skill
+                    b.fs:SetText(full)
+                    if state == "green" then b.fs:SetTextColor(0.13, 0.9, 0.31)
+                    elseif state == "yellow" then b.fs:SetTextColor(1, 0.82, 0.2)
+                    else b.fs:SetTextColor(0.55, 0.55, 0.6) end
+                    b:SetWidth(b.fs:GetStringWidth() + 22)
+                    b:SetScale(scale)
+                    b:SetFrameLevel(PinLevel())
+                    b:ClearAllPoints()
+                    b:SetPoint("CENTER", canvas, "TOPLEFT", (l + r) / 2 * w / scale, -(t + btm) / 2 * h / scale + 14 / scale)
+                    b:Show()
+                end
+            end
+        end
+    end
+    for i = used + 1, #fishBadges do fishBadges[i]:Hide() end
+end
+
 local function LayoutPins()
     usedPins = 0
     local mapID = mapFrame:GetMapID()
@@ -1533,6 +1635,7 @@ local function LayoutPins()
         end)
     end
     for i = usedPins + 1, #pins do SetBlinking(pins[i], false); pins[i]:Hide() end
+    LayoutFishZones(mapID, w, h, scale)
     lastMapID, lastScale, pinsDirty = mapID, GetCanvasScale(), false
 end
 
@@ -2143,6 +2246,7 @@ AetherPathfinder_API = {
     SetAllTypes    = function(v) if db then db.allTypes = v and true or nil; pinsDirty = true end end,
     ForgetKnown    = function() ForgetKnown(); pinsDirty = true end,
     LearnPool      = LearnPool,
+    FishZoneState  = function(zone, skill) return FishZoneState(zone, skill) end,
     SetClassChoice = SetClassChoice,
     LabelFor       = function(key) return CATEGORY_BY_KEY[key] and LabelFor(CATEGORY_BY_KEY[key]) or key end,
     Refresh        = function() pinsDirty = true; rebuildIn = 0 end,

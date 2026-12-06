@@ -3994,3 +3994,15 @@ changes).
   Forever zone-skill table in text (Method has it only as two map
   images; curl to method.gg is blocked); user may send screenshots.
   pfm_fishing_test.
+
+- RELEASE AetherPathfinder 1.14.0 (Dec 6, 12:31: "look up the map images on
+  a different site and triangulate"): image search gives titles only and
+  method.gg is blocked from the shell, so the zone table comes from
+  github.com/Bruners/Fishbringer core.lua (Classic zone minimums; every
+  catch at min + 95). Cross-checked with Forever sources: Method Redridge
+  150 (55+95), wow-professions brackets (starters 25, cities/Barrens 75,
+  Desolace/STV/Dustwallow 225, Feralas/Tanaris/Hinterlands/WPL 300).
+  Zephras Isle assumed starter (-70). Continent maps: a badge per zone
+  child (C_Map.GetMapChildrenInfo + GetMapRectOnMap center), number =
+  min+95, green/yellow/gray (FishZoneState). Badge rendering untested
+  (no world map in the mock); FishZoneState tested in pfm_fishing_test.

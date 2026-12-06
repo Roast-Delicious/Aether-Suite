@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 6, 2026 (12:45)
+Last updated: December 6, 2026 (13:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -345,6 +345,11 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     Nat Pagle quest fish, 300+ Tanaris); the spots are approximate.
     Pools you hover (schools, floating debris, wreckage) are
     remembered where you stood, for all your characters.
+    On a continent map, each zone shows its fishing level: the skill
+    where every catch succeeds. Green: you're there. Yellow: you can
+    fish there, but some get away. Gray: too hard for now. Hover one
+    for its numbers. (Classic's zone levels, which match the Forever
+    guides.)
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the
