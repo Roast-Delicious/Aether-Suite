@@ -4006,3 +4006,12 @@ changes).
   child (C_Map.GetMapChildrenInfo + GetMapRectOnMap center), number =
   min+95, green/yellow/gray (FishZoneState). Badge rendering untested
   (no world map in the mock); FishZoneState tested in pfm_fishing_test.
+
+- RELEASE AetherPathfinder 1.15.0 (Dec 6, 12:39 "gp"): user wanted the
+  levels on ZONE maps, and at Fishing 100 saw nothing (spots only showed
+  inside their skill range). Continent badges removed. Zone maps: one
+  badge at the scroll container's top right ("Fishing 150 (you: 100)",
+  green/yellow/gray via FishZoneState on C_Map.GetMapInfo(map).name).
+  Spots: shown unless the zone is gray and skill >= the spot's "from";
+  npc.dim = 0.5 in yellow zones (FadeUnderArrow multiplies). Zones not
+  in the table show their spots. pfm_fishing_test 18.

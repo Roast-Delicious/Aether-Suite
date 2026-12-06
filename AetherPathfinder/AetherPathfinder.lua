@@ -249,7 +249,7 @@ end
 
 local db
 local pinsDirty = true   -- the map pins need redrawing
-local LayoutFishZones    -- zone fishing levels on continent maps (with the pins)
+local LayoutFishZones    -- the zone's fishing level on zone maps (with the pins)
 
 local OPTION_DEFAULTS = {
     useSeed      = true,    -- show the built-in NPC locations (from QuestieDB)
@@ -1279,12 +1279,25 @@ if GameTooltip and GameTooltip.HookScript then
     end)
 end
 
+-- A zone's name for the fishing table (nil if the game doesn't say).
+local function ZoneName(mapID)
+    local ok, info = pcall(C_Map.GetMapInfo, mapID)
+    return ok and info and info.name or nil
+end
+
+-- Spots in a zone you can fish: bright where every catch succeeds, dimmed
+-- where some get away (user, Dec 6: "at 100 I see nothing on the map"),
+-- hidden where it's too hard. A spot for a later skill range (the Nat Pagle
+-- fish) waits until you have that skill.
 local function ForEachFishingSpot(mapID, fn)
     if not db or not mapID or not Shown("fishing") then return end
     local skill = Known().fishing
     if not skill then return end
+    local zone = ZoneName(mapID)
+    local _, state = FishZoneState(zone or "", skill)
+    local dim = (state == "yellow") and 0.5 or nil
     for _, e in ipairs(FISH_SPOTS[mapID] or {}) do
-        if skill >= e[4] and skill < e[5] then
+        if state ~= "gray" and skill >= e[4] then
             local obj = fishCache[e]
             if not obj then
                 obj = { id = "fish:" .. e[1], name = e[1], x = e[2], y = e[3], exact = true, seed = true, faction = 3,
@@ -1292,6 +1305,7 @@ local function ForEachFishingSpot(mapID, fn)
                         cats = { fishing = true } }
                 fishCache[e] = obj
             end
+            obj.dim = dim
             fn(obj)
         end
     end
@@ -1544,72 +1558,55 @@ local function PinLevel()
     return math.min(top + 20, 9000)
 end
 
--- On a continent map, each zone shows its fishing level, colored for your
--- skill (user, Dec 6): green, every catch succeeds; yellow, you can fish
--- there but some get away; gray, too hard for now. Characters with Fishing,
--- while Fishing Spots is on.
-local fishBadges = {}
-local function FishBadge(i)
-    local b = fishBadges[i]
-    if b then return b end
-    b = CreateFrame("Frame", nil, canvas)
-    b:SetSize(46, 16)
-    local bg = b:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints(); bg:SetColorTexture(0.02, 0.05, 0.10, 0.80)
-    local edge = b:CreateTexture(nil, "BORDER")
-    edge:SetPoint("TOPLEFT", -1, 1); edge:SetPoint("BOTTOMRIGHT", 1, -1)
-    edge:SetColorTexture(0.30, 0.65, 1, 0.6)
-    bg:SetDrawLayer("ARTWORK")
-    local icon = b:CreateTexture(nil, "OVERLAY")
-    icon:SetSize(12, 12); icon:SetPoint("LEFT", 2, 0)
-    icon:SetTexture("Interface\\Icons\\Trade_Fishing")
-    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    fs:SetPoint("LEFT", icon, "RIGHT", 3, 0)
-    b.fs = fs
-    b:EnableMouse(true)
-    b:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(self.zone or "", 1, 1, 1)
-        GameTooltip:AddLine("Every catch succeeds at Fishing " .. (self.full or "?") .. " (you: " .. (self.skill or "?") .. ")", 0.8, 0.8, 0.8)
-        if self.min and self.min > 0 then
-            GameTooltip:AddLine("Fishing " .. self.min .. " or more to catch anything", 0.6, 0.6, 0.6)
-        end
-        GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    fishBadges[i] = b
-    return b
-end
-LayoutFishZones = function(mapID, w, h, scale)
-    local used = 0
+-- On a zone map, a badge in the corner: the zone's fishing level (the
+-- skill where every catch succeeds), colored for your skill: green, you're
+-- there; yellow, you can fish but some get away; gray, too hard for now
+-- (user, Dec 6: on the zone maps, not the continent). Characters with
+-- Fishing, while Fishing Spots is on.
+local fishBadge
+LayoutFishZones = function(mapID)
     local skill = db and Shown("fishing") and Known().fishing
-    local info = skill and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
-    local CONTINENT = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
-    if info and info.mapType == CONTINENT and C_Map.GetMapChildrenInfo and C_Map.GetMapRectOnMap then
-        local ok, children = pcall(C_Map.GetMapChildrenInfo, mapID)
-        for _, child in ipairs((ok and children) or {}) do
-            local full, state, min = FishZoneState(child.name, skill)
-            if full then
-                local ok2, l, r, t, btm = pcall(C_Map.GetMapRectOnMap, child.mapID, mapID)
-                if ok2 and l and r then
-                    used = used + 1
-                    local b = FishBadge(used)
-                    b.zone, b.full, b.min, b.skill = child.name, full, min, skill
-                    b.fs:SetText(full)
-                    if state == "green" then b.fs:SetTextColor(0.13, 0.9, 0.31)
-                    elseif state == "yellow" then b.fs:SetTextColor(1, 0.82, 0.2)
-                    else b.fs:SetTextColor(0.55, 0.55, 0.6) end
-                    b:SetWidth(b.fs:GetStringWidth() + 22)
-                    b:SetScale(scale)
-                    b:SetFrameLevel(PinLevel())
-                    b:ClearAllPoints()
-                    b:SetPoint("CENTER", canvas, "TOPLEFT", (l + r) / 2 * w / scale, -(t + btm) / 2 * h / scale + 14 / scale)
-                    b:Show()
-                end
-            end
-        end
+    local zone = skill and mapID and ZoneName(mapID)
+    local full, state = FishZoneState(zone or "", skill or 0)
+    if not full then
+        if fishBadge then fishBadge:Hide() end
+        return
     end
-    for i = used + 1, #fishBadges do fishBadges[i]:Hide() end
+    if not fishBadge then
+        local b = CreateFrame("Frame", nil, scroll)
+        b:SetSize(160, 20)
+        b:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", -8, -8)
+        local edge = b:CreateTexture(nil, "BACKGROUND")
+        edge:SetPoint("TOPLEFT", -1, 1); edge:SetPoint("BOTTOMRIGHT", 1, -1)
+        edge:SetColorTexture(0.30, 0.65, 1, 0.7)
+        local bg = b:CreateTexture(nil, "BORDER")
+        bg:SetAllPoints(); bg:SetColorTexture(0.02, 0.05, 0.10, 0.90)
+        local icon = b:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(14, 14); icon:SetPoint("LEFT", 4, 0)
+        icon:SetTexture("Interface\\Icons\\Trade_Fishing")
+        local fs = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        fs:SetPoint("LEFT", icon, "RIGHT", 5, 0)
+        b.fs = fs
+        b:EnableMouse(true)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+            GameTooltip:AddLine("Fishing in " .. (self.zone or ""), 1, 1, 1)
+            GameTooltip:AddLine("Every catch succeeds at Fishing " .. self.full .. " (you: " .. self.skill .. ")", 0.8, 0.8, 0.8)
+            if self.min and self.min > 0 then
+                GameTooltip:AddLine("Below " .. self.min .. " you can't catch anything here", 0.6, 0.6, 0.6)
+            end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        fishBadge = b
+    end
+    local b = fishBadge
+    b.zone, b.full, b.skill, b.min = zone, full, skill, FISH_ZONE_MIN[zone]
+    local col = state == "green" and "22e650" or (state == "yellow" and "ffd133" or "8c8c99")
+    b.fs:SetText(string.format("Fishing |cff%s%d|r  (you: %d)", col, full, skill))
+    b:SetWidth(b.fs:GetStringWidth() + 30)
+    b:SetFrameLevel(math.min(PinLevel() + 10, 9999))
+    b:Show()
 end
 
 local function LayoutPins()
@@ -1635,7 +1632,7 @@ local function LayoutPins()
         end)
     end
     for i = usedPins + 1, #pins do SetBlinking(pins[i], false); pins[i]:Hide() end
-    LayoutFishZones(mapID, w, h, scale)
+    LayoutFishZones(mapID)
     lastMapID, lastScale, pinsDirty = mapID, GetCanvasScale(), false
 end
 
@@ -1656,7 +1653,7 @@ local function FadeUnderArrow()
             local dx, dy = (npc.x - px) * w * zoom, (npc.y - py) * h * zoom
             if dx * dx + dy * dy < UNDER_ARROW_PX * UNDER_ARROW_PX then alpha = UNDER_ARROW_ALPHA end
         end
-        pin:SetAlpha(alpha)
+        pin:SetAlpha(alpha * ((npc and npc.dim) or 1))
     end
 end
 

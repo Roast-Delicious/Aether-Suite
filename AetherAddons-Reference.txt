@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 6, 2026 (13:05)
+Last updated: December 6, 2026 (13:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -339,17 +339,15 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     learned yet, so they drop off as you learn. Tick or untick one
     yourself and it stays that way on that character.
   - Fishing Spots (characters with Fishing): where to fish for your
-    skill. Built-in spots show while your Fishing skill is in their
-    range (1-75 starter lakes, 75-150 cities and Southshore, 150-225
-    Booty Bay, the Desolace coast and Nat Pagle's island, 225-300 the
-    Nat Pagle quest fish, 300+ Tanaris); the spots are approximate.
+    skill. A zone map shows the zone's fishing level in its top right
+    corner: the skill where every catch succeeds, green when you're
+    there, yellow when you can fish but some get away, gray when it's
+    too hard (Classic's zone levels, which match the Forever guides).
+    The zone's spots show where you can fish: bright where every
+    catch succeeds, dimmed where some get away (the spots are
+    approximate). The Nat Pagle quest fish wait for Fishing 225.
     Pools you hover (schools, floating debris, wreckage) are
     remembered where you stood, for all your characters.
-    On a continent map, each zone shows its fishing level: the skill
-    where every catch succeeds. Green: you're there. Yellow: you can
-    fish there, but some get away. Gray: too hard for now. Hover one
-    for its numbers. (Classic's zone levels, which match the Forever
-    guides.)
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the
