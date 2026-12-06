@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 4, 2026 (15:30)
+Last updated: December 5, 2026 (21:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -13,6 +13,29 @@ the Hub: click it to open them.
 
 AETHERHUB, TAB BY TAB
 ---------------------
+  Your Character (/hub me)
+    You on a stage, live in the gear you're wearing: you wave when the
+      page opens, then dance. Click for another emote, drag to turn.
+      Beside it: your name, level, race, class and faction.
+    Professions: each one with its skill bar and the next rank to train.
+    NPCs on your maps: your class trainer, your class's other trainer
+      (Pet, Demon or Portal Trainer), stable masters and ammo vendors
+      (only for classes that use them), weapon masters, your
+      profession trainers and your profession supplies. Also: all
+      profession trainers, all supplies and reagents, NPC types for
+      other classes, and whose class trainers count as yours.
+    Quest suggestions: class quests, profession quests, rank reminders,
+      where to skin.
+    Key stats in item tooltips: which stats show in gold, how much each
+      counts, Use My Class's Stats.
+    Your pet (hunters and warlocks): numbers on your pet's resource bar.
+    Everything here starts on Auto, worked out from your class and
+      professions, and changes by itself when you learn or drop a
+      profession; one line in chat says what changed (only you see it,
+      and it waits until combat ends). A gray "Auto" after an option
+      means it's following along. Change one and it stays that way on
+      this character, with a blue "Back to Auto" to hand it back.
+
   Action Bar Area
     Action bars: the Aether panels, cooldown glow, Blizzard's bar art,
       macro names, flat bag art, flat micro menu, Align Bars...,
@@ -29,7 +52,8 @@ AETHERHUB, TAB BY TAB
 
   Unit Frames
     Frames: yours, party, target of target, buffs, Line Up Frames.
-      More options: frame size, numbers on your pet's resource bar.
+      More options: frame size (pet resource numbers are on Your
+      Character).
     Portraits: 3D or flat. More options: threat glow, class color,
       level glow, red flash when hit, damage numbers.
     Fading: how solid frames are out of combat and in it.
@@ -38,15 +62,18 @@ AETHERHUB, TAB BY TAB
     Coordinates: under the minimap, on the world map. More options:
       decimal places.
     Waypoints: your list (a red x removes one), Clear All Waypoints....
-    NPCs on your maps: the fifteen NPC types. More options: whose class
-      trainers, show or hide all, built-in locations, the other
+    NPCs on your maps: flight masters, mailboxes, general goods,
+      repair, food, innkeepers, bankers, auctioneers, battlemasters and
+      other classes' trainers (this character's ticks). The ones that
+      follow your class and professions are on Your Character. More
+      options: show or hide all, built-in locations, the other
       faction, minimap markers.
 
   Quests & Mobs
     Route: suggest your quest stops, number them on the map, Show
-      Route Now. Folded below: what to suggest, your quest stops (with
-      Nearest / Most Quests and Go), class and profession quests, your
-      professions.
+      Route Now. Folded below: your quest stops (with Nearest / Most
+      Quests and Go), class and profession quests. What to suggest is
+      on Your Character.
     Quest tracker: click a quest's icon for directions, a quest's
       rewards when you point at it, Clean Up Quest Log. More options:
       keep the tracker on your zone, its Aether look, tooltips left of
@@ -59,8 +86,8 @@ AETHERHUB, TAB BY TAB
     Bags: Aether bags instead of Blizzard's, free slots on the backpack
       button, the "No swaps. Just drops." slot, Open Bags. More
       options: when its number pulses, icons per row, window size.
-    Item details: on or off. More options: hover time, your key stats
-      in item tooltips.
+    Item details: on or off. More options: hover time. Your key stats
+      are on Your Character.
 
   Window Look
     Blizzard's windows: the Aether look, Reset Window Sizes....
@@ -290,10 +317,21 @@ AetherPathfinder - service NPCs on your maps                   /pfm
   Puts trainers, vendors, flight masters, mailboxes and other service
   NPCs on the world map and the minimap, so you can find them quickly.
   - Click the NPCs button in the top-left corner of the world map to
-    choose what to show: class trainer, class pet trainer, stable
-    master, general goods, ammo, food, innkeeper, flight master,
-    mailbox, repair, profession trainers, other class trainers, bank,
-    auction house, battlemaster and profession supplies.
+    choose what to show: your class trainer, your class's other
+    trainer, stable master and ammo (for the classes that use them),
+    weapon masters, general goods, food, innkeeper, flight master,
+    mailbox, repair, your profession trainers, all profession
+    trainers, other class trainers, bank, auction house, battlemaster,
+    your profession supplies and all supplies and reagents. The same
+    choices are in AetherHub (Your Character and Map & Waypoints).
+  - Each character keeps its own choices. The ones that depend on
+    your class or professions follow them by themselves (Auto): a
+    warlock gets its demon trainer and never sees stable masters; your
+    profession trainers and supplies show the professions you have,
+    and change when you learn or drop one. Weapon masters show only
+    when they teach a weapon your class can use that you haven't
+    learned yet, so they drop off as you learn. Tick or untick one
+    yourself and it stays that way on that character.
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the
@@ -845,8 +883,8 @@ AetherFrames - player, pet, target and party frames            /af
     SIL Open Font License), heavier than WoW's own font so they stand
     out.
   - Your pet's frame sits below yours with health numbers and a thin
-    resource bar (no number unless you turn it on; handy for
-    warlocks).
+    resource bar. Warlocks get a taller one with its number on it;
+    change that for any character on Your Character in AetherHub.
   - Hawk and totem timers: Blizzard's strip with Summon Hawk's hawks
     (and totems and other temporary helpers), each with its time left,
     sits under your crest, between your frame and your pet's. It's
@@ -986,9 +1024,9 @@ AetherFrames - player, pet, target and party frames            /af
   - Commands: /af alpha 0-1, faces on|off, buffs on|off, threat on|off,
     mybuffs on|off, aggro on|off, combatalpha 0-1, hits on|off, hitnumbers
     on|off, levelglow on|off, classglow on|off, party on|off, tot on|off,
-    petpower on|off, scale 0.6-1.6, portraits 3d|2d, unlock, lock, lineup
-    [center], center, petreset, reset, defaults (every setting back to
-    its default, positions kept), on|off, auras (a report of what the
+    petpower on|off|auto, scale 0.6-1.6, portraits 3d|2d, unlock, lock,
+    lineup [center], center, petreset, reset, defaults (every setting back
+    to its default, positions kept), on|off, auras (a report of what the
     game tells the addon about your auras and hawk timers, for tracking
     down problems).
 

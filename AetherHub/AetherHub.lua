@@ -758,8 +758,8 @@ local COPY = {
     { addon = "AetherCoords",     vars = { "AetherCoordsDB", "AetherCoordsCharDB" },         skip = { waypoints = true } },
     { addon = "AetherMarks",      vars = { "AetherMarksDB", "AetherMarksCharDB" },           skip = { learned = true, savedCVars = true } },
     { addon = "AetherItemID",     vars = { "AetherItemIDDB", "AetherItemIDCharDB" },         skip = { known = true, learned = true, statPicks = true }, perChar = { "statPicks" } },
-    { addon = "AetherPathfinder", vars = { "AetherPathfinderDB", "AetherPathfinderCharDB" }, skip = { npcs = true, knownFlights = true, mailboxes = true } },
-    { addon = "AetherFrames",     vars = { "AetherFramesDB" } },
+    { addon = "AetherPathfinder", vars = { "AetherPathfinderDB", "AetherPathfinderCharDB" }, skip = { npcs = true, knownFlights = true, mailboxes = true, mine = true } },
+    { addon = "AetherFrames",     vars = { "AetherFramesDB" },                                skip = { petPowerBy = true } },
     { addon = "AetherPack",       vars = { "AetherPackDB" } },
     { addon = "AetherChat",       vars = { "AetherChatDB" } },
     { addon = "AetherSkins",      vars = { "AetherSkinsDB" },                                skip = { lastTree = true } },
@@ -1007,7 +1007,8 @@ end
 
 -- Kept as they are on Restore (in step with SKIP in tools/gen_hub_defaults.py).
 local DEFAULTS_SKIP = {
-    AetherItemID = { statPicks = true }, AetherPathfinder = { trainerClass = true },
+    AetherItemID = { statPicks = true }, AetherPathfinder = { trainerClass = true, mine = true, allTypes = true },
+    AetherFrames = { petPowerBy = true },
     AetherChat = { fontSize = true }, AetherMeter = { dockSpot = true },
     AetherBars = { noDim191 = true, sideFix1134 = true, alignUndo = true, alignXPUndo = true },
 }
@@ -1378,12 +1379,121 @@ local function NextRank(prof, margin)
     }
 end
 
+-- This character, for settings kept per character: its GUID once you're in
+-- the world (names can repeat across realms, and the realm name isn't always
+-- there early on).
+local function Who()
+    local g = UnitGUID and UnitGUID("player")
+    if type(g) == "string" and g ~= "" then return g end
+end
+
+-- Suggestions that follow your professions are on Auto until you tick or
+-- untick them (Dec 2026); the rest default to on, as before.
+local function HasProfession(me, key)
+    for _, prof in ipairs(me.professions) do if prof.key == key then return true end end
+    return false
+end
+local INTEREST_AUTO = {
+    rankUps    = function(me) return #me.professions > 0 end,
+    profQuests = function(me) return #me.professions > 0 end,
+    skinning   = function(me) return HasProfession(me, "skinning") end,
+}
+local function InterestAuto(key)
+    local f = INTEREST_AUTO[key]
+    if f then return f(GetProfile()) and true or false end
+    return true
+end
+local function Interest(key)
+    local v = Interests()[key]
+    if v ~= nil then return v and true or false end
+    return InterestAuto(key)
+end
+
+-- When you learn or drop a profession, each addon whose Auto settings change
+-- says what changed, and you get one line in chat (only you see it; it waits
+-- until you're out of combat). Addons add a function with
+-- AetherHub_Profile.OnChange(fn): fn("learned" or "dropped", prof) returns a
+-- short phrase ("its trainers are on your map") or nil.
+local changeFns, waitingNotes = {}, {}
+local function SayNote(text)
+    if InCombatLockdown and InCombatLockdown() then
+        waitingNotes[#waitingNotes + 1] = text
+    else
+        print(PREFIX .. text)
+    end
+end
+local function JoinPhrases(list)
+    if #list == 1 then return list[1] end
+    return table.concat(list, ", ", 1, #list - 1) .. (#list > 2 and "," or "") .. " and " .. list[#list]
+end
+local function CheckForChanges()
+    if not hubDB then return end
+    local who = Who()
+    if not who then return end
+    -- right after login the skills list can still be empty: wait for it
+    if GetNumSkillLines and (GetNumSkillLines() or 0) == 0 then return end
+    profDirty = true
+    local me = GetProfile()
+    local now = {}
+    for _, prof in ipairs(me.professions) do now[prof.key] = prof.name end
+    hubDB.charState = type(hubDB.charState) == "table" and hubDB.charState or {}
+    local was = hubDB.charState[who]
+    hubDB.charState[who] = { profs = now }
+    if type(was) ~= "table" or type(was.profs) ~= "table" then return end   -- first look: just remember
+    local changed = false
+    local function Tell(kind, key, name)
+        changed = true
+        local phrases = {}
+        for _, fn in ipairs(changeFns) do
+            local ok, phrase = pcall(fn, kind, { key = key, name = name })
+            if ok and type(phrase) == "string" and phrase ~= "" then phrases[#phrases + 1] = phrase end
+        end
+        if #phrases > 0 then
+            SayNote((kind == "learned" and "Learned " or "Dropped ") .. name .. ": " .. JoinPhrases(phrases) .. ".")
+        end
+    end
+    for key, name in pairs(now) do if not was.profs[key] then Tell("learned", key, name) end end
+    for key, name in pairs(was.profs) do if not now[key] then Tell("dropped", key, name) end end
+    if changed then
+        if AetherLedger_API and AetherLedger_API.Refresh then pcall(AetherLedger_API.Refresh) end
+        if AetherHub_RebuildPage then AetherHub_RebuildPage("Character") end
+    end
+end
+local checkSoon = false
+local function CheckSoon(delay)
+    if checkSoon then return end
+    checkSoon = true
+    C_Timer.After(delay or 1, function() checkSoon = false; CheckForChanges() end)
+end
+
+-- AetherLedger's suggestions are the Hub's own settings, so the Hub says
+-- what changed for them.
+changeFns[#changeFns + 1] = function(kind, prof)
+    if not (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("AetherLedger")) then return end
+    local list = {}
+    local me = GetProfile()
+    if Interests().profQuests == nil and prof.key ~= "skinning" then
+        if kind == "learned" then list[#list + 1] = "Ledger suggests its quests"
+        elseif #me.professions == 0 then list[#list + 1] = "Ledger stops suggesting profession quests" end
+    end
+    if prof.key == "skinning" and Interests().skinning == nil then
+        list[#list + 1] = kind == "learned" and "Ledger shows where to skin" or "Ledger stops showing where to skin"
+    end
+    return #list > 0 and JoinPhrases(list) or nil
+end
+
 AetherHub_Profile = {
     Get = GetProfile,
     NextRank = NextRank,
     PROFESSIONS = PROFESSIONS,
-    Interest = function(key) return Interests()[key] ~= false end,
+    Who = Who,
+    Interest = Interest,
     SetInterest = function(key, value) Interests()[key] = value and true or false end,
+    InterestAuto = InterestAuto,
+    InterestIsAuto = function(key) return Interests()[key] == nil end,
+    ResetInterest = function(key) Interests()[key] = nil end,
+    OnChange = function(fn) if type(fn) == "function" then changeFns[#changeFns + 1] = fn end end,
+    Check = CheckForChanges,
 }
 
 -- ==========================================
@@ -1526,6 +1636,43 @@ local function AddCheckGrid(page, items)
         AddCheck(page, item.label, item.get, item.set, col == 0 and 0 or 210, true, item.enabled, item.tip)
         if col == 1 or i == #items then page.y = page.y - 26 end
     end
+end
+
+-- A checkbox that follows Auto (your class or professions) until you change
+-- it (Your Character, Dec 2026). After its label: a quiet gray "Auto" while
+-- it follows; once you've changed it, a blue "Back to Auto" link.
+-- isAuto() says which; reset() hands it back to Auto.
+local function AddAutoCheck(page, label, get, set, isAuto, reset, enabled, tip)
+    local cb = AddCheck(page, label, get, set, nil, true, enabled, tip)
+    local link = CreateFrame("Button", nil, page)
+    link:SetSize(80, 16)
+    local fs = link:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    fs:SetPoint("LEFT", link, "LEFT", 0, 0)
+    link.fs = fs
+    link:SetScript("OnClick", function()
+        reset()
+        if page:IsShown() then page:GetScript("OnShow")(page) end
+    end)
+    link:SetScript("OnEnter", function() if not isAuto() then fs:SetTextColor(0.55, 0.8, 1) end end)
+    link:SetScript("OnLeave", function() if not isAuto() then fs:SetTextColor(0.3, 0.65, 1) end end)
+    Tip(link, "Let this follow your class and professions again.")
+    local plain = cb.Refresh
+    function cb:Refresh()
+        plain(self)
+        link:ClearAllPoints()
+        link:SetPoint("LEFT", self.label, "RIGHT", 10, 0)
+        if isAuto() then
+            fs:SetText("Auto"); fs:SetTextColor(0.5, 0.52, 0.58)
+            link:EnableMouse(false)
+        else
+            fs:SetText("Back to Auto"); fs:SetTextColor(0.3, 0.65, 1)
+            link:EnableMouse(true)
+        end
+        link:SetWidth(fs:GetStringWidth() + 4)
+    end
+    cb.autoLink = link
+    page.y = page.y - 26
+    return cb
 end
 
 -- A slider; values are whole numbers between min and max.
@@ -1839,6 +1986,7 @@ end
 
 local ADDONS = { "AetherMeter", "AetherBars", "AetherCoords", "AetherPathfinder", "AetherMarks", "AetherItemID", "AetherLedger", "AetherPack", "AetherChat", "AetherFrames", "AetherSkins" }
 local PAGES = {
+    { key = "Character", title = "Your Character",  side = "Class, professions",        info = "Who you're playing, and the options that follow its class and professions" },
     { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, XP bar", info = "Your bars, chat, meter and XP bar" },
     { key = "Frames",    title = "Unit Frames",     side = "Frames",                    info = "You, your pet, your target and your party" },
     { key = "Map",       title = "Map & Waypoints", side = "Coords, Pathfinder",        info = "Coordinates, waypoints and NPCs on your maps" },
@@ -1851,7 +1999,6 @@ local PAGE_ORDER, PAGE_BY_KEY = {}, {}
 for _, pg in ipairs(PAGES) do PAGE_ORDER[#PAGE_ORDER + 1] = pg.key; PAGE_BY_KEY[pg.key] = pg end
 -- old page names (saved lastPage, other addons' links) -> the new page
 local OLD_PAGE = {
-    Character = "Quests",
     Appearance = "ActionBar", Fading = "ActionBar", Layout = "ActionBar",
     AetherMeter = "ActionBar", AetherBars = "ActionBar", AetherChat = "ActionBar",
     AetherFrames = "Frames", AetherCoords = "Map", AetherPathfinder = "Map",
@@ -2086,50 +2233,33 @@ local function BuildPage(name)
 end
 
 -- ==========================================
--- THE DANCER (easter egg)
+-- YOUR CHARACTER, LIVE (the Your Character page)
 -- ==========================================
--- Click the "AETHER HUB" title three times (or /hub dance): a small Aether
--- window with your character, live and in your gear. It waves, then dances.
--- Click it for another emote, drag it to turn it around. It lived on the Your
--- Character page until that page was folded away (user, Nov 29 13:48: "can
--- we fit him on a different page as an easter egg?", picked A).
+-- Your character on a dark stage, in the gear you're wearing: it waves when
+-- the page opens, then dances. Click it for another emote, drag to turn it.
+-- (It was a hidden easter egg on the Hub's title until the Your Character
+-- page came back, Dec 2026; the easter egg is gone.)
 local DANCE, EMOTES = 69, { 67, 68, 70, 66 }      -- dance; wave, cheer, laugh, bow
 local WAVE = 67
-local dancer
-local function ShowDancer()
-    if dancer then
-        if dancer:IsShown() then dancer:Hide() else dancer:Show() end
-        return
+function AetherHub_Stage(parent, w, h)
+    local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    f:SetSize(w, h)
+    if f.SetBackdrop then
+        f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        f:SetBackdropColor(0.02, 0.025, 0.035, 1)
+        f:SetBackdropBorderColor(0.18, 0.41, 0.63, 1)
     end
-    local f = CreateFrame("Frame", "AetherHubDancer", UIParent, "BackdropTemplate")
-    f:SetSize(240, 290)
-    f:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
-    f:SetFrameStrata("DIALOG")
-    f:SetFrameLevel(((hub and hub:GetFrameLevel()) or 1) + 20)
-    f:SetMovable(true)
-    f:SetClampedToScreen(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    Backdrop(f)
-    AetherDecorate(f, 30)
-    tinsert(UISpecialFrames, "AetherHubDancer")   -- Esc closes it
-    local title = f:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
-    title:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -12)
-    title:SetText("|cff4da6ff" .. string.upper(UnitName("player") or "YOU") .. "|r")
-    AetherClose(f)
-
+    if AetherHub_Round then AetherHub_Round(f, 5) end
     local floor = f:CreateTexture(nil, "ARTWORK")        -- soft blue light on the floor
     floor:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc")
     floor:SetVertexColor(0.3, 0.65, 1, 0.2)
-    floor:SetSize(150, 24)
-    floor:SetPoint("BOTTOM", f, "BOTTOM", 0, 14)
+    floor:SetSize(w * 0.7, 22)
+    floor:SetPoint("BOTTOM", f, "BOTTOM", 0, 8)
     floor:SetBlendMode("ADD")
 
     local m = CreateFrame("PlayerModel", nil, f)
-    m:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -36)
-    m:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, 8)
+    m:SetPoint("TOPLEFT", f, "TOPLEFT", 4, -4)
+    m:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -4, 4)
     m:EnableMouse(true)
     local back                                           -- timer back to the dance
     local function Play(anim)
@@ -2181,11 +2311,11 @@ local function ShowDancer()
     ev:SetScript("OnEvent", function() if f:IsVisible() then pcall(m.SetUnit, m, "player"); Camera() end end)
     f:SetScript("OnShow", function() greeted = false; C_Timer.After(0.05, Refresh) end)
     f:SetScript("OnHide", function() if back then back:Cancel(); back = nil end end)
-    dancer = f
-    f:Show()
+    f.model = m
+    f.Greet = function() greeted = false; C_Timer.After(0.05, Refresh) end
     C_Timer.After(0.05, Refresh)
+    return f
 end
-AetherHub_Dance = ShowDancer
 
 local function BuildWindow()
     hub = CreateFrame("Frame", "AetherHubFrame", UIParent, "BackdropTemplate")
@@ -2216,20 +2346,11 @@ local function BuildWindow()
 
     -- The Aether logo as the window's corner crest, like the auction house's
     -- (user, Nov 30 15:02-15:09: the chevron A with a blue orbit in front).
-    -- The logo is also one of the easter egg's click targets.
-    local clicks, last = 0, 0
-    local function ClickEgg()
-        local now = GetTime()
-        clicks = (now - last <= 0.6) and clicks + 1 or 1
-        last = now
-        if clicks >= 3 then clicks = 0; ShowDancer() end
-    end
-    local function MakeEggTarget(button)
-        button:RegisterForClicks("LeftButtonUp")
+    -- Dragging it moves the window.
+    local function MakeDragTarget(button)
         button:RegisterForDrag("LeftButton")
         button:SetScript("OnDragStart", function() hub:StartMoving() end)
         button:SetScript("OnDragStop", function() hub:StopMovingOrSizing() end)
-        button:SetScript("OnClick", ClickEgg)
     end
     local crest = CreateFrame("Button", nil, hub)
     crest:SetSize(62, 62)
@@ -2240,17 +2361,12 @@ local function BuildWindow()
     shadow:SetPoint("CENTER", crest, "CENTER", 2, -4)
     local logo = crest:CreateTexture(nil, "ARTWORK")
     logo:SetTexture(ROUND_MEDIA .. "aether_logo"); logo:SetAllPoints()
-    MakeEggTarget(crest)
+    MakeDragTarget(crest)
     hub.crest = crest
 
     local title = hub:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", hub, "TOPLEFT", 68, -12)
     title:SetText("|cff4da6ffAETHER HUB|r  |cff9d9d9dv" .. Version("AetherHub") .. "|r")
-    -- three quick clicks on the logo or title: the dancer (dragging still moves the window)
-    local egg = CreateFrame("Button", nil, hub)
-    egg:SetPoint("TOPLEFT", title, "TOPLEFT", -2, 2)
-    egg:SetPoint("BOTTOMRIGHT", title, "BOTTOMRIGHT", 2, -2)
-    MakeEggTarget(egg)
 
     AetherClose(hub)
 
@@ -2589,7 +2705,7 @@ AetherHub_Errors = { Record = RecordError, Lines = ErrorLines, Clear = ClearErro
 
 AetherHub_Internal = {
     ADDONS = ADDONS, AddBand = AddBand, AddButtons = AddButtons, AddCheck = AddCheck, AddCheckGrid = AddCheckGrid, AddChoice = AddChoice,
-    AddDefaults = AddDefaults, AddDropdown = AddDropdown, AddMore = AddMore, AddNote = AddNote, AddRowButtons = AddRowButtons, AddSlider = AddSlider, AetherButton = AetherButton,
+    AddAutoCheck = AddAutoCheck, AddDefaults = AddDefaults, AddDropdown = AddDropdown, AddMore = AddMore, AddNote = AddNote, AddRowButtons = AddRowButtons, AddSlider = AddSlider, AetherButton = AetherButton,
     AskName = AskName, BUILDERS = BUILDERS, Confirm = Confirm, GetProfile = GetProfile, Interests = Interests, IsLoaded = IsLoaded, Need = Need,
     NeedReload = NeedReload, NextRank = NextRank, PAGE_W = PAGE_W, PREFIX = PREFIX, Panels = Panels, Pct = Pct,
     Run = Run, Tip = Tip, Track = Track, UpdateMinimapButton = UpdateMinimapButton, Version = Version,
@@ -2622,6 +2738,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "PLAYER_LOGIN" then
         FinishCopy()     -- per-character picks, then this character's snapshot
         FinishDefaults()
+        CheckSoon(8)       -- what this character knows, once the game has loaded it
         EditModePopupSoon()
         RegisterOptionsEntry()
         Panels()
@@ -2634,12 +2751,17 @@ events:SetScript("OnEvent", function(_, event, arg1)
             hubDB.restored = nil
         end
     elseif event == "PLAYER_REGEN_ENABLED" then
+        if #waitingNotes > 0 then
+            for _, text in ipairs(waitingNotes) do print(PREFIX .. text) end
+            wipe(waitingNotes)
+        end
         if bindsWaiting and ApplyBindings(bindsWaiting) then
             print(PREFIX .. "key bindings copied (combat ended).")
             TakeSnapshot()
         end
     elseif event == "SKILL_LINES_CHANGED" then
         profDirty = true
+        CheckSoon(1)
     elseif event == "PLAYER_LOGOUT" then
         pcall(SaveEditModeExport)
         TakeBackups()
@@ -2652,7 +2774,7 @@ end)
 -- ==========================================
 
 local SHORTCUTS = {
-    me = "Quests", character = "Quests", professions = "Quests",
+    me = "Character", character = "Character", professions = "Character", char = "Character",
     bars = "ActionBar", cb = "ActionBar", chat = "ActionBar", achat = "ActionBar", meter = "ActionBar", am = "ActionBar",
     xp = "ActionBar", look = "ActionBar", fade = "ActionBar", layout = "ActionBar", move = "ActionBar",
     frames = "Frames", af = "Frames",
@@ -2679,10 +2801,6 @@ SlashCmdList["AETHERHUB"] = function(msg)
     if word == "resetsize" or word == "size" then
         AetherHub_ResetSize()
         print(PREFIX .. "window size reset.")
-        return
-    end
-    if word == "dance" then
-        ShowDancer()
         return
     end
     if word == "minimap" then

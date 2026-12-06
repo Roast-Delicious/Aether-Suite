@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 4, 2026 (15:30)
+Last updated: December 5, 2026 (21:45)
 
 Aether is a set of twelve addons for World of Warcraft: Forever that share
 one look and one settings window. You get a damage meter, cleaner action
@@ -13,13 +13,13 @@ every setting lives.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.34.3    The settings window. The other addons
+  AetherHub          1.35.0    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.13   Damage and healing meter
-  AetherBars         1.16.2    Clean action bars, a cooldown glow, and
+  AetherBars         1.16.3    Clean action bars, a cooldown glow, and
                                one-click bar alignment
   AetherCoords       1.8.3     Coordinates and your own map waypoints
-  AetherPathfinder   1.10.6    Trainers, vendors, flight masters and
+  AetherPathfinder   1.11.0    Trainers, vendors, flight masters and
                                mailboxes on your maps
   AetherMarks        1.6.16    Colors quest and rare mobs, and alerts
                                you to rares
@@ -31,7 +31,7 @@ every setting lives.
                                sections
   AetherChat         1.1.2     Chat with the Aether look, fitted beside
                                your bars
-  AetherFrames       1.15.1    Player, pet, target and party frames
+  AetherFrames       1.16.0    Player, pet, target and party frames
   AetherSkins        1.21.3    The Aether look for Blizzard's windows
                                and the minimap
 
@@ -103,6 +103,9 @@ setting for a short explanation.
 
   Tab               What you set there
   ----------------  ------------------------------------------------
+  Your Character    You, live in your gear; your professions; and
+                    everything that follows your class and
+                    professions
   Action Bar Area   Bars, their panels, the XP bar, chat and the meter
   Unit Frames       Your, your pet's, your target's and your party's
                     frames
@@ -114,6 +117,14 @@ setting for a short explanation.
   Window Look       Blizzard's windows, the minimap and new-mail alerts
   Help & Debug      Error reports, copying settings between characters,
                     versions
+
+Your Character works things out for you. Your class trainer, pet or
+demon trainer, your professions' trainers and supplies, weapon masters,
+quest suggestions and key stats all start on Auto: they follow your
+class and professions, and change by themselves when you learn or drop
+a profession. One line in chat (only you see it) says what changed.
+Change one yourself and it stays that way on that character; "Back to
+Auto" hands it back.
 
 Each tab shows the settings most people change. Fine-tuning (fading,
 sizes, extra switches) sits under a blue "More options" link at the end

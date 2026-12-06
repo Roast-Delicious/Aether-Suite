@@ -16,10 +16,14 @@ from lupa import LuaRuntime
 # class/profession picks, values the addons set themselves, one-time markers.
 SKIP = {
     "AetherItemID": ["@statPicks", "statPicks"],
-    "AetherPathfinder": ["trainerClass"],
-    "AetherHub": ["interests"],
+    "AetherPathfinder": ["trainerClass", "mine", "allTypes", "mineMigrated",
+                         # NPC types that follow your class and professions (Auto)
+                         "filters.mytrainer", "filters.classpet", "filters.stable", "filters.ammo",
+                         "filters.weapons", "filters.prof", "filters.supplies"],
+    "AetherFrames": ["petPower", "petPowerBy"],
+    "AetherHub": ["interests", "charState"],
     "AetherChat": ["fontSize"],
-    "AetherBars": ["noDim191", "sideFix1134", "alignUndo", "alignXPUndo", "cdLearned"],
+    "AetherBars": ["noDim191", "sideFix1134", "alignUndo", "alignXPUndo", "cdLearned", "heldBars"],
     "AetherMeter": ["dockSpot"],
 }
 
@@ -45,6 +49,10 @@ def main():
     for addon, d in sorted(snap["data"].items()):
         skip = set(SKIP.get(addon, []))
         data[addon] = {k: v for k, v in d.items() if k not in skip and not str(k).startswith("@")}
+        for path in skip:                       # "filters.prof": a key inside a table
+            if "." in path:
+                top, sub = path.split(".", 1)
+                if isinstance(data[addon].get(top), dict): data[addon][top].pop(sub, None)
 
     def ser(v, ind):
         pad = "    " * ind

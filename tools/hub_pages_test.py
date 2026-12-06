@@ -60,7 +60,7 @@ function CHECKBOX(label) for _,o in ipairs(FR) do local l = rawget(o,"label"); i
 function TOGGLE(label) local cb = CHECKBOX(label); if not cb then return false end; SENT={}; cb:SetChecked(not cb:GetChecked()); rawget(cb,"OnClick")(cb); return true end
 ''')
 texts = list(L.eval('ALLTEXT').values())
-for t in ["Action Bar Area", "Unit Frames", "Map & Waypoints", "Quests & Mobs", "Bags & Items", "Window Look", "Help & Debug"]:
+for t in ["Your Character", "Action Bar Area", "Unit Frames", "Map & Waypoints", "Quests & Mobs", "Bags & Items", "Window Look", "Help & Debug"]:
     check(t in texts, "tab: " + t)
 for t in ["Bars, Chat, Meter, XP bar", "Coords, Pathfinder", "Ledger, Marks", "Pack, ItemID", "Skins, minimap"]:
     check(t in texts, "tab sub-line: " + t)
@@ -97,12 +97,12 @@ L.execute('CLICK("Never")'); check(list(L.eval('SENT').values()) == ["AETHERPACK
 L.execute('CLICK("Night")'); check(list(L.eval('SENT').values()) == ["AETHERSKINS night"], "Sun or moon Night -> /skins night")
 L.execute('CLICK("Sort Tracker Now")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER sort"], "Sort Tracker Now -> /ledger sort")
 # Nov 29 cleanup: removed, combined, moved
-check("Your Character" not in texts, "Your Character tab folded into Quests & Mobs")
+check("Your Character" in texts and "Class, professions" in texts, "Your Character tab is back (Dec 2026)")
 for gone in ["Why These Quests?", "Fit Chat Now", "Save Quest Log to File", "Line Up and Center",
              "Center the bars when aligning", "Lock the meter", "Meter docks right of your bars"]:
     check(L.eval('FIND(%r) == nil and CHECKBOX(%r) == nil' % (gone, gone)), "gone: " + gone)
 L.execute('AetherHub_Toggle("Quests")')
-check("Hide your professions" in L.eval('ALLTEXT').values(), "Quests & Mobs: Your professions (folded)")
+check(L.eval('FIND("Open Your Character") ~= nil'), "Quests & Mobs: a button to Your Character for suggestions")
 L.execute('AetherHub_Toggle("ActionBar")')
 check("Panels in combat" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Bars solid in combat") ~= nil'), "Action Bar Area: the fading under Action bars' More options")
 L.execute('CLICK("Free, Locked")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock off", "AETHERMETER lock"], "meter Place: Free, Locked -> undock + lock")
@@ -113,8 +113,8 @@ L.execute('AetherHub_Toggle("Debug")')
 dbg = L.eval('ALLTEXT').values()
 check("Hide reports, memory, window dump, learned data" in dbg and L.eval('FIND("Clear All Learned NPCs...") ~= nil and FIND("Clear Learned Quests...") ~= nil and FIND("Clear Learned Recipes...") ~= nil'),
       "Help & Debug: learned data under Developer tools")
-L.execute('SlashCmdList.AETHERHUB("me")'); check(L.eval('AetherHub_Toggle and AetherHubDB.lastPage') == "Quests", "/hub me -> Quests & Mobs")
-L.execute('AetherHub_Toggle("Character")'); check(L.eval('AetherHubDB.lastPage') == "Quests", "old page Character -> Quests & Mobs")
+L.execute('SlashCmdList.AETHERHUB("me")'); check(L.eval('AetherHub_Toggle and AetherHubDB.lastPage') == "Character", "/hub me -> Your Character")
+L.execute('AetherHub_Toggle("Quests")')
 L.execute('CLICK("Stop Directions")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER stop"], "Stop Directions -> /ledger stop")
 L.execute('CLICK("Zones")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER zones"], "Report Zones -> /ledger zones")
 L.execute('CLICK("Flight Paths")'); check(list(L.eval('SENT').values()) == ["AETHERPATHFINDER flights"], "Report Flight Paths -> /pfm flights")

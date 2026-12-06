@@ -68,7 +68,6 @@ local defaults = {
     fadeFaces   = false,  -- fade the portraits too
     buffs       = true,   -- the target's buffs and debuffs under its frame
     myBuffs     = false,  -- your own buffs in your frame (Blizzard shows them top right)
-    petPower    = false,  -- numbers on the pet's resource bar (makes it taller; reload)
     scale       = 1,
     locked      = true,
     threat      = true,   -- glow around the portrait when you (or your pet) have threat
@@ -1929,12 +1928,43 @@ end
 -- ==========================================
 -- SETUP
 -- ==========================================
+-- Numbers on the pet's resource bar, per character (Dec 2026): Auto is on for
+-- warlocks (their demons run on mana) and off for everyone else, until you
+-- choose on Your Character in AetherHub. Read when the frames are built.
+local function MyGUID()
+    local g = UnitGUID and UnitGUID("player")
+    return (type(g) == "string" and g ~= "") and g or nil
+end
+local function PetPowerAuto() return UnitClass ~= nil and select(2, UnitClass("player")) == "WARLOCK" end
+local function PetPowerChoice()
+    local g = MyGUID()
+    return g and type(db.petPowerBy) == "table" and db.petPowerBy[g] or nil
+end
+local function PetPower()
+    local v = PetPowerChoice()
+    if v == nil then return PetPowerAuto() end
+    return v
+end
+local function SetPetPower(v)        -- nil = Auto
+    local g = MyGUID()
+    if not g then return end
+    db.petPowerBy = type(db.petPowerBy) == "table" and db.petPowerBy or {}
+    db.petPowerBy[g] = v
+end
+AetherFrames_PetPower = { Get = PetPower, Auto = PetPowerAuto, IsAuto = function() return PetPowerChoice() == nil end, Set = SetPetPower }
+
 local function CreateAll()
+    -- the old shared switch: a character that had it on keeps it
+    if db.petPower ~= nil then
+        if db.petPower and PetPowerChoice() == nil and not PetPowerAuto() then SetPetPower(true) end
+        db.petPower = nil
+    end
+    local petPower = PetPower()
     local petSpec = {
-        unit = "pet", art = db.petPower and "pet12" or "pet4", badge = "level", medal = "happy", S = 58, capW = 29 + 151, padTop = 2, nameH = 14, padBottom = 3,
+        unit = "pet", art = petPower and "pet12" or "pet4", badge = "level", medal = "happy", S = 58, capW = 29 + 151, padTop = 2, nameH = 14, padBottom = 3,
         textInset = 45, padRight = 14, small = true,
         bars = { { kind = "health", h = 12, gap = 3, text = true },
-                 { kind = "power", h = db.petPower and 12 or 4, gap = 2, text = db.petPower } },
+                 { kind = "power", h = petPower and 12 or 4, gap = 2, text = petPower } },
     }
     Build("AetherFramesPlayer", {
         unit = "player", art = "player", badge = "level", S = 80, capW = 40 + 184, padTop = 3, nameH = 16, padBottom = 4,
@@ -2269,8 +2299,8 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         db.tot = (val ~= "off")
         Print("Target of target: " .. OnOff(db.tot) .. " (type /reload to apply)")
     elseif cmd == "petpower" then
-        db.petPower = (val == "on")
-        Print("Numbers on the pet's resource bar: " .. OnOff(db.petPower) .. " (type /reload to apply)")
+        if val == "auto" then SetPetPower(nil) else SetPetPower(val == "on") end
+        Print("Numbers on the pet's resource bar: " .. OnOff(PetPower()) .. (val == "auto" and " (Auto)" or "") .. " (type /reload to apply)")
     elseif cmd == "scale" and tonumber(val) then
         db.scale = math.max(0.6, math.min(1.6, tonumber(val)))
         if frames.player then PlaceFrames() end
@@ -2379,7 +2409,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af hitnumbers on|off  the damage floating over the portrait (now " .. OnOff(db.hitNumbers) .. ")")
         print("  /af threat on|off    glow around the portrait when you have threat (now " .. OnOff(db.threat) .. ")")
         print("  /af auras            report what the game says about your auras")
-        print("  /af petpower on|off  numbers on the pet's resource bar (now " .. OnOff(db.petPower) .. ")")
+        print("  /af petpower on|off|auto  numbers on the pet's resource bar (now " .. OnOff(PetPower()) .. ")")
         print("  /af party on|off     party frames in the Aether look (now " .. OnOff(db.party) .. ")")
         print("  /af tot on|off       target of target under the target frame (now " .. OnOff(db.tot) .. ")")
         print("  /af scale 0.6-1.6    frame size (now " .. db.scale .. ")")

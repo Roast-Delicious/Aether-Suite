@@ -474,6 +474,21 @@ local function SetAuto(key)
     pinsDirty = true
 end
 
+-- When you learn or drop a profession, AetherHub's one chat line says what
+-- changed on your map (only when your profession trainers or supplies are
+-- on Auto).
+if AetherHub_Profile and AetherHub_Profile.OnChange then
+    AetherHub_Profile.OnChange(function(kind, prof)
+        ForgetKnown()
+        pinsDirty = true
+        if not db then return nil end
+        local t, s = IsAuto("prof"), IsAuto("supplies")
+        if not (t or s) then return nil end
+        local what = (t and s) and "its trainers and supply vendors" or (t and "its trainers" or "its supply vendors")
+        return what .. (kind == "learned" and " are on your map" or " are off your map")
+    end)
+end
+
 local function LoadData()
     local merged = { filters = {}, npcs = {} }
     MergeInto(merged, AetherPathfinderCharDB)

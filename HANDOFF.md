@@ -3877,3 +3877,57 @@ changes).
     with an npc or labels Quests:/Turn in:/Quest:/Exit to/Flight master:.
     Coords API: RemoveOwned, List, Remove.
   * Tests: cleanup_green_test (new, 17), ledger_sticky_test (new, 12).
+
+- Dec 5 20:46-20:56 USER (warlock leveling; WoW Forever): map markers were
+  still hunter-only and "Your Character" was gone. Wants ALL Aether
+  addons to follow the character's class, race and professions, the Your
+  Character tab back (with the animated character), all character options
+  there, Auto by default and updating when a profession is learned or
+  changed. Picks: no easter egg (title clicks, /hub dance gone); chat note
+  on Auto changes, visible only to the user. "add it" (20:56): the pet-bar
+  chat/meter fix from the "Git push retry" chat (it was never pushed;
+  rebuilt here). "go" 20:55.
+  RELEASE Dec 5: AetherHub 1.35.0, AetherPathfinder 1.11.0, AetherFrames
+  1.16.0, AetherBars 1.16.3 (branch character-tab, merged to main).
+  * Bars: db.heldBars[prefix] = last rect of PetActionButton/StanceButton
+    while shown; while hidden it still joins the main block in
+    AetherBars_PanelRects (no trim drawn), so chat and the meter keep their
+    height. Cleared on Edit Mode close and DoAlign. Test bars_heldbars_test.
+  * Pathfinder: per-character choices in db.mine[GUID] (filters stay as the
+    shared start for NEW characters' non-class types). AUTO_KEYS mytrainer,
+    classpet, stable (HUNTER), ammo (HUNTER/WARRIOR/ROGUE), weapons, prof,
+    supplies: Auto until ticked. Fits() hides types the class doesn't use
+    unless db.allTypes. prof/supplies now = YOUR professions (words from
+    AetherHub_Profile), profall/supplyall = everyone's. New "weapons"
+    category ("Weapon Master" subtitle): shown only if the master (by NPC
+    id, WEAPON_MASTERS) teaches a CLASS_WEAPONS weapon not in the skills
+    list (RankedBoost table, Nov 12; some combos "still being checked"
+    there: hunter daggers, rogue 1H axes, shaman 2H, druid polearms).
+    trainerClass per character (mine.trainerClass). Migration: an existing
+    hunter (has knownFlights[GUID]) keeps its old class-type choices; old
+    prof/supplies on -> profall/supplyall. SKILL_LINES_CHANGED refreshes.
+    Registers an AetherHub_Profile.OnChange phrase. Test pfm_character_test.
+  * Frames: pet resource numbers per character (db.petPowerBy[GUID]),
+    Auto = on for warlocks; /af petpower on|off|auto. Old db.petPower on a
+    non-warlock becomes that character's choice.
+  * Hub: PAGES starts with Character (/hub me, character, professions,
+    char). AetherHub_Stage (the old dancer: wave, then dance, click =
+    emote, drag = turn) on the page; professions with bars; Pathfinder's
+    Auto types (AddAutoCheck: gray "Auto" / blue "Back to Auto"), all
+    trainers/supplies, other classes' types, class dropdown; Ledger
+    suggestions (Interest() = override or Auto: rankUps/profQuests on with
+    any profession, skinning with Skinning); ItemID key stats + weights;
+    pet numbers (hunters/warlocks). Other pages: "Open Your Character"
+    buttons (Frames, Map, Quests, Bags). Map grid = 10 non-class types per
+    character. Change notes: hubDB.charState[GUID].profs; CheckForChanges
+    on SKILL_LINES_CHANGED (1 s) and login (8 s); first look silent; empty
+    skills list ignored; one print per learned/dropped profession, queued
+    in combat. Defaults/copy skip mine, allTypes, petPowerBy, heldBars,
+    charState and the class filter keys. Tests hub_character_test,
+    hub_character_pf_test; hub_dancer_test retired.
+  * Still failing on main before this build too: bars_xp_pct, coords_route,
+    hub_pages ("Tooltips beside the quest tracker"), ledger_full (needs the
+    user's SavedVariables), minimap_a.
+  * Check in game: the stage on Your Character (camera/animation under
+    Forever), the chat note on learning a profession, weapon masters
+    disappearing after training, the pet bar during a flight.

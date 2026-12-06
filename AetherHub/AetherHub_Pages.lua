@@ -8,7 +8,7 @@ local ADDONS, AddBand, AddButtons, AddCheck, AddCheckGrid, AddChoice =
     I.ADDONS, I.AddBand, I.AddButtons, I.AddCheck, I.AddCheckGrid, I.AddChoice
 local AddDefaults, AddDropdown, AddNote, AddRowButtons, AddSlider, AetherButton =
     I.AddDefaults, I.AddDropdown, I.AddNote, I.AddRowButtons, I.AddSlider, I.AetherButton
-local AddMore = I.AddMore
+local AddMore, AddAutoCheck = I.AddMore, I.AddAutoCheck
 local BUILDERS, Confirm, GetProfile, Interests, IsLoaded, Need =
     I.BUILDERS, I.Confirm, I.GetProfile, I.Interests, I.IsLoaded, I.Need
 local NeedReload, NextRank, PAGE_W, PREFIX, Panels, Pct =
@@ -17,24 +17,219 @@ local Run, Tip, Track, UpdateMinimapButton, Version =
     I.Run, I.Tip, I.Track, I.UpdateMinimapButton, I.Version
 local function HubDB() return I.DB() end
 
--- Your professions, for the Quests & Mobs page (the Your Character page
--- folded in there, Nov 29 cleanup: it only showed this list).
-local function ProfessionsText()
+-- On the other pages: where an option moved to Your Character, a short
+-- line and a button that opens it (like the General pages' jump buttons).
+local function AddJump(p, text)
+    if text then AddNote(p, "|cff9aa0aa" .. text .. "|r") end
+    AddButtons(p, {
+        { "Open Your Character", function() if AetherHub_Toggle then AetherHub_Toggle("Character") end end,
+          "The Your Character tab: options that follow your class and professions." },
+    })
+end
+
+local LEDGER_TIPS = {
+    rankUps = "When a profession is near its cap, says which rank to train and where.",
+    profQuests = "Quests for your professions, listed on their own.",
+    classQuests = "Quests for your class, listed on their own.",
+    skinning = "Zones with beasts that give skinning skill-ups at your skill.",
+    manageTracker = "The objectives list on your screen follows your zone, lowest level first, and leaves out red quests.",
+    trackerLook = "Aether headers, quest icons and colors, and no All Objectives bar. Turning it off takes effect after a reload.",
+}
+local INTEREST_LABEL = {
+    profQuests = "Profession quests", classQuests = "Class quests",
+    skinning = "Where to skin for skill-ups", rankUps = "Profession rank reminders",
+    manageTracker = "Keep the tracker on your zone, sorted by level",
+    trackerLook = "Aether look for the quest tracker",
+}
+-- ----- Your Character (Dec 2026) -----
+-- Who you're playing, live on a stage; your professions; and every option
+-- in the suite that depends on your class or professions. They're all on
+-- Auto: worked out from the game and changed by themselves when you learn
+-- or drop a profession. Change one and it stays that way on this character
+-- ("Back to Auto" hands it back).
+local function Faction(me)
+    return me.faction == "Alliance" and "|cff4da6ffAlliance|r" or (me.faction == "Horde" and "|cffe04848Horde|r" or (me.faction or ""))
+end
+
+local function AddProfessionRows(p)
     local me = GetProfile()
-    if #me.professions == 0 then return "None learned yet." end
-    local lines = {}
+    if #me.professions == 0 then
+        AddNote(p, "No professions yet. Any trainer in a town teaches one; the ones you learn show up here by themselves.")
+        return
+    end
+    local BAR_W = 150
     for _, prof in ipairs(me.professions) do
-        local line = string.format("%s  %d / %d", prof.name, prof.rank, prof.max)
+        local name = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+        name:SetPoint("TOPLEFT", p, "TOPLEFT", 6, p.y - 2)
+        name:SetWidth(110); name:SetJustifyH("LEFT")
+        name:SetText(prof.name)
+        local track = p:CreateTexture(nil, "ARTWORK")
+        track:SetColorTexture(0.07, 0.17, 0.32, 0.95)
+        track:SetSize(BAR_W, 10)
+        track:SetPoint("TOPLEFT", p, "TOPLEFT", 122, p.y - 4)
+        local fill = p:CreateTexture(nil, "OVERLAY")
+        fill:SetColorTexture(0.3, 0.65, 1, 1)
+        fill:SetPoint("TOPLEFT", track, "TOPLEFT", 0, 0)
+        fill:SetSize(math.max(1, BAR_W * math.min(1, (prof.rank or 0) / math.max(1, prof.max or 1))), 10)
+        local nums = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        nums:SetPoint("LEFT", track, "RIGHT", 8, 0)
+        local hint = ""
         local nextRank = NextRank(prof)
         if nextRank then
-            line = line .. "  |cffffb000train " .. nextRank.name .. (((me.level or 0) < nextRank.level)
+            hint = "  |cffffb000train " .. nextRank.name .. (((me.level or 0) < nextRank.level)
                 and (" at level " .. nextRank.level) or " now") .. "|r"
-        elseif prof.max >= 300 and prof.rank >= 300 then
-            line = line .. "  |cff22e650maxed|r"
+        elseif (prof.max or 0) >= 300 and (prof.rank or 0) >= 300 then
+            hint = "  |cff22e650maxed|r"
         end
-        lines[#lines + 1] = line
+        nums:SetText(string.format("%d / %d", prof.rank or 0, prof.max or 0) .. hint)
+        p.y = p.y - 22
     end
-    return table.concat(lines, "\n")
+    p.y = p.y - 4
+end
+
+BUILDERS.Character = function(p)
+    local STAGE_W, STAGE_H = 170, 210
+    local top = p.y
+    local stage = AetherHub_Stage and AetherHub_Stage(p, STAGE_W, STAGE_H)
+    if stage then stage:SetPoint("TOPLEFT", p, "TOPLEFT", 2, top) end
+    local x = STAGE_W + 16
+    local function Line(font, y, getText)
+        local fs = p:CreateFontString(nil, "OVERLAY", font)
+        fs:SetPoint("TOPLEFT", p, "TOPLEFT", x, top - y)
+        fs:SetPoint("RIGHT", p, "RIGHT", -6, 0)
+        fs:SetJustifyH("LEFT")
+        Track(p, { Refresh = function() fs:SetText(getText()) end })
+        return fs
+    end
+    Line("AetherFontNormal", 6, function() return "|cff4da6ff" .. string.upper(GetProfile().name or "") .. "|r" end)
+    Line("AetherFontHighlight", 28, function()
+        local me = GetProfile()
+        return string.format("Level %s %s %s", me.level or "?", me.raceName or "", me.className or "")
+    end)
+    Line("AetherFontHighlight", 48, function() return Faction(GetProfile()) end)
+    local note = Line("AetherFontHighlightSmall", 78, function()
+        return "|cff9aa0aaEverything on this page follows your class and professions by itself, and changes when you learn or drop a profession. Change something and it stays that way on this character; Back to Auto hands it back.|r"
+    end)
+    note:SetWordWrap(true)
+    p.y = top - STAGE_H - 10
+
+    AddBand(p, "Professions", "AetherHub")
+    AddProfessionRows(p)
+
+    local pf = AetherPathfinder_API
+    AddBand(p, "NPCs on your maps", "AetherPathfinder")
+    if Need(p, "AetherPathfinder") and pf and pf.Shown then
+        local function refresh() if pf.Refresh then pf.Refresh() end end
+        local TIPS = {
+            mytrainer = "Your class trainer.",
+            classpet = "Your class's other trainer: pet trainers for hunters, demon trainers for warlocks, portal trainers for mages.",
+            stable = "Stable masters (hunters).",
+            ammo = "Ammo, bow and gun vendors (classes with a ranged weapon).",
+            weapons = "Weapon masters who teach a weapon your class can use and you haven't learned. They drop off as you learn.",
+            prof = "Trainers for the professions you have. Auto is on once you have one.",
+            supplies = "Supply vendors for the professions you have.",
+        }
+        for _, cat in ipairs(pf.CATEGORIES) do
+            if cat.auto and (pf.Fits(cat.key) or pf.AllTypes()) then
+                AddAutoCheck(p, function() return pf.LabelFor(cat.key) end,
+                    function() return pf.Shown(cat.key) end,
+                    function(v) pf.SetShown(cat.key, v); refresh() end,
+                    function() return pf.IsAuto(cat.key) end,
+                    function() pf.SetAuto(cat.key); refresh() end,
+                    nil, (TIPS[cat.key] or "") .. " Shows on the world map and minimap.")
+            end
+        end
+        AddCheck(p, "All Profession Trainers", function() return pf.Shown("profall") end,
+            function(v) pf.SetShown("profall", v); refresh() end, 0, true, nil,
+            "Trainers for professions you don't have, too.")
+        AddCheck(p, "All Supplies & Reagents", function() return pf.Shown("supplyall") end,
+            function(v) pf.SetShown("supplyall", v); refresh() end, 210, nil, nil,
+            "Every supply and reagent vendor, not only your professions'.")
+        AddCheck(p, "Show NPC types for other classes", function() return pf.AllTypes() end,
+            function(v) pf.SetAllTypes(v); refresh(); if AetherHub_RebuildPage then AetherHub_RebuildPage("Character") end end,
+            nil, nil, nil, "Lists stable masters, ammo vendors and the like even when your class doesn't use them.")
+        AddDropdown(p, "Class trainers for:",
+            function()
+                local opts = { { "AUTO", "Auto (your character's class)" } }
+                for _, token in ipairs(pf.classes) do opts[#opts + 1] = { token, pf.ClassName(token) } end
+                return opts
+            end,
+            function() return pf.GetClassChoice() end,
+            function(v) pf.SetClassChoice(v); refresh(); if AetherHub_RebuildPage then AetherHub_RebuildPage("Character") end end,
+            function()
+                local choice = pf.GetClassChoice()
+                if choice == "AUTO" then return "Auto (" .. pf.ClassName(pf.SelectedClass()) .. ")" end
+                return pf.ClassName(choice)
+            end,
+            "Whose trainers count as your class trainer and class's other trainer. Auto follows your character.")
+    end
+
+    AddBand(p, "Quest suggestions", "AetherLedger")
+    if Need(p, "AetherLedger") then
+        local prof = AetherHub_Profile
+        for _, key in ipairs({ "classQuests", "profQuests", "rankUps", "skinning" }) do
+            AddAutoCheck(p, INTEREST_LABEL[key],
+                function() return prof.Interest(key) end,
+                function(v)
+                    prof.SetInterest(key, v)
+                    if AetherLedger_API and AetherLedger_API.Refresh then AetherLedger_API.Refresh() end
+                end,
+                function() return prof.InterestIsAuto(key) end,
+                function()
+                    prof.ResetInterest(key)
+                    if AetherLedger_API and AetherLedger_API.Refresh then AetherLedger_API.Refresh() end
+                end, nil, LEDGER_TIPS[key])
+        end
+    end
+
+    local ks = AetherItemID_Stats
+    AddBand(p, "Key stats in item tooltips", "AetherItemID")
+    if Need(p, "AetherItemID") and ks then
+        AddCheck(p, "Mark your key stats in item tooltips",
+            function() return ks.Enabled() end,
+            function(v) ks.SetEnabled(v); if p:IsShown() then p:GetScript("OnShow")(p) end end, nil, nil, nil,
+            "The stats you tick below show in gold in item tooltips, and so do Equip lines that mention them.")
+        AddNote(p, "|cff9aa0aaStarts with your class's usual stats.|r")
+        local items = {}
+        for _, st in ipairs(ks.List()) do
+            items[#items + 1] = { label = st.label, get = function() return ks.IsOn(st.key) end,
+                set = function(v) ks.Set(st.key, v); if AetherHub_RebuildPage then AetherHub_RebuildPage("Character") end end, enabled = ks.Enabled,
+                tip = "Mark " .. st.label .. " in item tooltips (this character)." }
+        end
+        AddCheckGrid(p, items)
+        AddMore(p, "statweights", nil, function()
+            -- How much each ticked stat counts when the quest reward card
+            -- judges items (user, Dec 1 06:21: High / Medium / Low)
+            if ks.Weight then
+                AddNote(p, "How much each of your stats counts when Ledger's reward card compares items with your gear:")
+                for _, st in ipairs(ks.List()) do
+                    if ks.IsOn(st.key) then
+                        AddChoice(p, st.label, { { "high", "High" }, { "med", "Medium" }, { "low", "Low" } },
+                            function() return ks.Weight(st.key) end,
+                            function(v) ks.SetWeight(st.key, v) end,
+                            "How much " .. st.label .. " counts when a quest reward is compared with what you wear (this character).")
+                    end
+                end
+            end
+        end, "How much each stat counts")
+        AddButtons(p, {
+            { "Use My Class's Stats", function()
+                ks.ClassDefaults(); if AetherHub_RebuildPage then AetherHub_RebuildPage("Character") end
+            end, "Back to the usual stats and weights for your class (this character)." },
+        })
+    end
+
+    local pp = AetherFrames_PetPower
+    local _, class = UnitClass("player")
+    if pp and (class == "HUNTER" or class == "WARLOCK" or not pp.IsAuto()) then
+        AddBand(p, "Your pet", "AetherFrames")
+        AddAutoCheck(p, "Numbers on your pet's resource bar (needs a reload)",
+            function() return pp.Get() end,
+            function(v) pp.Set(v); NeedReload() end,
+            function() return pp.IsAuto() end,
+            function() pp.Set(nil); NeedReload() end, nil,
+            "Makes the pet's mana or focus bar taller with its number on it. Auto: on for warlocks.")
+    end
 end
 
 -- ----- Action Bar Area -----
@@ -271,10 +466,7 @@ BUILDERS.Frames = function(p)
             function() return Pct(db().scale or 1) end,
             function(v) Run("AETHERFRAMES", "scale " .. (v / 100)) end, "%",
             "Makes all of AetherFrames' frames bigger or smaller.")
-        AddCheck(p, "Numbers on your pet's resource bar",
-            function() return db().petPower end,
-            function(v) Run("AETHERFRAMES", "petpower " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
-            "Makes the pet's mana, focus or energy bar taller with its number on it (handy for warlocks). Needs a reload.")
+        AddJump(p, "Numbers on your pet's resource bar follow your class, on Your Character.")
     end)
 
     AddBand(p, "Portraits")
@@ -325,12 +517,13 @@ BUILDERS.Frames = function(p)
 end
 
 -- ----- Map & Waypoints -----
+-- The NPC types that don't depend on your class or professions (those are
+-- on Your Character). Each character keeps its own ticks.
 local PFM_CATEGORIES = {
-    { "mytrainer", "Class Trainer" }, { "classpet", "Class Pet Trainer" }, { "stable", "Stable Master" },
-    { "general", "General Goods" }, { "ammo", "Ammo / Bows / Guns" }, { "food", "Food & Drink" },
-    { "inn", "Innkeeper" }, { "flight", "Flight Master" }, { "mail", "Mailbox" }, { "repair", "Repair" },
-    { "prof", "Profession Trainer" }, { "class", "Other Class Trainer" }, { "bank", "Banker" },
-    { "auction", "Auctioneer" }, { "battle", "Battlemaster" }, { "supplies", "Profession Supplies" },
+    { "flight", "Flight Master" }, { "mail", "Mailbox" }, { "general", "General Goods" },
+    { "repair", "Repair" }, { "food", "Food & Drink" }, { "inn", "Innkeeper" },
+    { "bank", "Banker" }, { "auction", "Auctioneer" }, { "battle", "Battlemaster" },
+    { "class", "Other Class Trainer" },
 }
 
 -- Your waypoints, one row each, with a red x to remove one.
@@ -433,46 +626,24 @@ BUILDERS.Map = function(p)
 
     AddBand(p, "NPCs on your maps", "AetherPathfinder")
     if Need(p, "AetherPathfinder") then
-        local function filters()
-            local db = AetherPathfinderDB
-            if type(db) ~= "table" then return {} end
-            db.filters = db.filters or {}
-            return db.filters
-        end
         local api = AetherPathfinder_API
+        local function get(key) return api and api.Shown and api.Shown(key) end
+        local function set(key, v) if api and api.SetShown then api.SetShown(key, v); api.Refresh() end end
         local items = {}
         for _, cat in ipairs(PFM_CATEGORIES) do
             local key = cat[1]
             items[#items + 1] = {
-                label = (api and (key == "mytrainer" or key == "classpet"))
-                    and function() return api.LabelFor(key) end or cat[2],
-                enabled = (api and key == "classpet") and function() return api.HasClassPet() end or nil,
-                get = function() return filters()[key] end,
-                set = function(v) filters()[key] = v; if api then api.Refresh() end end,
-                tip = "Show " .. cat[2]:lower() .. " markers on the world map and minimap.",
+                label = cat[2],
+                get = function() return get(key) end,
+                set = function(v) set(key, v) end,
+                tip = "Show " .. cat[2]:lower() .. " markers on the world map and minimap (this character).",
             }
         end
         AddCheckGrid(p, items)
-        AddMore(p, "npcs", 6, function()
-            if api then
-                AddDropdown(p, "Class trainers for:",
-                    function()
-                        local opts = { { "AUTO", "Auto (your character's class)" } }
-                        for _, token in ipairs(api.classes) do opts[#opts + 1] = { token, api.ClassName(token) } end
-                        return opts
-                    end,
-                    function() return api.GetClassChoice() end,
-                    function(v) api.SetClassChoice(v) end,
-                    function()
-                        local choice = api.GetClassChoice()
-                        if choice == "AUTO" then return "Auto (" .. api.ClassName(api.SelectedClass()) .. ")" end
-                        return api.ClassName(choice)
-                    end,
-                    "Which class's trainers count as \"Class Trainer\". Auto follows your character.")
-            end
+        AddJump(p, "Your class's trainers, your professions' trainers and supplies, and weapon masters follow your character, on Your Character.")
+        AddMore(p, "npcs", 5, function()
             local function setAll(v)
-                for _, cat in ipairs(PFM_CATEGORIES) do filters()[cat[1]] = v end
-                if api then api.Refresh() end
+                for _, cat in ipairs(PFM_CATEGORIES) do set(cat[1], v) end
             end
             AddButtons(p, {
                 { "Show All NPC Types", function() setAll(true) end, "Tick every kind of NPC." },
@@ -498,20 +669,6 @@ BUILDERS.Map = function(p)
 end
 
 -- ----- Quests & Mobs -----
-local LEDGER_TIPS = {
-    rankUps = "When a profession is near its cap, says which rank to train and where.",
-    profQuests = "Quests for your professions, listed on their own.",
-    classQuests = "Quests for your class, listed on their own.",
-    skinning = "Zones with beasts that give skinning skill-ups at your skill.",
-    manageTracker = "The objectives list on your screen follows your zone, lowest level first, and leaves out red quests.",
-    trackerLook = "Aether headers, quest icons and colors, and no All Objectives bar. Turning it off takes effect after a reload.",
-}
-local INTEREST_LABEL = {
-    profQuests = "Profession quests", classQuests = "Class quests",
-    skinning = "Where to skin for skill-ups", rankUps = "Profession rank reminders",
-    manageTracker = "Keep the tracker on your zone, sorted by level",
-    trackerLook = "Aether look for the quest tracker",
-}
 local function InterestCheck(p, key, x, sameRow)
     AddCheck(p, INTEREST_LABEL[key],
         function() return AetherHub_Profile.Interest(key) end,
@@ -543,10 +700,7 @@ BUILDERS.Quests = function(p)
             { "Show Route Now", function() if api().Check then api().Check() end end,
               "Plans right away and shows the route window." },
         })
-        AddMore(p, "suggest", 4, function()
-            InterestCheck(p, "profQuests", 0, true); InterestCheck(p, "classQuests", 210)
-            InterestCheck(p, "skinning", 0, true); InterestCheck(p, "rankUps", 210)
-        end, "What to suggest")
+        AddJump(p, "Class and profession quests, rank reminders and skinning spots follow your character, on Your Character.")
         AddMore(p, "route", nil, function()
             -- Your quest stops (Dec 4; was "the next three hubs" since Nov 28): every
             -- hub in your zone with quests at your level, in the order you pick
@@ -684,9 +838,6 @@ BUILDERS.Quests = function(p)
             end })
             p.y = p.y - SPECIAL_ROWS * ROW_H - 24
         end, "Class & profession quests")
-        AddMore(p, "profs", nil, function()
-            AddNote(p, "", ProfessionsText, 4)
-        end, "Your professions")
 
         AddBand(p, "Quest tracker", "AetherLedger")
         AddCheck(p, "Click a quest's icon in the tracker for directions",
@@ -804,48 +955,13 @@ BUILDERS.Bags = function(p)
             function(v) Run("AETHERITEMID", v and "on" or "off") end, nil, nil, nil,
             "Quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have and its vendor price.")
         AddNote(p, "Open each of your profession windows once so it learns your recipes.")
-        local ks = AetherItemID_Stats
-        local nOn = 0
-        if ks then for _, st in ipairs(ks.List()) do if ks.IsOn(st.key) then nOn = nOn + 1 end end end
-        AddMore(p, "itemid", 1 + (ks and (#ks.List() + 2 + (ks.Weight and nOn + 1 or 0)) or 0), function()
+        AddMore(p, "itemid", 1, function()
             AddSlider(p, "Hover time before it opens", 0.25, 3, 0.25,
                 function() return db().delay or 1 end,
                 function(v) Run("AETHERITEMID", "delay " .. v) end, "s",
                 "How long to hover an item before its window opens.")
-            -- Key stats in item tooltips (user Nov 27: B, tooltips only, class
-            -- list + ticks per character)
-            if ks then
-                AddCheck(p, "Mark your key stats in item tooltips",
-                    function() return ks.Enabled() end,
-                    function(v) ks.SetEnabled(v); if p:IsShown() then p:GetScript("OnShow")(p) end end, nil, nil, nil,
-                    "The stats you tick below show in gold in item tooltips, and so do Equip lines that mention them.")
-                local items = {}
-                for _, st in ipairs(ks.List()) do
-                    items[#items + 1] = { label = st.label, get = function() return ks.IsOn(st.key) end,
-                        set = function(v) ks.Set(st.key, v); if p:IsShown() then p:GetScript("OnShow")(p) end end, enabled = ks.Enabled,
-                        tip = "Mark " .. st.label .. " in item tooltips (this character)." }
-                end
-                AddCheckGrid(p, items)
-                -- How much each ticked stat counts when the quest reward card
-                -- judges items (user, Dec 1 06:21: High / Medium / Low)
-                if ks.Weight then
-                    AddNote(p, "How much each of your stats counts when Ledger's reward card compares items with your gear:")
-                    for _, st in ipairs(ks.List()) do
-                        if ks.IsOn(st.key) then
-                            AddChoice(p, st.label, { { "high", "High" }, { "med", "Medium" }, { "low", "Low" } },
-                                function() return ks.Weight(st.key) end,
-                                function(v) ks.SetWeight(st.key, v) end,
-                                "How much " .. st.label .. " counts when a quest reward is compared with what you wear (this character).")
-                        end
-                    end
-                end
-                AddButtons(p, {
-                    { "Use My Class's Stats", function()
-                        ks.ClassDefaults(); if p:IsShown() then p:GetScript("OnShow")(p) end
-                    end, "Back to the usual stats and weights for your class (this character)." },
-                })
-            end
         end)
+        AddJump(p, "Your key stats in item tooltips start from your class, on Your Character.")
     end
     AddDefaults(p, "Bags & Items", { "AetherPack", "AetherItemID" }, nil, function()
         if IsLoaded("AetherPack") then Run("AETHERPACK", "defaults") end
