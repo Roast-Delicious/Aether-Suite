@@ -915,9 +915,9 @@ AetherFrames - player, pet, target and party frames            /af
     target frame, under the target's buff and debuff row. Health with
     numbers, a resource bar shaped like your pet's (thin, or taller
     with its number when your pet shows numbers, so the two line up),
-    the level badge and the class medallion. No threat glow (that's for your own threat).
-    Click it to target that unit. Drag it with Unlock to Move. To turn
-    it off: /af tot off, then /reload.
+    the level badge and the class medallion. No threat glow (that's
+    for your own threat). Click it to target that unit. Drag it with
+    Unlock to Move. To turn it off: /af tot off, then /reload.
   - Your buffs and debuffs stay top right, where Blizzard shows them.
     The target gets a row under its frame: its debuffs (yours
     included, red edge) first, then its buffs (blue edge), each with
@@ -964,8 +964,9 @@ AetherFrames - player, pet, target and party frames            /af
     party first to change just those frames (/af portraits zoom pet
     1.5). A player in the target, target of target or party frames
     uses your own portrait's settings, so characters look the same
-    size everywhere; mobs and NPCs use the others. /af portraits tune shows the settings; /af portraits tune
-    reset puts the starting ones back.
+    size everywhere; mobs and NPCs use the others. /af portraits tune
+    shows the settings; /af portraits tune reset puts the starting
+    ones back.
   - Portrait colors: the glow behind a portrait is shaded, the color
     itself in the middle and darker at the rim. An enemy mob as your
     target gets the color of its level badge (gray, green, gold, orange
