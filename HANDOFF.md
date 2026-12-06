@@ -3940,3 +3940,10 @@ changes).
   row tooltip: N of 32 (+ bank note). In Forever a soul bag goes in the
   reagent bag slot (IsReagentBag already skips a soul bag there).
   pack_ammo_heading_test +5.
+
+- RELEASE AetherLedger 1.18.1 (Dec 6, 08:35 "go ahead"): class quest kept
+  leaving the tracker (manageTracker keeps only the focus zone). Now
+  ClassOrProfession(q) quests are always in `want` unless manual.hide:
+  DATA kind "c"/"p" (AetherLedger_Internal), or the quest log header is
+  your class name, a profession name (table + your professions). Kept
+  when red and when complete. tracker_classquests_test (fails 5 on 1.18.0).

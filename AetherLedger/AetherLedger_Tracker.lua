@@ -328,6 +328,32 @@ end
 -- KEEPING THE TRACKER IN ORDER
 -- ==========================================
 
+-- Class and profession quests stay on the tracker from the moment you take
+-- them until you hand them in, whatever zone you're in and however high
+-- their level (user, Dec 6: a warlock's class quest kept leaving it). Known
+-- from Ledger's quest data, or, for Forever's own quests, from the quest
+-- log filing them under your class or a profession.
+local PROFESSION_HEADERS = {
+    alchemy = true, blacksmithing = true, enchanting = true, engineering = true, herbalism = true,
+    leatherworking = true, mining = true, skinning = true, tailoring = true, cooking = true,
+    ["first aid"] = true, fishing = true, jewelcrafting = true, inscription = true,
+}
+local function ClassOrProfession(q)
+    local I = AetherLedger_Internal
+    local d = I and I.DATA and I.F and type(q.id) == "number" and I.DATA[q.id]
+    if d and (d[I.F.KIND] == "c" or d[I.F.KIND] == "p") then return true end
+    local h = type(q.header) == "string" and q.header:lower() or nil
+    if not h then return false end
+    if PROFESSION_HEADERS[h] then return true end
+    local className = UnitClass and UnitClass("player")
+    if type(className) == "string" and h == className:lower() then return true end
+    local me = AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
+    for _, prof in ipairs((me and me.professions) or {}) do
+        if type(prof.name) == "string" and h == prof.name:lower() then return true end
+    end
+    return false
+end
+
 local applying = false     -- true while we change the tracker (so it isn't taken as you doing it)
 local lastAccepted          -- the quest you just accepted (to say why a red one left the tracker)
 local elsewhereZone = {}    -- questID -> name of the zone it's handed in, for finished quests from here
@@ -415,7 +441,8 @@ local function Apply()
     end
     local want = {}
     for _, q in ipairs(quests) do
-        if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or Fits(q, focus) or (q.complete and Fits(q, here))) then
+        if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or ClassOrProfession(q)
+            or Fits(q, focus) or (q.complete and Fits(q, here))) then
             want[#want + 1] = q
         end
     end
