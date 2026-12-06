@@ -640,6 +640,9 @@ local SPACE_WHITE = { 1, 1, 1 }
 local AMMO_WARN = 0.5      -- Warning at half a full quiver or ammo pouch, or less
 local AMMO_LOW  = 300      -- Low (pulsing) at this much ammo or less
 local SHARDS_LOW = 3
+-- Soul Shards are Unique (32) in Forever, as in Classic since 3.1: the most a
+-- warlock can carry (shards in the bank count too), soul bag or not.
+local SHARD_CAP = 32
 local DEP_INK_W = 227      -- where the "No swaps. Just drops." ink ends in the deposit row
 local SIDE_MIN_W = 135     -- room the space rows need beside the ink
 local ROW_H = 15
@@ -750,12 +753,19 @@ local function AmmoHeading(st)
         return word, Num(st.ammo), hint, col
     end
     if MyClass() == "WARLOCK" then
+        -- like a quiver: your shards against the cap, and the room left
+        -- (the soul bag's or the cap's, whichever runs out first)
         local hint, col
-        if st.soulSlots > 0 then
+        local toCap = math.max(0, SHARD_CAP - st.shards)
+        if toCap == 0 then
+            hint, col = "at the " .. SHARD_CAP .. " cap", SPACE_GREEN
+        elseif st.soulSlots > 0 and st.soulFree < toCap then
             if st.soulFree > 0 then hint, col = "room for " .. st.soulFree .. " more", { 0.92, 0.93, 0.96 }
             else hint, col = "soul bag full", SPACE_GREEN end
+        else
+            hint, col = "room for " .. toCap .. " more", { 0.92, 0.93, 0.96 }
         end
-        return "Soul shards", Num(st.shards), hint, col
+        return "Soul shards", Num(st.shards) .. " / " .. SHARD_CAP, hint, col
     end
     return nil
 end
@@ -902,8 +912,9 @@ function AetherPack_Layout()
         local low = st.shards < SHARDS_LOW
         rows[#rows + 1] = { label = "Shards", value = tostring(st.shards), color = SPACE_WHITE,
             word = low and "Low" or nil, wordColor = SPACE_RED, pulse = low,
-            tip = { st.shards .. " soul shard" .. (st.shards == 1 and "" or "s")
-                .. (st.soulSlots > 0 and (" (soul bag: " .. st.soulSlots .. " slots)") or "") } }
+            tip = { st.shards .. " of " .. SHARD_CAP .. " soul shards"
+                .. (st.soulSlots > 0 and (" (soul bag: " .. st.soulSlots .. " slots, " .. st.soulFree .. " free)") or ""),
+                "|cff999999You can carry " .. SHARD_CAP .. " at most, counting any in your bank.|r" } }
     end
     local reagents = {}
     for _, id in ipairs(CLASS_REAGENTS[MyClass()] or {}) do

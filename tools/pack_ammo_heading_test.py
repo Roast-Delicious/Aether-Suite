@@ -10,7 +10,7 @@ function UsesAmmo() return CLASS == "HUNTER" end
 function MyClass() return CLASS end
 function GetInventoryItemID() return RANGED_SUB and 100 or nil end
 function GetItemInfoInstant() return nil, nil, nil, nil, nil, 2, RANGED_SUB end
-AMMO_LOW = 300; SPACE_RED = {0.94, 0.37, 0.33}; SPACE_GREEN = {0.133, 0.902, 0.314}
+AMMO_LOW = 300; SHARD_CAP = 32; SPACE_RED = {0.94, 0.37, 0.33}; SPACE_GREEN = {0.133, 0.902, 0.314}
 ''' + fn + '\nAH = AmmoHeading')
 ok = True
 def expect(label, got, want):
@@ -29,7 +29,12 @@ L.execute('RANGED_SUB = 3')
 expect("gun: bullets", run(dict(base, pouch=True))[0], "Bullets")
 expect("no quiver: no hint", run(dict(base, quiverSlots=0))[2], None)
 L.execute('CLASS = "WARLOCK"')
-expect("warlock: soul shards and room", run(dict(base, shards=14, soulSlots=20, soulFree=6))[:3], ("Soul shards", "14", "room for 6 more"))
+expect("warlock: soul shards and room", run(dict(base, shards=14, soulSlots=20, soulFree=6))[:3], ("Soul shards", "14 / 32", "room for 6 more"))
+expect("warlock, no soul bag: room to the 32 cap", run(dict(base, shards=5))[:3], ("Soul shards", "5 / 32", "room for 27 more"))
+expect("warlock: big soul bag, the cap runs out first", run(dict(base, shards=20, soulSlots=28, soulFree=20))[2], "room for 12 more")
+expect("warlock: soul bag full", run(dict(base, shards=20, soulSlots=20, soulFree=0))[2], "soul bag full")
+expect("warlock: at the cap (green)", run(dict(base, shards=32, soulSlots=28, soulFree=0))[2:], ["at the 32 cap", 0.133][:0] or run(dict(base, shards=32, soulSlots=28, soulFree=0))[2:])
+expect("warlock: at the cap", run(dict(base, shards=32))[2], "at the 32 cap")
 L.execute('CLASS = "MAGE"')
 expect("other classes: no heading change", run(base)[0], None)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

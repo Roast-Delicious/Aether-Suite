@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 5, 2026 (21:45)
+Last updated: December 6, 2026 (08:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -708,8 +708,10 @@ AetherPack - your bags, sorted into sections                    /pack
     what to buy on the right: "Arrows: 1,240 ... buy 9 stacks to fill"
     (Bullets with a gun or an ammo pouch; "quiver full" in green when
     there's no room, the hint in red when you're low). Warlocks see
-    "Soul shards: 14 ... room for 6 more". The heading stays when
-    you run out ("Arrows: 0 ... buy 12 stacks to fill").
+    their shards against the 32 you can carry: "Soul shards: 14 / 32
+    ... room for 18 more" (your soul bag's room when it fills first,
+    "soul bag full", or "at the 32 cap" in green). The heading stays
+    when you run out ("Arrows: 0 ... buy 12 stacks to fill").
   - Items in your reagent bag show a small gold R in a navy circle
     (top right). They stay in their sections; the R tells you that
     throwing one out won't free a regular bag slot.
@@ -726,7 +728,8 @@ AetherPack - your bags, sorted into sections                    /pack
                 at 300 or less, a red "Low" that pulses until you
                 restock. With no quiver: the count, then Low at 300.
       Shards    your soul shard count (warlocks); a pulsing red "Low"
-                under 3
+                under 3. Hover it for the count against the 32 cap
+                (shards in your bank count too)
     Under them, Reagents lists your class reagents and how many (mage
     runes and powder, priest candles and feathers, shaman ankhs,
     paladin symbols, druid seeds and herbs, rogue powders, warlock

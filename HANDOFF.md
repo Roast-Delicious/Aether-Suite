@@ -3931,3 +3931,12 @@ changes).
   * Check in game: the stage on Your Character (camera/animation under
     Forever), the chat note on learning a profession, weapon masters
     disappearing after training, the pet bar during a flight.
+
+- RELEASE AetherPack 1.6.11 (Dec 6, 08:08 "go"): user (level 5 warlock,
+  Roast Delicious) wanted the shard max shown like a quiver's. Soul Shard
+  is Unique (32) in Forever (warcraft.wiki.gg Soul Shard (item)). Heading:
+  "Soul shards: N / 32", hint = room to the cap, or the soul bag's room
+  when it runs out first, "soul bag full", "at the 32 cap" (green). Shards
+  row tooltip: N of 32 (+ bank note). In Forever a soul bag goes in the
+  reagent bag slot (IsReagentBag already skips a soul bag there).
+  pack_ammo_heading_test +5.
