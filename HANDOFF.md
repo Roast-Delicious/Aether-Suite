@@ -4015,3 +4015,11 @@ changes).
   Spots: shown unless the zone is gray and skill >= the spot's "from";
   npc.dim = 0.5 in yellow zones (FadeUnderArrow multiplies). Zones not
   in the table show their spots. pfm_fishing_test 18.
+
+- WORKFLOW (Dec 6, 16:27): releases go straight into the user's AddOns
+  folder (C:\Program Files (x86)\World of Warcraft\_forever_\Interface\
+  AddOns, granted with device_request_folder_access once per chat): md5
+  both sides, stage the changed device files (device_stage_files), commit
+  from /mnt/user-data/outputs with expectedMtimeMs, re-check md5/version.
+  No AetherAddons.zip unless the user asks or the PC can't be reached.
+  Installed AetherPathfinder 1.15.0 this way (all 12 addons now current).
