@@ -3947,3 +3947,9 @@ changes).
   DATA kind "c"/"p" (AetherLedger_Internal), or the quest log header is
   your class name, a profession name (table + your professions). Kept
   when red and when complete. tracker_classquests_test (fails 5 on 1.18.0).
+
+- RELEASE AetherLedger 1.18.2 (Dec 6, 09:22 "go ahead with the build"):
+  class quest sank down the tracker after leaving Stormwind. want is now
+  sorted class ("c") first, profession ("p") next, then level/title;
+  ClassOrProfession returns the kind. Finished elsewhere-quests stay at
+  the bottom. tracker_classquests_test +1.

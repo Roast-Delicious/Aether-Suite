@@ -338,21 +338,25 @@ local PROFESSION_HEADERS = {
     leatherworking = true, mining = true, skinning = true, tailoring = true, cooking = true,
     ["first aid"] = true, fishing = true, jewelcrafting = true, inscription = true,
 }
+-- "c" for a class quest, "p" for a profession quest, nil for the rest.
 local function ClassOrProfession(q)
     local I = AetherLedger_Internal
     local d = I and I.DATA and I.F and type(q.id) == "number" and I.DATA[q.id]
-    if d and (d[I.F.KIND] == "c" or d[I.F.KIND] == "p") then return true end
+    if d and (d[I.F.KIND] == "c" or d[I.F.KIND] == "p") then return d[I.F.KIND] end
     local h = type(q.header) == "string" and q.header:lower() or nil
-    if not h then return false end
-    if PROFESSION_HEADERS[h] then return true end
+    if not h then return nil end
     local className = UnitClass and UnitClass("player")
-    if type(className) == "string" and h == className:lower() then return true end
+    if type(className) == "string" and h == className:lower() then return "c" end
+    if PROFESSION_HEADERS[h] then return "p" end
     local me = AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
     for _, prof in ipairs((me and me.professions) or {}) do
-        if type(prof.name) == "string" and h == prof.name:lower() then return true end
+        if type(prof.name) == "string" and h == prof.name:lower() then return "p" end
     end
-    return false
+    return nil
 end
+-- On the tracker: class quests first, then profession quests, then the rest
+-- (user, Dec 6: "always want profession and class quests at the top").
+local KIND_RANK = { c = 1, p = 2 }
 
 local applying = false     -- true while we change the tracker (so it isn't taken as you doing it)
 local lastAccepted          -- the quest you just accepted (to say why a red one left the tracker)
@@ -446,7 +450,10 @@ local function Apply()
             want[#want + 1] = q
         end
     end
+    local rank = {}
+    for _, q in ipairs(want) do rank[q] = KIND_RANK[ClassOrProfession(q) or ""] or 3 end
     table.sort(want, function(a, b)
+        if rank[a] ~= rank[b] then return rank[a] < rank[b] end
         if a.level ~= b.level then return a.level < b.level end
         return tostring(a.title) < tostring(b.title)
     end)

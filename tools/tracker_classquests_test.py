@@ -92,6 +92,9 @@ expect("a Westfall zone quest is left off while in Elwynn", "[9] The Forgotten H
 expect("class quest from the data stays, though its steps are in Westfall", "[10] Surena Caledon" in s, True)
 expect("Forever's own class quest (under the Warlock header) stays", "[14] A Forever Lock Quest" in s, True)
 expect("a profession quest (under Tailoring) stays", "[12] Cloth for the Tailor" in s, True)
+top = list(reversed(s))     # Forever shows the newest-added on top
+expect("on top: class quests, then profession quests, then the zone's by level", top[:4],
+       ["[10] Surena Caledon", "[14] A Forever Lock Quest", "[12] Cloth for the Tailor", "[6] Wolves Across the Border"])
 L.execute('NOW=NOW+10; HERE=1436; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire(); NOW=NOW+10; HERE=1454; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
 expect("...and after moving zones", "[10] Surena Caledon" in shown(), True)
 L.execute('for _,q in ipairs(LOG) do if q.id==1688 then q.complete=true end end; NOW=NOW+10; EV.OnEvent(EV,"QUEST_LOG_UPDATE"); Fire()')

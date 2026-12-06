@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 6, 2026 (08:45)
+Last updated: December 6, 2026 (09:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -569,8 +569,9 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class and profession quests stay on the tracker from the moment
     you take them until you hand them in, whatever zone you're in and
     whatever their level (Forever's own ones too: the quest log files
-    them under your class or a profession). Take one off yourself and
-    it stays off.
+    them under your class or a profession). They're always at the top:
+    class quests first, then profession quests, then the rest by level.
+    Take one off yourself and it stays off.
   - Finished quests from any zone that are handed in somewhere else
     stay at the bottom of the list, under a thin gold line (it shows
     right after a /reload), with a gold check in place of the ? for
