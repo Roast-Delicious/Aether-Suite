@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 6, 2026 (10:20)
+Last updated: December 6, 2026 (10:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -63,8 +63,9 @@ AETHERHUB, TAB BY TAB
       decimal places.
     Waypoints: your list (a red x removes one), Clear All Waypoints....
     NPCs on your maps: flight masters, mailboxes, general goods,
-      repair, food, innkeepers, bankers, auctioneers, battlemasters and
-      other classes' trainers (this character's ticks). The ones that
+      repair, food, innkeepers, bankers, auctioneers, battlemasters,
+      transmogrifiers, barbers and other classes' trainers (this
+      character's ticks). The ones that
       follow your class and professions are on Your Character. More
       options: show or hide all, built-in locations, the other
       faction, minimap markers.
@@ -322,7 +323,11 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     weapon masters, general goods, food, innkeeper, flight master,
     mailbox, repair, your profession trainers, all profession
     trainers, other class trainers, bank, auction house, battlemaster,
-    your profession supplies and all supplies and reagents. The same
+    transmogrifier, barber, your profession supplies and all supplies
+    and reagents. Forever's three transmogrifiers are built in:
+    Fyrenz Vishonar in Stormwind's Mage Quarter, Spellweaver Thaldris
+    in Dalaran (Alterac Mountains) and Mon'ye in Orgrimmar's Cleft of
+    Shadow. The same
     choices are in AetherHub (Your Character and Map & Waypoints).
   - Each character keeps its own choices. The ones that depend on
     your class or professions follow them by themselves (Auto): a
