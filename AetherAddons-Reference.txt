@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 6, 2026 (10:30)
+Last updated: December 6, 2026 (12:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -21,7 +21,8 @@ AETHERHUB, TAB BY TAB
     NPCs on your maps: your class trainer, your class's other trainer
       (Pet, Demon or Portal Trainer), stable masters and ammo vendors
       (only for classes that use them), weapon masters, your
-      profession trainers and your profession supplies. Also: all
+      profession trainers, your profession supplies and fishing
+      spots. Also: all
       profession trainers, all supplies and reagents, NPC types for
       other classes, and whose class trainers count as yours.
     Quest suggestions: class quests, profession quests, rank reminders,
@@ -337,6 +338,13 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     when they teach a weapon your class can use that you haven't
     learned yet, so they drop off as you learn. Tick or untick one
     yourself and it stays that way on that character.
+  - Fishing Spots (characters with Fishing): where to fish for your
+    skill. Built-in spots show while your Fishing skill is in their
+    range (1-75 starter lakes, 75-150 cities and Southshore, 150-225
+    Booty Bay, the Desolace coast and Nat Pagle's island, 225-300 the
+    Nat Pagle quest fish, 300+ Tanaris); the spots are approximate.
+    Pools you hover (schools, floating debris, wreckage) are
+    remembered where you stood, for all your characters.
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the

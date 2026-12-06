@@ -3980,3 +3980,17 @@ changes).
   53.5, H), Spellweaver Thaldris 1416 (17.8, 60.5, A); a learned NPC with
   the same name on that map replaces the built-in one. Icons: tracking
   Transmogrifier / Barbershop, item-icon fallbacks. pfm_transmog_test.
+
+- RELEASE AetherPathfinder 1.13.0 + AetherHub 1.35.2 (Dec 6, 12:22 "sounds
+  good"; data pasted 12:24): Fishing Spots (key "fishing", AUTO_KEYS: on
+  with Fishing; Known().fishing = rank). FISH_SPOTS by uiMapID with skill
+  range [from, to): spots from the user's pasted search summary (Method /
+  Wowhead / Warcraft Tavern / wow-professions; approximate). Skipped:
+  Zephras Isle (Forever map id unknown) and "Powderfuse Port" (zone
+  unknown). Pools: GameTooltip OnShow (no unit) whose first line has
+  school/debris/wreckage/flotsam/swarm/whimsyfin -> db.fishSpots[map] at
+  the player's spot (40 yd dedupe), merged across characters in
+  MergeInto, shown always (with Fishing). Zone tints NOT built: no
+  Forever zone-skill table in text (Method has it only as two map
+  images; curl to method.gg is blocked); user may send screenshots.
+  pfm_fishing_test.

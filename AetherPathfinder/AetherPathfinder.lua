@@ -135,6 +135,9 @@ local CATEGORIES = {
       words = { "transmogrif" } },
     { key = "barber",  label = "Barber",             color = { 0.95, 0.60, 0.75 }, on = true,
       words = { "barber" } },
+    -- Where to fish for your Fishing skill (user, Dec 6): built-in spots
+    -- for the skill range you're in, and pools you've come across.
+    { key = "fishing", label = "Fishing Spots",      color = { 0.30, 0.85, 0.95 }, on = true },
     { key = "supplies",label = "Your Profession Supplies", color = { 0.45, 0.85, 0.95 }, on = true,
       words = { "supplies", "supplier", "reagent" } },
     { key = "supplyall", label = "All Supplies & Reagents", color = { 0.45, 0.85, 0.95 }, on = false },
@@ -150,7 +153,7 @@ local CATEGORIES = {
 -- themselves when you learn or drop a profession. The rest (flight masters,
 -- mailboxes...) start from your last choice on any character.
 local AUTO_KEYS = { mytrainer = true, classpet = true, stable = true, ammo = true,
-                    weapons = true, prof = true, supplies = true }
+                    weapons = true, prof = true, supplies = true, fishing = true }
 local STABLE_CLASSES = { HUNTER = true }
 local AMMO_CLASSES = { HUNTER = true, WARRIOR = true, ROGUE = true }
 
@@ -287,6 +290,7 @@ local function Known()
     for _, prof in ipairs((me and me.professions) or {}) do
         for _, w in ipairs(PROF_WORDS[prof.key] or {}) do known.profs[#known.profs + 1] = w end
         known.any = true
+        if prof.key == "fishing" then known.fishing = prof.rank or 0 end
     end
     if GetNumSkillLines and GetSkillLineInfo then
         pcall(function()
@@ -339,6 +343,7 @@ local function AutoOn(key)
     if key == "mytrainer" or key == "weapons" then return true end
     if key == "classpet" or key == "stable" or key == "ammo" then return Fits(key) end
     if key == "prof" or key == "supplies" then return Known().any end
+    if key == "fishing" then return Known().fishing ~= nil end
     local cat = CATEGORY_BY_KEY and CATEGORY_BY_KEY[key]
     if db and db.filters and db.filters[key] ~= nil then return db.filters[key] and true or false end
     return cat and cat.on or false
@@ -395,6 +400,22 @@ local function MergeInto(target, source)
         target.mailboxes = target.mailboxes or {}
         for mapID, list in pairs(source.mailboxes) do
             if target.mailboxes[mapID] == nil and type(list) == "table" then target.mailboxes[mapID] = list end
+        end
+    end
+    if type(source.fishSpots) == "table" then          -- pools any character has seen
+        target.fishSpots = target.fishSpots or {}
+        for mapID, list in pairs(source.fishSpots) do
+            if type(list) == "table" then
+                local into = target.fishSpots[mapID] or {}
+                target.fishSpots[mapID] = into
+                for _, spot in ipairs(list) do
+                    local dup = false
+                    for _, have in ipairs(into) do
+                        if have[1] == spot[1] and have[2] == spot[2] then dup = true end
+                    end
+                    if not dup then into[#into + 1] = spot end
+                end
+            end
         end
     end
     if type(source.knownFlights) == "table" then
@@ -993,6 +1014,7 @@ end
 local TRACKING = "Interface\\Minimap\\Tracking\\"
 local ICONS = {
     transmog = { TRACKING .. "Transmogrifier", "Interface\\Icons\\INV_Enchant_ShardShadowfrostLarge", "Interface\\Icons\\INV_Misc_Gem_Variety_02" },
+    fishing  = { "Interface\\Icons\\Trade_Fishing", TRACKING .. "Profession" },
     barber   = { TRACKING .. "Barbershop", "Interface\\Icons\\INV_Misc_Comb_02", "Interface\\Icons\\INV_Misc_Comb_01" },
     flight   = { TRACKING .. "FlightMaster" },
     inn      = { TRACKING .. "Innkeeper" },
@@ -1163,6 +1185,93 @@ local EXTRA_NPCS = {
     [1416] = { { "Spellweaver Thaldris", "Transmogrifier", 1, 0.178, 0.605 } },  -- Dalaran, Alterac Mountains
 }
 local extraCache = {}
+
+-- Fishing spots by skill range: name, x, y, from skill, to skill. From the
+-- Forever fishing guides the user collected (Method, Wowhead, Warcraft
+-- Tavern, wow-professions; Dec 6, via a search summary, so spots are
+-- approximate). A spot shows while your Fishing skill is in its range.
+local FISH_SPOTS = {
+    [1429] = { { "Crystal Lake, Goldshire", 0.476, 0.623, 1, 75 } },                 -- Elwynn Forest
+    [1426] = { { "Iceflow Lake", 0.356, 0.404, 1, 75 } },                            -- Dun Morogh
+    [1438] = { { "Rut'theran Village", 0.559, 0.935, 1, 75 } },                      -- Teldrassil
+    [1411] = { { "South of Sen'jin Village", 0.532, 0.816, 1, 75 } },                -- Durotar
+    [1412] = { { "Stonebull Lake", 0.446, 0.606, 1, 75 } },                          -- Mulgore
+    [1420] = { { "Brightwater Lake", 0.672, 0.510, 1, 75 } },                        -- Tirisfal Glades
+    [1453] = { { "Stormwind", 0.550, 0.696, 75, 150 } },
+    [1455] = { { "Ironforge", 0.484, 0.064, 75, 150 } },
+    [1457] = { { "Darnassus", 0.476, 0.566, 75, 150 } },
+    [1454] = { { "Orgrimmar", 0.698, 0.296, 75, 150 } },
+    [1456] = { { "Thunder Bluff", 0.560, 0.468, 75, 150 } },
+    [1458] = { { "Undercity", 0.808, 0.312, 75, 150 } },
+    [1424] = { { "Southshore river", 0.504, 0.641, 75, 150 } },                      -- Hillsbrad Foothills
+    [1434] = { { "Booty Bay docks", 0.276, 0.770, 150, 225 },                        -- Stranglethorn Vale
+               { "Savage Coast (Blue Sailfin)", 0.295, 0.560, 225, 300 } },
+    [1443] = { { "Desolace coast", 0.226, 0.726, 150, 225 },                          -- Desolace
+               { "West coast (Sar'theris Striker)", 0.305, 0.525, 225, 300 } },
+    [1445] = { { "Nat Pagle's island", 0.586, 0.600, 150, 225 } },                    -- Dustwallow Marsh
+    [1444] = { { "Verdantis River (Feralas Ahi)", 0.635, 0.536, 225, 300 } },        -- Feralas
+    [1435] = { { "East coast (Misty Reed Mahi-Mahi)", 0.940, 0.520, 225, 300 } },    -- Swamp of Sorrows
+    [1446] = { { "Lost Rigger Cove (wreckage pools)", 0.680, 0.410, 300, 9999 } },   -- Tanaris
+}
+local fishCache = {}
+
+-- Pools you hover (any character): remembered where you stood, which is
+-- close enough to find them again.
+local POOL_WORDS = { "school", "debris", "wreckage", "flotsam", "swarm", "whimsyfin" }
+local FISH_SAME = 40   -- yards: closer than this is the same pool
+local function LearnPool(name)
+    if not db or type(name) ~= "string" then return end
+    local s = name:lower()
+    local isPool = false
+    for _, w in ipairs(POOL_WORDS) do if s:find(w, 1, true) then isPool = true end end
+    if not isPool then return end
+    local mapID, x, y = GetPlayerSpot()
+    if not mapID then return end
+    db.fishSpots = db.fishSpots or {}
+    local list = db.fishSpots[mapID] or {}
+    for _, spot in ipairs(list) do
+        if YardsApart(mapID, x, y, spot[1], spot[2]) < FISH_SAME then return end
+    end
+    list[#list + 1] = { x, y, name }
+    db.fishSpots[mapID] = list
+    pinsDirty = true
+end
+if GameTooltip and GameTooltip.HookScript then
+    GameTooltip:HookScript("OnShow", function(tip)
+        if InCombatLockdown() or (tip.GetUnit and tip:GetUnit()) then return end
+        local line = _G.GameTooltipTextLeft1
+        local text = line and line:GetText()
+        if Readable(text) then pcall(LearnPool, text) end
+    end)
+end
+
+local function ForEachFishingSpot(mapID, fn)
+    if not db or not mapID or not Shown("fishing") then return end
+    local skill = Known().fishing
+    if not skill then return end
+    for _, e in ipairs(FISH_SPOTS[mapID] or {}) do
+        if skill >= e[4] and skill < e[5] then
+            local obj = fishCache[e]
+            if not obj then
+                obj = { id = "fish:" .. e[1], name = e[1], x = e[2], y = e[3], exact = true, seed = true, faction = 3,
+                        sub = e[5] >= 9999 and ("Fishing " .. e[4] .. "+") or ("Fishing " .. e[4] .. "-" .. e[5]),
+                        cats = { fishing = true } }
+                fishCache[e] = obj
+            end
+            fn(obj)
+        end
+    end
+    for i, spot in ipairs((db.fishSpots or {})[mapID] or {}) do
+        local key = mapID .. ":" .. i
+        local obj = fishCache[key]
+        if not obj or obj.x ~= spot[1] then
+            obj = { id = "pool:" .. key, name = spot[3] or "Fishing pool", sub = "Fishing pool (seen before)",
+                    x = spot[1], y = spot[2], exact = false, faction = 3, cats = { fishing = true } }
+            fishCache[key] = obj
+        end
+        fn(obj)
+    end
+end
 local mailCache = setmetatable({}, { __mode = "k" })   -- mailbox entry -> pin object
 
 local function HasFlag(flags, bit)
@@ -1236,6 +1345,7 @@ local function ForEachNPC(mapID, fn)
             end
         end
     end
+    ForEachFishingSpot(mapID, fn)
     local extra = db and db.useSeed and mapID and EXTRA_NPCS[mapID]
     if extra then
         local mine = MyFactionCode()
@@ -2032,6 +2142,7 @@ AetherPathfinder_API = {
     AllTypes       = function() return db and db.allTypes and true or false end,
     SetAllTypes    = function(v) if db then db.allTypes = v and true or nil; pinsDirty = true end end,
     ForgetKnown    = function() ForgetKnown(); pinsDirty = true end,
+    LearnPool      = LearnPool,
     SetClassChoice = SetClassChoice,
     LabelFor       = function(key) return CATEGORY_BY_KEY[key] and LabelFor(CATEGORY_BY_KEY[key]) or key end,
     Refresh        = function() pinsDirty = true; rebuildIn = 0 end,

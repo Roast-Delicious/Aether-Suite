@@ -128,6 +128,7 @@ BUILDERS.Character = function(p)
             weapons = "Weapon masters who teach a weapon your class can use and you haven't learned. They drop off as you learn.",
             prof = "Trainers for the professions you have. Auto is on once you have one.",
             supplies = "Supply vendors for the professions you have.",
+            fishing = "Where to fish for your Fishing skill: spots for the skill range you're in, and pools you've come across. Auto is on once you have Fishing.",
         }
         for _, cat in ipairs(pf.CATEGORIES) do
             if cat.auto and (pf.Fits(cat.key) or pf.AllTypes()) then
