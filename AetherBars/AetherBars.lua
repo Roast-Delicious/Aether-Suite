@@ -1344,6 +1344,12 @@ local NEAR = 14         -- bars closer than this share one panel
 local ALIGN = 20        -- ...if their edges line up within this (so blocks stay rectangles)
 local CORNER_NEAR = 2   -- a gold corner hides only when another panel is this close
 local GEM_NEAR = 8      -- the gem moves up when a panel sits this close above it
+local HELD_BARS = { PetActionButton = true, StanceButton = true }   -- the game hides these for a while
+
+-- You changed the layout yourself: forget where the hidden bars were.
+local function ForgetHeldBars()
+    if db then db.heldBars = {} end
+end
 
 -- Everything inside a panel is measured in whole screen pixels (the panel is
 -- scaled so 1 unit = 1 pixel), so lines, corners and the gem always meet
@@ -1494,10 +1500,26 @@ local function LayoutTrims()
     local uiScale = UIParent:GetEffectiveScale()
     local px, m = PixelInfo()
     local items = {}
+    -- Bars the game hides for a while (the pet bar during a flight, while
+    -- your pet is dismissed or dead, on a vehicle; the stance bar): their
+    -- last spot is remembered (per character), and while they're hidden it
+    -- still counts for the block AetherChat and AetherMeter fit beside, so
+    -- those keep their size. No panel is drawn for it. Forgotten when you
+    -- change the layout yourself (Edit Mode, Align).
+    if type(db.heldBars) ~= "table" then db.heldBars = {} end
+    local ghosts = {}
     if db.trim then
         for gi, list in ipairs(groups) do
             local rect = BoundsOf(list, uiScale)
             if rect then items[#items + 1] = { rect = rect, gi = gi, main = list.prefix == "ActionButton" } end
+            if list.prefix and HELD_BARS[list.prefix] then
+                if rect then
+                    db.heldBars[list.prefix] = { rect.l, rect.r, rect.t, rect.b }
+                else
+                    local h = db.heldBars[list.prefix]
+                    if type(h) == "table" and h[4] then ghosts[#ghosts + 1] = { l = h[1], r = h[2], t = h[3], b = h[4] } end
+                end
+            end
         end
         for _, list in ipairs({ BagButtonList(), MicroButtonList() }) do
             local rect = BoundsOf(list, uiScale)
@@ -1596,13 +1618,18 @@ local function LayoutTrims()
     for _, A in ipairs(blocks) do
         for _, mb in ipairs(A.members) do if mb.main then start = A end end
     end
+    local all = {}
+    for _, A in ipairs(blocks) do all[#all + 1] = A end
+    for _, g in ipairs(ghosts) do
+        all[#all + 1] = { L = g.l - pad, R = g.r + pad, T = g.t + pad, B = g.b - pad }
+    end
     local rects = {}
     if start then
         inBlock[start] = true
         local grew = true
         while grew do
             grew = false
-            for _, A in ipairs(blocks) do
+            for _, A in ipairs(all) do
                 if not inBlock[A] then
                     for B in pairs(inBlock) do
                         local dx = math.max(0, math.max(A.L, B.L) - math.min(A.R, B.R))
@@ -1612,7 +1639,7 @@ local function LayoutTrims()
                 end
             end
         end
-        for _, A in ipairs(blocks) do
+        for _, A in ipairs(all) do
             if inBlock[A] then rects[#rects + 1] = { L = A.L, R = A.R, B = A.B, T = A.T } end
         end
     end
@@ -1891,6 +1918,7 @@ end
 
 local function DoAlign(arg)
     if InCombatLockdown() then Print("Bars can't be moved in combat. Try again after the fight."); return end
+    db.heldBars = {}     -- you changed the layout: forget where hidden bars were
     db.align = db.align or {}
     if arg == "undo" then
         local undo = db.alignUndo
@@ -2357,6 +2385,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
             end)
             em:HookScript("OnHide", function()
                 alignSuspended = false
+                ForgetHeldBars()
                 if dragged then ReleaseAlign() else ApplyAlign() end
                 MatchUtilitySizes(); LayoutTrims()
             end)

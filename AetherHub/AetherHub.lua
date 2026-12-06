@@ -753,7 +753,7 @@ end
 -- settings (the Hub loads first: every Aether addon lists it in OptionalDeps).
 -- Learned data, waypoints, quest memory and tracker pins are never copied.
 local COPY = {
-    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true } },
+    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true, heldBars = true } },
     { addon = "AetherMeter",      vars = { "AetherMeterDB", "AetherMeterCharDB" } },
     { addon = "AetherCoords",     vars = { "AetherCoordsDB", "AetherCoordsCharDB" },         skip = { waypoints = true } },
     { addon = "AetherMarks",      vars = { "AetherMarksDB", "AetherMarksCharDB" },           skip = { learned = true, savedCVars = true } },
