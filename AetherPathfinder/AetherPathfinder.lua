@@ -1309,6 +1309,21 @@ local function ForEachFishingSpot(mapID, fn)
             fn(obj)
         end
     end
+    -- pool spots from the Classic spawn data (AetherPathfinder_Fish.lua): shown
+    -- whenever the zone isn't too hard (user Dec 7: none showed in Westfall)
+    if state ~= "gray" then
+        for i, e in ipairs((AetherPathfinder_FishPools or {})[mapID] or {}) do
+            local obj = fishCache[e]
+            if not obj then
+                obj = { id = "fishpool:" .. mapID .. ":" .. i, name = e[1], x = e[2], y = e[3], exact = false, seed = true,
+                        faction = 3, cats = { fishing = true },
+                        sub = e[6] == "forever" and "Caught here in WoW Forever" or ("Fishing pools spawn here (" .. e[4] .. " spots)") }
+                fishCache[e] = obj
+            end
+            obj.dim = dim
+            fn(obj)
+        end
+    end
     for i, spot in ipairs((db.fishSpots or {})[mapID] or {}) do
         local key = mapID .. ":" .. i
         local obj = fishCache[key]

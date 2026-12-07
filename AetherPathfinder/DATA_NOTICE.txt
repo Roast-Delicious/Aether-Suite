@@ -8,3 +8,13 @@ that some historic contributors have not formally agreed to it (see QuestieDB's
 LICENSE.md). This copy is for personal use. If you share AetherPathfinder publicly,
 keep this notice, release it under GPLv3, and read QuestieDB's LICENSE.md first.
 "Questie" is the Questie team's name and is not used to name this addon.
+
+AetherPathfinder_Fish.lua holds fishing pool spots grouped from the spawn points
+of the Classic pool objects in pfQuest's vanilla database
+(https://github.com/shagu/pfQuest, MIT license; its vanilla data comes from the
+VMaNGOS project), cross-checked against GatherMate2 Classic data. Made by
+tools/gen_fish_pools.py.
+Zones the Classic data doesn't cover (Riverglades, Mount Hyjal, the Plaguelands,
+the Hinterlands, Swamp of Sorrows, Felwood, Un'Goro, Moonglade, Redridge) use
+where each pool fish is caught in WoW Forever, from the Fishing layer of
+Wowhead's Forever world map (https://www.wowhead.com/forever/world-map).
