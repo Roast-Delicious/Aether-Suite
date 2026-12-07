@@ -4290,3 +4290,16 @@ changes).
   * Installed straight into the AddOns folder (no zip), if access allowed.
   * Ask in game: the tabs' look and fit, a real inn being learned, the
     "ready in" countdown, picking a tab mid-trip.
+- Dec 7 15:31 USER (screenshot + phone photo 15:36): the interact cursor
+  (Blizzard's gold gear over a fishing bobber, herbs, mailboxes) gets lost;
+  wants our style, gold that stands out on dark AND bright ground. Research:
+  SetCursor has no effect over WorldFrame (warcraft.wiki.gg API:SetCursor;
+  BetterSetCursor: "no known workaround"), so the gear itself can't be
+  replaced; the hardware cursor draws above all frames, so a BACKING under
+  it works. Plan: when the mouse is over WorldFrame and GameTooltip shows a
+  world object (no mouseover unit), a small frame follows the cursor
+  (GetCursorPosition, only while shown). MOCKUP mock/interact_cursor.py
+  (the real cursor cut from the user's photo; dark water, bright grass from
+  their screenshot, a light snow/sand stand-in): A navy disc + gold ring (MY
+  PICK), B navy disc + blue edge, C dark soft shadow, D gold ring + navy
+  outline, no fill. Awaiting pick; nothing built.
