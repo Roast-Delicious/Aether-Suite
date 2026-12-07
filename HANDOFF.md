@@ -4166,7 +4166,7 @@ changes).
   * Tests: skins_resize_dec7_test (17), round_dec3 grip check updated.
 - Installed Dec 7 ~06:55 (md5 match): Skins 1.22.0, Hub 1.35.4, Macros 1.0.1,
   README/Reference.
-- FEATURE READY, NOT SHIPPED (Dec 7 06:34 user: fishing pins "don't show me
+- RELEASE Pathfinder 1.16.1 (Dec 7 06:39 "go"; was ready, 06:34 user: fishing pins "don't show me
   the fishing levels ... I don't have that memorized"; waiting for go):
   branch fishing-levels, Pathfinder 1.16.1. npc.lines (extra tooltip lines)
   and npc.source (replaces "Built-in location (QuestieDB)") in
