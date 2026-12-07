@@ -4023,3 +4023,14 @@ changes).
   from /mnt/user-data/outputs with expectedMtimeMs, re-check md5/version.
   No AetherAddons.zip unless the user asks or the PC can't be reached.
   Installed AetherPathfinder 1.15.0 this way (all 12 addons now current).
+
+- BUG FIX READY, NOT SHIPPED (Dec 6, 18:54; waiting for go): branch
+  frames-portrait-strata, AetherFrames 1.17.1. User screenshot: the target's
+  3D head showed through the Transmogrify window. TransmogFrame
+  (PortraitFrameTemplate, toplevel, no strata = MEDIUM) and our unit frames
+  were both MEDIUM; a PlayerModel ignores frame levels in its strata, so
+  only the model poked through. Build() now SetFrameStrata("LOW") (Blizzard's
+  PlayerFrame/TargetFrame are LOW too); children follow. Test
+  frames_strata_test (5 fails on 1.17.0). On build: README/Reference version
+  table. Watch: AetherBars micro portrait (PlayerModel, MEDIUM) could do the
+  same under a window; not seen yet.

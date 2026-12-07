@@ -259,6 +259,10 @@ end
 -- textInset (text start from the ring's center), padRight.
 local function Build(name, spec)
     local f = CreateFrame("Button", name, UIParent, "SecureUnitButtonTemplate")
+    -- LOW strata, like Blizzard's own unit frames: windows (MEDIUM) then cover
+    -- the whole frame. A 3D model ignores frame levels inside its strata, so
+    -- in MEDIUM the portrait's head showed through windows (transmog, Dec 6).
+    f:SetFrameStrata("LOW")
     f:SetFrameLevel(f:GetFrameLevel() + 3)   -- room below for the 3D portrait's layers
     f.unit, f.mirror, f.spec = spec.unit, spec.mirror, spec
     f.soft = {}
