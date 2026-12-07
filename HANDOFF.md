@@ -4183,3 +4183,11 @@ changes).
   Wowhead Forever catch spots (any fish): Stormwind 6, Orgrimmar 2, Thunder
   Bluff 3, Darnassus 6 (WOWHEAD table). Ironforge/Undercity aren't on
   Wowhead's map: they keep the built-in spot (still on the trainer).
+- FIX READY, NOT SHIPPED (Dec 7 06:56 user video "macro code window
+  disappears", refs/macro_resize_textbox_src.png): branch macro-textbox,
+  Skins 1.22.1. Blizzard's MacroFrameTextBackground (TooltipBackdropTemplate
+  322x95, TOPLEFT 6,-289 of MacroFrame) didn't move with the text: on a
+  taller window it sat behind the macro slots (the lines between slots) and
+  the text had no box. LAYOUT.MacroFrame now places it at -289-dh, width
+  322+dw; MacroHorizontalBarLeft width 256+dw. Resize itself worked in game
+  (9 columns seen). skins_resize_dec7_test +1.
