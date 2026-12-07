@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 6, 2026 (19:07)
+Last updated: December 7, 2026 (05:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -50,6 +50,9 @@ AETHERHUB, TAB BY TAB
     Meter: show it, where it sits (Beside Bars, Free, or Free, Locked),
       DPS and HPS. More options: two windows, Preview Meter.
     XP bar: Size (width and height).
+    Macros: everything under More options: the From Spell... button,
+      saving new macros as General or Character, starting each macro
+      with #showtooltip, Open From Spell.
 
   Unit Frames
     Frames: yours, party, target of target, buffs, Line Up Frames.
@@ -1172,3 +1175,38 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     one line each), /skins sizes (every resized window back to normal)
     and /skins defaults. Both switches are also on AetherHub's Window
     Look page (/hub skins), and its Skins report on Help & Debug.
+
+
+AetherMacros - macros made from your spells               /amacros
+  Blizzard's macro window can't start a macro from a spell. AetherMacros
+  adds a From Spell... button to it (/macro), between Delete and New.
+  - Click it and a panel opens beside the window: search your spells,
+    pick one, then pick a recipe. The preview shows the macro, and you
+    can edit it before saving (it counts to 255 characters).
+  - Recipes (only the ones that fit your class show):
+      Plain cast: /cast with no rank, so it always casts your highest
+        rank, even after you train a new one.
+      Stop current cast first: /stopcasting, then the spell. For
+        instant spells only, because a second press would cancel a
+        spell with a cast time.
+      Keep Auto Shot on (hunters): the spell, then Auto Shot.
+      Then keep wanding (wand users): the spell, then your wand. For
+        instant spells.
+      Mouseover, else target: casts on whatever is under your mouse,
+        or on your target if nothing is.
+      Send pet + cast (hunters and warlocks): your pet attacks, and the
+        spell goes off.
+      Alt = on yourself (helpful spells): hold Alt to cast it on
+        yourself.
+    A recipe that doesn't suit the picked spell is grayed out.
+  - Save as General (all your characters) or Character (this one only),
+    then click Create, or Create + Pick Up to put the macro on your
+    cursor, ready to drop on a bar. It opens in the macro window, named
+    after the spell, with the question-mark icon (so it shows the
+    spell's own icon). Rename it there with Change Name/Icon.
+  - Macros can't be made during combat, and WoW allows 120 general and
+    18 character macros. AetherMacros says so when either stops it.
+  - Commands: /amacros on|off (the button), /amacros general|character,
+    /amacros tooltip on|off, /amacros show (opens the macro window with
+    the panel) and /amacros defaults. All are on AetherHub's Action Bar
+    Area page, under Macros.

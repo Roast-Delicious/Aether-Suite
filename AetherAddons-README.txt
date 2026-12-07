@@ -1,19 +1,20 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 6, 2026 (19:07)
+Last updated: December 7, 2026 (05:40)
 
-Aether is a set of twelve addons for World of Warcraft: Forever that share
-one look and one settings window. You get a damage meter, cleaner action
-bars, coordinates and waypoints, service NPCs on your maps, quest and rare
-mob highlights, item details, a quest route planner, tidy bags, a fitted
-chat, new unit frames, and an Aether look for Blizzard's windows.
+Aether is a set of thirteen addons for World of Warcraft: Forever that
+share one look and one settings window. You get a damage meter, cleaner
+action bars, coordinates and waypoints, service NPCs on your maps, quest
+and rare mob highlights, item details, a quest route planner, tidy bags,
+a fitted chat, new unit frames, macros made from your spells, and an
+Aether look for Blizzard's windows.
 
 You only need to remember one command: /hub. It opens AetherHub, where
 every setting lives.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.35.2    The settings window. The other addons
+  AetherHub          1.35.3    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.13   Damage and healing meter
   AetherBars         1.16.3    Clean action bars, a cooldown glow, and
@@ -32,8 +33,9 @@ every setting lives.
   AetherChat         1.1.2     Chat with the Aether look, fitted beside
                                your bars
   AetherFrames       1.17.1    Player, pet, target and party frames
-  AetherSkins        1.21.3    The Aether look for Blizzard's windows
+  AetherSkins        1.21.4    The Aether look for Blizzard's windows
                                and the minimap
+  AetherMacros       1.0.0     Makes a macro from one of your spells
 
 Two more files come with this one:
   - AetherAddons-Reference.txt: every addon in detail, with all its
@@ -45,7 +47,7 @@ Two more files come with this one:
 INSTALL
 -------
 1. Close WoW.
-2. Open AetherAddons.zip and copy the twelve Aether folders into your
+2. Open AetherAddons.zip and copy the thirteen Aether folders into your
    WoW Forever AddOns folder. It's usually:
        C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
 3. Check that the folders sit directly in AddOns, not inside another
@@ -88,6 +90,8 @@ what you'll notice.
     need it, which professions use it, or that it's safe to sell.
   - Blizzard's windows (spellbook, character, and others) get the
     Aether look.
+  - The macro window (/macro) has a From Spell... button: pick one of
+    your spells and a recipe, and it writes the macro for you.
 
 Don't like something? Open /hub, find it, and untick it. Changes apply
 right away.
@@ -106,7 +110,8 @@ setting for a short explanation.
   Your Character    You, live in your gear; your professions; and
                     everything that follows your class and
                     professions
-  Action Bar Area   Bars, their panels, the XP bar, chat and the meter
+  Action Bar Area   Bars, their panels, the XP bar, chat, the meter and
+                    macros
   Unit Frames       Your, your pet's, your target's and your party's
                     frames
   Map & Waypoints   Coordinates, waypoints and which NPCs show on your

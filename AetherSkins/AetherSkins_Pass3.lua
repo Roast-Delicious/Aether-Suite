@@ -255,7 +255,9 @@ local CREST = { WorldMapFrame = "gl_map", SocialUIFrame = "gl_friends", FriendsF
     -- Auction House: coin sack since Nov 28 (user 11:19, D of mock/bank_tab.py)
     BankFrame = "gl_vault", AuctionHouseFrame = "gl_coinsack", AuctionFrame = "gl_coinsack",
     -- Books, letters and plaques: an open book (user Nov 28 21:58, C of mock/itemtext_crest.py)
-    ItemTextFrame = "gl_openbook" }
+    ItemTextFrame = "gl_openbook",
+    -- Macros: a slash, for slash commands (user Dec 7 05:10, A of mock/macro_crest.py)
+    MacroFrame = "gl_slash" }
 local crestParts = weak()
 local COLL_PAGES = { { "MountJournal", "cl_mount" }, { "PetJournal", "cl_pet" }, { "ToyBox", "cl_toy" },
     { "HeirloomsJournal", "cl_heirloom" }, { "WardrobeCollectionFrame", "cl_appearance" } }

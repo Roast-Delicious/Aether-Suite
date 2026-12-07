@@ -422,7 +422,30 @@ BUILDERS.ActionBar = function(p)
                 "How tall the XP bar is.")
         end, "Size")
     end
-    AddDefaults(p, "Action Bar Area", { "AetherBars", "AetherChat", "AetherMeter" }, { "panels" }, function()
+    AddBand(p, "Macros", "AetherMacros")
+    if Need(p, "AetherMacros") then
+        local function db() return AetherMacrosDB or {} end
+        -- all folded: the Action Bar page is at its 14 showing controls (fold rule, Nov 30)
+        AddMore(p, "macros", 4, function()
+            AddCheck(p, "From Spell... button in the macro window",
+                function() return db().enabled ~= false end,
+                function(v) Run("AETHERMACROS", v and "on" or "off") end, nil, nil, nil,
+                "Pick one of your spells and a recipe, and it writes the macro for you. Open it with /macro.")
+            AddChoice(p, "Save new macros as", { { "general", "General" }, { "character", "Character" } },
+                function() return db().saveTo or "general" end,
+                function(v) Run("AETHERMACROS", v) end,
+                "General macros work on all your characters; character macros only on this one.")
+            AddCheck(p, "Start each macro with #showtooltip",
+                function() return db().tooltip ~= false end,
+                function(v) Run("AETHERMACROS", "tooltip " .. (v and "on" or "off")) end, nil, nil, nil,
+                "The macro's button then shows the spell's icon and tooltip.")
+            AddButtons(p, {
+                { "Open From Spell", function() Run("AETHERMACROS", "show") end, "Opens the macro window with the From Spell panel." },
+            })
+        end)
+    end
+    AddDefaults(p, "Action Bar Area", { "AetherBars", "AetherChat", "AetherMeter", "AetherMacros" }, { "panels" }, function()
+        if IsLoaded("AetherMacros") then Run("AETHERMACROS", "defaults") end
         if IsLoaded("AetherBars") then Run("AETHERBARS", "reset") end
         if IsLoaded("AetherChat") then Run("AETHERCHAT", "reset") end
         if IsLoaded("AetherMeter") then Run("AETHERMETER", "defaults") end

@@ -4056,3 +4056,28 @@ changes).
 - Dec 7 05:06 USER picked AetherMacros option 1 ("From Spell..." in the
   bottom row's gap) with the docked picker as mocked. Design only, NOT a go.
   Crest pick (A-D) still open.
+
+- RELEASE AetherMacros 1.0.0 + AetherSkins 1.21.4 + AetherHub 1.35.3
+  (Dec 7, 05:10 "A. Go"):
+  * Skins: CREST.MacroFrame = gl_slash (AetherHub/Media/gl_slash.tga,
+    tools/gen_macro_crest.py from mock/macro_crest.py A). skins_pass2_test.
+  * NEW AetherMacros (13th addon): AetherButton "AetherMacrosFromSpell" on
+    MacroFrame BOTTOMLEFT +88,+4, 84x22 (gap between Delete and New; Blizzard
+    XML: Delete BOTTOMLEFT 4, New BOTTOMRIGHT -82, 80 wide, frame 338x424).
+    Picker AetherMacrosPicker docked TOPRIGHT +8: search (SearchBoxTemplate),
+    5-row list (C_SpellBook skill lines, spells only, no passives/off-spec,
+    one per name = highest "Rank N" subtext), RECIPES (plain, stop, autoshot
+    [knows Auto Shot], wand [knows Shoot, not hunters], mouseover, pet
+    [HUNTER/WARLOCK/HasPetUI], self) max 6 rows, gray when r.ok(spell) is
+    false; editable preview (255, counter); General/Character (db.saveTo);
+    Create / Create + Pick Up -> CreateMacro(name<=16 bytes, 134400, body,
+    perChar) after MacroFrame:SaveMacro, then ChangeTab/Update/SelectMacro,
+    PickupMacro. Combat and full-macro checks print why. /amacros on|off|
+    general|character|tooltip on|off|show|defaults. AetherMacrosDB.
+    tools/macros_test.py (32 checks).
+  * Hub: ADDONS + AetherMacros; Action Bar Area side "Bars, Chat, Meter,
+    Macros"; band Macros, all under More options (4) because the page is at
+    its 14 showing controls (hub_fold_test). hub_pages_test sub-line updated.
+  * Check in game: Forever's C_SpellBook/ranks (Rank subtext), the button's
+    fit in the gap, SearchBoxTemplate look, ChangeTab/SelectMacro after
+    Create, the slash crest.

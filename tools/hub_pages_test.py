@@ -62,7 +62,7 @@ function TOGGLE(label) local cb = CHECKBOX(label); if not cb then return false e
 texts = list(L.eval('ALLTEXT').values())
 for t in ["Your Character", "Action Bar Area", "Unit Frames", "Map & Waypoints", "Quests & Mobs", "Bags & Items", "Window Look", "Help & Debug"]:
     check(t in texts, "tab: " + t)
-for t in ["Bars, Chat, Meter, XP bar", "Coords, Pathfinder", "Ledger, Marks", "Pack, ItemID", "Skins, minimap"]:
+for t in ["Bars, Chat, Meter, Macros", "Coords, Pathfinder", "Ledger, Marks", "Pack, ItemID", "Skins, minimap"]:
     check(t in texts, "tab sub-line: " + t)
 check(not any(isinstance(t, str) and "hit an error" in t for t in texts), "every page builds without an error")
 check("Unlock to Move" in texts and "Reset Positions..." in texts and "Reload UI" not in texts, "footer: Unlock to Move, Reset Positions..., no Reload UI button (Forever blocks addon reloads)")

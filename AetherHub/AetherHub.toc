@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: AetherHub
-## Notes: One window for the options of AetherMeter, AetherBars, AetherCoords, AetherPathfinder, AetherMarks, AetherItemID, AetherLedger, AetherPack, AetherChat and AetherFrames.
+## Notes: One window for the options of every Aether addon.
 ## Author: Aether
 ## IconTexture: Interface\Icons\Spell_Arcane_Arcane02
 ## AddonCompartmentFunc: AetherHub_OnCompartmentClick
-## Version: 1.35.2
+## Version: 1.35.3
 ## SavedVariables: AetherHubDB, AetherHubCharsDB
 ## SavedVariablesPerCharacter: AetherHubCharDB
 

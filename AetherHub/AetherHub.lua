@@ -1984,10 +1984,10 @@ end
 -- still work as a backup. Each page is split into bands (navy strip, gold
 -- name, the addon it belongs to on the right).
 
-local ADDONS = { "AetherMeter", "AetherBars", "AetherCoords", "AetherPathfinder", "AetherMarks", "AetherItemID", "AetherLedger", "AetherPack", "AetherChat", "AetherFrames", "AetherSkins" }
+local ADDONS = { "AetherMeter", "AetherBars", "AetherCoords", "AetherPathfinder", "AetherMarks", "AetherItemID", "AetherLedger", "AetherPack", "AetherChat", "AetherFrames", "AetherSkins", "AetherMacros" }
 local PAGES = {
     { key = "Character", title = "Your Character",  side = "Class, professions",        info = "Who you're playing, and the options that follow its class and professions" },
-    { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, XP bar", info = "Your bars, chat, meter and XP bar" },
+    { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, Macros", info = "Your bars, chat, meter, XP bar and macros" },
     { key = "Frames",    title = "Unit Frames",     side = "Frames",                    info = "You, your pet, your target and your party" },
     { key = "Map",       title = "Map & Waypoints", side = "Coords, Pathfinder",        info = "Coordinates, waypoints and NPCs on your maps" },
     { key = "Quests",    title = "Quests & Mobs",   side = "Ledger, Marks",             info = "Your professions, where to quest, your tracker, and mob names" },
@@ -2000,7 +2000,7 @@ for _, pg in ipairs(PAGES) do PAGE_ORDER[#PAGE_ORDER + 1] = pg.key; PAGE_BY_KEY[
 -- old page names (saved lastPage, other addons' links) -> the new page
 local OLD_PAGE = {
     Appearance = "ActionBar", Fading = "ActionBar", Layout = "ActionBar",
-    AetherMeter = "ActionBar", AetherBars = "ActionBar", AetherChat = "ActionBar",
+    AetherMeter = "ActionBar", AetherBars = "ActionBar", AetherChat = "ActionBar", AetherMacros = "ActionBar",
     AetherFrames = "Frames", AetherCoords = "Map", AetherPathfinder = "Map",
     AetherLedger = "Quests", AetherMarks = "Quests", AetherPack = "Bags", AetherItemID = "Bags",
     AetherSkins = "Look",
