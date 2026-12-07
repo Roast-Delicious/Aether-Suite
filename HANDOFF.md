@@ -4053,3 +4053,6 @@ changes).
   right: search, spell list with rank, recipes (cast-time spells gray out
   "Stop current cast first"; hunters get "Keep Auto Shot on"), editable
   preview + counter, General/Character, Create / Create + Pick Up.
+- Dec 7 05:06 USER picked AetherMacros option 1 ("From Spell..." in the
+  bottom row's gap) with the docked picker as mocked. Design only, NOT a go.
+  Crest pick (A-D) still open.
