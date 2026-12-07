@@ -1067,7 +1067,14 @@ LAYOUT.MacroFrame = function(win, dw, dh)
     local sel = T(win, "MacroSelector")
     if sel and sel.SetSize then sel:SetSize(319 + dw, 146 + dh) end
     Place(_G.MacroHorizontalBarLeft, "TOPLEFT", win, "TOPLEFT", 2, -210 - dh)
+    if _G.MacroHorizontalBarLeft and _G.MacroHorizontalBarLeft.SetWidth then _G.MacroHorizontalBarLeft:SetWidth(256 + dw) end
     Place(_G.MacroFrameSelectedMacroBackground, "TOPLEFT", win, "TOPLEFT", 5, -218 - dh)
+    -- the box behind the macro text is pinned to the window's top: it moves
+    -- with the text (user Dec 7 06:56 video: it stayed behind the macro slots,
+    -- so the text box seemed to disappear)
+    local tb = _G.MacroFrameTextBackground
+    Place(tb, "TOPLEFT", win, "TOPLEFT", 6, -289 - dh)
+    if tb and tb.SetWidth then tb:SetWidth(322 + dw) end
     for _, n in ipairs({ "MacroFrameScrollFrame", "MacroFrameText", "MacroFrameTextButton" }) do
         local f = _G[n]
         if f and f.SetWidth then f:SetWidth(286 + dw) end

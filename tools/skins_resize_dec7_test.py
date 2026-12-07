@@ -48,6 +48,7 @@ end
 MacroFrame = New("Frame", "MacroFrame"); MacroFrame.l, MacroFrame.b, MacroFrame.w, MacroFrame.h = 100, 300, 338, 424
 MacroFrame.MacroSelector = NewSel(6, 13); MacroFrame.MacroSelector.w, MacroFrame.MacroSelector.h = 319, 146
 for _, n in ipairs({"MacroHorizontalBarLeft", "MacroFrameSelectedMacroBackground"}) do _G[n] = New("Texture", n) end
+MacroFrameTextBackground = New("Frame", "MacroFrameTextBackground"); MacroFrameTextBackground.w = 322
 for _, n in ipairs({"MacroFrameScrollFrame", "MacroFrameText", "MacroFrameTextButton"}) do _G[n] = New("Frame", n); _G[n].w = 286 end
 UIPanelWindows = { MacroFrame = {} }
 MacroPopupFrame = New("Frame", "MacroPopupFrame"); MacroPopupFrame.l, MacroPopupFrame.b, MacroPopupFrame.w, MacroPopupFrame.h = 438, 229, 525, 495
@@ -71,12 +72,13 @@ check("macro window: bigger box, text size untouched", E('MacroFrame.w') == 436 
 check("macro slots take the room", E('MacroFrame.MacroSelector.w') == 417 and E('MacroFrame.MacroSelector.h') == 266)
 check("two more macro columns (6 -> 8), grid refreshed", E('MacroFrame.MacroSelector.customStride') == 8 and E('MacroFrame.MacroSelector.view.stride') == 8 and E('MacroFrame.MacroSelector.updates') >= 1)
 check("selected macro and its text move down with the bottom", E('MacroFrameSelectedMacroBackground.pt[5]') == -338 and E('MacroHorizontalBarLeft.pt[5]') == -330)
+check("the box behind the macro text moves and widens with it (user Dec 7 06:56)", E('MacroFrameTextBackground.pt[5]') == -409 and E('MacroFrameTextBackground.w') == 420)
 check("macro text box gets the new width", E('MacroFrameScrollFrame.w') == 384 and E('MacroFrameText.w') == 384 and E('MacroFrameTextButton.w') == 384)
 check("Blizzard places the macro window itself (not re-anchored)", E('MacroFrame.pt') is None)
 check("size saved", E('AetherSkinsDB.size.MacroFrame[1]') == 436)
 L.execute('GM.scripts.OnClick()')
 check("right-click: back to Blizzard's size, 6 columns, parts back in place",
-      E('MacroFrame.w') == 338 and E('MacroFrame.MacroSelector.customStride') == 6 and E('MacroFrameSelectedMacroBackground.pt[5]') == -218 and E('MacroFrameText.w') == 286)
+      E('MacroFrame.w') == 338 and E('MacroFrame.MacroSelector.customStride') == 6 and E('MacroFrameSelectedMacroBackground.pt[5]') == -218 and E('MacroFrameText.w') == 286 and E('MacroFrameTextBackground.pt[5]') == -289)
 # icon picker: 140 wider = 3 more columns of 36+10
 L.execute('CURSOR = {0, 0}; GP.scripts.OnMouseDown(GP, "LeftButton"); CURSOR = {140, -100}; GP.scripts.OnUpdate(); GP.scripts.OnMouseUp(GP)')
 check("icon picker: bigger, more icons per row (10 -> 13)", E('MacroPopupFrame.w') == 665 and E('MacroPopupFrame.IconSelector.customStride') == 13)
