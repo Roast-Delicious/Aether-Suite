@@ -4223,3 +4223,14 @@ changes).
   "tone"). /mc levels on|off; Hub 1.35.5 check "Zone levels on the
   continent map" (Map & Waypoints). Test tools/coords_axes_test.py. Docs
   updated (and wrapped a 1.16.1 Reference line over 74 chars).
+- Dec 7 14:32 USER picked for the Hearthstone in directions (A; DESIGN,
+  NOT BUILT, needs the go): (1) suggest it any time, even on cooldown ("I
+  can decide to wait for the stone cooldown"); (2) suggest it where it
+  makes sense, and offer an alternate route that's selectable. My reading,
+  told the user: hearth route = cast 10 s + load + walk/fly from the bind
+  spot (from GetBindLocation matched to an innkeeper), compared without
+  the wait; the hearth step shows "Ready" or "Ready in N min". The window
+  shows the route it picked plus the other one (hearth or no hearth) with
+  both times; click to switch. Default = fastest counting the cooldown
+  wait. Offered a mockup first. Branch fix-directions-follow (B) is still
+  the only thing queued.
