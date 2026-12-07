@@ -4210,3 +4210,7 @@ changes).
   all with the hover line "Levels 15-25 (you: 16)". Colors: gray = top of
   range below you, green = you're in range, gold = starts 1-4 above you,
   red = 5+ above. Axes nudged off the Ledger shields. Awaiting pick.
+- Dec 7 08:39 USER: likes A; green darker; more definition. mock/zone_axes2.py:
+  green (36,168,72), red (230,64,64); A1 light cutting edge + dark wood
+  handle + socket band, A2 + two-tone blades (darker core; my pick), A3 +
+  grip wraps. Flat (standing rule). Awaiting pick.
