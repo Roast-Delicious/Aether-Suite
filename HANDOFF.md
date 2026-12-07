@@ -4081,3 +4081,12 @@ changes).
   * Check in game: Forever's C_SpellBook/ranks (Rank subtext), the button's
     fit in the gap, SearchBoxTemplate look, ChangeTab/SelectMacro after
     Create, the slash crest.
+- Installed Dec 7 ~05:45 (md5 match): Hub 1.35.3, Skins 1.21.4, AetherMacros
+  1.0.0 (13 Aether folders now), README/Reference (CRLF).
+- Dec 7 05:11 USER: "still not seeing fishing spots highlighted" (screenshot:
+  Westfall, badge "Fishing 75 (you: 104)", no spots). Cause: FISH_SPOTS has
+  no Westfall (1436) entry; the table covers ~20 zones from the Dec 6
+  summary, and pools only appear once hovered. Proposed (NOT built): a
+  researched spot list for every zone (multiple independent sources).
+  Addons get no water/coastline data, so "highlight the water" isn't
+  possible; pins only. Asked the user.
