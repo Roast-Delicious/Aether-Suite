@@ -86,6 +86,19 @@ WOWHEAD = {
     1449: ("Un'Goro Crater", [("Oily Blackmouth", 34.3, 24.9, 8), ("Oily Blackmouth", 30.6, 50.5, 5)]),
     1450: ("Moonglade", [("Oily Blackmouth", 44.4, 53.5, 25), ("Oily Blackmouth", 50.3, 41.6, 24), ("Oily Blackmouth", 46.5, 66.4, 21),
            ("Oily Blackmouth", 55.6, 64.5, 11), ("Oily Blackmouth", 60.4, 47.0, 11), ("Oily Blackmouth", 46.6, 33.6, 10), ("Oily Blackmouth", 62.1, 55.7, 5)]),
+    # Capitals (user Dec 7 06:52: none showed in Stormwind; the one built-in
+    # city spot sat right under the fishing trainer's marker): where any fish
+    # is caught in Forever, same grouping. Ironforge and Undercity aren't on
+    # Wowhead's map, so they keep their built-in spot.
+    1453: ("Stormwind City", [("Longjaw Mud Snapper, Brilliant Smallfish +1", 58.4, 73.1, 115), ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 69.7, 67.7, 88),
+           ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 59.7, 59.4, 42), ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 61.6, 79.8, 36),
+           ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 74.7, 79.9, 36), ("Rainbow Fin Albacore, Slitherskin Mackerel +4", 42.0, 66.6, 34)]),
+    1454: ("Orgrimmar", [("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 66.3, 30.4, 88), ("Longjaw Mud Snapper, Brilliant Smallfish +1", 36.2, 84.0, 29)]),
+    1456: ("Thunder Bluff", [("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 38.3, 58.4, 32), ("Longjaw Mud Snapper, Brilliant Smallfish +1", 24.7, 19.8, 15),
+           ("Brilliant Smallfish, Longjaw Mud Snapper", 22.6, 4.7, 4)]),
+    1457: ("Darnassus", [("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 47.9, 51.9, 46), ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 52.4, 31.6, 33),
+           ("Longjaw Mud Snapper, Brilliant Smallfish +1", 37.6, 35.9, 24), ("Longjaw Mud Snapper, Brilliant Smallfish +1", 44.4, 24.5, 21),
+           ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 35.9, 44.9, 16), ("Longjaw Mud Snapper, Bristle Whisker Catfish +1", 38.1, 61.5, 12)]),
     2482: ("Mount Hyjal", [("Elemental Water", 74.2, 38.9, 47), ("Firefin Snapper", 34.3, 46.1, 8), ("Firefin Snapper", 22.9, 66.6, 6)]),
     2548: ("Riverglades", [("Firefin Snapper, Oily Blackmouth +1", 79.3, 50.9, 35), ("Firefin Snapper, Stonescale Eel +1", 67.7, 77.0, 23),
            ("Stonescale Eel, Firefin Snapper +1", 75.6, 65.5, 15), ("Oily Blackmouth, Stonescale Eel +1", 85.9, 25.5, 15), ("Greater Sagefish", 58.9, 36.5, 12),
