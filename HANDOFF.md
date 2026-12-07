@@ -4176,3 +4176,10 @@ changes).
   Hyjal): "This zone's fishing level isn't known yet". Sources: "From the
   game's pool spawn points" / "From Wowhead's WoW Forever map" / "Fishing
   spot from the WoW Forever guides". pfm_fishing_test +4.
+- FIX READY, NOT SHIPPED (Dec 7 06:52 user: no fishing markers in
+  Stormwind; waiting for go): branch city-fishing, Pathfinder 1.16.2. The
+  single built-in city spot sat exactly on the fishing trainer's coordinates
+  (Arnold Leland 55.0,69.6), so the trainer marker hid it. Capitals now use
+  Wowhead Forever catch spots (any fish): Stormwind 6, Orgrimmar 2, Thunder
+  Bluff 3, Darnassus 6 (WOWHEAD table). Ironforge/Undercity aren't on
+  Wowhead's map: they keep the built-in spot (still on the trainer).

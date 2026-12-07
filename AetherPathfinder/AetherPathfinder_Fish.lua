@@ -156,6 +156,27 @@ AetherPathfinder_FishPools = {
         { "Oily Blackmouth", 0.604, 0.470, 11, 0, "forever" },
         { "Oily Blackmouth", 0.466, 0.336, 10, 0, "forever" },
         { "Oily Blackmouth", 0.621, 0.557, 5, 0, "forever" } },
+    [1453] = { -- Stormwind City (Wowhead Forever catches)
+        { "Longjaw Mud Snapper, Brilliant Smallfish +1", 0.584, 0.731, 115, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.697, 0.677, 88, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.597, 0.594, 42, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.616, 0.798, 36, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.747, 0.799, 36, 0, "forever" },
+        { "Rainbow Fin Albacore, Slitherskin Mackerel +4", 0.420, 0.666, 34, 0, "forever" } },
+    [1454] = { -- Orgrimmar (Wowhead Forever catches)
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.663, 0.304, 88, 0, "forever" },
+        { "Longjaw Mud Snapper, Brilliant Smallfish +1", 0.362, 0.840, 29, 0, "forever" } },
+    [1456] = { -- Thunder Bluff (Wowhead Forever catches)
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.383, 0.584, 32, 0, "forever" },
+        { "Longjaw Mud Snapper, Brilliant Smallfish +1", 0.247, 0.198, 15, 0, "forever" },
+        { "Brilliant Smallfish, Longjaw Mud Snapper", 0.226, 0.047, 4, 0, "forever" } },
+    [1457] = { -- Darnassus (Wowhead Forever catches)
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.479, 0.519, 46, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.524, 0.316, 33, 0, "forever" },
+        { "Longjaw Mud Snapper, Brilliant Smallfish +1", 0.376, 0.359, 24, 0, "forever" },
+        { "Longjaw Mud Snapper, Brilliant Smallfish +1", 0.444, 0.245, 21, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.359, 0.449, 16, 0, "forever" },
+        { "Longjaw Mud Snapper, Bristle Whisker Catfish +1", 0.381, 0.615, 12, 0, "forever" } },
     [2482] = { -- Mount Hyjal (Wowhead Forever catches)
         { "Elemental Water", 0.742, 0.389, 47, 0, "forever" },
         { "Firefin Snapper", 0.343, 0.461, 8, 0, "forever" },

@@ -22,9 +22,9 @@ L.execute('''NAMES = { [1429] = "Elwynn Forest", [1453] = "Stormwind City", [143
 C_Map.GetMapInfo = function(id) return { name = NAMES[id], mapType = 3 } end
 AetherPathfinder_API.Refresh()''')
 chk(names(1429) == ["Crystal Lake, Goldshire"], "skill 40: Crystal Lake in Elwynn (green)")
-chk(names(1453) == [], "skill 40: Stormwind's spot waits for skill 75")
+chk(names(1453) == [], "skill 40: no built-in Stormwind spot (cities come from the data file)")
 L.execute('FISH.rank = 100; AetherPathfinder_API.ForgetKnown()')
-chk(names(1429) == ["Crystal Lake, Goldshire"] and names(1453) == ["Stormwind"], "skill 100: Elwynn and Stormwind both show (user: 'at 100 I see nothing')")
+chk(names(1429) == ["Crystal Lake, Goldshire"], "skill 100: Elwynn shows (user: 'at 100 I see nothing'); city spots come from the data file")
 L.execute('OUT = {}; AetherPathfinder_API.ForEachOnMap(1429, function(npc) if npc.cats and npc.cats.fishing then OUT[1] = tostring(npc.dim) end end)')
 chk(E('OUT[1]') == "nil", "green zone: bright")
 chk(names(1434) == [], "skill 100 in Stranglethorn (225, can't fish below 130): hidden")
@@ -74,4 +74,6 @@ L.execute('NAMES[1433] = "Redridge Mountains"; OUT = {}; AetherPathfinder_API.Fo
 chk(E('OUT[1].lines[1][1]') == "Fishing 150 here: every catch lands (you: 104)" and E('OUT[1].lines[1][2]') == 1 and E('OUT[1].lines[2][1]') == "You can start fishing here at 55", "Redridge at 104: 150 in gold (some get away), start at 55")
 L.execute('OUT = {}; AetherPathfinder_API.ForEachOnMap(2548, function(npc) if npc.cats and npc.cats.fishing then OUT[#OUT+1] = npc end end)')
 chk(E('OUT[1].lines[1][1]') == "This zone's fishing level isn't known yet" and E('OUT[1].source') == "From Wowhead's WoW Forever map", "Riverglades: level not known yet, Wowhead source")
+L.execute('NAMES[1453] = "Stormwind City"; OUT = {}; AetherPathfinder_API.ForEachOnMap(1453, function(npc) if npc.cats and npc.cats.fishing then OUT[#OUT+1] = npc end end)')
+chk(E('#OUT') == 6 and E('OUT[1].x') > 0.58 and E('OUT[1].lines[1][1]') == "Fishing 75 here: every catch lands (you: 104)", "Stormwind: six spots from Forever catches, off the trainer's marker, with the level (user Dec 7 06:52)")
 sys.exit(bad)
