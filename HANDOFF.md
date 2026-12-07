@@ -4024,7 +4024,7 @@ changes).
   No AetherAddons.zip unless the user asks or the PC can't be reached.
   Installed AetherPathfinder 1.15.0 this way (all 12 addons now current).
 
-- BUG FIX READY, NOT SHIPPED (Dec 6, 18:54; waiting for go): branch
+- RELEASE AetherFrames 1.17.1 (Dec 6, 19:07 "go"; was branch
   frames-portrait-strata, AetherFrames 1.17.1. User screenshot: the target's
   3D head showed through the Transmogrify window. TransmogFrame
   (PortraitFrameTemplate, toplevel, no strata = MEDIUM) and our unit frames
