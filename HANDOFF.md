@@ -4305,3 +4305,15 @@ changes).
   outline, no fill. Awaiting pick; nothing built.
 - Dec 7 15:39 USER: interact cursor backing: "skip it. it's fine." DROPPED
   (nothing built; mock/interact_cursor.py kept for reference only).
+- Dec 7 16:08 USER (Barrens screenshot, Razormane Water Seeker tooltip):
+  the unit tooltip uses the same colors for everything; wants level colors
+  for players and mobs, and Horde vs Alliance players told apart. Today
+  (AetherSkins_Tooltip OnUnit): name gold, hostile red; level line white.
+  MOCKUP mock/unit_tooltip_colors.py (1.6 px/unit + 3x, examples: you 18
+  Alliance; mob 10 gray, Horde player 21 orange, Alliance player 18 gold):
+  A "Level N" in AetherFrames' DIFF colors (gray/green/Aether gold/orange/
+  red, same rule as the unit frames' level badge) + player names and the
+  faction line in faction colors (Alliance Aether blue 0.3,0.65,1; Horde
+  0.88,0.28,0.28), mobs keep reaction colors (MY PICK); B = A + the line
+  under the name in the level color; C = a level badge at the top right
+  like the unit frames', level text white. Awaiting pick; nothing built.
