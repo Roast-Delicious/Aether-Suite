@@ -4131,3 +4131,14 @@ changes).
   (Whimsyfin), Swamp, Felwood, Un'Goro, Moonglade, Mount Hyjal (2482:
   Elemental Water 74.2,38.9) and Riverglades (replaces the GoldScout pins).
   Still on branch fishing-pools, NOT shipped, waiting for go.
+- Dec 7 06:28 USER video (refs/macro_icon_popup_src.png): AetherMacros is
+  loaded (From Spell... in the gap; not clicked in the video). "Looks like the
+  old interface" = the icon picker (Change Name/Icon -> MacroPopupFrame,
+  IconSelectorPopupFrameTemplate) keeps Blizzard's brown art, unskinned, and
+  has no grip. Grip on the macro window SCALES it (tooltip "Scales the whole
+  window, text too"); user wants resizing to show MORE content, not bigger
+  text. Proposed (not built): skin the icon picker; macro window + icon
+  picker grips resize the window and recompute the grid stride
+  (ScrollBoxSelector SetCustomStride, unverified in Forever) so more slots /
+  icons show; then a window-by-window audit (lists grow, fixed layouts lose
+  the grip instead of scaling). Asked for go.
