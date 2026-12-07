@@ -4194,3 +4194,13 @@ changes).
 - Dec 7 07:00 user asked why "Stop current cast first" is gray for Shadow
   Bolt: explained (cast-time spells: a second press restarts the cast);
   offered to unlock it with a warning; user: "got it. fine" = keep as is.
+- Dec 7 07:58 USER asked for each zone's level range. Wowhead Forever map
+  data (places[].levels, the client's area levels) for every zone; Moonglade
+  (55-60), Mount Hyjal (55-60), Shen'dralas (38-45 by quests) not in it.
+  08:01 USER: show them on the continent map, little room with the quest
+  shields. mock/zone_levels.py on refs/continent_src.png: A hover line
+  "Levels 15-25 (you: 16)", B tag on every zone (cluttered), C tags only on
+  zones near your level (my pick, with A), D corner list "Zones for level
+  N". Colors: gray below you, Aether gold at your level, orange 1-4 above,
+  red 5+ above. Build would place tags with C_Map.GetMapRectOnMap and nudge
+  them off the Ledger shields. Awaiting pick; nothing built.
