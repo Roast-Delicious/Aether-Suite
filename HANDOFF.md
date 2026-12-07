@@ -4303,3 +4303,5 @@ changes).
   their screenshot, a light snow/sand stand-in): A navy disc + gold ring (MY
   PICK), B navy disc + blue edge, C dark soft shadow, D gold ring + navy
   outline, no fill. Awaiting pick; nothing built.
+- Dec 7 15:39 USER: interact cursor backing: "skip it. it's fine." DROPPED
+  (nothing built; mock/interact_cursor.py kept for reference only).
