@@ -61,6 +61,7 @@ local defaults = {
     minimap  = true,  -- show the readout under the minimap
     popup    = true,  -- show the cursor popup on the world map
     badges   = true,  -- quest counts per zone on the continent map (Dec 4)
+    zoneLevels = true, -- a colored axe per zone on the continent map (Dec 7)
     -- saved position of the minimap readout (nil = under the minimap)
 }
 local db
@@ -780,7 +781,7 @@ local function IsContinent(mapID)
     return info and info.mapType == continent
 end
 local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
-    local used = 0
+    local used, shielded = 0, {}
     local api = AetherLedger_API
     if db.badges ~= false and api and api.JournalZones and IsContinent(mapID) then
         badgesReadAt = GetTime and GetTime() or 0
@@ -797,21 +798,101 @@ local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
                     pin:ClearAllPoints()
                     pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale, -y * h / pinScale)
                     pin:Show()
+                    shielded[z.map] = true
                 end
             end
         end
     end
     for i = used + 1, #zoneBadges do zoneBadges[i]:Hide() end
+    return shielded
 end
+
+-- ==========================================
+-- ZONE LEVELS ON THE CONTINENT MAP (user, Dec 7)
+-- ==========================================
+-- A small battle axe on each zone, colored for your level (user 08:06 idea,
+-- 08:57 picked A2 of mock/zone_axes2.py): gray = you've outleveled it, green
+-- = you're in its range, gold = it starts 1-4 levels above you, red = 5 or
+-- more above. Hover: the zone's range. A zone with a quest shield gets its
+-- axe beside the shield. Ranges: Wowhead's WoW Forever map (the game's own
+-- zone levels, Dec 7); Moonglade and Mount Hyjal from the Forever guides.
+local ZONE_LEVELS = {
+    [1426] = { 4, 12 }, [1429] = { 5, 10 }, [1420] = { 5, 12 }, [1436] = { 9, 18 }, [1432] = { 10, 18 },
+    [1421] = { 10, 20 }, [1433] = { 15, 25 }, [1431] = { 19, 30 }, [1437] = { 20, 30 }, [1424] = { 20, 31 },
+    [1416] = { 27, 39 }, [1417] = { 30, 40 }, [1434] = { 30, 44 }, [1418] = { 36, 45 }, [1435] = { 36, 43 },
+    [2548] = { 36, 44 }, [1425] = { 41, 49 }, [1427] = { 43, 48 }, [1419] = { 46, 55 }, [1422] = { 46, 57 },
+    [1428] = { 50, 59 }, [1430] = { 50, 60 }, [1423] = { 54, 59 },                       -- Eastern Kingdoms
+    [1411] = { 5, 10 }, [1412] = { 5, 10 }, [1438] = { 5, 11 }, [1413] = { 10, 25 }, [1439] = { 11, 19 },
+    [1442] = { 15, 25 }, [1440] = { 19, 30 }, [1441] = { 24, 35 }, [1443] = { 30, 39 }, [1445] = { 36, 43 },
+    [1444] = { 40, 50 }, [1446] = { 40, 50 }, [1447] = { 42, 55 }, [1448] = { 47, 54 }, [1449] = { 48, 55 },
+    [1451] = { 55, 59 }, [1452] = { 55, 60 }, [1450] = { 55, 60 }, [2482] = { 55, 60 }, -- Kalimdor
+    [2521] = { 3, 12 },                                                                  -- Zephras Isle
+}
+local AXE_SIZE = 20
+local AXE_COLOR = { gray = { 0.59, 0.59, 0.63 }, green = { 0.14, 0.66, 0.28 }, gold = WP_GOLD, red = { 0.9, 0.25, 0.25 } }
+local zoneAxes = {}
+local function AxeKind(lo, hi, me)
+    if hi < me then return "gray" end
+    if lo <= me then return "green" end
+    if lo <= me + 4 then return "gold" end
+    return "red"
+end
+AetherCoords_AxeKind = AxeKind           -- for tests
+local function MakeAxe(canvas)
+    local pin = CreateFrame("Frame", nil, canvas)
+    pin.isAetherPin = true
+    pin:SetSize(AXE_SIZE, AXE_SIZE)
+    pin:EnableMouse(true)
+    pin.tex = pin:CreateTexture(nil, "ARTWORK")
+    pin.tex:SetAllPoints()
+    pin:SetScript("OnEnter", function(self)
+        local z = self.zone; if not z then return end
+        local c = AXE_COLOR[z.kind]
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(z.name, 1, 1, 1)
+        GameTooltip:AddLine(string.format("Levels %d–%d  |cffb0b0b8(you: %d)|r", z.lo, z.hi, z.me), c[1], c[2], c[3])
+        GameTooltip:Show()
+    end)
+    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return pin
+end
+local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
+    local used = 0
+    if db.zoneLevels ~= false and IsContinent(mapID) then
+        local me = UnitLevel and UnitLevel("player") or 1
+        for zoneID, r in pairs(ZONE_LEVELS) do
+            local x, y = OnMap({ map = zoneID, x = 0.5, y = 0.5 }, mapID)
+            if x then
+                used = used + 1
+                local pin = zoneAxes[used] or MakeAxe(canvas)
+                zoneAxes[used] = pin
+                local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zoneID)
+                local kind = AxeKind(r[1], r[2], me)
+                pin.zone = { id = zoneID, name = info and info.name or "", lo = r[1], hi = r[2], me = me, kind = kind }
+                pin.tex:SetTexture(WP_MEDIA .. "zl_axe_" .. kind)
+                pin:SetScale(pinScale)
+                pin:SetFrameLevel(math.max(1, level - 1))
+                pin:ClearAllPoints()
+                -- beside the zone's quest shield (lower right of it), else on the zone's middle
+                local dx, dy = 0, 0
+                if shielded and shielded[zoneID] then dx, dy = 22, -8 end
+                pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale + dx, -y * h / pinScale + dy)
+                pin:Show()
+            end
+        end
+    end
+    for i = used + 1, #zoneAxes do zoneAxes[i]:Hide() end
+end
+AetherCoords_ZoneAxes = zoneAxes         -- for tests
 AetherCoords_ZoneBadges = zoneBadges     -- for tests
 
 -- Your journal changed while the map is open: count again (once, shortly).
 local badgeEvents = CreateFrame("Frame")
-for _, e in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "UNIT_QUEST_LOG_CHANGED" }) do
+for _, e in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "UNIT_QUEST_LOG_CHANGED", "PLAYER_LEVEL_UP" }) do
     pcall(badgeEvents.RegisterEvent, badgeEvents, e)
 end
 local badgePending = false
-local BADGE_EVENTS = { QUEST_ACCEPTED = true, QUEST_REMOVED = true, QUEST_TURNED_IN = true, UNIT_QUEST_LOG_CHANGED = true }
+local BADGE_EVENTS = { QUEST_ACCEPTED = true, QUEST_REMOVED = true, QUEST_TURNED_IN = true, UNIT_QUEST_LOG_CHANGED = true, PLAYER_LEVEL_UP = true }
 badgeEvents:SetScript("OnEvent", function(_, event, unit)
     if not BADGE_EVENTS[event] or not C_Timer then return end
     if event == "UNIT_QUEST_LOG_CHANGED" and unit ~= "player" then return end
@@ -873,7 +954,8 @@ LayoutWorldPins = function()
         end
     end
     for i = used + 1, #routeWorldPins do routeWorldPins[i]:Hide() end
-    LayoutBadges(canvas, mapID, pinScale, level - 1, w, h)
+    local shielded = LayoutBadges(canvas, mapID, pinScale, level - 1, w, h)
+    LayoutAxes(canvas, mapID, pinScale, level - 1, w, h, shielded)
 end
 
 -- Minimap pins: follow you, turn with "Rotate Minimap", scale with zoom.
@@ -1156,6 +1238,10 @@ SlashCmdList.AETHERCOORDS = function(input)
         db.badges = (val ~= "off"); waypointsDirty = true
         if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
         Print("Quest counts on the continent map " .. (db.badges and "on" or "off"))
+    elseif cmd == "levels" then
+        db.zoneLevels = (val ~= "off"); waypointsDirty = true
+        if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
+        Print("Zone level axes on the continent map " .. (db.zoneLevels and "on" or "off"))
     elseif cmd == "defaults" then
         -- settings back to how they started; waypoints and the readout's spot are kept
         for k, v in pairs(defaults) do db[k] = v end
@@ -1170,6 +1256,7 @@ SlashCmdList.AETHERCOORDS = function(input)
         print("  /mc minimap on|off   readout under the minimap")
         print("  /mc popup on|off     cursor popup on the world map")
         print("  /mc badges on|off    quest counts per zone on the continent map")
+        print("  /mc levels on|off    zone level axes on the continent map")
         print("  /mc reset            move the readout back under the minimap")
         print("  /mc defaults         settings back to their defaults (waypoints kept)")
         print("  Shift-drag the readout to move it.")

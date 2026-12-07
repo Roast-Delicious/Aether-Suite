@@ -4214,3 +4214,12 @@ changes).
   green (36,168,72), red (230,64,64); A1 light cutting edge + dark wood
   handle + socket band, A2 + two-tone blades (darker core; my pick), A3 +
   grip wraps. Flat (standing rule). Awaiting pick.
+- Dec 7 08:57 USER: go with A2, 20 px. BUILT in AetherCoords 1.9.0 (next to
+  the quest shields, which live in AetherCoords too): ZONE_LEVELS by uiMapID
+  (Wowhead Forever area levels), LayoutAxes after LayoutBadges on continent
+  maps; axe at the zone's middle, or +22,-8 (lower right) when the zone has
+  a shield. Recolors on PLAYER_LEVEL_UP. Art AetherHub/Media/zl_axe_{gray,
+  green,gold,red}.tga from tools/gen_zone_axes.py (draws mock/zone_axes2.py
+  "tone"). /mc levels on|off; Hub 1.35.5 check "Zone levels on the
+  continent map" (Map & Waypoints). Test tools/coords_axes_test.py. Docs
+  updated (and wrapped a 1.16.1 Reference line over 74 chars).
