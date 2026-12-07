@@ -61,31 +61,46 @@ for zn in sorted(pf, key=lambda z: ZID[z]):
     if rows:
         lines.append('    [%d] = { -- %s\n        %s },' % (ZID[zn], zn, ",\n        ".join(rows)))
         report.append("%s: %d spawns, %d pins" % (zn, len(pf[zn]), len(rows)))
-# New Forever zones have no Classic data. Riverglades (uiMapID 2548): the 5%
-# map squares where WoW Forever players fished (wowgoldscout.com item pages
-# for Mithril Bound Trunk, Stonescale Eel and Raw Greater Sagefish, Dec 7),
-# grouped within 11%; pins go on the busiest square of each group.
-RIVERGLADES = ("77.5,17.5 82.5,22.5 87.5,27.5 57.5,32.5 87.5,32.5 57.5,37.5 62.5,37.5 87.5,37.5 57.5,42.5 "
-    "62.5,42.5 87.5,42.5 92.5,42.5 77.5,47.5 82.5,47.5 42.5,52.5 47.5,52.5 52.5,52.5 77.5,52.5 82.5,52.5 "
-    "47.5,57.5 77.5,57.5 42.5,62.5 72.5,62.5 77.5,62.5 52.5,67.5 77.5,67.5 62.5,72.5 67.5,72.5 72.5,72.5 "
-    "77.5,72.5 57.5,77.5 62.5,77.5 67.5,77.5 72.5,77.5 77.5,77.5 52.5,82.5 57.5,82.5 67.5,82.5 57.5,87.5 "
-    "62.5,87.5 67.5,87.5")
-sq = [tuple(map(float, p.split(","))) for p in RIVERGLADES.split()]
-left, rows = list(sq), []
-while left:
-    best = max(left, key=lambda p: sum(1 for q in left if math.hypot(p[0]-q[0], p[1]-q[1]) < 11))
-    mem = [q for q in left if math.hypot(best[0]-q[0], best[1]-q[1]) < 11]
-    left = [q for q in left if q not in mem]
-    if len(mem) >= 3:
-        rows.append('{ "Fishing waters", %.3f, %.3f, %d, 0, "forever" }' % (best[0] / 100, best[1] / 100, len(mem)))
-lines.append('    [2548] = { -- Riverglades (where Forever players fish)\n        %s },' % ",\n        ".join(rows[:CAP]))
-report.append("Riverglades: %d squares, %d pins" % (len(sq), len(rows[:CAP])))
+# Zones the Classic data doesn't cover (new Forever zones, and zones where
+# neither Classic source has pools): Wowhead's WoW Forever world map
+# (wowhead.com/forever/world-map, its "Fishing" layer: where each fish is
+# caught in Forever), read in the browser on Dec 7 from the page's own data
+# (nether.wowhead.com/forever/data/world-map, wow.worldMap.classicplus.nodes),
+# zone coordinates from the page's own Zones.locate. Only the pool fish
+# (Oily Blackmouth, Firefin Snapper, Sagefish, Greater Sagefish, Stonescale
+# Eel, Deviate Fish, Elemental Water, Whimsyfin); grouped within 7% on a real
+# catch spot, groups >= 3, at most 8 per zone. The same data puts a pool-fish
+# catch within 5% of 84 of the 91 Classic pins above (Westfall 6 of 6).
+WOWHEAD = {
+    1422: ("Western Plaguelands", [("Oily Blackmouth", 63.5, 81.3, 24), ("Oily Blackmouth", 33.6, 71.6, 23), ("Oily Blackmouth", 66.8, 63.5, 21),
+           ("Oily Blackmouth", 51.8, 73.7, 20), ("Oily Blackmouth", 79.1, 80.4, 13), ("Oily Blackmouth", 54.0, 92.4, 12),
+           ("Oily Blackmouth", 39.1, 76.9, 10), ("Oily Blackmouth", 75.9, 63.8, 9)]),
+    1423: ("Eastern Plaguelands", [("Stonescale Eel", 86.5, 67.7, 5)]),
+    1425: ("The Hinterlands", [("Firefin Snapper, Stonescale Eel", 76.4, 86.1, 27), ("Oily Blackmouth", 28.3, 43.8, 13),
+           ("Oily Blackmouth", 49.7, 37.9, 13), ("Firefin Snapper, Stonescale Eel", 82.2, 56.0, 8), ("Stonescale Eel, Firefin Snapper", 77.9, 74.9, 7),
+           ("Firefin Snapper, Oily Blackmouth", 79.0, 46.0, 6), ("Firefin Snapper, Stonescale Eel", 93.1, 20.9, 5), ("Firefin Snapper, Stonescale Eel", 87.9, 27.4, 4)]),
+    1433: ("Redridge Mountains", [("Whimsyfin", 73.8, 57.4, 10), ("Whimsyfin", 61.4, 70.2, 9)]),
+    1435: ("Swamp of Sorrows", [("Oily Blackmouth, Firefin Snapper", 74.7, 97.2, 7), ("Firefin Snapper, Oily Blackmouth", 94.4, 82.9, 6),
+           ("Firefin Snapper, Oily Blackmouth", 83.1, 11.8, 4), ("Oily Blackmouth, Firefin Snapper", 90.4, 73.4, 3)]),
+    1448: ("Felwood", [("Oily Blackmouth", 37.3, 49.1, 8), ("Oily Blackmouth", 61.2, 25.4, 5)]),
+    1449: ("Un'Goro Crater", [("Oily Blackmouth", 34.3, 24.9, 8), ("Oily Blackmouth", 30.6, 50.5, 5)]),
+    1450: ("Moonglade", [("Oily Blackmouth", 44.4, 53.5, 25), ("Oily Blackmouth", 50.3, 41.6, 24), ("Oily Blackmouth", 46.5, 66.4, 21),
+           ("Oily Blackmouth", 55.6, 64.5, 11), ("Oily Blackmouth", 60.4, 47.0, 11), ("Oily Blackmouth", 46.6, 33.6, 10), ("Oily Blackmouth", 62.1, 55.7, 5)]),
+    2482: ("Mount Hyjal", [("Elemental Water", 74.2, 38.9, 47), ("Firefin Snapper", 34.3, 46.1, 8), ("Firefin Snapper", 22.9, 66.6, 6)]),
+    2548: ("Riverglades", [("Firefin Snapper, Oily Blackmouth +1", 79.3, 50.9, 35), ("Firefin Snapper, Stonescale Eel +1", 67.7, 77.0, 23),
+           ("Stonescale Eel, Firefin Snapper +1", 75.6, 65.5, 15), ("Oily Blackmouth, Stonescale Eel +1", 85.9, 25.5, 15), ("Greater Sagefish", 58.9, 36.5, 12),
+           ("Oily Blackmouth, Firefin Snapper +1", 64.5, 88.5, 9), ("Greater Sagefish", 48.4, 51.8, 9), ("Firefin Snapper, Greater Sagefish +2", 56.5, 81.1, 8)]),
+}
+for mid, (zn, pins) in WOWHEAD.items():
+    rows = ['{ "%s", %.3f, %.3f, %d, 0, "forever" }' % (lab, x / 100, y / 100, n) for lab, x, y, n in pins]
+    lines.append('    [%d] = { -- %s (Wowhead Forever catches)\n        %s },' % (mid, zn, ",\n        ".join(rows)))
+    report.append("%s: %d pins (Wowhead Forever)" % (zn, len(rows)))
 out = '''-- Fishing pool spots (generated by tools/gen_fish_pools.py; don't edit by hand).
 -- Spawn points of the Classic pool objects from pfQuest's vanilla database
 -- (github.com/shagu/pfQuest, MIT; built on VMaNGOS), grouped into pins on a
 -- real spawn point. Cross-checked against GatherMate2 Classic data.
 -- [uiMapID] = { { pools, x, y, spawns in the group, of them also in GatherMate2 [, "forever"] }, ... }
--- "forever": a new Forever zone, from where Forever players fished (wowgoldscout.com).
+-- "forever": from where each pool fish is caught in WoW Forever (Wowhead's Forever world map).
 -- Classic data: WoW Forever may have moved some pools.
 AetherPathfinder_FishPools = {
 ''' + "\n".join(lines) + "\n}\n"

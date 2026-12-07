@@ -4118,3 +4118,16 @@ changes).
   (2548): 6 "Fishing waters" pins from GoldScout squares (e[6] "forever",
   sub "Forever players fish here"). Mount Hyjal: only Wowhead comments
   (Elemental Water at the summit lake), no coordinates.
+- Dec 7 06:01 USER linked Wowhead's Forever world map (fishing layer). Its
+  data: nether.wowhead.com/forever/data/world-map (WH.setPageData keys
+  wow.worldMap.classicplus.{nodes,categories,places,zones,...}); fishing =
+  nodes "fish-<item>" (where each fish is caught in Forever, canvas points);
+  zone % via new WH.Wow.WorldMap.Zones(null, zones, [], places).locate(x,y).
+  Read in the built-in browser (CORS blocks fetch; loaded the script tag
+  with WH.setPageData hooked). Validation: a pool-fish catch within 5% of
+  84/91 Classic pins (Westfall 6/6, STV 8/8, Hillsbrad 8/8, Loch 8/8).
+  Added Wowhead Forever pins (WOWHEAD in gen_fish_pools.py, e[6] "forever",
+  sub "Caught here in WoW Forever") for WPL, EPL, Hinterlands, Redridge
+  (Whimsyfin), Swamp, Felwood, Un'Goro, Moonglade, Mount Hyjal (2482:
+  Elemental Water 74.2,38.9) and Riverglades (replaces the GoldScout pins).
+  Still on branch fishing-pools, NOT shipped, waiting for go.

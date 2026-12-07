@@ -3,7 +3,7 @@
 -- (github.com/shagu/pfQuest, MIT; built on VMaNGOS), grouped into pins on a
 -- real spawn point. Cross-checked against GatherMate2 Classic data.
 -- [uiMapID] = { { pools, x, y, spawns in the group, of them also in GatherMate2 [, "forever"] }, ... }
--- "forever": a new Forever zone, from where Forever players fished (wowgoldscout.com).
+-- "forever": from where each pool fish is caught in WoW Forever (Wowhead's Forever world map).
 -- Classic data: WoW Forever may have moved some pools.
 AetherPathfinder_FishPools = {
     [1413] = { -- The Barrens
@@ -114,11 +114,59 @@ AetherPathfinder_FishPools = {
         { "Stonescale Eel, Oily Blackmouth +2", 0.538, 0.705, 16, 4 },
         { "Stonescale Eel, Oily Blackmouth +3", 0.497, 0.434, 14, 0 },
         { "Stonescale Eel, Oily Blackmouth +2", 0.500, 0.617, 4, 4 } },
-    [2548] = { -- Riverglades (where Forever players fish)
-        { "Fishing waters", 0.675, 0.775, 10, 0, "forever" },
-        { "Fishing waters", 0.775, 0.575, 7, 0, "forever" },
-        { "Fishing waters", 0.575, 0.375, 5, 0, "forever" },
-        { "Fishing waters", 0.875, 0.375, 5, 0, "forever" },
-        { "Fishing waters", 0.425, 0.525, 5, 0, "forever" },
-        { "Fishing waters", 0.575, 0.825, 4, 0, "forever" } },
+    [1422] = { -- Western Plaguelands (Wowhead Forever catches)
+        { "Oily Blackmouth", 0.635, 0.813, 24, 0, "forever" },
+        { "Oily Blackmouth", 0.336, 0.716, 23, 0, "forever" },
+        { "Oily Blackmouth", 0.668, 0.635, 21, 0, "forever" },
+        { "Oily Blackmouth", 0.518, 0.737, 20, 0, "forever" },
+        { "Oily Blackmouth", 0.791, 0.804, 13, 0, "forever" },
+        { "Oily Blackmouth", 0.540, 0.924, 12, 0, "forever" },
+        { "Oily Blackmouth", 0.391, 0.769, 10, 0, "forever" },
+        { "Oily Blackmouth", 0.759, 0.638, 9, 0, "forever" } },
+    [1423] = { -- Eastern Plaguelands (Wowhead Forever catches)
+        { "Stonescale Eel", 0.865, 0.677, 5, 0, "forever" } },
+    [1425] = { -- The Hinterlands (Wowhead Forever catches)
+        { "Firefin Snapper, Stonescale Eel", 0.764, 0.861, 27, 0, "forever" },
+        { "Oily Blackmouth", 0.283, 0.438, 13, 0, "forever" },
+        { "Oily Blackmouth", 0.497, 0.379, 13, 0, "forever" },
+        { "Firefin Snapper, Stonescale Eel", 0.822, 0.560, 8, 0, "forever" },
+        { "Stonescale Eel, Firefin Snapper", 0.779, 0.749, 7, 0, "forever" },
+        { "Firefin Snapper, Oily Blackmouth", 0.790, 0.460, 6, 0, "forever" },
+        { "Firefin Snapper, Stonescale Eel", 0.931, 0.209, 5, 0, "forever" },
+        { "Firefin Snapper, Stonescale Eel", 0.879, 0.274, 4, 0, "forever" } },
+    [1433] = { -- Redridge Mountains (Wowhead Forever catches)
+        { "Whimsyfin", 0.738, 0.574, 10, 0, "forever" },
+        { "Whimsyfin", 0.614, 0.702, 9, 0, "forever" } },
+    [1435] = { -- Swamp of Sorrows (Wowhead Forever catches)
+        { "Oily Blackmouth, Firefin Snapper", 0.747, 0.972, 7, 0, "forever" },
+        { "Firefin Snapper, Oily Blackmouth", 0.944, 0.829, 6, 0, "forever" },
+        { "Firefin Snapper, Oily Blackmouth", 0.831, 0.118, 4, 0, "forever" },
+        { "Oily Blackmouth, Firefin Snapper", 0.904, 0.734, 3, 0, "forever" } },
+    [1448] = { -- Felwood (Wowhead Forever catches)
+        { "Oily Blackmouth", 0.373, 0.491, 8, 0, "forever" },
+        { "Oily Blackmouth", 0.612, 0.254, 5, 0, "forever" } },
+    [1449] = { -- Un'Goro Crater (Wowhead Forever catches)
+        { "Oily Blackmouth", 0.343, 0.249, 8, 0, "forever" },
+        { "Oily Blackmouth", 0.306, 0.505, 5, 0, "forever" } },
+    [1450] = { -- Moonglade (Wowhead Forever catches)
+        { "Oily Blackmouth", 0.444, 0.535, 25, 0, "forever" },
+        { "Oily Blackmouth", 0.503, 0.416, 24, 0, "forever" },
+        { "Oily Blackmouth", 0.465, 0.664, 21, 0, "forever" },
+        { "Oily Blackmouth", 0.556, 0.645, 11, 0, "forever" },
+        { "Oily Blackmouth", 0.604, 0.470, 11, 0, "forever" },
+        { "Oily Blackmouth", 0.466, 0.336, 10, 0, "forever" },
+        { "Oily Blackmouth", 0.621, 0.557, 5, 0, "forever" } },
+    [2482] = { -- Mount Hyjal (Wowhead Forever catches)
+        { "Elemental Water", 0.742, 0.389, 47, 0, "forever" },
+        { "Firefin Snapper", 0.343, 0.461, 8, 0, "forever" },
+        { "Firefin Snapper", 0.229, 0.666, 6, 0, "forever" } },
+    [2548] = { -- Riverglades (Wowhead Forever catches)
+        { "Firefin Snapper, Oily Blackmouth +1", 0.793, 0.509, 35, 0, "forever" },
+        { "Firefin Snapper, Stonescale Eel +1", 0.677, 0.770, 23, 0, "forever" },
+        { "Stonescale Eel, Firefin Snapper +1", 0.756, 0.655, 15, 0, "forever" },
+        { "Oily Blackmouth, Stonescale Eel +1", 0.859, 0.255, 15, 0, "forever" },
+        { "Greater Sagefish", 0.589, 0.365, 12, 0, "forever" },
+        { "Oily Blackmouth, Firefin Snapper +1", 0.645, 0.885, 9, 0, "forever" },
+        { "Greater Sagefish", 0.484, 0.518, 9, 0, "forever" },
+        { "Firefin Snapper, Greater Sagefish +2", 0.565, 0.811, 8, 0, "forever" } },
 }

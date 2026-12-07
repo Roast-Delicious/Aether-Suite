@@ -1317,7 +1317,7 @@ local function ForEachFishingSpot(mapID, fn)
             if not obj then
                 obj = { id = "fishpool:" .. mapID .. ":" .. i, name = e[1], x = e[2], y = e[3], exact = false, seed = true,
                         faction = 3, cats = { fishing = true },
-                        sub = e[6] == "forever" and "Forever players fish here" or ("Fishing pools spawn here (" .. e[4] .. " spots)") }
+                        sub = e[6] == "forever" and "Caught here in WoW Forever" or ("Fishing pools spawn here (" .. e[4] .. " spots)") }
                 fishCache[e] = obj
             end
             obj.dim = dim

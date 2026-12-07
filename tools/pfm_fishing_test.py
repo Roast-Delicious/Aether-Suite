@@ -64,5 +64,7 @@ chk(names(1434) == ["Oily Blackmouth School"], "Stranglethorn at 104 (gray): onl
 L.execute('FISH.rank = 160; AetherPathfinder_API.ForgetKnown()')
 chk(len(names(1434)) == 1 + 8 + 1, "Stranglethorn at 160: Booty Bay, eight pool spots, the hovered pool")
 L.execute('OUT = {}; AetherPathfinder_API.ForEachOnMap(2548, function(npc) if npc.cats and npc.cats.fishing then OUT[#OUT+1] = npc end end)')
-chk(E('#OUT') == 6 and E('OUT[1].sub') == "Forever players fish here", "Riverglades (new Forever zone): six waters where Forever players fish")
+chk(E('#OUT') == 8 and E('OUT[1].sub') == "Caught here in WoW Forever" and E('OUT[1].name').startswith("Firefin Snapper"), "Riverglades (new Forever zone): eight spots from Forever catches")
+L.execute('OUT = {}; AetherPathfinder_API.ForEachOnMap(2482, function(npc) if npc.cats and npc.cats.fishing then OUT[#OUT+1] = npc end end)')
+chk(E('#OUT') == 3 and E('OUT[1].name') == "Elemental Water", "Mount Hyjal: Elemental Water at the summit lake and two Firefin spots")
 sys.exit(bad)
