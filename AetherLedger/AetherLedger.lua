@@ -1610,6 +1610,11 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         if cmd == "turnin" then on = not on else on = (cmd == "turnin on") end
         AetherLedgerDB.turnInDirections = on
         print(PREFIX .. "click a finished quest's tracker icon for directions to turn in: " .. (on and "on" or "off"))
+    elseif cmd == "hearth" or cmd == "hearth on" or cmd == "hearth off" then
+        local on = AetherLedgerDB.hearth ~= false
+        if cmd == "hearth" then on = not on else on = (cmd == "hearth on") end
+        AetherLedgerDB.hearth = on
+        print(PREFIX .. "suggest your Hearthstone in directions: " .. (on and "on" or "off"))
     elseif cmd == "rewards" or cmd == "rewards on" or cmd == "rewards off" then
         if AetherLedger_Rewards then
             local on = AetherLedger_Rewards.Toggle(cmd == "rewards" and nil or (cmd == "rewards on"))
@@ -1647,6 +1652,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         AetherLedgerDB.routeOrder = nil
         AetherLedgerDB.rewardCard = nil
         AetherLedgerDB.turnInDirections = nil
+        AetherLedgerDB.hearth = nil
         AetherLedgerDB.cleanupNearFull = nil
         AetherLedgerDB.tooltipSpot = nil
         AetherLedgerDB.learnNotice = nil
@@ -1730,6 +1736,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger tracker   why each quest is or isn't on the tracker")
         print("  /ledger tooltip   tooltips left of the meter, or back in the corner")
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
+        print("  /ledger hearth    suggest your Hearthstone in directions (a second route to pick), on or off")
         print("  /ledger markers   numbered markers on your next three quest hubs (map and minimap), on or off")
         print("  /ledger rewards   a quest's rewards when you point at it in the tracker, on or off")
         print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
