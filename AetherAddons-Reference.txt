@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (07:02)
+Last updated: December 7, 2026 (09:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -313,10 +313,20 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     for that zone's map. Collapsed zones in your journal are read too
     (they stay collapsed). Turn it off with "Quest shields on the
     continent map" (Map & Waypoints) or /mc badges off.
+  - Zone levels on the continent map: a small battle axe on each zone,
+    colored for your level:
+      gray    you're above its levels
+      green   your level is in its range
+      gold    it starts 1 to 4 levels above you
+      red     it starts 5 or more levels above you
+    Point at an axe for the zone's levels. A zone with a quest shield
+    has its axe just below and right of the shield. Levels are the
+    game's own WoW Forever zone levels. Turn it off with "Zone levels
+    on the continent map" (Map & Waypoints) or /mc levels off.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
-  - Commands: /mc decimals 0-2, minimap on|off, popup on|off, reset,
-    defaults (waypoints kept).
+  - Commands: /mc decimals 0-2, minimap on|off, popup on|off,
+    badges on|off, levels on|off, reset, defaults (waypoints kept).
 
 AetherPathfinder - service NPCs on your maps                   /pfm
   Puts trainers, vendors, flight masters, mailboxes and other service
@@ -354,9 +364,10 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     newer waters (Riverglades, Mount Hyjal, the Plaguelands and
     others, and the capitals' canals and lakes) from where each fish
     is caught in WoW Forever ("Caught here in WoW Forever"). They show
-    whenever the zone isn't too hard for you. Every fishing spot's tooltip gives the zone's
-    fishing level: the skill where every catch lands (green when you're
-    there, gold when some get away) and the skill you can start at.
+    whenever the zone isn't too hard for you. Every fishing spot's
+    tooltip gives the zone's fishing level: the skill where every
+    catch lands (green when you're there, gold when some get away) and
+    the skill you can start at.
     Pools you hover (schools, floating debris, wreckage) are
     remembered where you stood, for all your characters.
   - Each marker shows an icon inside a ring in its category's color:
