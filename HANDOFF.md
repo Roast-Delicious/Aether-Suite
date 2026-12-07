@@ -4176,14 +4176,14 @@ changes).
   Hyjal): "This zone's fishing level isn't known yet". Sources: "From the
   game's pool spawn points" / "From Wowhead's WoW Forever map" / "Fishing
   spot from the WoW Forever guides". pfm_fishing_test +4.
-- FIX READY, NOT SHIPPED (Dec 7 06:52 user: no fishing markers in
+- RELEASE Pathfinder 1.16.2 (Dec 7 07:01 go; was FIX READY, 06:52 user: no fishing markers in
   Stormwind; waiting for go): branch city-fishing, Pathfinder 1.16.2. The
   single built-in city spot sat exactly on the fishing trainer's coordinates
   (Arnold Leland 55.0,69.6), so the trainer marker hid it. Capitals now use
   Wowhead Forever catch spots (any fish): Stormwind 6, Orgrimmar 2, Thunder
   Bluff 3, Darnassus 6 (WOWHEAD table). Ironforge/Undercity aren't on
   Wowhead's map: they keep the built-in spot (still on the trainer).
-- FIX READY, NOT SHIPPED (Dec 7 06:56 user video "macro code window
+- RELEASE Skins 1.22.1 (Dec 7 07:01 go; was FIX READY, 06:56 user video "macro code window
   disappears", refs/macro_resize_textbox_src.png): branch macro-textbox,
   Skins 1.22.1. Blizzard's MacroFrameTextBackground (TooltipBackdropTemplate
   322x95, TOPLEFT 6,-289 of MacroFrame) didn't move with the text: on a
@@ -4191,3 +4191,6 @@ changes).
   the text had no box. LAYOUT.MacroFrame now places it at -289-dh, width
   322+dw; MacroHorizontalBarLeft width 256+dw. Resize itself worked in game
   (9 columns seen). skins_resize_dec7_test +1.
+- Dec 7 07:00 user asked why "Stop current cast first" is gray for Shadow
+  Bolt: explained (cast-time spells: a second press restarts the cast);
+  offered to unlock it with a warning; user: "got it. fine" = keep as is.
