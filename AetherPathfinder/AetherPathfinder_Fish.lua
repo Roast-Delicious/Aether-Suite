@@ -2,7 +2,8 @@
 -- Spawn points of the Classic pool objects from pfQuest's vanilla database
 -- (github.com/shagu/pfQuest, MIT; built on VMaNGOS), grouped into pins on a
 -- real spawn point. Cross-checked against GatherMate2 Classic data.
--- [uiMapID] = { { pools, x, y, spawns in the group, of them also in GatherMate2 }, ... }
+-- [uiMapID] = { { pools, x, y, spawns in the group, of them also in GatherMate2 [, "forever"] }, ... }
+-- "forever": a new Forever zone, from where Forever players fished (wowgoldscout.com).
 -- Classic data: WoW Forever may have moved some pools.
 AetherPathfinder_FishPools = {
     [1413] = { -- The Barrens
@@ -113,4 +114,11 @@ AetherPathfinder_FishPools = {
         { "Stonescale Eel, Oily Blackmouth +2", 0.538, 0.705, 16, 4 },
         { "Stonescale Eel, Oily Blackmouth +3", 0.497, 0.434, 14, 0 },
         { "Stonescale Eel, Oily Blackmouth +2", 0.500, 0.617, 4, 4 } },
+    [2548] = { -- Riverglades (where Forever players fish)
+        { "Fishing waters", 0.675, 0.775, 10, 0, "forever" },
+        { "Fishing waters", 0.775, 0.575, 7, 0, "forever" },
+        { "Fishing waters", 0.575, 0.375, 5, 0, "forever" },
+        { "Fishing waters", 0.875, 0.375, 5, 0, "forever" },
+        { "Fishing waters", 0.425, 0.525, 5, 0, "forever" },
+        { "Fishing waters", 0.575, 0.825, 4, 0, "forever" } },
 }

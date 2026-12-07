@@ -63,4 +63,6 @@ chk(all(0 < E('OUT[%d].x' % i) < 1 and 0 < E('OUT[%d].y' % i) < 1 for i in range
 chk(names(1434) == ["Oily Blackmouth School"], "Stranglethorn at 104 (gray): only the pool you hovered, no built-in pool spots")
 L.execute('FISH.rank = 160; AetherPathfinder_API.ForgetKnown()')
 chk(len(names(1434)) == 1 + 8 + 1, "Stranglethorn at 160: Booty Bay, eight pool spots, the hovered pool")
+L.execute('OUT = {}; AetherPathfinder_API.ForEachOnMap(2548, function(npc) if npc.cats and npc.cats.fishing then OUT[#OUT+1] = npc end end)')
+chk(E('#OUT') == 6 and E('OUT[1].sub') == "Forever players fish here", "Riverglades (new Forever zone): six waters where Forever players fish")
 sys.exit(bad)

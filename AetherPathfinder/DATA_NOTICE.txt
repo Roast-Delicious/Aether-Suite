@@ -14,3 +14,5 @@ of the Classic pool objects in pfQuest's vanilla database
 (https://github.com/shagu/pfQuest, MIT license; its vanilla data comes from the
 VMaNGOS project), cross-checked against GatherMate2 Classic data. Made by
 tools/gen_fish_pools.py.
+Riverglades (a new Forever zone with no Classic data) uses the map squares where
+WoW Forever players fished, as shown on wowgoldscout.com's item pages.
