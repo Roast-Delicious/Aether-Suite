@@ -914,6 +914,8 @@ local function ShowPinTooltip(pin)
     GameTooltip:SetOwner(pin, pin.tooltipAnchor or "ANCHOR_RIGHT")
     GameTooltip:AddLine(npc.name, 1, 1, 1)
     if npc.sub then GameTooltip:AddLine(npc.sub, 0.8, 0.8, 0.8) end
+    -- extra lines a marker brings (fishing spots: the zone's fishing level)
+    for _, l in ipairs(npc.lines or {}) do GameTooltip:AddLine(l[1], l[2], l[3], l[4]) end
     local keys, seen = {}, {}
     for stored in pairs(npc.cats) do
         local cat = CATEGORY_BY_KEY[ResolveKey(npc, stored)]
@@ -934,7 +936,9 @@ local function ShowPinTooltip(pin)
     if NeedsDiscovery(npc) then
         GameTooltip:AddLine("Flight path not discovered yet", 1, 0.25, 0.25)
     end
-    if npc.seed then
+    if npc.source then
+        GameTooltip:AddLine(npc.source, 0.45, 0.6, 0.75)
+    elseif npc.seed then
         GameTooltip:AddLine("Built-in location (QuestieDB)", 0.45, 0.6, 0.75)
     end
     GameTooltip:Show()
@@ -1294,18 +1298,32 @@ local function ForEachFishingSpot(mapID, fn)
     local skill = Known().fishing
     if not skill then return end
     local zone = ZoneName(mapID)
-    local _, state = FishZoneState(zone or "", skill)
+    local full, state = FishZoneState(zone or "", skill)
     local dim = (state == "yellow") and 0.5 or nil
+    -- the zone's fishing level on every spot's tooltip (user Dec 7: "I don't
+    -- have that memorized"): green when every catch succeeds, gold when some
+    -- get away, gray when it's too hard
+    local levels
+    if full then
+        local min = math.max(1, FISH_ZONE_MIN[zone] or 1)
+        local c = state == "green" and { 0.13, 0.9, 0.31 } or (state == "yellow" and { 1, 0.69, 0 } or { 0.55, 0.55, 0.6 })
+        levels = {
+            { string.format("Fishing %d here: every catch lands (you: %d)", full, skill), c[1], c[2], c[3] },
+            { min > 1 and string.format("You can start fishing here at %d", min) or "You can fish here at any skill", 0.7, 0.7, 0.7 },
+        }
+    else
+        levels = { { "This zone's fishing level isn't known yet", 0.6, 0.6, 0.6 } }
+    end
     for _, e in ipairs(FISH_SPOTS[mapID] or {}) do
         if state ~= "gray" and skill >= e[4] then
             local obj = fishCache[e]
             if not obj then
                 obj = { id = "fish:" .. e[1], name = e[1], x = e[2], y = e[3], exact = true, seed = true, faction = 3,
                         sub = e[5] >= 9999 and ("Fishing " .. e[4] .. "+") or ("Fishing " .. e[4] .. "-" .. e[5]),
-                        cats = { fishing = true } }
+                        cats = { fishing = true }, source = "Fishing spot from the WoW Forever guides" }
                 fishCache[e] = obj
             end
-            obj.dim = dim
+            obj.dim, obj.lines = dim, levels
             fn(obj)
         end
     end
@@ -1317,10 +1335,11 @@ local function ForEachFishingSpot(mapID, fn)
             if not obj then
                 obj = { id = "fishpool:" .. mapID .. ":" .. i, name = e[1], x = e[2], y = e[3], exact = false, seed = true,
                         faction = 3, cats = { fishing = true },
-                        sub = e[6] == "forever" and "Caught here in WoW Forever" or ("Fishing pools spawn here (" .. e[4] .. " spots)") }
+                        sub = e[6] == "forever" and "Caught here in WoW Forever" or ("Fishing pools spawn here (" .. e[4] .. " spots)"),
+                        source = e[6] == "forever" and "From Wowhead's WoW Forever map" or "From the game's pool spawn points" }
                 fishCache[e] = obj
             end
-            obj.dim = dim
+            obj.dim, obj.lines = dim, levels
             fn(obj)
         end
     end
@@ -1332,6 +1351,7 @@ local function ForEachFishingSpot(mapID, fn)
                     x = spot[1], y = spot[2], exact = false, faction = 3, cats = { fishing = true } }
             fishCache[key] = obj
         end
+        obj.lines = levels
         fn(obj)
     end
 end
