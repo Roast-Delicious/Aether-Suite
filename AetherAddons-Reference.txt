@@ -354,8 +354,9 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     newer waters (Riverglades, Mount Hyjal, the Plaguelands and
     others) from where each pool fish is caught in WoW Forever
     ("Caught here in WoW Forever"). They show whenever the zone isn't
-    too hard for you. Pools you hover (schools, floating debris, wreckage) are
-    remembered where you stood, for all your characters.
+    too hard for you. Pools you hover (schools, floating debris,
+    wreckage) are remembered where you stood, for all your
+    characters.
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the
