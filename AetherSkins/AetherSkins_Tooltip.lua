@@ -95,6 +95,71 @@ local function Apply(tt)
     if tt.NineSlice and tt.NineSlice.SetAlpha then tt.NineSlice:SetAlpha(on and 0 or 1) end
 end
 
+-- Dec 7 (user 16:08, mock/unit_tooltip_colors.py option A): "Level N" in
+-- its difficulty color, the same five as the unit frames' level badge
+-- (AetherFrames DIFF): gray (no experience), green, Aether gold (within 2;
+-- the suite's only yellow), orange (3-4 above you), red (5+ above, or ??).
+-- Players: name and the "Horde"/"Alliance" line in their faction's color.
+local DIFF = {
+    red = { 1, 0.13, 0.13 }, orange = { 1, 0.5, 0.13 }, gold = { 1, 0.69, 0 },
+    green = { 0.25, 0.75, 0.25 }, gray = { 0.55, 0.55, 0.55 },
+}
+local FACTION = { Alliance = { 0.3, 0.65, 1 }, Horde = { 0.88, 0.28, 0.28 } }
+local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) end
+local function GrayLevel(my)
+    if GetQuestGreenRange then
+        local ok, r = pcall(GetQuestGreenRange)
+        if ok and Plain(r) then return my - r - 1 end
+    end
+    if my <= 5 then return 0 end                              -- Classic's rule
+    if my <= 39 then return my - math.floor(my / 10) - 5 end
+    if my <= 59 then return my - math.floor(my / 5) - 1 end
+    return my - 12
+end
+local function LevelColor(lvl)
+    if lvl < 0 then return DIFF.red end                       -- ?? (far above you, or a boss)
+    local ok, my = pcall(UnitLevel, "player")
+    if not ok or not Plain(my) or not my then return DIFF.gold end
+    local d = lvl - my
+    if d >= 5 then return DIFF.red end
+    if d >= 3 then return DIFF.orange end
+    if d >= -2 then return DIFF.gold end
+    if lvl > GrayLevel(my) then return DIFF.green end
+    return DIFF.gray
+end
+AetherSkins_TooltipLevelColor = LevelColor   -- tests
+local function Hex(c) return string.format("ff%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
+local function Escape(t) return (t:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")) end
+
+local function ColorLines(tt, unit, name)
+    local okP, isPlayer = pcall(UnitIsPlayer, unit)
+    isPlayer = okP and Plain(isPlayer) and isPlayer
+    local fc
+    if isPlayer and UnitFactionGroup then
+        local okF, faction = pcall(UnitFactionGroup, unit)
+        fc = okF and Plain(faction) and FACTION[faction]
+        if fc then name:SetTextColor(fc[1], fc[2], fc[3]) end
+    end
+    local okL, lvl = pcall(UnitLevel, unit)
+    local lc = okL and Plain(lvl) and type(lvl) == "number" and LevelColor(lvl)
+    local base = tt:GetName() or ""
+    local word = Escape(LEVEL or "Level")
+    local done = false
+    for i = 2, (tt.NumLines and tt:NumLines() or 0) do
+        local fs = _G[base .. "TextLeft" .. i]
+        local t = fs and fs:GetText()
+        if Plain(t) and type(t) == "string" then
+            if lc and not done and t:find("^" .. word .. " ") then
+                fs:SetText((t:gsub("^(" .. word .. " [^%s]+)", "|c" .. Hex(lc) .. "%1|r", 1)))
+                done = true
+            elseif isPlayer and (t == (FACTION_HORDE or "Horde") or t == (FACTION_ALLIANCE or "Alliance")) then
+                local c = FACTION[t == (FACTION_HORDE or "Horde") and "Horde" or "Alliance"]
+                fs:SetTextColor(c[1], c[2], c[3])
+            end
+        end
+    end
+end
+
 -- People and creatures: gold name (hostile stays red) and the gold line.
 local function OnUnit(tt)
     if not On() or not tt or (tt.IsForbidden and tt:IsForbidden()) then return end
@@ -105,6 +170,7 @@ local function OnUnit(tt)
     if not (unit and name) then return end
     local reaction = UnitReaction and UnitReaction(unit, "player")
     if not (reaction and reaction <= 2) then name:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
+    pcall(ColorLines, tt, unit, name)
     s.div:ClearAllPoints()
     s.div:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2)
     s.div:SetPoint("RIGHT", tt, "RIGHT", -10, 0)

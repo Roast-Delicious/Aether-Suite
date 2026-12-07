@@ -4317,3 +4317,13 @@ changes).
   0.88,0.28,0.28), mobs keep reaction colors (MY PICK); B = A + the line
   under the name in the level color; C = a level badge at the top right
   like the unit frames', level text white. Awaiting pick; nothing built.
+- RELEASE AetherSkins 1.23.0 (Dec 7 16:11 "love A. Go ahead"): unit
+  tooltip colors, option A. AetherSkins_Tooltip ColorLines (pcall'd from
+  OnUnit, after the name's gold/red): first line starting "LEVEL " gets
+  "|c<hex>Level N|r" (rest of the line untouched; idempotent), color by
+  LevelColor = AetherFrames' DIFF rule (red 5+ / ?? , orange 3-4, Aether
+  gold within 2, green above GrayLevel, gray); players (UnitIsPlayer):
+  name + the FACTION_HORDE/FACTION_ALLIANCE line in FACTION colors
+  (Alliance 0.3,0.65,1; Horde 0.88,0.28,0.28). Secret values skipped.
+  Test tooltip_look_test +14. Reference updated. Suite: the 3 old failures.
+  Ask in game: an elite's "Level 20 Elite", a ?? mob, a Horde player.
