@@ -4234,3 +4234,10 @@ changes).
   both times; click to switch. Default = fastest counting the cooldown
   wait. Offered a mockup first. Branch fix-directions-follow (B) is still
   the only thing queued.
+- Dec 7 14:45 MOCKUP mock/hearth_directions.py (real AetherDecorate trim,
+  Fira fonts, over f_057; actual 1.55 px/unit + 3x zoom): A "Other way:"
+  button line at the bottom; B two tabs under the title, Walk and fly |
+  Hearthstone, each with its time (+ "ready in 25"), gold underline on the
+  picked one (MY PICK); B2 = B with Hearthstone picked (hearth step + "Ready
+  in 25 min (cast 10 sec)" + "Waiting for your Hearthstone..."); C radio
+  buttons, both routes listed. Awaiting pick; nothing built.
