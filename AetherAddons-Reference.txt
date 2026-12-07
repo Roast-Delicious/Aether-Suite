@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (09:20)
+Last updated: December 7, 2026 (15:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -79,8 +79,9 @@ AETHERHUB, TAB BY TAB
       Route Now. Folded below: your quest stops (with Nearest / Most
       Quests and Go), class and profession quests. What to suggest is
       on Your Character.
-    Quest tracker: click a quest's icon for directions, a quest's
-      rewards when you point at it, Clean Up Quest Log. More options:
+    Quest tracker: click a quest's icon for directions, your
+      Hearthstone in directions, a quest's rewards when you point at
+      it, Clean Up Quest Log. More options:
       keep the tracker on your zone, its Aether look, tooltips left of
       the meter, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
@@ -580,8 +581,24 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Directions plan again by themselves when you leave their route: a
     portal, hearthstone or boat that takes you to another continent,
     or a flight you didn't take at the flight master they named (on
-    landing). If a new request can't find a way, the old directions
+    landing). On the same continent too: when you head 200 yards away
+    from the step you're on, or when starting over from where you are
+    would be clearly faster (a flight path you just learned, say).
+    If a new request can't find a way, the old directions
     close (they used to stay up), and chat says why.
+  - Hearthstone: when hearthing to your inn and going on from there
+    would be faster, the directions window shows two tabs, "Walk and
+    fly" and "Hearthstone", each with its time. The Hearthstone is
+    offered even while it's cooling down (the tab says "ready in 25"),
+    so you can decide whether to wait; the tab picked first is the
+    faster one counting the wait. Click a tab to switch routes. On the
+    Hearthstone route the first step is "Use your Hearthstone", with
+    how long until it's ready. Your inn's spot is learned by its name,
+    for all your characters: when you set it at an innkeeper, when you
+    land after hearthing, or when you pass through that town (a
+    capital is known right away). Until then, no Hearthstone tab.
+    Turn it off: "Suggest your Hearthstone in directions" (Quests &
+    Mobs, Quest tracker) or /ledger hearth.
   - Quest givers on the move (61 quests, like Cork and Rigger
     Gizelton's caravan in Desolace) say "on the move" in the lists
     and the directions window. The walk aims at the nearest point of
@@ -727,6 +744,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
+    directions, on or off), /ledger hearth (the Hearthstone route in
     directions, on or off), /ledger markers (the numbered hubs, on or
     off), /ledger rewards (the reward card, on or off), /ledger
     defaults, /ledger (record now), /ledger status.

@@ -509,9 +509,11 @@ end
 -- One ride at most: a boat, zeppelin, skyship or the tram, between continents
 -- (needed) or on the same one (when it beats going over land, e.g. the tram,
 -- the Teldrassil boat, the Feathermoon ferry).
-local function Plan(dest)
-    local here = PlayerWorld()
-    local hereMap = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+-- start (optional): plan from { w, map } instead of where you are (the
+-- Hearthstone route plans from your inn).
+local function Plan(dest, start)
+    local here = start and start.w or PlayerWorld()
+    local hereMap = start and start.map or (C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player"))
     if not here then return nil, "couldn't tell where you are (try again outside)" end
     local target = World(dest.map, dest.x, dest.y)
     if not target then return nil, "couldn't place " .. dest.name .. " on the map" end
@@ -554,6 +556,125 @@ local function Plan(dest)
     OverLand(steps, best.toW, target, label, flights, dest.map, best.to[1])
     return steps, nil, target
 end
+
+-- ==========================================
+-- HEARTHSTONE (user, Dec 7 14:25-14:40): suggest the Hearthstone wherever
+-- it makes sense, even on cooldown ("I can decide to wait for the stone
+-- cooldown"), as a second route you can pick (mockup B: two tabs, "Walk and
+-- fly" | "Hearthstone"). It's offered when hearthing and going on from your
+-- inn beats the normal trip by HEARTH_RATIO, not counting the wait; the one
+-- picked first is the faster counting the wait.
+-- Where your inn is: the game only gives its name (GetBindLocation), so the
+-- spot is learned and kept for all your characters (AetherLedgerDB.innSpots,
+-- by name): where you stand when you set it (HEARTHSTONE_BOUND), where you
+-- land after hearthing, and the innkeeper nearest you whenever you're in a
+-- place with that name. A capital's name finds its innkeeper right away.
+-- ==========================================
+local HEARTH_ITEM, HEARTH_SPELL = 6948, 8690
+local HEARTH_SECONDS = 30      -- the 10 second cast plus the loading screen
+local HEARTH_RATIO = 0.9       -- the hearth trip must take under 90% of the normal one
+local INN_YARDS = 400          -- an innkeeper this close counts as your inn's (when you're in its place)
+local AT_INN_YARDS = 150       -- already this close to your inn: no hearth
+
+local function InnSpots()
+    if not AetherLedgerDB then return {} end
+    AetherLedgerDB.innSpots = AetherLedgerDB.innSpots or {}
+    return AetherLedgerDB.innSpots
+end
+
+local function BindName()
+    local ok, name = pcall(function() return GetBindLocation and GetBindLocation() end)
+    if ok and type(name) == "string" and name ~= "" then return name end
+end
+
+-- Seconds left on the Hearthstone (0 = ready), or nil without one.
+local function HearthCooldown()
+    if GetItemCount and (GetItemCount(HEARTH_ITEM) or 0) < 1 then return nil end
+    local f = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+    if not f then return 0 end
+    local ok, start, duration = pcall(f, HEARTH_ITEM)
+    if not ok or not start or start <= 0 or not duration or duration <= 0 then return 0 end
+    return math.max(0, start + duration - GetTime())
+end
+
+local function Innkeepers(map)
+    local list = {}
+    local seed = AetherPathfinder_Seed and AetherPathfinder_Seed[map]
+    for _, n in ipairs(seed or {}) do
+        if n[3] == "Innkeeper" then list[#list + 1] = { name = n[2], x = n[6], y = n[7] } end
+    end
+    return list
+end
+
+-- Your inn: its world spot and { map, x, y, name }, or nil if not known yet.
+local function BindSpot()
+    local name = BindName()
+    if not name then return nil end
+    local s = InnSpots()[name]
+    if not s then
+        local map = MapByName(name)              -- a capital: its own innkeeper
+        local inns = map and Innkeepers(map) or {}
+        if #inns == 1 then s = { map, inns[1].x, inns[1].y } end
+    end
+    if not s then return nil end
+    local w = World(s[1], s[2], s[3])
+    return w and { w = w, map = s[1], x = s[2], y = s[3], name = name } or nil
+end
+
+local function RememberInn(map, x, y)
+    local name = BindName()
+    if name and map and x then InnSpots()[name] = { map, x, y } end
+end
+local function RememberHere()
+    local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local pos = map and C_Map.GetPlayerMapPosition(map, "player")
+    if not pos then return end
+    local x, y = pos:GetXY()
+    if x and not (x == 0 and y == 0) then RememberInn(map, x, y) end
+end
+-- In a place named like your inn's: the innkeeper nearest you there.
+local function LearnFromPlace()
+    local name = BindName()
+    if not name or InnSpots()[name] then return end
+    local sub = GetSubZoneText and GetSubZoneText()
+    local zone = GetZoneText and GetZoneText()
+    if sub ~= name and zone ~= name then return end
+    local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local here = PlayerWorld()
+    if not (map and here) then return end
+    local best, bestD
+    for _, n in ipairs(Innkeepers(map)) do
+        local d = Dist(here, World(map, n.x, n.y))
+        if d < (bestD or math.huge) then best, bestD = n, d end
+    end
+    if best and bestD <= INN_YARDS then RememberInn(map, best.x, best.y) end
+end
+AetherLedger_Travel.LearnInn = LearnFromPlace
+AetherLedger_Travel.BindSpot = BindSpot
+
+-- The Hearthstone route to dest, when it makes sense: its steps, its time
+-- (without the wait), the seconds left on the stone. normalT: the normal
+-- trip's time (nil when there isn't one).
+local function HearthPlan(dest, target, normalT)
+    if AetherLedgerDB and AetherLedgerDB.hearth == false then return nil end
+    local cd = HearthCooldown()
+    if not cd then return nil end
+    local inn = BindSpot()
+    if not inn then return nil end
+    local here = PlayerWorld()
+    if here and Dist(here, inn.w) <= AT_INN_YARDS then return nil end
+    local legT = AetherLedger_Travel.Trip({ w = inn.w }, { w = target, map = dest.map }, dest.name)
+    if not legT then return nil end
+    local t = HEARTH_SECONDS + legT
+    if normalT and t >= normalT * HEARTH_RATIO then return nil end
+    local rest = Plan(dest, { w = inn.w, map = inn.map })
+    if not rest then return nil end
+    local steps = { { kind = "hearth", inst = inn.w.inst, w = inn.w, text = "Use your Hearthstone: " .. inn.name } }
+    for _, st in ipairs(rest) do steps[#steps + 1] = st end
+    return steps, t, cd
+end
+
+local function Minutes(seconds) return math.max(1, math.floor(seconds / 60 + 0.5)) end
 
 -- ==========================================
 -- AETHER LOOK
@@ -642,6 +763,57 @@ local function Wake()
     ApplyAlpha()
 end
 
+-- Dec 7 (mockup B): the two route tabs, "Walk and fly" | "Hearthstone".
+-- The one you're on: navy, white name, gold underline; the other dimmer.
+local TAB_H = 32
+local function RouteTab(key)
+    local b = CreateFrame("Button", nil, win, "BackdropTemplate")
+    b:SetHeight(TAB_H)
+    if b.SetBackdrop then
+        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    end
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetPoint("TOPLEFT", 1, -1); hl:SetPoint("BOTTOMRIGHT", -1, 1)
+    hl:SetColorTexture(0.3, 0.65, 1, 0.15)
+    b.name = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    b.name:SetPoint("TOPLEFT", 8, -5)
+    b.name:SetJustifyH("LEFT")
+    b.time = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    b.time:SetPoint("TOPLEFT", 8, -18)
+    b.time:SetJustifyH("LEFT")
+    b.line = b:CreateTexture(nil, "OVERLAY")
+    b.line:SetColorTexture(1, 0.69, 0, 1)                 -- Aether gold
+    b.line:SetHeight(2)
+    b.line:SetPoint("BOTTOMLEFT", 6, 1); b.line:SetPoint("BOTTOMRIGHT", -6, 1)
+    b:SetScript("OnClick", function() Wake(); AetherLedger_Travel.Choose(key) end)
+    b:SetScript("OnEnter", function() hovered = true; ApplyAlpha() end)
+    b:SetScript("OnLeave", function()
+        hovered = false
+        awakeUntil = math.max(awakeUntil, GetTime() + HOVER_LINGER)
+        ApplyAlpha()
+    end)
+    if AetherHub_Round then AetherHub_Round(b, 5) end
+    b:Hide()
+    return b
+end
+local function SetTab(b, on, name, time)
+    if b.SetBackdropColor then
+        if on then
+            b:SetBackdropColor(0.07, 0.17, 0.32, 0.95); b:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)
+        else
+            b:SetBackdropColor(0.03, 0.09, 0.19, 0.95); b:SetBackdropBorderColor(0.3, 0.65, 1, 0.43)
+        end
+    end
+    b.name:SetText(name); b.time:SetText(time)
+    if on then
+        b.name:SetTextColor(1, 1, 1); b.time:SetTextColor(0.73, 0.73, 0.73)
+    else
+        b.name:SetTextColor(0.59, 0.61, 0.67); b.time:SetTextColor(0.59, 0.61, 0.67)
+    end
+    b.line:SetShown(on)
+    b:Show()
+end
+
 local function BuildWindow()
     win = CreateFrame("Frame", "AetherLedgerTravel", UIParent, "BackdropTemplate")
     win:SetSize(300, 100)
@@ -683,6 +855,7 @@ local function BuildWindow()
     win.extra:SetJustifyH("LEFT")
     local close = AetherClose(win)
     close:SetScript("OnClick", function() AetherLedger_Travel.Close() end)
+    win.tabWalk, win.tabHearth = RouteTab("walk"), RouteTab("hearth")
     win:SetScript("OnUpdate", function(_, elapsed)
         tick = tick + elapsed
         if tick < 0.5 then return end
@@ -704,6 +877,7 @@ local function OneLineWidth(fs, text)
 end
 
 local MIN_W, MAX_W = 280, 430   -- the window grows to fit, up to MAX_W, then wraps
+local TABS_MIN_W = 330          -- with the two route tabs (Dec 7)
 local PADX, MARK = 10, 14       -- side padding; the marker column (> or a check)
 
 local function Row(i)
@@ -735,11 +909,25 @@ local function Render(extra)
         want = math.max(want, OneLineWidth(win.extra, step.text) + PADX * 2 + MARK + 2)
     end
     if extra then want = math.max(want, OneLineWidth(win.extra, extra) + PADX * 2) end
+    if trip.alt then want = math.max(want, TABS_MIN_W) end
     local width = math.floor(math.min(MAX_W, math.max(MIN_W, want)) + 0.5)
     win:SetWidth(width)
     win.title:SetText(titleText)
 
     local y = -34                    -- just below the title strip (26) and its underline
+    if trip.alt and win.tabWalk then
+        local tw = (width - 24) / 2
+        win.tabWalk:ClearAllPoints(); win.tabWalk:SetPoint("TOPLEFT", win, "TOPLEFT", 8, -32); win.tabWalk:SetWidth(tw)
+        win.tabHearth:ClearAllPoints(); win.tabHearth:SetPoint("TOPLEFT", win, "TOPLEFT", 16 + tw, -32); win.tabHearth:SetWidth(tw)
+        SetTab(win.tabWalk, trip.choice ~= "hearth", "Walk and fly",
+            trip.alt.walk and ("about " .. Minutes(trip.alt.walk) .. " min") or "")
+        local cd = HearthCooldown() or 0
+        SetTab(win.tabHearth, trip.choice == "hearth", "Hearthstone",
+            "about " .. Minutes(trip.alt.hearth) .. " min" .. (cd >= 30 and ("  ready in " .. Minutes(cd)) or ""))
+        y = -32 - TAB_H - 10
+    elseif win.tabWalk then
+        win.tabWalk:Hide(); win.tabHearth:Hide()
+    end
     local textW = width - PADX * 2 - MARK
     for i, step in ipairs(trip.steps) do
         local r = Row(i)
@@ -917,6 +1105,13 @@ end
 -- A quest giver on the move (AetherLedger_Routes): his route on the map, as
 -- world spots, so "there" is anywhere along it.
 local ROUTE_YARDS = 40
+-- Dec 7 (user: "the directions should update based on current location.
+-- they do not"): on the same continent too, plan again from where you are
+-- when you've wandered off the step you're on, or when starting over from
+-- here is clearly faster than the rest of the plan.
+local DRIFT_YARDS = 200       -- this much farther from the step's spot than the closest you've been
+local RECHECK_SECONDS = 10    -- how often to compare a fresh plan with the rest of this one
+local FASTER_RATIO = 0.8      -- a fresh plan must take under 80% of the time left
 local function RouteOf(dest)
     local r = dest.qid and AetherLedger_Routes and AetherLedger_Routes[dest.qid]
     if not r or r[1] ~= dest.map then return nil end
@@ -965,21 +1160,43 @@ function AetherLedger_Travel.Start(dest)
     if not win then BuildWindow() end
     dest.route = RouteOf(dest)
     local steps, why, target = Plan(dest)
-    if not steps then
+    -- Dec 7: the Hearthstone route, when it makes sense (and when there's
+    -- no other way at all). dest.choice keeps your pick through re-plans.
+    local tgt = target or World(dest.map, dest.x, dest.y)
+    local normalT = steps and tgt and AetherLedger_Travel.Trip(nil, { w = tgt, map = dest.map }, dest.name) or nil
+    local hSteps, hearthT, cd
+    if tgt then hSteps, hearthT, cd = HearthPlan(dest, tgt, normalT) end
+    if not steps and not hSteps then
         -- Dec 4: a failed request left the OLD route on screen (the user, in
         -- Stormwind, saw a route that started in Ashenvale). Close it.
         AetherLedger_Travel.Stop()
         print(PREFIX .. "no directions: " .. why .. ". The waypoint is on your map.")
         return
     end
+    local choice = dest.choice
+    if not hSteps then choice = "walk"
+    elseif not steps then choice = "hearth"
+    elseif not choice then
+        choice = (normalT and cd + hearthT >= normalT) and "walk" or "hearth"
+    end
+    dest.choice = (hSteps and steps) and choice or dest.choice
     local here = PlayerWorld()
     ClearStepWaypoint()
-    trip = { dest = dest, steps = steps, at = 1, target = target, inst = here and here.inst }
+    trip = { dest = dest, steps = (choice == "hearth") and hSteps or steps, at = 1, target = tgt,
+             inst = here and here.inst, started = GetTime(), choice = choice,
+             alt = (hSteps and steps) and { walk = normalT, hearth = hearthT } or nil }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
     win:Show(); win:Raise()
     Wake()
     if AetherLedger_Tracker and AetherLedger_Tracker.Apply then AetherLedger_Tracker.Apply() end
     AetherLedger_Travel.Update()
+end
+
+-- Pick the other route (a tab in the window).
+function AetherLedger_Travel.Choose(choice)
+    if not trip or trip.doneAt or trip.choice == choice or not trip.alt then return end
+    trip.dest.choice = choice
+    AetherLedger_Travel.Start(trip.dest)
 end
 
 -- The map you're headed to (the quest tracker shows its quests on the way).
@@ -1062,6 +1279,23 @@ function AetherLedger_Travel.Arrived(how)
     AetherLedger_Travel.Stop()
 end
 
+-- Seconds the rest of the plan takes from here (nil when a boat, zeppelin
+-- or skyship is still ahead: those times aren't in the steps).
+local function TimeLeft(here)
+    local speed, prev, t = GroundSpeed(), here, 0
+    for i = trip.at, #trip.steps do
+        local step = trip.steps[i]
+        if step.kind == "ride" or step.kind == "hearth" or not (step.w and step.w.inst == prev.inst) then return nil end
+        if step.kind == "fly" then
+            t = t + TAXI_SECONDS + Dist(prev, step.w) / FLY_SPEED
+        else
+            t = t + Dist(prev, step.w) * WALK_DETOUR / speed
+        end
+        prev = step.w
+    end
+    return t
+end
+
 -- Plan the same trip again from where you are now (quietly: same window).
 local function Replan(why)
     if not trip then return end
@@ -1087,7 +1321,7 @@ function AetherLedger_Travel.Update()
     if not onTaxi and trip.inst and here.inst ~= trip.inst then
         local step = trip.steps[trip.at]
         local nextStep = trip.steps[trip.at + 1]
-        local expected = (step and step.kind == "ride" and step.inst == here.inst)
+        local expected = (step and (step.kind == "ride" or step.kind == "hearth") and step.inst == here.inst)
             or (nextStep and nextStep.kind == "ride" and nextStep.inst == here.inst)
         if expected then trip.inst = here.inst else Replan("continent"); return end
     end
@@ -1125,6 +1359,8 @@ function AetherLedger_Travel.Update()
             else done = here.inst == step.inst end
         elseif step.kind == "fly" then
             done = not onTaxi and Dist(here, step.w) <= 150
+        elseif step.kind == "hearth" then
+            done = Dist(here, step.w) <= LANDED_YARDS
         else
             if nextStep and nextStep.kind == "fly" and onTaxi and Dist(here, step.w) > BOARD_YARDS
                 and not trip.boarded then
@@ -1143,6 +1379,29 @@ function AetherLedger_Travel.Update()
             Wake()          -- a step is done: show the next one clearly
         end
     end
+    -- Dec 7: off the route on the same continent? Plan again from here.
+    if not onTaxi then
+        local cur = trip.steps[trip.at]
+        --  * wandered off: well past the closest you've been to this step's spot
+        if cur and cur.kind == "walk" and cur.w and cur.w.inst == here.inst then
+            local d = Dist(here, cur.w)
+            if trip.watchAt ~= trip.at or trip.watchW ~= cur.w then
+                trip.watchAt, trip.watchW, trip.closest = trip.at, cur.w, d
+            elseif d < trip.closest then
+                trip.closest = d
+            elseif d > trip.closest + DRIFT_YARDS then
+                Replan("wandered off"); return
+            end
+        end
+        --  * a fresh plan from here clearly beats the rest of this one
+        local now = GetTime()
+        if cur and now - (trip.checked or trip.started or now) >= RECHECK_SECONDS then
+            trip.checked = now
+            local left = TimeLeft(here)
+            local fresh = left and AetherLedger_Travel.Trip(nil, { w = trip.target, map = trip.dest.map }, trip.dest.name)
+            if fresh and fresh < left * FASTER_RATIO then Replan("faster from here"); return end
+        end
+    end
     local step = trip.steps[trip.at]
     local extra
     if step and step.kind == "walk" and step.w.inst == here.inst then
@@ -1151,6 +1410,13 @@ function AetherLedger_Travel.Update()
         extra = onTaxi and "In flight..." or "Open the flight map: your stop glows gold."
     elseif step and step.kind == "ride" then
         extra = "Waiting for the ride..."
+    elseif step and step.kind == "hearth" then
+        local cd = HearthCooldown()
+        if cd and cd > 0 then
+            extra = string.format("Ready in %d min (cast 10 sec)\nWaiting for your Hearthstone...", Minutes(cd))
+        else
+            extra = "Your Hearthstone is ready (cast 10 sec)"
+        end
     end
     Render(extra)
     SyncStepWaypoint()
@@ -1158,9 +1424,14 @@ end
 
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "TAXIMAP_OPENED", "TAXIMAP_CLOSED", "PLAYER_TARGET_CHANGED",
-    "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS" }) do
+    "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS",
+    -- Dec 7: learning where your inn is (Hearthstone routes)
+    "HEARTHSTONE_BOUND", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
+    "ZONE_CHANGED_NEW_AREA" }) do
     pcall(events.RegisterEvent, events, event)
 end
+if events.RegisterUnitEvent then pcall(events.RegisterUnitEvent, events, "UNIT_SPELLCAST_SUCCEEDED", "player") end
+local hearthedAt = 0           -- you just used your Hearthstone: where you land is your inn
 
 -- Is this unit the quest giver you're headed to?
 local function IsDestination(unit)
@@ -1170,8 +1441,22 @@ local function IsDestination(unit)
     return name == trip.dest.name
 end
 
-events:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_TARGET_CHANGED" then
+events:SetScript("OnEvent", function(_, event, ...)
+    if event == "HEARTHSTONE_BOUND" then
+        RememberHere()                                    -- standing at the innkeeper
+    elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+        local _, _, spellID = ...
+        if spellID == HEARTH_SPELL then hearthedAt = GetTime() end
+    elseif event == "PLAYER_ENTERING_WORLD" or event:find("^ZONE_CHANGED") then
+        C_Timer.After(2, function()
+            if GetTime() - hearthedAt < 60 then
+                hearthedAt = 0
+                RememberHere()                            -- landed from your Hearthstone
+            else
+                pcall(LearnFromPlace)
+            end
+        end)
+    elseif event == "PLAYER_TARGET_CHANGED" then
         if IsDestination("target") then AetherLedger_Travel.Arrived() end
     elseif event == "GOSSIP_SHOW" or event:find("^QUEST_") then
         if IsDestination("npc") or IsDestination("target") then AetherLedger_Travel.Arrived() end

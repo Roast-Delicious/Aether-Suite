@@ -4223,6 +4223,23 @@ changes).
   "tone"). /mc levels on|off; Hub 1.35.5 check "Zone levels on the
   continent map" (Map & Waypoints). Test tools/coords_axes_test.py. Docs
   updated (and wrapped a 1.16.1 Reference line over 74 chars).
+- Dec 7 12:03 USER: fishing at a "150" spot, not every catch raises skill.
+  Explained: 150 = no getaways, skill-up chance per catch falls as skill
+  rises (Classic table ~2-3 catches/point at 75-190; Forever skills up like
+  Classic), zone doesn't change it. OFFERED (not queued, no answer yet): a
+  tooltip line "About N catches per skill point at your skill"; asked the
+  user's skill.
+- Dec 7 14:25 USER: (A) directions should consider the Hearthstone when
+  it's ready and faster; (B) "the directions should update based on current
+  location. they do not". B = BUG. FIX READY, NOT SHIPPED (branch
+  fix-directions-follow, Ledger 1.18.3): Travel.Update also re-plans on the
+  same continent: "wandered off" when you're DRIFT_YARDS 200 farther from the
+  current walk step's spot than the closest you've been to it; "faster from
+  here" every RECHECK_SECONDS 10 when Trip() from here < 0.8 x TimeLeft()
+  (rest of the steps; skipped while a boat/zeppelin is ahead or on a taxi).
+  travel_replan_test +8. Reference + README version/stamps updated. Suite:
+  only the 3 failures already on main (bars_xp_pct, ledger_full,
+  minimap_a). A (Hearthstone): DESIGN ONLY, asked the user; nothing built.
 - Dec 7 14:32 USER picked for the Hearthstone in directions (A; DESIGN,
   NOT BUILT, needs the go): (1) suggest it any time, even on cooldown ("I
   can decide to wait for the stone cooldown"); (2) suggest it where it
@@ -4241,3 +4258,35 @@ changes).
   picked one (MY PICK); B2 = B with Hearthstone picked (hearth step + "Ready
   in 25 min (cast 10 sec)" + "Waiting for your Hearthstone..."); C radio
   buttons, both routes listed. Awaiting pick; nothing built.
+- RELEASE AetherLedger 1.19.0 + AetherHub 1.35.6 (Dec 7 14:40 "love B. go
+  ahead"; includes fix-directions-follow, Ledger 1.18.3):
+  * Hearthstone routes (mockup B). Travel.Start plans the normal route and
+    HearthPlan(dest, target, normalT): stone in bags (GetItemCount 6948),
+    db.hearth ~= false, inn spot known, not already within 150 yd of it;
+    hearth time = 30 s + Trip(inn -> dest); offered when < 0.9 x normal
+    (no wait counted); if no normal route at all, hearth only (no tabs).
+    First pick = walk when cd + hearthT >= normalT, else hearth; dest.choice
+    keeps the pick through re-plans; Travel.Choose(key) switches (tabs).
+    Plan(dest, start) can start from { w, map }. Step kind "hearth": done
+    within LANDED_YARDS of the inn; the continent check expects it; TimeLeft
+    skips it; extra = "Ready in N min (cast 10 sec)\nWaiting for your
+    Hearthstone..." or "Your Hearthstone is ready (cast 10 sec)".
+  * Tabs: RouteTab/SetTab (32 tall at y -32, steps from y -74, window
+    >= 330 wide): picked = navy (0.07,0.17,0.32) + blue edge + white name +
+    gold underline; other = dark navy, dim text; time "about N min",
+    hearth adds "  ready in N" when >= 30 s left.
+  * Inn spot: AetherLedgerDB.innSpots[GetBindLocation()] = { map, x, y }
+    (account-wide): HEARTHSTONE_BOUND (where you stand), landing 2 s after
+    a Hearthstone cast (UNIT_SPELLCAST_SUCCEEDED 8690, within 60 s), or
+    LearnFromPlace on zone events: GetSubZoneText/GetZoneText == bind name
+    -> nearest "Innkeeper" in AetherPathfinder_Seed[map] within 400 yd. A
+    bind named like a map with one innkeeper (capitals) works at once.
+  * /ledger hearth on|off; defaults clears it; Hub check "Suggest your
+    Hearthstone in directions" (Quests & Mobs, Quest tracker band).
+  * Tests: travel_hearth_test (new, 27), hub_pages_test +1. Suite 112: the
+    3 failures already on main (bars_xp_pct, ledger_full, minimap_a);
+    hub_pages_test still prints one old FAIL (the "Tooltips beside the
+    quest tracker" label) but exits 0, as on main.
+  * Installed straight into the AddOns folder (no zip), if access allowed.
+  * Ask in game: the tabs' look and fit, a real inn being learned, the
+    "ready in" countdown, picking a tab mid-trip.

@@ -86,6 +86,7 @@ for label, want in [("Target of target under the target frame", "AETHERFRAMES to
                     ("Damage numbers", "AETHERFRAMES hitnumbers on"),
                     ("In combat, only your target and whoever has aggro stay solid", "AETHERFRAMES aggro off"),
                     ("Click a quest's icon in the tracker for directions", "AETHERLEDGER turnin off"),
+                    ("Suggest your Hearthstone in directions", "AETHERLEDGER hearth off"),
                     ("Tooltips beside the quest tracker", "AETHERLEDGER tooltip"),
                     ("\"No swaps. Just drops.\" slot", "AETHERPACK deposit off")]:
     L.execute('AetherHub_Toggle(%r)' % PAGE_OF[want.split()[0]])

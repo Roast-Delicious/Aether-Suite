@@ -872,6 +872,10 @@ BUILDERS.Quests = function(p)
             function() return (AetherLedgerDB or {}).turnInDirections ~= false end,
             function(v) Run("AETHERLEDGER", "turnin " .. (v and "on" or "off")) end, nil, nil, nil,
             "Click a quest's round icon: a finished quest gets a waypoint and directions to the NPC who takes it; one still in progress gets a waypoint to its area on your map.")
+        AddCheck(p, "Suggest your Hearthstone in directions",
+            function() return (AetherLedgerDB or {}).hearth ~= false end,
+            function(v) Run("AETHERLEDGER", "hearth " .. (v and "on" or "off")) end, nil, nil, nil,
+            "When hearthing to your inn would be faster, the directions offer it as a second route (Walk and fly | Hearthstone), even while the stone is cooling down: it says how long you'd wait.")
         AddCheck(p, "Show a quest's rewards when you point at it in the tracker",
             function() return (AetherLedgerDB or {}).rewardCard ~= false end,
             function(v) Run("AETHERLEDGER", "rewards " .. (v and "on" or "off")) end, nil, nil, nil,
