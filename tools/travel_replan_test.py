@@ -20,7 +20,7 @@ local function Obj() return setmetatable({shown=false}, {__index=function(t,k)
 CreateFrame=function(_, name) local o=Obj(); if name then _G[name]=o end; o.RegisterEvent=function() end; o.SetScript=function(s,n,fn) s[n]=fn end; return o end
 UIParent=Obj(); UISpecialFrames={}; tinsert=table.insert
 C_Timer={After=function(t,fn) end, NewTicker=function() return {} end}
-GetTime=function() return 0 end
+NOW=0; GetTime=function() return NOW end
 UnitFactionGroup=function() return "Alliance" end
 TAXI=false; UnitOnTaxi=function() return TAXI end
 -- fake world: map -> { continent, north edge, west edge, size in yards }
@@ -76,6 +76,32 @@ L.execute('TAXI = true; AetherLedger_Travel.Update()')
 L.execute('PLAYER.map = 102; PLAYER.x = 0.90; TAXI = false; AetherLedger_Travel.Update()')
 expect("boarded at Ann and landed at Bea: the route goes on, no re-plan", L.eval('#REPLANS'), 0)
 expect("...window still open for the last walk", L.eval(W + '.shown'), True)
+
+# Dec 7 (user: "the directions should update based on current location"):
+# on the same continent too
+L.execute('REPLANS = {}; NOW = 0; PLAYER.map = 101; PLAYER.x = 0.10; AetherLedger_Travel.Start(%s)' % DEST)
+L.execute('PLAYER.x = 0.09; AetherLedger_Travel.Update()')       # a few steps the wrong way
+expect("a few yards off: no re-plan", L.eval('#REPLANS'), 0)
+L.execute('PLAYER.x = 0.06; AetherLedger_Travel.Update()')       # 240 yd past the closest to Ann
+expect("wandered 200+ yards farther from the step: planned again", L.eval('REPLANS[1]'), "replan: wandered off")
+expect("...the window stays open", L.eval(W + '.shown'), True)
+L.execute('REPLANS = {}; AetherLedger_Travel.Update()')
+expect("...and the new plan starts from here (no loop)", L.eval('#REPLANS'), 0)
+
+# a faster way from here turns up (a flight master learned on the way)
+L.execute('REPLANS = {}; NOW = 100; PLAYER.x = 0.50; AetherLedger_Travel.Start(%s)' % DEST)
+L.execute('NOW = 115; AetherLedger_Travel.Update()')
+expect("on the route, 15 s later: no re-plan", L.eval('#REPLANS'), 0)
+L.execute('FMS[3] = {name="Cid", map=101, x=0.50, y=0.50, known=true}; NOW = 130; AetherLedger_Travel.Update()')
+expect("a much faster way from here: planned again", L.eval('REPLANS[1]'), "replan: faster from here")
+L.execute('NOW = 131; AetherLedger_Travel.Update()')
+expect("...not checked again for 10 s", L.eval('#REPLANS'), 1)
+L.execute('FMS[3] = nil')
+
+# in the air: no same-continent re-plan until you land
+L.execute('REPLANS = {}; NOW = 200; PLAYER.x = 0.12; AetherLedger_Travel.Start(%s)' % DEST)
+L.execute('TAXI = true; PLAYER.x = 0.60; NOW = 260; AetherLedger_Travel.Update(); TAXI = false')
+expect("flying the planned flight: no re-plan on the way", L.eval('#REPLANS'), 0)
 
 # Dec 4: closing the directions takes their waypoint off the map
 L.execute('REMOVED = nil; AetherCoords_API = AetherCoords_API or {}; AetherCoords_API.RemoveWaypoint = function(w) REMOVED = w end')

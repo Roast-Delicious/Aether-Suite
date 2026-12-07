@@ -917,6 +917,13 @@ end
 -- A quest giver on the move (AetherLedger_Routes): his route on the map, as
 -- world spots, so "there" is anywhere along it.
 local ROUTE_YARDS = 40
+-- Dec 7 (user: "the directions should update based on current location.
+-- they do not"): on the same continent too, plan again from where you are
+-- when you've wandered off the step you're on, or when starting over from
+-- here is clearly faster than the rest of the plan.
+local DRIFT_YARDS = 200       -- this much farther from the step's spot than the closest you've been
+local RECHECK_SECONDS = 10    -- how often to compare a fresh plan with the rest of this one
+local FASTER_RATIO = 0.8      -- a fresh plan must take under 80% of the time left
 local function RouteOf(dest)
     local r = dest.qid and AetherLedger_Routes and AetherLedger_Routes[dest.qid]
     if not r or r[1] ~= dest.map then return nil end
@@ -974,7 +981,7 @@ function AetherLedger_Travel.Start(dest)
     end
     local here = PlayerWorld()
     ClearStepWaypoint()
-    trip = { dest = dest, steps = steps, at = 1, target = target, inst = here and here.inst }
+    trip = { dest = dest, steps = steps, at = 1, target = target, inst = here and here.inst, started = GetTime() }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
     win:Show(); win:Raise()
     Wake()
@@ -1062,6 +1069,23 @@ function AetherLedger_Travel.Arrived(how)
     AetherLedger_Travel.Stop()
 end
 
+-- Seconds the rest of the plan takes from here (nil when a boat, zeppelin
+-- or skyship is still ahead: those times aren't in the steps).
+local function TimeLeft(here)
+    local speed, prev, t = GroundSpeed(), here, 0
+    for i = trip.at, #trip.steps do
+        local step = trip.steps[i]
+        if step.kind == "ride" or not (step.w and step.w.inst == prev.inst) then return nil end
+        if step.kind == "fly" then
+            t = t + TAXI_SECONDS + Dist(prev, step.w) / FLY_SPEED
+        else
+            t = t + Dist(prev, step.w) * WALK_DETOUR / speed
+        end
+        prev = step.w
+    end
+    return t
+end
+
 -- Plan the same trip again from where you are now (quietly: same window).
 local function Replan(why)
     if not trip then return end
@@ -1141,6 +1165,29 @@ function AetherLedger_Travel.Update()
             trip.at = trip.at + 1
             advanced = true
             Wake()          -- a step is done: show the next one clearly
+        end
+    end
+    -- Dec 7: off the route on the same continent? Plan again from here.
+    if not onTaxi then
+        local cur = trip.steps[trip.at]
+        --  * wandered off: well past the closest you've been to this step's spot
+        if cur and cur.kind == "walk" and cur.w and cur.w.inst == here.inst then
+            local d = Dist(here, cur.w)
+            if trip.watchAt ~= trip.at or trip.watchW ~= cur.w then
+                trip.watchAt, trip.watchW, trip.closest = trip.at, cur.w, d
+            elseif d < trip.closest then
+                trip.closest = d
+            elseif d > trip.closest + DRIFT_YARDS then
+                Replan("wandered off"); return
+            end
+        end
+        --  * a fresh plan from here clearly beats the rest of this one
+        local now = GetTime()
+        if cur and now - (trip.checked or trip.started or now) >= RECHECK_SECONDS then
+            trip.checked = now
+            local left = TimeLeft(here)
+            local fresh = left and AetherLedger_Travel.Trip(nil, { w = trip.target, map = trip.dest.map }, trip.dest.name)
+            if fresh and fresh < left * FASTER_RATIO then Replan("faster from here"); return end
         end
     end
     local step = trip.steps[trip.at]

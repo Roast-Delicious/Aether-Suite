@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (09:20)
+Last updated: December 7, 2026 (14:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -580,7 +580,10 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Directions plan again by themselves when you leave their route: a
     portal, hearthstone or boat that takes you to another continent,
     or a flight you didn't take at the flight master they named (on
-    landing). If a new request can't find a way, the old directions
+    landing). On the same continent too: when you head 200 yards away
+    from the step you're on, or when starting over from where you are
+    would be clearly faster (a flight path you just learned, say).
+    If a new request can't find a way, the old directions
     close (they used to stay up), and chat says why.
   - Quest givers on the move (61 quests, like Cork and Rigger
     Gizelton's caravan in Desolace) say "on the move" in the lists

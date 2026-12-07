@@ -4223,3 +4223,20 @@ changes).
   "tone"). /mc levels on|off; Hub 1.35.5 check "Zone levels on the
   continent map" (Map & Waypoints). Test tools/coords_axes_test.py. Docs
   updated (and wrapped a 1.16.1 Reference line over 74 chars).
+- Dec 7 12:03 USER: fishing at a "150" spot, not every catch raises skill.
+  Explained: 150 = no getaways, skill-up chance per catch falls as skill
+  rises (Classic table ~2-3 catches/point at 75-190; Forever skills up like
+  Classic), zone doesn't change it. OFFERED (not queued, no answer yet): a
+  tooltip line "About N catches per skill point at your skill"; asked the
+  user's skill.
+- Dec 7 14:25 USER: (A) directions should consider the Hearthstone when
+  it's ready and faster; (B) "the directions should update based on current
+  location. they do not". B = BUG. FIX READY, NOT SHIPPED (branch
+  fix-directions-follow, Ledger 1.18.3): Travel.Update also re-plans on the
+  same continent: "wandered off" when you're DRIFT_YARDS 200 farther from the
+  current walk step's spot than the closest you've been to it; "faster from
+  here" every RECHECK_SECONDS 10 when Trip() from here < 0.8 x TimeLeft()
+  (rest of the steps; skipped while a boat/zeppelin is ahead or on a taxi).
+  travel_replan_test +8. Reference + README version/stamps updated. Suite:
+  only the 3 failures already on main (bars_xp_pct, ledger_full,
+  minimap_a). A (Hearthstone): DESIGN ONLY, asked the user; nothing built.
