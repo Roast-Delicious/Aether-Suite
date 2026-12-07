@@ -4045,3 +4045,11 @@ changes).
   keep wand on (!Shoot). Out of combat only (CreateMacro #nocombat); name 16
   chars; 120 general + 18 per character. Recipe options get Hub controls.
   Next: mockup on the user's macro-window screenshot, then wait for go.
+- Dec 7 04:58 USER: macro window crest is empty (MacroFrame not in Pass3
+  CREST). Options in mock/macro_crest.py: A slash, B scroll, C cog, D key.
+  Awaiting pick; then the fix (CREST.MacroFrame + gl_ art) is ready for the
+  next build. AetherMacros mock: mock/macro_picker.py (1 = "From Spell..." in
+  the bottom row's empty gap, my pick; 2 = "New..." menu); picker docked
+  right: search, spell list with rank, recipes (cast-time spells gray out
+  "Stop current cast first"; hunters get "Keep Auto Shot on"), editable
+  preview + counter, General/Character, Create / Create + Pick Up.
