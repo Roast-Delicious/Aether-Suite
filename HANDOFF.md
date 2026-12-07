@@ -4204,3 +4204,9 @@ changes).
   N". Colors: gray below you, Aether gold at your level, orange 1-4 above,
   red 5+ above. Build would place tags with C_Map.GetMapRectOnMap and nudge
   them off the Ledger shields. Awaiting pick; nothing built.
+- Dec 7 08:06 USER idea: a small axe on each zone, colored by zone level
+  (gray, green, gold, red). mock/zone_axes.py: A double-bit battle axe with a
+  dark outline (my pick), B crossed hatchets, C battle axe in a navy disc;
+  all with the hover line "Levels 15-25 (you: 16)". Colors: gray = top of
+  range below you, green = you're in range, gold = starts 1-4 above you,
+  red = 5+ above. Axes nudged off the Ledger shields. Awaiting pick.
