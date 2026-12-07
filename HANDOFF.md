@@ -4103,3 +4103,18 @@ changes).
   Winterspring etc. in either source; starter zones have no pools in Classic.
   pfm_fishing_test +5. Sources to download again for regeneration:
   github.com/shagu/pfQuest (db/), E1ila/GatherMate2_Data, Thurdi/GatherMate2_Data_Classic.
+- Dec 7 05:40 USER: "search again. Specify Wow Forever fishing spots and
+  don't give up immediately". Found (fishing-pools branch updated, still NOT
+  shipped): no site publishes Forever pool spawn coordinates (Wowhead Forever
+  object pages empty to WebFetch; wow-forever.gg fetch failed; the
+  Kneasch/wow-forever-wiki scan says Forever pool tooltips have no map).
+  Hooked (CurseForge) uses AzerothCore + Questie coords, ~400 spots/17 zones.
+  QuestieDB Forever = converted Era baseline; its conversion.json shows only
+  Mulgore, EPL, Redridge and Stormwind maps changed in Forever, so Classic
+  pool coords hold in all 17 pool zones. Forever-observed check:
+  wowgoldscout.com item pages (5% squares where players looted fish):
+  48 of 68 pins within 6% of a square; STV 8/8, Wetlands 6/6, Silverpine
+  6/8, Hillsbrad 6/8 (Westfall has no GoldScout map). Added Riverglades
+  (2548): 6 "Fishing waters" pins from GoldScout squares (e[6] "forever",
+  sub "Forever players fish here"). Mount Hyjal: only Wowhead comments
+  (Elemental Water at the summit lake), no coordinates.
