@@ -4034,3 +4034,14 @@ changes).
   frames_strata_test (5 fails on 1.17.0). On build: README/Reference version
   table. Watch: AetherBars micro portrait (PlayerModel, MEDIUM) could do the
   same under a window; not seen yet.
+
+- DESIGN (Dec 7, 04:54; NOT queued, nothing built): new addon AetherMacros.
+  User picked entry point A: a "New From Spell..." button in Blizzard's
+  macro window -> searchable list of your spells -> recipe -> editable
+  preview with a 255-character counter -> save general/character, option to
+  put it on the cursor. Recipes (class/race/profession-aware): plain (rank-
+  less /cast = highest rank in Forever, kami-labs), stop wand first
+  (/stopcasting; instants only), mouseover, send pet + cast, Alt = self,
+  keep wand on (!Shoot). Out of combat only (CreateMacro #nocombat); name 16
+  chars; 120 general + 18 per character. Recipe options get Hub controls.
+  Next: mockup on the user's macro-window screenshot, then wait for go.
