@@ -4090,7 +4090,7 @@ changes).
   researched spot list for every zone (multiple independent sources).
   Addons get no water/coastline data, so "highlight the water" isn't
   possible; pins only. Asked the user.
-- FIX READY, NOT SHIPPED (Dec 7 05:31 "do a deep search on the web and find
+- RELEASE AetherPathfinder 1.16.0 (Dec 7 06:06 "gooooo"; was: FIX READY, Dec 7 05:31 "do a deep search on the web and find
   location source info"; waiting for go): branch fishing-pools, Pathfinder
   1.16.0. AetherPathfinder_Fish.lua (tools/gen_fish_pools.py): pfQuest
   vanilla db (VMaNGOS; parsed as text, never run) pool objects, 1,487 spawns

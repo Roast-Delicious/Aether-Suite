@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (05:40)
+Last updated: December 7, 2026 (06:06)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -349,7 +349,12 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     The zone's spots show where you can fish: bright where every
     catch succeeds, dimmed where some get away (the spots are
     approximate). The Nat Pagle quest fish wait for Fishing 225.
-    Pools you hover (schools, floating debris, wreckage) are
+    Pool spots show where schools, debris and wreckage spawn (hover
+    one to see which pools): from the game's pool spawn points, and in
+    newer waters (Riverglades, Mount Hyjal, the Plaguelands and
+    others) from where each pool fish is caught in WoW Forever
+    ("Caught here in WoW Forever"). They show whenever the zone isn't
+    too hard for you. Pools you hover (schools, floating debris, wreckage) are
     remembered where you stood, for all your characters.
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
