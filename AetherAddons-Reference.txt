@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (15:10)
+Last updated: December 7, 2026 (16:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1200,6 +1200,11 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   - Tooltips: navy with a blue edge and a soft glow, like the quest
     reward card. People and creatures get a gold name with a thin gold
     line under it (foes stay red); items keep their quality colors.
+    "Level N" shows in its level color, like the level circle on the
+    unit frames: gray (no experience), green (lower), gold (within 2
+    levels), orange (3-4 above you), red (5 or more above, or ??).
+    Players: the name and the "Horde" or "Alliance" line in their
+    faction's color, red for the Horde and blue for the Alliance.
     Switch: AetherHub > Window Look, or /skins tooltip.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates

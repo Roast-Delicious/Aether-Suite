@@ -33,6 +33,43 @@ L.execute('GameTooltip.scripts.OnTooltipCleared(GameTooltip)')
 check(not div[0].shown, "line hidden when the tooltip is cleared (items next)")
 L.execute('GameTooltipTextLeft1.color = {1,0,0}; REACT = 2; GameTooltip.scripts.OnTooltipSetUnit(GameTooltip)')
 check(tuple(L.eval('GameTooltipTextLeft1.color').values()) == (1, 0, 0), "hostile name stays red")
+# Dec 7 (option A): level in its difficulty color, players by faction
+L.execute(r"""
+function M.GetText(s) return s.text end
+function M.NumLines(s) return s.lines or 1 end
+for i = 2, 5 do _G["GameTooltipTextLeft" .. i] = New(GameTooltip) end
+LEVEL = "Level"; FACTION_HORDE = "Horde"; FACTION_ALLIANCE = "Alliance"
+LV = { player = 18 }; UnitLevel = function(u) return LV[u] end
+ISPL = {}; UnitIsPlayer = function(u) return ISPL[u] or false end
+FAC = {}; UnitFactionGroup = function(u) return FAC[u] end
+function SHOW(u, lines)
+  for i = 2, 5 do _G["GameTooltipTextLeft" .. i].text = nil; _G["GameTooltipTextLeft" .. i].color = nil end
+  for i, t in ipairs(lines) do _G["GameTooltipTextLeft" .. (i + 1)].text = t end
+  GameTooltip.lines = #lines + 1; GameTooltip.unit = u
+  GameTooltip.scripts.OnTooltipSetUnit(GameTooltip)
+end
+""")
+def col(i): c = L.eval('GameTooltipTextLeft%d.color' % i); return c and tuple(round(v, 2) for v in c.values())
+def txt(i): return L.eval('GameTooltipTextLeft%d.text' % i)
+cases = [(10, "ff8c8c8c", "gray: no experience (you 18, it 10)"), (14, "ff40bf40", "green: lower, still experience"),
+         (17, "ffffb000", "Aether gold: within 2"), (21, "ffff8021", "orange: 3-4 above"),
+         (23, "ffff2121", "red: 5+ above"), (-1, "ffff2121", "red: ?? level")]
+for lvl, hexc, label in cases:
+    L.execute('REACT = 2; LV.mouseover = %d; SHOW("mouseover", { "Level %s", "Humanoid" })' % (lvl, "??" if lvl < 0 else lvl))
+    want = "|c%sLevel %s|r" % (hexc, "??" if lvl < 0 else lvl)
+    check(txt(2) == want, "level " + label + "  (" + str(txt(2)) + ")")
+check(txt(3) == "Humanoid" and col(3) is None, "the rest of the tooltip untouched")
+L.execute('GameTooltip.scripts.OnTooltipSetUnit(GameTooltip)')
+check(txt(2) == "|cffff2121Level ??|r", "applied twice: not colored twice")
+L.execute('REACT = 2; LV.mouseover = 21; ISPL.mouseover = true; FAC.mouseover = "Horde"; SHOW("mouseover", { "<Blood of the Mountain>", "Level 21 Orc Warrior (Player)", "Horde" })')
+check(col(1) == (0.88, 0.28, 0.28), "Horde player's name in Horde red")
+check(txt(3) == "|cffff8021Level 21|r Orc Warrior (Player)", "only 'Level 21' colored on a one-line race/class")
+check(col(4) == (0.88, 0.28, 0.28), "'Horde' line in Horde red")
+check(txt(2) == "<Blood of the Mountain>" and col(2) is None, "guild line untouched")
+L.execute('REACT = 5; LV.mouseover = 18; FAC.mouseover = "Alliance"; SHOW("mouseover", { "Level 18", "Night Elf Druid (Player)", "Alliance" })')
+check(col(1) == (0.3, 0.65, 1) and col(4) == (0.3, 0.65, 1), "Alliance player: name and 'Alliance' in Aether blue")
+L.execute('ISPL.mouseover = false; FAC.mouseover = nil; REACT = 5; SHOW("mouseover", { "Level 18", "Alliance" })')
+check(tuple(L.eval('GameTooltipTextLeft1.color').values()) == (1, 0.69, 0) and col(3) is None, "an NPC: gold name, no faction coloring")
 L.execute('AetherSkins_TooltipLook(false)')
 check(gt.NineSlice.alpha == 1 and L.eval('AetherSkinsDB.tooltipLook') is False, "switched off: Blizzard's border back")
 check(all(not k.shown for k in gt.kids.values() if k.tex and 'win_' in k.tex), "switched off: our panel hidden")
