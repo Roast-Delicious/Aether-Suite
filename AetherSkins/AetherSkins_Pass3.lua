@@ -1022,7 +1022,67 @@ local gripped = weak()      -- windows that have a grip, for Reset Window Sizes
 local RESIZE = {
     PVEFrame = true, LFGBrowseFrame = true, LFGListingFrame = true,   -- Looking For Group
     QuestLogFrame = true,                                             -- quest log
+    MacroFrame = true, MacroPopupFrame = true,                        -- macros and their icon picker (Dec 7)
+    FriendsFrame = true,                                              -- friends list (taller only, below)
 }
+-- Windows whose list reaches the bottom edge but whose columns are fixed:
+-- the grip makes them taller only (Dec 7 audit: Blizzard's Friends list
+-- ScrollBox is anchored to the Inset's bottom; the Who columns are not).
+local TALL_ONLY = { FriendsFrame = true }
+-- No more scaling (user, Dec 7 06:12: "I don't like how all the windows
+-- resize with text and interface getting larger instead of allowing the user
+-- to view more content"): only windows on the list above (or that ask with
+-- win.aetherResize) get a grip, and it always shows more, never bigger text.
+-- Fixed panels have no grip. Old saved scales are dropped once (P3.RetireScales).
+-- Windows that keep their own anchor (the icon picker hangs off the macro window).
+local KEEP_ANCHOR = { MacroPopupFrame = true }
+-- After a size change, windows whose parts sit at fixed places get laid out
+-- again: the list grows into the new room and its grid gets more columns.
+local LAYOUT = {}
+-- A ScrollBox selector (macro slots, icons): one more column per button width
+-- of extra room, from Blizzard's own column count at its own size.
+local strideBase = weak()
+local function Restride(sel, extraW)
+    if not (sel and sel.SetCustomStride and sel.GetStride) then return end
+    strideBase[sel] = strideBase[sel] or sel:GetStride()
+    local bw = (sel.GetButtonWidth and sel:GetButtonWidth()) or 36
+    local hs = select(5, sel:GetPadding()) or 10
+    local stride = math.max(1, strideBase[sel] + math.floor(math.max(0, extraW) / (bw + hs)))
+    if stride == sel:GetStride() then return end
+    sel:SetCustomStride(stride)
+    local sb = T(sel, "ScrollBox")
+    local view = sb and sb.GetView and sb:GetView()
+    if view and view.SetStride then view:SetStride(stride) end
+    if sel.initialized and sel.UpdateSelections then pcall(sel.UpdateSelections, sel) end
+end
+P3.Restride = Restride
+local function Place(region, point, rel, relPoint, x, y)
+    if not (region and region.ClearAllPoints) then return end
+    region:ClearAllPoints(); region:SetPoint(point, rel, relPoint, x, y)
+end
+-- Macro window (Blizzard 338x424): the macro slots take the new room, so the
+-- selected macro, its text and the buttons move down with the bottom edge;
+-- the text box gets the new width.
+LAYOUT.MacroFrame = function(win, dw, dh)
+    local sel = T(win, "MacroSelector")
+    if sel and sel.SetSize then sel:SetSize(319 + dw, 146 + dh) end
+    Place(_G.MacroHorizontalBarLeft, "TOPLEFT", win, "TOPLEFT", 2, -210 - dh)
+    Place(_G.MacroFrameSelectedMacroBackground, "TOPLEFT", win, "TOPLEFT", 5, -218 - dh)
+    for _, n in ipairs({ "MacroFrameScrollFrame", "MacroFrameText", "MacroFrameTextButton" }) do
+        local f = _G[n]
+        if f and f.SetWidth then f:SetWidth(286 + dw) end
+    end
+    Restride(sel, dw)
+end
+-- Icon picker (Blizzard 525x495): the icon grid takes all the new room.
+LAYOUT.MacroPopupFrame = function(win, dw, dh)
+    local sel = T(win, "IconSelector")
+    if sel and sel.SetSize then sel:SetSize(494 + dw, 361 + dh) end
+    local bb = T(win, "BorderBox")
+    local drag = bb and T(bb, "IconDragArea")
+    if drag and drag.SetSize then drag:SetSize(499 + dw, 391 + dh) end
+    Restride(sel, dw)
+end
 local function SizeDB()
     AetherSkinsDB = AetherSkinsDB or {}
     AetherSkinsDB.size = AetherSkinsDB.size or {}
@@ -1041,6 +1101,18 @@ local function SetBox(win, w, h)
     if InCombatLockdown and InCombatLockdown() then return end
     if win.SetResizable then pcall(win.SetResizable, win, true) end
     pcall(win.SetSize, win, w, h)
+    local name = win.GetName and win:GetName()
+    local lay = name and LAYOUT[name]
+    local b = baseSize[win]
+    if lay and b then pcall(lay, win, w - b[1], h - b[2]) end
+end
+P3.SetBox = SetBox
+-- Scales saved before Dec 7 go once, so every window is back at its normal size.
+function P3.RetireScales()
+    AetherSkinsDB = AetherSkinsDB or {}
+    if AetherSkinsDB.scalesRetired then return end
+    AetherSkinsDB.scale = {}
+    AetherSkinsDB.scalesRetired = true
 end
 function P3.ApplySize(win)
     local name = win.GetName and win:GetName()
@@ -1060,9 +1132,11 @@ function P3.ResetScales()
 end
 function P3.Grip(win)
     local name = win.GetName and win:GetName()
-    if not name or NO_GRIP[name] or not Once(win, "grip") then return end
-    gripped[win] = true
+    if not name or NO_GRIP[name] then return end
     local resize = RESIZE[name] or win.aetherResize
+    if not resize then return end          -- fixed panels: no grip (no more scaling)
+    if not Once(win, "grip") then return end
+    gripped[win] = true
     local g = CreateFrame("Button", nil, win)
     g:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", 2, -2)   -- on the corner, clear of scroll bars
     g:SetFrameLevel((win.GetFrameLevel and win:GetFrameLevel() or 1) + 20)
@@ -1098,11 +1172,11 @@ function P3.Grip(win)
                 local b = baseSize[win] or { w0, h0 }
                 local maxW = (UIParent:GetWidth() or 2000) / (win:GetScale() or 1)
                 local maxH = (UIParent:GetHeight() or 1200) / (win:GetScale() or 1)
-                local w = math.max(b[1], math.min(maxW, w0 + (x - cx) / k))
+                local w = TALL_ONLY[name] and b[1] or math.max(b[1], math.min(maxW, w0 + (x - cx) / k))
                 local h = math.max(b[2], math.min(maxH, h0 - (y - cy) / k))
                 local l, t = win:GetLeft(), win:GetTop()
                 SetBox(win, w, h)
-                if l and t and not (UIPanelWindows and UIPanelWindows[name]) then   -- Blizzard places its panels itself
+                if l and t and not KEEP_ANCHOR[name] and not (UIPanelWindows and UIPanelWindows[name]) then   -- Blizzard places its panels itself
                     -- keep the top-left where it was, whatever the anchor
                     win:ClearAllPoints()
                     win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)

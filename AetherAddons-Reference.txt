@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (06:06)
+Last updated: December 7, 2026 (06:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1078,17 +1078,20 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   world map, vendors, Group Finder and every other standard window):
   - The Aether frame, navy buttons and tabs, gold checks, and Aether gold
     in place of Blizzard's yellow text.
-  - Most windows have a small blue grip in the bottom-right corner: drag
-    it to resize the window (it's remembered), and right-click it for the
-    normal size. Reset Window Sizes... on the Window Look tab puts them
-    all back.
-    - List windows (Group Finder / Looking For Group, the quest log, the
-      chat copy window) get bigger or smaller and the text stays the same
-      size; they never go below Blizzard's own size.
-    - Fixed windows (Character, talents and the like) and Aether's own
-      small windows (Ledger's suggestions, directions and quest cleanup,
-      the waypoint note box) scale instead: everything in them, text
-      too, grows or shrinks together.
+  - List windows have a small blue grip in the bottom-right corner: drag
+    it to make the window bigger and see more (it's remembered); the
+    text never gets bigger. Right-click the grip for the normal size.
+    Reset Window Sizes... on the Window Look tab puts them all back.
+    - Macros: more macro slots per row and more rows; the macro text
+      box gets wider.
+    - The icon picker (Change Name/Icon): more icons per row and more
+      rows. It has the Aether look too.
+    - Friends: taller (more names); its columns stay the same width.
+    - Group Finder / Looking For Group, the quest log and the chat copy
+      window: bigger, never below Blizzard's own size.
+    - Fixed windows (Character, talents, the spellbook, vendors and the
+      like) and Aether's own small windows have no grip: their contents
+      sit in fixed places, so there's nothing more to show.
   - Quest and gossip pages are navy instead of parchment. In the loot
     window, quest items have a blue edge, and an item that starts a quest
     has a "!" badge: click it to get the quest.

@@ -166,7 +166,7 @@ local function Shape(f, layer, sub, file, color, inset, line)
     end
 end
 
-local function Frame(f)
+local function Frame(f, noStrip)
     Shape(f, "BACKGROUND", -7, "win_round_fill", PANEL, 0, nil)
     Shape(f, "BORDER", 3, "win_round_line", { BLUE[1], BLUE[2], BLUE[3], 1 }, 0, 1)
     Shape(f, "BORDER", 1, "win_round_inner", { BLUE[1], BLUE[2], BLUE[3], 0.3 }, IN, 1)
@@ -189,53 +189,56 @@ local function Frame(f)
         t:SetSize(GLOW + R, GLOW + R)
         t:SetPoint(c, f, c, c:find("LEFT") and -GLOW or GLOW, c:find("TOP") and GLOW or -GLOW)
     end
-    -- navy title strip, rounded at the top, gold underline
-    local S = IN + 1
-    for _, c in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
-        local fl = FLIP[c]
-        t = Tex(f, "BORDER", 0, MEDIA .. "win_round_strip", NAVY)
-        t:SetTexCoord(fl[1], fl[2], fl[3], fl[4]); t:SetSize(R, R); t:SetPoint(c, f, c, 0, 0)
-    end
-    t = Tex(f, "BORDER", 0, WHITE, NAVY)
-    t:SetPoint("TOPLEFT", f, "TOPLEFT", R, -S); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -R, -S); t:SetHeight(R - S)
-    t = Tex(f, "BORDER", 0, WHITE, NAVY)
-    t:SetPoint("TOPLEFT", f, "TOPLEFT", S, -R); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S, -R); t:SetHeight(TITLE_H - R)
-    -- the underline sits on its own frame above the window's contents: a
-    -- side panel that starts at the title (Character stats) used to cover
-    -- its right half (user, Nov 25 12:40)
-    local ul = CreateFrame("Frame", nil, f)
-    ul:SetPoint("TOPLEFT", f, "TOPLEFT", S, -TITLE_H); ul:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S, -TITLE_H); ul:SetHeight(1)
-    -- well above the window's own panes (+20 wasn't enough for Character's
-    -- stats pane, user 16:25), and again whenever the window opens
-    -- just above the highest of the window's own parts: Character's "Level
-    -- 36 Hunter" strip on the left sits higher than a fixed +20 (user 16:29)
-    -- the crest (portrait disc) stays ON TOP of the line: lifting the line
-    -- over everything put it across the crest (user 16:46, Talents)
-    local crest = T(f, "PortraitContainer") or (T(f, "BorderFrame") and T(T(f, "BorderFrame"), "PortraitContainer"))
-    local function Highest(fr, depth, best)
-        if depth > 4 or not fr.GetChildren then return best end
-        for _, c in ipairs({ fr:GetChildren() }) do
-            if c ~= ul and c ~= crest and c.GetFrameLevel and not (c.IsForbidden and c:IsForbidden()) then
-                local ok, lv = pcall(c.GetFrameLevel, c)
-                if ok and type(lv) == "number" and lv > best then best = lv end
-                best = Highest(c, depth + 1, best)
+    -- (icon pickers have no title: no strip, no underline)
+    if not noStrip then
+        -- navy title strip, rounded at the top, gold underline
+        local S = IN + 1
+        for _, c in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
+            local fl = FLIP[c]
+            t = Tex(f, "BORDER", 0, MEDIA .. "win_round_strip", NAVY)
+            t:SetTexCoord(fl[1], fl[2], fl[3], fl[4]); t:SetSize(R, R); t:SetPoint(c, f, c, 0, 0)
+        end
+        t = Tex(f, "BORDER", 0, WHITE, NAVY)
+        t:SetPoint("TOPLEFT", f, "TOPLEFT", R, -S); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -R, -S); t:SetHeight(R - S)
+        t = Tex(f, "BORDER", 0, WHITE, NAVY)
+        t:SetPoint("TOPLEFT", f, "TOPLEFT", S, -R); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S, -R); t:SetHeight(TITLE_H - R)
+        -- the underline sits on its own frame above the window's contents: a
+        -- side panel that starts at the title (Character stats) used to cover
+        -- its right half (user, Nov 25 12:40)
+        local ul = CreateFrame("Frame", nil, f)
+        ul:SetPoint("TOPLEFT", f, "TOPLEFT", S, -TITLE_H); ul:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S, -TITLE_H); ul:SetHeight(1)
+        -- well above the window's own panes (+20 wasn't enough for Character's
+        -- stats pane, user 16:25), and again whenever the window opens
+        -- just above the highest of the window's own parts: Character's "Level
+        -- 36 Hunter" strip on the left sits higher than a fixed +20 (user 16:29)
+        -- the crest (portrait disc) stays ON TOP of the line: lifting the line
+        -- over everything put it across the crest (user 16:46, Talents)
+        local crest = T(f, "PortraitContainer") or (T(f, "BorderFrame") and T(T(f, "BorderFrame"), "PortraitContainer"))
+        local function Highest(fr, depth, best)
+            if depth > 4 or not fr.GetChildren then return best end
+            for _, c in ipairs({ fr:GetChildren() }) do
+                if c ~= ul and c ~= crest and c.GetFrameLevel and not (c.IsForbidden and c:IsForbidden()) then
+                    local ok, lv = pcall(c.GetFrameLevel, c)
+                    if ok and type(lv) == "number" and lv > best then best = lv end
+                    best = Highest(c, depth + 1, best)
+                end
+            end
+            return best
+        end
+        local function Lift()
+            if not (ul.SetFrameLevel and f.GetFrameLevel) then return end
+            local top = Highest(f, 1, f:GetFrameLevel() or 0)
+            local lv = math.min(9000, math.max(top + 1, (f:GetFrameLevel() or 0) + 20))
+            pcall(ul.SetFrameLevel, ul, lv)
+            if crest and crest.SetFrameLevel and not (crest.IsForbidden and crest:IsForbidden()) then
+                pcall(crest.SetFrameLevel, crest, lv + 1)
             end
         end
-        return best
+        Lift()
+        if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
+        t = Tex(ul, "OVERLAY", 2, WHITE, { GOLD[1], GOLD[2], GOLD[3], 0.7 })
+        t:SetPoint("TOPLEFT", ul, "TOPLEFT"); t:SetPoint("BOTTOMRIGHT", ul, "BOTTOMRIGHT")
     end
-    local function Lift()
-        if not (ul.SetFrameLevel and f.GetFrameLevel) then return end
-        local top = Highest(f, 1, f:GetFrameLevel() or 0)
-        local lv = math.min(9000, math.max(top + 1, (f:GetFrameLevel() or 0) + 20))
-        pcall(ul.SetFrameLevel, ul, lv)
-        if crest and crest.SetFrameLevel and not (crest.IsForbidden and crest:IsForbidden()) then
-            pcall(crest.SetFrameLevel, crest, lv + 1)
-        end
-    end
-    Lift()
-    if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
-    t = Tex(ul, "OVERLAY", 2, WHITE, { GOLD[1], GOLD[2], GOLD[3], 0.7 })
-    t:SetPoint("TOPLEFT", ul, "TOPLEFT"); t:SetPoint("BOTTOMRIGHT", ul, "BOTTOMRIGHT")
     -- one 3D gold chevron on the top edge (bottom/sides dropped Nov 27)
     W.chev[f] = {}
     for _, c in ipairs({ { "up", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
@@ -607,9 +610,16 @@ end
 -- ------------------------------------------
 -- Which frames are windows we skin
 -- ------------------------------------------
+-- Icon pickers (IconSelectorPopupFrameTemplate: the macro icon window and
+-- its kin): a BorderBox of diamond-metal art, an icon grid, no title.
+local function IsIconPopup(f)
+    return (T(f, "BorderBox") and T(f, "IconSelector")) and true or false
+end
+W.IsIconPopup = IsIconPopup
 function W.IsWindow(f)
     if Forbidden(f) or type(f) ~= "table" or not f.GetObjectType then return false end
     if f.aetherTrim then return false end                    -- one of our own Aether windows
+    if IsIconPopup(f) then return true end                   -- icon pickers (user Dec 7: "the old interface")
     if f == _G.GameMenuFrame then return true end            -- diamond-metal frame, no NineSlice (Nov 25)
     if T(f, "NineSlice") and (T(f, "TitleContainer") or T(f, "PortraitContainer")) then return true end
     local bf = T(f, "BorderFrame")       -- WorldMapFrame keeps its window art one level down
@@ -644,7 +654,24 @@ function W.Skin(f)
                 end
             end
         end
-        Frame(f)
+        -- Icon pickers: Blizzard's border art and background go; the name box
+        -- gets the dark rounded box of our other inputs
+        local popup = IsIconPopup(f)
+        if popup then
+            local bb = T(f, "BorderBox")
+            for _, r in ipairs({ bb:GetRegions() }) do
+                local okt, kind = pcall(r.GetObjectType, r)
+                if okt and kind == "Texture" then Fade(r) end
+            end
+            Fade(T(f, "BG"))
+            local eb = T(bb, "IconSelectorEditBox")
+            if eb and not W.done[eb] then
+                W.done[eb] = "input"
+                for _, k in ipairs({ "IconSelectorPopupNameLeft", "IconSelectorPopupNameMiddle", "IconSelectorPopupNameRight" }) do Fade(T(eb, k)) end
+                RoundBox(eb, -6, 0, 0, 0, { 0.03, 0.047, 0.086, 1 }, { BLUE[1], BLUE[2], BLUE[3], 0.8 })
+            end
+        end
+        Frame(f, popup)
         Crest(chrome)
         local title = (T(chrome, "TitleContainer") and T(chrome.TitleContainer, "TitleText")) or T(f, "TitleText")
         if title and title.SetFontObject then title:SetFontObject(Fonts().title) end
@@ -668,6 +695,7 @@ W.KNOWN = {
     "PetStableFrame", "InspectFrame", "ChannelFrame", "MacroFrame", "KeyBindingFrame", "WardrobeFrame",
     "ItemSocketingFrame", "TradeSkillFrame", "LootFrame", "GuildBankFrame", "QuestLogPopupDetailFrame",
     "WorldMapFrame", "CalendarFrame", "TimeManagerFrame", "HelpFrame", "PlayerChoiceFrame", "GameMenuFrame",
+    "MacroPopupFrame", "GearManagerPopupFrame", "GuildBankPopupFrame",   -- icon pickers
 }
 
 local hooked = setmetatable({}, { __mode = "k" })

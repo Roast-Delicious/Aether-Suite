@@ -114,7 +114,7 @@ local grips = {}
 local cf = CreateFrame
 CreateFrame = function(...) local f = cf(...); grips[#grips + 1] = f; return f end
 P3.Grip(LFG); GL = grips[#grips]
-P3.Grip(CHAR); GC = grips[#grips]
+NG = #grips; P3.Grip(CHAR); CHARGRIP = #grips > NG
 GRIP = P3
 ''')
 L.execute('CURSOR = {0, 0}; GL.scripts.OnMouseDown(GL, "LeftButton"); CURSOR = {120, -80}; GL.scripts.OnUpdate()')
@@ -130,9 +130,8 @@ L.execute('COMBAT = true; GL.scripts.OnClick(); COMBAT = false')
 check('not changed in combat', abs(lfg.w - 680) < 0.01)
 L.execute('GL.scripts.OnClick()')
 check('right-click: normal size', abs(lfg.w - 560) < 0.01 and L.eval('AetherSkinsDB.size.PVEFrame') is None)
-L.execute('CURSOR = {0, 0}; GC.scripts.OnMouseDown(GC, "LeftButton"); CURSOR = {100, -100}; GC.scripts.OnUpdate()')
 ch = L.eval('CHAR')
-check('fixed panel: grip still scales', ch.scale > 1 and ch.w == 380)
+check('fixed panel: no grip, never scaled (user Dec 7: show more, not bigger)', L.eval('CHARGRIP') is False and ch.scale == 1)
 L.execute('W = New("Frame", "AetherChatCopy"); W.aetherResize = true; AetherSkins_Grip(W)')
 check('Aether windows can ask for the grip; aetherResize = true resizes', L.eval('AetherSkinsDB.size') is not None)
 for f in ['AetherLedger/AetherLedger.lua', 'AetherLedger/AetherLedger_Tracker.lua', 'AetherLedger/AetherLedger_Travel.lua', 'AetherChat/AetherChat.lua', 'AetherCoords/AetherCoords.lua']:

@@ -270,7 +270,11 @@ local function BuildPicker(mf)
     for i = 1, ROWS do
         local r = CreateFrame("Button", nil, list, "BackdropTemplate")
         r:SetSize(218, ROW_H - 2); r:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
-        if r.SetBackdrop then r:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 }) end
+        if r.SetBackdrop then
+            r:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+            r:SetBackdropColor(0.05, 0.07, 0.12, 0.95); r:SetBackdropBorderColor(0.15, 0.2, 0.32, 1)
+        end
+        if AetherHub_Round then AetherHub_Round(r, 5) end   -- the Aether rounded box (Release C)
         local hl = Fill(r, "HIGHLIGHT", BLUE[1], BLUE[2], BLUE[3], 0.18); hl:SetAllPoints()
         r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(16, 16); r.icon:SetPoint("LEFT", 3, 0)
         r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -355,6 +359,7 @@ local function BuildPicker(mf)
         box:SetBackdropColor(0.02, 0.03, 0.06, 1)
         box:SetBackdropBorderColor(0.5, 0.4, 0.15, 1)
     end
+    if AetherHub_Round then AetherHub_Round(box, 5) end
     local sf = CreateFrame("ScrollFrame", nil, box)
     sf:SetPoint("TOPLEFT", 6, -5); sf:SetPoint("BOTTOMRIGHT", -6, 14)
     local edit = CreateFrame("EditBox", "AetherMacrosPreview", sf)

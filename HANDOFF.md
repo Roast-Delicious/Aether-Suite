@@ -4142,3 +4142,25 @@ changes).
   (ScrollBoxSelector SetCustomStride, unverified in Forever) so more slots /
   icons show; then a window-by-window audit (lists grow, fixed layouts lose
   the grip instead of scaling). Asked for go.
+- RELEASE AetherSkins 1.22.0 + AetherHub 1.35.4 + AetherMacros 1.0.1 (Dec 7
+  06:30 "go ahead with all 3"):
+  * Icon pickers (IconSelectorPopupFrameTemplate: MacroPopupFrame, also
+    GearManagerPopupFrame/GuildBankPopupFrame in KNOWN): W.IsIconPopup ->
+    IsWindow; BorderBox textures + BG faded, name box (IconSelectorPopupName*)
+    -> RoundBox, Frame(f, noStrip) = no title strip/underline.
+  * Grips never scale any more: P3.Grip returns for windows not in RESIZE
+    (or win.aetherResize). RESIZE += MacroFrame, MacroPopupFrame,
+    FriendsFrame (TALL_ONLY). LAYOUT.MacroFrame (selector 319+dw x 146+dh,
+    lower half re-anchored -dh, text box width 286+dw) and
+    LAYOUT.MacroPopupFrame (IconSelector 494+dw x 361+dh, IconDragArea);
+    P3.Restride: stride = Blizzard's + floor(dw / (button + hspacing)),
+    SetCustomStride + view:SetStride + UpdateSelections. KEEP_ANCHOR
+    MacroPopupFrame. P3.RetireScales on login: AetherSkinsDB.scale cleared
+    once (scalesRetired). Ledger notice/Travel/Cleanup and the coords note
+    box lose their (scaling) grips; chat copy keeps its resize grip.
+  * Audit (Blizzard source, wow-ui-source live): Friends list ScrollBox is
+    anchored to the Inset's bottom (taller only; Who columns fixed); other
+    KNOWN windows are fixed layouts -> no grip. Unverified in Forever:
+    MacroSelector/IconSelector stride change after init, Friends stretch.
+  * AetherMacros 1.0.1: picker rows and preview AetherHub_Round (Release C).
+  * Tests: skins_resize_dec7_test (17), round_dec3 grip check updated.

@@ -1002,7 +1002,7 @@ BUILDERS.Look = function(p)
             function() return db().windows ~= false end,
             function(v) Run("AETHERSKINS", "windows " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
             "Character, Reputation, Friends, Talents, the world map and the rest: the Aether frame, navy buttons, gold checks and Aether gold. Needs a reload.")
-        AddNote(p, "Drag a window's gold corner grip to resize it; right-click the grip for normal size.")
+        AddNote(p, "List windows (macros, icons, quest log, friends, Group Finder) have a blue corner grip: drag it to see more, right-click it for normal size. Text never gets bigger.")
         AddButtons(p, {
             { "Reset Window Sizes...", function()
                 Confirm("Put every window you resized back to its normal size?", function() Run("AETHERSKINS", "sizes") end)

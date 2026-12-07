@@ -1137,6 +1137,9 @@ f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 f:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         db = AetherSkinsDB
+        -- window grips show more now, never bigger text: old scales go once (Dec 7)
+        local P3 = AetherSkins_Windows and AetherSkins_Windows.P3
+        if P3 and P3.RetireScales then pcall(P3.RetireScales) end
         if db.minimap == nil then db.minimap = true end
         if db.minimap then
             local ok, err = pcall(InstallMinimap)
