@@ -4090,3 +4090,16 @@ changes).
   researched spot list for every zone (multiple independent sources).
   Addons get no water/coastline data, so "highlight the water" isn't
   possible; pins only. Asked the user.
+- FIX READY, NOT SHIPPED (Dec 7 05:31 "do a deep search on the web and find
+  location source info"; waiting for go): branch fishing-pools, Pathfinder
+  1.16.0. AetherPathfinder_Fish.lua (tools/gen_fish_pools.py): pfQuest
+  vanilla db (VMaNGOS; parsed as text, never run) pool objects, 1,487 spawns
+  in 17 zones; grouped within 7% on a real spawn, groups >= 3, <= 8 per
+  zone. Cross-check vs GatherMate2 Classic (E1ila + Thurdi FishData, Wowhead
+  player data): within 3% for 100% of GM nodes in 15 zones, STV 391/402,
+  Darkshore 15/60 (GM's Darkshore has Northrend node ids = junk). Shown when
+  the zone isn't gray; sub "Fishing pools spawn here (N spots)". Westfall: 6
+  coast pins. No pool data for Swamp, Hinterlands, WPL/EPL, Felwood, Un'Goro,
+  Winterspring etc. in either source; starter zones have no pools in Classic.
+  pfm_fishing_test +5. Sources to download again for regeneration:
+  github.com/shagu/pfQuest (db/), E1ila/GatherMate2_Data, Thurdi/GatherMate2_Data_Classic.
