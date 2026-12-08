@@ -769,6 +769,10 @@ local function MakeBadge(canvas)
                 end
             end
         end
+        -- Dec 8: what the shield's numbers are
+        if not (AetherHubDB and AetherHubDB.markTips == false) then
+            GameTooltip:AddLine("Shield numbers: |cffffb000gold|r ready to turn in, |cff4da6ffblue|r in progress, white available", 0.85, 0.87, 0.9, true)
+        end
         GameTooltip:AddLine("Click: open this zone's map", 0.59, 0.61, 0.67)
         GameTooltip:Show()
     end)
@@ -830,6 +834,11 @@ local ZONE_LEVELS = {
 }
 local AXE_SIZE = 20
 local AXE_COLOR = { gray = { 0.59, 0.59, 0.63 }, green = { 0.14, 0.66, 0.28 }, gold = WP_GOLD, red = { 0.9, 0.25, 0.25 } }
+-- Dec 8 (user: new players won't guess what the colors mean): the hover
+-- says what this axe's color means. Off: AetherHubDB.markTips = false.
+local AXE_MEANS = { gray = "Gray: you've outleveled it", green = "Green: your level range",
+                    gold = "Gold: starts 1-4 levels above you", red = "Red: starts 5 or more levels above you" }
+local function Explain() return not (AetherHubDB and AetherHubDB.markTips == false) end
 local zoneAxes = {}
 local function AxeKind(lo, hi, me)
     if hi < me then return "gray" end
@@ -851,6 +860,7 @@ local function MakeAxe(canvas)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(z.name, 1, 1, 1)
         GameTooltip:AddLine(string.format("Levels %d–%d  |cffb0b0b8(you: %d)|r", z.lo, z.hi, z.me), c[1], c[2], c[3])
+        if Explain() and AXE_MEANS[z.kind] then GameTooltip:AddLine(AXE_MEANS[z.kind], 0.85, 0.87, 0.9) end
         GameTooltip:Show()
     end)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)

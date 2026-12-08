@@ -968,10 +968,13 @@ BUILDERS.Bags = function(p)
             function() return db().marks ~= false end,
             function(v) Run("AETHERPACK", "marks " .. (v and "on" or "off")) end, nil, nil, nil,
             "Soulbound: a navy band inside the frame. Can't use: the art tinted red. Locked: a soft gold wash.")
-        AddCheck(p, "Explain the marks in item tooltips",
+        AddCheck(p, "Explain marks in tooltips (bags, map, quest tracker)",
             function() return db().markTips ~= false end,
-            function(v) Run("AETHERPACK", "marktips " .. (v and "on" or "off")) end, nil, nil, nil,
-            "Hover an item in your bags: a short line for each mark it wears, like \"Navy band: soulbound\".")
+            function(v)
+                Run("AETHERPACK", "marktips " .. (v and "on" or "off"))
+                HubDB().markTips = (not v) and false or nil       -- the map's axes and shields, the tracker's icons (Dec 8)
+            end, nil, nil, nil,
+            "Hover a marked item, a zone level axe, a quest shield or a quest's icon: a short line says what its colors and marks mean.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
             { "List Locked Items", function() Run("AETHERPACK", "locks") end, "Lists your locked items in chat." },

@@ -279,6 +279,22 @@ AetherLedger_TrackerZoom = { ZoomIn = ZoomIn, ZoomOut = ZoomOut, accepted = just
 
 local overlays = setmetatable({}, { __mode = "k" })   -- button -> overlay
 function AetherLedger_TrackerIconFor(button) return overlays[button] end   -- for tests and /ledger debug
+-- Dec 8 (user: new players won't guess the icons): pointing at a quest's
+-- icon says what it shows and what a click does. Off: AetherHubDB.markTips.
+local ICON_MEANS = {
+    open = "|cffffb000Dots:|r in progress",
+    ready = "|cffffb000?:|r ready to turn in",
+    away = "|cffffb000Check:|r ready, turned in in another zone",
+}
+function AetherLedger_TrackerIconLines(o)
+    if not o or (AetherHubDB and AetherHubDB.markTips == false) then return nil end
+    local lines = { ICON_MEANS[o.state or "open"] }
+    if o.followed then lines[#lines + 1] = "|cffffb000Gold glow:|r the quest you're following" end
+    if not (AetherLedgerDB and AetherLedgerDB.turnInDirections == false) then
+        lines[#lines + 1] = (o.state == "open") and "Click: directions to the quest's area" or "Click: directions to the turn-in"
+    end
+    return lines
+end
 local function StyleIcon(block)
     local button = block.poiButton
     if not button then return end
@@ -288,6 +304,14 @@ local function StyleIcon(block)
     -- game's own click still runs first)
     if not button.aetherTurnIn and button.HookScript then
         button.aetherTurnIn = true
+        button:HookScript("OnEnter", function(self)
+            local lines = AetherLedger_TrackerIconLines(overlays[self])
+            if not (lines and GameTooltip) then return end
+            if not GameTooltip:IsOwned(self) then GameTooltip:SetOwner(self, "ANCHOR_LEFT") end
+            for _, l in ipairs(lines) do GameTooltip:AddLine(l, 0.85, 0.87, 0.9, true) end
+            GameTooltip:Show()
+        end)
+        button:HookScript("OnLeave", function(self) if GameTooltip and GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
         button:HookScript("OnClick", function(self)
             local qid = self.questID or (self.GetQuestID and self:GetQuestID())
             local Q = C_QuestLog
@@ -360,6 +384,8 @@ local function StyleIcon(block)
     o.mark:SetShown(done and not away)
     o.check:SetShown(away)
     o.glow:SetShown(block.poiIsSuperTracked and true or false)   -- the quest you're following
+    o.state = away and "away" or (done and "ready" or "open")
+    o.followed = block.poiIsSuperTracked and true or false
     o:Show()
 end
 

@@ -4470,3 +4470,22 @@ changes).
   guard's own "Locked" line only shows when markTips is off. pack_marks_test
   +7. Not done yet (offered): 2 "?" cards, 3 Hub Legend page, and the same
   tooltip lines for map/tracker marks.
+- RELEASE AetherCoords 1.9.1 + AetherLedger 1.19.1 + AetherHub 1.35.10 (Dec
+  8 05:12 "go for it": explain the map and tracker marks too):
+  * Coords: zone axe hover adds AXE_MEANS[kind] ("Green: your level range",
+    gray outleveled, gold 1-4 above, red 5+ above); quest shield hover adds
+    "Shield numbers: gold ready to turn in, blue in progress, white
+    available". Off when AetherHubDB.markTips == false.
+  * Ledger TrackerLook: overlay keeps o.state (open/ready/away) and
+    o.followed; AetherLedger_TrackerIconLines(o) -> "Dots: in progress" /
+    "?: ready to turn in" / "Check: ready, turned in in another zone",
+    "Gold glow: the quest you're following", and "Click: directions to the
+    quest's area / the turn-in" (unless turnInDirections off). Shown from a
+    HookScript OnEnter on Blizzard's POI button (adds to its tooltip if it
+    owns one, else ANCHOR_LEFT); OnLeave hides if owned.
+  * Hub: the Bags & Items check is now "Explain marks in tooltips (bags,
+    map, quest tracker)": sets AetherPackDB.markTips (via /pack marktips) and
+    AetherHubDB.markTips (false or nil).
+  * Tests: tracker_look_test +4, coords_axes_test +1, coords_badges_test +1.
+    Suite: the 3 old failures. Not covered (already self-explaining): the
+    waypoint star, numbered hubs, Pathfinder pins (category lines).

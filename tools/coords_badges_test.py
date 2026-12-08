@@ -41,6 +41,7 @@ if n == 1:
           and "Ready to turn in:" in lines and "In progress:" in lines and "Available to pick up:" in lines,
           "hover: the zone, then ready, in progress and available: %s" % lines[:6])
     check(any("Also Done" in x and "Elite" in x for x in lines), "hover: Elite tag on an elite quest")
+    check(any(x.startswith("Shield numbers:") for x in lines), "hover says what the numbers are (Dec 8)")
     check(any("Still Going" in x and "Dungeon: Razorfen Downs" in x for x in lines), "hover: Dungeon tag with the dungeon's name")
     L.execute('local p = Badges()[1]; p:Set({ map = 100, name = "X", ready = {}, open = { 1 }, avail = {} })')
     check(L.eval('Badges()[1].ready.text') == "" and L.eval('Badges()[1].avail.text') == "", "zero: that panel stays empty")
