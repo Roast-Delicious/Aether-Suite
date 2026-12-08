@@ -152,8 +152,19 @@ local function BagType(bag)
     local _, bagType
     if C.GetContainerNumFreeSlots then _, bagType = C.GetContainerNumFreeSlots(bag)
     elseif GetContainerNumFreeSlots then _, bagType = GetContainerNumFreeSlots(bag) end
-    if not bagType or IsSecret(bagType) then return 0 end
-    return bagType
+    if bagType and not IsSecret(bagType) and bagType ~= 0 then return bagType end
+    -- The game can call a special bag plain (user, Dec 8 14:20 video: a
+    -- just-equipped Small Soul Pouch read as an ordinary bag, so a bag swap
+    -- tried to put cloth in it: "Only Soul Shards can be placed in that").
+    -- Ask the bag item itself: its family says what it holds.
+    local inv = C.ContainerIDToInventoryID or ContainerIDToInventoryID
+    local okI, invSlot = pcall(inv, bag)
+    local id = okI and invSlot and GetInventoryItemID and GetInventoryItemID("player", invSlot)
+    if not id or IsSecret(id) then return 0 end
+    local family = (C_Item and C_Item.GetItemFamily) or GetItemFamily
+    local okF, f = pcall(family, id)
+    if okF and type(f) == "number" and not IsSecret(f) and f ~= 0 then return f end
+    return 0
 end
 
 local function IsAmmoBag(bag)
@@ -1363,6 +1374,12 @@ end
 local function SpecialBagTakes(bag, itemID)
     local t = BagType(bag)
     if t == 0 or not itemID then return false end
+    -- A bag never goes in a special bag: a soul bag's own family is "soul
+    -- shards", so a spare Small Soul Pouch read as fitting a soul bag (user,
+    -- Dec 8 14:20 video: "Only Soul Shards can be placed in that").
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local okI, _, _, _, _, _, classID = pcall(instant, itemID)
+    if okI and (classID == 1 or classID == 11) then return false end
     local family = (C_Item and C_Item.GetItemFamily or GetItemFamily)
     local ok, f = pcall(family, itemID)
     if not ok or type(f) ~= "number" or IsSecret(f) then return false end

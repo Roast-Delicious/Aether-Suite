@@ -4605,3 +4605,24 @@ changes).
 - RELEASE AetherPack 1.10.2 (Dec 8 14:18 "go"): fix-bag-rightclick merged
   (right-click offer + bag bar drop when the game bounces the bag).
   Reference: right-click line under Replacing a bag. Waiting on his try.
+- Dec 8 14:22 USER video (1.10.2 in): right-click -> popup -> Replace
+  WORKED ("Swapped Woolen Bag for Small Soul Pouch"). Then "Need 1 more free
+  slot to empty Woolen Bag" (correct refusal), then a swap that hit "Only
+  Soul Shards can be placed in that" + "The bag swap stopped: an item
+  didn't move": the planner took the new Soul Pouch's free slots as plain
+  (GetContainerNumFreeSlots gave bag type 0 for it). FIX READY, NOT SHIPPED
+  (branch fix-soulbag-type, AetherPack 1.10.3): BagType falls back to the
+  equipped bag item's family (GetInventoryItemID on its inventory slot ->
+  GetItemFamily) when the game says 0. tools/pack_soulbag_type_test.py (4;
+  fails on 1.10.2 the same way as the video). Suite: the 3 old failures.
+- Dec 8 14:26 USER: "Are soul pouches unique-equip items?" No (tooltip has
+  no Unique line; Feed Pouch does). His hint showed the REAL cause of the
+  third try: he dragged his SECOND Small Soul Pouch onto Woolen Bag (F10),
+  and that pouch was inside the Woolen Bag. GetItemFamily of a bag item is
+  the bag's own family (soul pouch = 4), so SpecialBagTakes planned the
+  spare pouch into the equipped pouch. (The video frames show "+14 soul
+  bag" after the first swap, so BagType WAS right; my 14:22 diagnosis was
+  wrong. The BagType item-family fallback stays as a harmless backup.)
+  Fix on branch fix-soulbag-type: SpecialBagTakes returns false for
+  containers (classID 1 or 11). pack_soulbag_type_test +2 (fail on the
+  old code). Suite: the 3 old failures.
