@@ -4498,3 +4498,4 @@ changes).
   stop-first lines = /stopattack, /stopcasting, /cast X for wand users.
   macros_test +1. The GCD still applies (a press inside it is ignored; with
   the wand off, the next press goes). User told to try the macro by hand.
+- RELEASE AetherMacros 1.0.5 (Dec 8 06:02 "go"): branch macros-stopwand.
