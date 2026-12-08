@@ -4431,3 +4431,8 @@ changes).
   top right. Detection plan: C_Item.IsBound(ItemLocation) / tooltip
   ITEM_SOULBOUND; unusable = a red requirement line (level, class, armor or
   weapon type) in the tooltip, like the recipe marks. Awaiting pick.
+- Dec 8 04:39 USER picked A (navy band inside the quality frame; can't use =
+  art tinted red). Not built yet (waiting for go). Also asked "can we change
+  the shade of locked items?" - asked which: our padlocked items have no
+  shade (padlock only); the game's own lock (item on the cursor / moving /
+  being sold) grays the icon (SetItemButtonDesaturated).
