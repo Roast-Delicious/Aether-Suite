@@ -104,6 +104,8 @@ L.execute('DS = { name = "Drain Soul", castTime = 0, harmful = true }; CO = { na
 rk = lambda key, sp: E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "%s" then return r.ok(%s) and true or false end end end)()' % (key, sp))
 check(not rk("wand", "DS") and rk("wand", "CO"), "Drain Soul: no keep-wanding (Corruption still has it)")
 check(rk("stop", "DS"), "Drain Soul: stop current cast first is offered")
+sb = E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "stop" then return I.Body(r, DS, true) end end end)()')
+check(sb == "#showtooltip\n/stopattack\n/stopcasting\n/cast Drain Soul", "warlock (wand): stop first stops the wand too (Dec 8 05:57): %r" % sb)
 hint = lambda sp: E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "stop" then return r.hint(%s) end end end)()' % sp)
 check(hint("DS") == "press once" and hint("CO") == "stops your wand", "hints: short (%s / %s)" % (hint("DS"), hint("CO")))
 tip = lambda sp: E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "stop" then return r.tip(%s) end end end)()' % sp)
