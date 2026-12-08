@@ -4455,3 +4455,18 @@ changes).
   marks on|off, Hub check under Bags & Items. Test pack_marks_test (new,
   13). Suite: the 3 old failures. Check in game: Forever's red color values
   and right-side armor text, the band's look at 2.5 units.
+- Dec 8 04:54 USER: are the marks/glows explained anywhere? new users won't
+  guess them. Offered 1 tooltip lines, 2 "?" key card per window, 3 Hub
+  Legend page. User (04:56): "Go ahead with 1".
+- RELEASE AetherPack 1.10.0 + AetherHub 1.35.9: MarkLines(b) per item in
+  AetherPack (bound "Navy band: soulbound", red "Red tint: you can't use this
+  yet", Locked "Gold padlock: locked, can't be sold. Alt-click to unlock.",
+  recipe "Gray check: you already know this" / "Red number: the skill you
+  need to learn it", reagent bag "R: in your reagent bag"), label in its own
+  color, text 0.85 gray, after a blank line. Hooked via TooltipDataProcessor
+  item post-call (else GameTooltip OnTooltipSetItem), GameTooltip only, owner
+  must be an AetherPack button (aetherBag/aetherSlot). db.markTips (default
+  on), /pack marktips on|off, Hub check under Bags & Items. The vendor
+  guard's own "Locked" line only shows when markTips is off. pack_marks_test
+  +7. Not done yet (offered): 2 "?" cards, 3 Hub Legend page, and the same
+  tooltip lines for map/tracker marks.

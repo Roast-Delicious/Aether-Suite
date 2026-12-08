@@ -116,4 +116,33 @@ check(band('AetherPackItem1_4') is True, "/pack marks on: back")
 # tooltips aren't read on every refresh
 L.execute('N = 0; local g = C_TooltipInfo.GetBagItem; C_TooltipInfo.GetBagItem = function(...) N = N + 1; return g(...) end; EV.OnEvent(EV, "ITEM_LOCK_CHANGED"); Fire()')
 check(L.eval('N') == 0, "a lock change refreshes without reading tooltips again")
+# Dec 8 (option 1): what the marks mean, in the item's tooltip
+L.execute("""
+TT = { lines = {} }
+function TT:GetOwner() return self.owner end
+function TT:AddLine(t) self.lines[#self.lines + 1] = t end
+function TT:Show() end
+GameTooltip = TT
+function HOVER(b) TT.owner = b; TT.lines = {}; TT.aetherBuild = (TT.aetherBuild or 0) + 1; AetherPack_TestAddMarkLines(TT) end
+""")
+def tip(n):
+    L.execute('HOVER(%s)' % n)
+    return [t for t in L.eval('TT.lines').values() if t != " "]
+lines = tip('AetherPackItem1_4')
+check(lines == ["|cff4da6ffNavy band:|r soulbound"], "soulbound hat: 'Navy band: soulbound' (%s)" % lines)
+lines = tip('AetherPackItem1_1')
+check(lines == [], "plain food: nothing added")
+L.execute('ALT = true; AetherPackItem1_6.OnClick(AetherPackItem1_6, "LeftButton"); ALT = false; Fire()')
+lines = tip('AetherPackItem1_6')
+check(lines == ["|cff4da6ffNavy band:|r soulbound", "|cffffb000Gold padlock:|r locked, can't be sold. Alt-click to unlock."], "locked Hearthstone: band + padlock lines")
+lines = tip('AetherPackItem1_9')
+check(lines in (["|cffaab0bbGray check:|r you already know this"], ["|cffff5959Red number:|r the skill you need to learn it"]), "a recipe: its check or number explained (%s)" % lines)
+L.execute('TIPS[9999] = { {"Ornate Bow",1,1,1}, {"Requires Level 99",1,0.13,0.13} }; EV.OnEvent(EV, "PLAYER_LEVEL_UP"); Fire()')
+lines = tip('AetherPackItem1_8')
+check(lines == ["|cffff5959Red tint:|r you can't use this yet"], "a bow you can't use: red tint explained")
+L.execute('SlashCmdList.AETHERPACK("marktips off")')
+check(tip('AetherPackItem1_4') == [], "/pack marktips off: no lines")
+L.execute('SlashCmdList.AETHERPACK("marktips on")')
+L.execute('TT.owner = UIParent or {}; TT.lines = {}; AetherPack_TestAddMarkLines(TT)')
+check(len(L.eval('TT.lines')) == 0, "a tooltip not from AetherPack: left alone")
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

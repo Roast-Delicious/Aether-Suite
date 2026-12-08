@@ -2,7 +2,7 @@
 ## Title: AetherPack
 ## Notes: Your bags in one compact window, sorted into sections: ammo, quest items, gear, consumables, trade goods, other and junk. Search, collapsible sections and one-click junk selling.
 ## Author: Aether
-## Version: 1.9.0
+## Version: 1.10.0
 ## Dependencies: AetherHub
 ## OptionalDeps: AetherItemID
 ## SavedVariables: AetherPackDB

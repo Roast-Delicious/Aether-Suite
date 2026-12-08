@@ -84,6 +84,7 @@ local DEFAULTS = {
     depositPulse = "item",   -- its number pulses: "item" (while you hold one), "always" or "off"
     locks = true,       -- Alt-click locks an item so it can't be sold (Dec 7)
     marks = true,       -- soulbound band, can't-use tint, locked wash (Dec 8)
+    markTips = true,    -- what each mark means, in the item's tooltip (Dec 8)
     locked = {},        -- item ID -> true (account-wide)
 }
 
@@ -639,7 +640,7 @@ local function LockBits(b)
     g:SetScript("OnEnter", function()
         GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
         pcall(GameTooltip.SetBagItem, GameTooltip, b.aetherBag, b.aetherSlot)
-        GameTooltip:AddLine("Locked: can't be sold. Alt-click to unlock.", 1, 0.69, 0)
+        if db and db.markTips == false then GameTooltip:AddLine("Locked: can't be sold. Alt-click to unlock.", 1, 0.69, 0) end
         GameTooltip:Show()
     end)
     g:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -829,6 +830,67 @@ local function UpdateMarks(b, bag, slot, icon, itemID, link)
     local tex = b.icon or b.Icon
     if type(tex) == "table" and tex.SetVertexColor then
         if unusable then tex:SetVertexColor(1, 0.35, 0.35) else tex:SetVertexColor(1, 1, 1) end
+    end
+end
+
+-- ==========================================
+-- WHAT THE MARKS MEAN, IN THE TOOLTIP (user, Dec 8 04:54-04:56: "users not
+-- intimately familiar with our addons may not be able to intuit the meaning
+-- behind the various glows or highlights" - option 1)
+-- ==========================================
+-- Hover an item in AetherPack: a short line for each mark it wears, the
+-- mark's name in its own color. Switch: db.markTips (Hub, /pack marktips).
+local MARK_LINES = {
+    bound    = { "|cff4da6ffNavy band:|r ", "soulbound" },
+    red      = { "|cffff5959Red tint:|r ", "you can't use this yet" },
+    locked   = { "|cffffb000Gold padlock:|r ", "locked, can't be sold. Alt-click to unlock." },
+    known    = { "|cffaab0bbGray check:|r ", "you already know this" },
+    skill    = { "|cffff5959Red number:|r ", "the skill you need to learn it" },
+    reagent  = { "|cffffb000R:|r ", "in your reagent bag" },
+}
+local function MarkLines(b)
+    if not (db and db.markTips ~= false) then return nil end
+    local bag, slot = b.aetherBag, b.aetherSlot
+    if not (bag and slot) then return nil end
+    local icon, _, _, _, link, itemID = SlotInfo(bag, slot)
+    if not icon then return nil end
+    local out = {}
+    local function Add(k) local m = MARK_LINES[k]; out[#out + 1] = m[1] .. m[2] end
+    local isRecipe = ItemClass(itemID) == 9
+    if db.marks ~= false then
+        local f = ItemFacts(bag, slot, link)
+        if f.bound then Add("bound") end
+        if f.red and not isRecipe then Add("red") end
+    end
+    if Locked(itemID) then Add("locked") end
+    if isRecipe then
+        local st = RecipeState(bag, slot)
+        if st == "known" then Add("known") elseif st then Add("skill") end
+    end
+    if IsReagentBag(bag) then Add("reagent") end
+    return #out > 0 and out or nil
+end
+AetherPack_MarkLines = MarkLines
+
+local function AddMarkLines(tip)
+    if tip ~= GameTooltip then return end
+    local owner = tip.GetOwner and tip:GetOwner()
+    if type(owner) ~= "table" or not owner.aetherBag or not owner.aetherSlot then return end
+    if owner.aetherTipAt == tip.aetherBuild then return end          -- once per tooltip
+    local lines = MarkLines(owner)
+    if not lines then return end
+    owner.aetherTipAt = tip.aetherBuild
+    tip:AddLine(" ")
+    for _, l in ipairs(lines) do tip:AddLine(l, 0.85, 0.87, 0.9, true) end
+    tip:Show()
+end
+AetherPack_TestAddMarkLines = AddMarkLines
+do
+    local function Built(tip) tip.aetherBuild = (tip.aetherBuild or 0) + 1; pcall(AddMarkLines, tip) end
+    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, Built)
+    elseif GameTooltip and GameTooltip.HookScript then
+        GameTooltip:HookScript("OnTooltipSetItem", Built)
     end
 end
 
@@ -2094,6 +2156,9 @@ SlashCmdList["AETHERPACK"] = function(msg)
     local cmd, arg = strlower(strtrim(msg or "")):match("^(%S*)%s*(.-)$")
     if cmd == "" then
         Toggle()
+    elseif cmd == "marktips" then
+        db.markTips = (arg == "on") or (arg ~= "off" and db.markTips == false)
+        print(PREFIX .. "what the marks mean, in item tooltips: " .. (db.markTips and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "marks" then
         db.marks = (arg == "on") or (arg ~= "off" and db.marks == false)
         print(PREFIX .. "soulbound, can't-use and locked marks: " .. (db.marks and "|cff33dd66on|r" or "|cffff5555off|r"))
@@ -2144,7 +2209,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print(PREFIX .. "free slots on the backpack button: " .. (db.backpackCount and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "defaults" then
         -- settings back to how they started; where the windows sit and folded sections are kept
-        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks", "marks" }) do db[k] = DEFAULTS[k] end
+        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks", "marks", "markTips" }) do db[k] = DEFAULTS[k] end
         -- (your locked items stay locked)
         if win then win:SetScale(db.scale) end
         ForEachBagWindow(function(w) w:SetScale(db.scale) end)
@@ -2167,6 +2232,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print("  /pack count on|off    free bag slots on the backpack button")
         print("  /pack deposit on|off  the No swaps. Just drops. slot")
         print("  /pack marks on|off    soulbound band, can't-use red, locked gold wash")
+        print("  /pack marktips on|off what each mark means, in the item's tooltip")
         print("  /pack locks           list locked items (Alt-click an item to lock or unlock it)")
         print("  /pack lock on|off     Alt-click locks items so they can't be sold")
         print("  /pack unlockall       unlock every item")

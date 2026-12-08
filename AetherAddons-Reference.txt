@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (05:00)
+Last updated: December 8, 2026 (05:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -775,6 +775,9 @@ AetherPack - your bags, sorted into sections                    /pack
     type you can't wear) have their art tinted red. Locked items get a
     soft gold wash under the padlock. Hub: Bags & Items, or /pack
     marks on|off.
+  - Hover an item to see what its marks mean: a short line for each,
+    like "Navy band: soulbound" or "Gray check: you already know
+    this". Hub: Bags & Items, or /pack marktips on|off.
   - The Ammo heading names what you shoot and how many you carry, with
     what to buy on the right: "Arrows: 1,240 ... buy 9 stacks to fill"
     (Bullets with a gun or an ammo pouch; "quiver full" in green when
