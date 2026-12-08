@@ -4421,3 +4421,13 @@ changes).
   12). Suite: the 3 old failures. Check in game: Forever's tooltip text and
   red color for the skill line, the check's spot vs the R badge (a recipe
   in the reagent bag would put both top right).
+- Dec 8 04:30 USER: soulbound items marked navy (highlight, border or slot),
+  unusable ones reddish. MOCKUP mock/pack_bound.py (37-unit slots as built,
+  1.6 px/unit + 4x; placeholder art; 7 sample items): A navy band inside the
+  quality frame (replaces the faint inner line), can't use = art tinted red
+  (MY PICK: quality color stays outside); B navy mat around a smaller icon,
+  red mat; C navy corner tab, gold edge, bottom left (clashes with the red
+  skill number there), red wash; D navy bar along the bottom, small red X
+  top right. Detection plan: C_Item.IsBound(ItemLocation) / tooltip
+  ITEM_SOULBOUND; unusable = a red requirement line (level, class, armor or
+  weapon type) in the tooltip, like the recipe marks. Awaiting pick.
