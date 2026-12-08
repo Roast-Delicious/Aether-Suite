@@ -787,26 +787,35 @@ end
 -- SOULBOUND, CAN'T USE, LOCKED (user, Dec 8 04:30-04:46: mockups
 -- mock/pack_bound.py A and mock/pack_lockshade.py L1)
 -- ==========================================
--- Soulbound: a navy band inside the quality frame (over its faint inner
--- line; the quality color stays outside). Can't use: the art tinted red.
+-- Soulbound (Dec 8 08:02, mock/pack_bound_blue.py B3; the navy band was
+-- hard to see on dark art): a dark 1-unit gap, then a thin Aether-blue line,
+-- inside the quality frame. Drawn UNDER the frame's lines (ARTWORK 6 vs 7)
+-- so the outer quality line always stays on top, and the frame's faint inner
+-- line steps aside while it shows. Can't use: the art tinted red.
 -- Locked (Alt-click): a soft gold wash over the art, under the padlock.
 -- Switch: db.marks (Hub, Bags & Items; /pack marks on|off).
-local NAVY_BAND = { 0.133, 0.282, 0.549 }
+local BAND_PARTS = {                 -- inset, width, color
+    { 1, 1,   { 0.03, 0.04, 0.06 } },   -- the dark gap
+    { 2, 1.5, { 0.3, 0.65, 1 } },       -- the Aether-blue line
+}
 local function MarkBits(b)
     if b.aetherBand then return end
     b.aetherBand = {}
-    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-        local t = b:CreateTexture(nil, "OVERLAY", nil, 1)
-        t:SetColorTexture(NAVY_BAND[1], NAVY_BAND[2], NAVY_BAND[3], 1)
-        if side == "TOP" or side == "BOTTOM" then
-            local dy = side == "TOP" and -1 or 1
-            t:SetPoint(side .. "LEFT", b, side .. "LEFT", 1, dy); t:SetPoint(side .. "RIGHT", b, side .. "RIGHT", -1, dy); t:SetHeight(2.5)
-        else
-            local dx = side == "LEFT" and 1 or -1
-            t:SetPoint("TOP" .. side, b, "TOP" .. side, dx, -1); t:SetPoint("BOTTOM" .. side, b, "BOTTOM" .. side, dx, 1); t:SetWidth(2.5)
+    for _, part in ipairs(BAND_PARTS) do
+        local inset, w, c = part[1], part[2], part[3]
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local t = b:CreateTexture(nil, "ARTWORK", nil, 6)
+            t:SetColorTexture(c[1], c[2], c[3], 1)
+            if side == "TOP" or side == "BOTTOM" then
+                local dy = side == "TOP" and -inset or inset
+                t:SetPoint(side .. "LEFT", b, side .. "LEFT", inset, dy); t:SetPoint(side .. "RIGHT", b, side .. "RIGHT", -inset, dy); t:SetHeight(w)
+            else
+                local dx = side == "LEFT" and inset or -inset
+                t:SetPoint("TOP" .. side, b, "TOP" .. side, dx, -inset); t:SetPoint("BOTTOM" .. side, b, "BOTTOM" .. side, dx, inset); t:SetWidth(w)
+            end
+            t:Hide()
+            b.aetherBand[#b.aetherBand + 1] = t
         end
-        t:Hide()
-        b.aetherBand[#b.aetherBand + 1] = t
     end
     local w = b:CreateTexture(nil, "ARTWORK", nil, 1)       -- over the art, under the count and the frame
     w:SetColorTexture(1, 0.69, 0, 0.22)                     -- Aether gold, soft
@@ -825,6 +834,10 @@ local function UpdateMarks(b, bag, slot, icon, itemID, link)
     if bound or lockedByYou or b.aetherBand then MarkBits(b) end
     if b.aetherBand then
         for _, t in ipairs(b.aetherBand) do t:SetShown(bound) end
+        -- the frame's faint inner line (parts 5-8) steps aside for the gap
+        if type(b.aetherFrame) == "table" then
+            for i = 5, 8 do local p = b.aetherFrame[i]; if p and p[1].SetAlpha then p[1]:SetAlpha(bound and 0 or 1) end end
+        end
         b.aetherWash:SetShown(lockedByYou)
     end
     local tex = b.icon or b.Icon
@@ -841,7 +854,7 @@ end
 -- Hover an item in AetherPack: a short line for each mark it wears, the
 -- mark's name in its own color. Switch: db.markTips (Hub, /pack marktips).
 local MARK_LINES = {
-    bound    = { "|cff4da6ffNavy band:|r ", "soulbound" },
+    bound    = { "|cff4da6ffBlue inner line:|r ", "soulbound" },
     red      = { "|cffff5959Red tint:|r ", "you can't use this yet" },
     locked   = { "|cffffb000Gold padlock:|r ", "locked, can't be sold. Alt-click to unlock." },
     known    = { "|cffaab0bbGray check:|r ", "you already know this" },

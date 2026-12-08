@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (06:05)
+Last updated: December 8, 2026 (08:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -770,13 +770,13 @@ AetherPack - your bags, sorted into sections                    /pack
     Free slots   your empty slots (folded; or use the deposit slot)
   - Each item sits in a thin frame in its quality color (green, blue,
     purple and up); plain white and gray items get silver.
-  - Soulbound items get a navy band just inside that frame. Items you
-    can't use (too low a level, the wrong class, an armor or weapon
-    type you can't wear) have their art tinted red. Locked items get a
-    soft gold wash under the padlock. Hub: Bags & Items, or /pack
-    marks on|off.
+  - Soulbound items get a thin blue line just inside that frame, with
+    a dark gap between them. Items you can't use (too low a level, the
+    wrong class, an armor or weapon type you can't wear) have their
+    art tinted red. Locked items get a soft gold wash under the
+    padlock. Hub: Bags & Items, or /pack marks on|off.
   - Hover an item to see what its marks mean: a short line for each,
-    like "Navy band: soulbound" or "Gray check: you already know
+    like "Blue inner line: soulbound" or "Gray check: you already know
     this". The map's zone level axes ("Green: your level range"),
     quest shields (what the numbers are) and the quest tracker's
     icons (dots, ?, check, gold glow, and what a click does) explain
