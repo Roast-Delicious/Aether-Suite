@@ -4401,3 +4401,10 @@ changes).
   Could not reproduce (simulated: slot clears, padlock hides); user
   couldn't reproduce either. If it comes back: /reload check, chat line
   (learned vs already known), unlocked comparison, Hub error report.
+- Dec 8 03:35 USER screenshot: New From Spell recipe rows, the long stop-
+  first hint ("press once: a 2nd press cuts the channel") ran over the label.
+  FIX READY, NOT SHIPPED (branch macros-hint-fit, AetherMacros 1.0.4): hints
+  short ("press once" / "stops your wand"); hint anchored LEFT to the
+  label's RIGHT +8, right-justified, no wrap (cut with ... if ever too long);
+  recipes can carry tip(s): row OnEnter tooltip (label gold + the whole
+  warning). macros_test +2.
