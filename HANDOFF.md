@@ -4442,3 +4442,16 @@ changes).
   MY PICK), L2 art dimmed (x0.6), L3 gold glow in from the edges, L4 thin
   gold line just inside the frame (inside the navy band when bound).
   Awaiting pick; A + lock shade then build on go.
+- RELEASE AetherPack 1.9.0 + AetherHub 1.35.8 (Dec 8 04:46 "go with l1"):
+  bound look A + lock shade L1. ItemFacts(bag, slot, link) reads the tooltip
+  once per slot+item (factCache, cleared on BAG_UPDATE_DELAYED, level up,
+  skills/recipes learned, gear, item info; not on ITEM_LOCK_CHANGED): bound
+  = "Soulbound" line or C_Item.IsBound(ItemLocation); red = any red line
+  (left or right text: armor/weapon type on the right); recipe = known /
+  skill (RecipeState now reads facts). UpdateMarks: navy band (4 OVERLAY
+  textures, 2.5 units at inset 1, 0.133,0.282,0.549) when bound; icon vertex
+  (1,0.35,0.35) when red and not a recipe; gold wash (ARTWORK 1, 0.22, inset
+  1, under the count and the frame) when Locked. db.marks (default on), /pack
+  marks on|off, Hub check under Bags & Items. Test pack_marks_test (new,
+  13). Suite: the 3 old failures. Check in game: Forever's red color values
+  and right-side armor text, the band's look at 2.5 units.

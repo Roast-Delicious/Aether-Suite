@@ -964,6 +964,10 @@ BUILDERS.Bags = function(p)
             function() return db().locks ~= false end,
             function(v) Run("AETHERPACK", "lock " .. (v and "on" or "off")) end, nil, nil, nil,
             "Locked items get a gold padlock. At a vendor they can't be sold by a click, a drag or Sell junk. Alt-click again to unlock.")
+        AddCheck(p, "Mark soulbound, can't-use and locked items",
+            function() return db().marks ~= false end,
+            function(v) Run("AETHERPACK", "marks " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Soulbound: a navy band inside the frame. Can't use: the art tinted red. Locked: a soft gold wash.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
             { "List Locked Items", function() Run("AETHERPACK", "locks") end, "Lists your locked items in chat." },
