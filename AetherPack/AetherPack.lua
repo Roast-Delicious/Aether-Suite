@@ -1694,6 +1694,15 @@ local function CursorBag()
             if icon and locked and id == itemID then return bag, slot, itemID end
         end
     end
+    -- nothing reads as locked: the only slot holding that bag, if there's one
+    local fb, fs, n = nil, nil, 0
+    for _, bag in ipairs(BAGS) do
+        for slot = 1, NumSlots(bag) do
+            local icon, _, _, _, _, id = SlotInfo(bag, slot)
+            if icon and id == itemID then fb, fs, n = bag, slot, n + 1 end
+        end
+    end
+    if n == 1 then return fb, fs, itemID end
     return nil, nil, itemID
 end
 
@@ -1720,9 +1729,21 @@ end
 -- Does the old bag need emptying first? (a bag on the cursor, an equipped
 -- bag that still holds something). Returns true when the swap was started
 -- (or refused with a message); false lets the game handle the drop.
-function AetherPack_SwapInto(target)
+-- from: the bag you were holding as you reached the slot (Dec 8, video:
+-- when the game refuses a bag for a slot whose bag isn't empty, it puts the
+-- new bag straight back in your bags, so by now the cursor is empty). Still
+-- where it was: pick it up again and swap.
+function AetherPack_SwapInto(target, from)
     if swapping or not target or NumSlots(target) == 0 then return false end
     local nb, ns, newID = CursorBag()
+    if not newID and from and #UsedSlots(target) > 0 then
+        local icon, _, locked, _, _, id = SlotInfo(from.bag, from.slot)
+        if icon and id == from.id and not locked and not InCombatLockdown() then
+            local pick = C.PickupContainerItem or PickupContainerItem
+            pick(from.bag, from.slot)
+            nb, ns, newID = CursorBag()
+        end
+    end
     if not newID then return false end
     local items = UsedSlots(target)
     if #items == 0 then return false end                     -- empty: the game swaps it itself
@@ -2146,17 +2167,28 @@ local function HookBags()
     for _, s in ipairs(slots) do
         local button, bag = s[1], s[2]
         if button and button.HookScript then
-            local wanted
+            local wanted, held
+            local function Hold()               -- the bag on your cursor, and where it came from
+                local b, sl, id = CursorBag()
+                held = (b and id) and { bag = b, slot = sl, id = id } or nil
+            end
+            button:HookScript("OnEnter", Hold)
+            button:HookScript("OnLeave", function() held = nil end)
             button:HookScript("PreClick", function(_, mouse)
                 wanted = db.replace and (mouse == nil or mouse == "LeftButton")
                     and not (CursorHasItem and CursorHasItem()) and not (IsModifierKeyDown and IsModifierKeyDown())
+                Hold()
             end)
             button:HookScript("PostClick", function()
                 if wanted then HideBlizzardBags(); Act(nil, "click", bag) end
                 wanted = nil
-                AetherPack_SwapInto(bag)        -- a bag dropped on a bag that isn't empty (Dec 7)
+                local h = held; held = nil
+                AetherPack_SwapInto(bag, h)     -- a bag dropped on a bag that isn't empty (Dec 7, 8)
             end)
-            button:HookScript("OnReceiveDrag", function() AetherPack_SwapInto(bag) end)
+            button:HookScript("OnReceiveDrag", function()
+                local h = held; held = nil
+                AetherPack_SwapInto(bag, h)
+            end)
         end
     end
     local frames = {}

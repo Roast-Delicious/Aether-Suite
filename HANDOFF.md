@@ -4591,3 +4591,14 @@ changes).
   ammo, and "drag it onto the bag you want instead". Replace picks the bag
   up and runs AetherPack_SwapInto (or PutItemInBag for an empty bag).
   tools/pack_bag_rightclick_test.py (13). Suite: the 3 old failures.
+- Dec 8 14:03 USER (video, "look again :)"): DRAGGED the Small Soul Pouch
+  onto Old Blanchy's Feed Pouch on the bag bar: nothing at all (no swap, no
+  chat, no error). Cause (most likely): the game refuses a bag for a slot
+  whose bag isn't empty and puts the new bag straight back (cursor empty
+  before our PostClick / OnReceiveDrag hooks run); the Dec 7 mock kept it on
+  the cursor. Added to the branch: bag bar slots remember the held bag
+  (OnEnter + PreClick, cleared OnLeave); AetherPack_SwapInto(target, from)
+  picks it up again if it's back in its slot, unlocked, and the target
+  holds things. CursorBag falls back to the only slot holding that item if
+  none reads as locked. tools/pack_bagbar_drop_test.py (8, the game bounces
+  the bag). Suite: the 3 old failures.
