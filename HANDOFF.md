@@ -4577,3 +4577,17 @@ changes).
   Meter's right-click menu (Show a Sample Meter / Stop the Sample), and
   Pathfinder's map menu. Reference and README use the new names. Tests:
   hub_pages, hub_fold, micro_art, bags_art updated. Suite: 3 old failures.
+- Dec 8 13:47 USER (video): "I thought we fixed the bag equip issue?"
+  He RIGHT-CLICKED a Small Soul Pouch with all four bag slots full (Old
+  Toolbox 12, Woolen Bag 8 x2, Old Blanchy's Feed Pouch 8): the game said
+  "No equipment slot is available for that item". The Dec 7 fix only
+  covered dropping a bag on a bag. FIX READY, NOT SHIPPED (branch
+  fix-bag-rightclick, AetherPack 1.10.2): the item buttons' OnClick hook
+  (UpdateLock) calls AetherPack_OfferSwap on a plain right-click; if it's
+  a bag, every bag slot is full, no vendor/bank/mail/trade/AH window is
+  open and not in combat, then 0.2 s later (still in its slot) a
+  StaticPopup AETHERPACK_SWAP_BAG: "Replace <smallest bag, fewest things on
+  a tie> (N slots) with <bag>?", a note when it only holds soul shards or
+  ammo, and "drag it onto the bag you want instead". Replace picks the bag
+  up and runs AetherPack_SwapInto (or PutItemInBag for an empty bag).
+  tools/pack_bag_rightclick_test.py (13). Suite: the 3 old failures.
