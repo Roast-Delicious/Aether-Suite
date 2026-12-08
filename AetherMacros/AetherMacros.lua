@@ -133,9 +133,16 @@ local RECIPES = {
     -- not being able to cast because of the wand"): spells with a cast time
     -- too, with a warning that a second press restarts the cast.
     { key = "stop", label = "Stop current cast first",
+      -- Dec 8 (user's screenshot): the long hints ran over the label. Short
+      -- here; the whole warning is in the row's tooltip.
       hint = function(s)
-          if s and CHANNELED[s.name] then return "press once: a 2nd press cuts the channel" end
-          return (s and not Instant(s)) and "press once: a 2nd press restarts it" or "stops your wand"
+          if s and CHANNELED[s.name] then return "press once" end
+          return (s and not Instant(s)) and "press once" or "stops your wand"
+      end,
+      tip = function(s)
+          if s and CHANNELED[s.name] then return "Stops your wand, then starts the channel. Press once: a second press cuts the channel." end
+          if s and not Instant(s) then return "Stops your wand, then starts the cast. Press once: a second press restarts the cast." end
+          return "Stops your wand (or any cast), then casts the spell."
       end,
       ok = function(s) return not AUTO_REPEAT[s.name] end,
       lines = function(s) return { "/stopcasting", "/cast " .. s.name } end },
@@ -363,6 +370,20 @@ local function BuildPicker(mf)
         b.dot:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
         b.text = Font(b, "AetherFontHighlightSmall"); b.text:SetPoint("LEFT", b.ring, "RIGHT", 6, 0)
         b.hint = Font(b, "AetherFontDisableSmall"); b.hint:SetPoint("RIGHT", 0, 0)
+        -- the hint never runs over the label: it gets what's left, cut with "..."
+        b.hint:SetPoint("LEFT", b.text, "RIGHT", 8, 0); b.hint:SetJustifyH("RIGHT")
+        if b.hint.SetWordWrap then b.hint:SetWordWrap(false) end
+        b:SetScript("OnEnter", function(self)
+            local r = self.recipe
+            local tip = r and r.tip
+            if type(tip) == "function" then tip = tip(f.spell) end
+            if not tip then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(r.label, 1, 0.69, 0)
+            GameTooltip:AddLine(tip, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         b:SetScript("OnClick", function(self)
             if self.recipe and self.usable then f.recipe = self.recipe.key; f:Compose() end
         end)
