@@ -4674,3 +4674,20 @@ changes).
   of his SavedVariables (now: used if present, else a minimal character).
   Fixed (tests and tools only, nothing to install). SUITE: 123/123 PASS.
   From now on a failing test is a real failure.
+- Dec 8 15:23-15:29 USER: logo round 2: flip gold/navy? and "letters are
+  not that fun". mock/logo_ideas.py: flip, A Wisp (flame spirit with eyes on
+  a blue orbit), B comet, C crystal, D compass star. USER loves the Wisp;
+  blink styles mock/wisp_blink.py (A quick, B happy squint, C squash+bob+
+  glance); USER: C. Orbit crossed the smile -> lowered 0.09 (wisp_final.py),
+  "I love the fix". "let's go for all the changes" (minimap blinks too).
+- RELEASE AetherHub 1.38.0 (Dec 8 16:00): THE WISP replaces the chevron A.
+  tools/gen_wisp.py -> Media wisp_base / wisp_body / wisp_face (4 cells:
+  open, half, shut, open) / wisp_front, 256 px and _small 64 px.
+  AetherHub_MakeWisp(parent, size, small): 4 ARTWORK sublevels 0-3;
+  WispUpdate OnUpdate: blink every 3-7 s (cells 0,1,2,2,1,0 at 0.04 s,
+  squash 0.03*cell about the base), bob 0.015*size over 2 s, a glance every
+  3rd blink (0.05*size, 1 s); hubDB.wispBlink == false holds still. Crest
+  62 px (crest.wisp), minimap button 27 px small (b.wisp). Window Look:
+  "Wisp blinks (the Aether logo here and on the minimap)". aether_logo.tga
+  and _small kept in Media (unused). Tests: hub_wisp_test (new, 17),
+  hub_mmbutton_test updated. Suite 124/124.

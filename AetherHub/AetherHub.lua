@@ -129,6 +129,74 @@ end
 -- SetBackdropColor / SetBackdropBorderColor calls paint the rounded pieces.
 -- Global, so every Aether addon's buttons use it (they load after AetherHub).
 local ROUND_MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
+
+-- ==========================================
+-- THE WISP (user, Dec 8 15:23-15:29: the Aether logo is now a little gold
+-- flame spirit on a blue orbit, look C: he blinks every 3-7 s with a small
+-- squash, bobs gently, and every third blink glances aside). Four layers
+-- from tools/gen_wisp.py, each the logo's whole square: base (disc, the
+-- orbit's back half, sparkles), body (moves), face (4 cells: open, half,
+-- shut, open; follows the body), front (the orbit's front half). The
+-- "Wisp blinks" switch (Window Look) holds him still. Only runs while shown.
+-- ==========================================
+local WISP_BLINK = { 0, 1, 2, 2, 1, 0 }     -- face cells, 0.04 s each
+local function WispFace(tex, cell) tex:SetTexCoord(cell * 0.25, (cell + 1) * 0.25, 0, 1) end
+local function WispUpdate(self, e)
+    local S = self.size
+    if hubDB and hubDB.wispBlink == false then
+        if not self.still then
+            self.still = true; self.cell = 0
+            WispFace(self.face, 0)
+            self.body:SetSize(S, S)
+            self.body:ClearAllPoints(); self.body:SetPoint("CENTER", self, "CENTER", 0, 0)
+            self.face:ClearAllPoints(); self.face:SetPoint("CENTER", self, "CENTER", 0, 0)
+        end
+        return
+    end
+    self.still = nil
+    local t = (self.t or 0) + (e or 0); self.t = t
+    local bob = 0.015 * S * math.sin(2 * math.pi * t / 2.0)
+    local cell, squash, look = 0, 0, 0
+    if not self.blinkT and t >= self.nextBlink then self.blinkT = t; self.blinks = self.blinks + 1 end
+    if self.blinkT then
+        local i = math.floor((t - self.blinkT) / 0.04) + 1
+        if WISP_BLINK[i] then
+            cell = WISP_BLINK[i]; squash = 0.03 * cell
+        else
+            self.blinkT = nil
+            self.nextBlink = t + 3 + math.random() * 4
+            if self.blinks % 3 == 0 then self.lookT = t + 0.6 end
+        end
+    end
+    if self.lookT and t >= self.lookT then
+        local p = (t - self.lookT) / 1.0
+        if p >= 1 then self.lookT = nil else look = 0.05 * S * math.sin(math.pi * p) end
+    end
+    -- squash about the body's base (about 0.27 of the size below the middle)
+    local y = bob - squash * S * 0.27
+    self.body:SetSize(S * (1 + squash * 0.5), S * (1 - squash))
+    self.body:ClearAllPoints(); self.body:SetPoint("CENTER", self, "CENTER", 0, y)
+    self.face:ClearAllPoints(); self.face:SetPoint("CENTER", self, "CENTER", look, y)
+    if cell ~= self.cell then self.cell = cell; WispFace(self.face, cell) end
+end
+function AetherHub_MakeWisp(parent, size, small)
+    local sfx = small and "_small" or ""
+    local w = CreateFrame("Frame", nil, parent)
+    w:SetSize(size, size)
+    local function T(sub, file)
+        local t = w:CreateTexture(nil, "ARTWORK", nil, sub)
+        t:SetTexture(ROUND_MEDIA .. file .. sfx)
+        return t
+    end
+    w.base = T(0, "wisp_base"); w.base:SetAllPoints()
+    w.body = T(1, "wisp_body"); w.body:SetSize(size, size); w.body:SetPoint("CENTER")
+    w.face = T(2, "wisp_face"); w.face:SetSize(size, size); w.face:SetPoint("CENTER"); WispFace(w.face, 0)
+    w.front = T(3, "wisp_front"); w.front:SetAllPoints()
+    w.size, w.t, w.blinks, w.cell = size, 0, 0, 0
+    w.nextBlink = 1 + math.random() * 3
+    w:SetScript("OnUpdate", WispUpdate)
+    return w
+end
 local ROUND_FLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
 local BTN = { normal = { 0.07, 0.17, 0.32, 0.95 }, pushed = { 0.03, 0.09, 0.19, 0.95 },
               disabled = { 0.13, 0.13, 0.15, 0.9 }, hover = { 0.3, 0.65, 1, 0.3 } }
@@ -1938,10 +2006,10 @@ UpdateMinimapButton = function()
         -- On the minimap: logo C (user 16:55), a bolder small version with its
         -- own navy disc and gold rim (minimap look A); the crest keeps aether_logo.
         bg:Hide()
-        local disc = b:CreateTexture(nil, "ARTWORK")
-        disc:SetSize(27, 27)
+        -- Dec 8: the Wisp (blinks too, user 15:29 "he looks great animated")
+        local disc = AetherHub_MakeWisp(b, 27, true)
         disc:SetPoint("CENTER")
-        disc:SetTexture("Interface\\AddOns\\AetherHub\\Media\\aether_logo_small")
+        b.wisp = disc
         local hl = b:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints(disc)
         hl:SetTexture("Interface\\AddOns\\AetherHub\\Media\\btn_disc_gold")
@@ -2363,8 +2431,10 @@ local function BuildWindow()
     local shadow = crest:CreateTexture(nil, "BACKGROUND")
     shadow:SetTexture(ROUND_MEDIA .. "crest_shadow"); shadow:SetSize(74, 74)
     shadow:SetPoint("CENTER", crest, "CENTER", 2, -4)
-    local logo = crest:CreateTexture(nil, "ARTWORK")
-    logo:SetTexture(ROUND_MEDIA .. "aether_logo"); logo:SetAllPoints()
+    -- Dec 8: the Wisp
+    local logo = AetherHub_MakeWisp(crest, 62)
+    logo:SetPoint("CENTER")
+    crest.wisp = logo
     MakeDragTarget(crest)
     hub.crest = crest
 

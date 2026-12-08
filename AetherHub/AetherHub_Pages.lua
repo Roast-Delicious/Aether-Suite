@@ -1241,6 +1241,10 @@ BUILDERS.Look = function(p)
         function() return not HubDB().minimapHidden end,
         function(v) HubDB().minimapHidden = not v; UpdateMinimapButton() end, nil, nil, nil,
         "The Aether button on the edge of your minimap: left-click opens this window, right-click for shortcuts, drag to move it.")
+    AddCheck(p, "Wisp blinks (the Aether logo here and on the minimap)",
+        function() return HubDB().wispBlink ~= false end,
+        function(v) HubDB().wispBlink = (not v) and false or nil end, nil, nil, nil,
+        "The little flame spirit in the corner of this window and on your minimap button blinks every few seconds, bobs gently, and now and then glances aside. Off: he holds still.")
     if IsLoaded("AetherSkins") then
         if AetherSkins_TooltipLook then
             AddBand(p, "Tooltips", "AetherSkins")

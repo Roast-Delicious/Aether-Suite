@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (15:55)
+Last updated: December 8, 2026 (16:00)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -121,7 +121,9 @@ AETHERHUB, TAB BY TAB
   Window Look
     Blizzard's windows: the Aether look, Reset Window Sizes....
     Minimap: the Aether look, new-mail fly-in, mail reminder glow, the
-      AetherHub button. More options: sun or moon.
+      AetherHub button, and "Wisp blinks" (the Aether logo, a little
+      flame spirit, blinks, bobs, and glances aside now and then, in
+      the Hub's corner and on the minimap). More options: sun or moon.
     Tooltips: the Aether look.
 
   Help & Debug
