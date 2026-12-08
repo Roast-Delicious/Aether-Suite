@@ -4334,3 +4334,15 @@ changes).
   screenshot also showed the QuestFrame detail text ("Pocket Litter",
   item-started quest) in black on our dark page: unreadable; they're
   getting the dump for it. Diagnose from the dump.
+- Dec 7 17:21 USER pasted the QuestFrame dump (Pocket Litter detail page):
+  QuestInfoDescriptionText / QuestInfoObjectivesText sit in
+  QuestDetailScrollChildFrame; headings were gold (P3.Headings KeepColor)
+  but the body stayed black. FIX READY, NOT SHIPPED (branch
+  fix-quest-text, on top of fix-dump-hint; AetherSkins 1.23.1): P3.Headings
+  also KeepColor(TEXT) on BODY (QuestInfoDescriptionText,
+  QuestInfoObjectivesText, QuestInfoRewardText, QuestProgressText,
+  GreetingText, QuestFrameGreetingText) + rewards ItemChooseText/
+  ItemReceiveText; re-applied after QuestInfo_Display / the panels'
+  OnShow functions and OnShow scripts, and once more next frame (the text
+  can be inked through its font, which fontstring hooks don't see). Test
+  skins_quest_text_test (new, 9). Suite: the 3 old failures.

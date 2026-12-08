@@ -33,7 +33,7 @@ every setting lives.
   AetherChat         1.1.2     Chat with the Aether look, fitted beside
                                your bars
   AetherFrames       1.17.1    Player, pet, target and party frames
-  AetherSkins        1.23.0    The Aether look for Blizzard's windows
+  AetherSkins        1.23.1    The Aether look for Blizzard's windows
                                and the minimap
   AetherMacros       1.0.1     Makes a macro from one of your spells
 
