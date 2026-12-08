@@ -630,6 +630,13 @@ BUILDERS.Frames = function(p)
         function() return db().portrait3d ~= false end,
         function(v) Run("AETHERFRAMES", "portraits " .. (v and "3d" or "2d")) end,
         "Live 3D faces on a soft blue glow, or the game's flat portraits.")
+    g, s = onoff("pvp", "pvp")
+    AddCheck(p, "Show the PvP swords and time left", g, s, nil, nil, nil,
+        "While you're flagged for PvP, the minimap's flame swords sit by your portrait. When the flag is wearing off, the time left shows in front of them. A flagged player you target gets the swords too.")
+    AddButtons(p, {
+        { "Test PvP Swords", function() Run("AETHERFRAMES", "pvptest") end,
+            "Shows the swords with a 5:00 countdown, without flagging you. Click again to stop (/af pvptest)." },
+    })
     AddMore(p, "portraits", 5, function()
         g, s = onoff("threat", "threat")
         AddCheck(p, "Threat glow around portraits", g, s, nil, nil, nil,

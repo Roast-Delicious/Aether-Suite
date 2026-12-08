@@ -4543,3 +4543,21 @@ changes).
   (same slash commands as their pages); AddPageLink lines for all 8 pages
   (blue name, opens the page). New tools/hub_start_test.py (18 checks).
   Reference "Start here" section, README intro. Serial commas throughout.
+- Dec 8 11:20-11:50 USER: no PvP flag timer (AetherFrames hides Blizzard's
+  player frame, which has it). Mock 1 mock/pvp_swords.py (flat swords, A-D)
+  -> user: use the minimap's swords, down-left of the portrait. Mock 2
+  mock/pvp_mmswords.py on mock/ref_ui_full_pvp.png (2560x1600 full shot,
+  player crest center 944,1223, ring r 53) and ref_frames_pvp.png. User:
+  B "even further out, just under the blue line" -> 1.45 radii at 225
+  degrees, art 1.15 radii (out_pvp_mmswords_B2*). "yes". Also asked for a
+  test command (doesn't want to flag himself).
+- RELEASE AetherFrames 1.18.0 + AetherHub 1.36.1 (Dec 8 12:10): f.pvp on
+  player and target (mirrored: down-right): mm_sword_x_gold/silver cells
+  (art = 160 of the 200 px cell, center offset 2,12), dark 1.08x copies at
+  0.7 behind, own OnUpdate flipbook 12 fps, silver +9. UpdatePvP (UpdateAll
+  + every 0.1 s tick): player UnitIsPVP/FFA, time m:ss from GetPVPTimer
+  when IsPVPTimerRunning and < 300500 ms (301000 = for good); target only
+  if UnitIsPlayer; secret values -> hidden. db.pvp; /af pvp on|off, /af
+  pvptest (5:00, toggles, AetherFrames_PvPTest). Hub Unit Frames: check
+  "Show the PvP swords and time left" + "Test PvP Swords" button.
+  tools/frames_pvp_test.py (22 checks). Suite: the 3 old failures.

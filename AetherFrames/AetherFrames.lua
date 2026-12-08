@@ -79,6 +79,7 @@ local defaults = {
     hitNumbers  = false,  -- the damage, floating up over the portrait
     levelGlow   = true,   -- an enemy mob as your target: its portrait glow in its level color
     classGlow   = true,   -- players and friendly NPCs (target, target of target, party): class color
+    pvp         = true,   -- the minimap's flame swords by your crest while you're PvP flagged (time left in front), and on a flagged player you target
 }
 
 local db
@@ -133,6 +134,7 @@ local BADGE_FONT    = BadgeFont("AetherFramesBadgeFont", 11)
 local BADGE_FONT_SM = BadgeFont("AetherFramesBadgeSmallFont", 9)
 local HIT_FONT      = BadgeFont("AetherFramesHitFont", 14)       -- damage numbers (crits bigger)
 local HIT_FONT_SM   = BadgeFont("AetherFramesHitSmallFont", 12)
+local PVP_FONT      = BadgeFont("AetherFramesPvPFont", 14)        -- the PvP time in front of the swords
 local HIT_FONT_CRIT = BadgeFont("AetherFramesHitCritFont", 18)
 local NUM_FONT      = MakeFont("AetherFramesNumberFont", 11, true)
 local TIMER_FONT    = MakeFont("AetherFramesTimerFont", 10, true)
@@ -445,6 +447,54 @@ local function Build(name, spec)
             b:Hide()
         end
         f.badge = b
+    end
+
+    -- PvP flag (user, Dec 8 11:22-11:50; mock/pvp_mmswords.py, B): the
+    -- minimap's crossed flame swords (the same flipbooks, gold under silver,
+    -- silver 9 frames behind) down and to the outer side of the crest, just
+    -- under the blue ring; on your frame the time left in front while the
+    -- flag wears off. A soft dark copy behind them, so they read on bright
+    -- ground. Shown by UpdatePvP; /af pvptest shows them without a flag.
+    if spec.unit == "player" or spec.unit == "target" then
+        local D = R * 1.15                      -- the art's square (160 px of a 200 px cell)
+        local dist = R * 1.45 * 0.7071          -- 225 degrees (315 when mirrored), 1.45 radii out
+        local p = CreateFrame("Frame", nil, f)
+        p:SetFrameLevel(f:GetFrameLevel() + 4)
+        p:SetSize(D, D)
+        p:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - (cx - dist)) or (cx - dist), -(cy + dist))
+        local C = D * 200 / 160                 -- a whole cell; the art sits 2 px left of and 12 px over its middle
+        p.tex = {}
+        for i, look in ipairs({ { "mm_sword_x_gold", "BACKGROUND", 0, true }, { "mm_sword_x_silver", "BACKGROUND", 1, true },
+                                { "mm_sword_x_gold", "ARTWORK", 0 }, { "mm_sword_x_silver", "ARTWORK", 1 } }) do
+            local t = p:CreateTexture(nil, look[2], nil, look[3])
+            t:SetTexture(ART .. look[1])
+            local size = look[4] and C * 1.08 or C
+            t:SetSize(size, size)
+            t:SetPoint("CENTER", p, "CENTER", 2 / 160 * D, -12 / 160 * D)
+            if look[4] then t:SetVertexColor(DARK[1], DARK[2], DARK[3]); t:SetAlpha(0.7) end
+            t.silver = (look[1] == "mm_sword_x_silver")
+            p.tex[i] = t
+        end
+        p.time = p:CreateFontString(nil, "OVERLAY")
+        p.time:SetFontObject(PVP_FONT)
+        p.time:SetTextColor(1, 1, 1)
+        p.time:SetPoint("CENTER", p, "CENTER", 1, -0.04 * D)
+        p.flipT, p.step = 0, -1
+        local function Step(i)
+            for _, t in ipairs(p.tex) do
+                local j = (i + (t.silver and 9 or 0)) % 24
+                local r, c = math.floor(j / 5), j % 5
+                t:SetTexCoord(c * 200 / 1024, (c + 1) * 200 / 1024, r * 200 / 1024, (r + 1) * 200 / 1024)
+            end
+        end
+        Step(0)
+        p:SetScript("OnUpdate", function(self, e)   -- 12 frames a second, only while shown
+            self.flipT = (self.flipT + e) % 2
+            local i = math.floor(self.flipT * 12) % 24
+            if i ~= self.step then self.step = i; Step(i) end
+        end)
+        p:Hide()
+        f.pvp = p
     end
 
     -- Medallion at 3 o'clock (the capsule side): for player characters, a
@@ -929,9 +979,54 @@ local function UpdateInfo(f, poll)
     SetFace(f, false, poll)
 end
 
+-- PvP flag (see Build): your frame shows the swords while you're flagged,
+-- with the time left (m:ss) while the flag wears off; a flagged player you
+-- target gets the swords alone (the game only tells your own time left).
+-- /af pvptest: a 5:00 countdown without a flag.
+local pvpTestUntil
+local function PvPTime(left)
+    left = math.max(0, math.ceil(left))
+    return string.format("%d:%02d", math.floor(left / 60), left % 60)
+end
+local function Plain(fn, ...)              -- a readable answer, or nil if hidden or failed
+    if not fn then return nil end
+    local ok, v = pcall(fn, ...)
+    if not ok or IsSecret(v) then return nil end
+    return v
+end
+local function UpdatePvP(f)
+    local p = f and f.pvp
+    if not p then return end
+    local show, text = false, ""
+    if f.unit == "player" and pvpTestUntil then
+        local left = pvpTestUntil - GetTime()
+        if left <= 0 then pvpTestUntil = nil else show, text = true, PvPTime(left) end
+    end
+    if not show and db.pvp and UnitExists(f.unit) then
+        local flagged = Plain(UnitIsPVP, f.unit) == true or Plain(UnitIsPVPFreeForAll, f.unit) == true
+        if f.unit == "target" then flagged = flagged and Plain(UnitIsPlayer, "target") == true end
+        if flagged then
+            show = true
+            if f.unit == "player" and Plain(IsPVPTimerRunning) == true then
+                local ms = Plain(GetPVPTimer)
+                -- 301000 (or more): flagged for good (PvP on, or a PvP zone): no time
+                if type(ms) == "number" and ms >= 0 and ms < 300500 then text = PvPTime(ms / 1000) end
+            end
+        end
+    end
+    p.time:SetText(text)
+    if show then p:Show() else p:Hide() end
+end
+AetherFrames_PvPTest = function(on)
+    if on == nil then on = not pvpTestUntil end
+    pvpTestUntil = on and (GetTime() + 300) or nil
+    UpdatePvP(frames.player)
+    return pvpTestUntil ~= nil
+end
+
 local function UpdateAll(f)
     if not f or not UnitExists(f.unit) then return end
-    UpdateInfo(f); UpdateHealth(f); UpdatePower(f)
+    UpdateInfo(f); UpdateHealth(f); UpdatePower(f); UpdatePvP(f)
 end
 
 -- ==========================================
@@ -2263,6 +2358,7 @@ ev:SetScript("OnUpdate", function(_, dt)
         end
     end
     UpdateTimers()
+    UpdatePvP(frames.player); UpdatePvP(frames.target)   -- the time left counts down
     -- The game sends no health or power events for the target of target, so
     -- check it here: bars every tick, name, level and portrait twice a second.
     local tot = frames.targettarget
@@ -2299,6 +2395,15 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         db.myBuffs = (val == "on")
         if frames.player then UpdateBuffs() end
         Print("Your buffs in your frame: " .. OnOff(db.myBuffs) .. (db.myBuffs and "" or " (Blizzard shows them top right)"))
+    elseif cmd == "pvp" then
+        db.pvp = (val ~= "off")
+        UpdatePvP(frames.player); UpdatePvP(frames.target)
+        Print("PvP swords and time left: " .. OnOff(db.pvp))
+    elseif cmd == "pvptest" then
+        if not frames.player then return end
+        local on = AetherFrames_PvPTest()
+        Print(on and "PvP swords test: a 5:00 countdown by your frame, no flag. /af pvptest again stops it."
+                 or "PvP swords test stopped.")
     elseif cmd == "threat" then
         db.threat = (val ~= "off")
         Print("Threat glow: " .. OnOff(db.threat))
@@ -2500,6 +2605,8 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af hits on|off      red flash around a crest when that unit is hit (now " .. OnOff(db.hitGlow ~= false) .. ")")
         print("  /af hitnumbers on|off  the damage floating over the portrait (now " .. OnOff(db.hitNumbers) .. ")")
         print("  /af threat on|off    glow around the portrait when you have threat (now " .. OnOff(db.threat) .. ")")
+        print("  /af pvp on|off       the flame swords by your frame while PvP flagged, with the time left (now " .. OnOff(db.pvp) .. ")")
+        print("  /af pvptest          show the PvP swords with a 5:00 countdown, no flag (again to stop)")
         print("  /af auras            report what the game says about your auras")
         print("  /af petpower on|off|auto  numbers on the pet's resource bar (now " .. OnOff(PetPower()) .. ")")
         print("  /af party on|off     party frames in the Aether look (now " .. OnOff(db.party) .. ")")
