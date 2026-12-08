@@ -82,6 +82,8 @@ local DEFAULTS = {
     bagPos = {},        -- one-bag windows you've dragged: bag -> { left, top }
     deposit = true,     -- the "No swaps. Just drops." slot
     depositPulse = "item",   -- its number pulses: "item" (while you hold one), "always" or "off"
+    locks = true,       -- Alt-click locks an item so it can't be sold (Dec 7)
+    locked = {},        -- item ID -> true (account-wide)
 }
 
 local db
@@ -574,6 +576,95 @@ local function ButtonFor(bag, slot)
     return b
 end
 
+-- ==========================================
+-- LOCKED ITEMS (user, Dec 7 18:01: "is there a way to lock items in
+-- inventory to prevent accidentally selling them?")
+-- ==========================================
+-- Alt-click an item to lock or unlock it (by kind: locking your Hearthstone
+-- covers it on every character). Locked items wear a small gold padlock
+-- (top left). At a vendor a guard sits over each locked item: right-click
+-- or picking it up does nothing but say it's locked, so it can't be sold by
+-- a click or a drag; the guard still shows the tooltip, and Alt-click
+-- unlocks. Sell junk skips locked items. The guard is our own frame over
+-- Blizzard's button, so Blizzard's click code is never touched (no taint).
+local function Locked(itemID)
+    return db and db.locks ~= false and itemID ~= nil and type(db.locked) == "table" and db.locked[itemID] == true
+end
+AetherPack_IsLocked = Locked
+local function ItemNameOf(link) return link and link:match("%[(.-)%]") or "that item" end
+local RefreshAll                                     -- set below
+
+local function ToggleLock(bag, slot)
+    if not db or db.locks == false then return end
+    local icon, _, _, _, link, itemID = SlotInfo(bag, slot)
+    if not (icon and itemID) then return end
+    db.locked = type(db.locked) == "table" and db.locked or {}
+    if db.locked[itemID] then
+        db.locked[itemID] = nil
+        print(PREFIX .. ItemNameOf(link) .. " unlocked.")
+    else
+        db.locked[itemID] = true
+        print(PREFIX .. ItemNameOf(link) .. " locked: it can't be sold. Alt-click it again to unlock.")
+    end
+    if RefreshAll then RefreshAll() end
+end
+AetherPack_ToggleLock = ToggleLock
+
+local function LockBits(b)
+    if b.aetherLock then return end
+    local f = CreateFrame("Frame", nil, b)
+    f:SetSize(13, 13)
+    f:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -2)
+    f:SetFrameLevel((b:GetFrameLevel() or 1) + 4)
+    local t = f:CreateTexture(nil, "OVERLAY")
+    t:SetAllPoints()
+    t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\pack_lockbadge")
+    f.tex = t
+    b.aetherLock = f
+    -- the vendor guard
+    local g = CreateFrame("Button", nil, b)
+    g:SetAllPoints(b)
+    g:SetFrameLevel((b:GetFrameLevel() or 1) + 6)
+    g:RegisterForClicks("AnyUp")
+    if g.RegisterForDrag then g:RegisterForDrag("LeftButton") end
+    g:SetScript("OnClick", function(_, mouse)
+        if mouse == "LeftButton" and IsAltKeyDown and IsAltKeyDown() then ToggleLock(b.aetherBag, b.aetherSlot); return end
+        local _, _, _, _, link = SlotInfo(b.aetherBag, b.aetherSlot)
+        if UIErrorsFrame then UIErrorsFrame:AddMessage(ItemNameOf(link) .. " is locked. Alt-click it to unlock.", 1, 0.69, 0) end
+    end)
+    g:SetScript("OnDragStart", function() end)
+    g:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        pcall(GameTooltip.SetBagItem, GameTooltip, b.aetherBag, b.aetherSlot)
+        GameTooltip:AddLine("Locked: can't be sold. Alt-click to unlock.", 1, 0.69, 0)
+        GameTooltip:Show()
+    end)
+    g:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    g:Hide()
+    b.aetherGuard = g
+end
+
+local function UpdateLock(b, bag, slot, icon, itemID)
+    b.aetherBag, b.aetherSlot = bag, slot
+    if not b.aetherAltHook then
+        -- Alt-click locks or unlocks (after Blizzard's own click, which does
+        -- nothing on an Alt-click)
+        b.aetherAltHook = true
+        b:HookScript("OnClick", function(_, mouse)
+            if mouse == "LeftButton" and IsAltKeyDown and IsAltKeyDown()
+                and not (IsShiftKeyDown and IsShiftKeyDown()) and not (IsControlKeyDown and IsControlKeyDown()) then
+                ToggleLock(b.aetherBag, b.aetherSlot)
+            end
+        end)
+    end
+    local locked = icon ~= nil and Locked(itemID)
+    if locked or b.aetherLock then LockBits(b) end
+    if not b.aetherLock then return end
+    b.aetherLock:SetShown(locked)
+    local guard = locked and win and win.atMerchant or false
+    if not (InCombatLockdown and InCombatLockdown()) then b.aetherGuard:SetShown(guard) end
+end
+
 local function UpdateButton(b, bag, slot, noSearch)
     local icon, count, locked, quality, link, itemID = SlotInfo(bag, slot)
     b.aetherLink = link
@@ -626,6 +717,7 @@ local function UpdateButton(b, bag, slot, noSearch)
         b.aetherR = f
     end
     if b.aetherR then b.aetherR:SetShown(inReagentBag) end
+    UpdateLock(b, bag, slot, icon, itemID)
     -- Search: dim what doesn't match.
     local match = noSearch or searchText == "" or (link and ItemName(link):lower():find(searchText, 1, true))
     b:SetAlpha(match and 1 or 0.25)
@@ -786,7 +878,7 @@ function AetherPack_Layout()
             local entry = { b = b, bag = bag, slot = slot, quality = quality or -1, name = ItemName(link) }
             if icon then
                 local key = SectionFor(bag, slot, quality, itemID)
-                if key == "junk" then junkValue = junkValue + SellPrice(link) * (count or 1) end
+                if key == "junk" and not Locked(itemID) then junkValue = junkValue + SellPrice(link) * (count or 1) end
                 table.insert(groups[key], entry)
             else
                 if reagentBag then -- reagent-only space: not counted as free bag space
@@ -1190,8 +1282,8 @@ local function SellJunk()
     local queue = {}
     for _, bag in ipairs(BAGS) do
         for slot = 1, NumSlots(bag) do
-            local icon, _, locked, quality, link = SlotInfo(bag, slot)
-            if icon and quality == 0 and not locked and SellPrice(link) > 0 then
+            local icon, _, locked, quality, link, itemID = SlotInfo(bag, slot)
+            if icon and quality == 0 and not locked and not Locked(itemID) and SellPrice(link) > 0 then
                 queue[#queue + 1] = { bag, slot }
             end
         end
@@ -1323,6 +1415,150 @@ local function BagName(bag)
     return bag == REAGENT_BAG and "Reagent bag" or ("Bag " .. bag)
 end
 
+-- ==========================================
+-- BAG SWAP (user, Dec 7 18:01: "it's very difficult to replace bags. I have
+-- to open each individually and empty one before dragging another in its
+-- place")
+-- ==========================================
+-- Drop a bag on a bag that still holds things (its button on the bag bar,
+-- or its own AetherPack window): the old bag's items move to free slots in
+-- your other bags (special bags only get what they take; the reagent bag is
+-- left alone), then the new bag goes in and the old one lands where the new
+-- one was. Not enough room: nothing moves and chat says how many slots are
+-- missing. Not in combat (the game blocks moving items then). One item at a
+-- time, each checked, so the game keeps up.
+local SWAP_STEP = 0.15
+local swapping = false
+
+local function IsBagItem(itemID)
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if not (instant and itemID) then return false end
+    local ok, _, _, _, _, _, classID = pcall(instant, itemID)
+    return ok and (classID == 1 or classID == 11)          -- containers, quivers and ammo pouches
+end
+
+-- The bag on your cursor and where it sits (a picked-up item stays locked in its slot).
+local function CursorBag()
+    if not (GetCursorInfo and CursorHasItem and CursorHasItem()) then return nil end
+    local kind, itemID = GetCursorInfo()
+    if kind ~= "item" or not IsBagItem(itemID) then return nil end
+    for _, bag in ipairs(BAGS) do
+        for slot = 1, NumSlots(bag) do
+            local icon, _, locked, _, _, id = SlotInfo(bag, slot)
+            if icon and locked and id == itemID then return bag, slot, itemID end
+        end
+    end
+    return nil, nil, itemID
+end
+
+local function UsedSlots(bag)
+    local list = {}
+    for slot = 1, NumSlots(bag) do
+        local icon, _, _, _, _, id = SlotInfo(bag, slot)
+        if icon then list[#list + 1] = { slot = slot, id = id } end
+    end
+    return list
+end
+
+local function SwapSay(msg, bad)
+    print(PREFIX .. msg)
+    if bad and UIErrorsFrame then UIErrorsFrame:AddMessage(msg, 1, 0.3, 0.3) end
+end
+
+local function InvSlot(bag)
+    local inv = C.ContainerIDToInventoryID or ContainerIDToInventoryID
+    local ok, slot = pcall(inv, bag)
+    return ok and slot or nil
+end
+
+-- Does the old bag need emptying first? (a bag on the cursor, an equipped
+-- bag that still holds something). Returns true when the swap was started
+-- (or refused with a message); false lets the game handle the drop.
+function AetherPack_SwapInto(target)
+    if swapping or not target or NumSlots(target) == 0 then return false end
+    local nb, ns, newID = CursorBag()
+    if not newID then return false end
+    local items = UsedSlots(target)
+    if #items == 0 then return false end                     -- empty: the game swaps it itself
+    if InCombatLockdown() then SwapSay("Bags can't be swapped in combat.", true); return true end
+    if not nb then return false end
+    -- plan: each item to a free slot in another bag that takes it
+    local free = {}
+    for _, bag in ipairs(BAGS) do
+        if bag ~= target and not IsReagentBag(bag) and NumSlots(bag) > 0 then
+            for slot = 1, NumSlots(bag) do
+                if not SlotInfo(bag, slot) then free[#free + 1] = { bag = bag, slot = slot } end
+            end
+        end
+    end
+    local moves, used, missing = {}, {}, 0
+    for _, it in ipairs(items) do
+        local dest
+        for i, f in ipairs(free) do
+            if not used[i] and (BagType(f.bag) == 0 or SpecialBagTakes(f.bag, it.id)) then dest = i; break end
+        end
+        if dest then
+            used[dest] = true
+            moves[#moves + 1] = { from = it.slot, to = free[dest], id = it.id }
+        else
+            missing = missing + 1
+        end
+    end
+    if missing > 0 then
+        SwapSay(string.format("Need %d more free slot%s to empty %s.", missing, missing == 1 and "" or "s", BagName(target)), true)
+        return true                                          -- the bag stays on your cursor
+    end
+    ClearCursor()
+    swapping = true
+    local oldName = BagName(target)
+    local newAt = { bag = nb, slot = ns }
+    for _, m in ipairs(moves) do
+        if nb == target and m.from == ns then newAt = { bag = m.to.bag, slot = m.to.slot } end
+    end
+    local pick = C.PickupContainerItem or PickupContainerItem
+    local i, tries = 0, 0
+    local function Finish(ok, msg)
+        swapping = false
+        if CursorHasItem and CursorHasItem() then ClearCursor() end
+        if msg then SwapSay(msg, not ok) end
+    end
+    local function PutIn()
+        if #UsedSlots(target) > 0 then Finish(false, oldName .. " isn't empty yet; nothing was swapped."); return end
+        local slot = InvSlot(target)
+        if not slot then Finish(false, "Couldn't find that bag slot."); return end
+        pick(newAt.bag, newAt.slot)
+        pcall(PutItemInBag, slot)
+        C_Timer.After(SWAP_STEP * 2, function()
+            if CursorHasItem and CursorHasItem() then
+                Finish(false, "That bag can't go in that slot. " .. oldName .. "'s things are in your other bags.")
+            else
+                Finish(true, "Swapped " .. oldName .. " for " .. BagName(target) .. ".")
+            end
+        end)
+    end
+    local function Step()
+        if InCombatLockdown() then Finish(false, "Combat started: the bag swap stopped. Your items are safe."); return end
+        local m = moves[i]
+        if m then                                            -- check the last move landed
+            local _, _, locked = SlotInfo(m.to.bag, m.to.slot)
+            local landed = SlotInfo(m.to.bag, m.to.slot) and not locked and not SlotInfo(target, m.from)
+            if not landed then
+                tries = tries + 1
+                if tries > 10 then Finish(false, "The bag swap stopped: an item didn't move."); return end
+                C_Timer.After(SWAP_STEP, Step); return
+            end
+        end
+        i, tries = i + 1, 0
+        m = moves[i]
+        if not m then PutIn(); return end
+        pick(target, m.from)
+        pick(m.to.bag, m.to.slot)
+        C_Timer.After(SWAP_STEP, Step)
+    end
+    Step()
+    return true
+end
+
 local function BagCount(w)
     local n, used = NumSlots(w.bag), 0
     for slot = 1, n do if SlotInfo(w.bag, slot) then used = used + 1 end end
@@ -1440,6 +1676,9 @@ local function BuildBagWindow(bag)
     if w.title.SetWordWrap then w.title:SetWordWrap(false) end
 
     w:SetScript("OnShow", function(self) LayoutBagWindow(self); PlaceBagWindows() end)
+    -- Dec 7: drop a bag on this window to swap it in for this bag
+    w:SetScript("OnReceiveDrag", function() AetherPack_SwapInto(bag) end)
+    w:SetScript("OnMouseUp", function() if CursorHasItem and CursorHasItem() then AetherPack_SwapInto(bag) end end)
     w:SetScript("OnHide", function() PlaceBagWindows() end)    -- the others close the gap
     w:SetScale(db.scale or 1)
     if db.bagPos[bag] then
@@ -1466,6 +1705,10 @@ end
 
 local function ForEachBagWindow(fn)
     for _, w in pairs(bagWins) do fn(w) end
+end
+RefreshAll = function()
+    if win and win:IsShown() then RefreshButtons() end
+    ForEachBagWindow(function(w) if w:IsShown() then RefreshBagWindow(w) end end)
 end
 
 local function HideBagWindows()
@@ -1569,7 +1812,9 @@ local function HookBags()
             button:HookScript("PostClick", function()
                 if wanted then HideBlizzardBags(); Act(nil, "click", bag) end
                 wanted = nil
+                AetherPack_SwapInto(bag)        -- a bag dropped on a bag that isn't empty (Dec 7)
             end)
+            button:HookScript("OnReceiveDrag", function() AetherPack_SwapInto(bag) end)
         end
     end
     local frames = {}
@@ -1645,6 +1890,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "MERCHANT_CLOSED" then
         win.atMerchant = false
         if win.sell then win.sell:Hide() end
+        RefreshAll()                     -- the lock guards go away (Dec 7)
     elseif event == "PLAYER_REGEN_ENABLED" then
         if layoutPending and win:IsShown() then AetherPack_Layout() end
         if bagLayoutPending then
@@ -1675,6 +1921,27 @@ SlashCmdList["AETHERPACK"] = function(msg)
     local cmd, arg = strlower(strtrim(msg or "")):match("^(%S*)%s*(.-)$")
     if cmd == "" then
         Toggle()
+    elseif cmd == "lock" or cmd == "locks" or cmd == "unlockall" then
+        -- Dec 7: locked items
+        if cmd == "unlockall" then
+            db.locked = {}
+            print(PREFIX .. "every item unlocked.")
+        elseif arg == "on" or arg == "off" then
+            db.locks = (arg == "on")
+            print(PREFIX .. "Alt-click locks items so they can't be sold: " .. (db.locks and "|cff33dd66on|r" or "|cffff5555off|r"))
+        else
+            local names = {}
+            for id in pairs(db.locked or {}) do
+                local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+                local ok, name = pcall(get, id)
+                names[#names + 1] = (ok and name) or ("item " .. id)
+            end
+            table.sort(names)
+            print(PREFIX .. (#names == 0 and "nothing locked. Alt-click an item to lock it."
+                or ("locked (" .. #names .. "): " .. table.concat(names, ", "))))
+        end
+        RefreshAll()
+        LayoutSoon()
     elseif cmd == "replace" then
         db.replace = (arg == "on") or (arg ~= "off" and not db.replace)
         print(PREFIX .. "opens instead of Blizzard's bags: " .. (db.replace and "|cff33dd66on|r" or "|cffff5555off|r"))
@@ -1700,7 +1967,8 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print(PREFIX .. "free slots on the backpack button: " .. (db.backpackCount and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "defaults" then
         -- settings back to how they started; where the windows sit and folded sections are kept
-        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse" }) do db[k] = DEFAULTS[k] end
+        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks" }) do db[k] = DEFAULTS[k] end
+        -- (your locked items stay locked)
         if win then win:SetScale(db.scale) end
         ForEachBagWindow(function(w) w:SetScale(db.scale) end)
         UpdateBackpackCount()
@@ -1721,6 +1989,9 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print("  /pack columns 6-16    icons per row")
         print("  /pack count on|off    free bag slots on the backpack button")
         print("  /pack deposit on|off  the No swaps. Just drops. slot")
+        print("  /pack locks           list locked items (Alt-click an item to lock or unlock it)")
+        print("  /pack lock on|off     Alt-click locks items so they can't be sold")
+        print("  /pack unlockall       unlock every item")
         print("  /pack pulse item|always|off  when its number pulses")
         print("  /pack scale 0.6-1.5   window size")
         print("  /pack reset           windows back to their starting spots")

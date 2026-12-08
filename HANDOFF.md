@@ -4327,3 +4327,51 @@ changes).
   (Alliance 0.3,0.65,1; Horde 0.88,0.28,0.28). Secret values skipped.
   Test tooltip_look_test +14. Reference updated. Suite: the 3 old failures.
   Ask in game: an elite's "Level 20 Elite", a ?? mob, a Horde player.
+- Dec 7 17:19 USER couldn't find Show Window Dump (it's inside Help & Debug
+  > Developer tools > the collapsed "Reports, memory, window dump, learned
+  data"); the /skins tree chat line just said "Debug page". FIX READY, NOT
+  SHIPPED (branch fix-dump-hint): the chat line gives the full path. Their
+  screenshot also showed the QuestFrame detail text ("Pocket Litter",
+  item-started quest) in black on our dark page: unreadable; they're
+  getting the dump for it. Diagnose from the dump.
+- Dec 7 17:21 USER pasted the QuestFrame dump (Pocket Litter detail page):
+  QuestInfoDescriptionText / QuestInfoObjectivesText sit in
+  QuestDetailScrollChildFrame; headings were gold (P3.Headings KeepColor)
+  but the body stayed black. FIX READY, NOT SHIPPED (branch
+  fix-quest-text, on top of fix-dump-hint; AetherSkins 1.23.1): P3.Headings
+  also KeepColor(TEXT) on BODY (QuestInfoDescriptionText,
+  QuestInfoObjectivesText, QuestInfoRewardText, QuestProgressText,
+  GreetingText, QuestFrameGreetingText) + rewards ItemChooseText/
+  ItemReceiveText; re-applied after QuestInfo_Display / the panels'
+  OnShow functions and OnShow scripts, and once more next frame (the text
+  can be inked through its font, which fontstring hooks don't see). Test
+  skins_quest_text_test (new, 9). Suite: the 3 old failures.
+- RELEASE AetherPack 1.7.0 + AetherHub 1.35.7 + AetherSkins 1.23.1 (Dec 7
+  18:03 "sounds great. go ahead"; includes fix-dump-hint and
+  fix-quest-text). User's 18:01 asks: bags hard to replace (must empty
+  first); lock items against selling. They didn't answer my two questions,
+  so: Alt-click to lock; only what you lock (no auto-locks).
+  * Locks: db.locks (default on), db.locked[itemID] (AetherPackDB, account-
+    wide). UpdateLock in UpdateButton: Alt-click hook on every item button
+    (HookScript OnClick, after Blizzard's; Alt-click does nothing there),
+    padlock badge pack_lockbadge.tga (tools/gen_pack_lockbadge.py, R-badge
+    look, TOPLEFT 13x13), and at a vendor a guard Button over locked items
+    (eats clicks and drags, shows the bag item tooltip + "Locked..." line,
+    Alt-click unlocks; UIErrorsFrame message). Blizzard's click code is
+    never replaced (no taint). Sell junk + the junk total skip locked items.
+    /pack locks | lock on|off | unlockall; Hub Bags & Items: check, List
+    Locked Items, Unlock All... (Confirm), and a note about bag swaps.
+    Defaults keep locked items.
+  * Swap: AetherPack_SwapInto(target) from the bag bar slots (PostClick +
+    OnReceiveDrag hooks) and bag windows (OnReceiveDrag/OnMouseUp): cursor
+    holds a bag (class 1 or 11) found by its locked slot; target has items
+    -> plan each item to a free slot in another bag (not the reagent bag;
+    special bags only via SpecialBagTakes), all or nothing ("Need N more
+    free slots to empty <bag>." and the bag stays on the cursor), then
+    ClearCursor and move one item per SWAP_STEP 0.15 s with a landed check
+    (10 tries), then pick up the new bag (tracked if it was inside the
+    target) and PutItemInBag(target's inventory slot); still on the cursor
+    after 0.3 s = slot refused it (message). Stops if combat starts.
+  * Test pack_swap_lock_test (new, 26). Suite: the 3 old failures.
+  * Ask in game: Alt-click doesn't do something else in Blizzard's bag
+    code; the guard at a vendor; a real swap (and the reagent slot).

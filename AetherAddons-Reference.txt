@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 7, 2026 (16:20)
+Last updated: December 7, 2026 (18:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -778,6 +778,20 @@ AetherPack - your bags, sorted into sections                    /pack
     (top right). They stay in their sections; the R tells you that
     throwing one out won't free a regular bag slot.
   - The window opens by itself at a vendor (and stays open).
+  - Locked items: Alt-click an item to lock it (or unlock it). It gets
+    a small gold padlock, top left. At a vendor a locked item can't be
+    sold: right-click, picking it up and Sell junk all leave it alone
+    (its tooltip still shows; Alt-click unlocks). Locks go by kind of
+    item and count for all your characters. Hub: Bags & Items (on or
+    off, List Locked Items, Unlock All...), or /pack locks, /pack lock
+    on|off, /pack unlockall.
+  - Replacing a bag: drop the new bag on the old one, on the bag bar
+    or on its own bag window. If the old bag still holds things, they
+    move to free slots in your other bags first (a quiver or soul bag
+    only gets what it takes; the reagent bag is left alone), then the
+    new bag goes in and the old one lands in your bags. Not enough
+    room: nothing moves, and chat says how many free slots you need.
+    Not in combat.
   - What's left, as short colored words beside the deposit slot's
     lettering (under it in a narrow window). Hover a line for the full
     numbers.

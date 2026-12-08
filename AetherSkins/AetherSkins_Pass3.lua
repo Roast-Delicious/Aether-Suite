@@ -941,6 +941,8 @@ end
 local HEADINGS = { "QuestInfoTitleHeader", "QuestInfoDescriptionHeader", "QuestInfoObjectivesHeader",
     "QuestInfoRewardsFrameHeader", "QuestProgressTitleText", "QuestProgressRequiredItemsText",
     "QuestInfoRewardsHeader", "QuestFrameGreetingTitleText", "CurrentQuestsText", "AvailableQuestsText" }
+local BODY = { "QuestInfoDescriptionText", "QuestInfoObjectivesText", "QuestInfoRewardText",
+    "QuestProgressText", "GreetingText", "QuestFrameGreetingText" }
 function P3.Headings()
     for _, n in ipairs(HEADINGS) do
         local fs = _G[n]
@@ -955,6 +957,34 @@ function P3.Headings()
     local c = d and T(d, "RewardsFrameContainer")
     local r = c and T(c, "RewardsFrame")
     if r and T(r, "Label") then P.KeepColor(r.Label, GOLD) end
+    -- Dec 7 (user 17:19, "Pocket Litter" from an item): the quest's own
+    -- text stayed black on our dark page. Kept light, like the headings
+    -- are kept gold (also when Blizzard sets it again).
+    for _, n in ipairs(BODY) do
+        local fs = _G[n]
+        if type(fs) == "table" and fs.SetTextColor then P.KeepColor(fs, TEXT) end
+    end
+    if rf then
+        for _, k in ipairs({ "ItemChooseText", "ItemReceiveText" }) do
+            if T(rf, k) then P.KeepColor(rf[k], TEXT) end
+        end
+    end
+end
+-- ...and again every time Blizzard fills a quest page (the text can be
+-- inked through its font, which no fontstring hook sees)
+local function Again()
+    pcall(P3.Headings)
+    if C_Timer and C_Timer.After then C_Timer.After(0, function() pcall(P3.Headings) end) end
+end
+if hooksecurefunc then
+    for _, fn in ipairs({ "QuestInfo_Display", "QuestFrameDetailPanel_OnShow", "QuestFrameProgressPanel_OnShow",
+                          "QuestFrameRewardPanel_OnShow", "QuestFrameGreetingPanel_OnShow" }) do
+        if type(_G[fn]) == "function" then pcall(hooksecurefunc, fn, Again) end
+    end
+end
+for _, n in ipairs({ "QuestFrameDetailPanel", "QuestFrameProgressPanel", "QuestFrameRewardPanel", "QuestFrameGreetingPanel" }) do
+    local f = _G[n]
+    if f and f.HookScript then pcall(f.HookScript, f, "OnShow", Again) end
 end
 
 -- the map's quest list and details page take turns; whichever was hidden
