@@ -118,8 +118,12 @@ local RECIPES = {
     { key = "plain", label = "Plain cast", hint = "always your highest rank",
       ok = function() return true end,
       lines = function(s) return { "/cast " .. (AUTO_REPEAT[s.name] and "!" or "") .. s.name } end },
-    { key = "stop", label = "Stop current cast first", hint = "instant spells",
-      ok = function(s) return Instant(s) end,
+    -- Dec 8 (user: "I'd rather learn how not to interrupt spells than ...
+    -- not being able to cast because of the wand"): spells with a cast time
+    -- too, with a warning that a second press restarts the cast.
+    { key = "stop", label = "Stop current cast first",
+      hint = function(s) return (s and not Instant(s)) and "press once: a 2nd press restarts it" or "stops your wand" end,
+      ok = function(s) return not AUTO_REPEAT[s.name] end,
       lines = function(s) return { "/stopcasting", "/cast " .. s.name } end },
     { key = "autoshot", label = "Keep Auto Shot on", hint = "fires Auto Shot after it",
       avail = function(ctx) return ctx.knows["Auto Shot"] end,
@@ -417,7 +421,9 @@ local function BuildPicker(mf)
             if r then
                 b.usable = s == nil or r.ok(s)
                 local on = b.usable and r.key == self.recipe and s ~= nil
-                b.text:SetText(r.label); b.hint:SetText(r.hint or "")
+                local hint = r.hint
+                if type(hint) == "function" then hint = hint(s) end
+                b.text:SetText(r.label); b.hint:SetText(hint or "")
                 b.text:SetFontObject(b.usable and "AetherFontHighlightSmall" or "AetherFontDisableSmall")
                 local c = on and GOLD or (b.usable and BLUE or GRAY)
                 b.ring:SetVertexColor(c[1], c[2], c[3], 1)

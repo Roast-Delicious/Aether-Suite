@@ -4375,3 +4375,13 @@ changes).
   * Test pack_swap_lock_test (new, 26). Suite: the 3 old failures.
   * Ask in game: Alt-click doesn't do something else in Blizzard's bag
     code; the guard at a vendor; a real swap (and the reagent slot).
+- RELEASE AetherMacros 1.0.2 (Dec 8 02:51, user: "I'd rather learn how not
+  to interrupt spells than continue to deal with not being able to cast
+  because of the wand. update the macro options for Shadow bolt"): recipe
+  "Stop current cast first" now usable on cast-time spells (not auto-repeat
+  ones); hint is a function: cast-time -> "press once: a 2nd press restarts
+  it", instant -> "stops your wand". "Then keep wanding" stays instant-only
+  (a macro can't start the wand while a cast is going). Compose() takes
+  function hints. macros_test +2 (Aimed Shot: usable, hint, preview).
+  Reference updated. Suite: the 3 old failures. Their existing Shadow Bolt
+  macro isn't changed: make it again with the option, or add /stopcasting.
