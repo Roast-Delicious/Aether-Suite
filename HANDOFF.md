@@ -4395,3 +4395,9 @@ changes).
   Tranquility/Hurricane, Volley/Eyes of the Beast) not Instant; stop-first
   hint on channels "press once: a 2nd press cuts the channel". macros_test
   +3. Reference updated.
+- RELEASE AetherMacros 1.0.3 (Dec 8 03:30 "Go ahead with the build"):
+  branch macros-channels (channels not Instant; Drain Soul).
+- Dec 8 03:03 USER: a locked recipe, used, seemed to stay in the bags.
+  Could not reproduce (simulated: slot clears, padlock hides); user
+  couldn't reproduce either. If it comes back: /reload check, chat line
+  (learned vs already known), unlocked comparison, Hub error report.
