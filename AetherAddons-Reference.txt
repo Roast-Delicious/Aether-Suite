@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (08:55)
+Last updated: December 8, 2026 (12:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -73,8 +73,9 @@ AETHERHUB, TAB BY TAB
     Frames: yours, party, target of target, buffs, Line Up Frames.
       More options: frame size (pet resource numbers are on Your
       Character).
-    Portraits: 3D or flat. More options: threat glow, class color,
-      level glow, red flash when hit, damage numbers.
+    Portraits: 3D or flat. Show the PvP swords and time left, and Test
+      PvP Swords. More options: threat glow, class color, level glow,
+      red flash when hit, and damage numbers.
     Fading: how solid frames are out of combat and in it.
 
   Map & Waypoints
@@ -1039,6 +1040,14 @@ AetherFrames - player, pet, target and party frames            /af
     get a + after their level. A mob someone else tagged first (no
     credit or loot for you) turns gray, like on Blizzard's frame: gray
     name and health bar, and a dimmed flat portrait.
+  - PvP swords: while you're flagged for PvP, the minimap's crossed
+    flame swords sit just under your portrait ring, down and to the
+    left. When the flag is wearing off, the time left (like 4:32) shows
+    in front of them. Flagged for good (PvP turned on, or in a PvP
+    zone): the swords without a time. A flagged player you target gets
+    the swords too, without a time (the game only tells you your own).
+    /af pvptest shows them with a 5:00 countdown without flagging you
+    (again to stop); /af pvp off turns them off.
   - Threat glow: a wide, soft Aether-blue halo around the portrait. How it
     moves says how urgent it is; steady means fine, moving means act.
     On your frame and the target's: nothing while your threat is low,
