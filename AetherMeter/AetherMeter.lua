@@ -1055,7 +1055,7 @@ OpenContextMenu = function(owner)
             end)
         end
 
-        rootDescription:CreateButton(simTicker and "Stop Preview" or "Preview Meter", function()
+        rootDescription:CreateButton(simTicker and "Stop the Sample" or "Show a Sample Meter", function()
             testButton:Click()
         end)
         rootDescription:CreateButton("Hide Meter", function() SetMeterShown(false) end)

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (12:10)
+Last updated: December 8, 2026 (13:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -53,21 +53,25 @@ AETHERHUB, TAB BY TAB
       this character, with a blue "Back to Auto" to hand it back.
 
   Action Bar Area
-    Action bars: the Aether panels, cooldown glow, Blizzard's bar art,
-      macro names, flat bag art, flat micro menu, Align Bars...,
-      Open Edit Mode.
-      More options: how solid the panels are in and out of combat, how
-      solid idle bars are, solid in combat or under your mouse, icon
-      edge darkness, matching button sizes.
+    Action bars: dark panels behind your bars and chat, cooldown glow,
+      Blizzard's decorations around the bars, macro names, the Aether
+      look for the bag buttons and the game menu buttons, Align Bars...,
+      and Open Edit Mode.
+      More options: panel strength in and out of combat, fading bars
+      when you're not fighting, never fading them in combat or under
+      your mouse, the dark edge around button icons, and matching
+      button sizes.
     Chat: fitting beside your bars, the copy button.
       More options: the voice and emote buttons, the slim typing line,
       chat text size, Copy Chat.
-    Meter: show it, where it sits (Beside Bars, Free, or Free, Locked),
-      DPS and HPS. More options: two windows, Preview Meter.
-    XP bar: Size (width and height).
-    Macros: everything under More options: the From Spell... button,
-      saving new macros as General or Character, starting each macro
-      with #showtooltip, Open From Spell.
+    Meter: show the damage meter, meter position (Beside Bars, Free, or
+      Free, Locked), and what it counts (DPS, HPS, or both). More
+      options: two windows, and Show a Sample Meter.
+    XP bar: XP bar width and height.
+    Macros: everything under More options: the macro maker (the From
+      Spell... button in the macro window), saving new macros as
+      General or Character, starting each macro with #showtooltip, and
+      Open the Macro Maker.
 
   Unit Frames
     Frames: yours, party, target of target, buffs, Line Up Frames.
@@ -106,10 +110,11 @@ AETHERHUB, TAB BY TAB
 
   Bags & Items
     Bags: Aether bags instead of Blizzard's, free slots on the backpack
-      button, the "No swaps. Just drops." slot, Open Bags. More
-      options: when its number pulses, icons per row, window size.
-    Item details: on or off. More options: hover time. Your key stats
-      are on Your Character.
+      button, the drop slot ("No swaps. Just drops."), and Open Bags.
+      More options: when the drop slot's number pulses, icons per row,
+      and window size.
+    Item details when you hover bag and bank items: on or off. More
+      options: hover time. Your key stats are on Your Character.
 
   Window Look
     Blizzard's windows: the Aether look, Reset Window Sizes....
@@ -130,7 +135,7 @@ AETHERHUB, TAB BY TAB
     Output: a box you can copy from (click in it, Ctrl+A, Ctrl+C), and
       Copy Full Report.
 
-  Always at the bottom: Unlock to Move and Reset Positions.... Every
+  Always at the bottom: Move Frames & Meter and Reset Positions.... Every
   settings tab ends with Restore Defaults..., which puts that tab's
   settings back (it asks first; waypoints and learned data are kept).
   WoW Forever doesn't let addons reload the interface themselves: when a
@@ -166,7 +171,7 @@ AetherMeter - damage and healing meter                         /am
     size. The meter remembers its docked spot, so after a
     reload it opens right there instead of hopping over.
   - Not docked: drag the window to move it and its corner to resize
-    it, or lock it. Right-click it for its menu; Preview Meter there
+    it, or lock it. Right-click it for its menu; Show a Sample Meter there
     shows a pretend fight.
   - Tip: the meter is see-through so it stays out of the way. Click it
     (or scroll, drag or use its buttons) and it turns solid, then fades
@@ -177,10 +182,10 @@ AetherMeter - damage and healing meter                         /am
 
 AetherBars - cleaner action bars                               /cb
   Flat, simple action buttons with the default bar art removed: the
-  gryphons, the background, and the page up/down arrows and number
-  beside Action Bar 1 (paging with your keybinds still works). Untick
-  "Hide Blizzard's bar art" on the Action Bar Area tab and /reload to get
-  them back.
+  gryphons, the background, and the page up/down arrows and number beside
+  Action Bar 1 (paging with your keybinds still works). Untick "Hide
+  Blizzard's decorations around the bars" on the Action Bar Area tab and
+  /reload to get them back.
   - An item you have equipped (a trinket or weapon on your bars) gets a
     thin green line around its icon, in place of Blizzard's green frame,
     which didn't fit the Aether buttons.
@@ -193,7 +198,7 @@ AetherBars - cleaner action bars                               /cb
     for alchemy. Quivers show more arrows and ammo pouches more bullets
     as they get bigger. The backpack is always the backpack. Each bag
     button has a thin blue outline. Clicking, dragging and tooltips work
-    as before. Turn it off with "Flat Aether art on the bag buttons"
+    as before. Turn it off with "Aether look for the bag buttons"
     (Action Bar Area tab) or /cb bags off; /cb bags probe lists what
     each bag slot holds.
   - The micro menu gets the same look: navy tiles with a blue outline
@@ -201,16 +206,16 @@ AetherBars - cleaner action bars                               /cb
     the spellbook, a target for talents, a shield for Legacy, "!" for
     the quest log, a banner for the guild, an eye for the group
     finder, a horseshoe for collections, a cart for the shop, a gear for
-    the game menu). Your character shows as a live 3D head, framed so
-    the whole head fits. A pressed button, or one whose window is open,
-    turns a lighter navy. Blizzard's notification pips and tooltips
-    stay. Turn it off with "Flat Aether micro menu" (Action Bar Area
+    the game menu). Your character shows as a live 3D head, framed so the
+    whole head fits. A pressed button, or one whose window is open, turns
+    a lighter navy. Blizzard's notification pips and tooltips stay. Turn
+    it off with "Aether look for the game menu buttons" (Action Bar Area
     tab) or /cb micro off; /cb micro probe lists the buttons.
   - Aether trim: each bar sits on an Aether panel, and the bag bar and
     micro menu (with the keyring) share one strip. Buttons get a thin blue
-    outline. The panels fade out of combat as much as "Panels out of
-    combat" says (Action Bar Area tab, under the Action bars section's
-    More options). Turn the trim off with "Aether panels behind your bars
+    outline. The panels fade out of combat as much as "Panel strength out
+    of combat" says (Action Bar Area tab, under the Action bars section's
+    More options). Turn the trim off with "Dark panels behind your bars
     and chat" on the same tab (or /cb trim off).
   - The Aether XP bar (part of the trim): navy is the XP you've earned,
     bright blue ahead of it is your rested bonus, and gold ticks mark
@@ -278,7 +283,7 @@ AetherBars - cleaner action bars                               /cb
     fight ends.
     Tip: if Align puts a bar in the wrong row, nudge it more clearly
     above, below or beside its neighbor and Align again.
-  - Tip: to move or resize the XP bar, click Unlock to Move at the
+  - Tip: to move or resize the XP bar, click Move Frames & Meter at the
     bottom of AetherHub (or /cb xp): drag the bar to move it, drag
     the handle at its bottom-right corner to resize it, then click
     Done beside it (or Lock). Its width and height are also sliders on
@@ -1009,9 +1014,9 @@ AetherFrames - player, pet, target and party frames            /af
     disease), so you can see what you're able to remove. Members out of
     range (about 40 yards) fade to half; offline members turn gray and say
     Offline. Click to target, right-click for the menu. Drag them with
-    Unlock to Move at the bottom of AetherHub (they move as one). Untick
-    "Party frames in the Aether look" (or /af party off, then /reload) to
-    get Blizzard's party frames back.
+    Move Frames & Meter at the bottom of AetherHub (they move as one).
+    Untick "Party frames in the Aether look" (or /af party off, then
+    /reload) to get Blizzard's party frames back.
   - Target of target: who your target is targeting, in a small crest
     the same size and shape as your pet's frame, mirrored like the
     target frame, under the target's buff and debuff row. Health with
@@ -1019,7 +1024,7 @@ AetherFrames - player, pet, target and party frames            /af
     with its number when your pet shows numbers, so the two line up),
     the level badge and the class medallion. No threat glow (that's
     for your own threat). Click it to target that unit. Drag it with
-    Unlock to Move. To turn it off: /af tot off, then /reload.
+    Move Frames & Meter. To turn it off: /af tot off, then /reload.
   - Your buffs and debuffs stay top right, where Blizzard shows them.
     The target gets a row under its frame: its debuffs (yours
     included, red edge) first, then its buffs (blue edge), each with
@@ -1087,7 +1092,7 @@ AetherFrames - player, pet, target and party frames            /af
     and /af classglow off turn either back to blue.
   - Fading: out of combat the rings, capsules and bars fade to the
     level you choose (50% to start); names, numbers and faces stay
-    solid (tick "Faces fade too" to fade the portraits as well).
+    solid (tick "Portraits fade too" to fade the portraits as well).
     Everything turns solid under your mouse; in combat, see Aggro
     fading below.
   - Aggro fading: in combat, only your target, the target of target and
@@ -1108,9 +1113,9 @@ AetherFrames - player, pet, target and party frames            /af
     also floats the damage up over the portrait for a moment, bigger for
     crits (off to start).
   - Placement: the first time, the frames go where Blizzard's sat. Click
-    Unlock to Move at the bottom of AetherHub and drag any frame: yours,
-    your pet's, your target's, target of target and the party's each
-    move on their own (your pet's follows yours until you move it).
+    Move Frames & Meter at the bottom of AetherHub and drag any frame:
+    yours, your pet's, your target's, target of target and the party's
+    each move on their own (your pet's follows yours until you move it).
     While moving, every frame shows, even with no pet, target or party;
     empty ones show empty bars. Click a frame (it gets a gold edge and
     shows where it sits) and the arrow keys move it 1 pixel at a time,

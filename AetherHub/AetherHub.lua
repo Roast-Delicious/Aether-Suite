@@ -1991,9 +1991,9 @@ local PAGES = {
     -- lastPage yet) lands here; after that it opens to the last page used.
     { key = "Start",     title = "Start here",      side = "First steps, copy a setup", info = "Bring a setup over, the settings most people change, and where the rest are" },
     { key = "Character", title = "Your Character",  side = "Class, professions",        info = "Who you're playing, and the options that follow its class and professions" },
-    { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, Macros", info = "Your bars, chat, meter, XP bar and macros" },
-    { key = "Frames",    title = "Unit Frames",     side = "Frames",                    info = "You, your pet, your target and your party" },
-    { key = "Map",       title = "Map & Waypoints", side = "Coords, Pathfinder",        info = "Coordinates, waypoints and NPCs on your maps" },
+    { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, Macros", info = "Your bars, chat, meter, XP bar, and macros" },
+    { key = "Frames",    title = "Unit Frames",     side = "Frames",                    info = "You, your pet, your target, and your party" },
+    { key = "Map",       title = "Map & Waypoints", side = "Coords, Pathfinder",        info = "Coordinates, waypoints, and NPCs on your maps" },
     { key = "Quests",    title = "Quests & Mobs",   side = "Ledger, Marks",             info = "Your professions, where to quest, your tracker, and mob names" },
     { key = "Bags",      title = "Bags & Items",    side = "Pack, ItemID",              info = "Your bags and item details" },
     { key = "Look",      title = "Window Look",     side = "Skins, minimap",            info = "The Aether look for Blizzard's windows and the minimap" },
@@ -2442,10 +2442,10 @@ local function BuildWindow()
 
     -- Always at hand, on every page: move things, and put them back.
     local unlock = AetherButton(hub)
-    unlock:SetText("Unlock to Move")
-    unlock:SetSize(112, 22)
+    unlock:SetText("Move Frames & Meter")
+    unlock:SetSize(150, 22)
     unlock:SetPoint("BOTTOMLEFT", hub, "BOTTOMLEFT", 14, 12)
-    Tip(unlock, "Unlocks your unit frames, the meter and the XP bar together: drag them, then click Lock (or Done on any of them). Action bars move in Edit Mode.")
+    Tip(unlock, "Unlocks your unit frames, the meter, and the XP bar together: drag them, then click Lock (or Done on any of them). Action bars move in Edit Mode.")
     local locked = true
     unlock:SetScript("OnClick", function(self)
         if InCombatLockdown() then print(PREFIX .. "can't move things in combat."); return end
@@ -2454,7 +2454,7 @@ local function BuildWindow()
         if IsLoaded("AetherMeter") then Run("AETHERMETER", cmd) end
         if IsLoaded("AetherBars") then Run("AETHERBARS", "xp " .. cmd) end
         locked = not locked
-        self:SetText(locked and "Unlock to Move" or "Lock")
+        self:SetText(locked and "Move Frames & Meter" or "Lock")
         SetSelected(self, not locked)
     end)
     local resetPos = AetherButton(hub)
@@ -2464,7 +2464,7 @@ local function BuildWindow()
     if resetPos.SetBackdropBorderColor then resetPos:SetBackdropBorderColor(0.85, 0.3, 0.25, 0.9) end
     Tip(resetPos, "Every Aether window and frame back to its starting spot (asks first; unit frames need a reload). Your action bars stay where they are.")
     resetPos:SetScript("OnClick", function()
-        Confirm("Put your unit frames, meter, bag window, coordinates, XP bar and directions windows back in their starting spots?", function()
+        Confirm("Put your unit frames, meter, bag window, coordinates, XP bar, and directions windows back in their starting spots?", function()
             if IsLoaded("AetherFrames") then Run("AETHERFRAMES", "reset"); NeedReload() end
             if IsLoaded("AetherMeter") then Run("AETHERMETER", "reset") end
             if IsLoaded("AetherPack") then Run("AETHERPACK", "reset") end

@@ -36,8 +36,8 @@ texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
 for t in ["More options (7)", "More options (4)", "More options (2)", "Size (2)",
           "Your route", "Class & profession quests", "Reports, memory, window dump, learned data"]:
     check(t in texts, "link shown: " + t)
-for gone in ["Panels in combat", "Icon edge darkness", "Chat text size", "Threat glow around portraits",
-             "Sort Tracker Now", "Check Memory", "Play Mail Fly-In", "Sun or moon"]:
+for gone in ["Panel strength in combat", "Dark edge around button icons", "Chat text size", "Threat glow around portraits",
+             "Sort Tracker Now", "Check Memory", "Play Mail Fly-In", "Sun or moon by the minimap"]:
     check(gone not in texts and L.eval('FIND(%r) == nil and CHECKBOX(%r) == nil' % (gone, gone)), "folded away: " + gone)
 print("   controls showing per tab:", counts)
 for name in ["ActionBar", "Frames", "Quests", "Bags", "Look"]:
@@ -54,7 +54,7 @@ L.execute('AetherHub_Toggle("ActionBar")')
 check(L.eval('LINK("bars") ~= nil'), "the link is a button")
 L.execute('local b = LINK("bars"); rawget(b,"OnClick")(b)')
 check(L.eval('AetherHubDB.open and AetherHubDB.open.bars') is True, "click: Action bars' fold is remembered open")
-check("Panels in combat" in L.eval('ALLTEXT').values() and "Fewer options" in L.eval('ALLTEXT').values(),
+check("Panel strength in combat" in L.eval('ALLTEXT').values() and "Fewer options" in L.eval('ALLTEXT').values(),
       "click: the page is rebuilt with the extras and 'Fewer options'")
 L.execute('local b = LINK("bars"); rawget(b,"OnClick")(b)')
 check(not L.eval('AetherHubDB.open.bars'), "Fewer options folds it again")
@@ -71,7 +71,7 @@ check(not any(isinstance(t, str) and "hit an error" in t for t in L.eval('ALLTEX
 
 # 4. the merged panel switch, and what moved or went away
 L.execute('AetherHub_Toggle("ActionBar")')
-L.execute('local cb = CHECKBOX("Aether panels behind your bars and chat"); SENT = {}; cb:SetChecked(false); rawget(cb,"OnClick")(cb)')
+L.execute('local cb = CHECKBOX("Dark panels behind your bars and chat"); SENT = {}; cb:SetChecked(false); rawget(cb,"OnClick")(cb)')
 check(list(L.eval('SENT').values()) == ["AETHERBARS trim off", "AETHERCHAT trim off"], "one panel switch turns off bars' and chat's panels")
 check(L.eval('FIND("Undo Last Align") == nil'), "Undo Last Align button gone (/cb align undo still works)")
 check("Learned data" not in L.eval('ALLTEXT').values(), "Learned data band folded into Developer tools")
