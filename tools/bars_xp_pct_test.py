@@ -2,7 +2,7 @@
 # mockup mock/xp_percent.py "A"). Loads AetherBars' XP art code with stubs.
 from lupa import lua51
 L = lua51.LuaRuntime(unpack_returned_tuples=True)
-src = open('/home/claude/Aether-Suite/AetherBars/AetherBars.lua', encoding='utf-8').read()
+src = open('/home/claude/aether-suite/AetherBars/AetherBars.lua', encoding='utf-8').read()
 a = src.index('local XP_MEDIA'); b = src.index('TrimXP = function')
 L.execute(r'''
 local M = {}; M.__index = function(t, k) if M[k] then return M[k] end; if type(k) == "string" and (k:match("^Set") or k:match("^Register") or k:match("^Enable") or k:match("^Hook") or k:match("^Show") or k:match("^Hide")) then return function() end end end

@@ -4667,3 +4667,10 @@ changes).
     smaller than the new one (fewest things on a tie); none -> chat "None of
     your bags is smaller than X". Popup names "in the reagent slot" and
     both sizes. tools/pack_tidy_swapfix_test.py (16). Suite: 3 old.
+- Dec 8 15:15 USER asked what the 3 "old failures" were. None were addon
+  bugs: bars_xp_pct_test and minimap_a_test used the old clone path
+  /home/claude/Aether-Suite (also in gen_crossed_swords, gen_flame_sword,
+  gen_minimap_gold, gen_weather_fx); ledger_full_test needed an old upload
+  of his SavedVariables (now: used if present, else a minimal character).
+  Fixed (tests and tools only, nothing to install). SUITE: 123/123 PASS.
+  From now on a failing test is a real failure.

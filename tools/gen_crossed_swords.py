@@ -7,7 +7,7 @@
 # The crossing point is at 31/66 of a square's height (MID), centered across.
 import struct, importlib.util, numpy as np
 from PIL import Image
-R = '/home/claude/Aether-Suite/'
+R = '/home/claude/aether-suite/'
 spec = importlib.util.spec_from_file_location('cs', R + 'mock/crossed_swords.py'); cs = importlib.util.module_from_spec(spec); spec.loader.exec_module(cs)
 FS, COLS, N, DEG = 200, 5, 24, 30
 for name, deg, silver in (('mm_sword_x_gold', -DEG, False), ('mm_sword_x_silver', DEG, True)):

@@ -4,7 +4,7 @@
 # ico_wx_snow (flake), ico_wx_sand (dust lines). White art is tinted in game.
 import struct, math, numpy as np
 from PIL import Image, ImageDraw
-M = '/home/claude/Aether-Suite/AetherHub/Media/'
+M = '/home/claude/aether-suite/AetherHub/Media/'
 def write(n, a):
     h, w = a.shape[:2]
     with open(M + n + '.tga', 'wb') as f:

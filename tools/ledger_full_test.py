@@ -88,7 +88,12 @@ WAYPOINTS={}
 AetherCoords_API={AddWaypoint=function(m,x,y,n) local w={map=m,x=x,y=y,note=n}; WAYPOINTS[#WAYPOINTS+1]=w; return w end,
   RemoveWaypoint=function(w) for i,x in ipairs(WAYPOINTS) do if x==w then table.remove(WAYPOINTS,i) end end end}
 ''')
-L.execute(open("/mnt/user-data/uploads/54619117#1--SavedVariables/AetherLedger.lua").read().replace("AetherLedgerDB","JAY",1))
+import os as _os
+_SV = "/mnt/user-data/uploads/54619117#1--SavedVariables/AetherLedger.lua"
+if _os.path.exists(_SV):   # the user's real saved data, when it's uploaded
+    L.execute(open(_SV).read().replace("AetherLedgerDB","JAY",1))
+else:                      # otherwise a minimal character (Dec 8: the old upload is gone)
+    L.execute('JAY={characters={Jay={completed={},questLog={}}}}')
 L.execute(r'''
 local c = JAY.characters.Jay
 GetQuestsCompleted=function() local t={} for _,q in ipairs(c.completed) do t[q.id]=true end return t end

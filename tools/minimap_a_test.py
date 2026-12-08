@@ -3,7 +3,7 @@
 # Hub's minimap button, the Hub's tabs 16 lower.
 import math, re
 from PIL import Image
-M = '/home/claude/Aether-Suite/AetherHub/Media/'
+M = '/home/claude/aether-suite/AetherHub/Media/'
 ok = True
 def check(c, m):
     global ok
