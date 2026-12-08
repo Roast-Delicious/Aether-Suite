@@ -4628,3 +4628,26 @@ changes).
   old code). Suite: the 3 old failures.
 - RELEASE AetherPack 1.10.3 (Dec 8 14:28 "let's give it a go"): fix-soulbag-type
   merged. He'll try equipping the second Small Soul Pouch.
+- Dec 8 14:52-15:03 USER: bag windows "all over the place" in size; match
+  the pack. Mock mock/bag_windows.py on mock/ref_bagwins.png (old windows
+  inpainted): A pack look 5 across (pick), B 4 across, C gold title, D one
+  window. USER: A; asked for the windows to line up and to cope with
+  bigger bags later (mock out_bagwin_align_*). "yes, please :)". Also asked
+  if bags autosort after reload: told him no, only the windows line up.
+- RELEASE AetherPack 1.11.0 + AetherHub 1.37.1 (Dec 8 15:30): one-bag
+  windows: width fixed by db.bagCols (4/5/6, default 5; BAG_COLS 5), title
+  BagName():upper() in Aether blue, truncated; count in CountPill (pack_pill
+  fill/ring like the money capsule); empty slots: icon alpha 0 + navy
+  b.aetherEmpty (also the pack's Show empty). PlaceBagWindows: db.bagLineup
+  (default on): open windows in BAGS order, root BOTTOMRIGHT to the pack's
+  BOTTOMLEFT (-8) if shown, else UIParent BOTTOMRIGHT (-20, 110), or
+  db.bagStack {right, bottom} once dragged; others BOTTOMRIGHT to previous
+  TOPRIGHT (+12), new column BOTTOMRIGHT to the column root's BOTTOMLEFT
+  (-8) when it would pass screen top (UIParent height / scale - 24).
+  Dragging any window StartMoving()s the root (stackRoot), drop saves
+  db.bagStack. Pack OnShow/OnHide and the end of AetherPack_Layout
+  re-place. Line-up off = old per-window db.bagPos. Once: bagPos and
+  bagStack cleared (bagLineupV1). /pack lineup [on|off], /pack bagcols N;
+  defaults reset both. Hub Bags & Items: check "Line up bag windows beside
+  the pack", button Line Up Bag Windows, More: "Icons per row in bag
+  windows" 4/5/6. tools/pack_bagwin_test.py (18). Suite: 3 old failures.

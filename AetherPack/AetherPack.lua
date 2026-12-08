@@ -79,7 +79,10 @@ local DEFAULTS = {
     columns = 10,
     scale = 1,
     collapsed = { empty = true },
-    bagPos = {},        -- one-bag windows you've dragged: bag -> { left, top }
+    bagPos = {},        -- one-bag windows you've dragged (line-up off): bag -> { left, top }
+    bagLineup = true,   -- one-bag windows line up beside the pack (Dec 8)
+    bagCols = 5,        -- icons per row in one-bag windows: 4, 5 or 6 (Dec 8)
+    bagStack = nil,     -- where you dragged the lined-up stack: { right, bottom }; nil = beside the pack
     deposit = true,     -- the "No swaps. Just drops." slot
     depositPulse = "item",   -- its number pulses: "item" (while you hold one), "always" or "off"
     locks = true,       -- Alt-click locks an item so it can't be sold (Dec 7)
@@ -924,6 +927,16 @@ local function UpdateButton(b, bag, slot, noSearch)
     local icon, count, locked, quality, link, itemID = SlotInfo(bag, slot)
     b.aetherLink = link
     pcall(SetItemButtonTexture, b, icon)
+    -- Empty: the pack's dim navy, not the game's empty-slot art (Dec 8, look A)
+    local art = b.icon or b.Icon or (b.GetName and b:GetName() and _G[b:GetName() .. "IconTexture"])
+    if type(art) == "table" and art.SetAlpha then art:SetAlpha(icon and 1 or 0) end
+    if not icon and not b.aetherEmpty and b.CreateTexture then
+        local t = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+        t:SetAllPoints()
+        t:SetColorTexture(0.063, 0.078, 0.125, 1)
+        b.aetherEmpty = t
+    end
+    if b.aetherEmpty then b.aetherEmpty:SetShown(not icon) end
     pcall(SetItemButtonCount, b, count or 0)
     pcall(SetItemButtonDesaturated, b, locked and true or false)
     if SetItemButtonQuality then pcall(SetItemButtonQuality, b, quality, itemID) end
@@ -1120,6 +1133,9 @@ local function AmmoHeading(st)
 end
 
 -- Sorts the bags into sections and lays the window out.
+local function AfterPackLayout()
+    if AetherPack_PlaceBagWindows and win and win:IsShown() and not db.bagStack then AetherPack_PlaceBagWindows() end
+end
 function AetherPack_Layout()
     if not win then return end
     if InCombatLockdown() then layoutPending = true; return end
@@ -1344,6 +1360,7 @@ function AetherPack_Layout()
     UpdateBackpackCount(st)
     AetherPack_UpdateDeposit(st)
     win:SetSize(width, -y + (win.sell:IsShown() and 34 or 10))
+    AfterPackLayout()
 end
 
 -- Quick refresh of icons, counts and locks without moving anything (safe in combat).
@@ -1597,6 +1614,9 @@ local function BuildWindow()
     local title = win:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", PAD, -9)
     title:SetText("|cff4da6ffAETHER PACK|r")
+    -- the lined-up bag windows sit beside the pack (Dec 8)
+    win:HookScript("OnShow", function() if AetherPack_PlaceBagWindows then AetherPack_PlaceBagWindows() end end)
+    win:HookScript("OnHide", function() if AetherPack_PlaceBagWindows then AetherPack_PlaceBagWindows() end end)
 
     local close = AetherButton(win, nil, true)
     close:SetSize(18, 18)
@@ -1664,7 +1684,7 @@ end
 -- bag) opens a small window with just that bag, in slot order. The backpack
 -- button and the bag key still open the combined window. Open windows stack
 -- up from the lower right; drag one and it stays where you put it.
-local BAG_COLS = 4
+local BAG_COLS = 5
 local bagWins = {}
 local bagLayoutPending = false
 
@@ -1944,6 +1964,11 @@ local function BagCount(w)
     for slot = 1, n do if SlotInfo(w.bag, slot) then used = used + 1 end end
     w.count:SetText(used .. "/" .. n)
     w.count:SetTextColor(FillColor(used, n))
+    if w.pill then
+        local get = w.count.GetUnboundedStringWidth or w.count.GetStringWidth
+        local ok, tw = pcall(get, w.count)
+        w.pill:SetWidth(math.max(34, (ok and type(tw) == "number" and tw or 24) + 18))
+    end
 end
 
 -- Quick refresh of icons, counts and locks (safe in combat).
@@ -1958,8 +1983,8 @@ local function LayoutBagWindow(w)
     if InCombatLockdown() then bagLayoutPending = true; return end
     local n = NumSlots(w.bag)
     if n == 0 then w:Hide(); return end          -- the bag was taken off
-    w.title:SetText(BagName(w.bag))
-    local cols = BAG_COLS
+    w.title:SetText(BagName(w.bag):upper())
+    local cols = (db and (db.bagCols == 4 or db.bagCols == 6) and db.bagCols) or BAG_COLS
     for slot = 1, n do
         local b = w.buttons[slot]
         if not b then
@@ -1979,35 +2004,117 @@ local function LayoutBagWindow(w)
     for slot, b in pairs(w.buttons) do if slot > n then b:Hide() end end
     BagCount(w)
     local rows = math.ceil(n / cols)
+    -- Every bag window the same width (user, Dec 8: "sizes are a bit all over
+    -- the place"); a long name is shortened (...) instead of widening it.
     w.w = PAD * 2 + cols * BUTTON + (cols - 1) * GAP
-    -- Wide enough for the whole bag name: title, count, then the x (24).
-    local function Width(fs)
-        local get = fs.GetUnboundedStringWidth or fs.GetStringWidth
-        local ok, v = pcall(get, fs)
-        return ok and type(v) == "number" and v or 0
-    end
-    w.w = math.max(w.w, math.ceil(PAD + Width(w.title) + 10 + Width(w.count) + 6 + 24))
     w.h = 32 + rows * (BUTTON + GAP) - GAP + PAD
     w:SetSize(w.w, w.h)
     w.laidOut = true
 end
 
--- Windows you haven't dragged stack up from the lower right, a new column to
--- the left when one gets too tall.
+-- Line-up (user, Dec 8 15:00, look A): open bag windows stack beside the
+-- pack in bag bar order, bottoms level with the pack's bottom, a new column
+-- to the left when the next would pass the top of the screen. Every window
+-- is the same width; a bigger bag is just a taller window, so the columns
+-- re-fill by themselves. Dragging any of them moves the whole stack (saved
+-- in db.bagStack until Line Up Bag Windows). With the pack closed they
+-- stack from the lower right. Line-up off: the old one-by-one spots.
+local STACK_GAP_X, STACK_GAP_Y = 8, 12
+local stackRoot, draggingRoot
 local function PlaceBagWindows()
     if InCombatLockdown() then bagLayoutPending = true; return end
-    local top = ((UIParent.GetHeight and UIParent:GetHeight()) or 768) - 60
-    local x, y, colW = -20, 110, 0
+    local open = {}
     for _, bag in ipairs(BAGS) do
         local w = bagWins[bag]
-        if w and w:IsShown() and w.h and not db.bagPos[bag] then
-            if y > 110 and y + w.h > top then x, y, colW = x - colW - 14, 110, 0 end
-            w:ClearAllPoints()
-            w:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", x, y)
-            y = y + w.h + 16
-            colW = math.max(colW, w.w)
+        if w and w:IsShown() and w.h then open[#open + 1] = w end
+    end
+    stackRoot = nil
+    if db.bagLineup == false then
+        local top = ((UIParent.GetHeight and UIParent:GetHeight()) or 768) - 60
+        local x, y, colW = -20, 110, 0
+        for _, w in ipairs(open) do
+            if db.bagPos[w.bag] then
+                w:ClearAllPoints()
+                w:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", db.bagPos[w.bag][1], db.bagPos[w.bag][2])
+            else
+                if y > 110 and y + w.h > top then x, y, colW = x - colW - 14, 110, 0 end
+                w:ClearAllPoints()
+                w:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", x, y)
+                y = y + w.h + 16
+                colW = math.max(colW, w.w)
+            end
+        end
+        return
+    end
+    if #open == 0 then return end
+    local scale = (db.scale and db.scale > 0) and db.scale or 1
+    local screenTop = ((UIParent.GetHeight and UIParent:GetHeight()) or 768) / scale - 24
+    local root, bottom = open[1], 110
+    root:ClearAllPoints()
+    if type(db.bagStack) == "table" and db.bagStack[1] and db.bagStack[2] then
+        root:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", db.bagStack[1], db.bagStack[2])
+        bottom = db.bagStack[2]
+    elseif win and win:IsShown() and win.GetBottom and win:GetBottom() then
+        root:SetPoint("BOTTOMRIGHT", win, "BOTTOMLEFT", -STACK_GAP_X, 0)
+        bottom = win:GetBottom()
+    else
+        root:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -20, 110)
+    end
+    local colRoot, prev, y = root, root, bottom + root.h
+    for i = 2, #open do
+        local w = open[i]
+        w:ClearAllPoints()
+        if y + STACK_GAP_Y + w.h > screenTop then             -- a new column to the left
+            w:SetPoint("BOTTOMRIGHT", colRoot, "BOTTOMLEFT", -STACK_GAP_X, 0)
+            colRoot, y = w, bottom + w.h
+        else
+            w:SetPoint("BOTTOMRIGHT", prev, "TOPRIGHT", 0, STACK_GAP_Y)
+            y = y + STACK_GAP_Y + w.h
+        end
+        prev = w
+    end
+    stackRoot = root
+end
+AetherPack_PlaceBagWindows = PlaceBagWindows
+
+-- Back beside the pack (Hub: Line Up Bag Windows, /pack lineup).
+function AetherPack_LineUpBagWindows()
+    db.bagStack = nil
+    db.bagPos = {}
+    PlaceBagWindows()
+end
+
+-- The count in a small navy pill with a gold edge, like the pack's money.
+local function CountPill(parent, anchor)
+    local MEDIA, WHITE = "Interface\\AddOns\\AetherHub\\Media\\", "Interface\\Buttons\\WHITE8X8"
+    local H, CAP = 18, 9
+    local c = CreateFrame("Frame", nil, parent)
+    c:SetSize(40, H)
+    c:SetPoint("RIGHT", anchor, "LEFT", -6, 0)
+    local function Piece(file, layer, sub, r, g, b, a)
+        local t = c:CreateTexture(nil, layer, nil, sub)
+        t:SetTexture(file); t:SetVertexColor(r, g, b, a)
+        return t
+    end
+    for _, spec in ipairs({ { "pack_pill_fill", "BACKGROUND", 1, 0.03, 0.063, 0.125, 1 },
+                            { "pack_pill_ring", "BORDER", 2, 1, 0.69, 0, 0.67 } }) do
+        local file, layer, sub, r, g, b, a = unpack(spec)
+        local l = Piece(MEDIA .. file, layer, sub, r, g, b, a)
+        l:SetTexCoord(0, 0.5, 0, 1); l:SetSize(CAP, H); l:SetPoint("LEFT")
+        local rt = Piece(MEDIA .. file, layer, sub, r, g, b, a)
+        rt:SetTexCoord(0.5, 1, 0, 1); rt:SetSize(CAP, H); rt:SetPoint("RIGHT")
+        if file == "pack_pill_fill" then
+            local m = Piece(WHITE, layer, sub, r, g, b, a)
+            m:SetPoint("TOPLEFT", l, "TOPRIGHT"); m:SetPoint("BOTTOMRIGHT", rt, "BOTTOMLEFT")
+        else
+            for _, edge in ipairs({ "TOP", "BOTTOM" }) do
+                local m = Piece(WHITE, layer, sub, r, g, b, a)
+                m:SetHeight(1)
+                m:SetPoint(edge .. "LEFT", l, edge .. "RIGHT"); m:SetPoint(edge .. "RIGHT", rt, edge .. "LEFT")
+            end
         end
     end
+    return c
 end
 
 local function BuildBagWindow(bag)
@@ -2021,11 +2128,28 @@ local function BuildBagWindow(bag)
     w:SetMovable(true)
     w:EnableMouse(true)
     w:RegisterForDrag("LeftButton")
-    w:SetScript("OnDragStart", w.StartMoving)
+    -- Lined up: dragging any window moves the whole stack (its first window
+    -- carries the others). Line-up off: each window on its own.
+    w:SetScript("OnDragStart", function(self)
+        if db.bagLineup ~= false and stackRoot and stackRoot:IsShown() then
+            draggingRoot = stackRoot
+            stackRoot:StartMoving()
+        else
+            draggingRoot = nil
+            self:StartMoving()
+        end
+    end)
     w:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        local left, top = self:GetLeft(), self:GetTop()
-        if left and top then db.bagPos[bag] = { left, top } end
+        if draggingRoot then
+            draggingRoot:StopMovingOrSizing()
+            local right, bottom = draggingRoot:GetRight(), draggingRoot:GetBottom()
+            if right and bottom then db.bagStack = { right, bottom } end
+            draggingRoot = nil
+        else
+            self:StopMovingOrSizing()
+            local left, top = self:GetLeft(), self:GetTop()
+            if left and top then db.bagPos[bag] = { left, top } end
+        end
         PlaceBagWindows()
     end)
     if w.SetBackdrop then
@@ -2047,11 +2171,14 @@ local function BuildBagWindow(bag)
     close:SetText("x")
     close:SetPoint("TOPRIGHT", -6, -6)
     close:SetScript("OnClick", function() w:Hide() end)
-    w.count = w:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
-    w.count:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    -- Like the pack (look A): the name in Aether-blue capitals, the count in a pill.
+    w.pill = CountPill(w, close)
+    w.count = w.pill:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    w.count:SetPoint("CENTER", 0, 0)
     w.title = w:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
+    w.title:SetTextColor(0.3, 0.65, 1)
     w.title:SetPoint("TOPLEFT", PAD, -9)
-    w.title:SetPoint("RIGHT", w.count, "LEFT", -6, 0)
+    w.title:SetPoint("RIGHT", w.pill, "LEFT", -6, 0)
     w.title:SetJustifyH("LEFT")
     if w.title.SetWordWrap then w.title:SetWordWrap(false) end
 
@@ -2061,7 +2188,7 @@ local function BuildBagWindow(bag)
     w:SetScript("OnMouseUp", function() if CursorHasItem and CursorHasItem() then AetherPack_SwapInto(bag) end end)
     w:SetScript("OnHide", function() PlaceBagWindows() end)    -- the others close the gap
     w:SetScale(db.scale or 1)
-    if db.bagPos[bag] then
+    if db.bagLineup == false and db.bagPos[bag] then
         w:ClearAllPoints()
         w:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", db.bagPos[bag][1], db.bagPos[bag][2])
     end
@@ -2268,6 +2395,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
         end
         if type(db.collapsed) ~= "table" then db.collapsed = { empty = true } end
         if type(db.bagPos) ~= "table" then db.bagPos = {} end
+        -- 1.11.0: the windows line up now; old one-by-one spots are cleared once
+        if not db.bagLineupV1 then db.bagPos = {}; db.bagStack = nil; db.bagLineupV1 = true end
+        if db.bagCols ~= 4 and db.bagCols ~= 6 then db.bagCols = 5 end
     elseif event == "PLAYER_LOGIN" then
         BuildWindow()
         UpdateMoney()          -- also notes the gold you logged in with
@@ -2369,7 +2499,9 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print(PREFIX .. "free slots on the backpack button: " .. (db.backpackCount and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "defaults" then
         -- settings back to how they started; where the windows sit and folded sections are kept
-        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks", "marks", "markTips" }) do db[k] = DEFAULTS[k] end
+        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks", "marks", "markTips", "bagLineup", "bagCols" }) do db[k] = DEFAULTS[k] end
+        ForEachBagWindow(function(w) if w:IsShown() then LayoutBagWindow(w) end end)
+        PlaceBagWindows()
         -- (your locked items stay locked)
         if win then win:SetScale(db.scale) end
         ForEachBagWindow(function(w) w:SetScale(db.scale) end)
@@ -2377,10 +2509,31 @@ SlashCmdList["AETHERPACK"] = function(msg)
         if AetherPack_UpdatePulse then AetherPack_UpdatePulse() end
         AetherPack_Layout()
         print(PREFIX .. "settings back to their defaults (window spots kept).")
+    elseif cmd == "lineup" then
+        if arg == "on" or arg == "off" then
+            db.bagLineup = (arg == "on")
+            ForEachBagWindow(function(w) if w:IsShown() then LayoutBagWindow(w) end end)
+            PlaceBagWindows()
+            print(PREFIX .. "bag windows line up beside the pack: " .. (db.bagLineup and "|cff33dd66on|r" or "|cffff5555off|r"))
+        else
+            AetherPack_LineUpBagWindows()
+            print(PREFIX .. "bag windows lined up beside the pack.")
+        end
+    elseif cmd == "bagcols" then
+        local n = tonumber(arg)
+        if n == 4 or n == 5 or n == 6 then
+            db.bagCols = n
+            ForEachBagWindow(function(w) if w:IsShown() then LayoutBagWindow(w) end end)
+            PlaceBagWindows()
+            print(PREFIX .. "bag windows: " .. n .. " icons per row.")
+        else
+            print(PREFIX .. "/pack bagcols 4, 5 or 6 (now " .. (db.bagCols or 5) .. ")")
+        end
     elseif cmd == "reset" then
         db.pos = nil
         if win then win:ClearAllPoints(); win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -80, 120) end
         db.bagPos = {}
+        db.bagStack = nil
         PlaceBagWindows()
         print(PREFIX .. "windows back in their starting spots.")
     else
@@ -2389,6 +2542,9 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print("  Click a bag on the bag bar to open just that bag.")
         print("  /pack replace on|off  open instead of Blizzard's bags")
         print("  /pack columns 6-16    icons per row")
+        print("  /pack bagcols 4|5|6   icons per row in the one-bag windows")
+        print("  /pack lineup          line the bag windows up beside the pack again")
+        print("  /pack lineup on|off   bag windows line up by themselves, or stay where you drag each")
         print("  /pack count on|off    free bag slots on the backpack button")
         print("  /pack deposit on|off  the No swaps. Just drops. slot")
         print("  /pack marks on|off    soulbound band, can't-use red, locked gold wash")
