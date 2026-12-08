@@ -4409,3 +4409,15 @@ changes).
   recipes can carry tip(s): row OnEnter tooltip (label gold + the whole
   warning). macros_test +2.
 - RELEASE AetherMacros 1.0.4 (Dec 8 03:38 "go"): branch macros-hint-fit.
+- RELEASE AetherPack 1.8.0 (Dec 8 04:16-04:17 "go"; user didn't pick, I
+  took section + marks): SECTIONS + "recipe" "Recipes & books" after Trade
+  goods; SectionFor classID 9 -> recipe (5/7 stay trade). UpdateRecipe:
+  RecipeState(bag, slot) reads the tooltip (C_TooltipInfo.GetBagItem, else a
+  hidden GameTooltip AetherPackScanTip): ITEM_SPELL_KNOWN -> "known" (gray
+  check pack_knownbadge.tga TOPRIGHT 13x13, tools/gen_pack_knownbadge.py;
+  icon alpha 0.45); a red "Requires X (N)" line -> "N" in small red
+  BOTTOMLEFT; else nothing. Refresh on SKILL_LINES_CHANGED,
+  LEARNED_SPELL_IN_TAB, NEW_RECIPE_LEARNED. Test pack_recipes_test (new,
+  12). Suite: the 3 old failures. Check in game: Forever's tooltip text and
+  red color for the skill line, the check's spot vs the R badge (a recipe
+  in the reagent bag would put both top right).
