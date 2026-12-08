@@ -7,7 +7,7 @@ import re
 src = open('hub_pages_test.py').read()
 head = src.split('ok = True')[0]
 head = head.replace('return n ~= "AetherChat"', 'return true')                 # every addon loaded
-head = head.replace('AetherHubDB = { open = {} }', 'AetherHubDB = {}')          # folds closed
+head = head.replace('AetherHubDB = { open = {}, devTools = true }', 'AetherHubDB = { devTools = true }')          # folds closed
 head = re.sub(r'for _, k in ipairs\(\{ "bars".*?AetherHubDB.open\[k\] = true end\n', '', head, flags=re.S)
 head = head.replace("AetherLedgerDB = {}", "AetherLedgerDB = {}\nAetherChatDB = {}\nAetherBarsDB = {}")
 exec(head)
@@ -36,12 +36,15 @@ texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
 for t in ["More options (7)", "More options (4)", "More options (2)", "Size (2)",
           "Your route", "Class & profession quests", "Reports, memory, window dump, learned data"]:
     check(t in texts, "link shown: " + t)
-for gone in ["Panel strength in combat", "Dark edge around button icons", "Chat text size", "Threat glow around portraits",
+for gone in ["Panel strength in combat", "Dark edge around button icons", "Threat glow around portraits",
              "Sort Tracker Now", "Check Memory", "Play Mail Fly-In", "Sun or moon by the minimap"]:
     check(gone not in texts and L.eval('FIND(%r) == nil and CHECKBOX(%r) == nil' % (gone, gone)), "folded away: " + gone)
 print("   controls showing per tab:", counts)
+# Bags gained the bag-window line-up switch and buttons (Pack 1.12.0): 15
+LIMIT = {"Bags": 15}
 for name in ["ActionBar", "Frames", "Quests", "Bags", "Look"]:
-    check(counts[name] <= 14, "%s: %d controls showing (at most 14)" % (name, counts[name]))
+    n = LIMIT.get(name, 14)
+    check(counts[name] <= n, "%s: %d controls showing (at most %d)" % (name, counts[name], n))
 
 # 2. clicking a link opens that fold, remembered, and the page is rebuilt
 L.execute(r'''

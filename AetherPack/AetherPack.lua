@@ -185,6 +185,33 @@ local function IsReagentBag(bag)
     return REAGENT_BAG ~= nil and bag == REAGENT_BAG and not IsSoulBag(bag)
 end
 
+-- Which special bag an item sits in, for its badge (Dec 8 16:16, look A):
+-- a letter per bag family. Families the game reports as bit flags.
+local BAG_KINDS = {
+    reagent = { letter = "R", tex = "pack_rbadge",  what = "in your reagent bag" },
+    soul    = { letter = "S", tex = "pack_badge_s", what = "in your soul bag" },
+    ammo    = { letter = "A", tex = "pack_badge_a", what = "in your quiver or ammo pouch" },
+    herb    = { letter = "H", tex = "pack_badge_h", what = "in your herb bag" },
+    enchant = { letter = "E", tex = "pack_badge_e", what = "in your enchanting bag" },
+    tool    = { letter = "T", tex = "pack_badge_t", what = "in your engineering toolbox" },
+    leather = { letter = "L", tex = "pack_badge_l", what = "in your leatherworking bag" },
+    mining  = { letter = "M", tex = "pack_badge_m", what = "in your mining bag" },
+    gem     = { letter = "J", tex = "pack_badge_j", what = "in your gem (jewel) bag" },
+    inscr   = { letter = "I", tex = "pack_badge_i", what = "in your inscription bag" },
+}
+AetherPack_BagKinds = BAG_KINDS
+local FAMILY_KINDS = { { 1, "ammo" }, { 2, "ammo" }, { 4, "soul" }, { 8, "leather" }, { 16, "inscr" },
+                       { 32, "herb" }, { 64, "enchant" }, { 128, "tool" }, { 512, "gem" }, { 1024, "mining" } }
+local function BagKind(bag)
+    if IsReagentBag(bag) then return "reagent" end
+    local t = BagType(bag)
+    if not t or t == 0 then return nil end
+    for _, fk in ipairs(FAMILY_KINDS) do
+        if math.floor(t / fk[1]) % 2 == 1 then return fk[2] end
+    end
+    return nil
+end
+
 -- ==========================================
 -- CLASS SUPPLIES
 -- ==========================================
@@ -792,6 +819,10 @@ local function UpdateRecipe(b, bag, slot, icon, itemID)
     end
     if b.aetherKnown then
         b.aetherKnown:SetShown(state == "known")
+        -- a bag badge holds the top right: the check moves to the bottom left
+        b.aetherKnown:ClearAllPoints()
+        if b.aetherBagKind then b.aetherKnown:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 2, 2)
+        else b.aetherKnown:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2) end
         b.aetherSkill:SetText((state and state ~= "known") and state or "")
         b.aetherSkill:SetShown(state ~= nil and state ~= "known")
     end
@@ -875,7 +906,6 @@ local MARK_LINES = {
     locked   = { "|cffffb000Gold padlock:|r ", "locked, can't be sold. Alt-click to unlock." },
     known    = { "|cffaab0bbGray check:|r ", "you already know this" },
     skill    = { "|cffff5959Red number:|r ", "the skill you need to learn it" },
-    reagent  = { "|cffffb000R:|r ", "in your reagent bag" },
 }
 local function MarkLines(b)
     if not (db and db.markTips ~= false) then return nil end
@@ -896,7 +926,8 @@ local function MarkLines(b)
         local st = RecipeState(bag, slot)
         if st == "known" then Add("known") elseif st then Add("skill") end
     end
-    if IsReagentBag(bag) then Add("reagent") end
+    local kind = db.marks ~= false and BagKind(bag)
+    if kind then local k = BAG_KINDS[kind]; out[#out + 1] = "|cffffb000" .. k.letter .. ":|r " .. k.what end
     return #out > 0 and out or nil
 end
 AetherPack_MarkLines = MarkLines
@@ -969,22 +1000,29 @@ local function UpdateButton(b, bag, slot, noSearch)
             end
         end
     end
-    -- Reagent bag (user, Nov 30 07:51, look B1): a small gold R in a navy
-    -- disc, top right, so you can tell what throwing out won't free a
-    -- regular slot. The items stay in their own sections.
-    local inReagentBag = icon ~= nil and IsReagentBag(bag)
-    if inReagentBag and not b.aetherR then
+    -- Special-bag badge (user, Nov 30 07:51, look B1; Dec 8 16:16, every
+    -- special bag, mock/bag_badges.py A): a small gold letter in a navy disc,
+    -- top right, so you can tell what throwing out won't free a regular slot.
+    -- The items stay in their own sections. Under the marks switch.
+    local kind = icon ~= nil and db and db.marks ~= false and BagKind(bag) or nil
+    if kind and not b.aetherR then
         local f = CreateFrame("Frame", nil, b)
         f:SetSize(13, 13)
         f:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2)
         f:SetFrameLevel((b:GetFrameLevel() or 1) + 4)
         local t = f:CreateTexture(nil, "OVERLAY")
         t:SetAllPoints()
-        t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\pack_rbadge")
         f.tex = t
         b.aetherR = f
     end
-    if b.aetherR then b.aetherR:SetShown(inReagentBag) end
+    if b.aetherR then
+        if kind and b.aetherR.kind ~= kind then
+            b.aetherR.tex:SetTexture("Interface\\AddOns\\AetherHub\\Media\\" .. BAG_KINDS[kind].tex)
+            b.aetherR.kind = kind
+        end
+        b.aetherR:SetShown(kind ~= nil)
+    end
+    b.aetherBagKind = kind
     UpdateLock(b, bag, slot, icon, itemID)
     UpdateRecipe(b, bag, slot, icon, itemID)
     UpdateMarks(b, bag, slot, icon, itemID, link)
@@ -2630,7 +2668,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print(PREFIX .. "what the marks mean, in item tooltips: " .. (db.markTips and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "marks" then
         db.marks = (arg == "on") or (arg ~= "off" and db.marks == false)
-        print(PREFIX .. "soulbound, can't-use and locked marks: " .. (db.marks and "|cff33dd66on|r" or "|cffff5555off|r"))
+        print(PREFIX .. "soulbound, can't-use, locked, and special-bag marks: " .. (db.marks and "|cff33dd66on|r" or "|cffff5555off|r"))
         ClearFacts(); RefreshAll(); LayoutSoon()
     elseif cmd == "lock" or cmd == "locks" or cmd == "unlockall" then
         -- Dec 7: locked items
@@ -2729,7 +2767,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print("  /pack lineup on|off   bag windows line up by themselves, or stay where you drag each")
         print("  /pack count on|off    free bag slots on the backpack button")
         print("  /pack deposit on|off  the No swaps. Just drops. slot")
-        print("  /pack marks on|off    soulbound band, can't-use red, locked gold wash")
+        print("  /pack marks on|off    soulbound band, can't-use red, locked gold wash, special-bag letters")
         print("  /pack marktips on|off what each mark means, in the item's tooltip")
         print("  /pack locks           list locked items (Alt-click an item to lock or unlock it)")
         print("  /pack lock on|off     Alt-click locks items so they can't be sold")
