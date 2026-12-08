@@ -1167,7 +1167,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         local name, n
         if W then name, n = W.TreeUnderMouse() end
         if name then
-            Print("saved the structure of " .. name .. " (" .. n .. " lines). Open AetherHub's Debug page and click Show Window Dump to copy it.")
+            Print("saved the structure of " .. name .. " (" .. n .. " lines). In AetherHub: Help & Debug > Developer tools > open "Reports, memory, window dump, learned data" > Show Window Dump.")
         else
             Print("point at a Blizzard window first, then type /skins tree.")
         end

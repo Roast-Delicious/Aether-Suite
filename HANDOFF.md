@@ -4327,3 +4327,10 @@ changes).
   (Alliance 0.3,0.65,1; Horde 0.88,0.28,0.28). Secret values skipped.
   Test tooltip_look_test +14. Reference updated. Suite: the 3 old failures.
   Ask in game: an elite's "Level 20 Elite", a ?? mob, a Horde player.
+- Dec 7 17:19 USER couldn't find Show Window Dump (it's inside Help & Debug
+  > Developer tools > the collapsed "Reports, memory, window dump, learned
+  data"); the /skins tree chat line just said "Debug page". FIX READY, NOT
+  SHIPPED (branch fix-dump-hint): the chat line gives the full path. Their
+  screenshot also showed the QuestFrame detail text ("Pocket Litter",
+  item-started quest) in black on our dark page: unreadable; they're
+  getting the dump for it. Diagnose from the dump.
