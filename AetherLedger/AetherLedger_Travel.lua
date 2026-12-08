@@ -1156,8 +1156,10 @@ local function SyncStepWaypoint()
 end
 AetherLedger_Travel_StepWaypoint = function() return stepWp end     -- for tests
 
+local lastDest          -- the last directions asked for (Dec 8: recall)
 function AetherLedger_Travel.Start(dest)
     if not win then BuildWindow() end
+    lastDest = dest
     dest.route = RouteOf(dest)
     local steps, why, target = Plan(dest)
     -- Dec 7: the Hearthstone route, when it makes sense (and when there's
@@ -1223,6 +1225,28 @@ local function ClearLedgerWaypoints()
         db.waypoint = nil
     end
 end
+-- The directions window again (user, Dec 8 16:34: "If closed, or when it
+-- disappears, there needs to be a way to recall the directions window"):
+-- open ones come back to the front; closed or finished ones are planned
+-- again from where you are, with their waypoint. Tracker button, Hub
+-- (Quests & Mobs), /ledger dir.
+function AetherLedger_Travel.Reopen()
+    if trip and win then
+        win:Show(); win:Raise()
+        return true
+    end
+    if not lastDest then
+        print(PREFIX .. "no directions yet. Ask for some first (a quest's icon in the tracker, a stop's Go).")
+        return false
+    end
+    local wp = AetherLedger_LastWaypoint
+    if wp and AetherLedger_PlaceWaypoint then AetherLedger_PlaceWaypoint(wp[1], wp[2], wp[3], wp[4], wp[5]) end
+    AetherLedger_Travel.Start(lastDest)
+    return true
+end
+AetherLedger_Travel.HasDirections = function() return lastDest ~= nil end
+AetherLedger_Travel.IsOpen = function() return win ~= nil and win:IsShown() and true or false end
+
 function AetherLedger_Travel.Close()
     ClearLedgerWaypoints()
     AetherLedger_Travel.Stop()

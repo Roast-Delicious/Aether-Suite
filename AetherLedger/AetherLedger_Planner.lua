@@ -310,7 +310,71 @@ local function AtLevel(it, level)
     return math.abs((it.level or level) - level) <= BAND
 end
 
-function P.Route()
+-- PLAN OPTIONS (user, Dec 8 16:34): "quest plan should include multiple
+-- options, including ones that require switching continents, if it makes
+-- sense from a speed of leveling perspective. Speed of leveling does not
+-- include travel time." Every zone with quests at your level, on any
+-- continent, rated by levels per hour of questing: each hub's quest XP over
+-- the time its quests take, with no travel to or between hubs. The fastest
+-- few are offered; the one you pick is your plan until it runs out.
+local OPTIONS = 3              -- plans offered
+local OPTION_MIN_QUESTS = 3    -- a zone needs this many quests (and turn-ins)...
+local OPTION_MIN_LEVELS = 0.15 -- ...and this much XP to be a plan
+P.OPTIONS = OPTIONS
+
+local function ContinentOf(map)
+    local seen = 0
+    while map and map ~= 0 and seen < 8 do
+        local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+        if not info then return nil end
+        if info.mapType == 2 then return info.mapID or map, info.name end      -- Enum.UIMapType.Continent
+        map = info.parentMapID
+        seen = seen + 1
+    end
+    return nil
+end
+P.ContinentOf = ContinentOf
+
+local function Options(byZone, sim, flights, here)
+    local In = I()
+    local hereCont = here and ContinentOf(here)
+    local list = {}
+    for map, hubs in pairs(byZone) do
+        local levels, work, quests = 0, 0, 0
+        for _, h in ipairs(hubs) do
+            local r = Rate(h, h.spot, sim, flights)       -- from the hub itself: no travel
+            if r then
+                levels, work = levels + r.levels + (r.carried or 0), work + r.work
+                quests = quests + Count(r)
+            end
+        end
+        if quests >= OPTION_MIN_QUESTS and levels >= OPTION_MIN_LEVELS and work > 0 then
+            local contID, contName = ContinentOf(map)
+            list[#list + 1] = { map = map, name = In.MapName(map), levels = levels, work = work,
+                perHour = levels / work * 3600, quests = quests, hubs = #hubs, here = (map == here),
+                continent = contName, otherContinent = (hereCont ~= nil and contID ~= nil and contID ~= hereCont) }
+        end
+    end
+    table.sort(list, function(a, b)
+        if math.abs(a.perHour - b.perHour) > 1e-9 then return a.perHour > b.perHour end
+        return a.quests > b.quests
+    end)
+    while #list > OPTIONS do table.remove(list) end
+    -- Travel time, shown for each, decides nothing (user: speed only)
+    for _, o in ipairs(list) do
+        if not o.here then
+            local best = byZone[o.map][1]
+            local r = best and sim.at and Rate(best, sim.at, sim, flights)
+            o.travel, o.words = r and r.travel or nil, r and r.words or nil
+        end
+    end
+    return list
+end
+P.Options = Options
+
+-- chosen: the zone of the plan you picked (AetherLedger keeps it per
+-- character). It holds while it has quests for you; then route.needsPick.
+function P.Route(chosen)
     local In = I()
     if not In then return nil end
     In.Ready()
@@ -327,16 +391,30 @@ function P.Route()
         counts[h.map] = (counts[h.map] or 0) + #h.items
     end
     local here = In.CurrentZone()
-    local zone = here and byZone[here] and here
-    if not zone then                                   -- your zone is used up: the one with the most
-        for map, n in pairs(counts) do
-            if not zone or n > counts[zone] then zone = map end
-        end
-    end
     local flights = Flights()
-    local route = { zone = zone, moved = (zone ~= nil and zone ~= here) }
+    local options = Options(byZone, sim, flights, here)
+    local zone, planned, needsPick
+    if chosen and byZone[chosen] then
+        zone, planned = chosen, true
+    elseif here and byZone[here] then
+        zone = here
+    else                                               -- your zone is used up: the fastest plan, until you pick
+        zone = options[1] and options[1].map
+        if not zone then
+            for map, n in pairs(counts) do
+                if not zone or n > counts[zone] then zone = map end
+            end
+        end
+        needsPick = zone ~= nil
+    end
+    local route = { zone = zone, planZone = zone, moved = (zone ~= nil and zone ~= here), planned = planned,
+                    needsPick = needsPick, options = options, chosenGone = (chosen ~= nil and not planned) or nil }
     for _, h in ipairs(zone and byZone[zone] or {}) do
         local r = Rate(h, sim.at, sim, flights)
+        if not r and zone ~= here then                 -- a plan we can't route to (yet): its stops still list
+            r = Rate(h, h.spot, sim, flights)
+            if r then r.here, r.travel, r.words = false, 0, "Travel" end
+        end
         if r then
             r.working = 0
             for _, it in ipairs(h.items) do if it.kind == "work" then r.working = r.working + 1 end end
@@ -352,6 +430,16 @@ function P.Route()
     return P.Sort(route, nil, sim.at)
 end
 
+-- One plan option in words: "Desolace (Kalimdor): 14 quests, 0.9 levels an
+-- hour, ~12 min away". The continent shows when it isn't yours.
+function P.OptionText(o)
+    local t = o.name .. (o.otherContinent and o.continent and (" (" .. o.continent .. ")") or "")
+        .. (o.here and " (here)" or "") .. ": " .. o.quests .. " quest" .. (o.quests == 1 and "" or "s")
+        .. ", " .. string.format("%.1f", o.perHour) .. " levels an hour"
+    if o.travel then t = t .. ", " .. P.MinutesText(o.travel) .. " away" end
+    return t
+end
+
 -- No re-planning by itself (user, Dec 4): keep the list you were given, in
 -- its order, with fresh counts; stops you've emptied drop out. Empty -> the
 -- fresh list (your zone is used up, or there was none yet).
@@ -359,7 +447,9 @@ function P.Prune(old, fresh)
     if not old or not old[1] then return fresh end
     local byKey = {}
     for _, s in ipairs(fresh or {}) do byKey[s.key] = s end
-    local kept = { zone = old.zone, moved = old.moved, hereName = old.hereName, order = old.order }
+    local kept = { zone = old.zone, moved = old.moved, hereName = old.hereName, order = old.order,
+                   planZone = fresh and fresh.planZone, planned = fresh and fresh.planned, needsPick = fresh and fresh.needsPick,
+                   options = fresh and fresh.options, chosenGone = fresh and fresh.chosenGone }
     for _, s in ipairs(old) do
         local now = byKey[s.key]
         if now and Count(now) > 0 then kept[#kept + 1] = now end
@@ -486,7 +576,7 @@ function P.NewSteps(parent, compact, makeGo, maxRows)
                 row.travel:SetShown(not here)
                 if not here then
                     row.travel:SetText(Hex("dim", "From here:") .. "  " .. Hex("travel", "›  " .. (stop.words or "Walk"))
-                        .. "  " .. Hex(compact and "travel" or "dim", P.MinutesText(stop.travel or 0)))
+                        .. ((stop.words == "Travel" and (stop.travel or 0) == 0) and "" or ("  " .. Hex(compact and "travel" or "dim", P.MinutesText(stop.travel or 0)))))
                 end
                 if row.go then row.go:SetShown(not here); row.go.stop = i end
                 y = y + (nextStop and STEP or (compact and 34 or 62))

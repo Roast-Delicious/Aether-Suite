@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (16:50)
+Last updated: December 8, 2026 (16:42)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -103,9 +103,10 @@ AETHERHUB, TAB BY TAB
 
   Quests & Mobs
     Route: suggest your quest stops, number them on the map, Show
-      Route Now. Folded below: your quest stops (with Nearest / Most
-      Quests and Go), class and profession quests. What to suggest is
-      on Your Character.
+      Route Now (with the plans you can pick), Directions (brings
+      back the directions window). Folded below: your quest stops
+      (with Nearest / Most Quests and Go), class and profession
+      quests. What to suggest is on Your Character.
     Quest tracker: click a quest's icon for directions, your
       Hearthstone in directions, a quest's rewards when you point at
       it, Clean Up Quest Log. More options:
@@ -528,10 +529,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     quest givers stand) in your zone that has quests at your level
     (within 2 levels of yours), plus the places your journal's quests
     are handed in. You finish your zone first: only when it has nothing
-    left at your level does the list move on, to the zone with the most
-    quests at your level. Travel time is shown for every stop but never
-    decides anything. Elite quests are labeled. The levels are estimates
-    (quest XP isn't in the data).
+    left at your level does the list move on. Travel time is shown for
+    every stop but never decides anything. Elite quests are labeled.
+    The levels are estimates (quest XP isn't in the data).
   - It shows on AetherHub's Quests & Mobs page (Your quest stops): each
     stop with its quests, elites (purple), quests to turn in (blue),
     quests in progress, about how many levels, and how you get there
@@ -542,14 +542,26 @@ AetherLedger - where to quest, train and skin next             /ledger
     put: stops you've emptied drop off, but nothing new is added and
     nothing is re-ordered until you press Plan Again (or the list runs
     out). /ledger order nearest or /ledger order most.
-  - When your zone is used up, a small window shows the next zone's
-    stops the same way: "Duskwood is done for your level. Quest stops in
-    Redridge Mountains:", with Show Route (opens the Hub page), Go to
-    <stop>, and Not now. It comes up once per new zone, but never while
-    you're following directions: zones you pass through on the way
-    don't bring it up, and it waits until you arrive or close them.
-    Not now also takes the numbered stop markers off your map until
-    you press Plan Again, pick a stop, or reach another zone. The same
+  - Plans: when your zone is used up, a small window offers the three
+    zones that would level you fastest, on any continent: "Pick a plan".
+    Each line names the zone (and its continent when it isn't yours),
+    its quests, about how many levels an hour, and how far away it is.
+    Speed counts only the time the quests take, never the trip there.
+    Pick makes it your plan; until you pick, the fastest one's stops
+    show below. Show Route (opens the Hub page), Go to <stop>, and Not
+    now are there too.
+  - Once you've picked a plan, zones you pass through bring no popup
+    until the plan runs out; then the window offers plans again. Show
+    Route Now (or /ledger plan) shows your plan with the others, to
+    switch; /ledger plan clear drops it. While you follow directions
+    nothing pops up either: it waits until you arrive or close them.
+    New class or profession quests, rank-ups due, and quests that turn
+    gray still get their one short mention.
+  - Not now takes the numbered stop markers off your map until you
+    press Plan Again, pick a stop, or reach another zone. Directions to
+    a quest (a quest's icon in the tracker, a class quest's Go) take
+    them off too, with the old waypoints, until you pick a stop, a plan,
+    or Plan Again. The same
     window also mentions rank-ups due and quests that turned gray, and
     lists new class or profession
     quests, each with its own Go button. Show Route Now (or /ledger check)
@@ -595,10 +607,14 @@ AetherLedger - where to quest, train and skin next             /ledger
     end with yards and direction. Steps tick off with a green check as
     you go, and on the flight map your stop glows gold. The window
     widens to fit its steps; a very long step wraps under itself, and
-    the title stays on one line. Like AetherMeter, it fades to
-    the meter's transparency when you're not using it, and turns solid
-    while your mouse is over it, and for a few seconds when you click
-    it or a step is done. When you
+    the title stays on one line. Closed it, or it went away? The gold
+    Directions on the quest tracker's Quests header (shown when there
+    are directions to bring back), Directions on the Hub's Quests & Mobs
+    page, or /ledger dir brings it back; closed directions are planned
+    again from where you are, with their waypoint. Like AetherMeter, it
+    fades to the meter's transparency when you're not using it, and
+    turns solid while your mouse is over it, and for a few seconds when
+    you click it or a step is done. When you
     click the quest giver (or come within 40 yards), "You're there!"
     and their name flash in big letters in the upper middle of the
     screen, the waypoint comes off your map and the window closes. Its
@@ -779,7 +795,9 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Directions to an unfinished quest go to where its objective is (in
     our data) unless the game marks the quest on the map you're on.
   - Commands: /ledger route (your route, in chat), /ledger zones (quests
-    by zone, in chat), /ledger check (plan now and show the window),
+    by zone, in chat), /ledger check or /ledger plan (plan now and show
+    the window, with the plans you can pick), /ledger plan clear,
+    /ledger dir (the directions window again),
     /ledger go (directions to your next hub) and /ledger stop, /ledger
     suggest (on or off), /ledger cleanup (quests to drop), /ledger
     cleanup auto (open it when the log is nearly full, on or off),

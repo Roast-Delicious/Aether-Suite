@@ -4731,7 +4731,7 @@ changes).
 - Dec 8 16:12-16:16 USER: badges like R for every special bag; mockup
   (mock/bag_badges.py: A letters, B tiny pictures, C corner tag). Picked
   A: "yep, A and boogie".
-- RELEASE AetherPack 1.12.1, AetherHub 1.40.1 (Dec 8 16:50): BAG_KINDS +
+- RELEASE AetherPack 1.12.1, AetherHub 1.40.1 (Dec 8 16:30): BAG_KINDS +
   BagKind(bag) in AetherPack (reagent slot -> R; else BagType family bits:
   1/2 A, 4 S, 8 L, 16 I, 32 H, 64 E, 128 T, 512 J, 1024 M). b.aetherR is
   now the generic bag badge (texture by kind; b.aetherBagKind); shown only
@@ -4749,3 +4749,38 @@ changes).
     test-side; fixed. Run the suite with a FAIL grep:
     `if ! python3 $t >o 2>&1 || grep -q "^FAIL" o`.
   * New: pack_bagbadge_test (15). Suite 126/126.
+- Dec 8 16:33-16:37 USER: (1) the quest plan should offer several options,
+  other continents included, ranked by leveling speed WITHOUT travel time;
+  (2) once a plan is picked, zone-change suggestions muted; (3) a way to
+  recall the directions window when closed or gone; (4) new quest
+  directions remove previous markers. "skip mockup. go ahead to release".
+  I kept the one-time notices (class/profession quests, rank-ups, gray
+  quests) during a plan, and put the recall on the tracker, Hub, and
+  /ledger dir.
+- RELEASE AetherLedger 1.20.0, AetherHub 1.40.2 (Dec 8 16:42):
+  * Planner: P.Options(byZone, ...) rates every zone with quests at your
+    level by levels per hour (each hub rated from itself: no travel),
+    min 3 quests and 0.15 levels, top P.OPTIONS = 3, with continent
+    (P.ContinentOf: walk parents to mapType 2) and travel for display
+    only. P.Route(chosen): chosen zone while it has hubs (route.planned);
+    else your zone; else the top option with route.needsPick.
+    route.chosenGone -> the plan is cleared. A plan zone with no known
+    route still lists its stops (words "Travel", no minutes).
+    P.OptionText.
+  * Ledger: AetherLedgerDB.plan[CharKey] (ChosenPlan/SetPlan). Suggest:
+    no route popup on zone changes any more (planned or not); popup only
+    when needsPick, once per zone+level (db.shown.pick), with Pick rows;
+    force shows "Your plan: X" plus the other plans. Popup rows 3 -> 6,
+    each with an optional heading (row.head), button label, and tip.
+    API.PickPlan/Plan/Plans/Directions; /ledger plan, plan clear, dir.
+  * markersOff: GoTo/GoToQuest/quest area/turn-in directions hide the
+    numbered stops (PushMarkers) until GoStop, PickPlan, or PlanAgain.
+  * Travel: lastDest; Reopen() shows the open window or re-places the
+    last waypoint (AetherLedger_LastWaypoint) and starts again; IsOpen,
+    HasDirections. TrackerLook: gold "Directions" on the Quests header
+    (QuestObjectiveTracker.Header, left of the fold), shown when
+    HasDirections and the window is closed.
+  * Hub Quests & Mobs: Directions button; Show Route Now and the
+    suggest switch describe plans.
+  * Tests: ledger_plans_test (new, 24), ledger_planner_test (plan rows
+    come before the class rows). Suite 127/127.
