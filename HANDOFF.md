@@ -4499,3 +4499,9 @@ changes).
   macros_test +1. The GCD still applies (a press inside it is ignored; with
   the wand off, the next press goes). User told to try the macro by hand.
 - RELEASE AetherMacros 1.0.5 (Dec 8 06:02 "go"): branch macros-stopwand.
+- Dec 8 07:59 USER: the navy soulbound band is hard to see on some items;
+  "how about blue instead of navy?" MOCKUP mock/pack_bound_blue.py (dark and
+  bright art, every quality frame incl. blue-quality): B1 Aether-blue band,
+  B2 mid blue band, B3 dark 1-unit gap then a thin 1.5-unit Aether-blue line
+  (MY PICK: separates from a blue quality frame and from dark art), B4
+  Aether-blue band with a dark inner edge. Awaiting pick; nothing built.
