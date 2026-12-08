@@ -14,6 +14,7 @@ local function new() return setmetatable({ scripts = {} }, { __index = function(
 function M.CreateTexture(s, _, layer, _t, sub) local t = new(); t.layer, t.sub = layer, sub; return t end
 function M.SetTexture(s, x) s.tex = x end
 function M.SetTexCoord(s, a, b) s.tc = { a, b } end
+function M.SetVertexColor(s, r, g, b) s.vc = { r, g, b } end
 function M.SetSize(s, w, h) s.w, s.h = w, h end
 function M.ClearAllPoints(s) s.pt = nil end
 function M.SetPoint(s, p, rel, rp, x, y) s.pt = { p, rel, rp, x or 0, y or 0 } end
@@ -51,6 +52,13 @@ check(max(abs(y) for y in ys) < 3, "...never more than a pixel or two")
 check(L.eval('LOOK'), "and now and then glances aside")
 L.execute('hubDB.wispBlink = false; W.scripts.OnUpdate(W, 1/30)')
 check(L.eval('W.face.tc[1]') == 0 and L.eval('W.body.pt[5]') == 0 and L.eval('W.body.h') == 62, "switch off: he holds still, eyes open")
+# Dec 8 16:11: every Bobby on his own timing; the bare Bobby (Legend slots)
+L.execute('hubDB.wispBlink = nil; A = AetherHub_MakeWisp(nil, 30, true, true); B = AetherHub_MakeWisp(nil, 30, true, true)')
+check(L.eval('A.phase ~= B.phase') and L.eval('A.nextBlink ~= B.nextBlink'), "two Bobbys start their bob and first blink at different times")
+check(L.eval('A.base == nil and A.front == nil'), "bare Bobby: no disc, no orbit")
+check(L.eval('A.body.tex') == "M\\wisp_body_small" and L.eval('A.face.tc[1]') > 0, "...the small art, cropped round him")
+L.execute('A.scripts.OnUpdate(A, 0.5); B.scripts.OnUpdate(B, 0.5)')
+check(L.eval('A.body.pt[5] ~= B.body.pt[5]'), "...and they don't bob in step")
 for f in ('wisp_base', 'wisp_body', 'wisp_face', 'wisp_front'):
     for sfx in ('', '_small'):
         check(os.path.exists('/home/claude/aether-suite/AetherHub/Media/%s%s.tga' % (f, sfx)), "art: %s%s.tga" % (f, sfx))

@@ -1241,10 +1241,10 @@ BUILDERS.Look = function(p)
         function() return not HubDB().minimapHidden end,
         function(v) HubDB().minimapHidden = not v; UpdateMinimapButton() end, nil, nil, nil,
         "The Aether button on the edge of your minimap: left-click opens this window, right-click for shortcuts, drag to move it.")
-    AddCheck(p, "Wisp blinks (the Aether logo here and on the minimap)",
+    AddCheck(p, "Bobby blinks (the Aether mascot, here, on the minimap, and in the Legend)",
         function() return HubDB().wispBlink ~= false end,
         function(v) HubDB().wispBlink = (not v) and false or nil end, nil, nil, nil,
-        "The little flame spirit in the corner of this window and on your minimap button blinks every few seconds, bobs gently, and now and then glances aside. Off: he holds still.")
+        "Bobby, the little flame spirit in the corner of this window, on your minimap button, and in the Legend, blinks every few seconds, bobs gently, and now and then glances aside, each on his own timing. Off: he holds still.")
     if IsLoaded("AetherSkins") then
         if AetherSkins_TooltipLook then
             AddBand(p, "Tooltips", "AetherSkins")
@@ -1333,19 +1333,22 @@ end
 -- real picture and one line on what it means.
 -- ==========================================
 local LEG_MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
-local LEG_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 local function LegendRow(p, draw, text)
     local f = CreateFrame("Frame", nil, p)
     f:SetPoint("TOPLEFT", p, "TOPLEFT", 8, p.y)
     f:SetSize(34, 34)
+    -- marks go on a layer above Bobby (he's his own little frame)
+    f.top = CreateFrame("Frame", nil, f)
+    f.top:SetAllPoints()
+    f.top:SetFrameLevel((f:GetFrameLevel() or 1) + 3)
     local function T(layer, sub, file, r, g, b, a)
-        local t = f:CreateTexture(nil, layer, nil, sub)
+        local t = f.top:CreateTexture(nil, layer, nil, sub)
         if file then t:SetTexture(file) end
         if r then t:SetVertexColor(r, g, b, a or 1) end
         return t
     end
     local function Color(layer, sub, r, g, b, a)
-        local t = f:CreateTexture(nil, layer, nil, sub)
+        local t = f.top:CreateTexture(nil, layer, nil, sub)
         t:SetColorTexture(r, g, b, a or 1)
         return t
     end
@@ -1358,11 +1361,19 @@ local function LegendRow(p, draw, text)
     p.legendRows = (p.legendRows or 0) + 1
     p.y = p.y - 42
 end
--- a bag slot: the icon, with a frame of lines (outer color, inner line color)
+-- a bag slot: Bobby on navy (Dec 8 16:11: he replaces the red question
+-- mark, each on his own timing), with a frame of lines (outer color, inner
+-- line color); tint: the can't-use red
 local function Slot(f, T, Color, outer, inner, tint)
-    local icon = T("ARTWORK", 0, LEG_ICON)
-    icon:SetAllPoints(); icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    if tint then icon:SetVertexColor(tint[1], tint[2], tint[3]) end
+    local bg = f:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints(); bg:SetColorTexture(0.063, 0.078, 0.125, 1)
+    if AetherHub_MakeWisp then
+        local w = AetherHub_MakeWisp(f, 30, true, true)
+        w:SetPoint("CENTER")
+        w:SetFrameLevel((f:GetFrameLevel() or 1) + 1)
+        if tint then w.body:SetVertexColor(tint[1], tint[2], tint[3]) end
+        f.bobby = w
+    end
     local function Box(inset, r, g, b, a)
         for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
             local t = Color("OVERLAY", 6, r, g, b, a)
@@ -1383,7 +1394,7 @@ local function TrackerIcon(f, T, mark)
     local d = T("ARTWORK", 0, LEG_MEDIA .. "trk_disc", 0.043, 0.075, 0.137, 0.96); d:SetSize(26, 26); d:SetPoint("CENTER")
     local r = T("ARTWORK", 1, LEG_MEDIA .. "trk_ring", 1, 0.69, 0); r:SetSize(26, 26); r:SetPoint("CENTER")
     if mark == "?" then
-        local q = f:CreateFontString(nil, "OVERLAY", "AetherFontNormal"); q:SetPoint("CENTER", 0.5, 0); q:SetText("?")
+        local q = f.top:CreateFontString(nil, "OVERLAY", "AetherFontNormal"); q:SetPoint("CENTER", 0.5, 0); q:SetText("?")
     else
         local m = T("OVERLAY", 2, LEG_MEDIA .. mark, mark == "trk_dots" and 1 or 1, mark == "trk_dots" and 1 or 0.69, mark == "trk_dots" and 1 or 0)
         m:SetSize(26, 26); m:SetPoint("CENTER")
@@ -1410,7 +1421,8 @@ BUILDERS.Legend = function(p)
     end, "|cffaab0bbCheck:|r a recipe or book you already know.")
     LegendRow(p, function(f, T, C)
         Slot(f, T, C, SILVER)
-        local n = f:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall"); n:SetPoint("BOTTOMRIGHT", -2, 2)
+        local n = f.top:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall"); n:SetPoint("BOTTOMRIGHT", -2, 2)
+        local file, size = n:GetFont(); if file then pcall(n.SetFont, n, file, size, "OUTLINE") end
         n:SetText("|cffff5959125|r")
     end, "|cffff5959Red number:|r the skill you need to learn that recipe.")
 
