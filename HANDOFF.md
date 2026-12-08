@@ -4515,3 +4515,16 @@ changes).
   5-8) gets alpha 0 while bound. Tooltip line "Blue inner line: soulbound";
   Hub hint and Reference updated. pack_marks_test +3. Suite: the 3 old
   failures.
+- Dec 8 08:39-08:47 USER: the Hub is hard to follow, some button names
+  aren't self-explanatory. Audit offered A plain names, B hover text on
+  every control, C "Start here" page, D search box, E developer tools behind
+  a switch, F legend line. User asked for C: Start here opens first the
+  first time; 1 "Bring your setup over" (Copy from + Copy Settings...,
+  note: class/profession choices stay; hidden on the first character), 2
+  most-changed settings (user added bars): Open Edit Mode + Align Bars...,
+  fade bars when idle, frame size, damage meter, chat text size, coordinates
+  under the minimap, AetherPack bags (quest shields dropped), 3 where to
+  find the rest (page links) - "perfect". Copy/Save/New-characters stay on
+  Help & Debug too; later visits open the last page. MOCKUP
+  mock/hub_start_here.py on mock/ref_hub_help.png (user's Hub screenshot):
+  with others to copy / very first character. Awaiting go.
