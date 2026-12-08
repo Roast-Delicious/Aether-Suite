@@ -11,6 +11,17 @@ local QUESTION_ICON = 134400        -- with #showtooltip the macro shows the spe
 local NAME_MAX, BODY_MAX = 16, 255
 local DEFAULTS = { enabled = true, saveTo = "general", tooltip = true }
 local AUTO_REPEAT = { ["Auto Shot"] = true, ["Shoot"] = true, ["Throw"] = true }
+-- Dec 8: channeled spells report no cast time, so they looked instant: Drain
+-- Soul got "Then keep wanding", whose /cast !Shoot would cut the channel
+-- right away (no soul shard). The game doesn't flag channels, so they're
+-- listed here.
+local CHANNELED = {
+    ["Drain Soul"] = true, ["Drain Life"] = true, ["Drain Mana"] = true, ["Health Funnel"] = true,
+    ["Rain of Fire"] = true, ["Hellfire"] = true, ["Mind Flay"] = true, ["Mind Control"] = true,
+    ["Mind Vision"] = true, ["Arcane Missiles"] = true, ["Blizzard"] = true, ["Evocation"] = true,
+    ["Tranquility"] = true, ["Hurricane"] = true, ["Volley"] = true, ["Eyes of the Beast"] = true,
+    ["Eye of Kilrogg"] = true, ["Ritual of Summoning"] = true, ["Ritual of Doom"] = true,
+}
 
 local db
 local function Say(msg) print("|cff4da6ffAetherMacros|r: " .. msg) end
@@ -113,7 +124,7 @@ end
 -- ==========================================
 -- ctx: knows (names you know), petClass. Each recipe: shown for your class
 -- (avail), usable for this spell (ok), and the macro lines (lines).
-local function Instant(s) return (s.castTime or 0) == 0 and not AUTO_REPEAT[s.name] end
+local function Instant(s) return (s.castTime or 0) == 0 and not AUTO_REPEAT[s.name] and not CHANNELED[s.name] end
 local RECIPES = {
     { key = "plain", label = "Plain cast", hint = "always your highest rank",
       ok = function() return true end,
@@ -122,7 +133,10 @@ local RECIPES = {
     -- not being able to cast because of the wand"): spells with a cast time
     -- too, with a warning that a second press restarts the cast.
     { key = "stop", label = "Stop current cast first",
-      hint = function(s) return (s and not Instant(s)) and "press once: a 2nd press restarts it" or "stops your wand" end,
+      hint = function(s)
+          if s and CHANNELED[s.name] then return "press once: a 2nd press cuts the channel" end
+          return (s and not Instant(s)) and "press once: a 2nd press restarts it" or "stops your wand"
+      end,
       ok = function(s) return not AUTO_REPEAT[s.name] end,
       lines = function(s) return { "/stopcasting", "/cast " .. s.name } end },
     { key = "autoshot", label = "Keep Auto Shot on", hint = "fires Auto Shot after it",

@@ -2,7 +2,7 @@
 ## Title: AetherMacros
 ## Notes: Make a macro from one of your spells: a From Spell... button in the macro window, with ready-made recipes.
 ## Author: Aether
-## Version: 1.0.2
+## Version: 1.0.3
 ## Dependencies: AetherHub
 ## SavedVariables: AetherMacrosDB
 
