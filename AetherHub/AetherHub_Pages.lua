@@ -1121,7 +1121,20 @@ BUILDERS.Bags = function(p)
             end, "Unlocks every item you've locked." },
         })
         AddNote(p, "To replace a bag, drop the new bag on the old one (bag bar or its window): its things move to your other bags first.")
-        AddMore(p, "bags", 3, function()
+        AddCheck(p, "Line up bag windows beside the pack",
+            function() return db().bagLineup ~= false end,
+            function(v) Run("AETHERPACK", "lineup " .. (v and "on" or "off")) end, nil, nil, nil,
+            "The windows you open from the bag bar stack neatly beside AetherPack, in bag bar order, all the same width. Drag any of them to move them all. When off, each window stays wherever you drag it.")
+        AddButtons(p, {
+            { "Line Up Bag Windows", function() Run("AETHERPACK", "lineup") end,
+                "Puts the bag windows back beside the pack after you've dragged them somewhere else." },
+        })
+        AddMore(p, "bags", 4, function()
+            AddChoice(p, "Icons per row in bag windows",
+                { { 4, "4" }, { 5, "5" }, { 6, "6" } },
+                function() return db().bagCols or 5 end,
+                function(v) Run("AETHERPACK", "bagcols " .. v) end,
+                "How wide the windows you open from the bag bar are. Every one is the same width; a bigger bag is just taller.")
             AddChoice(p, "Drop slot's number pulses",
                 { { "item", "While Holding an Item" }, { "always", "Always" }, { "off", "Never" } },
                 function() return db().depositPulse or "item" end,

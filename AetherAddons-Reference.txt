@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (14:30)
+Last updated: December 8, 2026 (15:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -110,9 +110,10 @@ AETHERHUB, TAB BY TAB
 
   Bags & Items
     Bags: Aether bags instead of Blizzard's, free slots on the backpack
-      button, the drop slot ("No swaps. Just drops."), and Open Bags.
-      More options: when the drop slot's number pulses, icons per row,
-      and window size.
+      button, the drop slot ("No swaps. Just drops."), Open Bags, lining
+      up bag windows beside the pack, and Line Up Bag Windows. More
+      options: icons per row in bag windows, when the drop slot's number
+      pulses, icons per row, and window size.
     Item details when you hover bag and bank items: on or off. More
       options: hover time. Your key stats are on Your Character.
 
@@ -876,16 +877,25 @@ AetherPack - your bags, sorted into sections                    /pack
     open AetherPack instead of Blizzard's bags (including Blizzard's
     combined backpack window). Press the key again to close it, along
     with any single-bag windows.
-  - Click one bag on the bag bar (one of the four bag slots or the
-    reagent bag) to open a small window with just that bag, in slot
-    order, with the bag's name and its used/total slots in the title
-    (the window widens to fit a long name). Blizzard's own window for
-    that bag stays closed, the reagent bag's included.
-    Click the bag again, its x, or Esc to close it. Open as many as
-    you like: they stack up from the lower right, a new column to the
-    left when one gets too tall. Drag one and it stays put. A Toggle
-    Bag 1-4 key opens the same windows. In a fight, a bag window you
-    haven't opened yet this session opens when combat ends.
+  - Click one bag on the bag bar (one of the four bag slots or the reagent
+    bag) to open a small window with just that bag, in slot order. It
+    looks like the pack: the bag's name in blue capitals, its used/total
+    slots in a gold-edged pill, and empty slots in dim navy. Every bag
+    window is the same width (5 icons across; 4 or 6 on the Bags & Items
+    page or /pack bagcols), so a bigger bag is just a taller window, and a
+    long name is shortened. Blizzard's own window for that bag stays
+    closed, the reagent bag's included.
+    Click the bag again, its x, or Esc to close it. Open as many as you
+    like: they line up beside the pack in bag bar order, bottoms level
+    with the pack's bottom, and start a new column to the left when the
+    next one would pass the top of the screen. With the pack closed they
+    line up from the lower right. They re-line themselves whenever you
+    open, close, or swap a bag. Drag any of them to move the whole stack;
+    Line Up Bag Windows (Bags & Items) or /pack lineup puts them back
+    beside the pack. Turn "Line up bag windows beside the pack" off (or
+    /pack lineup off) to place each one on its own. A Toggle Bag 1-4 key
+    opens the same windows. In a fight, a bag window you haven't opened
+    yet this session opens when combat ends.
     Turn all this off on AetherHub's Bags & Items page, and /pack still
     opens the combined window.
   - Click a section's title to fold or open it; it stays that way.
