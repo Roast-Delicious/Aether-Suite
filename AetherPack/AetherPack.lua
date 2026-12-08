@@ -1357,9 +1357,20 @@ function AetherPack_Layout()
     UpdateMoney()
     win.junkValue = junkValue
     win.sell:SetShown(win.atMerchant and junkValue > 0)
+    -- Tidy shows when something could go in the bag made for it (Dec 8)
+    local tidyN = (not InCombatLockdown() and AetherPack_TidyCount) and AetherPack_TidyCount() or 0
+    win.tidy:SetShown(tidyN > 0)
+    win.sell:ClearAllPoints(); win.tidy:ClearAllPoints()
+    if win.sell:IsShown() and win.tidy:IsShown() then
+        win.sell:SetPoint("BOTTOM", win, "BOTTOM", -42, 7)
+        win.tidy:SetPoint("BOTTOM", win, "BOTTOM", 42, 7)
+    else
+        win.sell:SetPoint("BOTTOM", win, "BOTTOM", 0, 7)
+        win.tidy:SetPoint("BOTTOM", win, "BOTTOM", 0, 7)
+    end
     UpdateBackpackCount(st)
     AetherPack_UpdateDeposit(st)
-    win:SetSize(width, -y + (win.sell:IsShown() and 34 or 10))
+    win:SetSize(width, -y + ((win.sell:IsShown() or win.tidy:IsShown()) and 34 or 10))
     AfterPackLayout()
 end
 
@@ -1666,6 +1677,20 @@ local function BuildWindow()
     end)
     win.sell:SetScript("OnLeave", function() GameTooltip:Hide() end)
     win.sell:Hide()
+    win.tidy = AetherButton(win, nil, true)
+    win.tidy:SetSize(76, 18)
+    win.tidy:SetPoint("BOTTOM", win, "BOTTOM", 0, 7)
+    win.tidy:SetText("Tidy")
+    win.tidy:SetScript("OnClick", function() if AetherPack_Tidy then AetherPack_Tidy() end end)
+    win.tidy:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        local n = AetherPack_TidyCount and AetherPack_TidyCount() or 0
+        GameTooltip:SetText("Tidy: " .. n .. (n == 1 and " item" or " items"), 1, 0.69, 0)
+        GameTooltip:AddLine("Moves things into free slots of the bags made for them: soul shards into soul bags, ammo into quivers and ammo pouches, crafting reagents into your reagent bag. Nothing else moves.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    win.tidy:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    win.tidy:Hide()
     BuildDeposit()
 
     win:SetScript("OnShow", function() AetherPack_Layout() end)
@@ -1888,16 +1913,66 @@ local function OnlyHolds(itemID)
     return nil
 end
 
-local function SmallestBag()
+-- What a bag item is, and how many slots it has (its tooltip says "14 Slot
+-- Soul Bag", "6 Slot Reagent Bag").
+local function BagItemFacts(bag, slot, itemID)
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local ok, _, _, _, _, _, classID, subID = pcall(instant, itemID)
+    local kind = "plain"
+    if ok and classID == 11 then kind = "ammo"
+    elseif ok and classID == 1 and subID == 1 then kind = "soul"
+    elseif ok and classID == 1 and subID == 11 then kind = "reagent"
+    elseif ok and classID == 1 and subID and subID > 0 then kind = "special" end
+    local size
+    local data = C_TooltipInfo and C_TooltipInfo.GetBagItem and select(2, pcall(C_TooltipInfo.GetBagItem, bag, slot))
+    if type(data) == "table" and type(data.lines) == "table" then
+        for _, line in ipairs(data.lines) do
+            local t = line and line.leftText
+            if type(t) == "string" and not IsSecret(t) then
+                local n = t:match("^(%d+) Slot")
+                if n then size = tonumber(n) end
+                if t:find("Reagent Bag", 1, true) then kind = "reagent" end
+            end
+        end
+    end
+    return kind, size
+end
+
+-- The equipped bag the new one should replace (user, Dec 8 14:49 and the
+-- 14:33 video): a reagent bag only fits the reagent slot; a soul bag goes
+-- there first when a reagent bag or a smaller soul bag sits in it, so the
+-- four regular slots stay for ordinary bags; otherwise a regular slot.
+-- Never the same bag, and never one at least as big (a Woolen Bag for a
+-- Woolen Bag was swapped before). Smallest first, fewest things on a tie.
+local function SwapTarget(newID, kind, size)
+    local function Equipped(bag)
+        local inv = InvSlot(bag)
+        return inv and GetInventoryItemID and GetInventoryItemID("player", inv) or nil
+    end
+    local function Better(bag)
+        local n = NumSlots(bag)
+        if n == 0 or Equipped(bag) == newID then return false end
+        return size == nil or n < size
+    end
+    if REAGENT_BAG and NumSlots(REAGENT_BAG) > 0 then
+        if kind == "reagent" then
+            if Better(REAGENT_BAG) or IsSoulBag(REAGENT_BAG) then return REAGENT_BAG, NumSlots(REAGENT_BAG), true end
+            return nil
+        end
+        if kind == "soul" and (IsReagentBag(REAGENT_BAG) or (IsSoulBag(REAGENT_BAG) and Better(REAGENT_BAG))) then
+            return REAGENT_BAG, NumSlots(REAGENT_BAG), true
+        end
+    elseif kind == "reagent" then
+        return nil
+    end
     local best, bestN, bestUsed
     for bag = 1, 4 do
-        local n = NumSlots(bag)
-        if n > 0 then
-            local used = #UsedSlots(bag)
+        if Better(bag) then
+            local n, used = NumSlots(bag), #UsedSlots(bag)
             if not best or n < bestN or (n == bestN and used < bestUsed) then best, bestN, bestUsed = bag, n, used end
         end
     end
-    return best, bestN
+    return best, bestN, false
 end
 
 local function ItemNameAt(bag, slot)
@@ -1942,20 +2017,124 @@ function AetherPack_OfferSwap(bag, slot)
     if swapping or InCombatLockdown() or BusyWindow() then return false end
     local name, id = ItemNameAt(bag, slot)
     if not id or not IsBagItem(id) then return false end
-    for b = 1, 4 do if NumSlots(b) == 0 then return false end end   -- a slot is free: the game puts it on
-    local target, n = SmallestBag()
-    if not target then return false end
+    local kind, size = BagItemFacts(bag, slot, id)
+    -- only when the game couldn't put it on: its slot(s) are taken
+    if kind == "reagent" then
+        if not (REAGENT_BAG and NumSlots(REAGENT_BAG) > 0) then return false end
+    else
+        for b = 1, 4 do if NumSlots(b) == 0 then return false end end
+        if kind == "soul" and REAGENT_BAG and NumSlots(REAGENT_BAG) == 0 then return false end
+    end
     C_Timer.After(0.2, function()                         -- still in its slot = the game couldn't put it on
         local _, _, _, _, _, now = SlotInfo(bag, slot)
         if now ~= id or (CursorHasItem and CursorHasItem()) or swapping then return end
+        local target, n, reagentSlot = SwapTarget(id, kind, size)
+        if not target then
+            SwapSay("None of your bags is smaller than " .. name .. ". To replace one anyway, drag " .. name .. " onto it on the bag bar.", true)
+            return
+        end
         local d = { bag = bag, slot = slot, id = id, target = target, oldName = BagName(target), newName = name }
-        local text = "All your bag slots are full.\n\nReplace " .. d.oldName .. " (" .. n .. " slots) with " .. name
-            .. "?\nIts things move to your other bags first."
+        local text = "Your bag slots are full.\n\nReplace " .. d.oldName .. " (" .. n .. " slots)"
+            .. (reagentSlot and " in the reagent slot" or "") .. " with " .. name
+            .. (size and (" (" .. size .. " slots)") or "") .. "?\nIts things move to your other bags first."
         local only = OnlyHolds(id)
+        if kind == "reagent" then only = "crafting reagents" end
         if only then text = text .. "\n\n" .. name .. " only holds " .. only .. "." end
         text = text .. "\n\nTo replace a different bag, drag " .. name .. " onto it on the bag bar."
         if SwapPopup() and StaticPopup_Show then StaticPopup_Show("AETHERPACK_SWAP_BAG", text, nil, d) end
     end)
+    return true
+end
+
+-- ==========================================
+-- TIDY (user, Dec 8 15:07: "the move shards option is great, but what about
+-- arrows, or reagents?")
+-- ==========================================
+-- Moves things from your ordinary bags into free slots of the bags made for
+-- them: soul shards into soul bags, ammo into quivers and ammo pouches,
+-- crafting reagents into the reagent bag, herbs and the like into their
+-- bags. Nothing comes out of those bags and nothing else moves. One item at
+-- a time, each checked, like the bag swap.
+local function TidyPlan()
+    local free = {}
+    for _, bag in ipairs(BAGS) do
+        if bag ~= 0 and NumSlots(bag) > 0 and (IsReagentBag(bag) or BagType(bag) ~= 0) then
+            for slot = 1, NumSlots(bag) do
+                if not SlotInfo(bag, slot) then free[#free + 1] = { bag = bag, slot = slot, reagent = IsReagentBag(bag) } end
+            end
+        end
+    end
+    local moves = {}
+    if #free == 0 then return moves end
+    local used = {}
+    for _, bag in ipairs(BAGS) do
+        if NumSlots(bag) > 0 and not (REAGENT_BAG and bag == REAGENT_BAG) and BagType(bag) == 0 then
+            for slot = 1, NumSlots(bag) do
+                local icon, _, locked, _, _, id = SlotInfo(bag, slot)
+                if icon and id and not locked and not IsBagItem(id) then
+                    for k, f in ipairs(free) do
+                        if not used[k] then
+                            local fits
+                            if f.reagent then fits = IsCraftingReagent(id) else fits = SpecialBagTakes(f.bag, id) end
+                            if fits then
+                                used[k] = true
+                                moves[#moves + 1] = { from = { bag = bag, slot = slot }, to = f, id = id }
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return moves
+end
+AetherPack_TidyCount = function() return #TidyPlan() end
+
+function AetherPack_Tidy()
+    if swapping then return false end
+    if InCombatLockdown() then SwapSay("Bags can't be tidied in combat.", true); return false end
+    local moves = TidyPlan()
+    if #moves == 0 then SwapSay("Nothing to tidy: everything is already in the bag made for it."); return false end
+    if CursorHasItem and CursorHasItem() then ClearCursor() end
+    swapping = true
+    local pick = C.PickupContainerItem or PickupContainerItem
+    local i, tries, done = 0, 0, 0
+    local function Finish(msg, bad)
+        swapping = false
+        if CursorHasItem and CursorHasItem() then ClearCursor() end
+        SwapSay(msg, bad)
+        if AetherPack_Layout then AetherPack_Layout() end
+    end
+    local function Step()
+        if InCombatLockdown() then Finish("Combat started: tidying stopped. Your items are safe.", true); return end
+        local m = moves[i]
+        if m then
+            local icon, _, locked, _, _, id = SlotInfo(m.to.bag, m.to.slot)
+            local landed = icon and id == m.id and not locked and not SlotInfo(m.from.bag, m.from.slot)
+            if not landed then
+                tries = tries + 1
+                if tries > 10 then
+                    if CursorHasItem and CursorHasItem() then ClearCursor() end
+                    tries = 0                                       -- skip it and go on
+                else
+                    C_Timer.After(SWAP_STEP, Step); return
+                end
+            else
+                done = done + 1
+            end
+        end
+        i, tries = i + 1, 0
+        m = moves[i]
+        if not m then
+            Finish(done == 1 and "Tidied 1 item into the bag made for it." or ("Tidied " .. done .. " items into the bags made for them."))
+            return
+        end
+        pick(m.from.bag, m.from.slot)
+        pick(m.to.bag, m.to.slot)
+        C_Timer.After(SWAP_STEP, Step)
+    end
+    Step()
     return true
 end
 
@@ -2509,6 +2688,8 @@ SlashCmdList["AETHERPACK"] = function(msg)
         if AetherPack_UpdatePulse then AetherPack_UpdatePulse() end
         AetherPack_Layout()
         print(PREFIX .. "settings back to their defaults (window spots kept).")
+    elseif cmd == "tidy" then
+        AetherPack_Tidy()
     elseif cmd == "lineup" then
         if arg == "on" or arg == "off" then
             db.bagLineup = (arg == "on")
@@ -2543,6 +2724,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print("  /pack replace on|off  open instead of Blizzard's bags")
         print("  /pack columns 6-16    icons per row")
         print("  /pack bagcols 4|5|6   icons per row in the one-bag windows")
+        print("  /pack tidy            move shards, ammo and reagents into the bags made for them")
         print("  /pack lineup          line the bag windows up beside the pack again")
         print("  /pack lineup on|off   bag windows line up by themselves, or stay where you drag each")
         print("  /pack count on|off    free bag slots on the backpack button")

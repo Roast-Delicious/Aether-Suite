@@ -4651,3 +4651,19 @@ changes).
   defaults reset both. Hub Bags & Items: check "Line up bag windows beside
   the pack", button Line Up Bag Windows, More: "Icons per row in bag
   windows" 4/5/6. tools/pack_bagwin_test.py (18). Suite: 3 old failures.
+- Dec 8 15:07-15:09 USER: move shards is great, "what about arrows, or
+  reagents?" -> Tidy; plus the right-click fix. "yep, let's boogie".
+- RELEASE AetherPack 1.12.0 + AetherHub 1.37.2 (Dec 8 15:55):
+  * Tidy: TidyPlan = items in plain bags (not the reagent slot, not bag
+    items, not locked-on-cursor) -> free slots of special bags
+    (SpecialBagTakes) or the reagent bag (IsCraftingReagent); stepwise moves
+    with a landed check (skips one that won't land). Button "Tidy" at the
+    pack's bottom (beside Sell junk) shown when TidyCount > 0, out of
+    combat; /pack tidy; Hub Bags & Items "Tidy Bags".
+  * Right-click: BagItemFacts (class/subclass: 1/1 soul, 1/11 reagent;
+    tooltip "N Slot", "Reagent Bag") + SwapTarget: reagent bag -> reagent
+    slot; soul bag -> reagent slot when a reagent bag or smaller soul bag
+    is in it; else the smallest regular bag that's a different item and
+    smaller than the new one (fewest things on a tie); none -> chat "None of
+    your bags is smaller than X". Popup names "in the reagent slot" and
+    both sizes. tools/pack_tidy_swapfix_test.py (16). Suite: 3 old.

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (15:30)
+Last updated: December 8, 2026 (15:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -110,8 +110,9 @@ AETHERHUB, TAB BY TAB
 
   Bags & Items
     Bags: Aether bags instead of Blizzard's, free slots on the backpack
-      button, the drop slot ("No swaps. Just drops."), Open Bags, lining
-      up bag windows beside the pack, and Line Up Bag Windows. More
+      button, the drop slot ("No swaps. Just drops."), Open Bags, Tidy
+      Bags, lining up bag windows beside the pack, and Line Up Bag
+      Windows. More
       options: icons per row in bag windows, when the drop slot's number
       pulses, icons per row, and window size.
     Item details when you hover bag and bank items: on or off. More
@@ -830,11 +831,21 @@ AetherPack - your bags, sorted into sections                    /pack
     new bag goes in and the old one lands in your bags. Not enough
     room: nothing moves, and chat says how many free slots you need.
     Not in combat.
-    With every bag slot full, you can also right-click the new bag in
-    AetherPack: it asks to replace your smallest bag (the one with the
-    fewest things in it, on a tie), and says so when the new bag only
-    holds soul shards or ammo. Not at a vendor, the bank, the mailbox,
-    a trade, or the auction house.
+    With your bag slots full, you can also right-click the new bag in
+    AetherPack. It asks to replace the right one: a reagent bag goes in
+    the reagent slot; a soul bag goes there too when a reagent bag (or a
+    smaller soul bag) sits in it, so your four regular slots stay for
+    ordinary bags; anything else replaces your smallest regular bag (the
+    one with the fewest things in it, on a tie). It never offers the same
+    bag or one at least as big; if none is smaller, chat says so. It says
+    when the new bag only holds soul shards, ammo, or crafting reagents.
+    Not at a vendor, the bank, the mailbox, a trade, or the auction house.
+  - Tidy: when something in your ordinary bags could go in a bag made for
+    it, a Tidy button shows at the bottom of the pack (also Tidy Bags on
+    Bags & Items, or /pack tidy). It moves soul shards into soul bags,
+    ammo into quivers and ammo pouches, crafting reagents into your
+    reagent bag, and the like, into free slots only. Nothing comes out of
+    those bags and nothing else moves.
   - What's left, as short colored words beside the deposit slot's
     lettering (under it in a narrow window). Hover a line for the full
     numbers.
