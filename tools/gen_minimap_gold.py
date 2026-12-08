@@ -13,7 +13,7 @@
 # Same geometry as the ring: textures span +-K map radii, centered.
 import math, struct, numpy as np
 from PIL import Image, ImageDraw
-MEDIA = '/home/claude/Aether-Suite/AetherHub/Media/'
+MEDIA = '/home/claude/aether-suite/AetherHub/Media/'
 GOLD = (255, 176, 0)
 
 def write(n, a):          # a: HxWx4 uint8, top-left origin

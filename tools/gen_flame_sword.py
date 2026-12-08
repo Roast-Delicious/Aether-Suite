@@ -6,7 +6,7 @@
 # mm_sword_silver.tga (silver, user Dec 1 18:55), 1024x1024 each.
 import struct, importlib.util, numpy as np
 from PIL import Image
-R = '/home/claude/Aether-Suite/'
+R = '/home/claude/aether-suite/'
 spec = importlib.util.spec_from_file_location('fs', R + 'mock/flame_sword.py'); fs = importlib.util.module_from_spec(spec); spec.loader.exec_module(fs)
 FW, FH, COLS, ROWS, N = 160, 240, 6, 4, 24
 import numpy as np
