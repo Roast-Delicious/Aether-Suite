@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (05:15)
+Last updated: December 8, 2026 (05:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -777,7 +777,11 @@ AetherPack - your bags, sorted into sections                    /pack
     marks on|off.
   - Hover an item to see what its marks mean: a short line for each,
     like "Navy band: soulbound" or "Gray check: you already know
-    this". Hub: Bags & Items, or /pack marktips on|off.
+    this". The map's zone level axes ("Green: your level range"),
+    quest shields (what the numbers are) and the quest tracker's
+    icons (dots, ?, check, gold glow, and what a click does) explain
+    themselves the same way. One switch for all: Hub, Bags & Items,
+    "Explain marks in tooltips".
   - The Ammo heading names what you shoot and how many you carry, with
     what to buy on the right: "Arrows: 1,240 ... buy 9 stacks to fill"
     (Bullets with a gun or an ammo pouch; "quiver full" in green when

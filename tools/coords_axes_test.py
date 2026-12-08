@@ -37,6 +37,7 @@ if n == 1:
     lines = list(L.eval('LINES').values())
     check(lines[0] == "Thousand Needles" and "Levels 24–35" in lines[1] and "you: 30" in lines[1], "hover: zone, then range and your level: %s" % lines)
     check(L.eval('Axes()[1]:GetWidth()') == 20, "20 px (A2 size)")
+    check(lines[2] == "Green: your level range", "hover says what the green means (Dec 8): %s" % lines[2:])
 for lvl, kind in ((40, 'gray'), (35, 'green'), (24, 'green'), (23, 'gold'), (20, 'gold'), (19, 'red'), (1, 'red')):
     got = L.eval('AetherCoords_AxeKind(24, 35, %d)' % lvl)
     check(got == kind, "level %d for 24-35: %s (%s)" % (lvl, kind, got))

@@ -134,6 +134,12 @@ expect("Ready for turn-in -> Aether Blue", col('B1.usedLines[1].Text.color'), (0
 expect("objective line stays light gray", col('B2.usedLines[1].Text.color'), (0.8, 0.8, 0.8))
 expect("complete quest icon shows ?", (L.eval('AetherLedger_TrackerIconFor(B1.poiButton).mark.shown'), L.eval('AetherLedger_TrackerIconFor(B1.poiButton).dots.shown')), (True, False))
 expect("in-progress icon shows dots", (L.eval('AetherLedger_TrackerIconFor(B2.poiButton).mark.shown'), L.eval('AetherLedger_TrackerIconFor(B2.poiButton).dots.shown')), (False, True))
+il2 = lambda b: [t for t in (L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(%s.poiButton))' % b) or {}).values()]
+expect("ready icon explained (Dec 8)", il2("B1"), ["|cffffb000?:|r ready to turn in", "Click: directions to the turn-in"])
+expect("in-progress, followed icon explained", il2("B2"), ["|cffffb000Dots:|r in progress", "|cffffb000Gold glow:|r the quest you're following", "Click: directions to the quest's area"])
+L.execute('AetherHubDB = { markTips = false }')
+expect("switched off: no lines", L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(B1.poiButton))'), None)
+L.execute('AetherHubDB = nil')
 expect("followed quest's icon glows", (L.eval('AetherLedger_TrackerIconFor(B2.poiButton).glow.shown'), L.eval('AetherLedger_TrackerIconFor(B1.poiButton).glow.shown')), (True, False))
 expect("icon overlay takes no clicks", L.eval('AetherLedger_TrackerIconFor(B1.poiButton).mouse'), False)
 expect("icon overlay hangs off the block, not the animated button (no giant pop)",
@@ -184,6 +190,9 @@ expect("...without adding the zone twice", L.eval('B1.usedLines[1].Text.text'), 
 expect("hand-in elsewhere: blue check instead of the ?", (L.eval('AetherLedger_TrackerIconFor(B1.poiButton).check.shown'), L.eval('AetherLedger_TrackerIconFor(B1.poiButton).mark.shown')), (True, False))
 div = L.eval('(function() for _,o in ipairs(B1.kids or {}) do if o.texture and tostring(o.texture):find("trk_line") then return o end end end)()')
 expect("a gold divider line sits on the first hand-in quest", div is not None, True)
+# Dec 8: pointing at an icon says what it shows and what a click does
+il = lambda b: [t for t in (L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(%s.poiButton))' % b) or {}).values()]
+expect("handed in elsewhere: check explained", il("B1")[0], "|cffffb000Check:|r ready, turned in in another zone")
 L.execute('AetherLedger_Tracker = { ElsewhereZone = function() end }; QuestObjectiveTracker:Update()')
 expect("no hand-ins elsewhere: divider hidden", div.shown if div is not None else None, False)
 expect("...and the ? is back", (L.eval('AetherLedger_TrackerIconFor(B1.poiButton).check.shown'), L.eval('AetherLedger_TrackerIconFor(B1.poiButton).mark.shown')), (False, True))
