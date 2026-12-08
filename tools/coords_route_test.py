@@ -53,7 +53,7 @@ if mm == 1:
     d = math.hypot(pt[4], pt[5])
     check(abs(d - (70 - 17 / 2)) < 0.6, "far away: on the rim (%.1f from the center)" % d)
 # player standing close: inside the map, not on the rim
-L.execute('PLAYER.x, PLAYER.y = 0.215, 0.30; Tick()')
+L.execute('PLAYER.x, PLAYER.y = 0.23, 0.30; Tick()   -- 60 yards: close, but past the 40-yard hub arrival (Coords 1.8.0)')
 pt = L.eval('RPins(Minimap)[1].point'); d = math.hypot(pt[4], pt[5])
 check(d < 40, "close by: inside the minimap (%.1f from the center)" % d)
 # right-click removes a marker (user, Nov 30 20:15), and it stays off when Ledger plans again

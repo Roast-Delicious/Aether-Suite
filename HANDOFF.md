@@ -4728,3 +4728,24 @@ changes).
   hover "Hi! I'm Bobby...". Tests: hub_wisp_test +4, hub_search_legend +1.
   Suite 125/125. NEXT (user 16:12): badges like R for the other special
   bags (ammo, soul shards, herbs, ...) -> mockup first.
+- Dec 8 16:12-16:16 USER: badges like R for every special bag; mockup
+  (mock/bag_badges.py: A letters, B tiny pictures, C corner tag). Picked
+  A: "yep, A and boogie".
+- RELEASE AetherPack 1.12.1, AetherHub 1.40.1 (Dec 8 16:50): BAG_KINDS +
+  BagKind(bag) in AetherPack (reagent slot -> R; else BagType family bits:
+  1/2 A, 4 S, 8 L, 16 I, 32 H, 64 E, 128 T, 512 J, 1024 M). b.aetherR is
+  now the generic bag badge (texture by kind; b.aetherBagKind); shown only
+  with db.marks on. Tooltip line "<letter>: in your <bag>" replaces the
+  fixed reagent line (also under marks). A known recipe's check moves to
+  the bottom left when a badge shows. Art: tools/gen_pack_rbadge.py now
+  writes pack_rbadge (unchanged pixels) + pack_badge_{s,a,h,e,t,l,m,j,i}
+  (NEW TGAs: full game restart). Hub: switch "Mark soulbound, can't-use,
+  locked, and special-bag items", Legend row "Other letters".
+  * Test sweep found 4 tests printing FAIL but exiting 0 (the old loop
+    only read exit codes): hub_pages/hub_fold (devTools now off by
+    default; renamed tracker-tooltip switch; Chat text size also on Start;
+    Bags 15 controls), minimap_a (Bobby, search box), coords_route (test
+    player stood inside the 40-yard hub arrival from Coords 1.8.0). All
+    test-side; fixed. Run the suite with a FAIL grep:
+    `if ! python3 $t >o 2>&1 || grep -q "^FAIL" o`.
+  * New: pack_bagbadge_test (15). Suite 126/126.

@@ -1102,10 +1102,10 @@ BUILDERS.Bags = function(p)
             function() return db().locks ~= false end,
             function(v) Run("AETHERPACK", "lock " .. (v and "on" or "off")) end, nil, nil, nil,
             "Locked items get a gold padlock. At a vendor they can't be sold by a click, a drag, or Sell junk. Alt-click again to unlock.")
-        AddCheck(p, "Mark soulbound, can't-use and locked items",
+        AddCheck(p, "Mark soulbound, can't-use, locked, and special-bag items",
             function() return db().marks ~= false end,
             function(v) Run("AETHERPACK", "marks " .. (v and "on" or "off")) end, nil, nil, nil,
-            "Soulbound: a thin blue line just inside the frame. Can't use: the art tinted red. Locked: a soft gold wash.")
+            "Soulbound: a thin blue line just inside the frame. Can't use: the art tinted red. Locked: a soft gold wash. In a special bag: a gold letter, top right (R reagent, S soul, A quiver or ammo pouch, H herb, E enchanting, and so on).")
         AddCheck(p, "Explain marks in tooltips (bags, map, quest tracker)",
             function() return db().markTips ~= false end,
             function(v)
@@ -1415,6 +1415,10 @@ BUILDERS.Legend = function(p)
         Slot(f, T, C, SILVER)
         local r = T("OVERLAY", 7, LEG_MEDIA .. "pack_rbadge"); r:SetSize(14, 14); r:SetPoint("TOPRIGHT", -1, -1)
     end, "|cffffb000R:|r it's in your reagent bag.")
+    LegendRow(p, function(f, T, C)
+        Slot(f, T, C, SILVER)
+        local r = T("OVERLAY", 7, LEG_MEDIA .. "pack_badge_s"); r:SetSize(14, 14); r:SetPoint("TOPRIGHT", -1, -1)
+    end, "|cffffb000Other letters:|r the special bag it's in. |cffffb000S|r soul bag, |cffffb000A|r quiver or ammo pouch, |cffffb000H|r herb bag, |cffffb000E|r enchanting bag, |cffffb000M|r mining bag, |cffffb000T|r engineering toolbox, |cffffb000L|r leatherworking bag, |cffffb000J|r gem bag, and |cffffb000I|r inscription bag.")
     LegendRow(p, function(f, T, C)
         Slot(f, T, C, SILVER)
         local k = T("OVERLAY", 7, LEG_MEDIA .. "pack_knownbadge"); k:SetSize(14, 14); k:SetPoint("TOPRIGHT", -1, -1)

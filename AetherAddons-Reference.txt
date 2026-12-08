@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (16:35)
+Last updated: December 8, 2026 (16:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -832,9 +832,14 @@ AetherPack - your bags, sorted into sections                    /pack
     ... room for 18 more" (your soul bag's room when it fills first,
     "soul bag full", or "at the 32 cap" in green). The heading stays
     when you run out ("Arrows: 0 ... buy 12 stacks to fill").
-  - Items in your reagent bag show a small gold R in a navy circle
-    (top right). They stay in their sections; the R tells you that
-    throwing one out won't free a regular bag slot.
+  - Items in a special bag show a small gold letter in a navy circle
+    (top right): R reagent bag, S soul bag, A quiver or ammo pouch,
+    H herb bag, E enchanting bag, M mining bag, T engineering toolbox,
+    L leatherworking bag, J gem bag, and I inscription bag. They stay
+    in their sections; the letter tells you that throwing one out
+    won't free a regular bag slot. A known recipe's check moves to the
+    bottom left when a letter is there. The letters follow the marks
+    switch (Hub, Bags & Items, or /pack marks on|off).
   - The window opens by itself at a vendor (and stays open).
   - Locked items: Alt-click an item to lock it (or unlock it). It gets
     a small gold padlock, top left. At a vendor a locked item can't be
