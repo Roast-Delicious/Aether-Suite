@@ -4532,3 +4532,14 @@ changes).
   serial (Oxford) comma in all user-facing text (Hub, tooltips, chat
   lines, docs) from now on. Start here mockup text fixed. Existing strings
   get it when touched (or in the Hub wording pass, option A).
+- RELEASE AetherHub 1.36.0 (Dec 8 08:51 "Go go go"): Start here page. PAGES
+  gets { key = "Start" } first; hubDB (per character) .startSeen makes
+  the first window build open Start once, older characters included;
+  later opens go to lastPage.
+  BUILDERS.Start: copy band (AetherHub_Copy List/Who/Start, shared
+  copyFromSel with Help & Debug) or the welcome line when there is no
+  other setup; Your bars: Open Edit Mode + Align Bars...; fade-bars, frame
+  size, and chat size sliders; meter, coordinates, and AetherPack checks
+  (same slash commands as their pages); AddPageLink lines for all 8 pages
+  (blue name, opens the page). New tools/hub_start_test.py (18 checks).
+  Reference "Start here" section, README intro. Serial commas throughout.

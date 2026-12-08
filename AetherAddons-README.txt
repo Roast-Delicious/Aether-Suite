@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 8, 2026 (08:15)
+Last updated: December 8, 2026 (08:55)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -10,11 +10,13 @@ a fitted chat, new unit frames, macros made from your spells, and an
 Aether look for Blizzard's windows.
 
 You only need to remember one command: /hub. It opens AetherHub, where
-every setting lives.
+every setting lives. The first time on each character it opens to Start
+here: copy a setup you already made, the settings most people change,
+and a link to every other page.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.35.11   The settings window. The other addons
+  AetherHub          1.36.0    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.13   Damage and healing meter
   AetherBars         1.16.3    Clean action bars, a cooldown glow, and
