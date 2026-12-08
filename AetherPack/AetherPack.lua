@@ -83,6 +83,7 @@ local DEFAULTS = {
     deposit = true,     -- the "No swaps. Just drops." slot
     depositPulse = "item",   -- its number pulses: "item" (while you hold one), "always" or "off"
     locks = true,       -- Alt-click locks an item so it can't be sold (Dec 7)
+    marks = true,       -- soulbound band, can't-use tint, locked wash (Dec 8)
     locked = {},        -- item ID -> true (account-wide)
 }
 
@@ -683,6 +684,8 @@ local function TipLines(bag, slot)
             for _, l in ipairs(data.lines) do
                 local c = l.leftColor
                 lines[#lines + 1] = { text = l.leftText, r = c and c.r, g = c and c.g, b = c and c.b }
+                local rc = l.rightColor
+                if l.rightText then lines[#lines + 1] = { text = l.rightText, r = rc and rc.r, g = rc and rc.g, b = rc and rc.b, right = true } end
             end
             return lines
         end
@@ -699,28 +702,58 @@ local function TipLines(bag, slot)
             local r, g, b = fs:GetTextColor()
             lines[#lines + 1] = { text = fs:GetText(), r = r, g = g, b = b }
         end
+        local rs = _G["AetherPackScanTipTextRight" .. i]
+        if rs and rs:IsShown() then
+            local r, g, b = rs:GetTextColor()
+            lines[#lines + 1] = { text = rs:GetText(), r = r, g = g, b = b, right = true }
+        end
     end
     scanTip:Hide()
     return lines
 end
 local function IsRed(l) return l.r and l.r > 0.9 and (l.g or 1) < 0.3 and (l.b or 1) < 0.3 end
 local function Plain(v) return type(v) == "string" and not IsSecret(v) end
--- "known", or the skill it needs ("125"), or nil.
-local function RecipeState(bag, slot)
+-- What an item's tooltip says (Dec 8): recipe = "known" / the skill it
+-- needs ("125") / nil; bound = Soulbound; unusable = any red requirement
+-- line (level, class, armor or weapon type, skill) on an item that isn't a
+-- recipe. Kept per slot and item until the bags, your level or skills change
+-- (tooltips aren't read on every refresh).
+local factCache = {}
+local function ClearFacts() factCache = {} end
+local function ItemFacts(bag, slot, link)
+    local key = bag .. ":" .. slot .. ":" .. tostring(link)
+    local f = factCache[key]
+    if f then return f end
+    f = {}
     local known = ITEM_SPELL_KNOWN or "Already known"
+    local bound = ITEM_SOULBOUND or "Soulbound"
     for _, l in ipairs(TipLines(bag, slot)) do
         local t = l.text
         if Plain(t) then
-            if t == known then return "known" end
-            if IsRed(l) then
+            if t == known then f.recipe = "known"
+            elseif t == bound then f.bound = true
+            elseif IsRed(l) then
+                f.red = true
                 local level = t:match("%((%d+)%)")
-                if level and t:find("^" .. (REQUIRES_LABEL or "Requires")) then return level end
+                if level and t:find("^" .. (REQUIRES_LABEL or "Requires")) and not f.recipe then f.recipe = level end
             end
         end
     end
-    return nil
+    -- the game's own answer, where it has one
+    if C_Item and C_Item.IsBound and ItemLocation and ItemLocation.CreateFromBagAndSlot then
+        local ok, v = pcall(function() return C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(bag, slot)) end)
+        if ok and type(v) == "boolean" and not IsSecret(v) then f.bound = v end
+    end
+    factCache[key] = f
+    return f
+end
+-- "known", or the skill it needs ("125"), or nil.
+local function RecipeState(bag, slot)
+    local _, _, _, _, link = SlotInfo(bag, slot)
+    return ItemFacts(bag, slot, link).recipe
 end
 AetherPack_RecipeState = RecipeState
+AetherPack_ClearFacts = ClearFacts
 
 local function UpdateRecipe(b, bag, slot, icon, itemID)
     local isRecipe = icon ~= nil and ItemClass(itemID) == 9
@@ -747,6 +780,56 @@ local function UpdateRecipe(b, bag, slot, icon, itemID)
     end
     local tex = b.icon or b.Icon
     if type(tex) == "table" and tex.SetAlpha then tex:SetAlpha(state == "known" and 0.45 or 1) end
+end
+
+-- ==========================================
+-- SOULBOUND, CAN'T USE, LOCKED (user, Dec 8 04:30-04:46: mockups
+-- mock/pack_bound.py A and mock/pack_lockshade.py L1)
+-- ==========================================
+-- Soulbound: a navy band inside the quality frame (over its faint inner
+-- line; the quality color stays outside). Can't use: the art tinted red.
+-- Locked (Alt-click): a soft gold wash over the art, under the padlock.
+-- Switch: db.marks (Hub, Bags & Items; /pack marks on|off).
+local NAVY_BAND = { 0.133, 0.282, 0.549 }
+local function MarkBits(b)
+    if b.aetherBand then return end
+    b.aetherBand = {}
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local t = b:CreateTexture(nil, "OVERLAY", nil, 1)
+        t:SetColorTexture(NAVY_BAND[1], NAVY_BAND[2], NAVY_BAND[3], 1)
+        if side == "TOP" or side == "BOTTOM" then
+            local dy = side == "TOP" and -1 or 1
+            t:SetPoint(side .. "LEFT", b, side .. "LEFT", 1, dy); t:SetPoint(side .. "RIGHT", b, side .. "RIGHT", -1, dy); t:SetHeight(2.5)
+        else
+            local dx = side == "LEFT" and 1 or -1
+            t:SetPoint("TOP" .. side, b, "TOP" .. side, dx, -1); t:SetPoint("BOTTOM" .. side, b, "BOTTOM" .. side, dx, 1); t:SetWidth(2.5)
+        end
+        t:Hide()
+        b.aetherBand[#b.aetherBand + 1] = t
+    end
+    local w = b:CreateTexture(nil, "ARTWORK", nil, 1)       -- over the art, under the count and the frame
+    w:SetColorTexture(1, 0.69, 0, 0.22)                     -- Aether gold, soft
+    w:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1); w:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 1)
+    w:Hide()
+    b.aetherWash = w
+end
+
+local function UpdateMarks(b, bag, slot, icon, itemID, link)
+    local on = db and db.marks ~= false
+    local facts = (on and icon) and ItemFacts(bag, slot, link) or {}
+    local isRecipe = icon ~= nil and ItemClass(itemID) == 9
+    local bound = facts.bound and true or false
+    local unusable = (facts.red and not isRecipe) and true or false
+    local lockedByYou = on and icon ~= nil and Locked(itemID)
+    if bound or lockedByYou or b.aetherBand then MarkBits(b) end
+    if b.aetherBand then
+        for _, t in ipairs(b.aetherBand) do t:SetShown(bound) end
+        b.aetherWash:SetShown(lockedByYou)
+    end
+    local tex = b.icon or b.Icon
+    if type(tex) == "table" and tex.SetVertexColor then
+        if unusable then tex:SetVertexColor(1, 0.35, 0.35) else tex:SetVertexColor(1, 1, 1) end
+    end
 end
 
 local function UpdateButton(b, bag, slot, noSearch)
@@ -803,6 +886,7 @@ local function UpdateButton(b, bag, slot, noSearch)
     if b.aetherR then b.aetherR:SetShown(inReagentBag) end
     UpdateLock(b, bag, slot, icon, itemID)
     UpdateRecipe(b, bag, slot, icon, itemID)
+    UpdateMarks(b, bag, slot, icon, itemID, link)
     -- Search: dim what doesn't match.
     local match = noSearch or searchText == "" or (link and ItemName(link):lower():find(searchText, 1, true))
     b:SetAlpha(match and 1 or 0.25)
@@ -1923,7 +2007,7 @@ for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "BAG_UPDATE_DELAYED", "
     "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "MERCHANT_SHOW", "MERCHANT_CLOSED", "PLAYER_REGEN_ENABLED",
     "QUEST_LOG_UPDATE", "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED",
     -- Dec 8: a recipe learned or a skill raised changes the recipe marks
-    "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED" }) do
+    "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED", "PLAYER_LEVEL_UP" }) do
     pcall(events.RegisterEvent, events, event)
 end
 -- Picking up or putting down an item starts or stops the deposit slot's pulse
@@ -1989,12 +2073,14 @@ events:SetScript("OnEvent", function(_, event, arg1)
             if w.openAfterCombat then w.openAfterCombat = nil; w:Show() end
         end)
     elseif event == "ITEM_LOCK_CHANGED" or event == "BAG_UPDATE_COOLDOWN" then
+        -- (tooltips aren't read again for these: see ItemFacts)
         if win:IsShown() then RefreshButtons() end
         ForEachBagWindow(function(w) if w:IsShown() then RefreshBagWindow(w) end end)
     elseif event == "PLAYER_MONEY" then
         UpdateMoney()
     else
         if event == "BAG_UPDATE_DELAYED" then UpdateBackpackCount() end   -- even with the window closed
+        if event ~= "QUEST_LOG_UPDATE" then ClearFacts() end           -- bags, level, skills or gear changed
         LayoutSoon()
     end
 end)
@@ -2008,6 +2094,10 @@ SlashCmdList["AETHERPACK"] = function(msg)
     local cmd, arg = strlower(strtrim(msg or "")):match("^(%S*)%s*(.-)$")
     if cmd == "" then
         Toggle()
+    elseif cmd == "marks" then
+        db.marks = (arg == "on") or (arg ~= "off" and db.marks == false)
+        print(PREFIX .. "soulbound, can't-use and locked marks: " .. (db.marks and "|cff33dd66on|r" or "|cffff5555off|r"))
+        ClearFacts(); RefreshAll(); LayoutSoon()
     elseif cmd == "lock" or cmd == "locks" or cmd == "unlockall" then
         -- Dec 7: locked items
         if cmd == "unlockall" then
@@ -2054,7 +2144,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print(PREFIX .. "free slots on the backpack button: " .. (db.backpackCount and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "defaults" then
         -- settings back to how they started; where the windows sit and folded sections are kept
-        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks" }) do db[k] = DEFAULTS[k] end
+        for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks", "marks" }) do db[k] = DEFAULTS[k] end
         -- (your locked items stay locked)
         if win then win:SetScale(db.scale) end
         ForEachBagWindow(function(w) w:SetScale(db.scale) end)
@@ -2076,6 +2166,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         print("  /pack columns 6-16    icons per row")
         print("  /pack count on|off    free bag slots on the backpack button")
         print("  /pack deposit on|off  the No swaps. Just drops. slot")
+        print("  /pack marks on|off    soulbound band, can't-use red, locked gold wash")
         print("  /pack locks           list locked items (Alt-click an item to lock or unlock it)")
         print("  /pack lock on|off     Alt-click locks items so they can't be sold")
         print("  /pack unlockall       unlock every item")
