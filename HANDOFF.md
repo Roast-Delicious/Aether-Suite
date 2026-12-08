@@ -4626,3 +4626,5 @@ changes).
   Fix on branch fix-soulbag-type: SpecialBagTakes returns false for
   containers (classID 1 or 11). pack_soulbag_type_test +2 (fail on the
   old code). Suite: the 3 old failures.
+- RELEASE AetherPack 1.10.3 (Dec 8 14:28 "let's give it a go"): fix-soulbag-type
+  merged. He'll try equipping the second Small Soul Pouch.
