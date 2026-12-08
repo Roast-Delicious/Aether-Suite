@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (16:00)
+Last updated: December 8, 2026 (16:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -13,6 +13,13 @@ the Hub: click it to open them.
 
 AETHERHUB, TAB BY TAB
 ---------------------
+  Search (the field at the top of the sidebar, or /hub find <words>)
+    Type part of a setting's name: the page shows every setting that
+      matches, by name first, then by its hover text, each with the
+      page it's on. Click one: that page opens (its More options too, if
+      it's folded), scrolls to it, and it flashes gold for a moment.
+      Clear the field (or Esc) to go back.
+
   Start here
     The page each character sees the first time it opens the Hub (after
       that, the Hub opens to the last page you used).
@@ -133,11 +140,19 @@ AETHERHUB, TAB BY TAB
       with, Restore Aether Default Settings..., your Edit Mode layout
       as text.
     Versions: every addon's version.
-    Developer tools: learned NPCs, quests and recipes (with Clear
-      buttons), every addon's report, Check Memory, Show Window Dump,
-      the mail animations, ItemID's explain-as-you-hover.
+    Developer tools (only with "Show developer tools" on, at the bottom
+      of the page; off to start): learned NPCs, quests and recipes (with
+      Clear buttons), every addon's report, Check Memory, Show Window
+      Dump, the mail animations, ItemID's explain-as-you-hover.
     Output: a box you can copy from (click in it, Ctrl+A, Ctrl+C), and
       Copy Full Report.
+
+  Legend (/hub legend)
+    Every mark in the suite with its real picture and what it means:
+      bag marks (quality frames, the soulbound line, the red tint, the
+      padlock, R, the recipe check and red number), the map's zone axes
+      and quest shields, the quest tracker's icons and glow, and the PvP
+      swords.
 
   Always at the bottom: Move Frames & Meter and Reset Positions.... Every
   settings tab ends with Restore Defaults..., which puts that tab's

@@ -1328,6 +1328,123 @@ end
 
 -- Copy from: the pick survives a rebuild of the page (Save / Delete redo it).
 
+-- ==========================================
+-- LEGEND (user, Dec 8 15:44, look F1): every mark in the suite, with its
+-- real picture and one line on what it means.
+-- ==========================================
+local LEG_MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
+local LEG_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+local function LegendRow(p, draw, text)
+    local f = CreateFrame("Frame", nil, p)
+    f:SetPoint("TOPLEFT", p, "TOPLEFT", 8, p.y)
+    f:SetSize(34, 34)
+    local function T(layer, sub, file, r, g, b, a)
+        local t = f:CreateTexture(nil, layer, nil, sub)
+        if file then t:SetTexture(file) end
+        if r then t:SetVertexColor(r, g, b, a or 1) end
+        return t
+    end
+    local function Color(layer, sub, r, g, b, a)
+        local t = f:CreateTexture(nil, layer, nil, sub)
+        t:SetColorTexture(r, g, b, a or 1)
+        return t
+    end
+    draw(f, T, Color)
+    local fs = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    fs:SetPoint("LEFT", f, "RIGHT", 14, 0)
+    fs:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+    fs:SetJustifyH("LEFT")
+    fs:SetText(text)
+    p.legendRows = (p.legendRows or 0) + 1
+    p.y = p.y - 42
+end
+-- a bag slot: the icon, with a frame of lines (outer color, inner line color)
+local function Slot(f, T, Color, outer, inner, tint)
+    local icon = T("ARTWORK", 0, LEG_ICON)
+    icon:SetAllPoints(); icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    if tint then icon:SetVertexColor(tint[1], tint[2], tint[3]) end
+    local function Box(inset, r, g, b, a)
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local t = Color("OVERLAY", 6, r, g, b, a)
+            if side == "TOP" or side == "BOTTOM" then
+                t:SetPoint(side .. "LEFT", f, side .. "LEFT", inset, side == "TOP" and -inset or inset)
+                t:SetPoint(side .. "RIGHT", f, side .. "RIGHT", -inset, side == "TOP" and -inset or inset); t:SetHeight(1)
+            else
+                t:SetPoint("TOP" .. side, f, "TOP" .. side, side == "LEFT" and inset or -inset, -inset)
+                t:SetPoint("BOTTOM" .. side, f, "BOTTOM" .. side, side == "LEFT" and inset or -inset, inset); t:SetWidth(1)
+            end
+        end
+    end
+    Box(0, outer[1], outer[2], outer[3], 1)
+    if inner then Box(1, 0.03, 0.04, 0.06, 1); Box(2, inner[1], inner[2], inner[3], 1) end
+end
+local SILVER, AETHER_BLUE = { 0.78, 0.8, 0.84 }, { 0.3, 0.65, 1 }
+local function TrackerIcon(f, T, mark)
+    local d = T("ARTWORK", 0, LEG_MEDIA .. "trk_disc", 0.043, 0.075, 0.137, 0.96); d:SetSize(26, 26); d:SetPoint("CENTER")
+    local r = T("ARTWORK", 1, LEG_MEDIA .. "trk_ring", 1, 0.69, 0); r:SetSize(26, 26); r:SetPoint("CENTER")
+    if mark == "?" then
+        local q = f:CreateFontString(nil, "OVERLAY", "AetherFontNormal"); q:SetPoint("CENTER", 0.5, 0); q:SetText("?")
+    else
+        local m = T("OVERLAY", 2, LEG_MEDIA .. mark, mark == "trk_dots" and 1 or 1, mark == "trk_dots" and 1 or 0.69, mark == "trk_dots" and 1 or 0)
+        m:SetSize(26, 26); m:SetPoint("CENTER")
+    end
+end
+
+BUILDERS.Legend = function(p)
+    AddBand(p, "Bags (AetherPack)")
+    LegendRow(p, function(f, T, C) Slot(f, T, C, SILVER) end, "Silver frame: a plain item. |cff1eff00Green|r, |cff0070ddblue|r, and |cffa335eepurple|r frames: its quality.")
+    LegendRow(p, function(f, T, C) Slot(f, T, C, SILVER, AETHER_BLUE) end, "|cff4da6ffBlue inner line:|r soulbound.")
+    LegendRow(p, function(f, T, C) Slot(f, T, C, SILVER, nil, { 1, 0.35, 0.35 }) end, "|cffff5959Red tint:|r you can't use it yet.")
+    LegendRow(p, function(f, T, C)
+        Slot(f, T, C, SILVER)
+        local w = C("OVERLAY", 1, 1, 0.69, 0, 0.22); w:SetAllPoints()
+        local l = T("OVERLAY", 7, LEG_MEDIA .. "pack_lockbadge"); l:SetSize(14, 14); l:SetPoint("TOPLEFT", 1, -1)
+    end, "|cffffb000Gold padlock and wash:|r locked, so it can't be sold. Alt-click to lock or unlock.")
+    LegendRow(p, function(f, T, C)
+        Slot(f, T, C, SILVER)
+        local r = T("OVERLAY", 7, LEG_MEDIA .. "pack_rbadge"); r:SetSize(14, 14); r:SetPoint("TOPRIGHT", -1, -1)
+    end, "|cffffb000R:|r it's in your reagent bag.")
+    LegendRow(p, function(f, T, C)
+        Slot(f, T, C, SILVER)
+        local k = T("OVERLAY", 7, LEG_MEDIA .. "pack_knownbadge"); k:SetSize(14, 14); k:SetPoint("TOPRIGHT", -1, -1)
+    end, "|cffaab0bbCheck:|r a recipe or book you already know.")
+    LegendRow(p, function(f, T, C)
+        Slot(f, T, C, SILVER)
+        local n = f:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall"); n:SetPoint("BOTTOMRIGHT", -2, 2)
+        n:SetText("|cffff5959125|r")
+    end, "|cffff5959Red number:|r the skill you need to learn that recipe.")
+
+    AddBand(p, "Maps (AetherCoords)")
+    for _, a in ipairs({ { "gray", "|cff9d9d9dGray axe:|r a zone you've outleveled." }, { "green", "|cff1eff00Green axe:|r a zone in your level range." },
+                         { "gold", "|cffffb000Gold axe:|r a zone that starts 1-4 levels above you." }, { "red", "|cffff5959Red axe:|r a zone that starts 5 or more levels above you." } }) do
+        LegendRow(p, function(f, T) local t = T("ARTWORK", 0, LEG_MEDIA .. "zl_axe_" .. a[1]); t:SetSize(28, 28); t:SetPoint("CENTER") end, a[2])
+    end
+    LegendRow(p, function(f, T)
+        local t = T("ARTWORK", 0, LEG_MEDIA .. "mq_shield"); t:SetSize(30, 32); t:SetPoint("CENTER")
+    end, "Quest shield on a zone: |cffffb000gold|r number, ready to turn in; |cff4da6ffblue|r, in progress; white, quests you can pick up there.")
+
+    AddBand(p, "Quest tracker (AetherLedger)")
+    LegendRow(p, function(f, T) TrackerIcon(f, T, "trk_dots") end, "Dots: in progress. Click for directions to the quest's area.")
+    LegendRow(p, function(f, T) TrackerIcon(f, T, "?") end, "|cffffb000?:|r ready to turn in. Click for directions to the turn-in.")
+    LegendRow(p, function(f, T) TrackerIcon(f, T, "trk_check") end, "Check: ready, and you turn it in in another zone.")
+    LegendRow(p, function(f, T)
+        local g = T("BACKGROUND", 0, LEG_MEDIA .. "trk_disc", 1, 0.69, 0, 0.35); g:SetSize(34, 34); g:SetPoint("CENTER"); g:SetBlendMode("ADD")
+        TrackerIcon(f, T, "trk_dots")
+    end, "Gold glow: the quest you're following.")
+
+    AddBand(p, "Unit frames (AetherFrames)")
+    LegendRow(p, function(f, T)
+        for i, file in ipairs({ "mm_sword_x_gold", "mm_sword_x_silver" }) do
+            local t = T("ARTWORK", i, LEG_MEDIA .. file)
+            local c = (i == 2) and 9 or 0
+            local r, col = math.floor(c / 5), c % 5
+            t:SetTexCoord(col * 200 / 1024, (col + 1) * 200 / 1024, r * 200 / 1024, (r + 1) * 200 / 1024)
+            t:SetSize(40, 40); t:SetPoint("CENTER", 0, -2)
+        end
+    end, "Burning swords by your portrait: you're flagged for PvP. The number is the time left; none means you stay flagged (PvP on, or a PvP zone).")
+    AddNote(p, "|cff9aa0aaHover any of these in the game for the same explanation (Bags & Items: \"Explain marks in tooltips\").|r")
+end
+
 BUILDERS.Debug = function(p)
     local box   -- the output box, made below
     local function Show(title, lines)
@@ -1466,6 +1583,8 @@ BUILDERS.Debug = function(p)
     end
     p.y = p.y - half * 18 - 8
 
+    -- Dec 8 (E): the developer tools only while "Show developer tools" is on
+    if HubDB().devTools then
     AddBand(p, "Developer tools")
     AddMore(p, "dev", nil, function()
         if IsLoaded("AetherPathfinder") then
@@ -1553,6 +1672,7 @@ BUILDERS.Debug = function(p)
         end
         AddNote(p, "Window dump: point at a window, type /skins tree, then Show Window Dump.")
     end, "Reports, memory, window dump, learned data")
+    end
 
     AddBand(p, "Output")
     AddNote(p, "Click in the box, press Ctrl+A, then Ctrl+C to copy.")
@@ -1614,4 +1734,8 @@ BUILDERS.Debug = function(p)
         end, "Versions, memory, and every report above in one go, selected and ready to copy (Ctrl+C)." },
         { "Clear", function() box:SetText("") end, "Empties the box." },
     })
+    AddCheck(p, "Show developer tools",
+        function() return HubDB().devTools end,
+        function(v) HubDB().devTools = v or nil; if AetherHub_RebuildPage then AetherHub_RebuildPage("Debug") end end, nil, nil, nil,
+        "Reports, memory, window dumps, clearing learned NPCs, quests, and recipes, and the mail animation tests. Off keeps this page short; turn it on when I ask you for a report or a window dump.")
 end

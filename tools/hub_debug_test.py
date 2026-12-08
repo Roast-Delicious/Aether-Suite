@@ -41,7 +41,7 @@ time=function() return 1000 end
 EditModeManagerFrame={}; ShowUIPanel=function() end
 GameTooltip=CreateFrame("Frame")
 ''')
-L.execute('AetherHubDB = AetherHubDB or {}; AetherHubDB.open = setmetatable({}, { __index = function() return true end })')  # every fold open
+L.execute('AetherHubDB = AetherHubDB or {}; AetherHubDB.open = setmetatable({}, { __index = function() return true end }); AetherHubDB.devTools = true')  # every fold open, developer tools shown (Dec 8: off by default)
 L.execute(open('/home/claude/brand/AetherHub/AetherHub.lua').read().replace('local ADDON_NAME = ...', 'local ADDON_NAME = "AetherHub"')); L.execute(open('/home/claude/brand/AetherHub/AetherHub_Pages.lua').read())
 L.execute('for _,o in ipairs(FR) do if rawget(o,"ev") and o.ev.ADDON_LOADED and rawget(o,"OnEvent") then HUBEV=o end end; HUBEV.OnEvent(HUBEV,"ADDON_LOADED","AetherHub"); AetherHub_Toggle()')
 ok = True

@@ -1596,6 +1596,39 @@ end
 -- How many controls a page has made (for the "More options (n)" counts).
 local function Count(page, k) page.n = (page.n or 0) + (k or 1) end
 
+-- SEARCH INDEX (user, Dec 8 15:44, look D1): every control says its name,
+-- hover text, and where it is. On a real page it notes its frame (so a
+-- search result can scroll to it and flash it); while the index is being
+-- made (each page built once, out of sight, every fold open) it adds an
+-- entry: label, tip, the pages it's on, and the fold it sits in there.
+local searchIndex, indexFold
+local function Plain(text)
+    if type(text) ~= "string" then return nil end
+    return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+local function Index(page, label, tip, frame, h)
+    label = Plain(type(label) == "function" and label() or label)
+    if not label or label == "" then return end
+    if page.isIndex then
+        local e = searchIndex.byLabel[label]
+        if not e then
+            e = { label = label, pages = {}, fold = {} }
+            searchIndex.byLabel[label] = e
+            searchIndex[#searchIndex + 1] = e
+        end
+        if not e.tip and type(tip) == "string" then e.tip = Plain(tip) end
+        e.onPage = e.onPage or {}
+        if not e.onPage[page.indexKey] then
+            e.onPage[page.indexKey] = true
+            e.pages[#e.pages + 1] = page.indexKey
+        end
+        e.fold[page.indexKey] = indexFold or false
+    elseif frame then
+        page.targets = page.targets or {}
+        if not page.targets[label] then page.targets[label] = { frame = frame, h = h or 26 } end
+    end
+end
+
 -- A one-line explanation when you hover a control.
 local function Tip(frame, text)
     if not text or not frame then return end
@@ -1694,6 +1727,7 @@ local function AddCheck(page, label, get, set, x, sameRow, enabled, tip)
     end
     if not sameRow then page.y = page.y - 26 end
     Count(page)
+    Index(page, labelFn or label, tip, cb, 24)
     return Track(page, cb)
 end
 
@@ -1748,6 +1782,7 @@ local function AddSlider(page, label, min, max, step, get, set, suffix, tip)
     local title = page:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
     title:SetPoint("TOPLEFT", page, "TOPLEFT", 4, page.y)
     title:SetText(label)
+    Index(page, label, tip, title, 58)
     page.y = page.y - 20
 
     local s = CreateFrame("Slider", nil, page)
@@ -1831,6 +1866,7 @@ local function AddChoice(page, label, options, get, set, tip)
     local title = page:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
     title:SetPoint("TOPLEFT", page, "TOPLEFT", 4, page.y)
     title:SetText(label)
+    Index(page, label, tip, title, 46)
     page.y = page.y - 20
 
     local buttons, prev = {}, nil
@@ -1867,6 +1903,7 @@ local function AddDropdown(page, label, options, get, set, getText, tip)
     local title = page:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
     title:SetPoint("TOPLEFT", page, "TOPLEFT", 4, page.y - 3)
     title:SetText(label)
+    Index(page, label, tip, title, 28)
 
     local b = AetherButton(page)
     b:SetSize(190, 22)
@@ -1910,6 +1947,7 @@ local function AddButtons(page, list)
             item[2]()
             if page:IsShown() then page:GetScript("OnShow")(page) end
         end)
+        Index(page, item[1], item[3], b, 26)
         prev = b
     end
     Count(page, #list)
@@ -2065,7 +2103,10 @@ local PAGES = {
     { key = "Quests",    title = "Quests & Mobs",   side = "Ledger, Marks",             info = "Your professions, where to quest, your tracker, and mob names" },
     { key = "Bags",      title = "Bags & Items",    side = "Pack, ItemID",              info = "Your bags and item details" },
     { key = "Look",      title = "Window Look",     side = "Skins, minimap",            info = "The Aether look for Blizzard's windows and the minimap" },
+    { key = "Legend",    title = "Legend",          side = "What the marks mean",       info = "What the colors and marks in the Aether addons mean" },
     { key = "Debug",     title = "Help & Debug",    side = "Versions, reports",         info = "Versions and reports, ready to copy" },
+    -- search results (no tab: it shows while you type in the sidebar's search)
+    { key = "Search",    title = "Search",          side = nil,                         info = "", hidden = true },
 }
 local PAGE_ORDER, PAGE_BY_KEY = {}, {}
 for _, pg in ipairs(PAGES) do PAGE_ORDER[#PAGE_ORDER + 1] = pg.key; PAGE_BY_KEY[pg.key] = pg end
@@ -2136,6 +2177,7 @@ local function AddRowButtons(page, label, list, labelW)
             item[2]()
             if page:IsShown() then page:GetScript("OnShow")(page) end
         end)
+        Index(page, item[1], item[3], b, 26)
         x = x + w + 6
     end
     Count(page, #list)
@@ -2148,6 +2190,13 @@ end
 -- one click away. Open or closed is remembered per band (hubDB.open[key]).
 -- n is shown while closed; the hub tests check it matches what build makes.
 local function AddMore(page, key, n, build, label)
+    if page.isIndex then                  -- making the search index: every fold, noting which one
+        local was = indexFold
+        indexFold = key
+        build(page)
+        indexFold = was
+        return true
+    end
     local open = hubDB and type(hubDB.open) == "table" and hubDB.open[key]
     local b = CreateFrame("Button", nil, page)
     b:SetPoint("TOPLEFT", page, "TOPLEFT", 4, page.y - 2)
@@ -2229,7 +2278,7 @@ SelectPage = function(name)
         if tab.notch then tab.notch:SetShown(n == name) end
         tab.text:SetTextColor(n == name and 1 or 0.85, n == name and 0.69 or 0.85, n == name and 0 or 0.85)
     end
-    if hubDB then hubDB.lastPage = name end
+    if hubDB and name ~= "Search" then hubDB.lastPage = name end
 end
 
 -- Pages scroll with the mouse wheel when they're taller than the window;
@@ -2302,6 +2351,184 @@ local function BuildPage(name)
     end)
     view:Hide()
     pages[name] = view
+end
+
+-- ==========================================
+-- SEARCH (user, Dec 8 15:44, look D1)
+-- ==========================================
+-- Type in the sidebar's field: the page turns into a list of the settings
+-- whose name (or, below those, hover text) has those letters, each with the
+-- page it's on. Click one: its page opens (its fold too, if it's folded),
+-- scrolls to it, and it flashes gold for a moment. The index is made the
+-- first time you search: each page built once, out of sight, folds open.
+local searchQuery, searchTimer = "", nil
+local function BuildSearchIndex()
+    if searchIndex then return end
+    searchIndex = { byLabel = {} }
+    for _, key in ipairs(PAGE_ORDER) do
+        local info = PAGE_BY_KEY[key]
+        if not info.hidden and key ~= "Legend" and BUILDERS[key] then
+            local tmp = CreateFrame("Frame", nil, hub)
+            tmp:Hide()
+            tmp:SetSize(PAGE_W, 10)
+            tmp.controls, tmp.y, tmp.isIndex, tmp.indexKey = {}, 0, true, key
+            pcall(BUILDERS[key], tmp)
+        end
+    end
+end
+AetherHub_BuildSearchIndex = BuildSearchIndex
+
+local function Highlight(text, q)
+    local i = text:lower():find(q, 1, true)
+    if not i then return text end
+    return text:sub(1, i - 1) .. "|cffffb000" .. text:sub(i, i + #q - 1) .. "|r" .. text:sub(i + #q)
+end
+
+local function Flash(page, t)
+    local f = page.flash
+    if not f then
+        f = CreateFrame("Frame", nil, page, "BackdropTemplate")
+        f:SetFrameLevel((page:GetFrameLevel() or 1) + 10)
+        if f.SetBackdrop then
+            f:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
+            f:SetBackdropBorderColor(1, 0.69, 0, 1)
+        end
+        local fill = f:CreateTexture(nil, "BACKGROUND")
+        fill:SetAllPoints(); fill:SetColorTexture(1, 0.69, 0, 0.12)
+        page.flash = f
+    end
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", t.frame, "TOPLEFT", -6, 5)
+    f:SetPoint("RIGHT", page, "RIGHT", -4, 0)
+    f:SetHeight(t.h + 8)
+    f.t = 0; f:SetAlpha(1); f:Show()
+    f:SetScript("OnUpdate", function(self, e)
+        self.t = self.t + (e or 0)
+        if self.t > 2.2 then self:Hide(); self:SetScript("OnUpdate", nil); return end
+        local a = self.t < 1.4 and (0.55 + 0.45 * math.cos(self.t * math.pi * 2 / 0.7)) or (1 - (self.t - 1.4) / 0.8)
+        self:SetAlpha(math.max(0, a))
+    end)
+end
+
+-- Go to a search result: its page (not Start here, if it's elsewhere too),
+-- its fold opened, scrolled into view, flashed gold.
+function AetherHub_GoTo(e)
+    if not hub or not e then return end
+    local key = e.pages[1]
+    for _, k in ipairs(e.pages) do if k ~= "Start" then key = k; break end end
+    if hub.search and hub.search:GetText() ~= "" then hub.search:SetText(""); hub.search:ClearFocus() end
+    hub.preSearch, searchQuery = nil, ""      -- (the field's own handler does this too)
+    local fold = e.fold[key]
+    if fold and hubDB then
+        hubDB.open = type(hubDB.open) == "table" and hubDB.open or {}
+        if not hubDB.open[fold] then hubDB.open[fold] = true; AetherHub_RebuildPage(key) end
+    end
+    SelectPage(key)
+    local view = pages[key]
+    if not view then return end
+    local page = view.content
+    page:GetScript("OnShow")(page)
+    local t = page.targets and page.targets[e.label]
+    if not t then return end
+    local top, ftop = page:GetTop(), t.frame:GetTop()
+    if top and ftop then
+        local range = math.max(0, page:GetHeight() - view:GetHeight())
+        view:SetVerticalScroll(math.max(0, math.min(range, top - ftop - 40)))
+        UpdateScroll(view)
+    end
+    Flash(page, t)
+    return key
+end
+
+local function AddSearchRow(p, e, q, byTip)
+    local b = CreateFrame("Button", nil, p, "BackdropTemplate")
+    b:SetPoint("TOPLEFT", p, "TOPLEFT", 0, p.y)
+    b:SetPoint("RIGHT", p, "RIGHT", -4, 0)
+    local h = byTip and 60 or 44
+    b:SetHeight(h)
+    if b.SetBackdrop then
+        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        b:SetBackdropColor(0.08, 0.1, 0.15, 0.9)
+        b:SetBackdropBorderColor(0.16, 0.24, 0.36, 1)
+    end
+    local name = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    name:SetPoint("TOPLEFT", 10, -6); name:SetPoint("RIGHT", b, "RIGHT", -28, 0); name:SetJustifyH("LEFT")
+    name:SetText(Highlight(e.label, q))
+    local where = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+    where:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -3)
+    where:SetTextColor(0.3, 0.65, 1)
+    local names = {}
+    for _, k in ipairs(e.pages) do
+        names[#names + 1] = PAGE_BY_KEY[k].title .. (e.fold[k] and " (More options)" or "")
+    end
+    where:SetText(table.concat(names, ", "))
+    if byTip and e.tip then                 -- the hover text, around the match
+        local i = e.tip:lower():find(q, 1, true) or 1
+        local a = math.max(1, i - 40)
+        local snip = (a > 1 and "..." or "") .. e.tip:sub(a, i + #q + 50) .. (i + #q + 50 < #e.tip and "..." or "")
+        local tip = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        tip:SetPoint("TOPLEFT", where, "BOTTOMLEFT", 0, -3); tip:SetPoint("RIGHT", b, "RIGHT", -28, 0)
+        tip:SetJustifyH("LEFT"); if tip.SetWordWrap then tip:SetWordWrap(false) end
+        tip:SetTextColor(0.6, 0.62, 0.68)
+        tip:SetText(Highlight(snip, q))
+    end
+    local arrow = b:CreateFontString(nil, "OVERLAY", "AetherFontNormalLarge")
+    arrow:SetPoint("RIGHT", -10, 0); arrow:SetTextColor(0.3, 0.65, 1); arrow:SetText(">")
+    b:SetScript("OnEnter", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.3, 0.65, 1, 1) end end)
+    b:SetScript("OnLeave", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.16, 0.24, 0.36, 1) end end)
+    b:SetScript("OnClick", function() AetherHub_GoTo(e) end)
+    b.entry = e
+    p.results = p.results or {}
+    p.results[#p.results + 1] = b
+    p.y = p.y - h - 6
+end
+
+BUILDERS.Search = function(p)
+    local q = searchQuery
+    if q == "" then return end
+    BuildSearchIndex()
+    local hits = {}
+    for _, e in ipairs(searchIndex) do
+        local inLabel = e.label:lower():find(q, 1, true)
+        local inTip = (not inLabel) and e.tip and e.tip:lower():find(q, 1, true)
+        if inLabel or inTip then hits[#hits + 1] = { e = e, byTip = not inLabel } end
+    end
+    table.sort(hits, function(a, b)
+        if a.byTip ~= b.byTip then return not a.byTip end
+        return a.e.label < b.e.label
+    end)
+    local shown = math.min(#hits, 30)
+    if #hits == 0 then
+        AddNote(p, "Nothing matches \"" .. q .. "\". Try a shorter word, like \"fade\", \"bag\", or \"map\".")
+        return
+    end
+    AddNote(p, "|cff9aa0aa" .. #hits .. (#hits == 1 and " setting" or " settings") .. (#hits > shown and (", the first " .. shown .. " shown") or "")
+        .. ". Click one to go to it.|r")
+    for i = 1, shown do AddSearchRow(p, hits[i].e, q, hits[i].byTip) end
+end
+
+function AetherHub_Search(q)
+    if not hub then return end
+    if q == "" then
+        searchQuery = ""
+        if searchTimer and searchTimer.Cancel then searchTimer:Cancel() end
+        if hub.preSearch then local back = hub.preSearch; hub.preSearch = nil; SelectPage(back) end
+        return
+    end
+    if not hub.preSearch then hub.preSearch = (hubDB and hubDB.lastPage) or PAGE_ORDER[1] end
+    searchQuery = q
+    local function Show()
+        searchTimer = nil
+        if searchQuery == "" then return end
+        PAGE_BY_KEY.Search.title = "Search: " .. searchQuery
+        AetherHub_RebuildPage("Search")
+        SelectPage("Search")
+        local page = pages.Search and pages.Search.content
+        if page then page:GetScript("OnShow")(page) end
+    end
+    -- wait for a pause in typing (each search builds a fresh list)
+    if searchTimer and searchTimer.Cancel then searchTimer:Cancel() end
+    if C_Timer and C_Timer.NewTimer then searchTimer = C_Timer.NewTimer(0.2, Show) else Show() end
 end
 
 -- ==========================================
@@ -2453,13 +2680,43 @@ local function BuildWindow()
 
     -- Eight tabs, grouped by what you see: the name, and under it the
     -- addons it covers (Release C, layout B).
-    local prev
+    -- Search (look D1): a field above the tabs; typing shows the matches as a page
+    local search = CreateFrame("EditBox", "AetherHubSearch", side, "BackdropTemplate")
+    search:SetSize(SIDE_W - 12, 22)
+    search:SetPoint("TOPLEFT", side, "TOPLEFT", 6, -7 - 16)       -- 16 lower: clear of the crest (Nov 30)
+    search:SetAutoFocus(false)
+    search:SetFontObject("AetherFontHighlightSmall")
+    search:SetTextInsets(22, 6, 0, 0)
+    if search.SetBackdrop then
+        search:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+        search:SetBackdropColor(0.07, 0.13, 0.24, 0.8)
+        search:SetBackdropBorderColor(0.3, 0.65, 1, 0.6)
+    end
+    local glass = search:CreateTexture(nil, "OVERLAY")
+    glass:SetTexture(ROUND_MEDIA .. "gl_search"); glass:SetVertexColor(0.3, 0.65, 1)
+    glass:SetSize(13, 13); glass:SetPoint("LEFT", 6, 0)
+    local hint = search:CreateFontString(nil, "OVERLAY", "AetherFontDisableSmall")
+    hint:SetPoint("LEFT", 22, 0); hint:SetText("Search settings")
+    search:SetScript("OnTextChanged", function(self)
+        local q = (self:GetText() or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+        hint:SetShown((self:GetText() or "") == "")
+        if AetherHub_Search then AetherHub_Search(q) end
+    end)
+    search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
+    search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    search:SetScript("OnEditFocusGained", function(self) if search.SetBackdropBorderColor then self:SetBackdropBorderColor(0.3, 0.65, 1, 1) end end)
+    search:SetScript("OnEditFocusLost", function(self) if search.SetBackdropBorderColor then self:SetBackdropBorderColor(0.3, 0.65, 1, 0.6) end end)
+    hub.search = search
+
+    local prev = search
     for _, name in ipairs(PAGE_ORDER) do
-        local info = PAGE_BY_KEY[name]
+      local info = PAGE_BY_KEY[name]
+      if info.hidden then
+        BuildPage(name)
+      else
         local tab = CreateFrame("Button", nil, side)
         tab:SetSize(SIDE_W - 12, 36)
-        if prev then tab:SetPoint("TOP", prev, "BOTTOM", 0, -3)
-        else tab:SetPoint("TOPLEFT", side, "TOPLEFT", 6, -7 - 16) end   -- 16 lower: clear of the crest (user, Nov 30 16:52, option A)
+        tab:SetPoint("TOP", prev, "BOTTOM", 0, prev == search and -6 or -3)
 
         tab.selected = tab:CreateTexture(nil, "BACKGROUND")
         tab.selected:SetAllPoints()
@@ -2483,11 +2740,15 @@ local function BuildWindow()
         subline:SetTextColor(0.55, 0.57, 0.63)
         subline:SetText(info.side)
 
-        tab:SetScript("OnClick", function() SelectPage(name) end)
+        tab:SetScript("OnClick", function()
+            if search:GetText() ~= "" then search:SetText(""); search:ClearFocus() end
+            SelectPage(name)
+        end)
         tabs[name] = tab
         if name == "Debug" and AetherHub_Errors then AetherHub_Errors.Tab() end
         prev = tab
         BuildPage(name)
+      end
     end
 
     -- Footer
@@ -2863,6 +3124,7 @@ local SHORTCUTS = {
     bags = "Bags", pack = "Bags", itemid = "Bags", items = "Bags",
     skins = "Look", askins = "Look", windows = "Look", minimapskin = "Look",
     debug = "Debug", report = "Debug", help = "Debug",
+    legend = "Legend", start = "Start",
 }
 
 SLASH_AETHERHUB1 = "/hub"
@@ -2887,6 +3149,15 @@ SlashCmdList["AETHERHUB"] = function(msg)
         hubDB.minimapHidden = not hubDB.minimapHidden
         UpdateMinimapButton()
         print(PREFIX .. "minimap button " .. (hubDB.minimapHidden and "hidden." or "shown."))
+        return
+    end
+    if word == "find" or word == "search" then          -- /hub find fade: the Hub opens on the matches
+        local q = msg:match("^%S+%s+(.+)$")
+        if not hub or not hub:IsShown() then ToggleWindow() end
+        if q and hub and hub.search then
+            hub.search:SetText(q)
+            AetherHub_Search(q:lower())
+        end
         return
     end
     ToggleWindow(SHORTCUTS[word])

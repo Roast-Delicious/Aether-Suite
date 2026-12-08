@@ -4691,3 +4691,27 @@ changes).
   "Wisp blinks (the Aether logo here and on the minimap)". aether_logo.tga
   and _small kept in Media (unused). Tests: hub_wisp_test (new, 17),
   hub_mmbutton_test updated. Suite 124/124.
+- Dec 8 15:40-15:44 USER: D, E, F. Mock mock/hub_search_legend.py on
+  ref_hub_start.png: D1 sidebar search + results page (pick), D2 title bar
+  drop-down, D3 in place; F1 Legend page (pick), F2 "?" cards; E switch.
+  USER: "agreed with both suggestions. boogie".
+- RELEASE AetherHub 1.39.0 + AetherSkins 1.23.2 (Dec 8 16:30):
+  * Search: Index(page, label, tip, frame, h) in AddCheck/AddSlider/
+    AddChoice/AddDropdown/AddButtons/AddRowButtons (AddCheckGrid,
+    AddAutoCheck via AddCheck). Real pages note page.targets[label];
+    BuildSearchIndex (first search) builds each page once into a hidden
+    frame with isIndex, AddMore then builds every fold (indexFold).
+    Hidden page "Search" (PAGES hidden=true, no tab; lastPage never
+    Search); AetherHubSearch EditBox above the tabs (gl_search glyph);
+    AetherHub_Search(q) debounced 0.2 s, rebuilds Search; rows name (match
+    in gold) + pages (+ "(More options)") + tip snippet when matched by
+    tip; AetherHub_GoTo(e): page (not Start if elsewhere), opens the fold,
+    scrolls, Flash (gold edge, two pulses, 2.2 s). /hub find <words>.
+  * Legend page (key Legend, before Debug; /hub legend): LegendRow with
+    the real textures (pack badges, zl_axe_*, mq_shield, trk_* icons,
+    mm_sword_x cells).
+  * E: Debug's Developer tools band + fold only if HubDB().devTools;
+    "Show developer tools" check at the bottom. AetherSkins' /skins tree
+    chat hint says to tick it.
+  * Tests: hub_search_legend_test (new, 21), hub_debug_test (devTools on).
+    Suite 125/125.
