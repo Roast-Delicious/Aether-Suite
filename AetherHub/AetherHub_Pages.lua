@@ -87,6 +87,137 @@ local function AddProfessionRows(p)
     p.y = p.y - 4
 end
 
+-- ==========================================
+-- START HERE (user, Dec 8 08:39-08:50; mock/hub_start_here.py)
+-- ==========================================
+-- 1 Bring your setup over (hidden on your very first character), 2 the
+-- settings most people change (the same settings as on their own pages),
+-- 3 where to find the rest (a link to each page). Serial commas in all
+-- text (user, Dec 8 08:49).
+local copyFromSel                 -- shared with Help & Debug's "Your setups"
+
+-- A line of text ending in a link to another Hub page.
+local function AddPageLink(p, text, pageKey, pageTitle)
+    local fs = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    fs:SetPoint("TOPLEFT", p, "TOPLEFT", 2, p.y)
+    fs:SetJustifyH("LEFT")
+    fs:SetTextColor(0.86, 0.86, 0.86)
+    fs:SetText(text .. ": ")
+    local b = CreateFrame("Button", nil, p)
+    b:SetPoint("LEFT", fs, "RIGHT", 0, 0)
+    local t = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+    t:SetPoint("LEFT")
+    t:SetTextColor(0.3, 0.65, 1)
+    t:SetText(pageTitle)
+    b:SetSize((t:GetStringWidth() or 80) + 4, 18)
+    b:SetScript("OnEnter", function() t:SetTextColor(0.55, 0.8, 1) end)
+    b:SetScript("OnLeave", function() t:SetTextColor(0.3, 0.65, 1) end)
+    b:SetScript("OnClick", function() if AetherHub_Toggle then AetherHub_Toggle(pageKey) end end)
+    b.pageKey = pageKey
+    p.links = p.links or {}
+    p.links[#p.links + 1] = b
+    p.notes = p.notes or {}
+    p.notes[#p.notes + 1] = { fs = fs, y = p.y }
+    p.y = p.y - 22
+end
+
+BUILDERS.Start = function(p)
+    local C = AetherHub_Copy
+    if C and C.Take then C.Take() end
+    local others = (C and C.List) and C.List(false) or {}
+    if #others == 0 then
+        AddNote(p, "Welcome to Aether. These are the settings most people change first; everything else is on the pages at the left.")
+    else
+        AddBand(p, "Bring your setup over")
+        AddNote(p, "Already set up another character? Copy its settings.")
+        local function Has(key) for _, o in ipairs(others) do if o[1] == key then return true end end end
+        if not Has(copyFromSel) then copyFromSel = others[1][1] end
+        local function LabelOf(key)
+            for _, o in ipairs(C.List(false)) do if o[1] == key then return o[2] end end
+            return "None"
+        end
+        AddDropdown(p, "Copy from:", function() return C.List(false) end,
+            function() return copyFromSel end,
+            function(v) copyFromSel = v end,
+            function() return LabelOf(copyFromSel) end,
+            "The character or saved setup whose Aether settings you want here.")
+        AddButtons(p, {
+            { "Copy Settings...", function()
+                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings are replaced; its Edit Mode layout opens to import. Waypoints and learned data stay.",
+                    function() C.Start(copyFromSel) end)
+            end, "Copies every Aether setting and the key bindings from that character or saved setup (asks first; type /reload to finish). Its Edit Mode layout then opens to import. Waypoints, learned NPCs, and quests stay as they are." },
+        })
+        AddNote(p, "|cff9aa0aaCopies bars, frames, chat, map, and bag settings. Class and profession choices stay with each character.|r")
+    end
+
+    AddBand(p, "The settings most people change")
+    if IsLoaded("AetherBars") then
+        local function db() return AetherBarsDB or {} end
+        AddRowButtons(p, "Your bars:", {
+            { "Open Edit Mode", function()
+                if InCombatLockdown() then return end
+                if EditModeManagerFrame then pcall(ShowUIPanel, EditModeManagerFrame) end
+            end, "Blizzard's Edit Mode: drag your bars, the minimap, and the rest of Blizzard's UI where you want them." },
+            { "Align Bars...", function()
+                Confirm("Line up your action bars, bag bar, and micro menu around Action Bar 1?", function()
+                    Run("AETHERBARS", "align")
+                end)
+            end, "Snaps your bars into neat rows around Action Bar 1 (asks first; /cb align undo puts them back)." },
+        })
+        AddNote(p, "|cff9aa0aaMove and size them in Edit Mode; Align Bars snaps them neatly into place.|r")
+        AddSlider(p, "Fade bars when you're not fighting", 0, 100, 5,
+            function() return Pct(db().alpha or 1) end,
+            function(v) Run("AETHERBARS", "alpha " .. (v / 100)) end, "%",
+            "How solid your action bars are when you're not fighting or pointing at them. 100% means they never dim. Also on Action Bar Area.")
+    end
+    if IsLoaded("AetherFrames") then
+        local function db() return AetherFramesDB or {} end
+        AddSlider(p, "Frame size", 60, 160, 5,
+            function() return Pct(db().scale or 1) end,
+            function(v) Run("AETHERFRAMES", "scale " .. (v / 100)) end, "%",
+            "Makes your, your pet's, your target's, and your party's frames bigger or smaller. Also on Unit Frames.")
+    end
+    if IsLoaded("AetherMeter") then
+        AddCheck(p, "Show the damage meter",
+            function() return AetherMeterFrame and AetherMeterFrame:IsShown() end,
+            function(v) Run("AETHERMETER", v and "show" or "hide") end, nil, nil, nil,
+            "Shows or hides the damage and healing meter. Also on Action Bar Area.")
+    end
+    if IsLoaded("AetherChat") then
+        local function db() return AetherChatDB or {} end
+        AddSlider(p, "Chat text size", 8, 20, 1,
+            function() return db().fontSize or 13 end,
+            function(v) Run("AETHERCHAT", "font " .. v) end, "",
+            "Size of the chat text in every chat tab. Also on Action Bar Area.")
+    end
+    if IsLoaded("AetherCoords") then
+        local function db() return AetherCoordsDB or {} end
+        AddCheck(p, "Your coordinates under the minimap",
+            function() return db().minimap end,
+            function(v) Run("AETHERCOORDS", "minimap " .. (v and "on" or "off")) end,
+            nil, nil, nil, "Your position, always on screen. Shift-drag it to move it anywhere. Also on Map & Waypoints.")
+    end
+    if IsLoaded("AetherPack") then
+        local function db() return AetherPackDB or {} end
+        AddCheck(p, "Open AetherPack instead of Blizzard's bags",
+            function() return db().replace end,
+            function(v) Run("AETHERPACK", "replace " .. (v and "on" or "off")) end, nil, nil, nil,
+            "All your bags in one window, sorted into sections. When off, B opens Blizzard's bags again. Also on Bags & Items.")
+    end
+
+    AddBand(p, "Where to find the rest")
+    for _, l in ipairs({
+        { "Bars, chat, the damage meter, and macros", "ActionBar", "Action Bar Area" },
+        { "Your, party, and target frames", "Frames", "Unit Frames" },
+        { "Map, waypoints, and NPC pins", "Map", "Map & Waypoints" },
+        { "Quest route, tracker, and rare mobs", "Quests", "Quests & Mobs" },
+        { "Bags, locks, and item marks", "Bags", "Bags & Items" },
+        { "Window and minimap look", "Look", "Window Look" },
+        { "Your class and professions", "Character", "Your Character" },
+        { "Copying setups, versions, and reports", "Debug", "Help & Debug" },
+    }) do AddPageLink(p, l[1], l[2], l[3]) end
+end
+
 BUILDERS.Character = function(p)
     local STAGE_W, STAGE_H = 170, 210
     local top = p.y
@@ -1171,7 +1302,6 @@ local function VersionLines()
 end
 
 -- Copy from: the pick survives a rebuild of the page (Save / Delete redo it).
-local copyFromSel
 
 BUILDERS.Debug = function(p)
     local box   -- the output box, made below

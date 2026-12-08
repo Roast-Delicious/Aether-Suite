@@ -1986,6 +1986,10 @@ end
 
 local ADDONS = { "AetherMeter", "AetherBars", "AetherCoords", "AetherPathfinder", "AetherMarks", "AetherItemID", "AetherLedger", "AetherPack", "AetherChat", "AetherFrames", "AetherSkins", "AetherMacros" }
 local PAGES = {
+    -- Dec 8 (user: "the hub is once again difficult to follow"): a first page.
+    -- First in the list, so a character that has never opened the Hub (no
+    -- lastPage yet) lands here; after that it opens to the last page used.
+    { key = "Start",     title = "Start here",      side = "First steps, copy a setup", info = "Bring a setup over, the settings most people change, and where the rest are" },
     { key = "Character", title = "Your Character",  side = "Class, professions",        info = "Who you're playing, and the options that follow its class and professions" },
     { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, Macros", info = "Your bars, chat, meter, XP bar and macros" },
     { key = "Frames",    title = "Unit Frames",     side = "Frames",                    info = "You, your pet, your target and your party" },
@@ -2496,7 +2500,13 @@ local function BuildWindow()
     end)
 
     hub:Hide()
-    SelectPage(hubDB and hubDB.lastPage or PAGE_ORDER[1])
+    -- Start here once per character, characters set up before 1.36 included.
+    if hubDB and not hubDB.startSeen then
+        hubDB.startSeen = true
+        SelectPage("Start")
+    else
+        SelectPage(hubDB and hubDB.lastPage or PAGE_ORDER[1])
+    end
 end
 
 -- After a resize: save it, and if the window got wider or narrower, rebuild
@@ -2571,7 +2581,7 @@ local function RegisterOptionsEntry()
     t:SetText("AetherHub")
     local d = panel:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
     d:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8)
-    d:SetText("All options for the Aether addons, in eight pages grouped by what you see.")
+    d:SetText("All options for the Aether addons: a Start here page, then eight pages grouped by what you see.")
     local b = AetherButton(panel)
     b:SetSize(180, 26)
     b:SetPoint("TOPLEFT", d, "BOTTOMLEFT", 0, -14)

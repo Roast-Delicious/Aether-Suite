@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (08:15)
+Last updated: December 8, 2026 (08:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -13,6 +13,21 @@ the Hub: click it to open them.
 
 AETHERHUB, TAB BY TAB
 ---------------------
+  Start here
+    The page each character sees the first time it opens the Hub (after
+      that, the Hub opens to the last page you used).
+    Bring your setup over: pick a character or saved setup in Copy from,
+      then Copy Settings... (asks first; /reload to finish). Copies bars,
+      frames, chat, map, and bag settings. Class and profession choices
+      stay with each character. On your very first character this is a
+      welcome line instead.
+    The settings most people change: Open Edit Mode and Align Bars...,
+      fade bars when you're not fighting, frame size, the damage meter,
+      chat text size, your coordinates under the minimap, and AetherPack
+      instead of Blizzard's bags. Each is the same setting as on its own
+      page.
+    Where to find the rest: a line for each page; click the blue name to
+      open it.
   Your Character (/hub me)
     You on a stage, live in the gear you're wearing: you wave when the
       page opens, then dance. Click for another emote, drag to turn.
