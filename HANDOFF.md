@@ -4528,3 +4528,7 @@ changes).
   Help & Debug too; later visits open the last page. MOCKUP
   mock/hub_start_here.py on mock/ref_hub_help.png (user's Hub screenshot):
   with others to copy / very first character. Awaiting go.
+- Dec 8 08:49 USER: "oxford comma is a thing :)". STANDING STYLE: use the
+  serial (Oxford) comma in all user-facing text (Hub, tooltips, chat
+  lines, docs) from now on. Start here mockup text fixed. Existing strings
+  get it when touched (or in the Hub wording pass, option A).

@@ -68,7 +68,7 @@ def page(first_char):
         d.text((556, y + 16), "Jay (level 43 Hunter)  v", font=FN(19), fill=WHITE, anchor='mm')
         btn(d, 712, y, "Copy Settings...")
         y += 46
-        d.text((299, y), "Copies bars, frames, chat, map and bag settings. Class and profession", font=FN(17), fill=DIM)
+        d.text((299, y), "Copies bars, frames, chat, map, and bag settings. Class and profession", font=FN(17), fill=DIM)
         d.text((299, y + 22), "choices stay with each character.", font=FN(17), fill=DIM)
         y += 62
     y = header(d, y, "The settings most people change")
@@ -83,9 +83,9 @@ def page(first_char):
     check(d, 299, y, "Your coordinates under the minimap"); y += 40
     check(d, 299, y, "Open AetherPack instead of Blizzard's bags"); y += 52
     y = header(d, y, "Where to find the rest")
-    for a, b in [("Bars, chat, the damage meter, macros", "Action Bar Area"), ("Your, party and target frames", "Unit Frames"),
-                 ("Map, waypoints, NPC pins", "Map & Waypoints"), ("Quest route, tracker, rare mobs", "Quests & Mobs"),
-                 ("Bags, locks, item marks", "Bags & Items"), ("Window and minimap look", "Window Look")]:
+    for a, b in [("Bars, chat, the damage meter, and macros", "Action Bar Area"), ("Your, party and target frames", "Unit Frames"),
+                 ("Map, waypoints, and NPC pins", "Map & Waypoints"), ("Quest route, tracker, and rare mobs", "Quests & Mobs"),
+                 ("Bags, locks, and item marks", "Bags & Items"), ("Window and minimap look", "Window Look")]:
         d.text((299, y), a + ":", font=FN(18), fill=WHITE)
         d.text((299 + FN(18).getlength(a + ": "), y), b, font=FN(18), fill=BLUE)
         y += 28
