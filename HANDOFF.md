@@ -4489,3 +4489,12 @@ changes).
   * Tests: tracker_look_test +4, coords_axes_test +1, coords_badges_test +1.
     Suite: the 3 old failures. Not covered (already self-explaining): the
     waypoint star, numbered hubs, Pathfinder pins (category lines).
+- Dec 8 05:49-05:57 USER video (Drain Soul macro): needs several presses;
+  "the wand doesn't stop firing... i want to stop the wand from firing, then
+  kick off the skill". /stopcasting cancels casts, not the wand's
+  auto-repeat; /stopattack does (Blizzard forums: it shuts off Auto Shot;
+  players use it for wands). FIX READY, NOT SHIPPED (branch macros-stopwand,
+  AetherMacros 1.0.5): Context() sets wandUser (knows Shoot, not Auto Shot);
+  stop-first lines = /stopattack, /stopcasting, /cast X for wand users.
+  macros_test +1. The GCD still applies (a press inside it is ignored; with
+  the wand off, the next press goes). User told to try the macro by hand.

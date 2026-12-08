@@ -125,6 +125,13 @@ end
 -- ctx: knows (names you know), petClass. Each recipe: shown for your class
 -- (avail), usable for this spell (ok), and the macro lines (lines).
 local function Instant(s) return (s.castTime or 0) == 0 and not AUTO_REPEAT[s.name] and not CHANNELED[s.name] end
+-- Dec 8 05:57 (user: "the wand doesn't stop firing... i want to stop the
+-- wand from firing, then kick off the skill"): /stopcasting only cancels a
+-- cast; the wand's auto-repeat is stopped by /stopattack (Blizzard forums:
+-- /stopattack shuts off Auto Shot, and players use it for wands). So wand
+-- users' stop-first macros start with it. Not for hunters (it would end
+-- Auto Shot). Set by Context().
+local wandUser = false
 local RECIPES = {
     { key = "plain", label = "Plain cast", hint = "always your highest rank",
       ok = function() return true end,
@@ -145,7 +152,10 @@ local RECIPES = {
           return "Stops your wand (or any cast), then casts the spell."
       end,
       ok = function(s) return not AUTO_REPEAT[s.name] end,
-      lines = function(s) return { "/stopcasting", "/cast " .. s.name } end },
+      lines = function(s)
+          if wandUser then return { "/stopattack", "/stopcasting", "/cast " .. s.name } end
+          return { "/stopcasting", "/cast " .. s.name }
+      end },
     { key = "autoshot", label = "Keep Auto Shot on", hint = "fires Auto Shot after it",
       avail = function(ctx) return ctx.knows["Auto Shot"] end,
       ok = function(s) return s.harmful and not AUTO_REPEAT[s.name] end,
@@ -174,6 +184,7 @@ local function Context(byName)
     for n in pairs(byName or {}) do knows[n] = true end
     local _, class = UnitClass("player")
     local petClass = class == "HUNTER" or class == "WARLOCK" or (HasPetUI and HasPetUI() and true) or false
+    wandUser = knows["Shoot"] and not knows["Auto Shot"] and true or false
     return { knows = knows, petClass = petClass, class = class }
 end
 

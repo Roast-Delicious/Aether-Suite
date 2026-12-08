@@ -1262,10 +1262,11 @@ AetherMacros - macros made from your spells               /amacros
       Plain cast: /cast with no rank, so it always casts your highest
         rank, even after you train a new one.
       Stop current cast first: /stopcasting, then the spell, so a
-        wand shot never eats your key press. On a spell with a cast
-        time (Shadow Bolt), press once: a second press stops the cast
-        and starts it over. On a channel (Drain Soul), a second press
-        cuts the channel.
+        wand shot never eats your key press. Wand users get
+        /stopattack first too, which switches the wand off. On a
+        spell with a cast time (Shadow Bolt), press once: a second
+        press stops the cast and starts it over. On a channel (Drain
+        Soul), a second press cuts the channel.
       Keep Auto Shot on (hunters): the spell, then Auto Shot.
       Then keep wanding (wand users): the spell, then your wand. For
         instant spells (not channels like Drain Soul, which the wand
