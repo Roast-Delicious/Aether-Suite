@@ -1115,6 +1115,7 @@ BUILDERS.Bags = function(p)
             "Hover a marked item, a zone level axe, a quest shield, or a quest's icon: a short line says what its colors and marks mean.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
+            { "Tidy Bags", function() Run("AETHERPACK", "tidy") end, "Moves soul shards, ammo, and crafting reagents into free slots of the bags made for them (soul bags, quivers and ammo pouches, your reagent bag). Nothing else moves. The pack shows a Tidy button when there's something to move." },
             { "List Locked Items", function() Run("AETHERPACK", "locks") end, "Lists your locked items in chat." },
             { "Unlock All...", function()
                 Confirm("Unlock every item you've locked?", function() Run("AETHERPACK", "unlockall") end)
