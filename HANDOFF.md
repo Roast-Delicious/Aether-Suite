@@ -4385,3 +4385,13 @@ changes).
   function hints. macros_test +2 (Aimed Shot: usable, hint, preview).
   Reference updated. Suite: the 3 old failures. Their existing Shadow Bolt
   macro isn't changed: make it again with the option, or add /stopcasting.
+- Dec 8 02:55 USER: the real pain was Drain Soul (soul shards) while
+  wanding, not attack spells. Found a BUG: channels report castTime 0, so
+  Instant() counted Drain Soul as instant and offered "Then keep wanding"
+  (/cast !Shoot would cut the channel: no shard). FIX READY, NOT SHIPPED
+  (branch macros-channels, AetherMacros 1.0.3): CHANNELED name list
+  (warlock drains/Health Funnel/Rain of Fire/Hellfire/Eye of Kilrogg/
+  rituals, Mind Flay/Control/Vision, Arcane Missiles/Blizzard/Evocation,
+  Tranquility/Hurricane, Volley/Eyes of the Beast) not Instant; stop-first
+  hint on channels "press once: a 2nd press cuts the channel". macros_test
+  +3. Reference updated.

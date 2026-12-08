@@ -98,6 +98,14 @@ check(not ok("self", "Serpent Sting") and not ok("pet", "Aspect of the Monkey"),
 L.execute('CLASS = "WARLOCK"; BW = { ["Shoot"] = {}, ["Shadow Bolt"] = {} }; CRW = I.ClassRecipes(I.Context(BW))')
 kw = [E('CRW[%d].key' % i) for i in range(1, E('#CRW') + 1)]
 check(kw == ["plain", "stop", "wand", "mouseover", "pet", "self"], "warlock recipes: wand, pet (%s)" % kw)
+# Dec 8: channels (no cast time reported) aren't instant: Drain Soul gets no
+# "Then keep wanding" (it would cut the channel), and its stop-first warns
+L.execute('DS = { name = "Drain Soul", castTime = 0, harmful = true }; CO = { name = "Corruption", castTime = 0, harmful = true }')
+rk = lambda key, sp: E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "%s" then return r.ok(%s) and true or false end end end)()' % (key, sp))
+check(not rk("wand", "DS") and rk("wand", "CO"), "Drain Soul: no keep-wanding (Corruption still has it)")
+check(rk("stop", "DS"), "Drain Soul: stop current cast first is offered")
+hint = lambda sp: E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "stop" then return r.hint(%s) end end end)()' % sp)
+check(hint("DS") == "press once: a 2nd press cuts the channel" and hint("CO") == "stops your wand", "hints: channel warning vs instant (%s / %s)" % (hint("DS"), hint("CO")))
 L.execute('CLASS = "PRIEST"; CRP = I.ClassRecipes(I.Context(BW))')
 kp = [E('CRP[%d].key' % i) for i in range(1, E('#CRP') + 1)]
 check(kp == ["plain", "stop", "wand", "mouseover", "self"], "priest: no pet (%s)" % kp)

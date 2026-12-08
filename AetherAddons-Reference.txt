@@ -1248,10 +1248,12 @@ AetherMacros - macros made from your spells               /amacros
       Stop current cast first: /stopcasting, then the spell, so a
         wand shot never eats your key press. On a spell with a cast
         time (Shadow Bolt), press once: a second press stops the cast
-        and starts it over.
+        and starts it over. On a channel (Drain Soul), a second press
+        cuts the channel.
       Keep Auto Shot on (hunters): the spell, then Auto Shot.
       Then keep wanding (wand users): the spell, then your wand. For
-        instant spells.
+        instant spells (not channels like Drain Soul, which the wand
+        would cut short).
       Mouseover, else target: casts on whatever is under your mouse,
         or on your target if nothing is.
       Send pet + cast (hunters and warlocks): your pet attacks, and the

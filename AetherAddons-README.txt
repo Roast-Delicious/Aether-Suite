@@ -35,7 +35,7 @@ every setting lives.
   AetherFrames       1.17.1    Player, pet, target and party frames
   AetherSkins        1.23.1    The Aether look for Blizzard's windows
                                and the minimap
-  AetherMacros       1.0.2     Makes a macro from one of your spells
+  AetherMacros       1.0.3     Makes a macro from one of your spells
 
 Two more files come with this one:
   - AetherAddons-Reference.txt: every addon in detail, with all its
