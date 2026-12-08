@@ -2390,7 +2390,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         Print("Frames out of combat: " .. math.floor(db.alpha * 100 + 0.5) .. "%")
     elseif cmd == "faces" then
         db.fadeFaces = (val == "on"); Refade()
-        Print("Faces fade too: " .. OnOff(db.fadeFaces))
+        Print("Portraits fade too: " .. OnOff(db.fadeFaces))
     elseif cmd == "mybuffs" then
         db.myBuffs = (val == "on")
         if frames.player then UpdateBuffs() end
@@ -2612,7 +2612,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af party on|off     party frames in the Aether look (now " .. OnOff(db.party) .. ")")
         print("  /af tot on|off       target of target under the target frame (now " .. OnOff(db.tot) .. ")")
         print("  /af scale 0.6-1.6    frame size (now " .. db.scale .. ")")
-        print("  /af unlock | lock    move the frames (or Unlock to Move on AetherHub's Layout page; Done to finish)")
+        print("  /af unlock | lock    move the frames (or Move Frames & Meter at the bottom of AetherHub; Done to finish)")
         print("  /af portraits 3d|2d  live 3D portraits on a soft blue glow, or the game's flat ones (now " .. (db.portrait3d and "3d" or "2d") .. ")")
         print("  /af portraits zoom [who] 0.5-3 | shift [who] x y | tune [reset]   fit the 3D faces (who: all, player, pet, target, tot, party)")
         print("  /af lineup [center]  line up your, your pet's and your target's frames where they are (and center them)")

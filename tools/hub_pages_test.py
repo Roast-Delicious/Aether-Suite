@@ -65,7 +65,7 @@ for t in ["Your Character", "Action Bar Area", "Unit Frames", "Map & Waypoints",
 for t in ["Bars, Chat, Meter, Macros", "Coords, Pathfinder", "Ledger, Marks", "Pack, ItemID", "Skins, minimap"]:
     check(t in texts, "tab sub-line: " + t)
 check(not any(isinstance(t, str) and "hit an error" in t for t in texts), "every page builds without an error")
-check("Unlock to Move" in texts and "Reset Positions..." in texts and "Reload UI" not in texts, "footer: Unlock to Move, Reset Positions..., no Reload UI button (Forever blocks addon reloads)")
+check("Move Frames & Meter" in texts and "Reset Positions..." in texts and "Reload UI" not in texts, "footer: Unlock to Move, Reset Positions..., no Reload UI button (Forever blocks addon reloads)")
 check(L.eval('AetherHubFrame and AetherHubFrame.reloadNote and AetherHubFrame.reloadNote:IsShown()') in (False, None), "no reload reminder until a setting needs one")
 check("Minimap button" not in texts, "minimap switch is no longer in the footer")
 check(L.eval('FINDALL("Restore Defaults...")') == 6, "Restore Defaults... on the six settings pages")
@@ -88,7 +88,7 @@ for label, want in [("Target of target under the target frame", "AETHERFRAMES to
                     ("Click a quest's icon in the tracker for directions", "AETHERLEDGER turnin off"),
                     ("Suggest your Hearthstone in directions", "AETHERLEDGER hearth off"),
                     ("Tooltips beside the quest tracker", "AETHERLEDGER tooltip"),
-                    ("\"No swaps. Just drops.\" slot", "AETHERPACK deposit off")]:
+                    ("Drop slot (puts an item in the first free space)", "AETHERPACK deposit off")]:
     L.execute('AetherHub_Toggle(%r)' % PAGE_OF[want.split()[0]])
     hit = L.eval('TOGGLE(%r)' % label)
     check(hit and list(L.eval('SENT').values()) == [want], "switch '%s' -> %s" % (label, want))
@@ -105,7 +105,7 @@ for gone in ["Why These Quests?", "Fit Chat Now", "Save Quest Log to File", "Lin
 L.execute('AetherHub_Toggle("Quests")')
 check(L.eval('FIND("Open Your Character") ~= nil'), "Quests & Mobs: a button to Your Character for suggestions")
 L.execute('AetherHub_Toggle("ActionBar")')
-check("Panels in combat" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Bars solid in combat") ~= nil'), "Action Bar Area: the fading under Action bars' More options")
+check("Panel strength in combat" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Never fade bars in combat") ~= nil'), "Action Bar Area: the fading under Action bars' More options")
 L.execute('CLICK("Free, Locked")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock off", "AETHERMETER lock"], "meter Place: Free, Locked -> undock + lock")
 L.execute('CLICK("Beside Bars")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock on"], "meter Place: Beside Bars -> dock")
 L.execute('AetherHub_Toggle("Frames")')
@@ -120,7 +120,7 @@ L.execute('CLICK("Stop Directions")'); check(list(L.eval('SENT').values()) == ["
 L.execute('CLICK("Zones")'); check(list(L.eval('SENT').values()) == ["AETHERLEDGER zones"], "Report Zones -> /ledger zones")
 L.execute('CLICK("Flight Paths")'); check(list(L.eval('SENT').values()) == ["AETHERPATHFINDER flights"], "Report Flight Paths -> /pfm flights")
 L.execute('CLICK("NPC Counts")'); check(list(L.eval('SENT').values()) == ["AETHERPATHFINDER stats"], "Report NPC Counts -> /pfm stats")
-L.execute('CLICK("Preview Meter")'); check(list(L.eval('SENT').values()) == ["AETHERMETER test"], "Preview Meter -> /am test (on Action Bar Area)")
+L.execute('CLICK("Show a Sample Meter")'); check(list(L.eval('SENT').values()) == ["AETHERMETER test"], "Preview Meter -> /am test (on Action Bar Area)")
 # waypoint list
 L.execute('AetherHub_Toggle("Map")')
 check(any(isinstance(t, str) and "Desolace" in t and "67.0, 58.2" in t and "Cork Gizelton" in t for t in L.eval('ALLTEXT').values()), "waypoint list: zone, coordinates, note")
@@ -148,7 +148,7 @@ check(list(L.eval('SENT').values()) == ["AETHERPACK defaults", "AETHERITEMID res
 L.execute('DEFAULTS_FOR("Window Look")')
 check(list(L.eval('SENT').values()) == ["AETHERSKINS defaults"], "Window Look Restore Defaults -> /skins defaults")
 # footer
-L.execute('CLICK("Unlock to Move")')
+L.execute('CLICK("Move Frames & Meter")')
 check(sorted(L.eval('SENT').values()) == sorted(["AETHERFRAMES unlock", "AETHERMETER unlock", "AETHERBARS xp unlock"]), "Unlock to Move unlocks frames, meter, XP bar")
 check(L.eval('FIND("Lock") ~= nil'), "...and becomes Lock")
 L.execute('CLICK("Lock")')

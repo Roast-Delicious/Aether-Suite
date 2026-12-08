@@ -4561,3 +4561,19 @@ changes).
   pvptest (5:00, toggles, AetherFrames_PvPTest). Hub Unit Frames: check
   "Show the PvP swords and time left" + "Test PvP Swords" button.
   tools/frames_pvp_test.py (22 checks). Suite: the 3 old failures.
+- Dec 8 13:00-13:22 USER: "go" on the Hub wording pass. Audit (every Hub
+  control wrapped in a harness): every control already had hover text, so
+  B needed nothing. A: 30 renames approved as listed, e.g. Unlock to Move
+  -> Move Frames & Meter (button 150 wide), Action bars when idle -> Fade
+  bars when you're not fighting, Place/Show -> Meter position/Meter
+  counts, Preview Meter -> Show a Sample Meter, "No swaps. Just drops."
+  slot -> Drop slot (puts an item in the first free space) (the slot's own
+  ink keeps its name), Faces fade too -> Portraits fade too, Built-in NPC
+  locations -> NPCs you haven't met yet (built-in list). Slash commands
+  and /hub page names unchanged.
+- RELEASE AetherHub 1.37.0 + AetherFrames 1.18.1 + AetherMeter 1.13.14 +
+  AetherPathfinder 1.16.3 (Dec 8 13:45): the renames; Oxford commas in
+  Hub labels and hover text; the same names in AetherFrames' chat lines,
+  Meter's right-click menu (Show a Sample Meter / Stop the Sample), and
+  Pathfinder's map menu. Reference and README use the new names. Tests:
+  hub_pages, hub_fold, micro_art, bags_art updated. Suite: 3 old failures.

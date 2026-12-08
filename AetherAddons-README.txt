@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 8, 2026 (12:10)
+Last updated: December 8, 2026 (13:45)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -16,13 +16,13 @@ and a link to every other page.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.36.1    The settings window. The other addons
+  AetherHub          1.37.0    The settings window. The other addons
                                need it, so keep it installed.
-  AetherMeter        1.13.13   Damage and healing meter
+  AetherMeter        1.13.14   Damage and healing meter
   AetherBars         1.16.3    Clean action bars, a cooldown glow, and
                                one-click bar alignment
   AetherCoords       1.9.1     Coordinates and your own map waypoints
-  AetherPathfinder   1.16.2    Trainers, vendors, flight masters and
+  AetherPathfinder   1.16.3    Trainers, vendors, flight masters and
                                mailboxes on your maps
   AetherMarks        1.6.16    Colors quest and rare mobs, and alerts
                                you to rares
@@ -34,7 +34,7 @@ and a link to every other page.
                                sections
   AetherChat         1.1.2     Chat with the Aether look, fitted beside
                                your bars
-  AetherFrames       1.18.0    Player, pet, target and party frames
+  AetherFrames       1.18.1    Player, pet, target and party frames
   AetherSkins        1.23.1    The Aether look for Blizzard's windows
                                and the minimap
   AetherMacros       1.0.5     Makes a macro from one of your spells
@@ -140,7 +140,7 @@ of each section: click it and those settings open right there. Click
 left open.
 
 At the bottom of every tab:
-  - Unlock to Move: drag your frames, the meter and the XP bar, then
+  - Move Frames & Meter: drag your frames, the meter, and the XP bar, then
     click Lock.
   - Reset Positions...: puts them back where they started.
   - Reload (bottom right): the same as typing /reload. A gold note

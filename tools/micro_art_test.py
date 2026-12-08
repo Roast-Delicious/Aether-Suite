@@ -163,7 +163,7 @@ check('toc: Micro loads after Bags (needs AetherBars_Outline)',
       'AetherBars_Micro.lua' in toc and toc.index('AetherBars_Bags.lua') < toc.index('AetherBars_Micro.lua'))
 check('/cb micro routed', 'AetherBars_MicroArtCommand(val, Print)' in src('AetherBars/AetherBars.lua'))
 pg = src('AetherHub/AetherHub_Pages.lua')
-check('Hub switch, beside the bag-art switch', 'Flat Aether micro menu' in pg and '"micro " .. (v and "on" or "off")' in pg)
+check('Hub switch, beside the bag-art switch', 'Aether look for the game menu buttons' in pg and '"micro " .. (v and "on" or "off")' in pg)
 
 print('%d failed' % fails)
 sys.exit(1 if fails else 0)

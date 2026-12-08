@@ -33,7 +33,7 @@ local LEDGER_TIPS = {
     classQuests = "Quests for your class, listed on their own.",
     skinning = "Zones with beasts that give skinning skill-ups at your skill.",
     manageTracker = "The objectives list on your screen follows your zone, lowest level first, and leaves out red quests.",
-    trackerLook = "Aether headers, quest icons and colors, and no All Objectives bar. Turning it off takes effect after a reload.",
+    trackerLook = "Aether headers, quest icons, and colors, and no All Objectives bar. Turning it off takes effect after a reload.",
 }
 local INTEREST_LABEL = {
     profQuests = "Profession quests", classQuests = "Class quests",
@@ -255,7 +255,7 @@ BUILDERS.Character = function(p)
             mytrainer = "Your class trainer.",
             classpet = "Your class's other trainer: pet trainers for hunters, demon trainers for warlocks, portal trainers for mages.",
             stable = "Stable masters (hunters).",
-            ammo = "Ammo, bow and gun vendors (classes with a ranged weapon).",
+            ammo = "Ammo, bow, and gun vendors (classes with a ranged weapon).",
             weapons = "Weapon masters who teach a weapon your class can use and you haven't learned. They drop off as you learn.",
             prof = "Trainers for the professions you have. Auto is on once you have one.",
             supplies = "Supply vendors for the professions you have.",
@@ -279,7 +279,7 @@ BUILDERS.Character = function(p)
             "Every supply and reagent vendor, not only your professions'.")
         AddCheck(p, "Show NPC types for other classes", function() return pf.AllTypes() end,
             function(v) pf.SetAllTypes(v); refresh(); if AetherHub_RebuildPage then AetherHub_RebuildPage("Character") end end,
-            nil, nil, nil, "Lists stable masters, ammo vendors and the like even when your class doesn't use them.")
+            nil, nil, nil, "Lists stable masters, ammo vendors, and the like even when your class doesn't use them.")
         AddDropdown(p, "Class trainers for:",
             function()
                 local opts = { { "AUTO", "Auto (your character's class)" } }
@@ -371,7 +371,7 @@ BUILDERS.ActionBar = function(p)
     AddBand(p, "Action bars", "AetherBars")
     -- one switch for both panels (Nov 30 fold): bars and chat share the look
     if IsLoaded("AetherBars") or IsLoaded("AetherChat") then
-        AddCheck(p, "Aether panels behind your bars and chat",
+        AddCheck(p, "Dark panels behind your bars and chat",
             function()
                 if IsLoaded("AetherBars") then return (AetherBarsDB or {}).trim ~= false end
                 return (AetherChatDB or {}).trim ~= false
@@ -380,7 +380,7 @@ BUILDERS.ActionBar = function(p)
                 if IsLoaded("AetherBars") then Run("AETHERBARS", "trim " .. (v and "on" or "off")) end
                 if IsLoaded("AetherChat") then Run("AETHERCHAT", "trim " .. (v and "on" or "off")) end
             end, nil, nil, nil,
-            "A navy panel with a blue frame and gold corners behind each bar and behind your chat, blue button edges and a framed XP bar.")
+            "A navy panel with a blue frame and gold corners behind each bar and behind your chat, blue button edges, and a framed XP bar.")
     end
     if Need(p, "AetherBars") then
         local function db() return AetherBarsDB or {} end
@@ -388,7 +388,7 @@ BUILDERS.ActionBar = function(p)
             function() return db().readyGlow ~= false end,
             function(v) Run("AETHERBARS", "glow " .. (v and "on" or "off")) end, nil, nil, nil,
             "A button glows orange right after you use it and turns green as it comes off cooldown.")
-        AddCheck(p, "Hide Blizzard's bar art",
+        AddCheck(p, "Hide Blizzard's decorations around the bars",
             function() return db().hideArt end,
             function(v)
                 Run("AETHERBARS", "art " .. (v and "off" or "on"))
@@ -399,51 +399,51 @@ BUILDERS.ActionBar = function(p)
             function() return not db().hideMacro end,
             function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, 210, nil, nil,
             "The small name text on macro buttons.")
-        AddCheck(p, "Flat Aether art on the bag buttons",
+        AddCheck(p, "Aether look for the bag buttons",
             function() return db().bagArt ~= false end,
             function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, 0, true, nil,
             "Gold bags on navy: the number of bags shows how big each one is, the mark on the front bag shows its kind. Quivers show arrows, ammo pouches bullets.")
-        AddCheck(p, "Flat Aether micro menu",
+        AddCheck(p, "Aether look for the game menu buttons",
             function() return db().microArt ~= false end,
             function(v) Run("AETHERBARS", "micro " .. (v and "on" or "off")) end, 210, nil, nil,
             "Navy tiles with a blue outline and gold glyphs for the menu buttons. Your portrait keeps its picture inside the same outline.")
         AddButtons(p, {
             { "Align Bars...", function()
-                Confirm("Line up your action bars, bag bar and micro menu around Action Bar 1?", function()
+                Confirm("Line up your action bars, bag bar, and micro menu around Action Bar 1?", function()
                     Run("AETHERBARS", "align")
                 end)
             end, "Drag your bars roughly into place in Edit Mode first. Action Bar 1 stays put; the rest snap into neat rows. Asks first; /cb align undo puts them back." },
             { "Open Edit Mode", function()
                 if InCombatLockdown() then return end
                 if EditModeManagerFrame then pcall(ShowUIPanel, EditModeManagerFrame) end
-            end, "Blizzard's Edit Mode, for action bars, the minimap and the rest of Blizzard's UI." },
+            end, "Blizzard's Edit Mode, for action bars, the minimap, and the rest of Blizzard's UI." },
         })
         AddMore(p, "bars", 7, function()
-            AddSlider(p, "Panels in combat", 10, 100, 5,
+            AddSlider(p, "Panel strength in combat", 10, 100, 5,
                 function() return Pct(Panels().opacityInCombat) end,
                 function(v)
                     Panels().opacityInCombat = v / 100
                     if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity in " .. v) end
-                end, "%", "How solid the meter, the panels and the directions window are during a fight.")
-            AddSlider(p, "Panels out of combat", 0, 100, 5,
+                end, "%", "How solid the meter, the panels, and the directions window are during a fight.")
+            AddSlider(p, "Panel strength out of combat", 0, 100, 5,
                 function() return Pct(Panels().opacityOutCombat) end,
                 function(v)
                     Panels().opacityOutCombat = v / 100
                     if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity out " .. v) end
                 end, "%", "How solid they are outside fights. Everything turns solid under your mouse.")
-            AddSlider(p, "Action bars when idle", 0, 100, 5,
+            AddSlider(p, "Fade bars when you're not fighting", 0, 100, 5,
                 function() return Pct(db().alpha or 1) end,
                 function(v) Run("AETHERBARS", "alpha " .. (v / 100)) end, "%",
                 "How solid your action bars are when you're not fighting or pointing at them. 100% means they never dim.")
-            AddCheck(p, "Bars solid in combat",
+            AddCheck(p, "Never fade bars in combat",
                 function() return db().combat end,
                 function(v) Run("AETHERBARS", "combat " .. (v and "on" or "off")) end, 0, true, nil,
                 "Bars are fully visible during fights.")
-            AddCheck(p, "Bars solid under your mouse",
+            AddCheck(p, "Never fade bars under your mouse",
                 function() return db().mouseover end,
                 function(v) Run("AETHERBARS", "mouseover " .. (v and "on" or "off")) end, 210, nil, nil,
                 "A bar turns solid while you point at it.")
-            AddSlider(p, "Icon edge darkness", 0, 100, 5,
+            AddSlider(p, "Dark edge around button icons", 0, 100, 5,
                 function() return Pct(db().edgeAlpha or 0.85) end,
                 function(v) Run("AETHERBARS", "edge " .. (v / 100)) end, "%",
                 "How dark the thin frame around each button icon is.")
@@ -467,7 +467,7 @@ BUILDERS.ActionBar = function(p)
             function(v) Run("AETHERCHAT", "copy " .. (v and "on" or "off")) end, nil, nil, nil,
             "A small button in the chat's top-right corner. It opens the open tab's text so you can copy it (Ctrl+A, then Ctrl+C).")
         AddMore(p, "chat", 4, function()
-            AddCheck(p, "Hide the voice, channel and emote buttons",
+            AddCheck(p, "Hide the voice, channel, and emote buttons",
                 function() return db().hideButtons ~= false end,
                 function(v) Run("AETHERCHAT", "buttons " .. (v and "off" or "on")) end, nil, nil, nil,
                 "The small buttons beside the chat. Channels and emotes still work by typing (/join, /dance).")
@@ -491,13 +491,13 @@ BUILDERS.ActionBar = function(p)
     AddBand(p, "Meter", "AetherMeter")
     if Need(p, "AetherMeter") then
         local function db() return AetherMeterDB or {} end
-        AddCheck(p, "Show the meter",
+        AddCheck(p, "Show the damage meter",
             function() return AetherMeterFrame and AetherMeterFrame:IsShown() end,
             function(v) Run("AETHERMETER", v and "show" or "hide") end, nil, nil, nil,
             "Shows or hides the damage and healing meter.")
         -- one choice instead of "Lock" + "Docks right of your bars" (Nov 29
         -- cleanup: locking did nothing while docked)
-        AddChoice(p, "Place",
+        AddChoice(p, "Meter position",
             { { "dock", "Beside Bars" }, { "free", "Free" }, { "locked", "Free, Locked" } },
             function()
                 if db().dock ~= false then return "dock" end
@@ -512,7 +512,7 @@ BUILDERS.ActionBar = function(p)
                 end
             end,
             "Beside Bars fills the space between your bars and the right edge of the screen (needs the panel behind your bars). Free: drag a window to move it, its corner to resize it; Free, Locked keeps it put.")
-        AddChoice(p, "Show",
+        AddChoice(p, "Meter counts",
             { { "both", "DPS and HPS" }, { "dps", "DPS only" }, { "hps", "HPS only" } },
             function() return db().metrics or "both" end,
             function(v) Run("AETHERMETER", "show " .. v) end,
@@ -524,7 +524,7 @@ BUILDERS.ActionBar = function(p)
                 nil, nil, function() return (db().metrics or "both") == "both" end,
                 "Two separate windows you can place apart. Only when showing both.")
             AddButtons(p, {
-                { "Preview Meter", function() Run("AETHERMETER", "test") end, "Fills the meter with sample numbers so you can see how it looks." },
+                { "Show a Sample Meter", function() Run("AETHERMETER", "test") end, "Fills the meter with sample numbers so you can see how it looks." },
             })
         end)
     end
@@ -543,11 +543,11 @@ BUILDERS.ActionBar = function(p)
             return x.h or (bar and bar.GetHeight and bar:GetHeight()) or 10
         end
         AddMore(p, "xp", 2, function()
-            AddSlider(p, "Width", 200, 2000, 10,
+            AddSlider(p, "XP bar width", 200, 2000, 10,
                 function() return math.floor(xpw() + 0.5) end,
                 function(v) Run("AETHERBARS", "xp width " .. v) end, "",
-                "How wide the XP bar is. Unlock to Move at the bottom lets you drag it.")
-            AddSlider(p, "Height", 3, 40, 1,
+                "How wide the XP bar is. Move Frames & Meter at the bottom of the Hub lets you drag it.")
+            AddSlider(p, "XP bar height", 3, 40, 1,
                 function() return math.floor(xph() + 0.5) end,
                 function(v) Run("AETHERBARS", "xp height " .. v) end, "",
                 "How tall the XP bar is.")
@@ -558,7 +558,7 @@ BUILDERS.ActionBar = function(p)
         local function db() return AetherMacrosDB or {} end
         -- all folded: the Action Bar page is at its 14 showing controls (fold rule, Nov 30)
         AddMore(p, "macros", 4, function()
-            AddCheck(p, "From Spell... button in the macro window",
+            AddCheck(p, "Macro maker in the macro window",
                 function() return db().enabled ~= false end,
                 function(v) Run("AETHERMACROS", v and "on" or "off") end, nil, nil, nil,
                 "Pick one of your spells and a recipe, and it writes the macro for you. Open it with /macro.")
@@ -571,7 +571,7 @@ BUILDERS.ActionBar = function(p)
                 function(v) Run("AETHERMACROS", "tooltip " .. (v and "on" or "off")) end, nil, nil, nil,
                 "The macro's button then shows the spell's icon and tooltip.")
             AddButtons(p, {
-                { "Open From Spell", function() Run("AETHERMACROS", "show") end, "Opens the macro window with the From Spell panel." },
+                { "Open the Macro Maker", function() Run("AETHERMACROS", "show") end, "Opens the macro window with the From Spell panel." },
             })
         end)
     end
@@ -595,7 +595,7 @@ BUILDERS.Frames = function(p)
     end
     local g, s = function() return db().enabled ~= false end,
                  function(v) Run("AETHERFRAMES", v and "on" or "off"); NeedReload() end
-    AddCheck(p, "Aether frames for you, your pet and your target", g, s, nil, nil, nil,
+    AddCheck(p, "Aether frames for you, your pet, and your target", g, s, nil, nil, nil,
         "Off brings Blizzard's frames back after a reload.")
     g, s = onoff("party", "party", true)
     AddCheck(p, "Aether party frames", g, s, nil, nil, nil,
@@ -658,18 +658,18 @@ BUILDERS.Frames = function(p)
 
     AddBand(p, "Fading")
     AddMore(p, "framefade", 4, function()
-        AddSlider(p, "Out of combat", 0, 100, 5,
+        AddSlider(p, "Frames out of combat", 0, 100, 5,
             function() return Pct(db().alpha or 0.5) end,
             function(v) Run("AETHERFRAMES", "alpha " .. (v / 100)) end, "%",
-            "How solid the rings, capsules and bars are when you're not fighting. Names, numbers and faces stay solid.")
-        AddCheck(p, "Faces fade too",
+            "How solid the rings, capsules, and bars are when you're not fighting. Names, numbers, and faces stay solid.")
+        AddCheck(p, "Portraits fade too",
             function() return db().fadeFaces end,
             function(v) Run("AETHERFRAMES", "faces " .. (v and "on" or "off")) end, nil, nil, nil,
             "Also fade the portraits to the level above.")
         g, s = onoff("aggroFade", "aggro")
         AddCheck(p, "In combat, only your target and whoever has aggro stay solid", g, s, nil, nil, nil,
             "The rest fade to the level below during fights. Off: every frame goes solid in combat.")
-        AddSlider(p, "Everyone else in combat", 0, 100, 5,
+        AddSlider(p, "Frames without aggro, in combat", 0, 100, 5,
             function() return Pct(db().combatAlpha or 0.2) end,
             function(v) Run("AETHERFRAMES", "combatalpha " .. (v / 100)) end, "%",
             "How solid the frames without aggro on your target are during a fight.")
@@ -820,11 +820,11 @@ BUILDERS.Map = function(p)
                 if type(AetherPathfinderDB) == "table" then AetherPathfinderDB[key] = v end
                 if api then api.Refresh() end
             end end
-            AddCheck(p, "Built-in NPC locations", function() return opt("useSeed") end,
+            AddCheck(p, "NPCs you haven't met yet (built-in list)", function() return opt("useSeed") end,
                 setOpt("useSeed"), 0, true, nil, "About 1,550 NPCs from QuestieDB, so markers show before you've met them.")
-            AddCheck(p, "Other faction's NPCs", function() return opt("otherFaction") end,
+            AddCheck(p, "The other faction's NPCs", function() return opt("otherFaction") end,
                 setOpt("otherFaction"), 210, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
-            AddCheck(p, "Markers on the minimap too", function() return opt("minimap") end,
+            AddCheck(p, "NPC markers on the minimap too", function() return opt("minimap") end,
                 setOpt("minimap"), 0, nil, nil, "Markers for nearby NPCs on your minimap too.")
         end)
     end
@@ -861,12 +861,12 @@ BUILDERS.Quests = function(p)
         AddCheck(p, "Number your quest stops on the map",
             function() return (AetherLedgerDB or {}).routeMarkers ~= false end,
             function(v) Run("AETHERLEDGER", "markers " .. (v and "on" or "off")) end, nil, nil, nil,
-            "Gold numbers 1, 2 and 3 on the world map; hub 1 on your minimap too (on its edge when it's further away). Click one for directions.")
+            "Gold numbers 1, 2, and 3 on the world map; hub 1 on your minimap too (on its edge when it's further away). Click one for directions.")
         AddButtons(p, {
             { "Show Route Now", function() if api().Check then api().Check() end end,
               "Plans right away and shows the route window." },
         })
-        AddJump(p, "Class and profession quests, rank reminders and skinning spots follow your character, on Your Character.")
+        AddJump(p, "Class and profession quests, rank reminders, and skinning spots follow your character, on Your Character.")
         AddMore(p, "route", nil, function()
             -- Your quest stops (Dec 4; was "the next three hubs" since Nov 28): every
             -- hub in your zone with quests at your level, in the order you pick
@@ -1029,7 +1029,7 @@ BUILDERS.Quests = function(p)
         AddMore(p, "tracker", 5, function()
             InterestCheck(p, "manageTracker")
             InterestCheck(p, "trackerLook")
-            AddCheck(p, "Tooltips in the open space left of the meter",
+            AddCheck(p, "Show tooltips beside the meter, not in the corner",
                 function() return (AetherLedgerDB or {}).tooltipSpot ~= false end,
                 function(v)
                     if ((AetherLedgerDB or {}).tooltipSpot ~= false) ~= v then Run("AETHERLEDGER", "tooltip") end
@@ -1053,7 +1053,7 @@ BUILDERS.Quests = function(p)
             "Mobs you still need for a quest. Named quest mobs (\"Hogger slain: 0/1\") are purple.")
         AddCheck(p, "Rare mobs: |cffff8000orange|r name",
             function() return db().rare end, setter("rare", "rare"), nil, nil, nil,
-            "Rare mobs, on your target, focus and tooltip, and with Rare Radar over their heads.")
+            "Rare mobs, on your target, focus, and tooltip, and with Rare Radar over their heads.")
         AddCheck(p, "Rare Radar: spot rares by their nameplates",
             function() return db().radar end, setter("radar", "radar"), nil, nil, nil,
             "Needs enemy nameplates on (V). Rares get a glowing beacon over their heads. Not in dungeons.")
@@ -1061,7 +1061,7 @@ BUILDERS.Quests = function(p)
             AddCheck(p, "Sound, screen-edge pulse and alert when a rare appears",
                 function() return db().rareSound end, setter("rareSound", "sound"), nil, nil, nil,
                 "Once per rare per session.")
-            AddSlider(p, "Names of ordinary mobs with Rare Radar", 0, 100, 10,
+            AddSlider(p, "Ordinary mob names while Rare Radar is on", 0, 100, 10,
                 function() return Pct(db().others or 1) end,
                 function(v) Run("AETHERMARKS", "names " .. v) end, "%",
                 "How visible ordinary mobs' names are with Rare Radar. 0 hides them.")
@@ -1094,14 +1094,14 @@ BUILDERS.Bags = function(p)
             function() return db().backpackCount ~= false end,
             function(v) Run("AETHERPACK", "count " .. (v and "on" or "off")) end, nil, nil, nil,
             "A small number on your backpack button: green, gold when you're getting full, red when nearly full.")
-        AddCheck(p, "\"No swaps. Just drops.\" slot",
+        AddCheck(p, "Drop slot (puts an item in the first free space)",
             function() return db().deposit ~= false end,
             function(v) Run("AETHERPACK", "deposit " .. (v and "on" or "off")) end, nil, nil, nil,
             "Drop an item on it and it goes into the first free slot.")
         AddCheck(p, "Alt-click an item to lock it so it can't be sold",
             function() return db().locks ~= false end,
             function(v) Run("AETHERPACK", "lock " .. (v and "on" or "off")) end, nil, nil, nil,
-            "Locked items get a gold padlock. At a vendor they can't be sold by a click, a drag or Sell junk. Alt-click again to unlock.")
+            "Locked items get a gold padlock. At a vendor they can't be sold by a click, a drag, or Sell junk. Alt-click again to unlock.")
         AddCheck(p, "Mark soulbound, can't-use and locked items",
             function() return db().marks ~= false end,
             function(v) Run("AETHERPACK", "marks " .. (v and "on" or "off")) end, nil, nil, nil,
@@ -1112,7 +1112,7 @@ BUILDERS.Bags = function(p)
                 Run("AETHERPACK", "marktips " .. (v and "on" or "off"))
                 HubDB().markTips = (not v) and false or nil       -- the map's axes and shields, the tracker's icons (Dec 8)
             end, nil, nil, nil,
-            "Hover a marked item, a zone level axe, a quest shield or a quest's icon: a short line says what its colors and marks mean.")
+            "Hover a marked item, a zone level axe, a quest shield, or a quest's icon: a short line says what its colors and marks mean.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
             { "List Locked Items", function() Run("AETHERPACK", "locks") end, "Lists your locked items in chat." },
@@ -1122,7 +1122,7 @@ BUILDERS.Bags = function(p)
         })
         AddNote(p, "To replace a bag, drop the new bag on the old one (bag bar or its window): its things move to your other bags first.")
         AddMore(p, "bags", 3, function()
-            AddChoice(p, "Its number pulses",
+            AddChoice(p, "Drop slot's number pulses",
                 { { "item", "While Holding an Item" }, { "always", "Always" }, { "off", "Never" } },
                 function() return db().depositPulse or "item" end,
                 function(v) Run("AETHERPACK", "pulse " .. v) end,
@@ -1140,10 +1140,10 @@ BUILDERS.Bags = function(p)
     AddBand(p, "Item details", "AetherItemID")
     if Need(p, "AetherItemID") then
         local function db() return AetherItemIDDB or {} end
-        AddCheck(p, "Item window when you hover bag and bank items",
+        AddCheck(p, "Item details when you hover bag and bank items",
             function() return db().enabled ~= false end,
             function(v) Run("AETHERITEMID", v and "on" or "off") end, nil, nil, nil,
-            "Quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have and its vendor price.")
+            "Quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have, and its vendor price.")
         AddNote(p, "Open each of your profession windows once so it learns your recipes.")
         AddMore(p, "itemid", 1, function()
             AddSlider(p, "Hover time before it opens", 0.25, 3, 0.25,
@@ -1167,7 +1167,7 @@ BUILDERS.Look = function(p)
         AddCheck(p, "Blizzard's windows in the Aether look (needs a reload)",
             function() return db().windows ~= false end,
             function(v) Run("AETHERSKINS", "windows " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
-            "Character, Reputation, Friends, Talents, the world map and the rest: the Aether frame, navy buttons, gold checks and Aether gold. Needs a reload.")
+            "Character, Reputation, Friends, Talents, the world map, and the rest: the Aether frame, navy buttons, gold checks, and Aether gold. Needs a reload.")
         AddNote(p, "List windows (macros, icons, quest log, friends, Group Finder) have a blue corner grip: drag it to see more, right-click it for normal size. Text never gets bigger.")
         AddButtons(p, {
             { "Reset Window Sizes...", function()
@@ -1186,7 +1186,7 @@ BUILDERS.Look = function(p)
             function() return db().minimapGlow ~= false end,
             function(v) Run("AETHERSKINS", "glow " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
-            "A soft glow around the map: gold and shimmering like heat by day, silver and slow by night, warming and cooling at dawn and dusk.")
+            "A soft glow around the map: gold and shimmering like heat by day, silver and slow by night, and warming and cooling at dawn and dusk.")
         -- weather on the minimap (user, Dec 2 08:38)
         AddCheck(p, "Weather on the minimap",
             function() return db().minimapWeather ~= false end,
@@ -1216,7 +1216,7 @@ BUILDERS.Look = function(p)
             function() return db().minimap ~= false end,
             "While you have unread mail, a soft gold glow sweeps in onto the envelope every 20 minutes, then fades. Waits until combat ends.")
         AddMore(p, "minimap", 1, function()
-            AddChoice(p, "Sun or moon",
+            AddChoice(p, "Sun or moon by the minimap",
                 { { "auto", "Follow the Game" }, { "day", "Day" }, { "night", "Night" } },
                 function() return AetherSkins_Light or "auto" end,
                 function(v) Run("AETHERSKINS", v) end,
@@ -1361,7 +1361,7 @@ BUILDERS.Debug = function(p)
         end)
     end
     local saveBtn = { "Save This Setup...", SaveSetup,
-        "Saves a named copy of this character's Aether settings, key bindings and Edit Mode layout (asks for a name). Any character can copy it later; it stays as it is until you save over it or delete it." }
+        "Saves a named copy of this character's Aether settings, key bindings, and Edit Mode layout (asks for a name). Any character can copy it later; it stays as it is until you save over it or delete it." }
     local others = C.List(false)
     if #others == 0 then
         AddNote(p, "|cff888888No other characters or saved setups yet. A character shows up here after it logs in once.|r")
@@ -1416,10 +1416,10 @@ BUILDERS.Debug = function(p)
             "A brand-new character copies the Aether settings of the character or saved setup picked here the first time it logs in.")
         AddNote(p, "Edit Mode and key bindings are Blizzard's: use an Account layout in Edit Mode, and untick Character Specific Key Bindings.")
 
-        AddNote(p, "Restore puts every Aether setting back to how Aether starts. Class and profession choices, learned data and waypoints stay.")
+        AddNote(p, "Restore puts every Aether setting back to how Aether starts. Class and profession choices, learned data, and waypoints stay.")
         local defButtons = {
             { "Restore Aether Default Settings...", function()
-                Confirm("Put every Aether setting back to the Aether defaults? You'll type /reload to finish. Learned data, waypoints and class and profession choices stay.",
+                Confirm("Put every Aether setting back to the Aether defaults? You'll type /reload to finish. Learned data, waypoints, and class and profession choices stay.",
                     function() AetherHub_Defaults_API.Restore() end)
             end, "Every Aether addon back to how Aether starts (asks first; type /reload to finish)." },
         }
@@ -1593,7 +1593,7 @@ BUILDERS.Debug = function(p)
             scroll:SetVerticalScroll(0)
             box:SetFocus()
             box:HighlightText()
-        end, "Versions, memory and every report above in one go, selected and ready to copy (Ctrl+C)." },
+        end, "Versions, memory, and every report above in one go, selected and ready to copy (Ctrl+C)." },
         { "Clear", function() box:SetText("") end, "Empties the box." },
     })
 end

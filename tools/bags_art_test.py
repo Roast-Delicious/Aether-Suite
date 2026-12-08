@@ -126,7 +126,7 @@ check('all %d bag images exist' % len(names), not missing)
 # wiring
 check('toc loads AetherBars_Bags.lua', 'AetherBars_Bags.lua' in src('AetherBars/AetherBars.toc'))
 check('/cb bags routed', 'AetherBars_BagArtCommand(val, Print)' in src('AetherBars/AetherBars.lua'))
-check('Hub switch', 'Flat Aether art on the bag buttons' in src('AetherHub/AetherHub_Pages.lua')
+check('Hub switch', 'Aether look for the bag buttons' in src('AetherHub/AetherHub_Pages.lua')
       and '"bags " .. (v and "on" or "off")' in src('AetherHub/AetherHub_Pages.lua'))
 pk = src('AetherPack/AetherPack.lua')
 # Dec 3 (1.6.10): every other text on the backpack button hides (and stays

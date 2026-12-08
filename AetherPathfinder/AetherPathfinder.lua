@@ -1739,7 +1739,7 @@ local function OpenFilterMenu(owner)
         root:CreateCheckbox("Show NPC types for other classes",
             function() return db.allTypes end,
             function() db.allTypes = not db.allTypes or nil; pinsDirty = true end)
-        root:CreateCheckbox("Built-in NPC locations",
+        root:CreateCheckbox("NPCs you haven't met yet (built-in list)",
             function() return db.useSeed end,
             function() db.useSeed = not db.useSeed; pinsDirty = true end)
         root:CreateCheckbox("Show the other faction's NPCs",
