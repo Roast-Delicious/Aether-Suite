@@ -967,7 +967,7 @@ BUILDERS.Bags = function(p)
         AddCheck(p, "Mark soulbound, can't-use and locked items",
             function() return db().marks ~= false end,
             function(v) Run("AETHERPACK", "marks " .. (v and "on" or "off")) end, nil, nil, nil,
-            "Soulbound: a navy band inside the frame. Can't use: the art tinted red. Locked: a soft gold wash.")
+            "Soulbound: a thin blue line just inside the frame. Can't use: the art tinted red. Locked: a soft gold wash.")
         AddCheck(p, "Explain marks in tooltips (bags, map, quest tracker)",
             function() return db().markTips ~= false end,
             function(v)

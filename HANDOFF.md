@@ -4505,3 +4505,13 @@ changes).
   B2 mid blue band, B3 dark 1-unit gap then a thin 1.5-unit Aether-blue line
   (MY PICK: separates from a blue quality frame and from dark art), B4
   Aether-blue band with a dark inner edge. Awaiting pick; nothing built.
+- RELEASE AetherPack 1.10.1 + AetherHub 1.35.11 (Dec 8 08:02 "We're going
+  with your pick" = B3). Soulbound mark: BAND_PARTS dark gap (inset 1, 1
+  unit, 0.03,0.04,0.06) + Aether-blue line (inset 2, 1.5 units), 8 textures
+  at ARTWORK sublevel 6, UNDER the frame lines (sublevel 7), so the outer
+  quality line is never covered (user asked if the inner band overlaid the
+  outer one: the old navy band was OVERLAY at inset 1 and could cover it
+  after pixel rounding). The frame's faint inner line (aetherFrame parts
+  5-8) gets alpha 0 while bound. Tooltip line "Blue inner line: soulbound";
+  Hub hint and Reference updated. pack_marks_test +3. Suite: the 3 old
+  failures.
