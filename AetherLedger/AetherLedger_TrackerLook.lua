@@ -522,11 +522,63 @@ local function Install()
     end
 end
 
+-- ------------------------------------------
+-- Directions button (user, Dec 8 16:34: "If closed, or when it disappears,
+-- there needs to be a way to recall the directions window")
+-- ------------------------------------------
+-- A small gold "Directions" on the Quests header, left of its fold button:
+-- shown once you've had directions and their window isn't open. Click:
+-- the window again (re-planned from where you are when it was closed).
+local dirBtn
+local function DirectionsButton()
+    if dirBtn then return dirBtn end
+    local module = _G.QuestObjectiveTracker
+    local header = module and module.Header
+    if not header then return nil end
+    local b = CreateFrame("Button", nil, header)
+    b:SetSize(70, 16)
+    local anchor = header.MinimizeButton
+    if anchor then b:SetPoint("RIGHT", anchor, "LEFT", -6, 0) else b:SetPoint("RIGHT", header, "RIGHT", -24, 0) end
+    b:SetFrameLevel((header:GetFrameLevel() or 1) + 5)
+    local fs = b:CreateFontString(nil, "OVERLAY")
+    if not pcall(fs.SetFont, fs, FontFile("SemiBold"), 11, "") then fs:SetFontObject("GameFontNormalSmall") end
+    fs:SetPoint("RIGHT", 0, 0)
+    fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
+    fs:SetShadowColor(0, 0, 0, 1); fs:SetShadowOffset(1, -1)
+    fs:SetText("Directions")
+    b.text = fs
+    b:SetScript("OnClick", function()
+        if AetherLedger_Travel and AetherLedger_Travel.Reopen then AetherLedger_Travel.Reopen() end
+    end)
+    b:SetScript("OnEnter", function(self)
+        fs:SetTextColor(1, 1, 1)                         -- white on hover (gold is the only yellow)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("Directions", GOLD[1], GOLD[2], GOLD[3])
+        GameTooltip:AddLine("Brings back the directions window. Closed ones are planned again from where you are. Also /ledger dir.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]); GameTooltip:Hide() end)
+    local t = 0
+    b:SetScript("OnUpdate", function(self, dt)
+        t = t + (dt or 0)
+        if t < 0.5 then return end
+        t = 0
+        local T = AetherLedger_Travel
+        local want = T and T.HasDirections and T.HasDirections() and not (T.IsOpen and T.IsOpen())
+        self.text:SetAlpha(want and 1 or 0)
+        self:EnableMouse(want and true or false)
+    end)
+    dirBtn = b
+    return b
+end
+AetherLedger_TrackerDirections = DirectionsButton     -- for tests
+
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, name)
     if event == "PLAYER_LOGIN" or name == "Blizzard_ObjectiveTracker" then
+        pcall(DirectionsButton)
         local ok, err = pcall(Install)
         if not ok then print("|cff4da6ffAetherLedger:|r couldn't restyle the quest tracker: " .. tostring(err)) end
     end

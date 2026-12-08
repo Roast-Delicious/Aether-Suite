@@ -857,14 +857,16 @@ BUILDERS.Quests = function(p)
         AddCheck(p, "Suggest your next quest hub when this one is nearly done",
             function() return api().Suggesting and api().Suggesting() end,
             function(v) Run("AETHERLEDGER", v and "suggest on" or "suggest off") end, nil, nil, nil,
-            "A small window shows your route (the next three hubs) with a Go button for directions.")
+            "When your zone is used up, a small window offers a few plans (the fastest-leveling zones, any continent, travel not counted). Once you pick one, no more zone suggestions until it runs out.")
         AddCheck(p, "Number your quest stops on the map",
             function() return (AetherLedgerDB or {}).routeMarkers ~= false end,
             function(v) Run("AETHERLEDGER", "markers " .. (v and "on" or "off")) end, nil, nil, nil,
             "Gold numbers 1, 2, and 3 on the world map; hub 1 on your minimap too (on its edge when it's further away). Click one for directions.")
         AddButtons(p, {
             { "Show Route Now", function() if api().Check then api().Check() end end,
-              "Plans right away and shows the route window." },
+              "Plans right away and shows the route window, with the plans you can pick: the fastest-leveling zones on any continent (travel time not counted)." },
+            { "Directions", function() if api().Directions then api().Directions() end end,
+              "Brings back the directions window. Closed ones are planned again from where you are. Also the Directions button on the quest tracker, or /ledger dir." },
         })
         AddJump(p, "Class and profession quests, rank reminders, and skinning spots follow your character, on Your Character.")
         AddMore(p, "route", nil, function()

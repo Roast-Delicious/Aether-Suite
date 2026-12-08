@@ -180,11 +180,17 @@ L.execute('AetherPathfinder_API={FlightMasters=function() return {} end}')
 # when you ask (Show Route Now / /ledger check), each with a Go row
 L.execute('LEVEL=17; AetherLedger_Data[20]={"Hunter Thing",10,17,101,50,50,"Gus","A",0,4,17,1,nil,nil,nil,"c"}')
 L.execute('AetherLedgerNotice:Hide(); AetherLedger_API.Check()')
-n = L.eval('AetherLedgerNotice')
-expect("forced check: heading for the class quests", n.text2.text, "Class and profession quests:")
-expect("forced check: a Go row for it", n.rows[1].text.text, "[17] Hunter Thing (Hunter, Zone A)")
+# Dec 8: plans come first (Pick rows), then the class quests under their own heading
+def special_row():
+    n = L.eval('AetherLedgerNotice')
+    for i in range(1, 7):
+        r = n.rows[i]
+        if r and r.shown and r.text.text and r.text.text.startswith("[17]"):
+            return r
+expect("forced check: heading for the class quests", (special_row() or {}).headText if special_row() else None, "Class and profession quests:")
+expect("forced check: a Go row for it", special_row().text.text if special_row() else None, "[17] Hunter Thing (Hunter, Zone A)")
 L.execute('AetherLedgerNotice:Hide(); AetherLedger_API.Check()')
-expect("asked again: still listed (it used to show only once)", L.eval('AetherLedgerNotice.rows[1].text.text'), "[17] Hunter Thing (Hunter, Zone A)")
+expect("asked again: still listed (it used to show only once)", special_row().text.text if special_row() else None, "[17] Hunter Thing (Hunter, Zone A)")
 sp = L.eval('AetherLedger_API.Special()')
 expect("API.Special lists it", (sp[1].name, sp[1].what, sp[1].giver), ("Hunter Thing", "Hunter", "Gus"))
 # Nov 29 (user screenshot, Auberdine at 19): green quests a few levels below

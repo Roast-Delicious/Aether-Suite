@@ -626,7 +626,12 @@ end
 -- Not now on the suggestion (Dec 4): its numbered stop markers leave the map
 -- until you Plan Again, pick a stop, or reach another zone.
 local markersHiddenIn
+-- New quest directions (user, Dec 8 16:34: "Selecting a new quest and
+-- obtaining directions should remove previous markers"): the numbered stops
+-- leave the map until you pick a stop, a plan, or Plan Again.
+local markersOff = false
 local function MarkersHidden()
+    if markersOff then return true end
     if not markersHiddenIn then return false end
     if markersHiddenIn ~= (CurrentZone() or true) then markersHiddenIn = nil; return false end
     return true
@@ -654,6 +659,18 @@ local function PushMarkers()
         end
     end
     AetherCoords_API.SetRoute(list)
+end
+
+-- The plan you picked (Dec 8), per character: a zone's map ID.
+local function ChosenPlan()
+    local db = Settings()
+    db.plan = db.plan or {}
+    return db.plan[CharKey()]
+end
+local function SetPlan(map)
+    local db = Settings()
+    db.plan = db.plan or {}
+    db.plan[CharKey()] = map
 end
 
 local function Check(level)
@@ -728,7 +745,8 @@ local function Check(level)
     end
     lastReport = report
     if AetherLedger_Planner then
-        local ok, route = pcall(AetherLedger_Planner.Route)
+        local ok, route = pcall(AetherLedger_Planner.Route, ChosenPlan())
+        if ok and route and route.chosenGone then SetPlan(nil) end         -- your plan ran out
         local fresh = ok and route or nil
         routeError = (not ok) and route or nil
         -- Dec 4: the list stays put unless you ask (Plan Again): checks only
@@ -949,6 +967,13 @@ local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether 
 -- ==========================================
 
 local notice
+-- Directions to a quest (not a stop of your route): the numbered stops
+-- leave the map with the old waypoints (Dec 8).
+local function QuestMarkersOff()
+    if markersOff then return end
+    markersOff = true
+    PushMarkers()
+end
 local GoTo, GoToQuest   -- below
 local function ShowQuests()
     if notice then notice:Hide() end
@@ -1018,9 +1043,10 @@ local function BuildNotice()
         if AetherLedger_Tracker then AetherLedger_Tracker.ShowCleanup() end
     end)
     notice.go = go
-    -- One row per zone to choose from: its summary and a Go button.
+    -- One row per choice: plans (Pick) and class/profession quests (Go),
+    -- each group with its own heading above its first row (Dec 8).
     notice.rows = {}
-    for i = 1, 3 do
+    for i = 1, 6 do
         local row = CreateFrame("Frame", nil, notice)
         row:SetHeight(24)
         row:SetPoint("LEFT", notice, "LEFT", 12, 0)
@@ -1037,6 +1063,18 @@ local function BuildNotice()
         row.text:SetPoint("LEFT", row, "LEFT", 0, 0)
         row.text:SetPoint("RIGHT", row.go, "LEFT", -6, 0)
         row.text:SetJustifyH("LEFT")
+        if row.text.SetWordWrap then row.text:SetWordWrap(true) end
+        row.head = notice:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        row.head:SetJustifyH("LEFT")
+        row.head:SetTextColor(0.59, 0.61, 0.67)
+        row.head:Hide()
+        row.go:SetScript("OnEnter", function(self)
+            if not row.tip then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(row.tip, 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        row.go:SetScript("OnLeave", function() GameTooltip:Hide() end)
         notice.rows[i] = row
     end
     local later = AetherButton(notice)
@@ -1089,6 +1127,7 @@ function AetherLedger_ClearWaypoints()
     db.waypoint = nil
 end
 local function PlaceWaypoint(map, x, y, note, npc)
+    AetherLedger_LastWaypoint = { map, x, y, note, npc }          -- for the directions' recall
     if not AetherCoords_API then return end
     AetherLedger_ClearWaypoints()
     local w, isNew = AetherCoords_API.AddWaypoint(map, x, y, note, npc)
@@ -1130,6 +1169,7 @@ GoTo = function(z)
     local dest = z and Destination(z)
     if not dest then return end
     local db = Settings()
+    QuestMarkersOff()
     PlaceWaypoint(dest.map, dest.x, dest.y, "Quests: " .. dest.name, dest.name)
     if AetherLedger_Travel and AetherLedger_Travel.Start then
         AetherLedger_Travel.Start(dest)
@@ -1145,6 +1185,7 @@ GoToQuest = function(id)
     if not d then return end
     local db = Settings()
     local dest = { name = d[GIVER], map = d[MAP], x = d[X] / 100, y = d[Y] / 100, qid = id }
+    QuestMarkersOff()
     PlaceWaypoint(dest.map, dest.x, dest.y, d[NAME] .. ": " .. d[GIVER], d[GIVER])
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
 end
@@ -1253,6 +1294,7 @@ function AetherLedger_GoToQuest(qid)
     end
     local label = "Quest: " .. (title or "quest")
     local dest = { name = label, map = map, x = x, y = y, qid = qid }
+    QuestMarkersOff()
     PlaceWaypoint(map, x, y, label)
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
     return true
@@ -1281,6 +1323,7 @@ function AetherLedger_GoToTurnIn(qid)
     local where = Q.GetNextWaypointText and select(2, pcall(Q.GetNextWaypointText, qid))
     if type(where) ~= "string" or where == "" or (issecretvalue and issecretvalue(where)) then where = nil end
     local dest = { name = where or ("Turn in: " .. (title or "quest")), map = map, x = x, y = y, qid = qid }
+    QuestMarkersOff()
     PlaceWaypoint(map, x, y, "Turn in: " .. (title or "quest"))
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
     return true
@@ -1337,10 +1380,18 @@ local function LayoutNotice()
     end
     for _, row in ipairs(notice.rows) do
         if row.action then
+            if row.headText then
+                row.head:ClearAllPoints()
+                row.head:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y)
+                row.head:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
+                y = y - (row.head:GetStringHeight() or 12) - 6
+            end
+            local h = math.max(24, (row.text:GetStringHeight() or 12) + 6)    -- a long plan wraps to two lines
+            row:SetHeight(h)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", notice, "TOPLEFT", 12, y)
             row:SetPoint("RIGHT", notice, "RIGHT", -12, 0)
-            y = y - 28
+            y = y - h - 4
         end
     end
     notice:SetHeight(-y + 46)              -- room for the buttons at the bottom
@@ -1390,8 +1441,13 @@ local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
     for i, row in ipairs(notice.rows) do
         local z = rows and rows[i]
         row.action = z and z.action
+        row.tip = z and z.tip
+        row.headText = z and z.head
+        row.head:SetText(row.headText or "")
+        row.head:SetShown(row.headText ~= nil)
         if z then
             row.text:SetText(z.text)
+            row.go:SetText(z.button or "Go")
             row:Show()
         else
             row:Hide()
@@ -1421,7 +1477,7 @@ end
 -- force: say it even if it was already said.
 local checkErrorSaid = false
 local suggestHeld        -- a suggestion waiting for your directions to end
-local function Suggest(force, level)
+local function Suggest(force, level, picked)
     local db = Settings()
     if not force and IsInInstance and IsInInstance() then return end
     -- The zone list is worked out every time, popup or not: it used to run
@@ -1455,17 +1511,41 @@ local function Suggest(force, level)
     -- when the hub you're at is nearly done, once per next hub and level.
     local route = lastRoute
     local routeHeader
-    if route and route[1] then
-        -- Dec 4: the list only changes when you ask, or when your zone is used
-        -- up and it moves on: say so once per new zone.
-        local last = db.shown[key]
-        if force then
-            routeHeader = "Your quest stops:"
-        elseif route.moved and not (last and last.zone == route.zone) then
-            db.shown[key] = { zone = route.zone, level = report.level }
-            routeHeader = (route.hereName and (route.hereName .. " is done for your level. ") or "")
-                .. "Quest stops in " .. MapName(route.zone) .. ":"
+    local optionRows = {}
+    local P = AetherLedger_Planner
+    -- Plans (user, Dec 8 16:34): when your zone is used up you get a few to
+    -- pick from, fastest leveling first (travel not counted), any continent.
+    -- Once you pick one, passing through zones brings no route popup until
+    -- that plan runs out. Show Route (force) lists them again to switch.
+    local function AddOptions(head)
+        for i, o in ipairs(route and route.options or {}) do
+            optionRows[#optionRows + 1] = { head = (i == 1) and head or nil, button = "Pick",
+                text = (P and P.OptionText and P.OptionText(o)) or o.name,
+                tip = "Make " .. o.name .. " your plan: its quest stops, and no more zone suggestions until it runs out.",
+                action = function() AetherLedger_API.PickPlan(o.map) end }
         end
+    end
+    if route and route[1] then
+        local last = db.shown[key]
+        local planName = MapName(route.planZone or route.zone)
+        if force then
+            routeHeader = picked and ("Your plan: " .. planName .. ". Quest stops:")
+                or (route.planned and ("Your plan: " .. planName .. ". Quest stops:") or "Your quest stops:")
+            if not picked and route.options and #route.options > 1 then
+                AddOptions(route.planned and "Switch to another plan (fastest leveling first, travel not counted):"
+                    or "Plans you can pick (fastest leveling first, travel not counted):")
+            end
+        elseif route.needsPick then
+            local tag = tostring(report.current) .. ":" .. tostring(report.level)
+            if not (last and last.pick == tag) then
+                db.shown[key] = { pick = tag, level = report.level }
+                routeHeader = (route.hereName and (route.hereName .. " is done for your level. ") or "")
+                    .. "Pick a plan (fastest leveling first, travel not counted). Until you do, the first one's stops are below."
+                AddOptions("Plans:")
+            end
+        end
+        -- a plan you picked (route.planned), or quests still in your zone:
+        -- nothing pops up on a zone change
     elseif force then
         routeHeader = "No quests for your level nearby right now."
     end
@@ -1513,9 +1593,14 @@ local function Suggest(force, level)
     end
 
     if routeHeader then lines[#lines + 1] = routeHeader end
-    rows = specialRows
-    if #lines == 0 and not rowsHeader then return end
-    ShowNotice(lines, #rows > 0 and rows or nil, #gray > 0, routeHeader and route and route[1] and route or nil, rowsHeader)
+    rows = {}
+    for _, r in ipairs(optionRows) do rows[#rows + 1] = r end
+    for i, r in ipairs(specialRows) do
+        if i == 1 then r.head = rowsHeader end
+        rows[#rows + 1] = r
+    end
+    if #lines == 0 and #rows == 0 then return end
+    ShowNotice(lines, #rows > 0 and rows or nil, #gray > 0, routeHeader and route and route[1] and route or nil, nil)
 end
 
 -- ==========================================
@@ -1665,8 +1750,13 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
     elseif cmd == "zones" then
         pcall(Check)
         for line in Report():gmatch("[^\n]+") do print(line) end
-    elseif cmd == "check" then
+    elseif cmd == "check" or cmd == "plan" then
         Suggest(true)
+    elseif cmd == "plan clear" then
+        SetPlan(nil); replanAsked = true; pcall(Check)
+        print(PREFIX .. "no plan picked: your quest stops follow your zone again.")
+    elseif cmd == "dir" or cmd == "directions" then
+        AetherLedger_API.Directions()
     elseif cmd == "cleanup auto on" or cmd == "cleanup auto off" or cmd == "cleanup auto" then
         local on = AetherLedgerDB.cleanupNearFull ~= false
         if cmd == "cleanup auto" then on = not on else on = (cmd == "cleanup auto on") end
@@ -1727,6 +1817,8 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger status    when this character was last recorded")
         print("  /ledger zones     the best zones for you right now, and their quests")
         print("  /ledger check     check now and show the suggestion window")
+        print("  /ledger plan      your plan and the plans you can pick (plan clear: none)")
+        print("  /ledger dir       bring back the directions window")
         print("  /ledger route     your quest route: the next three hubs")
         print("  /ledger go        directions to the next hub on your route (/ledger stop ends them)")
         print("  /ledger crossings zone crossings you've walked (/ledger crossings forget clears them)")
@@ -1841,7 +1933,24 @@ AetherLedger_API = {
         end
         return lastRoute, routeError
     end,
-    PlanAgain = function() replanAsked = true; markersHiddenIn = nil; pcall(Check); return lastRoute end,
+    PlanAgain = function() replanAsked = true; markersHiddenIn = nil; markersOff = false; pcall(Check); return lastRoute end,
+    -- Plans (Dec 8): pick one (its stops, no zone popups until it runs out).
+    PickPlan = function(map)
+        SetPlan(map)
+        replanAsked = true; markersHiddenIn = nil; markersOff = false
+        Suggest(true, nil, true)
+        return lastRoute
+    end,
+    Plan = function() return ChosenPlan() end,
+    Plans = function()
+        if not lastRoute then pcall(Check) end
+        return lastRoute and lastRoute.options or {}
+    end,
+    -- The directions window again (Dec 8: "If closed, or when it disappears,
+    -- there needs to be a way to recall the directions window").
+    Directions = function()
+        if AetherLedger_Travel and AetherLedger_Travel.Reopen then return AetherLedger_Travel.Reopen() end
+    end,
     MarkersHidden = function() return MarkersHidden() end,
     -- The continent map's quest counts (AetherCoords draws them, Dec 4).
     JournalZones = function() local ok, list = pcall(JournalZones); return ok and list or {} end,
@@ -1870,7 +1979,7 @@ AetherLedger_API = {
         if not stop then print(PREFIX .. "no route right now."); return end
         for _, st in ipairs(lastRoute) do st.chosen = nil end
         stop.chosen = true                          -- your pick (Dec 4): gold in the list
-        if markersHiddenIn then markersHiddenIn = nil; PushMarkers() end
+        if markersHiddenIn or markersOff then markersHiddenIn = nil; markersOff = false; PushMarkers() end
         local db = Settings()
         local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
         PlaceWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name, stop.giver)
