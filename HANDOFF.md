@@ -4602,3 +4602,6 @@ changes).
   holds things. CursorBag falls back to the only slot holding that item if
   none reads as locked. tools/pack_bagbar_drop_test.py (8, the game bounces
   the bag). Suite: the 3 old failures.
+- RELEASE AetherPack 1.10.2 (Dec 8 14:18 "go"): fix-bag-rightclick merged
+  (right-click offer + bag bar drop when the game bounces the bag).
+  Reference: right-click line under Replacing a bag. Waiting on his try.

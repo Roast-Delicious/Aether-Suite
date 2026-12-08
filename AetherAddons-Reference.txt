@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (13:45)
+Last updated: December 8, 2026 (14:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -829,6 +829,11 @@ AetherPack - your bags, sorted into sections                    /pack
     new bag goes in and the old one lands in your bags. Not enough
     room: nothing moves, and chat says how many free slots you need.
     Not in combat.
+    With every bag slot full, you can also right-click the new bag in
+    AetherPack: it asks to replace your smallest bag (the one with the
+    fewest things in it, on a tie), and says so when the new bag only
+    holds soul shards or ammo. Not at a vendor, the bank, the mailbox,
+    a trade, or the auction house.
   - What's left, as short colored words beside the deposit slot's
     lettering (under it in a narrow window). Hover a line for the full
     numbers.
