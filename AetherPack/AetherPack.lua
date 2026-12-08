@@ -1374,6 +1374,12 @@ end
 local function SpecialBagTakes(bag, itemID)
     local t = BagType(bag)
     if t == 0 or not itemID then return false end
+    -- A bag never goes in a special bag: a soul bag's own family is "soul
+    -- shards", so a spare Small Soul Pouch read as fitting a soul bag (user,
+    -- Dec 8 14:20 video: "Only Soul Shards can be placed in that").
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local okI, _, _, _, _, _, classID = pcall(instant, itemID)
+    if okI and (classID == 1 or classID == 11) then return false end
     local family = (C_Item and C_Item.GetItemFamily or GetItemFamily)
     local ok, f = pcall(family, itemID)
     if not ok or type(f) ~= "number" or IsSecret(f) then return false end
