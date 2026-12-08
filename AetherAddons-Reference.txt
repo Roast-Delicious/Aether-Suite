@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (03:40)
+Last updated: December 8, 2026 (04:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -759,8 +759,12 @@ AetherPack - your bags, sorted into sections                    /pack
     Quest items  anything a quest needs
     Gear         weapons and armor, best quality first
     Consumables  food, drink, potions, bandages, scrolls
-    Trade goods  leather, cloth, herbs, ore, recipes and other crafting
+    Trade goods  leather, cloth, herbs, ore and other crafting
                  materials
+    Recipes & books  recipes, patterns, plans, manuals and class books
+                 (a warlock's grimoires). Already known: a gray check
+                 and a dimmed icon. Not enough skill yet: the skill it
+                 needs in small red, like 125. Ready to learn: as usual.
     Other        hearthstone, keys, bags and the rest
     Junk         gray items, with their total vendor value
     Free slots   your empty slots (folded; or use the deposit slot)

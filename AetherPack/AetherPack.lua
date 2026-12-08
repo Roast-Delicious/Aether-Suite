@@ -1,8 +1,8 @@
 -- ==========================================
 -- AetherPack - sectioned bags for WoW Forever
 -- Everything in your carried bags in one compact window, sorted into
--- sections: Ammo, Quest items, Gear, Consumables, Trade goods, Other and
--- Junk (with its vendor value). Click a section's title to fold it. Search
+-- sections: Ammo, Quest items, Gear, Consumables, Trade goods, Recipes &
+-- books, Other and Junk (with its vendor value). Click a section's title to fold it. Search
 -- dims what doesn't match. At a vendor, Sell junk sells every gray item.
 -- Item buttons are Blizzard's own bag buttons, so right-click to use, equip,
 -- drink or sell works as usual. Click one bag on the bag bar to open a
@@ -275,6 +275,7 @@ local SECTIONS = {
     { key = "gear",       title = "Gear" },
     { key = "consumable", title = "Consumables" },
     { key = "trade",      title = "Trade goods" },
+    { key = "recipe",     title = "Recipes & books" },   -- Dec 8 (user: they were mixed in with trade goods)
     { key = "other",      title = "Other" },
     { key = "junk",       title = "Junk" },
     { key = "empty",      title = "Free slots" },
@@ -290,7 +291,8 @@ local function SectionFor(bag, slot, quality, itemID)
     if quality == 0 then return "junk" end
     if classID == 2 or classID == 4 then return "gear" end
     if classID == 0 then return "consumable" end
-    if classID == 5 or classID == 7 or classID == 9 then return "trade" end
+    if classID == 9 then return "recipe" end                  -- recipes, patterns, manuals, class books
+    if classID == 5 or classID == 7 then return "trade" end
     return "other"
 end
 
@@ -665,6 +667,88 @@ local function UpdateLock(b, bag, slot, icon, itemID)
     if not (InCombatLockdown and InCombatLockdown()) then b.aetherGuard:SetShown(guard) end
 end
 
+-- ==========================================
+-- RECIPES: ALREADY KNOWN / NEEDS MORE SKILL (user, Dec 8 04:17 "go")
+-- ==========================================
+-- Read from the item's own tooltip (the game says "Already known", or a red
+-- "Requires Cooking (125)"): known -> a gray check (top right) and a dimmed
+-- icon; needs more skill -> the skill it needs in small red at the bottom
+-- ("125"); ready to learn -> shown as usual.
+local scanTip
+local function TipLines(bag, slot)
+    local lines = {}
+    if C_TooltipInfo and C_TooltipInfo.GetBagItem then
+        local ok, data = pcall(C_TooltipInfo.GetBagItem, bag, slot)
+        if ok and type(data) == "table" and type(data.lines) == "table" then
+            for _, l in ipairs(data.lines) do
+                local c = l.leftColor
+                lines[#lines + 1] = { text = l.leftText, r = c and c.r, g = c and c.g, b = c and c.b }
+            end
+            return lines
+        end
+    end
+    if not scanTip then
+        scanTip = CreateFrame("GameTooltip", "AetherPackScanTip", nil, "GameTooltipTemplate")
+    end
+    scanTip:SetOwner(WorldFrame, "ANCHOR_NONE")
+    scanTip:ClearLines()
+    pcall(scanTip.SetBagItem, scanTip, bag, slot)
+    for i = 1, (scanTip:NumLines() or 0) do
+        local fs = _G["AetherPackScanTipTextLeft" .. i]
+        if fs then
+            local r, g, b = fs:GetTextColor()
+            lines[#lines + 1] = { text = fs:GetText(), r = r, g = g, b = b }
+        end
+    end
+    scanTip:Hide()
+    return lines
+end
+local function IsRed(l) return l.r and l.r > 0.9 and (l.g or 1) < 0.3 and (l.b or 1) < 0.3 end
+local function Plain(v) return type(v) == "string" and not IsSecret(v) end
+-- "known", or the skill it needs ("125"), or nil.
+local function RecipeState(bag, slot)
+    local known = ITEM_SPELL_KNOWN or "Already known"
+    for _, l in ipairs(TipLines(bag, slot)) do
+        local t = l.text
+        if Plain(t) then
+            if t == known then return "known" end
+            if IsRed(l) then
+                local level = t:match("%((%d+)%)")
+                if level and t:find("^" .. (REQUIRES_LABEL or "Requires")) then return level end
+            end
+        end
+    end
+    return nil
+end
+AetherPack_RecipeState = RecipeState
+
+local function UpdateRecipe(b, bag, slot, icon, itemID)
+    local isRecipe = icon ~= nil and ItemClass(itemID) == 9
+    local state = isRecipe and RecipeState(bag, slot) or nil
+    if state and not b.aetherKnown then
+        local f = CreateFrame("Frame", nil, b)
+        f:SetSize(13, 13)
+        f:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2)
+        f:SetFrameLevel((b:GetFrameLevel() or 1) + 4)
+        local t = f:CreateTexture(nil, "OVERLAY")
+        t:SetAllPoints()
+        t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\pack_knownbadge")
+        f.tex = t
+        b.aetherKnown = f
+        local fs = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+        fs:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 2, 2)
+        fs:SetTextColor(1, 0.3, 0.3)
+        b.aetherSkill = fs
+    end
+    if b.aetherKnown then
+        b.aetherKnown:SetShown(state == "known")
+        b.aetherSkill:SetText((state and state ~= "known") and state or "")
+        b.aetherSkill:SetShown(state ~= nil and state ~= "known")
+    end
+    local tex = b.icon or b.Icon
+    if type(tex) == "table" and tex.SetAlpha then tex:SetAlpha(state == "known" and 0.45 or 1) end
+end
+
 local function UpdateButton(b, bag, slot, noSearch)
     local icon, count, locked, quality, link, itemID = SlotInfo(bag, slot)
     b.aetherLink = link
@@ -718,6 +802,7 @@ local function UpdateButton(b, bag, slot, noSearch)
     end
     if b.aetherR then b.aetherR:SetShown(inReagentBag) end
     UpdateLock(b, bag, slot, icon, itemID)
+    UpdateRecipe(b, bag, slot, icon, itemID)
     -- Search: dim what doesn't match.
     local match = noSearch or searchText == "" or (link and ItemName(link):lower():find(searchText, 1, true))
     b:SetAlpha(match and 1 or 0.25)
@@ -1836,7 +1921,9 @@ end
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "BAG_UPDATE_DELAYED", "ITEM_LOCK_CHANGED",
     "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "MERCHANT_SHOW", "MERCHANT_CLOSED", "PLAYER_REGEN_ENABLED",
-    "QUEST_LOG_UPDATE", "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED" }) do
+    "QUEST_LOG_UPDATE", "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED",
+    -- Dec 8: a recipe learned or a skill raised changes the recipe marks
+    "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED" }) do
     pcall(events.RegisterEvent, events, event)
 end
 -- Picking up or putting down an item starts or stops the deposit slot's pulse
