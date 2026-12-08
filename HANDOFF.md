@@ -4715,3 +4715,16 @@ changes).
     chat hint says to tick it.
   * Tests: hub_search_legend_test (new, 21), hub_debug_test (devTools on).
     Suite 125/125.
+- Dec 8 16:07-16:11 USER: the mascot is BOBBY ("cause he bobs"). Legend's
+  red ? icons -> Bobby, smaller, animated, out of step (mock
+  legend_bobby.py). "Boogie, my man".
+- RELEASE AetherHub 1.40.0 (Dec 8 16:35): AetherHub_MakeWisp(parent, size,
+  small, bare): bare = body + face only, cropped WISP_BARE {0.10,0.90,
+  0.06,0.86}, baseOff 0.375; every Bobby gets a random bob phase and first
+  blink (0.5-4.5 s). Legend Slot(): navy bg + bare Bobby (red tint via
+  body vertex color), frame lines/badges/text on f.top (above him); red
+  "125" outlined. Names: switch "Bobby blinks (the Aether mascot, here, on
+  the minimap, and in the Legend)"; minimap tooltip title "Bobby"; crest
+  hover "Hi! I'm Bobby...". Tests: hub_wisp_test +4, hub_search_legend +1.
+  Suite 125/125. NEXT (user 16:12): badges like R for the other special
+  bags (ammo, soul shards, herbs, ...) -> mockup first.

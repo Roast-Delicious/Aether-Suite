@@ -140,13 +140,18 @@ local ROUND_MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 -- "Wisp blinks" switch (Window Look) holds him still. Only runs while shown.
 -- ==========================================
 local WISP_BLINK = { 0, 1, 2, 2, 1, 0 }     -- face cells, 0.04 s each
-local function WispFace(tex, cell) tex:SetTexCoord(cell * 0.25, (cell + 1) * 0.25, 0, 1) end
+-- crop: the part of the square to show (bare Bobby: just the flame, with room round him)
+local WISP_BARE = { 0.10, 0.90, 0.06, 0.86 }
+local function WispFace(tex, cell, crop)
+    local c = crop or { 0, 1, 0, 1 }
+    tex:SetTexCoord((cell + c[1]) * 0.25, (cell + c[2]) * 0.25, c[3], c[4])
+end
 local function WispUpdate(self, e)
     local S = self.size
     if hubDB and hubDB.wispBlink == false then
         if not self.still then
             self.still = true; self.cell = 0
-            WispFace(self.face, 0)
+            WispFace(self.face, 0, self.crop)
             self.body:SetSize(S, S)
             self.body:ClearAllPoints(); self.body:SetPoint("CENTER", self, "CENTER", 0, 0)
             self.face:ClearAllPoints(); self.face:SetPoint("CENTER", self, "CENTER", 0, 0)
@@ -155,7 +160,7 @@ local function WispUpdate(self, e)
     end
     self.still = nil
     local t = (self.t or 0) + (e or 0); self.t = t
-    local bob = 0.015 * S * math.sin(2 * math.pi * t / 2.0)
+    local bob = 0.015 * S * math.sin(2 * math.pi * (t + self.phase) / 2.0)
     local cell, squash, look = 0, 0, 0
     if not self.blinkT and t >= self.nextBlink then self.blinkT = t; self.blinks = self.blinks + 1 end
     if self.blinkT then
@@ -173,13 +178,16 @@ local function WispUpdate(self, e)
         if p >= 1 then self.lookT = nil else look = 0.05 * S * math.sin(math.pi * p) end
     end
     -- squash about the body's base (about 0.27 of the size below the middle)
-    local y = bob - squash * S * 0.27
+    local y = bob - squash * S * self.baseOff
     self.body:SetSize(S * (1 + squash * 0.5), S * (1 - squash))
     self.body:ClearAllPoints(); self.body:SetPoint("CENTER", self, "CENTER", 0, y)
     self.face:ClearAllPoints(); self.face:SetPoint("CENTER", self, "CENTER", look, y)
-    if cell ~= self.cell then self.cell = cell; WispFace(self.face, cell) end
+    if cell ~= self.cell then self.cell = cell; WispFace(self.face, cell, self.crop) end
 end
-function AetherHub_MakeWisp(parent, size, small)
+-- bare: just Bobby (no disc, no orbit), cropped to fill a small square (the
+-- Legend's sample slots, Dec 8 16:11). Every Bobby starts his bob at a random
+-- point and blinks on his own random timer, so no two move in step.
+function AetherHub_MakeWisp(parent, size, small, bare)
     local sfx = small and "_small" or ""
     local w = CreateFrame("Frame", nil, parent)
     w:SetSize(size, size)
@@ -188,12 +196,16 @@ function AetherHub_MakeWisp(parent, size, small)
         t:SetTexture(ROUND_MEDIA .. file .. sfx)
         return t
     end
-    w.base = T(0, "wisp_base"); w.base:SetAllPoints()
+    w.crop = bare and WISP_BARE or nil
+    if not bare then w.base = T(0, "wisp_base"); w.base:SetAllPoints() end
     w.body = T(1, "wisp_body"); w.body:SetSize(size, size); w.body:SetPoint("CENTER")
-    w.face = T(2, "wisp_face"); w.face:SetSize(size, size); w.face:SetPoint("CENTER"); WispFace(w.face, 0)
-    w.front = T(3, "wisp_front"); w.front:SetAllPoints()
+    if bare then w.body:SetTexCoord(WISP_BARE[1], WISP_BARE[2], WISP_BARE[3], WISP_BARE[4]) end
+    w.face = T(2, "wisp_face"); w.face:SetSize(size, size); w.face:SetPoint("CENTER"); WispFace(w.face, 0, w.crop)
+    if not bare then w.front = T(3, "wisp_front"); w.front:SetAllPoints() end
     w.size, w.t, w.blinks, w.cell = size, 0, 0, 0
-    w.nextBlink = 1 + math.random() * 3
+    w.phase = math.random() * 2                       -- where his bob starts
+    w.baseOff = bare and 0.375 or 0.27                 -- his base, below the middle
+    w.nextBlink = 0.5 + math.random() * 4
     w:SetScript("OnUpdate", WispUpdate)
     return w
 end
@@ -2070,7 +2082,7 @@ UpdateMinimapButton = function()
         b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
         b:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-            GameTooltip:AddLine("Aether  |cff9d9d9dAetherHub v" .. Version("AetherHub") .. "|r", 0.3, 0.65, 1)
+            GameTooltip:AddLine("|cffffb000Bobby|r  |cff9d9d9dAetherHub v" .. Version("AetherHub") .. "|r", 0.3, 0.65, 1)
             GameTooltip:AddLine("Left-click: open AetherHub", 1, 1, 1)
             GameTooltip:AddLine("Right-click: shortcuts", 1, 1, 1)
             GameTooltip:AddLine("Drag: move around the minimap", 0.7, 0.7, 0.7)
@@ -2663,6 +2675,14 @@ local function BuildWindow()
     logo:SetPoint("CENTER")
     crest.wisp = logo
     MakeDragTarget(crest)
+    crest:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("|cffffb000Bobby|r", 1, 1, 1)
+        GameTooltip:AddLine("Hi! I'm Bobby, the Aether wisp. I bob, I blink, and I keep your settings.", 0.85, 0.87, 0.9, true)
+        GameTooltip:AddLine("Drag me to move this window.", 0.6, 0.62, 0.68, true)
+        GameTooltip:Show()
+    end)
+    crest:SetScript("OnLeave", function() GameTooltip:Hide() end)
     hub.crest = crest
 
     local title = hub:CreateFontString(nil, "OVERLAY", "AetherFontNormal")

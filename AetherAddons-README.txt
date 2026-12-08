@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 8, 2026 (16:30)
+Last updated: December 8, 2026 (16:35)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -19,7 +19,7 @@ every color and mark the addons use.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.39.0    The settings window. The other addons
+  AetherHub          1.40.0    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.14   Damage and healing meter
   AetherBars         1.16.3    Clean action bars, a cooldown glow, and
@@ -77,8 +77,8 @@ what you'll notice.
     portraits.
   - The minimap has a thin gold ring with a soft glow (gold by day,
     white by night), your coordinates underneath, and the Aether logo
-    on its edge: the Wisp, a little gold flame spirit on a blue orbit
-    who blinks now and then. Click him to open AetherHub.
+    on its edge: Bobby, a little gold flame spirit on a blue orbit who
+    bobs and blinks now and then. Click him to open AetherHub.
   - When a piece of gear needs repair, a gray outline of your own race
     appears left of the coordinates, with your weapon beside it, and
     that piece burns: gold flames when it's damaged, red when it's

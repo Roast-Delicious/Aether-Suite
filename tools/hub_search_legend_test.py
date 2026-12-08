@@ -48,6 +48,8 @@ for t in ["Bags (AetherPack)", "Maps (AetherCoords)", "Quest tracker (AetherLedg
     check(t in texts, "legend band: " + t)
 check(any(isinstance(t, str) and "Blue inner line:" in t for t in texts), "legend: soulbound line explained")
 check(any(isinstance(t, str) and "Burning swords" in t for t in texts), "legend: PvP swords explained")
+L.execute('BOB = 0; RED = 0; for _, o in ipairs(FR) do local b = rawget(o, "bobby"); if b then BOB = BOB + 1; if b.body.vc then RED = RED + 1 end end end')
+check(L.eval('BOB') >= 7, "legend: Bobby in every bag sample slot (%s)" % L.eval('BOB'))
 # developer tools: off by default
 L.execute('AetherHubDB.devTools = nil; AetherHub_RebuildPage("Debug"); AetherHub_Toggle("Debug")')
 L.execute('DEV = 0; for _, o in ipairs(FR) do if rawget(o, "text") == "Developer tools" and (rawget(o, "shown") ~= false) then DEV = DEV + 1 end end')

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (16:30)
+Last updated: December 8, 2026 (16:35)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -128,9 +128,10 @@ AETHERHUB, TAB BY TAB
   Window Look
     Blizzard's windows: the Aether look, Reset Window Sizes....
     Minimap: the Aether look, new-mail fly-in, mail reminder glow, the
-      AetherHub button, and "Wisp blinks" (the Aether logo, a little
-      flame spirit, blinks, bobs, and glances aside now and then, in
-      the Hub's corner and on the minimap). More options: sun or moon.
+      AetherHub button, and "Bobby blinks" (Bobby, the Aether mascot, a
+      little flame spirit, blinks, bobs, and glances aside now and then,
+      each on his own timing, in the Hub's corner, on the minimap, and in
+      the Legend). More options: sun or moon.
     Tooltips: the Aether look.
 
   Help & Debug
@@ -148,7 +149,8 @@ AETHERHUB, TAB BY TAB
       Copy Full Report.
 
   Legend (/hub legend)
-    Every mark in the suite with its real picture and what it means:
+    Every mark in the suite with its real picture and what it means
+      (Bobby stands in for the item in the bag samples):
       bag marks (quality frames, the soulbound line, the red tint, the
       padlock, R, the recipe check and red number), the map's zone axes
       and quest shields, the quest tracker's icons and glow, and the PvP
