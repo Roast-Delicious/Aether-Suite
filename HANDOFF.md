@@ -4436,3 +4436,9 @@ changes).
   the shade of locked items?" - asked which: our padlocked items have no
   shade (padlock only); the game's own lock (item on the cursor / moving /
   being sold) grays the icon (SetItemButtonDesaturated).
+- Dec 8 04:40 USER: meant our padlocked items (#1): "I like the gold
+  padlock, but shading would help too". MOCKUP mock/pack_lockshade.py (on top
+  of bound look A; padlock as built): L1 soft gold wash over the art (22%,
+  MY PICK), L2 art dimmed (x0.6), L3 gold glow in from the edges, L4 thin
+  gold line just inside the frame (inside the navy band when bound).
+  Awaiting pick; A + lock shade then build on go.
