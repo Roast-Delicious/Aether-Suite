@@ -968,6 +968,10 @@ BUILDERS.Bags = function(p)
             function() return db().marks ~= false end,
             function(v) Run("AETHERPACK", "marks " .. (v and "on" or "off")) end, nil, nil, nil,
             "Soulbound: a navy band inside the frame. Can't use: the art tinted red. Locked: a soft gold wash.")
+        AddCheck(p, "Explain the marks in item tooltips",
+            function() return db().markTips ~= false end,
+            function(v) Run("AETHERPACK", "marktips " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Hover an item in your bags: a short line for each mark it wears, like \"Navy band: soulbound\".")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
             { "List Locked Items", function() Run("AETHERPACK", "locks") end, "Lists your locked items in chat." },
