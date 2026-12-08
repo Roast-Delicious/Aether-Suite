@@ -4408,3 +4408,4 @@ changes).
   label's RIGHT +8, right-justified, no wrap (cut with ... if ever too long);
   recipes can carry tip(s): row OnEnter tooltip (label gold + the whole
   warning). macros_test +2.
+- RELEASE AetherMacros 1.0.4 (Dec 8 03:38 "go"): branch macros-hint-fit.
