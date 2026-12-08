@@ -4605,3 +4605,13 @@ changes).
 - RELEASE AetherPack 1.10.2 (Dec 8 14:18 "go"): fix-bag-rightclick merged
   (right-click offer + bag bar drop when the game bounces the bag).
   Reference: right-click line under Replacing a bag. Waiting on his try.
+- Dec 8 14:22 USER video (1.10.2 in): right-click -> popup -> Replace
+  WORKED ("Swapped Woolen Bag for Small Soul Pouch"). Then "Need 1 more free
+  slot to empty Woolen Bag" (correct refusal), then a swap that hit "Only
+  Soul Shards can be placed in that" + "The bag swap stopped: an item
+  didn't move": the planner took the new Soul Pouch's free slots as plain
+  (GetContainerNumFreeSlots gave bag type 0 for it). FIX READY, NOT SHIPPED
+  (branch fix-soulbag-type, AetherPack 1.10.3): BagType falls back to the
+  equipped bag item's family (GetInventoryItemID on its inventory slot ->
+  GetItemFamily) when the game says 0. tools/pack_soulbag_type_test.py (4;
+  fails on 1.10.2 the same way as the video). Suite: the 3 old failures.
