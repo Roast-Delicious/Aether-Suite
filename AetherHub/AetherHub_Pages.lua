@@ -960,9 +960,18 @@ BUILDERS.Bags = function(p)
             function() return db().deposit ~= false end,
             function(v) Run("AETHERPACK", "deposit " .. (v and "on" or "off")) end, nil, nil, nil,
             "Drop an item on it and it goes into the first free slot.")
+        AddCheck(p, "Alt-click an item to lock it so it can't be sold",
+            function() return db().locks ~= false end,
+            function(v) Run("AETHERPACK", "lock " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Locked items get a gold padlock. At a vendor they can't be sold by a click, a drag or Sell junk. Alt-click again to unlock.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
+            { "List Locked Items", function() Run("AETHERPACK", "locks") end, "Lists your locked items in chat." },
+            { "Unlock All...", function()
+                Confirm("Unlock every item you've locked?", function() Run("AETHERPACK", "unlockall") end)
+            end, "Unlocks every item you've locked." },
         })
+        AddNote(p, "To replace a bag, drop the new bag on the old one (bag bar or its window): its things move to your other bags first.")
         AddMore(p, "bags", 3, function()
             AddChoice(p, "Its number pulses",
                 { { "item", "While Holding an Item" }, { "always", "Always" }, { "off", "Never" } },
