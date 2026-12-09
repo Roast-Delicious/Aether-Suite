@@ -4954,3 +4954,19 @@ changes).
     PinLevel() to every pin (quest pins added/raised after ours).
     FadeUnderArrow applies min(arrow fade, .4).
   * Test pathfinder_questfade_test (new, 6). Suite 131/131.
+- Dec 9 08:29-08:35 USER (Darkshire inn screenshots, 1.17.0 just out): Smitts'
+  "?" not visible on the minimap. He stood ~3 yd away, so his "?" sat under
+  the player arrow (the game draws the arrow over quest blips; no fade can
+  help). Asked the user for a minimap close-up ~10 yd away + confirm 1.17.0
+  was installed and /reloaded. (My earlier "tracker runs off the screen"
+  was wrong: the first shot was cropped.)
+  QUEUED for the next build (user 08:35 "go with A"; needs the go):
+  AetherPathfinder minimap (and likely world map, not yet confirmed): NPC
+  icons that sit on a quest marker (questNear) or under the player arrow
+  (UNDER_ARROW_PX) MOVE ASIDE, straight away from what they cover, just
+  far enough, with a thin lead line to a small dot at the NPC's true spot
+  (mock/minimap_leadlines.py option A). Replaces the 40%/30% fades. Needs a
+  spread rule so moved icons don't land on each other (busy towns), and
+  must stay inside the minimap edge. Lead-line COLOR pending: user asked if
+  it shows on snow maps; mock/minimap_leadline_colors.py (white, white +
+  dark edge = my pick, gold + dark edge, navy).
