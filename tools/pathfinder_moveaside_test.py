@@ -135,6 +135,24 @@ expect("hover: \"3 here\", Smitts marked, the others by filter order",
        tips, ["3 here", "Tavernkeep Smitts  |cffffb000?|r | Food & drink", "Innkeeper Trelayne | Innkeeper",
               "Barkeep Hann | Food & drink"])
 
+# 1.18.2 (Dec 9 09:27, option B): two icons of room, lines at least two icons long
+expect("the pile sits >= 14 + 2 icons from your arrow", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 14 + 2 * 13.2 - 1e-9, True)
+expect("...so its line is at least 2 icons long",
+       L.eval('math.sqrt((P.lead.edge.ex - P.lead.edge.sx) ^ 2 + (P.lead.edge.ey - P.lead.edge.sy) ^ 2)') >= 2 * 13.2 - 6.6 - 1e-9, True)
+# A lone quest giver right on his "?": the line stops at the "?", no dot on it
+L.execute('''
+NPCS = { { id = 9, name = "Giver", x = 0.515, y = 0.50, cat = FOOD } }
+MARKS = { { x = 0.515, y = 0.50, kind = "?" } }
+REBUILD(); LAYOUT()
+G = PINS[1]
+''')
+expect("a quest giver on his \"?\" moves off it", L.eval('math.sqrt(G.x ^ 2 + (G.y - 15) ^ 2)') >= 13.6, True)
+expect("...no dot on the \"?\", the line stops 6 short of it",
+       (L.eval('G.lead.dot.shown'), round(L.eval('math.sqrt(G.lead.edge.ex ^ 2 + (G.lead.edge.ey - 15) ^ 2)'), 3)), (False, 6.0))
+L.execute('NPCS = { { id = 10, name = "Touching", x = 0.513, y = 0.50, cat = FOOD } }; MARKS = {}; REBUILD(); LAYOUT()')
+expect("an icon just touching your arrow (13 from it) moves too",
+       (L.eval('PINS[1].lead.shown'), L.eval('math.sqrt(PINS[1].x ^ 2 + PINS[1].y ^ 2)') >= 14 + 2 * 13.2 - 1e-9), (True, True))
+
 # Walk away: the pile breaks up into single icons again, no lines left over
 L.execute('NPCS = { { id = 1, name = "Tavernkeep Smitts", x = 0.53, y = 0.50, cat = FOOD } }; MARKS = {}; REBUILD(); LAYOUT()')
 expect("one icon again: no pile, no line",

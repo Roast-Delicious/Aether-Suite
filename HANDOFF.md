@@ -122,21 +122,21 @@ non-zero OR prints a line starting with FAIL:
 
 Dec 9 09:20: 133/133 pass.
 
-## Where things stand (Dec 9, 09:20)
+## Where things stand (Dec 9, 09:30)
 
 Installed in the user's AddOns folder = main on GitHub:
   AetherBars 1.17.2, AetherChat 1.1.2, AetherCoords 1.9.1,
   AetherFrames 1.18.1, AetherHub 1.40.6, AetherItemID 1.3.0,
   AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
-  AetherMeter 1.13.14, AetherPack 1.12.1, AetherPathfinder 1.18.1,
+  AetherMeter 1.13.14, AetherPack 1.12.1, AetherPathfinder 1.18.2,
   AetherSkins 1.23.2.
 Every branch on GitHub is merged into main; nothing is waiting to ship.
 
 Queued for the next build: nothing.
 
 Waiting on the user (in game):
-- Pathfinder 1.18.1 move-aside: the Darkshire inn zoomed out (piles
-  spread clear of the arrow and the "?", lines visible), the pile
+- Pathfinder 1.18.2 move-aside: the Darkshire inn zoomed out and while
+  zooming in (piles two icons clear, lines always visible), the pile
   count's legibility, Stormwind on the minimap and the world map.
 - AetherBars range-colored key numbers in combat (looked right in town).
 
@@ -5134,3 +5134,14 @@ changes).
   14 controls again (the key-number switch had made it 15).
   hub_fold_test: "More options (8)", macro names hidden while folded.
   Reference: Action Bar Area text. Suite 133/133.
+- Dec 9 09:20-09:22 USER (full screenshot + video, 1.18.1): better, but
+  still too close zoomed out, and the lines barely showed while zooming in
+  (moved icons shifted only a few px). Mock mock/minimap_spread.py (runs
+  the real Arrange): gap 0.6 (installed) / A 1.2 / B 2 (my pick) / C 3.
+- RELEASE AetherPathfinder 1.18.2 (Dec 9 09:27 "B it is. Go forth and
+  conquer"): MOVE_GAP = 2 icons, MIN_MOVE = 2.5 icons (lines at least two
+  icons long), MOVE_SPACING 5, ARROW_CLEAR 14 (icons just touching the
+  arrow move too). Obstacles carry quest = true; a moved group whose true
+  spot is within QUEST_SPOT 5 of a quest marker draws its line to 6 short
+  of it (QUEST_STOP) and no dot (the "?" marks the spot). moveaside_test
+  +4 (22). Suite 133/133. Installed.

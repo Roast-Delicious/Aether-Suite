@@ -1082,7 +1082,8 @@ end
 
 -- relTo/point: what x, y are measured from (the minimap's CENTER, the map
 -- canvas's TOPLEFT). (x, y) = the icon, (tx, ty) = where the NPC stands.
-local function ShowLead(pin, relTo, point, x, y, tx, ty, scale)
+local QUEST_STOP = 6   -- a line to a quest giver ends this far from the "?" (its edge)
+local function ShowLead(pin, relTo, point, x, y, tx, ty, scale, stopAtQuest)
     local lead = GetLead(pin)
     lead:SetScale(scale or 1)
     lead:SetFrameLevel(math.max(0, pin:GetFrameLevel() - 1))
@@ -1090,15 +1091,19 @@ local function ShowLead(pin, relTo, point, x, y, tx, ty, scale)
     lead:SetPoint("CENTER", relTo, point, tx, ty)
     lead.ring:ClearAllPoints(); lead.ring:SetPoint("CENTER", relTo, point, tx, ty)
     lead.dot:ClearAllPoints();  lead.dot:SetPoint("CENTER", relTo, point, tx, ty)
+    lead.ring:SetShown(not stopAtQuest)
+    lead.dot:SetShown(not stopAtQuest)
     if lead.edge then
         local dx, dy = tx - x, ty - y
         local d = math.sqrt(dx * dx + dy * dy)
         local from = PIN_SIZE / 2
-        if d > from + 1 then
+        local to = stopAtQuest and QUEST_STOP or 0
+        if d > from + to + 1 then
             local sx, sy = x + dx / d * from, y + dy / d * from
+            local ex, ey = tx - dx / d * to, ty - dy / d * to
             for _, line in ipairs({ lead.edge, lead.core }) do
                 line:SetStartPoint(point, relTo, sx, sy)
-                line:SetEndPoint(point, relTo, tx, ty)
+                line:SetEndPoint(point, relTo, ex, ey)
                 line:Show()
             end
         else
@@ -1772,12 +1777,15 @@ end
 -- every addon icon and won't say where, so Ledger's list is all it has.
 -- (Dec 9 09:07-09:08, after the first test in the Darkshire inn: "blow them
 -- up some more", and they must not overlap the quest marker.)
+-- 09:20-09:27 (video: lines barely showed while zooming in): option B,
+-- mock/minimap_spread.py: moved icons keep two icons of room and their
+-- lines are at least two icons long, at every zoom.
 local QUEST_CLEAR = PIN_SIZE / 2 + 7  -- no part of an icon on a quest marker (~14 wide)
-local ARROW_CLEAR = UNDER_ARROW_PX
-local MOVE_GAP = PIN_SIZE * 0.6       -- a moved icon keeps this much more room, so it
-                                      -- sits clearly apart and its line is easy to see
-local MOVE_SPACING = 3                -- and a little air between it and other icons
-local MIN_MOVE = PIN_SIZE / 2 + 3.5   -- a moved icon clears its own dot, so the line shows
+local ARROW_CLEAR = 14                -- icons just touching your arrow move too
+local MOVE_GAP = PIN_SIZE * 2         -- a moved icon keeps this much more room
+local MOVE_SPACING = 5                -- and some air between it and other icons
+local MIN_MOVE = PIN_SIZE * 2.5       -- so its line is always long enough to see
+local QUEST_SPOT = 5                  -- an NPC this near a quest marker is "on" it
 local Arrange = AetherPathfinder_Arrange and AetherPathfinder_Arrange.Arrange
 
 -- The zone map a map belongs to (a town map's zone), where Ledger's data is.
@@ -1853,7 +1861,15 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
         SetPile(pin, #list)
         place(pin, g.x, g.y)
         if g.moved then
-            lead(pin, g.x, g.y, g.tx, g.ty)
+            -- a quest giver: the "?" (or "!") marks the spot, so no dot on it
+            local onQuest = false
+            for _, o in ipairs(obstacles) do
+                if o.quest then
+                    local dx, dy = o.x - g.tx, o.y - g.ty
+                    if dx * dx + dy * dy < QUEST_SPOT * QUEST_SPOT then onQuest = true; break end
+                end
+            end
+            lead(pin, g.x, g.y, g.tx, g.ty, onQuest)
             if g.key ~= nil then wasMoved[g.key] = true end
         else
             HideLead(pin)
@@ -1883,8 +1899,8 @@ local function ArrangeWorld()
     local scale = worldScale
     local W, H = w / scale, h / scale                  -- the map in icon units
     for i = #worldObstacles, 1, -1 do worldObstacles[i] = nil end
-    local function Add(x, y, r, kind)
-        worldObstacles[#worldObstacles + 1] = { x = x, y = y, r = r, kind = kind }
+    local function Add(x, y, r, kind, quest)
+        worldObstacles[#worldObstacles + 1] = { x = x, y = y, r = r, kind = kind, quest = quest }
     end
     -- the map's own quest pins, in icon units from the canvas's top left
     local left, top = canvas:GetLeft(), canvas:GetTop()
@@ -1895,13 +1911,13 @@ local function ArrangeWorld()
                 local x, y = child:GetCenter()
                 if x and not IsSecret(x) then
                     local es = child:GetEffectiveScale()
-                    Add((x * es - left * cs) / (cs * scale), (top * cs - y * es) / (cs * scale), QUEST_CLEAR)
+                    Add((x * es - left * cs) / (cs * scale), (top * cs - y * es) / (cs * scale), QUEST_CLEAR, nil, true)
                 end
             end
         end
     end
     local mapID = mapFrame:GetMapID()
-    for _, m in ipairs(LedgerMarks(mapID) or {}) do Add(m.x * W, m.y * H, QUEST_CLEAR, m.kind) end
+    for _, m in ipairs(LedgerMarks(mapID) or {}) do Add(m.x * W, m.y * H, QUEST_CLEAR, m.kind, true) end
     local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
     if pos and not IsSecret(pos.x) then
         local px, py = pos:GetXY()
@@ -1924,7 +1940,7 @@ local function ArrangeWorld()
             pin:ClearAllPoints()
             pin:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
         end,
-        function(pin, x, y, tx, ty) ShowLead(pin, canvas, "TOPLEFT", x, -y, tx, -ty, scale) end,
+        function(pin, x, y, tx, ty, onQuest) ShowLead(pin, canvas, "TOPLEFT", x, -y, tx, -ty, scale, onQuest) end,
         worldMoved, WorldAlpha)
     for i = usedPins + 1, #pins do SetBlinking(pins[i], false); HideLead(pins[i]); pins[i]:Hide() end
 end
@@ -2384,13 +2400,13 @@ local function LayoutMiniPins()
     -- what to keep clear: your arrow (the center) and the quest markers
     local no = 1
     local o = Slot(miniObstacles, 1)
-    o.x, o.y, o.r, o.kind = 0, 0, ARROW_CLEAR, nil
+    o.x, o.y, o.r, o.kind, o.quest = 0, 0, ARROW_CLEAR, nil, nil
     for _, m in ipairs(questNear) do
         local east, north = ToMini(m.wx, m.wy)
         if east * east + north * north <= radius * radius * 2 then
             no = no + 1
             o = Slot(miniObstacles, no)
-            o.x, o.y, o.r, o.kind = east, north, QUEST_CLEAR, m.kind
+            o.x, o.y, o.r, o.kind, o.quest = east, north, QUEST_CLEAR, m.kind, true
         end
     end
     for i = #miniObstacles, no + 1, -1 do miniObstacles[i] = nil end
@@ -2414,7 +2430,7 @@ local function LayoutMiniPins()
             pin:ClearAllPoints()
             pin:SetPoint("CENTER", Minimap, "CENTER", x, y)
         end,
-        function(pin, x, y, tx, ty) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1) end,
+        function(pin, x, y, tx, ty, onQuest) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1, onQuest) end,
         miniMoved)
     HideMiniPins(miniUsed + 1)
 end
