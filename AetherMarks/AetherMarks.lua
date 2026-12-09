@@ -81,6 +81,23 @@ local function LoadSettings()
     for k, v in pairs(DEFAULTS) do
         if merged[k] == nil then merged[k] = v end
     end
+    -- What's learned is shared by every character (user, Dec 8 20:03): both
+    -- lists are combined. (Before, a character with its own list used only
+    -- that, and saving it over the shared one could erase the others'.)
+    local learned = {}
+    for i = 1, 2 do
+        local source = sources[i]
+        local l = type(source) == "table" and source.learned
+        if type(l) == "table" then
+            for mob, items in pairs(l) do
+                if type(items) == "table" then
+                    learned[mob] = learned[mob] or {}
+                    for item in pairs(items) do learned[mob][item] = true end
+                end
+            end
+        end
+    end
+    merged.learned = learned
     db = merged
     AetherMarksDB = db
     AetherMarksCharDB = db
@@ -173,17 +190,21 @@ end
 --    them, so each mob type is learned the first time its tooltip shows the
 --    item (mouse-over, target, or up close), and remembered in db.learned.
 -- The log is read again only when it changes, not per plate.
-local questIndex = { kills = {}, items = {} }
+local questIndex = { kills = {}, items = {}, have = {} }
 local questDirty = true
 local OnLearned   -- set further down: recolors plates when a new mob type is learned
 
+local haveNow = {}
 local function AddObjective(kills, items, text, kind, finished, required)
     if not Readable(text) or text == "" then return end
     local have, need = text:match("(%d+)%s*/%s*(%d+)")
     required = tonumber(required) or tonumber(need) or 0
     if finished == nil and have then finished = tonumber(have) >= tonumber(need) end
-    if finished then return end
     local name = ObjectiveName(text)
+    if kind == "item" and name ~= "" and have then         -- counts, for learning from loot
+        haveNow[name] = math.max(haveNow[name] or 0, tonumber(have) or 0)
+    end
+    if finished then return end
     if name == "" then return end
     if kind == "monster" or (kind == nil and name:find("%s[Ss]lain$")) then
         name = name:gsub("%s+[Ss]lain$", "")
@@ -196,6 +217,7 @@ end
 local function BuildQuestIndex()
     questDirty = false
     local kills, items = {}, {}
+    haveNow = {}
     -- Classic-style quest log
     pcall(function()
         for i = 1, GetNumQuestLogEntries() or 0 do
@@ -219,7 +241,7 @@ local function BuildQuestIndex()
             end
         end
     end)
-    questIndex.kills, questIndex.items = kills, items
+    questIndex.kills, questIndex.items, questIndex.have = kills, items, haveNow
 end
 
 -- "Creature-0-1-2-3-1234-5678" -> "1234" (the mob type); the name if the GUID is hidden.
@@ -231,6 +253,30 @@ local function MobKey(guid, name)
     return name and ("n:" .. name)
 end
 
+-- Built-in drops (Dec 8): which mobs drop each quest item, from the quest
+-- database (AetherMarks_Drops.lua), keyed like db.learned: the creature ID
+-- and "n:" .. name. Built once, the first time a mob is checked.
+local builtin
+local function BuiltinDrops()
+    if builtin then return builtin end
+    builtin = {}
+    local names = AetherMarks_DropNames or {}
+    for item, mobs in pairs(AetherMarks_Drops or {}) do
+        for _, id in ipairs(mobs) do
+            local k = tostring(id)
+            builtin[k] = builtin[k] or {}
+            builtin[k][item] = true
+            if names[id] then
+                local nk = "n:" .. names[id]
+                builtin[nk] = builtin[nk] or {}
+                builtin[nk][item] = true
+            end
+        end
+    end
+    return builtin
+end
+AetherMarks_BuiltinDrops = BuiltinDrops      -- for tests
+
 -- needed, named from the quest log for this mob.
 local function NeedsFromLog(name, key)
     if questDirty then BuildQuestIndex() end
@@ -239,14 +285,16 @@ local function NeedsFromLog(name, key)
     if req then needed = true; named = (req == 1) end      -- "Hogger slain: 0/1"
     -- A mob type is remembered by its creature ID and by its name, so it still
     -- matches when the game hides one of them (in combat, far away).
+    local known = BuiltinDrops()
     for _, k in ipairs({ key or false, name and ("n:" .. name) or false }) do
-        local drops = k and db.learned and db.learned[k]
-        if drops then
-            for item in pairs(drops) do
-                local r = questIndex.items[item]
-                if r then
-                    needed = true
-                    if r == 1 and IsUnique(nil, nil, k) then named = true end   -- only if no one else drops it
+        for _, list in ipairs({ k and db.learned and db.learned[k] or false, k and known[k] or false }) do
+            if list then
+                for item in pairs(list) do
+                    local r = questIndex.items[item]
+                    if r then
+                        needed = true
+                        if r == 1 and IsUnique(nil, nil, k) then named = true end   -- only if no one else drops it
+                    end
                 end
             end
         end
@@ -269,6 +317,69 @@ local function Learn(key, seen)
         end
     end
 end
+
+-- ==========================================
+-- LEARNING FROM LOOT (user, Dec 8 19:01-20:03)
+-- ==========================================
+-- When a corpse's loot holds a quest item you still need, the game says
+-- which corpse it came from: that mob type is learned, so every one of them
+-- turns baby blue, for every character. Where the game doesn't say, the
+-- item counter is the fallback: if it goes up within a few seconds of
+-- looting your (dead) target, your target's type is learned.
+local LOOT_SECONDS = 5
+local lootWatch
+local function CreatureKey(guid)
+    if not Readable(guid) or not guid:find("^Creature") then return nil end
+    return MobKey(guid, nil)
+end
+local function LootItemName(slot)
+    local link = GetLootSlotLink and GetLootSlotLink(slot)
+    local name = Readable(link) and link:match("%[(.-)%]")
+    if not name and GetLootSlotInfo then
+        local _, n = GetLootSlotInfo(slot)
+        if Readable(n) then name = n end
+    end
+    return name
+end
+local function LearnFromLoot()
+    if not db or not db.quest then return end
+    if questDirty then BuildQuestIndex() end
+    local tguid = UnitGUID("target")
+    if not Readable(tguid) then tguid = nil end
+    local tname = UnitName("target")
+    if not Readable(tname) then tname = nil end
+    for slot = 1, (GetNumLootItems and GetNumLootItems()) or 0 do
+        local item = LootItemName(slot)
+        if item and questIndex.items[item] and GetLootSourceInfo then
+            local src = { GetLootSourceInfo(slot) }      -- guid, count, guid, count...
+            for j = 1, #src, 2 do
+                local key = CreatureKey(src[j])
+                if key then
+                    Learn(key, { item })
+                    if tname and src[j] == tguid then Learn("n:" .. tname, { item }) end
+                end
+            end
+        end
+    end
+    -- the counter fallback
+    local dead = tguid and Flag(UnitIsDead, "target")
+    local before = {}
+    for k, v in pairs(questIndex.have or {}) do before[k] = v end
+    lootWatch = dead and { key = CreatureKey(tguid), name = tname, at = GetTime(), before = before } or nil
+end
+local function LootCounter()
+    local w = lootWatch
+    if not w or GetTime() - w.at > LOOT_SECONDS then lootWatch = nil; return end
+    BuildQuestIndex()
+    for item, have in pairs(questIndex.have or {}) do
+        if have > (w.before[item] or 0) then
+            if w.key then Learn(w.key, { item }) end
+            if w.name then Learn("n:" .. w.name, { item }) end
+            w.before[item] = have
+        end
+    end
+end
+AetherMarks_LearnFromLoot, AetherMarks_LootCounter = LearnFromLoot, LootCounter   -- for tests
 
 -- ==========================================
 -- OVERLAY ON A NAMEPLATE
@@ -873,7 +984,7 @@ end
 local events = CreateFrame("Frame")
 -- Events this game version doesn't have are skipped (registering an unknown
 -- event is an error that would stop the addon from loading).
-for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "UNIT_NAME_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
+for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UNIT_TARGET", "UNIT_NAME_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_CHANNEL_STOP", "LOOT_OPENED", "LOOT_READY", "BAG_UPDATE_DELAYED" }) do
     pcall(events.RegisterEvent, events, event)
 end
 
@@ -954,7 +1065,12 @@ events:SetScript("OnEvent", function(self, event, arg1)
         end
     elseif event == "UNIT_NAME_UPDATE" or event == "UNIT_CLASSIFICATION_CHANGED" then
         if NAME_TEXT[arg1] then ColorName(arg1) end
+    elseif event == "LOOT_OPENED" or event == "LOOT_READY" then
+        pcall(LearnFromLoot)
+    elseif event == "BAG_UPDATE_DELAYED" then
+        if lootWatch then pcall(LootCounter) end
     else
+        if lootWatch and (event == "QUEST_LOG_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED") then pcall(LootCounter) end
         -- Quest progress changed, or combat ended and tooltips are readable again.
         if event == "PLAYER_REGEN_ENABLED" and restorePending then restorePending = not RestoreOldSettings() end
         if event == "PLAYER_REGEN_ENABLED" and rangePending then rangePending = not ApplyRadarRange() end

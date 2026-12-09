@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (18:45)
+Last updated: December 8, 2026 (20:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -475,13 +475,16 @@ AetherMarks - quest and rare mob highlights                    /qm
     show just their name, and quest mobs show it in their quest color.
     Quest colors work at any distance: mobs a quest says to kill are
     matched by name from your quest log right away. For "collect an
-    item" quests, mouse over or target one mob of that kind once (or
-    get close to one) and every mob of that kind lights up from afar,
-    in this and future sessions. Mob types are remembered by both
-    their creature ID and their name, so they still match in combat
-    or far away, when the game hides one of the two. Every nameplate
-    is checked again every 2 seconds, so a mob the game couldn't
-    describe the moment it appeared still gets its color.
+    item" quests, the mobs that drop the item are known from the start
+    (built-in data from the quest database). Any other mob is learned
+    the first time it drops one: when you loot the item, or when you
+    mouse over, target, or get close to one whose tooltip shows it.
+    Then every mob of that kind lights up from afar, for all your
+    characters, in this and future sessions. Mob types are remembered
+    by both their creature ID and their name, so they still match in
+    combat or far away, when the game hides one of the two. Every
+    nameplate is checked again every 2 seconds, so a mob the game
+    couldn't describe the moment it appeared still gets its color.
     Names keep the same size and brightness at any distance.
     Your target's name always shows, with a slim health bar under it
     and a slim cast bar (with the spell's name) while it casts.

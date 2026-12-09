@@ -1052,7 +1052,7 @@ BUILDERS.Quests = function(p)
         end
         AddCheck(p, "Quest mobs: |cff8acff0blue|r name, |cffa335eepurple|r if named",
             function() return db().quest end, setter("quest", "quest"), nil, nil, nil,
-            "Mobs you still need for a quest. Named quest mobs (\"Hogger slain: 0/1\") are purple.")
+            "Mobs you still need for a quest. Named quest mobs (\"Hogger slain: 0/1\") are purple. The mobs that drop a quest item are known from the start, and any other one is learned the first time it drops the item, for all your characters.")
         AddCheck(p, "Rare mobs: |cffff8000orange|r name",
             function() return db().rare end, setter("rare", "rare"), nil, nil, nil,
             "Rare mobs, on your target, focus, and tooltip, and with Rare Radar over their heads.")

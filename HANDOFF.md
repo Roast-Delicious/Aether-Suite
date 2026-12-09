@@ -4810,3 +4810,26 @@ changes).
   journal class quests under a dungeon header stay stops (LogQuests never
   marks them dungeon; Gather keeps them). Still marked "done in a
   dungeon". Read "journal" as the quest log. Suite 128/128.
+- Dec 8 18:54-20:03 USER: item-drop quest mobs never turn blue ("do we
+  have learning turned on? I'd expect after the first drop for the names
+  to update to blue"). Found: AetherMarks learned only from the game's
+  tooltip quest lines (Forever leaves them off for those mobs), never
+  from loot; and LoadSettings picked one learned list (character's own
+  over the account's) and saved it over both, so characters could erase
+  each other's. User: "oh god yes" to all three fixes.
+- RELEASE AetherMarks 1.7.0, AetherHub 1.40.3 (Dec 8 20:05):
+  * AetherMarks_Drops.lua (tools/extract_marks_drops.py, QuestieDB
+    Forever): AetherMarks_Drops[item name] = {npc IDs} (1056 items),
+    AetherMarks_DropNames[npc] = name (3722, spawning NPCs only).
+    BuiltinDrops() indexes them like db.learned (ID and "n:"..name);
+    NeedsFromLog checks learned and built-in.
+  * Loot: LOOT_OPENED/LOOT_READY -> LearnFromLoot: each slot's item
+    (link name) that is an unfinished quest item -> GetLootSourceInfo
+    creature GUIDs learned (+ target name if it's that corpse). Fallback
+    lootWatch: dead target's key + item counts (questIndex.have); a count
+    rise within LOOT_SECONDS=5 (QUEST_LOG_UPDATE, UNIT_QUEST_LOG_CHANGED,
+    BAG_UPDATE_DELAYED) learns the target's type.
+  * LoadSettings: learned = union of AetherMarksCharDB.learned and
+    AetherMarksDB.learned; both point at the merged db.
+  * Hub: quest-mob switch hover text. Test: marks_drops_test (14).
+    Suite 129/129. Unknown: whether Forever has GetLootSourceInfo.
