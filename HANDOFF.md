@@ -4980,3 +4980,16 @@ changes).
   at 40% each, stacked icons still hide the "?" (two at .4 cover 64%, three
   78%). So stacking breaks the fade approach; moving every overlapping icon
   aside (each with its own line) fixes it. No close-up needed.
+- Dec 9 08:43-08:49 USER (zoomed-out minimap, same inn spot): the whole inn
+  shrinks to ~20 px and 3+ NPC icons pile on the player, hiding the arrow
+  AND the "?". Mock: mock/minimap_crowds.py (today, A badge, B fan,
+  C smaller, D hide when zoomed out).
+  QUEUED with the move-aside work (user 08:49 "good with A"; needs the go):
+  when TWO OR MORE NPC icons stack (overlap each other), they merge into ONE
+  badge: navy disc, Aether gold ring, white count. The badge moves aside like
+  a single icon, with ONE navy/gold lead line to a gold dot at the stack's
+  real spot. Mouse over the badge: a list of the NPCs there ("3 here" +
+  names). A single icon in the way still moves aside with its own line.
+  Badge look is a first draft. Explained 08:49: the line belongs to the
+  NPCs; the game's "?" never moves. Offered (not decided): mark the NPC with
+  your turn-in in the hover list ("Tavernkeep Smitts ?" in quest yellow).
