@@ -4788,3 +4788,19 @@ changes).
   before): "We should not include dungeon quests in the quest
   suggestion/assessment" -> leave dungeon quests out of the planner
   (stops, plan options, levels-an-hour) and the zone suggestions.
+- RELEASE AetherLedger 1.20.1 (Dec 8 18:43; the queued 17:09 item, go at
+  18:37 "yooooo, let's goooo"): no dungeon quests in suggestions.
+  * Data: tools/extract_dungeon_quests.py (QuestieDB Forever, /tmp/qdb
+    sparse clone) appends AetherLedger_DungeonQuests to
+    AetherLedger_Plan.lua: quests whose objective spawns are mostly in a
+    dungeon/raid AreaTable ID. 97 found (ZG 28, BRS 27, Strat 24, ST 9,
+    SFK 2, Scholo 2, MC 2, SM 1, Uld 1, DM 1). Dungeon area IDs checked by
+    boss spawns in the Forever data (BRD bosses are in 1585). Quests filed
+    under a dungeon (zoneOrSort) were already out (extract_ledger).
+    extract_planner rewrites Plan.lua: run extract_dungeon_quests after.
+  * Planner Gather skips them, and journal quests with q.dungeon
+    (LogQuests: header in DUNGEON_ZONE, the game's Dungeon tag, or the
+    list). Zone scores skip them. Class quests in a dungeon: no popup by
+    themselves; listed when asked, place + "; done in a dungeon".
+  * Map pickup badges (AvailableByZone) unchanged: they still show.
+  * Test: ledger_dungeon_test (8). Suite 128/128.

@@ -8,6 +8,8 @@
 # quest-log zones), since that table isn't in the QuestieDB repo.
 # Usage: python3 extract_planner.py /tmp/qdb/data/Forever
 #        -> AetherLedger/AetherLedger_Plan.lua
+# Then run extract_dungeon_quests.py again: it appends the dungeon list
+# (AetherLedger_DungeonQuests) to the same file, which this rewrites.
 import re, sys, statistics
 from collections import Counter, defaultdict
 from lupa import LuaRuntime

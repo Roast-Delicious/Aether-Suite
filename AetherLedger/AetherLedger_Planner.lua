@@ -116,8 +116,14 @@ local function Gather(sim)
     local DATA, F = In.DATA, In.F
     local raceID, classID, side = In.Me()
     local items, green = {}, GreenRange()
+    -- No dungeon quests (user, Dec 8 17:09: "We should not include dungeon
+    -- quests in the quest suggestion/assessment"): not as stops, in plans,
+    -- or in a plan's speed. Quests filed under a dungeon were never in our
+    -- data; AetherLedger_DungeonQuests holds those done inside one anyway,
+    -- and your journal's are marked by LogQuests (header, the game's tag).
+    local DUNGEON = AetherLedger_DungeonQuests or {}
     for id, d in pairs(DATA) do
-        if not d[F.KIND] and not sim.taken[id]
+        if not d[F.KIND] and not sim.taken[id] and not DUNGEON[id]
                 and In.Available(id, d, sim.level, raceID, classID, side, sim.log, green, nil, sim.done) then
             local p = Plan(id)
             items[#items + 1] = { kind = "pick", id = id, level = d[F.LEVEL],
@@ -126,7 +132,7 @@ local function Gather(sim)
         end
     end
     for id, q in pairs(sim.log) do
-        if not sim.done[id] then
+        if not sim.done[id] and not q.dungeon and not DUNGEON[id] then
             local at = TurnSpot(id)
             -- Turn-in spot not known yet (a quest our data doesn't have, and the
             -- game gives no waypoint): most are handed in where they were

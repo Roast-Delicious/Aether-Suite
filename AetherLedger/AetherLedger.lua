@@ -325,7 +325,9 @@ local function SpecialInfo(id)
     local zone = MapName(d[MAP])
     local place = AetherLedger_Travel and AetherLedger_Travel.PlaceName and AetherLedger_Travel.PlaceName(d[MAP], d[X] / 100, d[Y] / 100, zone)
     if place and place ~= zone then place = place .. ", " .. zone else place = zone end
-    return { id = id, level = d[LEVEL], name = d[NAME], kind = d[KIND], what = what, giver = GiverText(id), place = place }
+    if AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[id] then place = place .. "; done in a dungeon" end
+    return { id = id, level = d[LEVEL], name = d[NAME], kind = d[KIND], what = what, giver = GiverText(id), place = place,
+             dungeon = (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[id]) or nil }
 end
 
 -- The zone you're in (towns, caves and buildings roll up to their zone).
@@ -463,8 +465,12 @@ local function LogQuests()
                 -- read as-is, every quest you carry was worth almost no XP to the planner,
                 -- so hubs where you'd hand them in scored next to nothing. Use our data's level.
                 local lvl = (type(q.level) == "number" and q.level > 0) and q.level or (d and d[LEVEL]) or nil
+                -- a dungeon quest (Dec 8): filed under a dungeon, tagged Dungeon by
+                -- the game, or its objectives are inside one (our data)
+                local dungeon = (q.zone and DUNGEON_ZONE[q.zone] ~= nil) or QuestTag(q.id) == "dungeon"
+                    or (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id]) or nil
                 log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = lvl, done = q.complete == true,
-                                 title = q.title, group = q.group, index = q.index }
+                                 title = q.title, group = q.group, index = q.index, dungeon = dungeon and true or nil }
             end
         end
     end)
@@ -701,7 +707,8 @@ local function Check(level)
             if wanted and Available(id, d, level, raceID, classID, side, log, SPECIAL_LOW, 5) then
                 special[#special + 1] = id
             end
-        elseif Available(id, d, level, raceID, classID, side, log) then
+        elseif not (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[id])     -- Dec 8: no dungeon quests
+                and Available(id, d, level, raceID, classID, side, log) then
             local z = Zone(d[MAP])
             local weight = (d[LEVEL] >= level - 1 and d[LEVEL] <= level + 2) and 1 or 0.6
             local chain = d[LEN] > 1 and d[TOP] >= level + 4
@@ -1559,8 +1566,11 @@ local function Suggest(force, level, picked)
     -- Class and profession quests: new ones once by themselves; all of them
     -- when you ask (Show Route Now, /ledger check), each with a Go button.
     local new, list = {}, {}
+    -- A class quest done inside a dungeon (Dec 8) isn't suggested by itself;
+    -- it's still listed, marked, when you ask and on the Hub.
+    local DUNGEON = AetherLedger_DungeonQuests or {}
     for _, id in ipairs(report.special or {}) do
-        if not told["q:" .. id] then new[#new + 1] = id end
+        if not told["q:" .. id] and not DUNGEON[id] then new[#new + 1] = id end
         told["q:" .. id] = true
     end
     if force then list = report.special or {} else list = new end
