@@ -614,34 +614,33 @@ AetherLedger - where to quest, train and skin next             /ledger
     a marker's middle takes the mouse, so icons around it stay easy to
     point at. Turn them all off with "Number your quest stops on the
     map" (Quests & Mobs) or /ledger markers.
-  - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
-    the most of your quests, and opens a small directions window:
-    the zeppelin or boat to take, the flight master to fly from (one
-    whose path you know, from AetherPathfinder), where to land, and the
-    walk at the end with yards and direction. It lands where the run
-    to your destination is shortest, measured along the paths between
-    zones rather than straight over mountains, even if that's in the
-    next zone; flight time only decides between two runs that are
-    nearly the same. The flight step says why: "the shortest run,
-    about 2 min (Duskwood, Felicia Maline: about 5 min)". Steps tick
-    off with a green check as you go, and on the flight map your stop glows gold. The window
-    widens to fit its steps; a very long step wraps under itself, and
-    the title stays on one line. Closed it, or it went away? The gold
-    Directions on the quest tracker's Quests header (shown when there
-    are directions to bring back), Directions on the Hub's Quests & Mobs
-    page, or /ledger dir brings it back; closed directions are planned
-    again from where you are, with their waypoint. Like AetherMeter, it
-    fades to the meter's transparency when you're not using it, and
-    turns solid while your mouse is over it, and for a few seconds when
-    you click it or a step is done. When you
-    click the quest giver (or come within 40 yards), "You're there!"
-    and their name flash in big letters in the upper middle of the
-    screen, the waypoint comes off your map and the window closes. Its
-    x closes it early, and takes its waypoint off your map too.
-    Directions keep one star of their own on your map: new directions
+  Go: puts a waypoint (AetherCoords) on that hub's quest giver with the
+    most of your quests, and opens a small directions window: the zeppelin
+    or boat to take, the flight master to fly from (one whose path you
+    know, from AetherPathfinder), where to land, and the walk at the end
+    with yards and direction. It lands where the run to your destination
+    is shortest, measured along the paths between zones rather than
+    straight over mountains, even if that's in the next zone; flight time
+    only decides between two runs that are nearly the same. The flight
+    step says why: "the shortest run, about 2 min (Duskwood, Felicia
+    Maline: about 5 min)". Steps tick off with a green check as you go,
+    and on the flight map your stop glows gold. The window widens to fit
+    its steps; a very long step wraps under itself, and the title stays on
+    one line. Closed it, or it went away? The gold Directions on the quest
+    tracker's Quests header (shown when there are directions to bring
+    back), Directions on the Hub's Quests & Mobs page, or /ledger dir
+    brings it back; closed directions are planned again from where you
+    are, with their waypoint. Like AetherMeter, it fades to the meter's
+    transparency when you're not using it, and turns solid while your
+    mouse is over it, and for a few seconds when you click it or a step is
+    done. When you click the quest giver (or come within 40 yards),
+    "You're there!" and their name flash in big letters in the upper
+    middle of the screen, the waypoint comes off your map and the window
+    closes. Its x closes it early, and takes its waypoint off your map
+    too. Directions keep one star of their own on your map: new directions
     replace it, and stars left from an earlier session are cleared when
-    you log in. Waypoints you set yourself are never touched.
-    Numbered stop markers clear when you're within 40 yards.
+    you log in. Waypoints you set yourself are never touched. Numbered
+    stop markers clear when you're within 40 yards.
   - When a walk crosses into other zones, the directions go zone by
     zone: "Wetlands: head south to Loch Modan (54, 70)", then the next
     zone, then the walk to the quest giver. A second waypoint sits on
