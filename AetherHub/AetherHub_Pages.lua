@@ -392,24 +392,26 @@ BUILDERS.ActionBar = function(p)
             function() return db().rangeKeys ~= false end,
             function(v) Run("AETHERBARS", "keys " .. (v and "on" or "off")) end, nil, nil, nil,
             "The key number on each button turns gold when your target is in range of that spell and red when it's out of range. It stays white when range doesn't matter, like self-buffs or no target. The numbers are a little larger, with a dark outline so they read on any icon.")
+        -- One switch per row (Dec 9: the long labels ran into the second
+        -- column: "decorations around the bars" under "Macro names").
         AddCheck(p, "Hide Blizzard's decorations around the bars",
             function() return db().hideArt end,
             function(v)
                 Run("AETHERBARS", "art " .. (v and "off" or "on"))
                 if not v then NeedReload() end
-            end, 0, true, nil,
+            end, nil, nil, nil,
             "Removes the gryphons, the dark background behind the main bar, and the page arrows beside Action Bar 1. Showing it again needs a reload.")
         AddCheck(p, "Macro names on buttons",
             function() return not db().hideMacro end,
-            function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, 210, nil, nil,
+            function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, nil, nil, nil,
             "The small name text on macro buttons.")
         AddCheck(p, "Aether look for the bag buttons",
             function() return db().bagArt ~= false end,
-            function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, 0, true, nil,
+            function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, nil, nil, nil,
             "Gold bags on navy: the number of bags shows how big each one is, the mark on the front bag shows its kind. Quivers show arrows, ammo pouches bullets.")
         AddCheck(p, "Aether look for the game menu buttons",
             function() return db().microArt ~= false end,
-            function(v) Run("AETHERBARS", "micro " .. (v and "on" or "off")) end, 210, nil, nil,
+            function(v) Run("AETHERBARS", "micro " .. (v and "on" or "off")) end, nil, nil, nil,
             "Navy tiles with a blue outline and gold glyphs for the menu buttons. Your portrait keeps its picture inside the same outline.")
         AddButtons(p, {
             { "Align Bars...", function()

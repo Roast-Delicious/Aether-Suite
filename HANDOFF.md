@@ -4887,3 +4887,11 @@ changes).
   fallback); white from setup on. Off: text 0.6 + Blizzard's last color.
   Halo moved a whole draw layer down (HotKey is OVERLAY in its
   TextOverlayContainer, frame level 500 -> halo ARTWORK 7). Test 23.
+- AetherBars 1.17.2 installed 05:20; user 05:27 "a lot better" (white,
+  readable). 06:02 video (town, Hub open): s-2 (red orb, likely Health
+  Funnel on the pet) gold, rest white: looks right. Combat check pending.
+- AetherHub 1.40.5 READY (waiting for the go): in that video the Action bars
+  band's two-column rows overlapped ("Hide Blizzard's decorations around
+  the bars" ran under "Macro names on buttons"; "Aether look for the bag
+  buttons" under the micro switch). Not from 1.40.4 (those rows were
+  already paired). Now one switch per row.
