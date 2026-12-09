@@ -999,7 +999,8 @@ end
 local AE_BLUE = { 0.3, 0.65, 1 }
 local AE_NAVY = { 0.08, 0.13, 0.31 }
 local PILE_STEP = 2            -- how far each ring behind a pile peeks out (up and left)
-local BUBBLE = 7.6             -- the count bubble
+local BUBBLE = 10.5            -- the count bubble (09:34: 7.6 was too small to read)
+local COUNT_FONT = 8.5         -- its number (was 5.6)
 local LINE_EDGE, LINE_CORE, LEAD_DOT = 2.2, 0.8, 3.8
 
 local function RoundTex(owner, layer, sub, size, r, g, b, a)
@@ -1031,7 +1032,7 @@ local function MakePileParts(pin)
     local bf = RoundTex(bubble, "ARTWORK", 1, BUBBLE - 1.6, AE_NAVY[1], AE_NAVY[2], AE_NAVY[3])
     bf:SetPoint("CENTER")
     local fs = bubble:CreateFontString(nil, "OVERLAY")
-    fs:SetFont(AetherFontFile("Bold"), 5.6, "")
+    fs:SetFont(AetherFontFile("Bold"), COUNT_FONT, "")
     fs:SetTextColor(1, 1, 1)
     fs:SetPoint("CENTER", bubble, "CENTER", 0, 0.2)
     parts.bubble, parts.count = bubble, fs

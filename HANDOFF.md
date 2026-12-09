@@ -122,20 +122,20 @@ non-zero OR prints a line starting with FAIL:
 
 Dec 9 09:20: 133/133 pass.
 
-## Where things stand (Dec 9, 09:30)
+## Where things stand (Dec 9, 09:40)
 
 Installed in the user's AddOns folder = main on GitHub:
   AetherBars 1.17.2, AetherChat 1.1.2, AetherCoords 1.9.1,
   AetherFrames 1.18.1, AetherHub 1.40.6, AetherItemID 1.3.0,
   AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
-  AetherMeter 1.13.14, AetherPack 1.12.1, AetherPathfinder 1.18.2,
+  AetherMeter 1.13.14, AetherPack 1.12.1, AetherPathfinder 1.18.3,
   AetherSkins 1.23.2.
 Every branch on GitHub is merged into main; nothing is waiting to ship.
 
 Queued for the next build: nothing.
 
 Waiting on the user (in game):
-- Pathfinder 1.18.2 move-aside: the Darkshire inn zoomed out and while
+- Pathfinder 1.18.3 move-aside: the Darkshire inn zoomed out and while
   zooming in (piles two icons clear, lines always visible), the pile
   count's legibility, Stormwind on the minimap and the world map.
 - AetherBars range-colored key numbers in combat (looked right in town).
@@ -5145,3 +5145,8 @@ changes).
   spot is within QUEST_SPOT 5 of a quest marker draws its line to 6 short
   of it (QUEST_STOP) and no dot (the "?" marks the spot). moveaside_test
   +4 (22). Suite 133/133. Installed.
+- Dec 9 09:29-09:31 USER (video, 1.18.2): "looks pretty good"; then "the
+  count bubbles are too tiny to read" (5.6 = ~8 px). Mock mock/pile_count.py.
+- RELEASE AetherPathfinder 1.18.3 (Dec 9 09:34 "your pick. we're a go"):
+  pile count bubble 10.5 (was 7.6), number Fira Bold 8.5 (was 5.6)
+  (BUBBLE, COUNT_FONT). moveaside_test +1. Suite 133/133. Installed.

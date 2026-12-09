@@ -74,7 +74,7 @@ pile_tip = cut('ShowPileTooltip = function(pin)', '-- ==========================
 body = cut('local MINIMAP_YARDS', 'local miniDriver')
 keep = body[:body.index('local function AllMapIDs()')] + 'local function AllMapIDs() return { [1436] = true } end\n' + body[body.index('local questNear = {}'):]
 L.execute('local ShowPileTooltip\n' + visuals + world + keep + pile_tip + r'''
-REBUILD = RebuildNearby; LAYOUT = LayoutMiniPins; PINS = miniPins; TIP = ShowPileTooltip; ZONEOF = ZoneMapOf
+REBUILD = RebuildNearby; LAYOUT = LayoutMiniPins; PINS = miniPins; TIP = ShowPileTooltip; ZONEOF = ZoneMapOf; _G.BUBBLE_SIZE, _G.COUNT_SIZE = BUBBLE, COUNT_FONT
 function SHOWN() local n = 0 for _, p in ipairs(miniPins) do if p.shown then n = n + 1 end end return n end
 ''')
 L.execute(r'''
@@ -122,6 +122,8 @@ P = PINS[1]
 ''')
 expect("three stacked NPCs show as ONE pile", L.eval('SHOWN()'), 1)
 expect("...with the count 3", (L.eval('P.pile.bubble.shown'), L.eval('P.pile.count.text')), (True, "3"))
+L.execute('CREATED_FONT = nil')
+expect("...big enough to read (bubble 10.5, number 8.5)", (L.eval('BUBBLE_SIZE'), L.eval('COUNT_SIZE')), (10.5, 8.5))
 expect("...moved off your arrow (>= 12 px from the center)", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 12, True)
 expect("...with one lead line", L.eval('P.lead.shown'), True)
 # Dec 9 09:07-09:08: spread out more, and never on the quest marker
