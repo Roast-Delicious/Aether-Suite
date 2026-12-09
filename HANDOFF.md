@@ -4833,3 +4833,19 @@ changes).
     AetherMarksDB.learned; both point at the merged db.
   * Hub: quest-mob switch hover text. Test: marks_drops_test (14).
     Suite 129/129. Unknown: whether Forever has GetLootSourceInfo.
+- Dec 9 02:31-03:17 USER: action bar key numbers only turn Blizzard red out
+  of range; wants it more visible. Mockups: mock/hotkey_range.py (built on
+  the user's screenshot; options A, B, C, C/D 1, C/D 2, D).
+  QUEUED for the next build (user 03:17 "Go for it"; needs the go to build):
+  AetherBars key numbers (HotKey, currently Bold 10 OUTLINE, TOPRIGHT -2,-3):
+  * 12pt. Color by range: Aether gold (1,.69,0) in range, the light red
+    (1,.376,.345) out of range, white when range doesn't apply (no target,
+    self-buffs, IsActionInRange nil). Override Blizzard's red (hook the
+    range update / SetVertexColor, busy guard).
+  * Backing = option C/D 2: THICKOUTLINE plus a faint soft dark glow behind
+    the number (a small blurred dark texture under the HotKey; mock values
+    spread 3, blur 1.4, one pass). Check two-character keys ("a-4", "c-0")
+    still fit at 12pt on the smaller bars.
+  * AetherHub on/off switch (Action bars), tooltip explaining gold / red /
+    white. README + Reference updates.
+  * Not chosen: red/blue icon tint (offered 02:31; user went with numbers).
