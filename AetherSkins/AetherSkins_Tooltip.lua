@@ -131,9 +131,28 @@ AetherSkins_TooltipLevelColor = LevelColor   -- tests
 local function Hex(c) return string.format("ff%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
 local function Escape(t) return (t:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")) end
 
+-- Dec 9 (user 14:55-14:57, mock/tooltip_class_color.py): a player's class
+-- in the game's class color, the same colors AetherFrames uses behind
+-- player portraits.
+local function ClassOf(unit)
+    local ok, className, token = pcall(UnitClass, unit)
+    if not ok or not Plain(className) or not Plain(token) or not className or not token then return nil end
+    local c
+    if C_ClassColor and C_ClassColor.GetClassColor then
+        local okC, col = pcall(C_ClassColor.GetClassColor, token)
+        if okC and col and col.r then c = { col.r, col.g, col.b } end
+    end
+    if not c and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token] then
+        local col = RAID_CLASS_COLORS[token]; c = { col.r, col.g, col.b }
+    end
+    return className, c
+end
+
 local function ColorLines(tt, unit, name)
     local okP, isPlayer = pcall(UnitIsPlayer, unit)
     isPlayer = okP and Plain(isPlayer) and isPlayer
+    local className, cc
+    if isPlayer then className, cc = ClassOf(unit) end
     local fc
     if isPlayer and UnitFactionGroup then
         local okF, faction = pcall(UnitFactionGroup, unit)
@@ -155,6 +174,27 @@ local function ColorLines(tt, unit, name)
             elseif isPlayer and (t == (FACTION_HORDE or "Horde") or t == (FACTION_ALLIANCE or "Alliance")) then
                 local c = FACTION[t == (FACTION_HORDE or "Horde") and "Horde" or "Alliance"]
                 fs:SetTextColor(c[1], c[2], c[3])
+            end
+        end
+    end
+    -- the class: its own line ("Mage"), or a word on the race line ("Night
+    -- Elf Druid (Player)", "Level 21 Orc Warrior (Player)"); never the guild
+    -- line (<...>), and only once
+    if not (className and cc) then return end
+    local cls = Escape(className)
+    for i = 2, (tt.NumLines and tt:NumLines() or 0) do
+        local fs = _G[base .. "TextLeft" .. i]
+        local t = fs and fs:GetText()
+        if Plain(t) and type(t) == "string" and t:sub(1, 1) ~= "<" then
+            if t == className then
+                fs:SetTextColor(cc[1], cc[2], cc[3])
+                return
+            end
+            local out, n = t:gsub("(%s)(" .. cls .. ")(%s)", "%1|c" .. Hex(cc) .. "%2|r%3", 1)
+            if n == 0 then out, n = t:gsub("(%s)(" .. cls .. ")$", "%1|c" .. Hex(cc) .. "%2|r", 1) end
+            if n > 0 then
+                fs:SetText(out)
+                return
             end
         end
     end

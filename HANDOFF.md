@@ -129,7 +129,7 @@ Installed in the user's AddOns folder = main on GitHub:
   AetherFrames 1.18.2, AetherHub 1.41.0, AetherItemID 1.3.0,
   AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
   AetherMeter 1.13.15, AetherPack 1.12.2, AetherPathfinder 1.18.4,
-  AetherSkins 1.23.3.
+  AetherSkins 1.23.4.
 Every branch on GitHub is merged into main; nothing is waiting to ship.
 
 Queued for the next build: nothing.
@@ -5195,4 +5195,11 @@ changes).
   color (C_ClassColor / RAID_CLASS_COLORS, same as AetherFrames' portrait
   glow), players only. Close calls noted: Mage and Shaman blue vs the
   Alliance line, Rogue pale yellow (the game's own; Frames already shows
-  it). Waiting for the user's pick and go (AetherSkins tooltip).
+  it).
+- RELEASE AetherSkins 1.23.4 (Dec 9 14:57 "love it. go for it"; note: "go
+  for it" after "Want it in the next build?" IS the go): ClassOf(unit)
+  (UnitClass -> C_ClassColor or RAID_CLASS_COLORS); after the level/faction
+  pass, the class is colored once: its own line ("Mage") by SetTextColor,
+  or the class word on the race/level line by a color escape; never a
+  guild line (<...>), never NPCs. tooltip_look_test +6. Suite 133/133.
+  Installed.

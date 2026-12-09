@@ -70,6 +70,25 @@ L.execute('REACT = 5; LV.mouseover = 18; FAC.mouseover = "Alliance"; SHOW("mouse
 check(col(1) == (0.3, 0.65, 1) and col(4) == (0.3, 0.65, 1), "Alliance player: name and 'Alliance' in Aether blue")
 L.execute('ISPL.mouseover = false; FAC.mouseover = nil; REACT = 5; SHOW("mouseover", { "Level 18", "Alliance" })')
 check(tuple(L.eval('GameTooltipTextLeft1.color').values()) == (1, 0.69, 0) and col(3) is None, "an NPC: gold name, no faction coloring")
+# Dec 9 (user 14:55-14:57): a player's class in the game's class color
+L.execute('''
+CLS = {}; UnitClass = function(u) local c = CLS[u]; if c then return c[1], c[2] end end
+RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 },
+                      DRUID = { r = 1, g = 0.49, b = 0.04 } }
+''')
+L.execute('REACT = 5; LV.mouseover = 60; ISPL.mouseover = true; FAC.mouseover = "Alliance"; CLS.mouseover = { "Mage", "MAGE" }; SHOW("mouseover", { "Nervous Energy", "Level 60 Gnome (Player)", "Mage", "Alliance" })')
+check(col(4) == (0.25, 0.78, 0.92), "class on its own line ('Mage') in the mage color")
+check(txt(2) == "Nervous Energy" and col(2) is None and col(5) == (0.3, 0.65, 1), "guild line untouched, 'Alliance' still blue")
+L.execute('REACT = 2; LV.mouseover = 21; FAC.mouseover = "Horde"; CLS.mouseover = { "Warrior", "WARRIOR" }; SHOW("mouseover", { "<Blood of the Mountain>", "Level 21 Orc Warrior (Player)", "Horde" })')
+check(txt(3) == "|cffff8021Level 21|r Orc |cffc79c6eWarrior|r (Player)", "class word on the level line colored too (" + str(txt(3)) + ")")
+L.execute('REACT = 5; LV.mouseover = 18; FAC.mouseover = "Alliance"; CLS.mouseover = { "Druid", "DRUID" }; SHOW("mouseover", { "Level 18", "Night Elf Druid (Player)", "Alliance" })')
+check(txt(3) == "Night Elf |cffff7d0aDruid|r (Player)", "class word on the race line colored (" + str(txt(3)) + ")")
+L.execute('CLS.mouseover = { "Mage", "MAGE" }; SHOW("mouseover", { "<Mage Guild>", "Level 18 Gnome (Player)", "Alliance" })')
+check(txt(2) == "<Mage Guild>", "a guild named after a class stays untouched")
+L.execute('ISPL.mouseover = false; CLS.mouseover = { "Mage", "MAGE" }; SHOW("mouseover", { "Level 18", "Mage", "Alliance" })')
+check(col(3) is None, "NPCs: no class color")
+L.execute('ISPL.mouseover = true; RAID_CLASS_COLORS = nil; SHOW("mouseover", { "Level 18", "Mage", "Alliance" })')
+check(col(3) is None, "no class colors known: left as is")
 L.execute('AetherSkins_TooltipLook(false)')
 check(gt.NineSlice.alpha == 1 and L.eval('AetherSkinsDB.tooltipLook') is False, "switched off: Blizzard's border back")
 check(all(not k.shown for k in gt.kids.values() if k.tex and 'win_' in k.tex), "switched off: our panel hidden")

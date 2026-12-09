@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (14:05)
+Last updated: December 9, 2026 (15:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1360,7 +1360,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     unit frames: gray (no experience), green (lower), gold (within 2
     levels), orange (3-4 above you), red (5 or more above, or ??).
     Players: the name and the "Horde" or "Alliance" line in their
-    faction's color, red for the Horde and blue for the Alliance.
+    faction's color, red for the Horde and blue for the Alliance, and
+    their class in its class color (the same colors as behind player
+    portraits).
     Switch: AetherHub > Windows & Minimap, or /skins tooltip.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates
