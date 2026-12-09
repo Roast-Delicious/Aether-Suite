@@ -4995,3 +4995,14 @@ changes).
   read as approval, not a build go, like 03:17): the hover list marks the
   NPC who has your turn-in or a quest for you ("Tavernkeep Smitts ?" / "!"
   in quest yellow).
+- Dec 9 08:52-08:55 USER: the gold-ring badge looked like the tracker's quest
+  markers (why the user asked if it counted quests). Mocks: mock/
+  minimap_badges.py (blue ring, PILE = my pick, square tag) and
+  mock/minimap_badge_colors.py (6 combos, inn + snow). USER PICKED 3 "ALL
+  BLUE": the stack badge is a PILE (the top NPC's own icon, two rings peeking
+  out behind it up-left, a small count bubble bottom-right); rings Aether
+  blue (.3,.65,1), bubble navy with a blue edge and a white number. Lead
+  lines (single icons too) change to NAVY core + Aether BLUE edge, BLUE dot
+  with a black ring (replaces navy/gold + gold dot: gold ran into the "?").
+  The hover list's quest mark stays the Aether gold ("?"/"!").
+  User 08:51 gave the build GO (paused 08:52 for this); resumed 08:55.
