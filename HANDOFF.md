@@ -17,9 +17,15 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
   Forever. Retail/Midnight or Classic sources are background at most:
   say so, and say what still needs checking in Forever.
 - All addon names start with "Aether".
-- Deliver the suite as one zip, AetherAddons.zip, built from the repo
-  root (`zip -qr9 AetherAddons.zip Aether*`). Never write into the
-  user's folders; read access only.
+- RELEASES GO STRAIGHT INTO THE ADDONS FOLDER (user Dec 6 16:27, again
+  Dec 9 09:05 after I wrongly sent a zip): after the go, request
+  C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
+  (device_request_folder_access, once per chat), md5 both sides, stage the
+  changed files, commit with expectedMtimeMs, re-check md5 + versions.
+  README/Reference go in with CRLF. Never overwrite AetherPathfinder_Raw.lua
+  (the updater's 2 MB NPC data; the repo only has a placeholder). NO
+  AetherAddons.zip unless the user asks or the PC can't be reached (then
+  `zip -qr9 AetherAddons.zip Aether*` from the repo root).
 - NO backup zip of the previous build (user, Nov 29 21:09: "I do my own
   backups. no need to provide them"). Send only AetherAddons.zip.
 - THREE text files sit at the zip's top level (Nov 30 16:42, user approved
@@ -40,7 +46,8 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
 - Bugs: when you find one, work out the fix and get it ready (on a
   branch, tested), then tell the user it's ready for the next build.
   Don't ship it until they say go.
-- After an approved build: test, update the README, send the zip.
+- After an approved build: test, update the README, install into the
+  AddOns folder (see the first rule).
 - Before any recommendation or diagnosis, check it against everything
   QUEUED FOR THE NEXT BUILD (and any unshipped branch), and say how the
   queue affects it. (User, Nov 24 14:42.)
@@ -5042,3 +5049,6 @@ changes).
   * Unknown until tested in game: line look at actual size, the count's
     legibility at 5.6, piles in big cities (Stormwind) and the world map
     at high zoom.
+- Dec 9 09:05: 1.18.0 / 1.21.2 first went out as a zip (my mistake: missed
+  the direct-install rule); then INSTALLED into the AddOns folder (md5 match
+  on all 7 files, Raw.lua untouched). Rule at the top fixed.
