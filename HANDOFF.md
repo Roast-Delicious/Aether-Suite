@@ -5052,3 +5052,14 @@ changes).
 - Dec 9 09:05: 1.18.0 / 1.21.2 first went out as a zip (my mistake: missed
   the direct-install rule); then INSTALLED into the AddOns folder (md5 match
   on all 7 files, Raw.lua untouched). Rule at the top fixed.
+- Dec 9 09:07 USER screenshot (1.18.0, inn, zoomed out): piles formed, the
+  "3" moved off the arrow, but cramped: the pile hugged the arrow (line too
+  short to see: user 09:08 "I don't see the arrows" = the lead lines), a
+  single icon half on a pile, piles touching. User: "blow them up some
+  more" + "they should not overlap the quest marker".
+  AetherPathfinder 1.18.1 READY on branch spread-out (waiting for the go):
+  STACK_SHARE 1.0 (any overlap makes a pile); QUEST_CLEAR = PIN_SIZE/2 + 7
+  (no part of an icon on a "?"); moved icons keep MOVE_GAP = 0.6 icon more
+  from what they left (opt.gap) and MOVE_SPACING 3 from other icons
+  (opt.spacing). Tests: arrange +3 (22), moveaside +2 (18). Suite 132/133
+  (hub_fold as before).

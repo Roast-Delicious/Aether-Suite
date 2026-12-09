@@ -79,7 +79,7 @@ end
 ''')
 L.execute('local ShowPileTooltip\n' + cut('local function IsQuestPin', '-- On a zone map, a badge')
           + cut('local AE_BLUE = ', '-- Colors a marker for its category')
-          + cut('local QUEST_CLEAR = 11', '-- ==========================================\n-- FILTER BUTTON')
+          + cut('local QUEST_CLEAR = ', '-- ==========================================\n-- FILTER BUTTON')
           + '\nLAYOUT = LayoutPins')
 ok = True
 def expect(label, got, want):

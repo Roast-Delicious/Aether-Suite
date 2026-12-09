@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (09:05)
+Last updated: December 9, 2026 (09:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -430,13 +430,13 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     icon, that marker is a plain colored dot instead.
   - Quest markers ("!", "?" and objectives) and your arrow win over
     these icons. On the world map and the minimap, an NPC icon that
-    would sit on a quest marker or on your arrow moves aside, just far
-    enough, and a thin navy line with a blue edge runs back to a blue
-    dot where the NPC really stands. With AetherLedger, the "!" of
+    would sit on a quest marker or on your arrow moves well clear of
+    it (never touching the marker), and a thin navy line with a blue
+    edge runs back to a blue dot where the NPC really stands. With AetherLedger, the "!" of
     quests you can take and the "?" of finished ones count too (the
     minimap's own quest markers can't be read by addons, so there
     AetherLedger's list is what the icons keep clear of).
-  - Icons stacked on top of each other become one pile: the top NPC's
+  - Icons that touch each other become one pile: the top NPC's
     icon with two blue rings behind it and a small count, such as 3.
     The pile moves aside the same way, with one line. Hover it for
     everyone in it; the NPC with your "?" or "!" is on top and marked.

@@ -1770,9 +1770,14 @@ end
 -- AetherLedger (givers with a quest you can take, hand-ins of finished
 -- quests, the log's map markers); the minimap draws its quest markers under
 -- every addon icon and won't say where, so Ledger's list is all it has.
-local QUEST_CLEAR = 11          -- an icon center may come no nearer a quest marker
+-- (Dec 9 09:07-09:08, after the first test in the Darkshire inn: "blow them
+-- up some more", and they must not overlap the quest marker.)
+local QUEST_CLEAR = PIN_SIZE / 2 + 7  -- no part of an icon on a quest marker (~14 wide)
 local ARROW_CLEAR = UNDER_ARROW_PX
-local MIN_MOVE = PIN_SIZE / 2 + 3.5  -- a moved icon clears its own dot, so the line shows
+local MOVE_GAP = PIN_SIZE * 0.6       -- a moved icon keeps this much more room, so it
+                                      -- sits clearly apart and its line is easy to see
+local MOVE_SPACING = 3                -- and a little air between it and other icons
+local MIN_MOVE = PIN_SIZE / 2 + 3.5   -- a moved icon clears its own dot, so the line shows
 local Arrange = AetherPathfinder_Arrange and AetherPathfinder_Arrange.Arrange
 
 -- The zone map a map belongs to (a town map's zone), where Ledger's data is.
@@ -1905,7 +1910,7 @@ local function ArrangeWorld()
     local half = PIN_SIZE / 2
     local level = PinLevel()
     local groups, n = Arrange(worldItems, worldObstacles, {
-        size = PIN_SIZE, wasMoved = worldMoved, minMove = MIN_MOVE,
+        size = PIN_SIZE, wasMoved = worldMoved, minMove = MIN_MOVE, gap = MOVE_GAP, spacing = MOVE_SPACING,
         inside = function(x, y) return x >= half and y >= half and x <= W - half and y <= H - half end,
     })
     usedPins = DrawGroups(worldItems, worldObstacles, groups, n,
@@ -2402,7 +2407,8 @@ local function LayoutMiniPins()
     for i = #miniItems, ni + 1, -1 do miniItems[i] = nil end
     if ni == 0 then HideMiniPins(1); return end
 
-    local groups, n = Arrange(miniItems, miniObstacles, { size = PIN_SIZE, inside = Inside, wasMoved = miniMoved, minMove = MIN_MOVE })
+    local groups, n = Arrange(miniItems, miniObstacles, { size = PIN_SIZE, inside = Inside, wasMoved = miniMoved, minMove = MIN_MOVE,
+                                  gap = MOVE_GAP, spacing = MOVE_SPACING })
     miniUsed = DrawGroups(miniItems, miniObstacles, groups, n, GetMiniPin,
         function(pin, x, y)
             pin:ClearAllPoints()

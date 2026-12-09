@@ -69,7 +69,7 @@ NPCS = {}
 function ForEachNPC(map, fn) for _, n in ipairs(NPCS) do fn(n) end end
 ''')
 visuals = cut('local AE_BLUE = ', '-- Colors a marker for its category')
-world = cut('local QUEST_CLEAR = 11', '-- ---------- world map ----------')
+world = cut('local QUEST_CLEAR = ', '-- ---------- world map ----------')
 pile_tip = cut('ShowPileTooltip = function(pin)', '-- ==========================================\n-- FILTER BUTTON')
 body = cut('local MINIMAP_YARDS', 'local miniDriver')
 keep = body[:body.index('local function AllMapIDs()')] + 'local function AllMapIDs() return { [1436] = true } end\n' + body[body.index('local questNear = {}'):]
@@ -124,6 +124,10 @@ expect("three stacked NPCs show as ONE pile", L.eval('SHOWN()'), 1)
 expect("...with the count 3", (L.eval('P.pile.bubble.shown'), L.eval('P.pile.count.text')), (True, "3"))
 expect("...moved off your arrow (>= 12 px from the center)", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 12, True)
 expect("...with one lead line", L.eval('P.lead.shown'), True)
+# Dec 9 09:07-09:08: spread out more, and never on the quest marker
+expect("...a clear gap from your arrow (>= 12 + 0.6 icon)", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 12 + 13.2 * 0.6 - 1e-9, True)
+expect("...and no part of it on the \"?\" (>= half an icon + 7, + the gap)",
+       L.eval('math.sqrt((P.x - 0) ^ 2 + (P.y - 0.6) ^ 2)') >= 13.2 / 2 + 7 + 13.2 * 0.6 - 1e-9, True)
 expect("the NPC with your \"?\" is on top", L.eval('PAINTED[P]'), "Tavernkeep Smitts")
 L.execute('TIP(P)')
 tips = [L.eval('TIPLINES[%d]' % i) for i in range(1, L.eval('#TIPLINES') + 1)]

@@ -18,9 +18,10 @@ local A = AetherPathfinder_Arrange
 local sqrt, atan2, cos, sin, pi = math.sqrt, math.atan2 or math.atan, math.cos, math.sin, math.pi
 local abs = math.abs
 
--- How far apart two icon centers must be before they count as a stack:
--- three quarters of an icon (they cover most of each other).
-A.STACK_SHARE = 0.75
+-- Icons whose centers are closer than this (a share of an icon) count as
+-- a stack. 1.0 = any overlap at all (user, Dec 9 09:07: no half-covered
+-- icons left over).
+A.STACK_SHARE = 1.0
 -- Search: directions tried, nearest to "straight away" first, in steps.
 local TURNS = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 }
 local MAX_STEPS = 24            -- up to six icons away
@@ -41,16 +42,18 @@ local function Dist2(ax, ay, bx, by)
     return dx * dx + dy * dy
 end
 
--- Is (x, y) clear of every obstacle and every group placed so far?
-local function Clear(x, y, obstacles, placed, nPlaced, size, inside)
+-- Is (x, y) clear of every obstacle (with room to spare) and every group
+-- placed so far (with a small gap)?
+local function Clear(x, y, obstacles, placed, nPlaced, apart, gap, inside)
     if inside and not inside(x, y) then return false end
     for i = 1, #obstacles do
         local o = obstacles[i]
-        if Dist2(x, y, o.x, o.y) < o.r * o.r then return false end
+        local r = o.r + gap
+        if Dist2(x, y, o.x, o.y) < r * r then return false end
     end
     for i = 1, nPlaced do
         local p = placed[i]
-        if Dist2(x, y, p.x, p.y) < size * size then return false end
+        if Dist2(x, y, p.x, p.y) < apart * apart then return false end
     end
     return true
 end
@@ -58,6 +61,9 @@ end
 -- items:     { { x = , y = , key = }, ... } where the icons really are
 -- obstacles: { { x = , y = , r = }, ... } r = how near an icon's center may come
 -- opt.size:  an icon's size; opt.inside(x, y): where an icon may go (or nil)
+-- opt.gap: extra room a MOVED icon keeps from what it moved off (default 0;
+--   the line then has room to show)
+-- opt.spacing: the gap a moved icon keeps from other icons (default 0)
 -- opt.minMove: the least a moved icon moves (default a quarter icon)
 -- opt.wasMoved[key]: true if that pile/icon was moved last time (a little
 --   extra room so it doesn't flicker back and forth at the edge)
@@ -136,6 +142,7 @@ function A.Arrange(items, obstacles, opt)
         if abs(ax) < 0.01 and abs(ay) < 0.01 then ax, ay = -0.7071, 0.7071 end
         local base = atan2(ay, ax)
         local step = size * 0.25
+        local gap, apart = opt.gap or 0, size + (opt.spacing or 0)
         -- at least far enough that the dot where the NPC stands shows past
         -- the icon's edge (else the line would hide under the icon)
         local first = opt.minMove or step
@@ -145,7 +152,7 @@ function A.Arrange(items, obstacles, opt)
             for t = 1, #TURNS do
                 local a = base + TURNS[t] * pi / 180
                 local x, y = g.tx + cos(a) * d, g.ty + sin(a) * d
-                if Clear(x, y, obstacles, placed, nPlaced, size, opt.inside) then
+                if Clear(x, y, obstacles, placed, nPlaced, apart, gap, opt.inside) then
                     g.x, g.y, done = x, y, true
                     break
                 end

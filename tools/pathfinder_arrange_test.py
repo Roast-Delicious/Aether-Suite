@@ -46,6 +46,17 @@ expect("three stacked icons make one pile, the fourth stays alone", (n, len(L.ev
 expect("a pile nobody covers stays put", L.eval('OUT[1].moved'), False)
 expect("the pile's key is the smallest key in it", L.eval('OUT[1].key'), 1)
 
+# 3b) any overlap at all makes a pile (Dec 9 09:07: no half-covered icons)
+n = run('{ { x = 30, y = 30, key = 1 }, { x = 42, y = 30, key = 2 } }', '{ { x = 0, y = 0, r = 12 } }')
+expect("two icons 12 apart (they touch: 13.2 wide) make one pile", n, 1)
+n = run('{ { x = 30, y = 30, key = 1 }, { x = 44, y = 30, key = 2 } }', '{ { x = 0, y = 0, r = 12 } }')
+expect("two icons 14 apart (not touching) stay single", n, 2)
+
+# 3c) gap and spacing: a moved icon keeps extra room from what it left and from others
+L.execute('function RUN2(items, obstacles) local g, n = AetherPathfinder_Arrange.Arrange(items, obstacles, { size = SIZE, gap = 8, spacing = 3 }); OUT = { { x = g[1].x, y = g[1].y } }; return n end')
+L.eval('RUN2({ { x = 3, y = 0, key = 1 } }, { { x = 0, y = 0, r = 12 } })')
+expect("with gap 8, a moved icon sits >= 20 from your arrow", L.eval('D(OUT[1].x, OUT[1].y, 0, 0)') >= 20, True)
+
 # 4) a pile on your arrow (the Darkshire inn, zoomed out) moves as one
 n = run('{ { x = 2, y = 1, key = 1 }, { x = -1, y = 3, key = 2 }, { x = 1, y = -2, key = 3 } }',
         '{ { x = 0, y = 0, r = 12 }, { x = 4, y = -3, r = 11, kind = "?" } }')
