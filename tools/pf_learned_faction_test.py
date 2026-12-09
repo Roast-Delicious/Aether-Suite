@@ -96,6 +96,7 @@ L.execute("""AetherPathfinder_Seed = { [100] = {
  {21,"Krak","Armorer",16388,2,0.36,0.31},
  {22,"Ally Smith","Armorer",16388,1,0.40,0.40},
 }}""")
+L.execute(open(d+'AetherPathfinder_Arrange.lua').read())   # 1.18: the move-aside arithmetic (toc loads it first)
 L.execute(open(d+'AetherPathfinder.lua').read(), 'AetherPathfinder')
 L.execute("""for _,f in ipairs(frames) do if f.events.ADDON_LOADED and f.scripts.OnEvent then f.scripts.OnEvent(f,"ADDON_LOADED","AetherPathfinder"); f.scripts.OnEvent(f,"PLAYER_LOGIN") end end
 function names() local o = {} AetherPathfinder_API.ForEachOnMap(100, function(n) o[#o+1] = n.name end) table.sort(o) return table.concat(o, ",") end""")

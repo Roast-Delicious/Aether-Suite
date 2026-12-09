@@ -41,6 +41,8 @@ function F.SetPoint(s,...) s.point={...} end
 function F.ClearAllPoints(s) s.point=nil end
 function F.CreateTexture(s) return setmetatable({},Tex) end
 function F.CreateMaskTexture(s) return setmetatable({mask=true},Tex) end
+function F.CreateFontString(s) return setmetatable({},Tex) end   -- 1.18: pile count
+function F.CreateLine(s) return setmetatable({},Tex) end         -- 1.18: lead lines
 CreateFrame = NewFrame
 Minimap = NewFrame("Frame"); Minimap:SetSize(140,140); Minimap.zoom=0
 function Minimap:GetZoom() return self.zoom end
@@ -101,13 +103,19 @@ L.execute('''AetherPathfinder_Seed = { [100] = {
  {7,"Pet Guy","Pet Trainer",16,2,0.52,0.52},
  {8,"Mail",nil,0,2,0.5,0.5},
 }}''')
+L.execute(open(d+'AetherPathfinder_Arrange.lua').read())   # 1.18: the move-aside arithmetic (toc loads it first)
 L.execute(open(d+'AetherPathfinder.lua').read(), 'AetherPathfinder')
 L.execute('''for _,f in ipairs(frames) do if f.events.ADDON_LOADED and f.scripts.OnEvent then f.scripts.OnEvent(f,"ADDON_LOADED","AetherPathfinder"); f.scripts.OnEvent(f,"PLAYER_LOGIN") end end''')
 L.execute('''
 function tick(dt) for _,f in ipairs(frames) do local u=f.scripts.OnUpdate; if u and rawget(f,"parent")==nil and f~=Minimap then u(f, dt or 0.02) end end end
 function shownPins()
   local out = {}
-  for _,p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown then out[#out+1]=string.format("%s@%.1f,%.1f", p.npc.name, p.point[4], p.point[5]) end end
+  for _,p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown then
+    -- 1.18: a pile shows several NPCs; list each (at the pile's spot)
+    for _, it in ipairs(p.members or { { npc = p.npc } }) do
+      out[#out+1]=string.format("%s@%.1f,%.1f", it.npc.name, p.point[4], p.point[5])
+    end
+  end end
   table.sort(out); return table.concat(out," ")
 end''')
 def run(label):

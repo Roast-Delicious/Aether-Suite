@@ -909,8 +909,12 @@ local function MainCategory(npc)
     return best
 end
 
+local ShowPileTooltip   -- set below (MOVE ASIDE): a pile lists the NPCs in it
+
 local function ShowPinTooltip(pin)
+    if pin.members and #pin.members > 1 and ShowPileTooltip then return ShowPileTooltip(pin) end
     local npc = pin.npc
+    if not npc then return end
     GameTooltip:SetOwner(pin, pin.tooltipAnchor or "ANCHOR_RIGHT")
     GameTooltip:AddLine(npc.name, 1, 1, 1)
     if npc.sub then GameTooltip:AddLine(npc.sub, 0.8, 0.8, 0.8) end
@@ -983,6 +987,125 @@ local function MakePin(parent)
     pin:SetScript("OnEnter", ShowPinTooltip)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return pin
+end
+
+-- ==========================================
+-- MOVE ASIDE: piles and lead lines (user, Dec 9 08:33-08:55; see
+-- AetherPathfinder_Arrange.lua). Colors: "all blue" (08:55): Aether blue
+-- rings and edges, navy fill, white count; the line is navy with a blue
+-- edge and ends in a blue dot ringed in black. No gold: gold is the color
+-- of the quest markers these lines run next to.
+-- ==========================================
+local AE_BLUE = { 0.3, 0.65, 1 }
+local AE_NAVY = { 0.08, 0.13, 0.31 }
+local PILE_STEP = 2            -- how far each ring behind a pile peeks out (up and left)
+local BUBBLE = 7.6             -- the count bubble
+local LINE_EDGE, LINE_CORE, LEAD_DOT = 2.2, 0.8, 3.8
+
+local function RoundTex(owner, layer, sub, size, r, g, b, a)
+    local t = owner:CreateTexture(nil, layer, nil, sub)
+    t:SetSize(size, size)
+    t:SetColorTexture(r, g, b, a or 1)
+    Round(owner, t)
+    return t
+end
+
+-- The rings behind a pile and its count bubble, made the first time a pin
+-- shows a pile.
+local function MakePileParts(pin)
+    local parts = { rings = {} }
+    for k = 2, 1, -1 do
+        local edge = RoundTex(pin, "BACKGROUND", -8 + 2 * (2 - k), PIN_SIZE, AE_BLUE[1], AE_BLUE[2], AE_BLUE[3])
+        edge:SetPoint("CENTER", pin, "CENTER", -PILE_STEP * k, PILE_STEP * k)
+        local fill = RoundTex(pin, "BACKGROUND", -7 + 2 * (2 - k), PIN_SIZE - 2 * PIN_BORDER, 0.05, 0.07, 0.12)
+        fill:SetPoint("CENTER", edge, "CENTER")
+        parts.rings[#parts.rings + 1] = edge
+        parts.rings[#parts.rings + 1] = fill
+    end
+    local bubble = CreateFrame("Frame", nil, pin)
+    bubble:SetSize(BUBBLE, BUBBLE)
+    bubble:SetPoint("CENTER", pin, "CENTER", PIN_SIZE * 0.38, -PIN_SIZE * 0.38)
+    bubble:SetFrameLevel(pin:GetFrameLevel() + 2)
+    local be = RoundTex(bubble, "ARTWORK", 0, BUBBLE, AE_BLUE[1], AE_BLUE[2], AE_BLUE[3])
+    be:SetPoint("CENTER")
+    local bf = RoundTex(bubble, "ARTWORK", 1, BUBBLE - 1.6, AE_NAVY[1], AE_NAVY[2], AE_NAVY[3])
+    bf:SetPoint("CENTER")
+    local fs = bubble:CreateFontString(nil, "OVERLAY")
+    fs:SetFont(AetherFontFile("Bold"), 5.6, "")
+    fs:SetTextColor(1, 1, 1)
+    fs:SetPoint("CENTER", bubble, "CENTER", 0, 0.2)
+    parts.bubble, parts.count = bubble, fs
+    pin.pile = parts
+    return parts
+end
+
+-- Shows a pin as a pile of n NPCs (n >= 2), or as a single icon.
+local function SetPile(pin, n)
+    local parts = pin.pile
+    if n and n > 1 then
+        parts = parts or MakePileParts(pin)
+        for _, t in ipairs(parts.rings) do t:Show() end
+        parts.count:SetText(n > 99 and "99" or tostring(n))
+        parts.bubble:SetFrameLevel(pin:GetFrameLevel() + 2)
+        parts.bubble:Show()
+    elseif parts then
+        for _, t in ipairs(parts.rings) do t:Hide() end
+        parts.bubble:Hide()
+    end
+end
+
+-- A lead line from a moved icon back to where the NPC stands. Lives in its
+-- own frame just under the icon, on the same parent and scale.
+local function GetLead(pin)
+    local lead = pin.lead
+    if lead then return lead end
+    lead = CreateFrame("Frame", nil, pin:GetParent())
+    lead:SetSize(1, 1)
+    lead:EnableMouse(false)
+    if lead.CreateLine then
+        lead.edge = lead:CreateLine(nil, "ARTWORK", nil, 0)
+        lead.edge:SetColorTexture(AE_BLUE[1], AE_BLUE[2], AE_BLUE[3], 1)
+        lead.edge:SetThickness(LINE_EDGE)
+        lead.core = lead:CreateLine(nil, "ARTWORK", nil, 1)
+        lead.core:SetColorTexture(AE_NAVY[1], AE_NAVY[2], AE_NAVY[3], 1)
+        lead.core:SetThickness(LINE_CORE)
+    end
+    lead.ring = RoundTex(lead, "ARTWORK", 2, LEAD_DOT, 0, 0, 0, 1)
+    lead.dot = RoundTex(lead, "ARTWORK", 3, LEAD_DOT - 1.2, AE_BLUE[1], AE_BLUE[2], AE_BLUE[3])
+    pin.lead = lead
+    return lead
+end
+
+local function HideLead(pin)
+    if pin.lead then pin.lead:Hide() end
+end
+
+-- relTo/point: what x, y are measured from (the minimap's CENTER, the map
+-- canvas's TOPLEFT). (x, y) = the icon, (tx, ty) = where the NPC stands.
+local function ShowLead(pin, relTo, point, x, y, tx, ty, scale)
+    local lead = GetLead(pin)
+    lead:SetScale(scale or 1)
+    lead:SetFrameLevel(math.max(0, pin:GetFrameLevel() - 1))
+    lead:ClearAllPoints()
+    lead:SetPoint("CENTER", relTo, point, tx, ty)
+    lead.ring:ClearAllPoints(); lead.ring:SetPoint("CENTER", relTo, point, tx, ty)
+    lead.dot:ClearAllPoints();  lead.dot:SetPoint("CENTER", relTo, point, tx, ty)
+    if lead.edge then
+        local dx, dy = tx - x, ty - y
+        local d = math.sqrt(dx * dx + dy * dy)
+        local from = PIN_SIZE / 2
+        if d > from + 1 then
+            local sx, sy = x + dx / d * from, y + dy / d * from
+            for _, line in ipairs({ lead.edge, lead.core }) do
+                line:SetStartPoint(point, relTo, sx, sy)
+                line:SetEndPoint(point, relTo, tx, ty)
+                line:Show()
+            end
+        else
+            lead.edge:Hide(); lead.core:Hide()
+        end
+    end
+    lead:Show()
 end
 
 -- Colors a marker for its category (the ring is black unless the category says otherwise).
@@ -1142,9 +1265,9 @@ local function Paint(pin, cat, npc)
     SetBlinking(pin, alert)
 end
 
--- Markers under (or right next to) your character's arrow turn see-through
--- so the arrow stays easy to spot.
-local UNDER_ARROW_PX, UNDER_ARROW_ALPHA = 12, 0.3
+-- Markers under (or right next to) your character's arrow move aside (MOVE
+-- ASIDE, below) so the arrow stays easy to spot. Until 1.18 they faded.
+local UNDER_ARROW_PX = 12
 
 local function GetPin(i)
     local pin = pins[i]
@@ -1640,42 +1763,17 @@ LayoutFishZones = function(mapID)
     b:Show()
 end
 
-local function LayoutPins()
-    usedPins = 0
-    local mapID = mapFrame:GetMapID()
-    local w, h = canvas:GetWidth(), canvas:GetHeight()
-    local scale = 1 / GetCanvasScale()   -- keeps pins the same size when you zoom
-
-    if db and mapID and w > 0 and h > 0 then
-        ForEachOnMap(mapID, function(npc)
-            local cat = npc.x and MainCategory(npc)
-            if cat then
-                usedPins = usedPins + 1
-                local pin = GetPin(usedPins)
-                pin.npc = npc
-                Paint(pin, cat, npc)
-                pin:SetScale(scale)
-                pin:SetFrameLevel(PinLevel())
-                pin:ClearAllPoints()
-                pin:SetPoint("CENTER", canvas, "TOPLEFT", npc.x * w / scale, -npc.y * h / scale)
-                pin:Show()
-            end
-        end)
-    end
-    for i = usedPins + 1, #pins do SetBlinking(pins[i], false); pins[i]:Hide() end
-    LayoutFishZones(mapID)
-    lastMapID, lastScale, pinsDirty = mapID, GetCanvasScale(), false
-end
-
--- QUEST MARKERS ON TOP (user, Dec 9 07:49: NPC icons "often overall the
--- quest marker", 07:50 "fade marker when on top"): an icon sitting on a
--- quest marker ("!" or "?") fades so the marker shows through, on the world
--- map and the minimap. The minimap's quest markers are drawn by the game
--- under every addon icon, so fading is the only way there. Markers come from
--- the map's own quest pins and from AetherLedger (givers with a quest you
--- can take, hand-ins of finished quests, the log's map markers).
-local QUEST_FADE_ALPHA = 0.4
-local QUEST_FADE_PX = 11        -- icon centers this close (screen pixels at UI scale) overlap
+-- MOVE ASIDE (user, Dec 9 08:33-08:55; replaces 1.17.0's fades): icons on a
+-- quest marker ("!" or "?") or on your arrow step aside with a lead line back
+-- to where the NPC stands; icons stacked on each other become one pile. The
+-- markers come from the map's own quest pins (world map) and from
+-- AetherLedger (givers with a quest you can take, hand-ins of finished
+-- quests, the log's map markers); the minimap draws its quest markers under
+-- every addon icon and won't say where, so Ledger's list is all it has.
+local QUEST_CLEAR = 11          -- an icon center may come no nearer a quest marker
+local ARROW_CLEAR = UNDER_ARROW_PX
+local MIN_MOVE = PIN_SIZE / 2 + 3.5  -- a moved icon clears its own dot, so the line shows
+local Arrange = AetherPathfinder_Arrange and AetherPathfinder_Arrange.Arrange
 
 -- The zone map a map belongs to (a town map's zone), where Ledger's data is.
 local function ZoneMapOf(mapID)
@@ -1695,70 +1793,167 @@ local function LedgerMarks(mapID)
     return ok and type(list) == "table" and list or nil
 end
 
--- World map: which of our icons sit on a quest marker. Every half second
--- (it walks the map's pins), and the quest pins' level is checked again
--- then too, since the map adds and raises its pins after ours are drawn.
-local questCheckIn = 0
-local function CheckQuestOverlap(elapsed)
-    questCheckIn = questCheckIn - (elapsed or 0.5)
-    if questCheckIn > 0 then return end
-    questCheckIn = 0.5
-    local level = PinLevel()
-    local spots = {}               -- screen centers of quest markers
-    for _, child in ipairs({ canvas:GetChildren() }) do
-        if not child.isAetherPin and child:IsShown() and IsQuestPin(child) then
-            local x, y = child:GetCenter()
-            local sc = child:GetEffectiveScale()
-            if x and not IsSecret(x) then spots[#spots + 1] = { x * sc, y * sc } end
-        end
-    end
-    local mapID = mapFrame:GetMapID()
-    local marks = LedgerMarks(mapID)
-    if marks then
-        local left, top = canvas:GetLeft(), canvas:GetTop()
-        local w, h, sc = canvas:GetWidth(), canvas:GetHeight(), canvas:GetEffectiveScale()
-        if left and top then
-            for _, m in ipairs(marks) do spots[#spots + 1] = { (left + m.x * w) * sc, (top - m.y * h) * sc } end
-        end
-    end
-    local reach = QUEST_FADE_PX * (UIParent and UIParent:GetEffectiveScale() or 1)
-    for i = 1, usedPins do
-        local pin = pins[i]
-        if pin:GetFrameLevel() ~= level then pin:SetFrameLevel(level) end
-        local on = false
-        local x, y = pin:GetCenter()
-        if x and #spots > 0 then
-            local sc = pin:GetEffectiveScale()
-            x, y = x * sc, y * sc
-            for _, sp in ipairs(spots) do
-                local dx, dy = sp[1] - x, sp[2] - y
-                if dx * dx + dy * dy < reach * reach then on = true; break end
+-- Gives each quest mark ("?" or "!") to the NPC nearest it, within reach
+-- ("?" wins: it's yours to hand in). Nearest, not every NPC in reach: when
+-- zoomed out, a whole inn sits within a marker's reach.
+local function MarkItems(items, obstacles)
+    for _, it in ipairs(items) do it.mark = nil end
+    for _, o in ipairs(obstacles) do
+        if o.kind then
+            local best, bestD = nil, QUEST_CLEAR * QUEST_CLEAR
+            for _, it in ipairs(items) do
+                local dx, dy = o.x - it.x, o.y - it.y
+                local d = dx * dx + dy * dy
+                if d < bestD then best, bestD = it, d end
             end
+            if best and best.mark ~= "?" then best.mark = o.kind end
         end
-        pin.onQuest = on
     end
 end
 
--- Fades the world map markers your arrow is over. Runs a few times a second
--- while the map is open, since you can move with it open.
-local function FadeUnderArrow()
-    local mapID = mapFrame:GetMapID()
-    local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
-    local px, py
-    if pos and not IsSecret(pos.x) then px, py = pos:GetXY() end
-    local w, h = canvas:GetWidth(), canvas:GetHeight()
-    local zoom = GetCanvasScale()
-    for i = 1, usedPins do
-        local pin, alpha = pins[i], 1
-        local npc = pin.npc
-        if px and npc and npc.x then
-            -- Distance on screen: map size times zoom.
-            local dx, dy = (npc.x - px) * w * zoom, (npc.y - py) * h * zoom
-            if dx * dx + dy * dy < UNDER_ARROW_PX * UNDER_ARROW_PX then alpha = UNDER_ARROW_ALPHA end
+-- Orders a pile: the NPC with your quest on top, then by filter order.
+local function SortPile(list)
+    table.sort(list, function(a, b)
+        if (a.mark ~= nil) ~= (b.mark ~= nil) then return a.mark ~= nil end
+        if a.cat.order ~= b.cat.order then return a.cat.order < b.cat.order end
+        return (a.npc.name or "") < (b.npc.name or "")
+    end)
+end
+
+-- Draws the arranged groups on a set of pins. getPin(i) gives the i-th pin;
+-- place(pin, x, y) puts it; lead(pin, x, y, tx, ty) draws its line.
+-- Returns how many pins it used. wasMoved is refilled for the next pass.
+local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasMoved, alphaOf)
+    for k in pairs(wasMoved) do wasMoved[k] = nil end
+    MarkItems(items, obstacles)
+    for k = 1, n do
+        local g = groups[k]
+        local pin = getPin(k)
+        local list = pin.members or {}
+        for j = #list, 1, -1 do list[j] = nil end
+        for j, idx in ipairs(g.members) do
+            list[j] = items[idx]
         end
-        if pin.onQuest then alpha = math.min(alpha, QUEST_FADE_ALPHA) end
-        pin:SetAlpha(alpha * ((npc and npc.dim) or 1))
+        if #list > 1 then SortPile(list) end
+        pin.members = list
+        local top = list[1]
+        pin.npc = top.npc
+        Paint(pin, top.cat, top.npc)
+        if #list > 1 then
+            -- a pile blinks red if any NPC in it needs discovering
+            local alert = false
+            for _, it in ipairs(list) do if NeedsDiscovery(it.npc) then alert = true end end
+            SetBlinking(pin, alert)
+        end
+        SetPile(pin, #list)
+        place(pin, g.x, g.y)
+        if g.moved then
+            lead(pin, g.x, g.y, g.tx, g.ty)
+            if g.key ~= nil then wasMoved[g.key] = true end
+        else
+            HideLead(pin)
+        end
+        pin:SetAlpha(alphaOf and alphaOf(list) or 1)
+        pin:Show()
     end
+    return n
+end
+
+-- ---------- world map ----------
+local worldItems, worldObstacles, worldMoved = {}, {}, {}
+local worldScale = 1
+
+local function WorldAlpha(list)
+    local a = 1
+    for _, it in ipairs(list) do a = math.min(a, (it.npc and it.npc.dim) or 1) end
+    return a
+end
+
+-- Lays the collected NPCs out again: where the quest markers and your arrow
+-- are now (you can move with the map open, and the map adds its quest pins
+-- after ours).
+local function ArrangeWorld()
+    if not (mapFrame and canvas) then return end
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    local scale = worldScale
+    local W, H = w / scale, h / scale                  -- the map in icon units
+    for i = #worldObstacles, 1, -1 do worldObstacles[i] = nil end
+    local function Add(x, y, r, kind)
+        worldObstacles[#worldObstacles + 1] = { x = x, y = y, r = r, kind = kind }
+    end
+    -- the map's own quest pins, in icon units from the canvas's top left
+    local left, top = canvas:GetLeft(), canvas:GetTop()
+    local cs = canvas:GetEffectiveScale()
+    if left and top and cs and cs > 0 then
+        for _, child in ipairs({ canvas:GetChildren() }) do
+            if not child.isAetherPin and child:IsShown() and IsQuestPin(child) then
+                local x, y = child:GetCenter()
+                if x and not IsSecret(x) then
+                    local es = child:GetEffectiveScale()
+                    Add((x * es - left * cs) / (cs * scale), (top * cs - y * es) / (cs * scale), QUEST_CLEAR)
+                end
+            end
+        end
+    end
+    local mapID = mapFrame:GetMapID()
+    for _, m in ipairs(LedgerMarks(mapID) or {}) do Add(m.x * W, m.y * H, QUEST_CLEAR, m.kind) end
+    local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
+    if pos and not IsSecret(pos.x) then
+        local px, py = pos:GetXY()
+        if px and not (px == 0 and py == 0) then Add(px * W, py * H, ARROW_CLEAR) end
+    end
+    local half = PIN_SIZE / 2
+    local level = PinLevel()
+    local groups, n = Arrange(worldItems, worldObstacles, {
+        size = PIN_SIZE, wasMoved = worldMoved, minMove = MIN_MOVE,
+        inside = function(x, y) return x >= half and y >= half and x <= W - half and y <= H - half end,
+    })
+    usedPins = DrawGroups(worldItems, worldObstacles, groups, n,
+        function(i)
+            local pin = GetPin(i)
+            pin:SetScale(scale)
+            pin:SetFrameLevel(level)
+            return pin
+        end,
+        function(pin, x, y)
+            pin:ClearAllPoints()
+            pin:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
+        end,
+        function(pin, x, y, tx, ty) ShowLead(pin, canvas, "TOPLEFT", x, -y, tx, -ty, scale) end,
+        worldMoved, WorldAlpha)
+    for i = usedPins + 1, #pins do SetBlinking(pins[i], false); HideLead(pins[i]); pins[i]:Hide() end
+end
+
+local function LayoutPins()
+    for i = #worldItems, 1, -1 do worldItems[i] = nil end
+    local mapID = mapFrame:GetMapID()
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    worldScale = 1 / GetCanvasScale()   -- keeps pins the same size when you zoom
+    if db and mapID and w > 0 and h > 0 then
+        ForEachOnMap(mapID, function(npc)
+            local cat = npc.x and MainCategory(npc)
+            if cat then
+                worldItems[#worldItems + 1] = { npc = npc, cat = cat, key = npc.id or npc.name,
+                    x = npc.x * w / worldScale, y = npc.y * h / worldScale }
+            end
+        end)
+    end
+    if Arrange then ArrangeWorld() end
+    LayoutFishZones(mapID)
+    lastMapID, lastScale, pinsDirty = mapID, GetCanvasScale(), false
+end
+
+ShowPileTooltip = function(pin)
+    local list = pin.members
+    GameTooltip:SetOwner(pin, pin.tooltipAnchor or "ANCHOR_RIGHT")
+    GameTooltip:AddLine(#list .. " here", AE_BLUE[1], AE_BLUE[2], AE_BLUE[3])
+    for _, it in ipairs(list) do
+        local name = it.npc.name or "?"
+        if it.mark then name = name .. "  |cffffb000" .. it.mark .. "|r" end
+        local c = it.cat.text or it.cat.color
+        GameTooltip:AddDoubleLine(name, LabelFor(it.cat), 1, 1, 1, c[1], c[2], c[3])
+    end
+    GameTooltip:Show()
 end
 
 -- ==========================================
@@ -1855,7 +2050,7 @@ SetupMap = function()
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Re-place the pins when the map changes, you zoom, or a filter or NPC changes.
-    local sinceCheck = 0
+    local sinceCheck, arrangeIn = 0, 0
     mapFrame:HookScript("OnUpdate", function(_, elapsed)
         sinceCheck = sinceCheck + elapsed
         if sinceCheck < 0.1 then return end
@@ -1863,10 +2058,15 @@ SetupMap = function()
         if pinsDirty or mapFrame:GetMapID() ~= lastMapID
                 or math.abs(GetCanvasScale() - (lastScale or 0)) > 0.001 then
             LayoutPins()
-            questCheckIn = 0
+            arrangeIn = 0.25
+        else
+            -- again a few times a second: you move, the map adds quest pins
+            arrangeIn = arrangeIn - 0.1
+            if arrangeIn <= 0 then
+                arrangeIn = 0.25
+                if Arrange then ArrangeWorld() end
+            end
         end
-        CheckQuestOverlap(0.1)
-        FadeUnderArrow()
     end)
     mapFrame:HookScript("OnShow", function() pinsDirty = true end)
 end
@@ -1929,7 +2129,9 @@ local function GetMiniPin(i)
 end
 
 local function HideMiniPins(from)
-    for i = from or 1, #miniPins do SetBlinking(miniPins[i], false); miniPins[i]:Hide() end
+    for i = from or 1, #miniPins do
+        SetBlinking(miniPins[i], false); HideLead(miniPins[i]); miniPins[i]:Hide()
+    end
 end
 
 -- Every map that has NPCs to show (learned or built in).
@@ -2104,7 +2306,7 @@ local function RebuildNearby()
     for _, m in ipairs(LedgerMarks(zone) or {}) do
         local inst, wx, wy = WorldPos(zone, m.x, m.y)
         if inst == instance and math.abs(wx - px) < NEARBY_YARDS and math.abs(wy - py) < NEARBY_YARDS then
-            questNear[#questNear + 1] = { wx = wx, wy = wy }
+            questNear[#questNear + 1] = { wx = wx, wy = wy, kind = m.kind }
         end
     end
     local seen = {}
@@ -2133,9 +2335,17 @@ local function MinimapDiameter()
     return list[zoom] or list[0]
 end
 
+-- Reused every layout (30 times a second): no new tables per frame.
+local miniItems, miniObstacles, miniMoved = {}, {}, {}
+local function Slot(list, i)
+    local t = list[i]
+    if not t then t = {}; list[i] = t end
+    return t
+end
+
 local function LayoutMiniPins()
     miniUsed = 0
-    if not db or not db.minimap or #nearby == 0 or not Minimap:IsVisible() then
+    if not db or not db.minimap or #nearby == 0 or not Minimap:IsVisible() or not Arrange then
         HideMiniPins(1)
         return
     end
@@ -2155,44 +2365,51 @@ local function LayoutMiniPins()
         -- The minimap turns so the way you face is up.
         sin, cos = math.sin(-facing), math.cos(-facing)
     end
-
-    -- where the quest markers are on the minimap (east, north in pixels)
-    local qe, qn, nq = {}, {}, 0
-    for _, m in ipairs(questNear) do
-        local east, north = (py - m.wy) * perYard, (m.wx - px) * perYard
-        if sin then east, north = east * cos - north * sin, east * sin + north * cos end
-        if east * east + north * north <= radius * radius * 2 then nq = nq + 1; qe[nq], qn[nq] = east, north end
-    end
-
-    for _, item in ipairs(nearby) do
+    local function ToMini(wx, wy)
         -- World x points north and world y points west.
-        local east  = (py - item.wy) * perYard
-        local north = (item.wx - px) * perYard
-        if sin then
-            east, north = east * cos - north * sin, east * sin + north * cos
-        end
-        local inside
-        if round then
-            inside = east * east + north * north <= limit * limit
-        else
-            inside = math.abs(east) <= limit and math.abs(north) <= limit
-        end
-        if inside then
-            miniUsed = miniUsed + 1
-            local pin = GetMiniPin(miniUsed)
-            pin.npc = item.npc
-            Paint(pin, item.cat, item.npc)
-            local alpha = east * east + north * north < UNDER_ARROW_PX * UNDER_ARROW_PX and UNDER_ARROW_ALPHA or 1
-            for k = 1, nq do
-                local dx, dy = qe[k] - east, qn[k] - north
-                if dx * dx + dy * dy < QUEST_FADE_PX * QUEST_FADE_PX then alpha = math.min(alpha, QUEST_FADE_ALPHA); break end
-            end
-            pin:SetAlpha(alpha)
-            pin:ClearAllPoints()
-            pin:SetPoint("CENTER", Minimap, "CENTER", east, north)
-            pin:Show()
+        local east, north = (py - wy) * perYard, (wx - px) * perYard
+        if sin then east, north = east * cos - north * sin, east * sin + north * cos end
+        return east, north
+    end
+    local function Inside(east, north)
+        if round then return east * east + north * north <= limit * limit end
+        return math.abs(east) <= limit and math.abs(north) <= limit
+    end
+
+    -- what to keep clear: your arrow (the center) and the quest markers
+    local no = 1
+    local o = Slot(miniObstacles, 1)
+    o.x, o.y, o.r, o.kind = 0, 0, ARROW_CLEAR, nil
+    for _, m in ipairs(questNear) do
+        local east, north = ToMini(m.wx, m.wy)
+        if east * east + north * north <= radius * radius * 2 then
+            no = no + 1
+            o = Slot(miniObstacles, no)
+            o.x, o.y, o.r, o.kind = east, north, QUEST_CLEAR, m.kind
         end
     end
+    for i = #miniObstacles, no + 1, -1 do miniObstacles[i] = nil end
+
+    local ni = 0
+    for _, item in ipairs(nearby) do
+        local east, north = ToMini(item.wx, item.wy)
+        if Inside(east, north) then
+            ni = ni + 1
+            local it = Slot(miniItems, ni)
+            it.npc, it.cat, it.key, it.x, it.y, it.mark = item.npc, item.cat, item.npc.id or item.npc.name, east, north, nil
+        end
+    end
+    for i = #miniItems, ni + 1, -1 do miniItems[i] = nil end
+    if ni == 0 then HideMiniPins(1); return end
+
+    local groups, n = Arrange(miniItems, miniObstacles, { size = PIN_SIZE, inside = Inside, wasMoved = miniMoved, minMove = MIN_MOVE })
+    miniUsed = DrawGroups(miniItems, miniObstacles, groups, n, GetMiniPin,
+        function(pin, x, y)
+            pin:ClearAllPoints()
+            pin:SetPoint("CENTER", Minimap, "CENTER", x, y)
+        end,
+        function(pin, x, y, tx, ty) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1) end,
+        miniMoved)
     HideMiniPins(miniUsed + 1)
 end
 

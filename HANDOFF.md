@@ -5006,3 +5006,39 @@ changes).
   with a black ring (replaces navy/gold + gold dot: gold ran into the "?").
   The hover list's quest mark stays the Aether gold ("?"/"!").
   User 08:51 gave the build GO (paused 08:52 for this); resumed 08:55.
+- RELEASE AetherPathfinder 1.18.0 + AetherLedger 1.21.2 (Dec 9 08:51 go,
+  paused 08:52 for the badge colors, resumed 08:55):
+  * New AetherPathfinder_Arrange.lua (toc before AetherPathfinder.lua):
+    Arrange(items, obstacles, opt) -> groups. Piles: an icon joins the first
+    pile whose center is within 0.75 icon (greedy, no chaining). Groups clear
+    of every obstacle stay; the rest move straight away from what they cover
+    (sum of away-directions; dead center = up-left), trying 12 turns per step,
+    steps of 1/4 icon from opt.minMove, up to 24 steps, never on another icon
+    or marker, inside opt.inside. wasMoved[key] adds 2 to the clearance
+    (no flicker at the edge). Units are the caller's.
+  * AetherPathfinder.lua "MOVE ASIDE": QUEST_CLEAR 11, ARROW_CLEAR 12
+    (UNDER_ARROW_PX), MIN_MOVE = PIN_SIZE/2 + 3.5 (the dot clears the icon,
+    so the line shows). DrawGroups (shared): MarkItems gives each "!"/"?" to
+    the NEAREST NPC only (zoomed out, a whole inn is in reach), SortPile (the
+    quest NPC on top, then filter order), SetPile (two Aether blue rings up-
+    left behind the pin, navy count bubble bottom-right, Fira Bold 5.6),
+    ShowLead/HideLead (per-pin frame one level under the pin: blue edge line
+    2.2 + navy core 0.8 via CreateLine, black-ringed blue dot 3.8).
+    ShowPileTooltip: "N here" in blue, then name (+ gold "?"/"!") | filter.
+    Minimap: LayoutMiniPins builds items/obstacles in reused tables (arrow
+    at center + questNear with Ledger's kind). World map: LayoutPins collects
+    worldItems; ArrangeWorld (on layout and every 0.25 s with the map open)
+    keeps clear of the map's quest pins, Ledger marks and your arrow; pins
+    at PinLevel. Fades gone (QUEST_FADE_*, UNDER_ARROW_ALPHA,
+    CheckQuestOverlap, FadeUnderArrow removed).
+  * Ledger QuestMarks entries carry kind "!" (Available) / "?" (hand-in).
+  * Tests: pathfinder_arrange_test (19), pathfinder_moveaside_test (17,
+    replaces pathfinder_questfade_test), pathfinder_worldaside_test (10);
+    pfm_test/pfm_character_test/pfm_related/pf_known_flights/
+    pf_learned_faction/hub_character_pf load the Arrange file, and the pfm
+    mock lists every NPC in a pile. Suite 132/133: hub_fold_test FAILS
+    BEFORE this build too (Action bars band shows 15 controls, fold limit 14,
+    since Bars 1.17.0's key-number switch); not touched, told the user.
+  * Unknown until tested in game: line look at actual size, the count's
+    legibility at 5.6, piles in big cities (Stormwind) and the world map
+    at high zoom.

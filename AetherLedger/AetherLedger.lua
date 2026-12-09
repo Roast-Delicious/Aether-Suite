@@ -1906,9 +1906,10 @@ AetherLedger_Internal = {
 
 -- Where quest markers sit on a map: givers with a quest you can take (the
 -- "!"), hand-ins of finished quests (the "?"), and the log's own map
--- markers. For AetherPathfinder, which fades its NPC icons over them (user,
--- Dec 9 07:50: "fade marker when on top"). { x, y } 0-1 on mapID; kept a
--- few seconds per map (the minimap asks every second).
+-- markers. For AetherPathfinder, which moves its NPC icons off them (user,
+-- Dec 9 08:33) and marks the NPC with your quest in a pile's list.
+-- { x, y, kind } 0-1 on mapID, kind "!" (a quest to take), "?" (one to hand
+-- in), or nil (the log's markers); kept a few seconds per map.
 local markCache = {}
 local function QuestMarks(mapID)
     if not mapID then return {} end
@@ -1928,12 +1929,12 @@ local function QuestMarks(mapID)
         end
         for id, d in pairs(DATA) do
             if d[MAP] == mapID and Available(id, d, level, raceID, classID, side, log, green, 99) then
-                list[#list + 1] = { x = d[X] / 100, y = d[Y] / 100 }
+                list[#list + 1] = { x = d[X] / 100, y = d[Y] / 100, kind = "!" }
             end
         end
         for id, q in pairs(log) do
             local p = q.complete and AetherLedger_Plan and AetherLedger_Plan[id]
-            if p and p[5] == mapID and p[6] then list[#list + 1] = { x = p[6] / 100, y = p[7] / 100 } end
+            if p and p[5] == mapID and p[6] then list[#list + 1] = { x = p[6] / 100, y = p[7] / 100, kind = "?" } end
         end
         local Q = C_QuestLog
         if Q and Q.GetQuestsOnMap then

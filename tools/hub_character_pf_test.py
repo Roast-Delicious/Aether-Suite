@@ -10,7 +10,7 @@ AetherPathfinder_API = nil
 UnitFactionGroup = UnitFactionGroup or function() return "Horde" end
 ''')
 d='/home/claude/brand/AetherPathfinder/'
-for f in ['AetherPathfinder_Raw.lua','AetherPathfinder_Build.lua','AetherPathfinder.lua']:
+for f in ['AetherPathfinder_Raw.lua','AetherPathfinder_Build.lua','AetherPathfinder_Arrange.lua','AetherPathfinder.lua']:
     try:
         L.execute(open(d+f).read().replace('local ADDON_NAME = ...','local ADDON_NAME = "AetherPathfinder"'))
     except Exception as e: print("load", f, str(e)[:200])

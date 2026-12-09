@@ -104,6 +104,7 @@ L.execute('''AetherPathfinder_Seed = { [100] = {
  {7,"Pet Guy","Pet Trainer",16,2,0.52,0.52},
  {8,"Mail",nil,0,2,0.5,0.5},
 }}''')
+L.execute(open(d+'AetherPathfinder_Arrange.lua').read())   # 1.18: the move-aside arithmetic (toc loads it first)
 L.execute(open(d+'AetherPathfinder.lua').read(), 'AetherPathfinder')
 L.execute('for _,f in ipairs(frames) do if f.events.ADDON_LOADED and f.scripts.OnEvent then EV=f; f.scripts.OnEvent(f,"ADDON_LOADED","AetherPathfinder"); f.scripts.OnEvent(f,"PLAYER_LOGIN") end end')
 # Map 100 = zone (2000 yd), map 101 = a village inside it covering x,y 0.4..0.6 (400 yd)

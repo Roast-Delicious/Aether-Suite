@@ -99,6 +99,7 @@ L.execute("""AetherPathfinder_Seed = { [100] = {
  {12,"Near Town","Flight Master",8,2,0.2,0.2},
  {13,"Far Town","Flight Master",8,2,0.8,0.8},
 }, [200] = { {14,"Other Continent","Flight Master",8,2,0.5,0.5} } }""")
+L.execute(open(d+'AetherPathfinder_Arrange.lua').read())   # 1.18: the move-aside arithmetic (toc loads it first)
 L.execute(open(d+'AetherPathfinder.lua').read(), 'AetherPathfinder')
 L.execute("""for _,f in ipairs(frames) do if f.events.ADDON_LOADED and f.scripts.OnEvent then f.scripts.OnEvent(f,"ADDON_LOADED","AetherPathfinder"); f.scripts.OnEvent(f,"PLAYER_LOGIN") end end
 function openTaxi() for _,f in ipairs(frames) do if f.events.TAXIMAP_OPENED and f.scripts.OnEvent then f.scripts.OnEvent(f,"TAXIMAP_OPENED") end end end
