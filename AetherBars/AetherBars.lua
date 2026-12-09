@@ -584,35 +584,50 @@ end
 -- Color by range. checksRange/inRange come from Blizzard's range event; if
 -- they are ever secret (Midnight rules), read the color Blizzard just set:
 -- red stays red (ours), anything else is white.
+-- The number's font (NumberFontNormalSmallGray) has a 0.6 gray text color,
+-- and a font string's vertex color MULTIPLIES with it: gold came out a
+-- dull brown, white a mid gray (1.17.0/1.17.1, user 05:16 "can't really
+-- make out the numbers"). With the colors on, the text color is pure
+-- white and the vertex color is the real color. Blizzard's own
+-- SetVertexColor calls (gray reset, red) are noted for the secret-value
+-- fallback, then our color goes back on.
+local function PaintKey(button, c)
+    local hk = button.cleanHotKey
+    button.cleanKeyColor = c
+    button.cleanKeyBusy = true
+    hk:SetTextColor(1, 1, 1)
+    hk:SetVertexColor(c[1], c[2], c[3])
+    button.cleanKeyBusy = false
+end
+
 local function ColorKey(button, checksRange, inRange)
     local hk = button.cleanHotKey
     if not hk or not KeysOn() then return end
     local c
     if IsSecret(checksRange) or IsSecret(inRange) then
-        local ok, r, g = pcall(hk.GetVertexColor, hk)
-        if ok and type(g) == "number" and not IsSecret(g) and r > 0.8 and g < 0.5 then c = KEY_RED else c = KEY_WHITE end
+        local b = button.cleanKeyBlizz
+        if b and type(b[2]) == "number" and not IsSecret(b[2]) and b[1] > 0.8 and b[2] < 0.5 then c = KEY_RED else c = KEY_WHITE end
     elseif checksRange then
         c = inRange and KEY_GOLD or KEY_RED
     else
         c = KEY_WHITE
     end
-    hk:SetVertexColor(c[1], c[2], c[3])
-    button.cleanKeyColor = c
+    PaintKey(button, c)
 end
 
 local function SetupKey(button, hk)
     button.cleanHotKey = hk
     keyButtons[#keyButtons + 1] = button
     local parent = hk:GetParent() or button
-    local layer, sub = hk:GetDrawLayer()
-    layer = layer or "OVERLAY"; sub = sub or 0
-    if sub <= -8 then sub = -7; hk:SetDrawLayer(layer, sub) end
+    -- The halo goes one whole draw layer below the number (the number sits
+    -- in its own TextOverlayContainer, so that is still above the icon):
+    -- a sublevel alone isn't trusted to order font strings.
+    local layer = hk:GetDrawLayer() or "OVERLAY"
+    local below = ({ OVERLAY = "ARTWORK", ARTWORK = "BORDER", HIGHLIGHT = "OVERLAY", BORDER = "BACKGROUND" })[layer] or "ARTWORK"
     local halo = {}
     for _, o in ipairs(KEY_HALO) do
-        -- CreateFontString takes no sublevel (only CreateTexture does): set it
-        -- after, or the copies sit ON the number and dim it (1.17.0 bug).
-        local h = parent:CreateFontString(nil, layer)
-        h:SetDrawLayer(layer, sub - 1)
+        local h = parent:CreateFontString(nil, below)
+        h:SetDrawLayer(below, 7)
         KeyFont(h, KEY_SIZE, "THICKOUTLINE")
         h:SetTextColor(0, 0, 0)
         h:SetAlpha(KEY_HALO_ALPHA)
@@ -631,8 +646,18 @@ local function SetupKey(button, hk)
     if button.UpdateHotkeys then
         hooksecurefunc(button, "UpdateHotkeys", function(self) FitKey(self); SyncHalo(self) end)
     end
+    -- Keep our color when Blizzard (or a font reset) recolors the number.
+    hooksecurefunc(hk, "SetVertexColor", function(_, r, g, b)
+        if button.cleanKeyBusy then return end
+        button.cleanKeyBlizz = { r, g, b }
+        if KeysOn() then PaintKey(button, button.cleanKeyColor or KEY_WHITE) end
+    end)
+    hooksecurefunc(hk, "SetTextColor", function()
+        if not button.cleanKeyBusy and KeysOn() then PaintKey(button, button.cleanKeyColor or KEY_WHITE) end
+    end)
     FitKey(button)
     SyncHalo(button)
+    if KeysOn() then PaintKey(button, KEY_WHITE) end   -- until the first range update
 end
 
 -- One hook for every bar (Blizzard: "Shared between the action bar and the
@@ -651,14 +676,17 @@ function AetherBars_RefreshKeys()
     for _, b in ipairs(keyButtons) do
         FitKey(b)
         SyncHalo(b)
-        if not KeysOn() and b.cleanKeyColor then
-            local hk = b.cleanHotKey
-            local c = ACTIONBAR_HOTKEY_FONT_COLOR
-            if c and c.GetRGB then hk:SetVertexColor(c:GetRGB()) else hk:SetVertexColor(0.6, 0.6, 0.6) end
+        local hk = b.cleanHotKey
+        if KeysOn() then
+            PaintKey(b, b.cleanKeyColor or KEY_WHITE)   -- white until the next range update
+        elseif b.cleanKeyColor then
+            -- Blizzard's look: the font's gray, tinted by Blizzard's last color.
             b.cleanKeyColor = nil
-        elseif KeysOn() and not b.cleanKeyColor then
-            local hk = b.cleanHotKey
-            hk:SetVertexColor(KEY_WHITE[1], KEY_WHITE[2], KEY_WHITE[3])   -- until the next range update
+            b.cleanKeyBusy = true
+            hk:SetTextColor(0.6, 0.6, 0.6)
+            local c = b.cleanKeyBlizz
+            if c and type(c[1]) == "number" then hk:SetVertexColor(c[1], c[2], c[3]) else hk:SetVertexColor(1, 1, 1) end
+            b.cleanKeyBusy = false
         end
     end
 end

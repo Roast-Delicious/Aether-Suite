@@ -8,7 +8,7 @@ RANGE_INDICATOR = "\u{25CF}"
 ACTIONBAR_HOTKEY_FONT_COLOR = { GetRGB = function() return 0.6, 0.6, 0.6 end }
 local M = {}
 M.__index = function(t,k) return M[k] or (type(k)=="string" and k:match("^%u") and function() end or nil) end
-function New(kind) return setmetatable({kind=kind, shown=true, w=36, layer="OVERLAY", sub=0, pts={}}, M) end
+function New(kind) return setmetatable({kind=kind, shown=true, w=36, layer="OVERLAY", sub=0, pts={}, tcol={0.6,0.6,0.6}, col={1,1,1}}, M) end  -- the font's 0.6 gray, like NumberFontNormalSmallGray
 function M.SetFont(s,f,size,flags) s.font=f; s.size=size; s.flags=flags; return true end
 function M.SetText(s,t) s.text=t end
 function M.GetText(s) return s.text end
@@ -51,7 +51,8 @@ L.execute('''
 btn = New("button"); hk = New("fs"); hk.parent = btn; btn.HotKey = hk; hk.text = "1"
 function btn:UpdateHotkeys() hk:SetHeight(10); hk:SetText(hk.text) end
 Setup(btn, hk); Hook()
-function col() return string.format("%.3f,%.3f,%.3f", hk.col[1], hk.col[2], hk.col[3]) end
+-- what you see: text color times vertex color
+function col() return string.format("%.3f,%.3f,%.3f", hk.col[1]*hk.tcol[1], hk.col[2]*hk.tcol[2], hk.col[3]*hk.tcol[3]) end
 ''')
 ok = 0; bad = 0
 def check(name, cond):
@@ -61,11 +62,16 @@ def check(name, cond):
 ev = L.eval('function(c,i) ActionButton_UpdateRangeIndicator(btn,c,i) return col() end')
 check("12pt thick", L.eval('hk.size') == 12 and L.eval('hk.flags') == "THICKOUTLINE")
 check("room for 12pt", L.eval('hk.h') == 16 and L.eval('hk.w') == 32)
-check("four halo copies under the number", L.eval('#btn.cleanKeyHalo') == 4 and L.eval('btn.cleanKeyHalo[1].sub') == -1)
+check("four halo copies, a layer under the number", L.eval('#btn.cleanKeyHalo') == 4 and L.eval('btn.cleanKeyHalo[1].layer') == "ARTWORK")
+check("white right away, not the font's gray", L.eval('col()') == "0.940,0.940,0.940")
 check("halo black, faint", L.eval('btn.cleanKeyHalo[1].tcol[1]') == 0 and abs(L.eval('btn.cleanKeyHalo[1].alpha') - 0.35) < 1e-9)
 check("in range -> gold", ev(True, True) == "1.000,0.690,0.000")
 check("out of range -> light red", ev(True, False) == "1.000,0.376,0.345")
 check("no range check -> white", ev(False, False) == "0.940,0.940,0.940")
+L.execute('ActionButton_UpdateRangeIndicator(btn, true, true); hk:SetVertexColor(1, 1, 1)')
+check("Blizzard's recolor doesn't stick", L.eval('col()') == "1.000,0.690,0.000")
+L.execute('hk:SetTextColor(0.6, 0.6, 0.6)')
+check("font gray reset doesn't stick", L.eval('col()') == "1.000,0.690,0.000")
 L.execute('hk:SetText("a-4")')
 check("halo follows text", L.eval('btn.cleanKeyHalo[2].text') == "a-4" and L.eval('btn.cleanKeyHalo[2].shown'))
 L.execute('hk:Hide()')
@@ -82,7 +88,7 @@ check("secret, in range -> white (can't tell gold)", ev(L.eval('S1'), L.eval('S3
 L.execute('DB.rangeKeys = false; AetherBars_RefreshKeys()')
 check("off -> 10pt outline", L.eval('hk.size') == 10 and L.eval('hk.flags') == "OUTLINE")
 check("off -> halo hidden", not L.eval('btn.cleanKeyHalo[1].shown'))
-check("off -> Blizzard's red untouched", ev(True, False) == "1.000,0.100,0.100")
+check("off -> Blizzard's dark red (gray x red)", ev(True, False) == "0.600,0.060,0.060")
 L.execute('DB.rangeKeys = nil; AetherBars_RefreshKeys()')
 check("back on -> 12pt", L.eval('hk.size') == 12 and L.eval('btn.cleanKeyHalo[1].shown'))
 check("back on -> gold again", ev(True, True) == "1.000,0.690,0.000")

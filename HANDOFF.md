@@ -4876,3 +4876,14 @@ changes).
   range dot on unbound buttons drew as a box (Fira has no U+25CF; this
   predates 1.17), so the dot now uses Fonts\ARIALN.TTF (Blizzard's key
   font); FitKey reruns on every SetText. bars_keys_test 20.
+- AetherBars 1.17.2 READY (Dec 9 05:30, waiting for the go). USER 05:16
+  (1.17.1, out of combat): "Can't really make out the numbers". Real cause:
+  the HotKey font (NumberFontNormalSmallGray) has text color 0.6 gray and
+  a FontString's vertex color multiplies with it, so gold showed as brown,
+  white as mid gray (Blizzard's red is dark for the same reason). Fix:
+  PaintKey sets SetTextColor(1,1,1) + SetVertexColor(our color), busy
+  guard; hooks on the HotKey's SetVertexColor/SetTextColor put our color
+  back (Blizzard's last vertex color kept in cleanKeyBlizz for the secret
+  fallback); white from setup on. Off: text 0.6 + Blizzard's last color.
+  Halo moved a whole draw layer down (HotKey is OVERLAY in its
+  TextOverlayContainer, frame level 500 -> halo ARTWORK 7). Test 23.
