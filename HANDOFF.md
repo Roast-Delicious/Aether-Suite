@@ -5063,3 +5063,6 @@ changes).
   from what they left (opt.gap) and MOVE_SPACING 3 from other icons
   (opt.spacing). Tests: arrange +3 (22), moveaside +2 (18). Suite 132/133
   (hub_fold as before).
+- INSTALLED AetherPathfinder 1.18.1 (Dec 9 09:10 "let's boogie"): branch
+  spread-out merged to main; 5 files into the AddOns folder, md5 match,
+  Raw.lua untouched. Next: user's screenshot of the inn, zoomed out.
