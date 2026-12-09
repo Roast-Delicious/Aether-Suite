@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (06:10)
+Last updated: December 9, 2026 (06:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -617,10 +617,13 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with
     the most of your quests, and opens a small directions window:
     the zeppelin or boat to take, the flight master to fly from (one
-    whose path you know, from AetherPathfinder; it lands in the quest
-    giver's own zone when you know a flight path there, rather than
-    one across the mountains that only looks closer), and the walk at the
-    end with yards and direction. Steps tick off with a green check as
+    whose path you know, from AetherPathfinder), where to land, and the
+    walk at the end with yards and direction. It lands where the run
+    to your destination is shortest, measured along the paths between
+    zones rather than straight over mountains, even if that's in the
+    next zone; flight time only decides between two runs that are
+    nearly the same. The flight step says why: "the shortest run, about
+    2 min (Duskwood, Felicia Maline: about 5 min)". Steps tick off with a green check as
     you go, and on the flight map your stop glows gold. The window
     widens to fit its steps; a very long step wraps under itself, and
     the title stays on one line. Closed it, or it went away? The gold

@@ -193,33 +193,67 @@ local function Nearest(list, spot)
     return best, bestDist
 end
 
--- Where to land: the known flight master nearest the destination, but one in
--- the destination's own zone wins unless another is less than half as far.
--- Distances are straight lines, and a closer one across a zone border can
--- be behind mountains (user, Nov 25: Desolace, it picked Thunder Bluff).
-local LANDING_SAME_ZONE = 0.5
-local function Landing(flights, to, toMap)
-    local ft, fromFt = Nearest(flights, to)
-    if not (ft and toMap) or ft.map == toMap then return ft, fromFt end
-    local same = {}
-    for _, f in ipairs(flights) do if f.map == toMap then same[#same + 1] = f end end
-    local zt, fromZt = Nearest(same, to)
-    if zt and fromFt >= fromZt * LANDING_SAME_ZONE then return zt, fromZt end
-    return ft, fromFt
+-- Where to land (user, Dec 9 06:31, Wolves at Our Heels: "fly to Westfall
+-- and run east, or fly to Duskwood and run west?" ... "run duration I
+-- meant"): the known flight master with the SHORTEST RUN to the
+-- destination, the run measured along the zone crossings (RunYards, below),
+-- so one across a border behind mountains doesn't look close (user, Nov 25:
+-- Desolace, it picked Thunder Bluff). How long the flight takes only
+-- breaks near-ties (runs within RUN_TIE_SECONDS). fs: the flight master
+-- you start from (never a landing). Returns the landing, its run in yards,
+-- and the runner-up { f, yards } (the window says why).
+local RunYards                 -- below, with the zone exits
+local RUN_TIE_SECONDS = 30
+local function Landing(flights, to, toMap, fs)
+    local speed = GroundSpeed()
+    -- A run is never shorter than the straight line, so flight masters are
+    -- tried nearest first and the search stops once even a straight line
+    -- can't come near the best run (keeps the quest planner, which asks this
+    -- for every stop, from routing through every flight master you know).
+    local near = {}
+    for _, f in ipairs(flights) do
+        if f ~= fs and f.w and to and f.w.inst == to.inst then near[#near + 1] = { f = f, straight = Dist(f.w, to) } end
+    end
+    table.sort(near, function(a, b) return a.straight < b.straight end)
+    local list, bestRun = {}, math.huge
+    for _, n in ipairs(near) do
+        if n.straight * WALK_DETOUR / speed > bestRun + RUN_TIE_SECONDS and #list >= 2 then break end
+        local yards = RunYards(n.f.w, n.f.map, to, toMap)
+        if yards and yards < math.huge then
+            local c = { f = n.f, yards = yards, run = yards * WALK_DETOUR / speed,
+                        fly = fs and Dist(fs.w, n.f.w) or 0 }
+            list[#list + 1] = c
+            if c.run < bestRun then bestRun = c.run end
+        end
+    end
+    local pick
+    for _, c in ipairs(list) do      -- among the near-shortest runs, the shortest flight
+        if c.run <= bestRun + RUN_TIE_SECONDS and (not pick or c.fly < pick.fly
+            or (c.fly == pick.fly and c.run < pick.run)) then pick = c end
+    end
+    if not pick then return nil end
+    local alt
+    for _, c in ipairs(list) do
+        if c ~= pick and (not alt or c.run < alt.run) then alt = c end
+    end
+    return pick.f, pick.yards, alt and { f = alt.f, yards = alt.yards } or nil
 end
 
 -- How a trip over land from "from" to "to" goes: by flight when walking to a
 -- known flight master, flying, and walking from the landing clearly beats
--- walking all the way. Returns the seconds it takes, and the two flight
--- masters (plus the yards to the first) if it flies.
-local function LandLeg(from, to, flights, toMap)
+-- walking all the way. Walks are measured along the zone crossings.
+-- Returns the seconds it takes, and if it flies: the two flight masters
+-- (plus the yards to the first) and the runner-up landing.
+local function LandLeg(from, to, flights, toMap, fromMap)
     local speed = GroundSpeed()
-    local walk = Dist(from, to) * WALK_DETOUR / speed
+    local walk = RunYards(from, fromMap, to, toMap) * WALK_DETOUR / speed
     local fs, toFs = Nearest(flights, from)
-    local ft, fromFt = Landing(flights, to, toMap)
-    if fs and ft and fs ~= ft then
-        local fly = (toFs + fromFt) * WALK_DETOUR / speed + Dist(fs.w, ft.w) / FLY_SPEED + TAXI_SECONDS
-        if fly < walk * FLY_RATIO then return fly, fs, toFs, ft end
+    if fs then
+        local ft, fromFt, alt = Landing(flights, to, toMap, fs)
+        if ft then
+            local fly = (toFs + fromFt) * WALK_DETOUR / speed + Dist(fs.w, ft.w) / FLY_SPEED + TAXI_SECONDS
+            if fly < walk * FLY_RATIO then return fly, fs, toFs, ft, alt, fromFt end
+        end
     end
     return walk
 end
@@ -439,9 +473,22 @@ local function ExitPath(fromW, fromZone, toW, toZone)
                                 x = n.via.ax, y = n.via.ay, on = n.via.on })
         n = n.prev
     end
-    return #path > 0 and path or nil
+    return #path > 0 and path or nil, goal.cost
 end
-AetherLedger_Travel_ExitPath = ExitPath      -- for tests
+AetherLedger_Travel_ExitPath = ExitPath
+
+-- Yards on foot from one spot to another: along the chain of zone crossings
+-- when they're in different zones, else (or with no chain known) straight.
+RunYards = function(fromW, fromMap, toW, toMap)
+    if not (fromW and toW) or fromW.inst ~= toW.inst then return math.huge end
+    local fz, tz = fromMap and ZoneOf(fromMap), toMap and ZoneOf(toMap)
+    if fz and tz and fz ~= tz then
+        local _, yards = ExitPath(fromW, fz, toW, tz)
+        if yards then return yards end
+    end
+    return Dist(fromW, toW)
+end
+AetherLedger_Travel_RunYards = function(...) return RunYards(...) end   -- for tests      -- for tests
 
 -- The exit steps on a walk (not the walk's last step).
 local function AddExits(steps, fromW, fromMap, toW, toMap)
@@ -473,7 +520,7 @@ end
 -- Steps to get from spot "from" to spot "to" on the same continent.
 -- fromMap / toMap: the maps those spots are on (for the zone exits).
 local function OverLand(steps, from, to, toLabel, flights, toMap, fromMap)
-    local _, fs, toFs, ft = LandLeg(from, to, flights, toMap)
+    local _, fs, toFs, ft, alt, run = LandLeg(from, to, flights, toMap, fromMap)
     if fs then
         if toFs > REACHED_YARDS then
             AddExits(steps, from, fromMap, fs.w, fs.map)
@@ -481,7 +528,16 @@ local function OverLand(steps, from, to, toLabel, flights, toMap, fromMap)
                 fs.name, MapName(fs.map), fs.x * 100, fs.y * 100),
                 wp = { map = fs.map, x = fs.x, y = fs.y, note = "Flight master: " .. fs.name, npc = fs.name } }
         end
-        steps[#steps + 1] = { kind = "fly", w = ft.w, flight = ft, text = "Fly to " .. MapName(ft.map) .. " (" .. ft.name .. ")" }
+        local text = "Fly to " .. MapName(ft.map) .. " (" .. ft.name .. ")"
+        local speed = GroundSpeed()
+        local function Min(yards) return math.max(1, math.floor(yards * WALK_DETOUR / speed / 60 + 0.5)) end
+        if run then     -- why this landing (user, Dec 9): the shortest run, and the next best
+            text = text .. string.format(": the shortest run, about %d min", Min(run))
+            if alt then
+                text = text .. string.format(" (%s, %s: about %d min)", MapName(alt.f.map), alt.f.name, Min(alt.yards))
+            end
+        end
+        steps[#steps + 1] = { kind = "fly", w = ft.w, flight = ft, text = text }
         from, fromMap = ft.w, ft.map
     end
     AddExits(steps, from, fromMap, to, toMap)
@@ -525,11 +581,11 @@ local function Plan(dest, start)
             dest.name, MapName(dest.map), dest.x * 100, dest.y * 100)
     end
     local sameLand = here.inst == target.inst
-    local bestCost = sameLand and LandLeg(here, target, flights, dest.map) or nil
+    local bestCost = sameLand and LandLeg(here, target, flights, dest.map, hereMap) or nil
     local best
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == here.inst and r.toW.inst == target.inst then
-            local cost = LandLeg(here, r.fromW, flights) + RideTime(r.t) + LandLeg(r.toW, target, flights, dest.map)
+            local cost = LandLeg(here, r.fromW, flights, nil, hereMap) + RideTime(r.t) + LandLeg(r.toW, target, flights, dest.map, r.to[1])
             -- on the same continent a ride must clearly win (FLY_RATIO), like a flight
             local beats = not bestCost or (sameLand and cost < bestCost * FLY_RATIO) or (not sameLand and cost < bestCost)
             if beats then best, bestCost = r, cost end

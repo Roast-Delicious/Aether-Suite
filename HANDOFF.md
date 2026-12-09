@@ -4912,3 +4912,17 @@ changes).
   Travel window shows why: "Land at Sentinel Hill: about 2 min run
   (Darkshire: about 5 min run)". User NOT interested in modelling flight,
   boat, or zeppelin durations.
+- RELEASE AetherLedger 1.21.0 + AetherHub 1.40.5 (Dec 9 06:32 "go for both"):
+  * Travel Landing(flights, to, toMap, fs): known flight masters (not the
+    one you start from, same continent) nearest-first by straight line;
+    RunYards (new, after ExitPath; ExitPath now also returns the chain's
+    yards) along the zone crossings; shortest run wins, flight length only
+    breaks runs within RUN_TIE_SECONDS = 30; stops searching once a
+    straight line can't beat the best run (and 2 are known). Returns the
+    landing, its run, and the runner-up. LANDING_SAME_ZONE rule gone.
+    LandLeg(from, to, flights, toMap, fromMap): the walk-only option is
+    measured with RunYards too. Fly step text: "Fly to Westfall (Thor):
+    the shortest run, about 2 min (Duskwood, Felicia Maline: about 5 min)".
+  * Tests: ledger_landing_test rewritten (11), ledger_routes_alliance_test
+    compares the fly step up to its first colon. Suite 130/130.
+  * Hub 1.40.5 = the one-switch-per-row fix above.
