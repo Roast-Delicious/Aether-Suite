@@ -4991,5 +4991,7 @@ changes).
   real spot. Mouse over the badge: a list of the NPCs there ("3 here" +
   names). A single icon in the way still moves aside with its own line.
   Badge look is a first draft. Explained 08:49: the line belongs to the
-  NPCs; the game's "?" never moves. Offered (not decided): mark the NPC with
-  your turn-in in the hover list ("Tavernkeep Smitts ?" in quest yellow).
+  NPCs; the game's "?" never moves. Also QUEUED (user 08:49 "go for it",
+  read as approval, not a build go, like 03:17): the hover list marks the
+  NPC who has your turn-in or a quest for you ("Tavernkeep Smitts ?" / "!"
+  in quest yellow).
