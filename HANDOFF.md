@@ -4967,6 +4967,10 @@ changes).
   far enough, with a thin lead line to a small dot at the NPC's true spot
   (mock/minimap_leadlines.py option A). Replaces the 40%/30% fades. Needs a
   spread rule so moved icons don't land on each other (busy towns), and
-  must stay inside the minimap edge. Lead-line COLOR pending: user asked if
-  it shows on snow maps; mock/minimap_leadline_colors.py (white, white +
-  dark edge = my pick, gold + dark edge, navy).
+  must stay inside the minimap edge. Lead-line COLOR (user 08:41, "the last
+  option"): NAVY line (20,34,80) with an Aether GOLD edge (1,.69,0), about
+  3 px across at actual size (navy core 1 px, gold 1 px each side), and a
+  GOLD dot with a thin black ring at the NPC's true spot (mock/
+  minimap_leadline_colors.py, last row). Chosen over white + dark edge
+  (plain white vanished on snow). The navy barely shows at actual size;
+  offered one pixel wider, user picked the one shown.

@@ -51,7 +51,7 @@ def qmark(img, cx, cy):
     d = ImageDraw.Draw(img)
     d.text((cx, cy), '?', font=f, fill=GOLDQ, anchor='mm', stroke_width=S, stroke_fill=(0, 0, 0))
 
-def render(placed, dots, lines, alphas, bg=None, line=None, edge=None, dot=None):
+def render(placed, dots, lines, alphas, bg=None, line=None, edge=None, dot=None, dotedge=None):
     img = (bg or base).resize((300 * S, 300 * S), Image.LANCZOS).convert('RGBA')
     LN = line or LINE
     cx, cy = C[0] * S, C[1] * S
@@ -69,7 +69,7 @@ def render(placed, dots, lines, alphas, bg=None, line=None, edge=None, dot=None)
             d.line((sx, sy, tx, ty), fill=LN, width=S)
         if dots and pos != true:
             d.ellipse((tx - 1.6 * S, ty - 1.6 * S, tx + 1.6 * S, ty + 1.6 * S), fill=dot or (245, 245, 245, 230),
-                      outline=(0, 0, 0, 255))
+                      outline=dotedge or (0, 0, 0, 255), width=S if dotedge else 1)
     img = Image.alpha_composite(img, ov)
     # icons (alpha for the "today" panel), then the arrow on top like the game
     for (name, true), pos, a in zip(NPCS, placed, alphas):

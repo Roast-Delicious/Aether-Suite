@@ -30,11 +30,14 @@ snowbg = M.base.copy()
 snowbg.paste(snow, (0, 0), mask)
 
 GOLD = (255, 176, 0, 255)
+NAVY = (20, 34, 80, 255)
 STYLES = [
     ("Plain white line (the first mockup)", dict(line=(235, 235, 235, 200))),
     ("White line with a dark edge (my pick)", dict(line=(245, 245, 245, 255), edge=(0, 0, 0, 200))),
-    ("Aether gold line with a dark edge", dict(line=GOLD, edge=(0, 0, 0, 200), dot=GOLD)),
-    ("Dark navy line, white dot", dict(line=(20, 30, 60, 255), edge=None)),
+    ("Navy line, gold edge; navy dot, gold ring (your idea)",
+     dict(line=NAVY, edge=GOLD, dot=NAVY, dotedge=GOLD)),
+    ("Navy line, gold edge; gold dot",
+     dict(line=NAVY, edge=GOLD, dot=GOLD, dotedge=(0, 0, 0, 255))),
 ]
 BG, GOLD_T, DIM, SUB = (14, 20, 36), (255, 176, 0), (200, 205, 215), (130, 140, 160)
 ft = ImageFont.truetype(M.FONT.replace('Bold', 'SemiBold'), 22)
