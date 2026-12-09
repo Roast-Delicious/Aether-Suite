@@ -614,7 +614,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     a marker's middle takes the mouse, so icons around it stay easy to
     point at. Turn them all off with "Number your quest stops on the
     map" (Quests & Mobs) or /ledger markers.
-  Go: puts a waypoint (AetherCoords) on that hub's quest giver with the
+  - Go: puts a waypoint (AetherCoords) on that hub's quest giver with the
     most of your quests, and opens a small directions window: the zeppelin
     or boat to take, the flight master to fly from (one whose path you
     know, from AetherPathfinder), where to land, and the walk at the end
