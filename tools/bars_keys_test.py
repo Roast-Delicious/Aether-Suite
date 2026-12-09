@@ -4,6 +4,7 @@ L = LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
 SECRET = {}; issecretvalue = function(v) return SECRET[v] == true end
 AETHER_FONT_DIR = "F-"
+RANGE_INDICATOR = "\u{25CF}"
 ACTIONBAR_HOTKEY_FONT_COLOR = { GetRGB = function() return 0.6, 0.6, 0.6 end }
 local M = {}
 M.__index = function(t,k) return M[k] or (type(k)=="string" and k:match("^%u") and function() end or nil) end
@@ -29,7 +30,7 @@ function M.ClearAllPoints(s) s.pts={} end
 function M.SetPoint(s,...) table.insert(s.pts,{...}) end
 function M.GetJustifyH() return "RIGHT" end
 function M.GetJustifyV() return "TOP" end
-function M.CreateFontString(s,_,layer,_,sub) local f=New("fs"); f.layer=layer; f.sub=sub; f.parent=s; return f end
+function M.CreateFontString(s,_,layer) local f=New("fs"); f.layer=layer; f.sub=0; f.parent=s; return f end  -- no sublevel arg, like the game
 hooksecurefunc = function(obj, name, fn)
     if type(obj)=="string" then local f=name; local o=_G[obj]; _G[obj]=function(...) o(...); f(...) end; return end
     local o=obj[name]; obj[name]=function(...) local r={o(...)}; fn(...); return table.unpack(r) end
@@ -85,5 +86,9 @@ check("off -> Blizzard's red untouched", ev(True, False) == "1.000,0.100,0.100")
 L.execute('DB.rangeKeys = nil; AetherBars_RefreshKeys()')
 check("back on -> 12pt", L.eval('hk.size') == 12 and L.eval('btn.cleanKeyHalo[1].shown'))
 check("back on -> gold again", ev(True, True) == "1.000,0.690,0.000")
+L.execute('hk:SetText(RANGE_INDICATOR)')
+check("range dot keeps Blizzard's font", L.eval('hk.font') == "Fonts\\ARIALN.TTF" and L.eval('btn.cleanKeyHalo[1].font') == "Fonts\\ARIALN.TTF")
+L.execute('hk:SetText("5")')
+check("key back to Fira", L.eval('hk.font') == "F-Bold.ttf")
 print(f"bars_keys_test: {ok}/{ok+bad} passed")
 if bad: raise SystemExit(1)

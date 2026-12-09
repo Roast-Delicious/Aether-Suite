@@ -535,6 +535,12 @@ local keyButtons = {}
 local function KeysOn() return db ~= nil and db.rangeKeys ~= false end
 
 local function KeyFont(fs, size, flags)
+    if RANGE_INDICATOR and fs.GetText and fs:GetText() == RANGE_INDICATOR then
+        -- Unbound buttons show Blizzard's range dot; Fira has no dot (it drew
+        -- a box), so the dot keeps the game's font.
+        fs:SetFont("Fonts\\ARIALN.TTF", size, flags)   -- Blizzard's own key font
+        return
+    end
     local ok, set = pcall(fs.SetFont, fs, (AETHER_FONT_DIR or "") .. "Bold.ttf", size, flags)
     if not ok or set == false then
         fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", size, flags)
@@ -566,10 +572,10 @@ local function SyncHalo(button)
     local text = hk:GetText()
     for _, h in ipairs(halo) do
         if show then
+            h:SetText(text or "")
             KeyFont(h, KEY_SIZE, "THICKOUTLINE")
             h:SetJustifyH(hk:GetJustifyH() or "RIGHT")
             h:SetJustifyV(hk:GetJustifyV() or "TOP")
-            h:SetText(text or "")
         end
         h:SetShown(show and text ~= nil and text ~= "")
     end
@@ -603,7 +609,10 @@ local function SetupKey(button, hk)
     if sub <= -8 then sub = -7; hk:SetDrawLayer(layer, sub) end
     local halo = {}
     for _, o in ipairs(KEY_HALO) do
-        local h = parent:CreateFontString(nil, layer, nil, sub - 1)
+        -- CreateFontString takes no sublevel (only CreateTexture does): set it
+        -- after, or the copies sit ON the number and dim it (1.17.0 bug).
+        local h = parent:CreateFontString(nil, layer)
+        h:SetDrawLayer(layer, sub - 1)
         KeyFont(h, KEY_SIZE, "THICKOUTLINE")
         h:SetTextColor(0, 0, 0)
         h:SetAlpha(KEY_HALO_ALPHA)
@@ -614,6 +623,7 @@ local function SetupKey(button, hk)
     end
     button.cleanKeyHalo = halo
     local function Sync() SyncHalo(button) end
+    hooksecurefunc(hk, "SetText", function() FitKey(button) end)
     hooksecurefunc(hk, "SetText", Sync)
     hooksecurefunc(hk, "Show", Sync)
     hooksecurefunc(hk, "Hide", Sync)

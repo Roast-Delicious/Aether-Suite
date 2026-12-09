@@ -4868,3 +4868,11 @@ changes).
   * Test: bars_keys_test (new, 18). Suite 130/130. Unknown: whether
     Forever's range args are ever secret; whether two-character keys fit
     on the smallest bars at 12pt (width = button - 4).
+- RELEASE AetherBars 1.17.1 (Dec 9 04:40). USER 04:28 screenshot "not
+  looking good": the key numbers were dark, nearly unreadable. Cause:
+  CreateFontString takes no sublevel argument (only CreateTexture does),
+  so the four halo copies sat on top of the number and dimmed it to ~18%.
+  Fix: SetDrawLayer(layer, sub - 1) after creating each copy. Also: the
+  range dot on unbound buttons drew as a box (Fira has no U+25CF; this
+  predates 1.17), so the dot now uses Fonts\ARIALN.TTF (Blizzard's key
+  font); FitKey reruns on every SetText. bars_keys_test 20.
