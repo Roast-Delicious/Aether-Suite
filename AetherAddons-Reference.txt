@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (20:05)
+Last updated: December 9, 2026 (03:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -61,8 +61,9 @@ AETHERHUB, TAB BY TAB
 
   Action Bar Area
     Action bars: dark panels behind your bars and chat, cooldown glow,
-      Blizzard's decorations around the bars, macro names, the Aether
-      look for the bag buttons and the game menu buttons, Align Bars...,
+      range colors on key numbers, Blizzard's decorations around the
+      bars, macro names, the Aether look for the bag buttons and the
+      game menu buttons, Align Bars...,
       and Open Edit Mode.
       More options: panel strength in and out of combat, fading bars
       when you're not fighting, never fading them in combat or under
@@ -257,6 +258,14 @@ AetherBars - cleaner action bars                               /cb
     first time you use it (it stays orange until ready that once); a
     spell with no real cooldown may flash orange briefly the first
     time, then never again.
+  - Key numbers: the key each button is bound to shows in its top right
+    corner, a little larger than Blizzard's, with a dark outline and a
+    faint shadow so it reads on any icon. Its color tells you about
+    range: gold when your target is in range of that spell, red when
+    it's out of range, and white when range doesn't matter (self-buffs,
+    or no target). Turn the colors off with "Range colors on key
+    numbers" on the Action Bar Area page (or /cb keys off); the numbers
+    then go back to Blizzard's look.
   - Bag buttons get the same look, and other bars can match the size of
     Action Bar 1. With size matching on, the bag bar (with the
     keyring) and micro menu are also sized to Action Bar 1's height
@@ -313,7 +322,7 @@ AetherBars - cleaner action bars                               /cb
     The bar inside (and its rested XP shading) resizes with it. The
     same spot also shows reputation or honor when you track those.
   - Commands: /cb alpha 0-1, edge 0-1, combat on|off, mouseover on|off,
-    trim on|off, glow on|off, macro on|off, art on|off, size
+    trim on|off, glow on|off, keys on|off, macro on|off, art on|off, size
     bar2|all|off, align, align undo, align center on|off, xp,
     xp width N, xp height N, xp reset, reset, and probe (point at an
     action button: lists every picture on it, for when art sits wrong).

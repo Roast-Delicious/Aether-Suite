@@ -388,6 +388,10 @@ BUILDERS.ActionBar = function(p)
             function() return db().readyGlow ~= false end,
             function(v) Run("AETHERBARS", "glow " .. (v and "on" or "off")) end, nil, nil, nil,
             "A button glows orange right after you use it and turns green as it comes off cooldown.")
+        AddCheck(p, "Range colors on key numbers (gold in range, red out of range)",
+            function() return db().rangeKeys ~= false end,
+            function(v) Run("AETHERBARS", "keys " .. (v and "on" or "off")) end, nil, nil, nil,
+            "The key number on each button turns gold when your target is in range of that spell and red when it's out of range. It stays white when range doesn't matter, like self-buffs or no target. The numbers are a little larger, with a dark outline so they read on any icon.")
         AddCheck(p, "Hide Blizzard's decorations around the bars",
             function() return db().hideArt end,
             function(v)

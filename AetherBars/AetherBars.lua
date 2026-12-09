@@ -516,6 +516,143 @@ local function EdgeLines(button, edge)
     end
 end
 
+-- KEY NUMBERS (user, Dec 9 03:17, mockup option "C/D 2"): the key number
+-- on each button is 12pt with a thick black outline and a faint dark halo
+-- behind it, and its color says whether the target is in range: Aether
+-- gold in range, light red out of range, white when range doesn't apply
+-- (no target, self-buffs). db.rangeKeys (nil = on); off = Blizzard's look
+-- at our old 10pt. The halo is four black copies of the number, 1px off on
+-- each diagonal at low alpha, drawn just under it: a soft glow that follows
+-- the digits' shape (a blurred texture can't).
+local KEY_SIZE, KEY_SIZE_OFF = 12, 10
+local KEY_GOLD  = { 1, 0.69, 0 }
+local KEY_RED   = { 1, 0.376, 0.345 }   -- the light red the tracker uses
+local KEY_WHITE = { 0.94, 0.94, 0.94 }
+local KEY_HALO = { { -1, 1 }, { 1, 1 }, { -1, -1 }, { 1, -1 } }
+local KEY_HALO_ALPHA = 0.35
+local keyButtons = {}
+
+local function KeysOn() return db ~= nil and db.rangeKeys ~= false end
+
+local function KeyFont(fs, size, flags)
+    local ok, set = pcall(fs.SetFont, fs, (AETHER_FONT_DIR or "") .. "Bold.ttf", size, flags)
+    if not ok or set == false then
+        fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", size, flags)
+    end
+end
+
+-- Size and place the number. Blizzard's UpdateHotkeys sizes it 10 px tall
+-- and re-anchors it; at 12pt that clips, so it gets room after each update.
+local function FitKey(button)
+    local hk = button.cleanHotKey
+    if not hk then return end
+    local on = KeysOn()
+    KeyFont(hk, on and KEY_SIZE or KEY_SIZE_OFF, on and "THICKOUTLINE" or "OUTLINE")
+    hk:ClearAllPoints()
+    hk:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -3)
+    if on then
+        local w = button:GetWidth()
+        if w and not IsSecret(w) and w > 4 then hk:SetWidth(w - 4) end
+        hk:SetHeight(KEY_SIZE + 4)
+        hk:SetJustifyV("TOP")
+    end
+end
+
+-- The halo copies the number's text, font, and visibility.
+local function SyncHalo(button)
+    local hk, halo = button.cleanHotKey, button.cleanKeyHalo
+    if not (hk and halo) then return end
+    local show = KeysOn() and hk:IsShown()
+    local text = hk:GetText()
+    for _, h in ipairs(halo) do
+        if show then
+            KeyFont(h, KEY_SIZE, "THICKOUTLINE")
+            h:SetJustifyH(hk:GetJustifyH() or "RIGHT")
+            h:SetJustifyV(hk:GetJustifyV() or "TOP")
+            h:SetText(text or "")
+        end
+        h:SetShown(show and text ~= nil and text ~= "")
+    end
+end
+
+-- Color by range. checksRange/inRange come from Blizzard's range event; if
+-- they are ever secret (Midnight rules), read the color Blizzard just set:
+-- red stays red (ours), anything else is white.
+local function ColorKey(button, checksRange, inRange)
+    local hk = button.cleanHotKey
+    if not hk or not KeysOn() then return end
+    local c
+    if IsSecret(checksRange) or IsSecret(inRange) then
+        local ok, r, g = pcall(hk.GetVertexColor, hk)
+        if ok and type(g) == "number" and not IsSecret(g) and r > 0.8 and g < 0.5 then c = KEY_RED else c = KEY_WHITE end
+    elseif checksRange then
+        c = inRange and KEY_GOLD or KEY_RED
+    else
+        c = KEY_WHITE
+    end
+    hk:SetVertexColor(c[1], c[2], c[3])
+    button.cleanKeyColor = c
+end
+
+local function SetupKey(button, hk)
+    button.cleanHotKey = hk
+    keyButtons[#keyButtons + 1] = button
+    local parent = hk:GetParent() or button
+    local layer, sub = hk:GetDrawLayer()
+    layer = layer or "OVERLAY"; sub = sub or 0
+    if sub <= -8 then sub = -7; hk:SetDrawLayer(layer, sub) end
+    local halo = {}
+    for _, o in ipairs(KEY_HALO) do
+        local h = parent:CreateFontString(nil, layer, nil, sub - 1)
+        KeyFont(h, KEY_SIZE, "THICKOUTLINE")
+        h:SetTextColor(0, 0, 0)
+        h:SetAlpha(KEY_HALO_ALPHA)
+        h:SetPoint("TOPLEFT", hk, "TOPLEFT", o[1], o[2])
+        h:SetPoint("BOTTOMRIGHT", hk, "BOTTOMRIGHT", o[1], o[2])
+        h:Hide()
+        halo[#halo + 1] = h
+    end
+    button.cleanKeyHalo = halo
+    local function Sync() SyncHalo(button) end
+    hooksecurefunc(hk, "SetText", Sync)
+    hooksecurefunc(hk, "Show", Sync)
+    hooksecurefunc(hk, "Hide", Sync)
+    if hk.SetShown then hooksecurefunc(hk, "SetShown", Sync) end
+    if button.UpdateHotkeys then
+        hooksecurefunc(button, "UpdateHotkeys", function(self) FitKey(self); SyncHalo(self) end)
+    end
+    FitKey(button)
+    SyncHalo(button)
+end
+
+-- One hook for every bar (Blizzard: "Shared between the action bar and the
+-- pet bar"), called on each ACTION_RANGE_CHECK_UPDATE.
+local rangeHooked = false
+local function HookRangeKeys()
+    if rangeHooked or type(ActionButton_UpdateRangeIndicator) ~= "function" then return end
+    rangeHooked = true
+    hooksecurefunc("ActionButton_UpdateRangeIndicator", function(button, checksRange, inRange)
+        if button and button.cleanHotKey then ColorKey(button, checksRange, inRange) end
+    end)
+end
+
+-- After /cb keys on|off: refit every number; off hands colors back to Blizzard.
+function AetherBars_RefreshKeys()
+    for _, b in ipairs(keyButtons) do
+        FitKey(b)
+        SyncHalo(b)
+        if not KeysOn() and b.cleanKeyColor then
+            local hk = b.cleanHotKey
+            local c = ACTIONBAR_HOTKEY_FONT_COLOR
+            if c and c.GetRGB then hk:SetVertexColor(c:GetRGB()) else hk:SetVertexColor(0.6, 0.6, 0.6) end
+            b.cleanKeyColor = nil
+        elseif KeysOn() and not b.cleanKeyColor then
+            local hk = b.cleanHotKey
+            hk:SetVertexColor(KEY_WHITE[1], KEY_WHITE[2], KEY_WHITE[3])   -- until the next range update
+        end
+    end
+end
+
 local function StyleButton(button)
     if not button or button.cleanStyled then return end
     local name = button:GetName() or ""
@@ -580,6 +717,8 @@ local function StyleButton(button)
         if not AetherSetFont(hotkey, "Bold", 10, true) then hotkey:SetFont(font, 10, "OUTLINE") end
         hotkey:ClearAllPoints()
         hotkey:SetPoint("TOPRIGHT", button, "TOPRIGHT", -2, -3)
+        SetupKey(button, hotkey)   -- 12pt, halo, range colors (KEY NUMBERS above)
+        HookRangeKeys()
     end
     local count = button.Count or _G[name .. "Count"]
     if count and not AetherSetFont(count, "Bold", 11, true) then count:SetFont(font, 11, "OUTLINE") end
@@ -2465,6 +2604,10 @@ SlashCmdList.AETHERBARS = function(input)
         return
     elseif cmd == "glow" then
         db.readyGlow = (val ~= "off"); Print("Cooldown glow (orange to green): " .. OnOff(db.readyGlow))
+    elseif cmd == "keys" then
+        db.rangeKeys = (val ~= "off")
+        AetherBars_RefreshKeys()
+        Print("Range colors on key numbers (gold in range, red out of range): " .. OnOff(db.rangeKeys))
     elseif cmd == "art" then
         db.hideArt = (val ~= "on")
         Print("Bar art " .. (db.hideArt and "hidden" or "shown after /reload"))
@@ -2559,6 +2702,7 @@ SlashCmdList.AETHERBARS = function(input)
         print("  /cb micro on|off|probe  flat Aether micro menu")
         print("  /cb art on|off     show default bar art (now " .. OnOff(not db.hideArt) .. ")")
         print("  /cb glow on|off    orange-to-green cooldown glow (now " .. OnOff(db.readyGlow) .. ")")
+        print("  /cb keys on|off    gold/red key numbers by range (now " .. OnOff(db.rangeKeys ~= false) .. ")")
         print("  /cb size bar2|all|off  match button size to Action Bar 1 (now " .. db.size .. ")")
         print("  /cb align          line up your bars neatly (/cb align undo to put them back)")
         print("  /cb align center on|off   also center them on screen (now " .. OnOff(db.alignCenter ~= false) .. ")")

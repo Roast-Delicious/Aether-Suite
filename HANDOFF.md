@@ -4849,3 +4849,22 @@ changes).
   * AetherHub on/off switch (Action bars), tooltip explaining gold / red /
     white. README + Reference updates.
   * Not chosen: red/blue icon tint (offered 02:31; user went with numbers).
+- RELEASE AetherBars 1.17.0, AetherHub 1.40.4 (Dec 9 03:29 go, "goo"): the
+  queued range-colored key numbers (option C/D 2).
+  * AetherBars "KEY NUMBERS" section (before StyleButton): SetupKey per
+    button (from StyleButton's hotkey step): 12pt Fira Bold THICKOUTLINE;
+    four black FontString copies at diagonal 1px offsets, alpha .35, one
+    sublevel under the HotKey (the faint glow), synced on SetText/Show/
+    Hide/SetShown; FitKey after each UpdateHotkeys (Blizzard sizes it
+    frameWidth-8 x 10, which clips 12pt): width button-4, height 16,
+    JustifyV TOP, TOPRIGHT -2,-3. hooksecurefunc on the global
+    ActionButton_UpdateRangeIndicator (shared by action + pet bars):
+    gold in range, light red out, white when checksRange is false. If
+    checksRange/inRange are secret: Blizzard's red -> light red, else
+    white. db.rangeKeys (nil = on); /cb keys on|off (AetherBars_RefreshKeys:
+    off = 10pt OUTLINE, halo hidden, Blizzard's colors).
+  * Hub Action bars: "Range colors on key numbers (gold in range, red out
+    of range)" under the cooldown glow switch, with hover text.
+  * Test: bars_keys_test (new, 18). Suite 130/130. Unknown: whether
+    Forever's range args are ever secret; whether two-character keys fit
+    on the smallest bars at 12pt (width = button - 4).
