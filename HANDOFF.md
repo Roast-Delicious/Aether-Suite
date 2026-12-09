@@ -4926,3 +4926,16 @@ changes).
   * Tests: ledger_landing_test rewritten (11), ledger_routes_alliance_test
     compares the fly step up to its first colon. Suite 130/130.
   * Hub 1.40.5 = the one-switch-per-row fix above.
+- Dec 9 07:49 USER: on the world map and minimap, NPC markers (Pathfinder)
+  often cover the quest marker; "the quest marker should sit on top".
+  Offered: minimap can't put Blizzard's quest blips above addon frames
+  (engine-drawn), so hide / fade / draw our own; world map: PinLevel
+  already aims under quest pins but likely goes stale (computed while
+  drawing; Blizzard adds/raises quest pins later) or misses some quest pin
+  templates (name match on "Quest"/"Objective").
+  QUEUED for the next build (user 07:50 "fade marker when on top"; needs
+  the go): AetherPathfinder NPC icon fades to ~40% alpha while it sits on
+  a quest marker ("!" / "?"), on the minimap and the world map, full again
+  when it doesn't. Also on the world map: redo the pin level when the map's
+  pins change so quest pins stay above. Asked for screenshots of the
+  overlaps (which quest markers: Blizzard's, story-line, Ledger stops).
