@@ -33,10 +33,10 @@ for name, pg in pages().items():
         check(not f.open, "%s: fold '%s' starts closed" % (name, f.key))
     counts[name] = pg.n
 texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
-for t in ["More options (7)", "More options (4)", "More options (2)", "Size (2)",
+for t in ["More options (8)", "More options (4)", "More options (2)", "Size (2)",
           "Your route", "Class & profession quests", "Reports, memory, window dump, learned data"]:
     check(t in texts, "link shown: " + t)
-for gone in ["Panel strength in combat", "Dark edge around button icons", "Threat glow around portraits",
+for gone in ["Panel strength in combat", "Macro names on buttons", "Dark edge around button icons", "Threat glow around portraits",
              "Sort Tracker Now", "Check Memory", "Play Mail Fly-In", "Sun or moon by the minimap"]:
     check(gone not in texts and L.eval('FIND(%r) == nil and CHECKBOX(%r) == nil' % (gone, gone)), "folded away: " + gone)
 print("   controls showing per tab:", counts)

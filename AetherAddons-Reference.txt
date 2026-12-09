@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (09:15)
+Last updated: December 9, 2026 (09:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -62,13 +62,12 @@ AETHERHUB, TAB BY TAB
   Action Bar Area
     Action bars: dark panels behind your bars and chat, cooldown glow,
       range colors on key numbers, Blizzard's decorations around the
-      bars, macro names, the Aether look for the bag buttons and the
-      game menu buttons, Align Bars...,
-      and Open Edit Mode.
-      More options: panel strength in and out of combat, fading bars
-      when you're not fighting, never fading them in combat or under
-      your mouse, the dark edge around button icons, and matching
-      button sizes.
+      bars, the Aether look for the bag buttons and the game menu
+      buttons, Align Bars..., and Open Edit Mode.
+      More options: macro names on buttons, panel strength in and out
+      of combat, fading bars when you're not fighting, never fading
+      them in combat or under your mouse, the dark edge around button
+      icons, and matching button sizes.
     Chat: fitting beside your bars, the copy button.
       More options: the voice and emote buttons, the slim typing line,
       chat text size, Copy Chat.

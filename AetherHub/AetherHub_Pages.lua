@@ -401,10 +401,6 @@ BUILDERS.ActionBar = function(p)
                 if not v then NeedReload() end
             end, nil, nil, nil,
             "Removes the gryphons, the dark background behind the main bar, and the page arrows beside Action Bar 1. Showing it again needs a reload.")
-        AddCheck(p, "Macro names on buttons",
-            function() return not db().hideMacro end,
-            function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, nil, nil, nil,
-            "The small name text on macro buttons.")
         AddCheck(p, "Aether look for the bag buttons",
             function() return db().bagArt ~= false end,
             function(v) Run("AETHERBARS", "bags " .. (v and "on" or "off")) end, nil, nil, nil,
@@ -424,7 +420,13 @@ BUILDERS.ActionBar = function(p)
                 if EditModeManagerFrame then pcall(ShowUIPanel, EditModeManagerFrame) end
             end, "Blizzard's Edit Mode, for action bars, the minimap, and the rest of Blizzard's UI." },
         })
-        AddMore(p, "bars", 7, function()
+        AddMore(p, "bars", 8, function()
+            -- moved into the fold (Dec 9 09:14): the range-colored key
+            -- numbers made the band one longer than the fold's 14
+            AddCheck(p, "Macro names on buttons",
+                function() return not db().hideMacro end,
+                function(v) Run("AETHERBARS", "macro " .. (v and "on" or "off")) end, nil, nil, nil,
+                "The small name text on macro buttons.")
             AddSlider(p, "Panel strength in combat", 10, 100, 5,
                 function() return Pct(Panels().opacityInCombat) end,
                 function(v)
