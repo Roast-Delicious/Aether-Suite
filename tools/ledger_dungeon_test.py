@@ -1,6 +1,7 @@
 # No dungeon quests in suggestions (AetherLedger 1.20.1, user Dec 8 17:09):
 # not as stops, in plans or their speed, in the zone scores, or popped up
 # by themselves; your journal's dungeon quests (by header) aren't stops.
+# Class quests are exempt (Dec 8 18:45): they pop up and stay stops.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'ledger_planner_test.py')).read()
@@ -44,7 +45,7 @@ L.execute('AetherLedgerNotice = AetherLedgerNotice; AetherLedger_Suggest(false)'
 n = L.eval('AetherLedgerNotice')
 texts = [n.rows[i].text.text for i in range(1, 7) if n and n.rows[i] and n.rows[i].shown] if n else []
 expect("new class quest outdoors: suggested", any('Test Outside' in (t or '') for t in texts), True)
-expect("new class quest inside a dungeon: not suggested", any('Test in the Keep' in (t or '') for t in texts), False)
+expect("new class quest inside a dungeon: still pops up (Dec 8 18:45), marked", any('Test in the Keep' in (t or '') and 'done in a dungeon' in t for t in texts), True)
 L.execute('if AetherLedgerNotice then AetherLedgerNotice:Hide() end; AetherLedger_Suggest(true)')
 n = L.eval('AetherLedgerNotice')
 texts = [n.rows[i].text.text for i in range(1, 7) if n.rows[i] and n.rows[i].shown]
@@ -60,6 +61,17 @@ for s in r:
     for i in range(1, len(its) + 1) if its else []:
         names.add(its[i].id)
 expect("journal quest under a dungeon header: not a stop", 700 in names, False)
+# a class quest in your journal under a dungeon header stays a stop (Dec 8 18:45)
+L.execute('''LOG={ {"Shadowfang Keep",nil,nil,true}, {"Test in the Keep",20,nil,false,nil,1,nil,600} }
+COMPLETED={}''')
+L.execute('AetherLedger_API.PlanAgain()')
+names = set()
+for s in route():
+    its = s.hub['items'] if s.hub else None
+    for i in range(1, len(its) + 1) if its else []:
+        if its[i].kind != "pick": names.add(its[i].id)
+expect("journal class quest in a dungeon: still a stop", 600 in names, True)
+L.execute('''LOG={ {"The Deadmines",nil,nil,true}, {"Red Mines",20,nil,false,nil,1,nil,700} }''')
 lq = L.eval('AetherLedger_Internal.LogQuests()')
 expect("marked dungeon by LogQuests", lq[700].dungeon if lq and lq[700] else None, True)
 print("ALL OK" if ok else "FAILED")

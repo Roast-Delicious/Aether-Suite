@@ -467,8 +467,10 @@ local function LogQuests()
                 local lvl = (type(q.level) == "number" and q.level > 0) and q.level or (d and d[LEVEL]) or nil
                 -- a dungeon quest (Dec 8): filed under a dungeon, tagged Dungeon by
                 -- the game, or its objectives are inside one (our data)
-                local dungeon = (q.zone and DUNGEON_ZONE[q.zone] ~= nil) or QuestTag(q.id) == "dungeon"
-                    or (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id]) or nil
+                -- Class quests never count as dungeon quests here (user, Dec 8
+                -- 18:45: "I want them in the journal"): they stay stops.
+                local dungeon = not (d and d[KIND] == "c") and ((q.zone and DUNGEON_ZONE[q.zone] ~= nil)
+                    or QuestTag(q.id) == "dungeon" or (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id])) or nil
                 log[q.id] = { map = (d and d[MAP]) or ZoneByName(q.zone), level = lvl, done = q.complete == true,
                                  title = q.title, group = q.group, index = q.index, dungeon = dungeon and true or nil }
             end
@@ -1566,11 +1568,10 @@ local function Suggest(force, level, picked)
     -- Class and profession quests: new ones once by themselves; all of them
     -- when you ask (Show Route Now, /ledger check), each with a Go button.
     local new, list = {}, {}
-    -- A class quest done inside a dungeon (Dec 8) isn't suggested by itself;
-    -- it's still listed, marked, when you ask and on the Hub.
-    local DUNGEON = AetherLedger_DungeonQuests or {}
+    -- Class quests always pop up, dungeon or not (user, Dec 8 18:45: "I
+    -- still want a pop up for all class quests"); a dungeon one is marked.
     for _, id in ipairs(report.special or {}) do
-        if not told["q:" .. id] and not DUNGEON[id] then new[#new + 1] = id end
+        if not told["q:" .. id] then new[#new + 1] = id end
         told["q:" .. id] = true
     end
     if force then list = report.special or {} else list = new end

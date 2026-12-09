@@ -132,7 +132,9 @@ local function Gather(sim)
         end
     end
     for id, q in pairs(sim.log) do
-        if not sim.done[id] and not q.dungeon and not DUNGEON[id] then
+        local d = DATA[id]
+        local classQuest = d and d[F.KIND] == "c"                -- Dec 8 18:45: class quests stay
+        if not sim.done[id] and (classQuest or not (q.dungeon or DUNGEON[id])) then
             local at = TurnSpot(id)
             -- Turn-in spot not known yet (a quest our data doesn't have, and the
             -- game gives no waypoint): most are handed in where they were

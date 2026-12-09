@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 8, 2026 (18:43)
+Last updated: December 8, 2026 (18:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -534,9 +534,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     The levels are estimates (quest XP isn't in the data). Dungeon
     quests are left out of the stops, the plans, and their speed: those
     filed under a dungeon, those done inside one, and your journal's
-    under a dungeon header. A class quest done in a dungeon isn't
-    suggested by itself; it's still listed when you ask, marked "done
-    in a dungeon".
+    under a dungeon header. Class quests are the exception: they always
+    pop up and stay stops, marked "done in a dungeon" when they are.
   - It shows on AetherHub's Quests & Mobs page (Your quest stops): each
     stop with its quests, elites (purple), quests to turn in (blue),
     quests in progress, about how many levels, and how you get there

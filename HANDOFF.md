@@ -4804,3 +4804,9 @@ changes).
     themselves; listed when asked, place + "; done in a dungeon".
   * Map pickup badges (AvailableByZone) unchanged: they still show.
   * Test: ledger_dungeon_test (8). Suite 128/128.
+- RELEASE AetherLedger 1.20.2 (Dec 8 18:45). USER 18:45: "I still want a pop
+  up for all class quests, and i want them in the journal". Class quests
+  (KIND "c") are exempt from every dungeon rule: they pop up again, and
+  journal class quests under a dungeon header stay stops (LogQuests never
+  marks them dungeon; Gather keeps them). Still marked "done in a
+  dungeon". Read "journal" as the quest log. Suite 128/128.
