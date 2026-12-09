@@ -1,85 +1,105 @@
 # Aether addons: handoff for a new session
 
-Start every session with:
+READ THIS PART FIRST. It is short on purpose and kept current: the rules,
+how a release goes, and where things stand. Everything under "HISTORY"
+is the record of how we got here, oldest first; where it disagrees with
+this part, THIS PART WINS. (Cleaned up Dec 9, 09:20, at the user's
+request, after a stale rule in the history made me send a zip.)
 
-    git clone <this repo> /home/claude/aether-repo
-    cd /home/claude/aether-repo && sh setup.sh
+## Start of a session
 
-Then read this file. GitHub: github.com/Roast-Delicious/Aether-Suite
-(main). On Nov 24 the GitHub history (last: Pack 1.4.2) was joined to
-this one with a keep-ours merge; this tree is the user's real build.
-Push with `git -c push.negotiate=true push origin main`. The addons live at the repo root (one folder each);
-`tools/` has the tests and art generators; `mock/` has mockup scripts.
+1. add_repo(Roast-Delicious, Aether-Suite, access "push"), clone it (or
+   start the session with Aether-Suite picked), then `sh setup.sh` in the
+   clone (links /home/claude/brand, tools, mock; installs lupa etc.).
+   Push with `git -c push.negotiate=true push origin main`.
+2. Look for OTHER Aether chats (recent_chats) updated after the repo's
+   last commit and read their ends: decisions made there aren't here.
+3. Read "Where things stand" below.
 
-## Standing rules (from the user)
+The addons live at the repo root (one folder each); `tools/` has the
+tests and art generators; `mock/` has the mockup scripts.
 
-- The user plays WoW Forever ONLY, no other WoW version. Answer for
-  Forever. Retail/Midnight or Classic sources are background at most:
-  say so, and say what still needs checking in Forever.
-- All addon names start with "Aether".
-- RELEASES GO STRAIGHT INTO THE ADDONS FOLDER (user Dec 6 16:27, again
-  Dec 9 09:05 after I wrongly sent a zip): after the go, request
-  C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
-  (device_request_folder_access, once per chat), md5 both sides, stage the
-  changed files, commit with expectedMtimeMs, re-check md5 + versions.
-  README/Reference go in with CRLF. Never overwrite AetherPathfinder_Raw.lua
-  (the updater's 2 MB NPC data; the repo only has a placeholder). NO
-  AetherAddons.zip unless the user asks or the PC can't be reached (then
-  `zip -qr9 AetherAddons.zip Aether*` from the repo root).
-- NO backup zip of the previous build (user, Nov 29 21:09: "I do my own
-  backups. no need to provide them"). Send only AetherAddons.zip.
-- THREE text files sit at the zip's top level (Nov 30 16:42, user approved
-  the new-user README): AetherAddons-README.txt (short, for new users:
-  install, first five minutes, the Hub's tabs, tips, turning things off,
-  getting help; version table), AetherAddons-Reference.txt (the Hub tab by
-  tab + every addon in detail with commands; no history, no design notes),
-  AetherAddons-NPC-Refresh.txt (the optional Win+R task, with a plain
-  explanation of the command). CRLF line endings, lines of 74 characters
-  or fewer (the Win+R command line is the one exception and must not
-  change). Update README + Reference with every change, including the
-  version table and both "Last updated" stamps. Never mention people
-  (Soup, Jay), dates of decisions, old names or "as before" in them.
-- Bump the version in each changed addon's .toc and the README table.
-- NEVER build (no AetherAddons.zip, no new features in the code) until
-  the user explicitly says to go ahead and build. Approving a design
-  ("I like it", "save it") is not a go-ahead. (Set Nov 24, 2026.)
-- Bugs: when you find one, work out the fix and get it ready (on a
-  branch, tested), then tell the user it's ready for the next build.
-  Don't ship it until they say go.
-- After an approved build: test, update the README, install into the
-  AddOns folder (see the first rule).
-- Before any recommendation or diagnosis, check it against everything
-  QUEUED FOR THE NEXT BUILD (and any unshipped branch), and say how the
-  queue affects it. (User, Nov 24 14:42.)
-- GitHub (user, Nov 29 09:28: "make the connection permanent"): FIRST THING
-  each session, call add_repo(Roast-Delicious, Aether-Suite, access "push")
-  so pushes work (the GitHub account + App are already set up; only the
-  session's repo list is missing when the session starts from AetherDev.zip).
-  Better still: start the session with Aether-Suite picked in the repository
-  selector; then the repo is cloned at start and AetherDev.zip isn't needed.
-- At session start, look for OTHER Aether chats (recent_chats) updated
-  after this repo's last commit, and read them: decisions made there are
-  not in this kit. (Nov 24: a parallel chat's minimap picks were missed.)
-- AetherDev.zip (this repo, the handoff kit) is made ONLY at the end of a
-  session, when the user says they're opening the next one. Don't send it
-  with builds.
-- Casual, friendly, concise (the user reads on a phone). Oxford comma.
-- Check sources before answering factual questions: reliable, multiple
-  and independent (not citing each other). Cite them.
-- Slow down and think things through.
-- Aether gold (1, 0.69, 0) is the only yellow in the suite (whole suite,
-  confirmed Nov 24).
-- Never reproduce Blizzard's class icons; use the original Aether
-  glyphs only.
-- Mockups: show at actual in-game size, plus a zoom. The user's own
-  screenshots measure about 1.5-1.6 px per UI unit (AetherPack window
-  408 units = 648 px); build mockups on top of their screenshot when
-  possible. Give 3-5 options with a recommendation.
-- Ask before guessing: when a report can't be reproduced here, ask for
-  a screenshot, a short video (frames via ffmpeg) or debug output
-  (/qm debug, /af auras, /ledger tracker).
-- The user tests in game; ask for screenshots or /af auras output when
-  behavior can't be checked here.
+## How the user works with me (standing rules)
+
+- WoW Forever ONLY. Answer for Forever; Retail/Midnight or Classic
+  sources are background at most (say so, and what still needs checking).
+- Casual, friendly, concise: the user reads on a phone. Oxford comma.
+- Slow down and think things through. Check sources before factual
+  answers: reliable, several, independent (not citing each other).
+- The user decides what goes into a build and when (Dec 9 09:14, "I'd
+  like to decide how many features go into a build"). NEVER build until
+  they explicitly say go. Approving a design ("I like it", "save it",
+  "go with A") is not a go. Once they say go, build exactly what they
+  approved, nothing more.
+- Bugs: work out the fix, ready and tested on a branch, then say it's
+  ready for the next build. Don't ship until the go.
+- Before any recommendation or diagnosis, check it against what's
+  queued for the next build (and any unshipped branch) and say how the
+  queue affects it.
+- Designs: mockups first, at actual in-game size plus a zoom, on top of
+  the user's own screenshot when possible (their shots measure about
+  1.5-1.6 px per UI unit), 3-5 options with my pick. The user likes
+  visuals and usually picks the same option I do.
+- Ask before guessing: if a report can't be reproduced here, ask for a
+  screenshot, a short video, or debug output (/qm debug, /af auras,
+  /ledger tracker). The user sends FULL-SCREEN screenshots from now on
+  (Dec 9 09:14); a crop once made me misread the screen.
+- All addon names start with "Aether". Every addon option gets a
+  control in AetherHub (slash commands only as a backup).
+
+## How a release goes (after the go)
+
+1. Build on a branch, run the whole suite (below), fix what broke.
+2. Bump the version in each changed addon's .toc; update the README's
+   version table and BOTH "Last updated" stamps (README and Reference),
+   and the Reference text for what changed.
+3. Merge to main, push.
+4. INSTALL STRAIGHT INTO THE USER'S ADDONS FOLDER (Dec 6 16:27, again
+   Dec 9 09:05):
+   C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
+   - device_request_folder_access once per chat (the user always allows
+     it), then md5 the changed files on both sides (device_bash, folder
+     at $HOME/mnt/AddOns), device_stage_files to get their mtimes, copy
+     the new files to /mnt/user-data/outputs/, device_commit_files with
+     expectedMtimeMs, md5 + versions again.
+   - README/Reference/NPC-Refresh go in with CRLF line endings.
+   - NEVER overwrite AetherPathfinder_Raw.lua: the updater fills it with
+     ~2 MB of NPC data; the repo only has a placeholder.
+   - NO AetherAddons.zip unless the user asks or the PC can't be reached
+     (then `zip -qr9 AetherAddons.zip Aether*` from the repo root, docs
+     converted to CRLF). No backup zip of the previous build, ever (the
+     user does their own backups).
+5. Write the release into HISTORY (what changed, tests, what's unknown
+   until tested in game), update "Where things stand", push.
+6. Tell the user it's installed and what to try first.
+
+AetherDev.zip (the handoff kit) is made ONLY when the user says they're
+opening the next session. Never with a build.
+
+## The docs (three files at the top of the AddOns folder)
+
+- AetherAddons-README.txt: short, for new users (install, first five
+  minutes, the Hub's tabs, tips, turning things off, help, version table).
+- AetherAddons-Reference.txt: the Hub tab by tab, every addon in detail
+  with its commands. No history, no design notes.
+- AetherAddons-NPC-Refresh.txt: the optional Win+R task, explained.
+- Lines of 74 characters or fewer (the Win+R command line is the one
+  exception and must not change). Never mention people (Soup, Jay),
+  dates of decisions, old names or "as before".
+
+## Look (current rules)
+
+- Flat art, not 3D (Nov 30). All chevrons are the flat double chevron;
+  the minimap ring is flat (no bevel).
+- Aether gold (1, 0.69, 0) is the ONLY yellow anywhere in the suite.
+  Aether blue (0.3, 0.65, 1), navy panels. Quest markers in the tracker
+  are a gold ring on navy, so don't reuse that look for anything that
+  isn't a quest (Dec 9: a gold-ring count badge read as "3 quests").
+- Never reproduce Blizzard's class icons; use the Aether glyphs.
+- Hub buttons: verb first, Title Case, "..." if it asks first, faint red
+  edge for reset/restore/clear.
+- Tooltips explain what glows, highlights and marks mean (Dec 8).
+- Resizing a window shows more content; it never scales text up (Dec 7).
 
 ## Game facts that matter
 
@@ -93,7 +113,44 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
 - TGA art: white with alpha, bottom-left origin (tools/gen_round_art.py
   has write_tga).
 
-## Look (decided)
+## Tests
+
+Run the whole suite from /home/claude/tools; a test fails if it exits
+non-zero OR prints a line starting with FAIL:
+
+    for t in *_test.py; do if ! python3 $t >/tmp/o 2>&1 || grep -q "^FAIL" /tmp/o; then echo FAIL $t; fi; done
+
+Dec 9 09:20: 133/133 pass.
+
+## Where things stand (Dec 9, 09:20)
+
+Installed in the user's AddOns folder = main on GitHub:
+  AetherBars 1.17.2, AetherChat 1.1.2, AetherCoords 1.9.1,
+  AetherFrames 1.18.1, AetherHub 1.40.6, AetherItemID 1.3.0,
+  AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
+  AetherMeter 1.13.14, AetherPack 1.12.1, AetherPathfinder 1.18.1,
+  AetherSkins 1.23.2.
+Every branch on GitHub is merged into main; nothing is waiting to ship.
+
+Queued for the next build: nothing.
+
+Waiting on the user (in game):
+- Pathfinder 1.18.1 move-aside: the Darkshire inn zoomed out (piles
+  spread clear of the arrow and the "?", lines visible), the pile
+  count's legibility, Stormwind on the minimap and the world map.
+- AetherBars range-colored key numbers in combat (looked right in town).
+
+Ideas shown but never built (only if the user brings them back):
+- Ledger directions on the map: numbered zone exits and dashed lines
+  (Dec 4 mockup; the map shows only the current step's star).
+- Fishing zone tints on the map (no Forever zone-skill table found).
+
+================================================================
+HISTORY (oldest decisions first in each part; superseded by the rules
+above wherever they disagree)
+================================================================
+
+## Look (decided, Nov 24-25; superseded by "Look (current rules)")
 
 - Windows: rounded corners (radius 8), blue edge + fine inner line,
   10 px soft glow, navy title strip with gold underline, gold chevrons
@@ -108,7 +165,7 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
 - Hub buttons: verb first, Title Case, "..." if it asks first, faint red
   edge for reset/restore/clear, selected choices in Aether yellow.
 
-## Open items / waiting on the user
+## Open items at the time (Nov 25; long since built or dropped)
 
 - LAST BUILD (Nov 25, 03:45; user 03:11: "go ahead with the entire
   interface", with screenshots of Reputation, Progress Track, Talents,
@@ -1099,7 +1156,7 @@ Push with `git -c push.negotiate=true push origin main`. The addons live at the 
   Rules added: no building without a go-ahead; bug fixes prepped and
   queued; dev zip only at session end.
 
-## Tests
+## Tests (Nov 25 notes; the current way is at the top)
 
 Run from /home/claude/tools, e.g.:
 
@@ -5066,3 +5123,14 @@ changes).
 - INSTALLED AetherPathfinder 1.18.1 (Dec 9 09:10 "let's boogie"): branch
   spread-out merged to main; 5 files into the AddOns folder, md5 match,
   Raw.lua untouched. Next: user's screenshot of the inn, zoomed out.
+- Dec 9 09:11-09:14 USER asked for honest feedback on working together;
+  answers: (1) NO: the user decides how many features go into a build
+  (the go rule stays as is); (2) clean up this handoff (done: the short
+  current part at the top, everything else under HISTORY); (3) full-
+  screen screenshots from now on; (4) fix hub_fold in this release.
+- RELEASE AetherHub 1.40.6 (Dec 9 09:14 "include all the changes in the
+  current release and move ahead"): "Macro names on buttons" moved from
+  the Action bars band into its More options fold (8), so the band shows
+  14 controls again (the key-number switch had made it 15).
+  hub_fold_test: "More options (8)", macro names hidden while folded.
+  Reference: Action Bar Area text. Suite 133/133.
