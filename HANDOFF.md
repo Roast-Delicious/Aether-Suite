@@ -5185,3 +5185,7 @@ changes).
   * Not changed (review): armor art (37 MB) can't shrink without blurring;
     data files and the update loops are fine.
   * Suite 133/133.
+  * INSTALLED Dec 9 ~14:20: 43 changed files into the AddOns folder (md5
+    match), the 6 removed files deleted there, and AetherDev.zip (70 MB)
+    and AetherAddons.zip (16 MB) deleted from the AddOns folder (user
+    approved "pick all"). Raw.lua untouched. AetherHub folder: 45 MB.
