@@ -4895,3 +4895,20 @@ changes).
   the bars" ran under "Macro names on buttons"; "Aether look for the bag
   buttons" under the micro switch). Not from 1.40.4 (those rows were
   already paired). Now one switch per row.
+- Dec 9 06:05-06:31 USER (Wolves at Our Heels, hand-in Lars, Duskwood 7.7,
+  33.2; Alliance with Sentinel Hill + Darkshire): "is it better to fly to
+  westfall and run east, or fly to duskwood and run west". Checked Forever:
+  Duskwood map unchanged vs Classic (kami-labs), Darkshire is Duskwood's
+  only FM (~77,44, games.gg), Sentinel Hill ~56,52; both fly direct from
+  Stormwind (allthings.how). Run: ~700 yd from Sentinel Hill vs ~1,900 from
+  Darkshire -> Sentinel Hill.
+  QUEUED for the next build (user 06:31 "run duration I meant"; needs the
+  go): AetherLedger travel Landing = the known flight master with the
+  SHORTEST RUN to the destination, the run measured along the zone
+  crossings (ExitPath/AetherLedger_Exits), not a straight line; flight time
+  only breaks near-ties (runs within ~30 s). Replaces Nearest + "same zone
+  wins unless the other is under half as far" (LANDING_SAME_ZONE). Still
+  runs straight there when that beats walking to a flight master at all.
+  Travel window shows why: "Land at Sentinel Hill: about 2 min run
+  (Darkshire: about 5 min run)". User NOT interested in modelling flight,
+  boat, or zeppelin durations.
