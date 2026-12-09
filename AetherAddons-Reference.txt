@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (06:55)
+Last updated: December 9, 2026 (08:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -428,8 +428,12 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     so on), your class's crest for class trainers, and the
     profession's icon for profession trainers. If WoW is missing an
     icon, that marker is a plain colored dot instead.
-  - On the world map, quest markers ("!", "?" and objectives) always
-    stay on top of these icons, so an NPC icon never hides a quest.
+  - Quest markers ("!", "?" and objectives) win over these icons. On
+    the world map they stay on top. On the world map and the minimap,
+    an NPC icon sitting on a quest marker fades so the marker shows
+    through (the minimap draws its quest markers under every addon
+    icon, so fading is the only way there). With AetherLedger, the "!"
+    of quests you can take and the "?" of finished ones count too.
   - Class trainers follow your character's class. The class pet trainer
     is the Pet Trainer for hunters, Demon Trainer for warlocks and
     Portal Trainer for mages.

@@ -1667,6 +1667,78 @@ local function LayoutPins()
     lastMapID, lastScale, pinsDirty = mapID, GetCanvasScale(), false
 end
 
+-- QUEST MARKERS ON TOP (user, Dec 9 07:49: NPC icons "often overall the
+-- quest marker", 07:50 "fade marker when on top"): an icon sitting on a
+-- quest marker ("!" or "?") fades so the marker shows through, on the world
+-- map and the minimap. The minimap's quest markers are drawn by the game
+-- under every addon icon, so fading is the only way there. Markers come from
+-- the map's own quest pins and from AetherLedger (givers with a quest you
+-- can take, hand-ins of finished quests, the log's map markers).
+local QUEST_FADE_ALPHA = 0.4
+local QUEST_FADE_PX = 11        -- icon centers this close (screen pixels at UI scale) overlap
+
+-- The zone map a map belongs to (a town map's zone), where Ledger's data is.
+local function ZoneMapOf(mapID)
+    for _ = 1, 5 do
+        local info = mapID and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+        if not info then return mapID end
+        if not info.mapType or info.mapType <= 3 or not info.parentMapID or info.parentMapID == 0 then return mapID end
+        mapID = info.parentMapID
+    end
+    return mapID
+end
+
+local function LedgerMarks(mapID)
+    local api = AetherLedger_API and AetherLedger_API.QuestMarks
+    if not (api and mapID) then return nil end
+    local ok, list = pcall(api, mapID)
+    return ok and type(list) == "table" and list or nil
+end
+
+-- World map: which of our icons sit on a quest marker. Every half second
+-- (it walks the map's pins), and the quest pins' level is checked again
+-- then too, since the map adds and raises its pins after ours are drawn.
+local questCheckIn = 0
+local function CheckQuestOverlap(elapsed)
+    questCheckIn = questCheckIn - (elapsed or 0.5)
+    if questCheckIn > 0 then return end
+    questCheckIn = 0.5
+    local level = PinLevel()
+    local spots = {}               -- screen centers of quest markers
+    for _, child in ipairs({ canvas:GetChildren() }) do
+        if not child.isAetherPin and child:IsShown() and IsQuestPin(child) then
+            local x, y = child:GetCenter()
+            local sc = child:GetEffectiveScale()
+            if x and not IsSecret(x) then spots[#spots + 1] = { x * sc, y * sc } end
+        end
+    end
+    local mapID = mapFrame:GetMapID()
+    local marks = LedgerMarks(mapID)
+    if marks then
+        local left, top = canvas:GetLeft(), canvas:GetTop()
+        local w, h, sc = canvas:GetWidth(), canvas:GetHeight(), canvas:GetEffectiveScale()
+        if left and top then
+            for _, m in ipairs(marks) do spots[#spots + 1] = { (left + m.x * w) * sc, (top - m.y * h) * sc } end
+        end
+    end
+    local reach = QUEST_FADE_PX * (UIParent and UIParent:GetEffectiveScale() or 1)
+    for i = 1, usedPins do
+        local pin = pins[i]
+        if pin:GetFrameLevel() ~= level then pin:SetFrameLevel(level) end
+        local on = false
+        local x, y = pin:GetCenter()
+        if x and #spots > 0 then
+            local sc = pin:GetEffectiveScale()
+            x, y = x * sc, y * sc
+            for _, sp in ipairs(spots) do
+                local dx, dy = sp[1] - x, sp[2] - y
+                if dx * dx + dy * dy < reach * reach then on = true; break end
+            end
+        end
+        pin.onQuest = on
+    end
+end
+
 -- Fades the world map markers your arrow is over. Runs a few times a second
 -- while the map is open, since you can move with it open.
 local function FadeUnderArrow()
@@ -1684,6 +1756,7 @@ local function FadeUnderArrow()
             local dx, dy = (npc.x - px) * w * zoom, (npc.y - py) * h * zoom
             if dx * dx + dy * dy < UNDER_ARROW_PX * UNDER_ARROW_PX then alpha = UNDER_ARROW_ALPHA end
         end
+        if pin.onQuest then alpha = math.min(alpha, QUEST_FADE_ALPHA) end
         pin:SetAlpha(alpha * ((npc and npc.dim) or 1))
     end
 end
@@ -1790,7 +1863,9 @@ SetupMap = function()
         if pinsDirty or mapFrame:GetMapID() ~= lastMapID
                 or math.abs(GetCanvasScale() - (lastScale or 0)) > 0.001 then
             LayoutPins()
+            questCheckIn = 0
         end
+        CheckQuestOverlap(0.1)
         FadeUnderArrow()
     end)
     mapFrame:HookScript("OnShow", function() pinsDirty = true end)
@@ -2018,11 +2093,20 @@ SyncFlightPaths = function(npcID, guid)
 end
 
 -- Collects the NPCs (from every map) within NEARBY_YARDS of you.
+local questNear = {}           -- { wx, wy } of quest markers near you (QUEST MARKERS ON TOP)
 local function RebuildNearby()
     wipe(nearby)
+    wipe(questNear)
     if not db or not db.minimap then return end
     local instance, px, py = PlayerWorldPos()
     if not instance then return end
+    local zone = ZoneMapOf(C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player"))
+    for _, m in ipairs(LedgerMarks(zone) or {}) do
+        local inst, wx, wy = WorldPos(zone, m.x, m.y)
+        if inst == instance and math.abs(wx - px) < NEARBY_YARDS and math.abs(wy - py) < NEARBY_YARDS then
+            questNear[#questNear + 1] = { wx = wx, wy = wy }
+        end
+    end
     local seen = {}
     for mapID in pairs(AllMapIDs()) do
         ForEachNPC(mapID, function(npc)
@@ -2072,6 +2156,14 @@ local function LayoutMiniPins()
         sin, cos = math.sin(-facing), math.cos(-facing)
     end
 
+    -- where the quest markers are on the minimap (east, north in pixels)
+    local qe, qn, nq = {}, {}, 0
+    for _, m in ipairs(questNear) do
+        local east, north = (py - m.wy) * perYard, (m.wx - px) * perYard
+        if sin then east, north = east * cos - north * sin, east * sin + north * cos end
+        if east * east + north * north <= radius * radius * 2 then nq = nq + 1; qe[nq], qn[nq] = east, north end
+    end
+
     for _, item in ipairs(nearby) do
         -- World x points north and world y points west.
         local east  = (py - item.wy) * perYard
@@ -2090,8 +2182,12 @@ local function LayoutMiniPins()
             local pin = GetMiniPin(miniUsed)
             pin.npc = item.npc
             Paint(pin, item.cat, item.npc)
-            pin:SetAlpha(east * east + north * north < UNDER_ARROW_PX * UNDER_ARROW_PX
-                and UNDER_ARROW_ALPHA or 1)
+            local alpha = east * east + north * north < UNDER_ARROW_PX * UNDER_ARROW_PX and UNDER_ARROW_ALPHA or 1
+            for k = 1, nq do
+                local dx, dy = qe[k] - east, qn[k] - north
+                if dx * dx + dy * dy < QUEST_FADE_PX * QUEST_FADE_PX then alpha = math.min(alpha, QUEST_FADE_ALPHA); break end
+            end
+            pin:SetAlpha(alpha)
             pin:ClearAllPoints()
             pin:SetPoint("CENTER", Minimap, "CENTER", east, north)
             pin:Show()

@@ -2,7 +2,7 @@
 ## Title: AetherLedger
 ## Notes: Plans your quest route from hub to hub, class and profession quests for your level, reminds you to train professions, shows where to skin, gives travel directions, and exports your quest log.
 ## Author: Aether
-## Version: 1.21.0
+## Version: 1.21.1
 ## Dependencies: AetherHub
 ## SavedVariables: AetherLedgerDB
 

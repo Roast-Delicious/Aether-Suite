@@ -1904,7 +1904,55 @@ AetherLedger_Internal = {
     PREFIX = PREFIX,
 }
 
+-- Where quest markers sit on a map: givers with a quest you can take (the
+-- "!"), hand-ins of finished quests (the "?"), and the log's own map
+-- markers. For AetherPathfinder, which fades its NPC icons over them (user,
+-- Dec 9 07:50: "fade marker when on top"). { x, y } 0-1 on mapID; kept a
+-- few seconds per map (the minimap asks every second).
+local markCache = {}
+local function QuestMarks(mapID)
+    if not mapID then return {} end
+    local now = GetTime and GetTime() or 0
+    local c = markCache[mapID]
+    if c and now - c.at < 5 then return c.list end
+    local list = {}
+    pcall(function()
+        if not completed then LoadCompleted() end
+        local level = UnitLevel("player")
+        local raceID, classID, side = Me()
+        local log = LogQuests()
+        local green = 5                 -- gray ("trivial") quests show no "!" by default
+        for _, f in ipairs({ UnitQuestTrivialLevelRange, GetQuestGreenRange }) do
+            local ok, n = pcall(f, "player")
+            if ok and type(n) == "number" and n > 0 then green = n; break end
+        end
+        for id, d in pairs(DATA) do
+            if d[MAP] == mapID and Available(id, d, level, raceID, classID, side, log, green, 99) then
+                list[#list + 1] = { x = d[X] / 100, y = d[Y] / 100 }
+            end
+        end
+        for id, q in pairs(log) do
+            local p = q.complete and AetherLedger_Plan and AetherLedger_Plan[id]
+            if p and p[5] == mapID and p[6] then list[#list + 1] = { x = p[6] / 100, y = p[7] / 100 } end
+        end
+        local Q = C_QuestLog
+        if Q and Q.GetQuestsOnMap then
+            local ok, on = pcall(Q.GetQuestsOnMap, mapID)
+            if ok and type(on) == "table" then
+                for _, m in ipairs(on) do
+                    if type(m.x) == "number" and type(m.y) == "number" and not (issecretvalue and issecretvalue(m.x)) then
+                        list[#list + 1] = { x = m.x, y = m.y }
+                    end
+                end
+            end
+        end
+    end)
+    markCache[mapID] = { at = now, list = list }
+    return list
+end
+
 AetherLedger_API = {
+    QuestMarks = function(mapID) return QuestMarks(mapID) end,
     Snapshot = function() return Snapshot() end,
     SnapshotAtLogout = function() return Snapshot(true) end,
     Status = Status,

@@ -4939,3 +4939,18 @@ changes).
   when it doesn't. Also on the world map: redo the pin level when the map's
   pins change so quest pins stay above. Asked for screenshots of the
   overlaps (which quest markers: Blizzard's, story-line, Ledger stops).
+- RELEASE AetherPathfinder 1.17.0 + AetherLedger 1.21.1 (Dec 9 08:17 go):
+  the queued fade over quest markers.
+  * Ledger: AetherLedger_API.QuestMarks(mapID) -> { {x, y} 0-1 }: givers
+    with a quest you can take (Available, non-trivial via the green range,
+    no upper band), hand-ins of finished log quests (Plan p[5..7]), and
+    C_QuestLog.GetQuestsOnMap; cached 5 s per map.
+  * Pathfinder "QUEST MARKERS ON TOP": QUEST_FADE_ALPHA .4, QUEST_FADE_PX
+    11. Minimap: RebuildNearby (1 s) puts the player's zone's marks
+    (ZoneMapOf walks town maps up to the zone) in questNear; LayoutMiniPins
+    fades an icon within 11 px of one. World map: CheckQuestOverlap every
+    0.5 s (and right after LayoutPins): screen centers of the canvas's
+    quest pins (IsQuestPin) + Ledger marks; sets pin.onQuest, and re-applies
+    PinLevel() to every pin (quest pins added/raised after ours).
+    FadeUnderArrow applies min(arrow fade, .4).
+  * Test pathfinder_questfade_test (new, 6). Suite 131/131.
