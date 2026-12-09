@@ -4974,3 +4974,9 @@ changes).
   minimap_leadline_colors.py, last row). Chosen over white + dark edge
   (plain white vanished on snow). The navy barely shows at actual size;
   offered one pixel wider, user picked the one shown.
+- Dec 9 08:43 USER: (1) WORLD MAP too: same move-aside + lead lines (navy/
+  gold line, gold dot) on the world map. (2) Smitts' "?" was NOT under the
+  arrow (my guess was wrong): several vendor icons stack on that spot, and
+  at 40% each, stacked icons still hide the "?" (two at .4 cover 64%, three
+  78%). So stacking breaks the fade approach; moving every overlapping icon
+  aside (each with its own line) fixes it. No close-up needed.
