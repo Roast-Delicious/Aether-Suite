@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (09:40)
+Last updated: December 9, 2026 (14:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -29,9 +29,9 @@ AETHERHUB, TAB BY TAB
       stay with each character. On your very first character this is a
       welcome line instead.
     The settings most people change: Open Edit Mode and Align Bars...,
-      fade bars when you're not fighting, frame size, the damage meter,
-      chat text size, your coordinates under the minimap, and AetherPack
-      instead of Blizzard's bags. Each is the same setting as on its own
+      bar opacity out of combat, unit frame size, the damage meter, chat
+      text size, your coordinates under the minimap, and using
+      AetherPack for your bags. Each is the same setting as on its own
       page.
     Where to find the rest: a line for each page; click the blue name to
       open it.
@@ -50,8 +50,9 @@ AETHERHUB, TAB BY TAB
     Quest suggestions: class quests, profession quests, rank reminders,
       where to skin.
     Key stats in item tooltips: which stats show in gold, how much each
-      counts, Use My Class's Stats.
-    Your pet (hunters and warlocks): numbers on your pet's resource bar.
+      counts, Reset to My Class's Stats.
+    Your pet (hunters and warlocks): numbers on your pet's mana or focus
+      bar.
     Everything here starts on Auto, worked out from your class and
       professions, and changes by itself when you learn or drop a
       profession; one line in chat says what changed (only you see it,
@@ -61,18 +62,18 @@ AETHERHUB, TAB BY TAB
 
   Action Bar Area
     Action bars: dark panels behind your bars and chat, cooldown glow,
-      range colors on key numbers, Blizzard's decorations around the
-      bars, the Aether look for the bag buttons and the game menu
-      buttons, Align Bars..., and Open Edit Mode.
-      More options: macro names on buttons, panel strength in and out
-      of combat, fading bars when you're not fighting, never fading
-      them in combat or under your mouse, the dark edge around button
-      icons, and matching button sizes.
+      coloring key numbers by range, hiding the gryphons and bar art,
+      the Aether look for the bag buttons and the game menu buttons,
+      Align Bars..., and Open Edit Mode.
+      More options: macro names on buttons, panel opacity in and out of
+      combat, bar opacity out of combat, never fading bars in combat or
+      under your mouse, icon border darkness, and matching button
+      sizes.
     Chat: fitting beside your bars, the copy button.
       More options: the voice and emote buttons, the slim typing line,
       chat text size, Copy Chat.
     Meter: show the damage meter, meter position (Beside Bars, Free, or
-      Free, Locked), and what it counts (DPS, HPS, or both). More
+      Locked), and what it shows (DPS, HPS, or both). More
       options: two windows, and Show a Sample Meter.
     XP bar: XP bar width and height.
     Macros: everything under More options: the macro maker (the From
@@ -113,23 +114,22 @@ AETHERHUB, TAB BY TAB
       keep the tracker on your zone, its Aether look, tooltips left of
       the meter, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
-      rare alert, ordinary mobs' names with Rare Radar.
+      rare alert, other mobs' names with Rare Radar on.
     Details: training rank-ups and skinning spots.
 
   Bags & Items
-    Bags: Aether bags instead of Blizzard's, free slots on the backpack
-      button, the drop slot ("No swaps. Just drops."), Open Bags, Tidy
-      Bags, lining up bag windows beside the pack, and Line Up Bag
-      Windows. More
-      options: icons per row in bag windows, when the drop slot's number
-      pulses, icons per row, and window size.
-    Item details when you hover bag and bank items: on or off. More
-      options: hover time. Your key stats are on Your Character.
+    Bags: using AetherPack for your bags, free slots on the backpack,
+      the drop slot ("No swaps. Just drops."), Open Bags, Tidy Bags,
+      lining up bag windows beside the pack, and Line Up Bag Windows.
+      More options: icons per row in bag windows, when the drop slot's
+      number pulses, icons per row, and window size.
+    Item details when you hover items in your bags or bank: on or off.
+      More options: hover delay. Your key stats are on Your Character.
 
-  Window Look
-    Blizzard's windows: the Aether look, Reset Window Sizes....
-    Minimap: the Aether look, new-mail fly-in, mail reminder glow, the
-      AetherHub button, and "Bobby blinks" (Bobby, the Aether mascot, a
+  Windows & Minimap
+    Blizzard's windows: restyle them, Reset Window Sizes....
+    Minimap: restyle it, animate new mail, mail reminder glow, the
+      AetherHub button, and "Animate Bobby" (Bobby, the Aether mascot, a
       little flame spirit, blinks, bobs, and glances aside now and then,
       each on his own timing, in the Hub's corner, on the minimap, and in
       the Legend). More options: sun or moon.
@@ -205,9 +205,9 @@ AetherMeter - damage and healing meter                         /am
 AetherBars - cleaner action bars                               /cb
   Flat, simple action buttons with the default bar art removed: the
   gryphons, the background, and the page up/down arrows and number beside
-  Action Bar 1 (paging with your keybinds still works). Untick "Hide
-  Blizzard's decorations around the bars" on the Action Bar Area tab and
-  /reload to get them back.
+  Action Bar 1 (paging with your keybinds still works). Untick "Hide the
+  gryphons and bar art" on the Action Bar Area tab and /reload to get
+  them back.
   - An item you have equipped (a trinket or weapon on your bars) gets a
     thin green line around its icon, in place of Blizzard's green frame,
     which didn't fit the Aether buttons.
@@ -235,7 +235,7 @@ AetherBars - cleaner action bars                               /cb
     tab) or /cb micro off; /cb micro probe lists the buttons.
   - Aether trim: each bar sits on an Aether panel, and the bag bar and
     micro menu (with the keyring) share one strip. Buttons get a thin blue
-    outline. The panels fade out of combat as much as "Panel strength out
+    outline. The panels fade out of combat as much as "Panel opacity out
     of combat" says (Action Bar Area tab, under the Action bars section's
     More options). Turn the trim off with "Dark panels behind your bars
     and chat" on the same tab (or /cb trim off).
@@ -262,8 +262,8 @@ AetherBars - cleaner action bars                               /cb
     faint shadow so it reads on any icon. Its color tells you about
     range: gold when your target is in range of that spell, red when
     it's out of range, and white when range doesn't matter (self-buffs,
-    or no target). Turn the colors off with "Range colors on key
-    numbers" on the Action Bar Area page (or /cb keys off); the numbers
+    or no target). Turn the colors off with "Color key numbers by
+    range" on the Action Bar Area page (or /cb keys off); the numbers
     then go back to Blizzard's look.
   - Bag buttons get the same look, and other bars can match the size of
     Action Bar 1. With size matching on, the bag bar (with the
@@ -1112,7 +1112,7 @@ AetherFrames - player, pet, target and party frames            /af
     range (about 40 yards) fade to half; offline members turn gray and say
     Offline. Click to target, right-click for the menu. Drag them with
     Move Frames & Meter at the bottom of AetherHub (they move as one).
-    Untick "Party frames in the Aether look" (or /af party off, then
+    Untick "Use Aether party frames" (or /af party off, then
     /reload) to get Blizzard's party frames back.
   - Target of target: who your target is targeting, in a small crest
     the same size and shape as your pet's frame, mirrored like the
@@ -1268,7 +1268,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   - List windows have a small blue grip in the bottom-right corner: drag
     it to make the window bigger and see more (it's remembered); the
     text never gets bigger. Right-click the grip for the normal size.
-    Reset Window Sizes... on the Window Look tab puts them all back.
+    Reset Window Sizes... on the Windows & Minimap tab puts them all back.
     - Macros: more macro slots per row and more rows; the macro text
       box gets wider.
     - The icon picker (Change Name/Icon): more icons per row and more
@@ -1319,9 +1319,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     flakes drifting through the glow; in a sandstorm it turns dusty
     amber with sand streaming past. A small cloud, flake or dust badge
     joins the sun or moon, and stronger weather looks stronger. Turn it
-    off with "Weather on the minimap" (AetherHub, Window Look) or
+    off with "Weather on the minimap" (AetherHub, Windows & Minimap) or
     /skins weather off; /skins rain, snow or sand shows one for 30 s.
-    Switch: AetherHub > Window Look ("Glow around the minimap"), or
+    Switch: AetherHub > Windows & Minimap ("Glow around the minimap"), or
     /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold
     edge holding the zone name and the clock.
@@ -1352,7 +1352,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     logging in with unread mail) flies a gold envelope across the screen
     into place, and while it stays unread, a soft gold glow sweeps onto
     the envelope every 20 minutes. Both wait until combat ends. Switches:
-    AetherHub > Window Look.
+    AetherHub > Windows & Minimap.
   - Tooltips: navy with a blue edge and a soft glow, like the quest
     reward card. People and creatures get a gold name with a thin gold
     line under it (foes stay red); items keep their quality colors.
@@ -1361,7 +1361,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     levels), orange (3-4 above you), red (5 or more above, or ??).
     Players: the name and the "Horde" or "Alliance" line in their
     faction's color, red for the Horde and blue for the Alliance.
-    Switch: AetherHub > Window Look, or /skins tooltip.
+    Switch: AetherHub > Windows & Minimap, or /skins tooltip.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates
     (the Aether pill shows them).

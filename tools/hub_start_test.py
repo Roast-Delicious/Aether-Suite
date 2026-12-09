@@ -69,13 +69,13 @@ check("Start here" in texts and "First steps, copy a setup" in texts, "Start her
 check(L.eval('AetherHubDB.lastPage') == "Start", "a character that never opened the Hub lands on Start here")
 for t in ["The settings most people change", "Where to find the rest", "Open Edit Mode", "Align Bars...", "Your bars:"]:
     check(t in texts, "Start: " + t)
-for lab in ["Show the damage meter", "Your coordinates under the minimap", "Open AetherPack instead of Blizzard's bags"]:
+for lab in ["Show the damage meter", "Show your coordinates under the minimap", "Use AetherPack for your bags"]:
     check(L.eval('CHECKBOX(%r) ~= nil' % lab), "Start: check '" + lab + "'")
-check(any(isinstance(t, str) and t.startswith("Fade bars when you're not fighting") for t in texts), "Start: fade-bars slider")
-check(any(isinstance(t, str) and t.startswith("Frame size") for t in texts), "Start: frame size slider")
+check(any(isinstance(t, str) and t.startswith("Bar opacity out of combat") for t in texts), "Start: fade-bars slider")
+check(any(isinstance(t, str) and t.startswith("Unit frame size") for t in texts), "Start: frame size slider")
 # the same settings as their own pages
-check(L.eval('TOGGLE("Your coordinates under the minimap")') and any("AETHERCOORDS minimap" in s for s in L.eval('SENT').values()), "coordinates check sends /mc minimap")
-check(L.eval('TOGGLE("Open AetherPack instead of Blizzard\'s bags")') and any("AETHERPACK replace" in s for s in L.eval('SENT').values()), "bags check sends /pack replace")
+check(L.eval('TOGGLE("Show your coordinates under the minimap")') and any("AETHERCOORDS minimap" in s for s in L.eval('SENT').values()), "coordinates check sends /mc minimap")
+check(L.eval('TOGGLE("Use AetherPack for your bags")') and any("AETHERPACK replace" in s for s in L.eval('SENT').values()), "bags check sends /pack replace")
 # links go to the pages
 L.execute('LINKS = {} for _, o in ipairs(FR) do if rawget(o, "pageKey") then LINKS[#LINKS + 1] = o end end')
 keys = [L.eval('LINKS[%d].pageKey' % i) for i in range(1, L.eval('#LINKS') + 1)]

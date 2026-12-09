@@ -21,7 +21,7 @@ bad = 0
 def chk(c, n):
     global bad
     print(("PASS " if c else "FAIL ") + n); bad += 0 if c else 1
-for k in ["Warlock Trainer", "Demon Trainer", "Weapon Masters", "Your Profession Trainers", "Your Profession Supplies", "All Profession Trainers", "Show NPC types for other classes"]:
+for k in ["Warlock Trainer", "Demon Trainer", "Weapon Masters", "Your Profession Trainers", "Your Profession Supplies", "All Profession Trainers", "Show NPCs my class doesn't use"]:
     chk(k in t, "shown: " + k)
 for k in ["Stable Master", "Ammo / Bows / Guns"]:
     chk(k not in t, "not for a warlock: " + k)

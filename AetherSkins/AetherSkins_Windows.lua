@@ -450,17 +450,33 @@ W.TabColor = TabColor
 -- alpha 1, Tab1's at 0; same bug as Nov 25 15:22 and Nov 29 21:02). So a
 -- small watcher puts it back to 0 on every frame while the tab is on screen:
 -- a handful of tabs, one GetAlpha each, nothing to do when no window is open.
+-- (Dec 9 cleanup: it sleeps while no watched tab is on screen, and a tab
+-- showing wakes it.)
 local tabBliz = setmetatable({}, { __mode = "k" })   -- tab -> Blizzard's label
+local tabHooked = setmetatable({}, { __mode = "k" })
 local tabWatch
+local function WakeTabWatch() if tabWatch then tabWatch:Show() end end
 local function WatchTabText(tab, text)
     tabBliz[tab] = text
-    if tabWatch or not CreateFrame then return end
-    tabWatch = CreateFrame("Frame")
-    tabWatch:SetScript("OnUpdate", function()
-        for t, fs in pairs(tabBliz) do
-            if t.IsVisible and t:IsVisible() and fs.GetAlpha and fs:GetAlpha() > 0 then fs:SetAlpha(0) end
-        end
-    end)
+    if not CreateFrame then return end
+    if not tabWatch then
+        tabWatch = CreateFrame("Frame")
+        tabWatch:SetScript("OnUpdate", function(self)
+            local any = false
+            for t, fs in pairs(tabBliz) do
+                if t.IsVisible and t:IsVisible() then
+                    any = true
+                    if fs.GetAlpha and fs:GetAlpha() > 0 then fs:SetAlpha(0) end
+                end
+            end
+            if not any then self:Hide() end
+        end)
+    end
+    if not tabHooked[tab] and tab.HookScript then
+        tabHooked[tab] = true
+        tab:HookScript("OnShow", WakeTabWatch)
+    end
+    WakeTabWatch()
 end
 W.WatchTabText = WatchTabText
 local tabOffset = setmetatable({}, { __mode = "k" })   -- row of tabs -> text height

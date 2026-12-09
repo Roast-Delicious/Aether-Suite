@@ -2,7 +2,7 @@
 ## Title: AetherChat
 ## Notes: Blizzard's chat with the Aether look: fitted into the space beside your action bars, smaller text, flat tabs, a slim typing line, a copy button, and no clutter buttons.
 ## Author: Aether
-## Version: 1.1.2
+## Version: 1.1.3
 ## Dependencies: AetherHub
 ## OptionalDeps: AetherBars, AetherMeter
 ## SavedVariables: AetherChatDB

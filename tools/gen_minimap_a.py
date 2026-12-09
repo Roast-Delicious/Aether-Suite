@@ -59,5 +59,5 @@ def logo_c(n):
     stroke(d, [(cc - r * 0.52, cc + r * 0.52), (cc, cc - r * 0.54), (cc + r * 0.52, cc + r * 0.52)], GOLD, w)
     stroke(d, [(cc - r * 0.24, cc + r * 0.32), (cc, cc + r * 0.07), (cc + r * 0.24, cc + r * 0.32)], GOLD, w * 0.85)
     return Image.alpha_composite(L, orbit(True))
-write('aether_logo_small', down(logo_c(64), 64))
+# aether_logo_small: removed Dec 9 (nothing loaded it)
 print('ok')

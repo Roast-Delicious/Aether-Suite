@@ -23,7 +23,7 @@ L.execute('AetherHubSearch:SetText("fade"); rawget(AetherHubSearch, "OnTextChang
 check(L.eval('AetherHubDB.lastPage') == "Map", "searching doesn't change your last page")
 L.execute('RES = nil; for _, o in ipairs(FR) do if rawget(o, "entry") then RES = RES or {}; RES[#RES + 1] = o end end')
 labels = [L.eval('RES[%d].entry.label' % i) for i in range(1, L.eval('RES and #RES or 0') + 1)]
-check(len(labels) >= 5 and "Fade bars when you're not fighting" in labels, "\"fade\" finds the fading settings (%d)" % len(labels))
+check(len(labels) >= 5 and "Bar opacity out of combat" in labels, "\"fade\" finds the fading settings (%d)" % len(labels))
 check("Portraits fade too" in labels and "Never fade bars in combat" in labels, "...including folded ones (Portraits fade too, Never fade bars in combat)")
 e = 'RES[1].entry'
 L.execute('ENTRY = nil; for _, b in ipairs(RES) do if b.entry.label == "Portraits fade too" then ENTRY = b.entry end end')

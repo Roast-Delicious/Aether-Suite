@@ -563,12 +563,19 @@ local function ReloadPos()
     return (l + w * fx + (reloadX or 0)) * k, (b + h * fy + (reloadY or 0)) * k
 end
 
+-- Moves the button only when its spot changed (Dec 9 cleanup: this runs
+-- every frame while the button shows).
+local placedX, placedY, placedPoint
 local function ReloadSync()
     if not reloadBtn or InCombatLockdown() then return end
     local x, y = ReloadPos()
     if x then
-        reloadBtn:ClearAllPoints()
-        reloadBtn:SetPoint(reloadPoint or "CENTER", UIParent, "BOTTOMLEFT", x, y)
+        local point = reloadPoint or "CENTER"
+        if x ~= placedX or y ~= placedY or point ~= placedPoint then
+            reloadBtn:ClearAllPoints()
+            reloadBtn:SetPoint(point, UIParent, "BOTTOMLEFT", x, y)
+            placedX, placedY, placedPoint = x, y, point
+        end
         if not reloadBtn:IsShown() then reloadBtn:Show() end
     elseif reloadBtn:IsShown() then
         reloadBtn:Hide()
@@ -2027,7 +2034,7 @@ local function ShortcutMenu(owner)
         root:CreateButton("Hide This Button", function()
             hubDB.minimapHidden = true
             UpdateMinimapButton()
-            print(PREFIX .. "minimap button hidden. Turn it back on in AetherHub, Window Look (/hub skins).")
+            print(PREFIX .. "minimap button hidden. Turn it back on in AetherHub, Windows & Minimap (/hub skins).")
         end)
     end)
 end
@@ -2112,9 +2119,9 @@ local PAGES = {
     { key = "ActionBar", title = "Action Bar Area", side = "Bars, Chat, Meter, Macros", info = "Your bars, chat, meter, XP bar, and macros" },
     { key = "Frames",    title = "Unit Frames",     side = "Frames",                    info = "You, your pet, your target, and your party" },
     { key = "Map",       title = "Map & Waypoints", side = "Coords, Pathfinder",        info = "Coordinates, waypoints, and NPCs on your maps" },
-    { key = "Quests",    title = "Quests & Mobs",   side = "Ledger, Marks",             info = "Your professions, where to quest, your tracker, and mob names" },
+    { key = "Quests",    title = "Quests & Mobs",   side = "Ledger, Marks",             info = "Where to quest, your tracker, and mob names" },
     { key = "Bags",      title = "Bags & Items",    side = "Pack, ItemID",              info = "Your bags and item details" },
-    { key = "Look",      title = "Window Look",     side = "Skins, minimap",            info = "The Aether look for Blizzard's windows and the minimap" },
+    { key = "Look",      title = "Windows & Minimap", side = "Skins, minimap",            info = "The Aether look for Blizzard's windows and the minimap" },
     { key = "Legend",    title = "Legend",          side = "What the marks mean",       info = "What the colors and marks in the Aether addons mean" },
     { key = "Debug",     title = "Help & Debug",    side = "Versions, reports",         info = "Versions and reports, ready to copy" },
     -- search results (no tab: it shows while you type in the sidebar's search)

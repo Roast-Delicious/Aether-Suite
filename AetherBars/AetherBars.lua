@@ -2641,11 +2641,11 @@ SlashCmdList.AETHERBARS = function(input)
         end
         return
     elseif cmd == "glow" then
-        db.readyGlow = (val ~= "off"); Print("Cooldown glow (orange to green): " .. OnOff(db.readyGlow))
+        db.readyGlow = (val ~= "off"); Print("Cooldown glow: " .. OnOff(db.readyGlow))
     elseif cmd == "keys" then
         db.rangeKeys = (val ~= "off")
         AetherBars_RefreshKeys()
-        Print("Range colors on key numbers (gold in range, red out of range): " .. OnOff(db.rangeKeys))
+        Print("Color key numbers by range: " .. OnOff(db.rangeKeys))
     elseif cmd == "art" then
         db.hideArt = (val ~= "on")
         Print("Bar art " .. (db.hideArt and "hidden" or "shown after /reload"))

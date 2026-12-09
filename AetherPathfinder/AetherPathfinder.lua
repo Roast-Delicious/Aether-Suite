@@ -2026,7 +2026,7 @@ local function OpenFilterMenu(owner)
         root:CreateButton("Show All", function() SetAll(true) end)
         root:CreateButton("Hide All", function() SetAll(false) end)
         root:CreateDivider()
-        root:CreateCheckbox("Show NPC types for other classes",
+        root:CreateCheckbox("Show NPCs my class doesn't use",
             function() return db.allTypes end,
             function() db.allTypes = not db.allTypes or nil; pinsDirty = true end)
         root:CreateCheckbox("NPCs you haven't met yet (built-in list)",
@@ -2365,6 +2365,29 @@ local function Slot(list, i)
     return t
 end
 
+-- This frame's view (set at the top of each layout), so the helpers below are
+-- made once, not 30 times a second (Dec 9 cleanup). One table: the file is
+-- near Lua's limit of 200 locals.
+local MV = { px = 0, py = 0, perYard = 1, round = true, limit = 0 }
+function MV.ToMini(wx, wy)
+    -- World x points north and world y points west.
+    local east, north = (MV.py - wy) * MV.perYard, (wx - MV.px) * MV.perYard
+    if MV.sin then east, north = east * MV.cos - north * MV.sin, east * MV.sin + north * MV.cos end
+    return east, north
+end
+function MV.Inside(east, north)
+    local limit = MV.limit
+    if MV.round then return east * east + north * north <= limit * limit end
+    return math.abs(east) <= limit and math.abs(north) <= limit
+end
+function MV.Place(pin, x, y)
+    pin:ClearAllPoints()
+    pin:SetPoint("CENTER", Minimap, "CENTER", x, y)
+end
+function MV.Lead(pin, x, y, tx, ty, onQuest) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1, onQuest) end
+MV.opt = { size = PIN_SIZE, inside = MV.Inside, wasMoved = miniMoved, minMove = MIN_MOVE,
+           gap = MOVE_GAP, spacing = MOVE_SPACING }
+
 local function LayoutMiniPins()
     miniUsed = 0
     if not db or not db.minimap or #nearby == 0 or not Minimap:IsVisible() or not Arrange then
@@ -2376,26 +2399,16 @@ local function LayoutMiniPins()
 
     local width = Minimap:GetWidth()
     local radius = width / 2
-    local perYard = width / MinimapDiameter()
-    local round = not (GetMinimapShape and GetMinimapShape() ~= "ROUND")
-    local limit = radius - PIN_SIZE / 2
-
-    local sin, cos
+    MV.px, MV.py = px, py
+    MV.perYard = width / MinimapDiameter()
+    MV.round = not (GetMinimapShape and GetMinimapShape() ~= "ROUND")
+    MV.limit = radius - PIN_SIZE / 2
+    MV.sin, MV.cos = nil, nil
     if GetCVar("rotateMinimap") == "1" then
         local facing = GetPlayerFacing and GetPlayerFacing()
         if not facing or IsSecret(facing) then HideMiniPins(1); return end
         -- The minimap turns so the way you face is up.
-        sin, cos = math.sin(-facing), math.cos(-facing)
-    end
-    local function ToMini(wx, wy)
-        -- World x points north and world y points west.
-        local east, north = (py - wy) * perYard, (wx - px) * perYard
-        if sin then east, north = east * cos - north * sin, east * sin + north * cos end
-        return east, north
-    end
-    local function Inside(east, north)
-        if round then return east * east + north * north <= limit * limit end
-        return math.abs(east) <= limit and math.abs(north) <= limit
+        MV.sin, MV.cos = math.sin(-facing), math.cos(-facing)
     end
 
     -- what to keep clear: your arrow (the center) and the quest markers
@@ -2403,7 +2416,7 @@ local function LayoutMiniPins()
     local o = Slot(miniObstacles, 1)
     o.x, o.y, o.r, o.kind, o.quest = 0, 0, ARROW_CLEAR, nil, nil
     for _, m in ipairs(questNear) do
-        local east, north = ToMini(m.wx, m.wy)
+        local east, north = MV.ToMini(m.wx, m.wy)
         if east * east + north * north <= radius * radius * 2 then
             no = no + 1
             o = Slot(miniObstacles, no)
@@ -2414,8 +2427,8 @@ local function LayoutMiniPins()
 
     local ni = 0
     for _, item in ipairs(nearby) do
-        local east, north = ToMini(item.wx, item.wy)
-        if Inside(east, north) then
+        local east, north = MV.ToMini(item.wx, item.wy)
+        if MV.Inside(east, north) then
             ni = ni + 1
             local it = Slot(miniItems, ni)
             it.npc, it.cat, it.key, it.x, it.y, it.mark = item.npc, item.cat, item.npc.id or item.npc.name, east, north, nil
@@ -2424,15 +2437,8 @@ local function LayoutMiniPins()
     for i = #miniItems, ni + 1, -1 do miniItems[i] = nil end
     if ni == 0 then HideMiniPins(1); return end
 
-    local groups, n = Arrange(miniItems, miniObstacles, { size = PIN_SIZE, inside = Inside, wasMoved = miniMoved, minMove = MIN_MOVE,
-                                  gap = MOVE_GAP, spacing = MOVE_SPACING })
-    miniUsed = DrawGroups(miniItems, miniObstacles, groups, n, GetMiniPin,
-        function(pin, x, y)
-            pin:ClearAllPoints()
-            pin:SetPoint("CENTER", Minimap, "CENTER", x, y)
-        end,
-        function(pin, x, y, tx, ty, onQuest) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1, onQuest) end,
-        miniMoved)
+    local groups, n = Arrange(miniItems, miniObstacles, MV.opt)
+    miniUsed = DrawGroups(miniItems, miniObstacles, groups, n, GetMiniPin, MV.Place, MV.Lead, miniMoved)
     HideMiniPins(miniUsed + 1)
 end
 

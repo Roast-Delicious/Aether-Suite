@@ -36,7 +36,7 @@ texts = [t for t in L.eval('ALLTEXT').values() if isinstance(t, str)]
 for t in ["More options (8)", "More options (4)", "More options (2)", "Size (2)",
           "Your route", "Class & profession quests", "Reports, memory, window dump, learned data"]:
     check(t in texts, "link shown: " + t)
-for gone in ["Panel strength in combat", "Macro names on buttons", "Dark edge around button icons", "Threat glow around portraits",
+for gone in ["Panel opacity in combat", "Macro names on buttons", "Icon border darkness", "Threat glow around portraits",
              "Sort Tracker Now", "Check Memory", "Play Mail Fly-In", "Sun or moon by the minimap"]:
     check(gone not in texts and L.eval('FIND(%r) == nil and CHECKBOX(%r) == nil' % (gone, gone)), "folded away: " + gone)
 print("   controls showing per tab:", counts)
@@ -57,7 +57,7 @@ L.execute('AetherHub_Toggle("ActionBar")')
 check(L.eval('LINK("bars") ~= nil'), "the link is a button")
 L.execute('local b = LINK("bars"); rawget(b,"OnClick")(b)')
 check(L.eval('AetherHubDB.open and AetherHubDB.open.bars') is True, "click: Action bars' fold is remembered open")
-check("Panel strength in combat" in L.eval('ALLTEXT').values() and "Fewer options" in L.eval('ALLTEXT').values(),
+check("Panel opacity in combat" in L.eval('ALLTEXT').values() and "Fewer options" in L.eval('ALLTEXT').values(),
       "click: the page is rebuilt with the extras and 'Fewer options'")
 L.execute('local b = LINK("bars"); rawget(b,"OnClick")(b)')
 check(not L.eval('AetherHubDB.open.bars'), "Fewer options folds it again")

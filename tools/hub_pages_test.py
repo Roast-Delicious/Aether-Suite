@@ -60,7 +60,7 @@ function CHECKBOX(label) for _,o in ipairs(FR) do local l = rawget(o,"label"); i
 function TOGGLE(label) local cb = CHECKBOX(label); if not cb then return false end; SENT={}; cb:SetChecked(not cb:GetChecked()); rawget(cb,"OnClick")(cb); return true end
 ''')
 texts = list(L.eval('ALLTEXT').values())
-for t in ["Your Character", "Action Bar Area", "Unit Frames", "Map & Waypoints", "Quests & Mobs", "Bags & Items", "Window Look", "Help & Debug"]:
+for t in ["Your Character", "Action Bar Area", "Unit Frames", "Map & Waypoints", "Quests & Mobs", "Bags & Items", "Windows & Minimap", "Help & Debug"]:
     check(t in texts, "tab: " + t)
 for t in ["Bars, Chat, Meter, Macros", "Coords, Pathfinder", "Ledger, Marks", "Pack, ItemID", "Skins, minimap"]:
     check(t in texts, "tab sub-line: " + t)
@@ -72,23 +72,23 @@ check(L.eval('FINDALL("Restore Defaults...")') == 6, "Restore Defaults... on the
 check("Appearance" not in texts and "GENERAL" not in texts and "ADDONS" not in texts, "old shared pages and sections are gone")
 # old names still open the right page
 L.execute('SlashCmdList.AETHERHUB("frames")'); check(L.eval('AetherHubDB.lastPage') == "Frames", "/hub frames -> Unit Frames")
-L.execute('AetherHub_Toggle("AetherSkins")'); check(L.eval('AetherHubDB.lastPage') == "Look", "old page name AetherSkins -> Window Look")
+L.execute('AetherHub_Toggle("AetherSkins")'); check(L.eval('AetherHubDB.lastPage') == "Look", "old page name AetherSkins -> Windows & Minimap")
 # Nov 30: the mail animations' switches and try-it buttons on Window Look
 lt = list(L.eval('ALLTEXT').values())
-for t in ["New mail flies in to the envelope", "Mail reminder glow every 20 minutes", "Play Mail Fly-In", "Play Mail Reminder"]:
-    check(t in lt, "Window Look or Help & Debug: " + t)
+for t in ["Animate new mail", "Mail reminder glow every 20 minutes", "Play Mail Fly-In", "Play Mail Reminder"]:
+    check(t in lt, "Windows & Minimap or Help & Debug: " + t)
 # new controls -> slash commands (each page opened first, so its controls read their values)
 PAGE_OF = {"AETHERFRAMES": "Frames", "AETHERLEDGER": "Quests", "AETHERPACK": "Bags"}
-for label, want in [("Target of target under the target frame", "AETHERFRAMES tot off"),
+for label, want in [("Show your target's target (needs a reload)", "AETHERFRAMES tot off"),
                     ("Class color behind players' portraits", "AETHERFRAMES classglow off"),
-                    ("Enemy target's glow in its level color", "AETHERFRAMES levelglow off"),
+                    ("Color an enemy's portrait glow by its level", "AETHERFRAMES levelglow off"),
                     ("Red flash when hit", "AETHERFRAMES hits off"),
                     ("Damage numbers", "AETHERFRAMES hitnumbers on"),
                     ("In combat, only your target and whoever has aggro stay solid", "AETHERFRAMES aggro off"),
                     ("Click a quest's icon in the tracker for directions", "AETHERLEDGER turnin off"),
                     ("Suggest your Hearthstone in directions", "AETHERLEDGER hearth off"),
                     ("Show tooltips beside the meter, not in the corner", "AETHERLEDGER tooltip"),
-                    ("Drop slot (puts an item in the first free space)", "AETHERPACK deposit off")]:
+                    ("Show a drop slot", "AETHERPACK deposit off")]:
     L.execute('AetherHub_Toggle(%r)' % PAGE_OF[want.split()[0]])
     hit = L.eval('TOGGLE(%r)' % label)
     check(hit and list(L.eval('SENT').values()) == [want], "switch '%s' -> %s" % (label, want))
@@ -105,8 +105,8 @@ for gone in ["Why These Quests?", "Fit Chat Now", "Save Quest Log to File", "Lin
 L.execute('AetherHub_Toggle("Quests")')
 check(L.eval('FIND("Open Your Character") ~= nil'), "Quests & Mobs: a button to Your Character for suggestions")
 L.execute('AetherHub_Toggle("ActionBar")')
-check("Panel strength in combat" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Never fade bars in combat") ~= nil'), "Action Bar Area: the fading under Action bars' More options")
-L.execute('CLICK("Free, Locked")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock off", "AETHERMETER lock"], "meter Place: Free, Locked -> undock + lock")
+check("Panel opacity in combat" in L.eval('ALLTEXT').values() and L.eval('CHECKBOX("Never fade bars in combat") ~= nil'), "Action Bar Area: the fading under Action bars' More options")
+L.execute('CLICK("Locked")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock off", "AETHERMETER lock"], "meter Place: Free, Locked -> undock + lock")
 L.execute('CLICK("Beside Bars")'); check(list(L.eval('SENT').values()) == ["AETHERMETER dock on"], "meter Place: Beside Bars -> dock")
 L.execute('AetherHub_Toggle("Frames")')
 L.execute('CLICK("Line Up Frames")'); check(list(L.eval('SENT').values()) == ["AETHERFRAMES lineup center"], "Line Up Frames lines up and centers")
@@ -145,8 +145,8 @@ L.execute('DEFAULTS_FOR("Quests & Mobs")')
 check(list(L.eval('SENT').values()) == ["AETHERLEDGER defaults", "AETHERMARKS defaults"], "Quests & Mobs Restore Defaults -> /ledger + /qm defaults")
 L.execute('DEFAULTS_FOR("Bags & Items")')
 check(list(L.eval('SENT').values()) == ["AETHERPACK defaults", "AETHERITEMID reset"], "Bags & Items Restore Defaults -> /pack defaults + /itemid reset")
-L.execute('DEFAULTS_FOR("Window Look")')
-check(list(L.eval('SENT').values()) == ["AETHERSKINS defaults"], "Window Look Restore Defaults -> /skins defaults")
+L.execute('DEFAULTS_FOR("Windows & Minimap")')
+check(list(L.eval('SENT').values()) == ["AETHERSKINS defaults"], "Windows & Minimap Restore Defaults -> /skins defaults")
 # footer
 L.execute('CLICK("Move Frames & Meter")')
 check(sorted(L.eval('SENT').values()) == sorted(["AETHERFRAMES unlock", "AETHERMETER unlock", "AETHERBARS xp unlock"]), "Unlock to Move unlocks frames, meter, XP bar")

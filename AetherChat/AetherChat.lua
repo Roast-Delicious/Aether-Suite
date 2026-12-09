@@ -708,7 +708,7 @@ SlashCmdList["AETHERCHAT"] = function(input)
         Print("Voice, channel and emote buttons: " .. (db.hideButtons and "hidden" or "shown"))
     elseif cmd == "edit" then
         db.slimEdit = (val ~= "off")
-        Print("Slim typing line: " .. OnOff(db.slimEdit) .. (db.slimEdit and "" or " (type /reload to restore Blizzard's)"))
+        Print("Slim typing line only while typing: " .. OnOff(db.slimEdit) .. (db.slimEdit and "" or " (type /reload to restore Blizzard's)"))
         if db.slimEdit then SetupEditBoxes() end
     elseif cmd == "copy" then
         if val == "on" or val == "off" then

@@ -7,6 +7,8 @@
 #                                    the medium strength, mock/talent_glow.py)
 #   arrow_head_{gold,blue,gray}.tga  3D arrowheads, bevel lit from the
 #                                    top-right like the gold accents
+#   (Dec 9: the shafts and the gold/gray heads are unused and were removed;
+#   arrow_head_gray stays as gen_arrow_flat.py's shape source.)
 #   arrow_shaft_{gold,blue,gray}.tga 3D shaft: the ridge runs across the
 #                                    texture's height (a Line's thickness)
 import sys, os, math, numpy as np, cv2

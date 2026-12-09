@@ -2515,7 +2515,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
     elseif cmd == "levelglow" then
         db.levelGlow = (val ~= "off")
         if frames.target and UnitExists("target") then UpdateInfo(frames.target) end
-        Print("Enemy target's glow in its level color: " .. OnOff(db.levelGlow))
+        Print("Color an enemy's portrait glow by its level: " .. OnOff(db.levelGlow))
     elseif cmd == "classglow" then
         db.classGlow = (val ~= "off")
         for _, f in pairs(frames) do if UnitExists(f.unit) then UpdateInfo(f) end end

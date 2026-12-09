@@ -122,20 +122,20 @@ non-zero OR prints a line starting with FAIL:
 
 Dec 9 09:20: 133/133 pass.
 
-## Where things stand (Dec 9, 09:40)
+## Where things stand (Dec 9, 14:05)
 
 Installed in the user's AddOns folder = main on GitHub:
-  AetherBars 1.17.2, AetherChat 1.1.2, AetherCoords 1.9.1,
-  AetherFrames 1.18.1, AetherHub 1.40.6, AetherItemID 1.3.0,
+  AetherBars 1.17.3, AetherChat 1.1.3, AetherCoords 1.9.1,
+  AetherFrames 1.18.2, AetherHub 1.41.0, AetherItemID 1.3.0,
   AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
-  AetherMeter 1.13.14, AetherPack 1.12.1, AetherPathfinder 1.18.3,
-  AetherSkins 1.23.2.
+  AetherMeter 1.13.15, AetherPack 1.12.2, AetherPathfinder 1.18.4,
+  AetherSkins 1.23.3.
 Every branch on GitHub is merged into main; nothing is waiting to ship.
 
 Queued for the next build: nothing.
 
 Waiting on the user (in game):
-- Pathfinder 1.18.3 move-aside: the Darkshire inn zoomed out and while
+- Pathfinder move-aside (1.18.3+): the Darkshire inn zoomed out and while
   zooming in (piles two icons clear, lines always visible), the pile
   count's legibility, Stormwind on the minimap and the world map.
 - AetherBars range-colored key numbers in combat (looked right in town).
@@ -5150,3 +5150,38 @@ changes).
 - RELEASE AetherPathfinder 1.18.3 (Dec 9 09:34 "your pick. we're a go"):
   pile count bubble 10.5 (was 7.6), number Fira Bold 8.5 (was 5.6)
   (BUBBLE, COUNT_FONT). moveaside_test +1. Suite 133/133. Installed.
+- Dec 9 13:35 USER (WoW down for maintenance): review all code and art for
+  efficiency, performance and size; assess the Hub's usability; "the
+  language some of the buttons/options descriptions in the hub use awkward
+  language. Let's try to communicate the way people speak". Review doc:
+  https://claude.ai/artifact/CrK5Wru69XXj2YZR7AqnzC ("Aether cleanup
+  review"). 13:42 "pick all, go".
+- RELEASE Dec 9 14:05 (cleanup): AetherHub 1.41.0, Bars 1.17.3, Chat
+  1.1.3, Frames 1.18.2, Meter 1.13.15, Pack 1.12.2, Pathfinder 1.18.4,
+  Skins 1.23.3.
+  * Art: 24 TGAs that had skipped tools/compress_tga.py compressed (2.2 MB
+    -> 0.2 MB, pixel-identical). Removed (nothing loads them):
+    arrow_head_gold, arrow_shaft_{blue,gold,gray}, aether_logo_small
+    (gen_minimap_a.py no longer writes it; minimap_a_test checks it's
+    gone). arrow_head_gray KEPT: gen_arrow_flat.py reads its shape.
+    FiraSans-Black.ttf removed (0.5 MB): Pack's drop-slot number is Bold
+    11.5 now. Fonts left: Regular, SemiBold, Bold.
+  * Hub wording (46, the doc's table): HUB LABEL PATTERN from now on:
+    on/off = what you get, a noun or "Show ..."; slider = what the number
+    sets ("... opacity ..."); choice = the question; button = verb first,
+    Title Case; tooltip = one or two plain sentences. Details (colors,
+    examples) live in tooltips, not labels. Settings that need a reload end
+    with " (needs a reload)" in the label, never in the tooltip. Page
+    "Window Look" -> "Windows & Minimap" (key "Look" unchanged). Quests &
+    Mobs info no longer mentions professions. Chat prints in Bars, Chat,
+    Frames and Pathfinder's map menu match the new labels. Tests updated
+    (hub_*, skins_hub, itemid_stats, minimap_a).
+  * Code: Meter checks its dock only while a window shows (right away when
+    one shows again); Hub's Reload button re-anchors only when its spot
+    changes; Skins' tab-label watcher sleeps when no watched tab is on
+    screen and wakes on a tab's OnShow; Pathfinder's minimap layout makes
+    its helpers once (one table MV: AetherPathfinder.lua is near Lua's
+    200-local limit, a 12-local version broke the tests).
+  * Not changed (review): armor art (37 MB) can't shrink without blurring;
+    data files and the update loops are fine.
+  * Suite 133/133.

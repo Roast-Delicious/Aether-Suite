@@ -1561,7 +1561,8 @@ local function BuildDeposit()
     local ng = Tex(d.num, "ARTWORK", 1, "dep_numglow", true, 0.55)
     ng:SetSize(28, 18); ng:SetPoint("CENTER")
     d.count = d.num:CreateFontString(nil, "OVERLAY")
-    if not AetherSetFont(d.count, "Black", 11) then d.count:SetFontObject("NumberFontNormal") end
+    -- Bold since Dec 9 (the Black weight was used only here: 0.5 MB for one number)
+    if not AetherSetFont(d.count, "Bold", 11.5) then d.count:SetFontObject("NumberFontNormal") end
     d.count:SetPoint("CENTER", 0, 0)
     d.count:SetTextColor(1, 0.69, 0)
     d.count:SetShadowColor(0, 0, 0, 0.65)

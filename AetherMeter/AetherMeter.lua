@@ -599,16 +599,21 @@ end
 -- Refresh 4 times a second while either window is visible.
 local heartbeat = CreateFrame("Frame")
 local sinceLast, sinceDock = 0, 0
+local wasShown = false
 heartbeat:SetScript("OnUpdate", function(_, elapsed)
+    -- the dock check only matters while a window shows (Dec 9 cleanup); the
+    -- moment one shows again it checks right away
+    local shown = mainWindow:IsShown() or hpsWindow:IsShown()
     sinceDock = sinceDock + elapsed
-    if sinceDock >= 0.5 then
+    if shown and (sinceDock >= 0.5 or not wasShown) then
         sinceDock = 0
         if ApplyDock and db then ApplyDock() end
     end
+    wasShown = shown
     sinceLast = sinceLast + elapsed
     if sinceLast >= 0.25 then
         sinceLast = 0
-        if mainWindow:IsShown() or hpsWindow:IsShown() then FetchLiveServerMetrics() end
+        if shown then FetchLiveServerMetrics() end
     end
 end)
 
