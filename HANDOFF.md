@@ -5189,3 +5189,10 @@ changes).
     match), the 6 removed files deleted there, and AetherDev.zip (70 MB)
     and AetherAddons.zip (16 MB) deleted from the AddOns folder (user
     approved "pick all"). Raw.lua untouched. AetherHub folder: 45 MB.
+- Dec 9 14:55 USER (tooltip on a Gnome mage, Pedri Kinho): "would be cool if
+  the tool tip used class colors for the class text". Mock
+  mock/tooltip_class_color.py: the class line ("Mage") in the game's class
+  color (C_ClassColor / RAID_CLASS_COLORS, same as AetherFrames' portrait
+  glow), players only. Close calls noted: Mage and Shaman blue vs the
+  Alliance line, Rogue pale yellow (the game's own; Frames already shows
+  it). Waiting for the user's pick and go (AetherSkins tooltip).
