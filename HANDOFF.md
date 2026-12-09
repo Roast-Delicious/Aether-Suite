@@ -4784,3 +4784,7 @@ changes).
     suggest switch describe plans.
   * Tests: ledger_plans_test (new, 24), ledger_planner_test (plan rows
     come before the class rows). Suite 127/127.
+- Dec 8 17:09 USER (QUEUED for the post-18:00 build, don't start
+  before): "We should not include dungeon quests in the quest
+  suggestion/assessment" -> leave dungeon quests out of the planner
+  (stops, plan options, levels-an-hour) and the zone suggestions.
