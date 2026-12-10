@@ -104,4 +104,13 @@ end
 ''')
 expect("crowd: nothing left on the arrow", L.eval('BAD'), 0)
 expect("crowd: the 12 around you pile up", len(L.eval('OUT[1].members')) >= 2, True)
+# Dec 10: what you need piles only with its own kind (kin); the rest piles together
+n = run('{ { x = 100, y = 100, key = 1, kin = "prof" }, { x = 102, y = 100, key = 2 }, { x = 101, y = 101, key = 3 } }', '{}')
+groups = sorted(len(L.eval('OUT[%d].members' % k)) for k in range(1, n + 1))
+expect("your tailoring trainer stays out of the other trainers' pile", (n, groups), (2, [1, 2]))
+n = run('{ { x = 100, y = 100, key = 1, kin = "auction" }, { x = 101, y = 100, key = 2, kin = "auction" }, { x = 100, y = 101, key = 3, kin = "bank" } }', '{}')
+groups = sorted(len(L.eval('OUT[%d].members' % k)) for k in range(1, n + 1))
+expect("auctioneers pile with each other, the banker on its own", (n, groups), (2, [1, 2]))
+moved = [L.eval('OUT[%d].moved' % k) for k in range(1, n + 1)]
+expect("...and the one that would hide the other steps aside", any(moved), True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

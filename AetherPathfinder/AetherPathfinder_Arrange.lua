@@ -33,7 +33,7 @@ local function NewGroup()
     local g = pool[used]
     if not g then g = { members = {} }; pool[used] = g end
     for k = #g.members, 1, -1 do g.members[k] = nil end
-    g.sx, g.sy, g.tx, g.ty, g.x, g.y, g.moved, g.key, g.solo = 0, 0, 0, 0, 0, 0, false, nil, nil
+    g.sx, g.sy, g.tx, g.ty, g.x, g.y, g.moved, g.key, g.solo, g.kin = 0, 0, 0, 0, 0, 0, false, nil, nil, nil
     return g
 end
 
@@ -78,14 +78,18 @@ function A.Arrange(items, obstacles, opt)
     for i = 1, #items do
         local it = items[i]
         local joined
+        -- kin (Dec 10): what you need (your trainers, flight master, bank...)
+        -- piles only with its own kind, e.g. three auctioneers; the rest
+        -- (kin nil) pile together
         for k = 1, (it.solo and 0 or n) do
             local g = groups[k]
-            if Dist2(it.x, it.y, g.tx, g.ty) < stack * stack then joined = g; break end
+            if g.kin == it.kin and Dist2(it.x, it.y, g.tx, g.ty) < stack * stack then joined = g; break end
         end
         if not joined or (joined.solo and not it.solo) then
             n = n + 1
             joined = NewGroup()
             joined.solo = it.solo
+            joined.kin = it.kin
             groups[n] = joined
         end
         local m = joined.members
@@ -116,7 +120,7 @@ function A.Arrange(items, obstacles, opt)
         end
         g.x, g.y = g.tx, g.ty
         g.ax, g.ay = nil, nil
-        if not hit and g.solo then
+        if not hit and (g.solo or g.kin) then
             -- a near pile opened up (Dec 9 18:44): an icon that mostly hides
             -- one already placed steps aside from it, with its own line
             for j = 1, nPlaced do

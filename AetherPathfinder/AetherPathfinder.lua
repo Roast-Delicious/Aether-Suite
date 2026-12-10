@@ -94,39 +94,39 @@ local CLASS_PET = {
 
 local CATEGORIES = {
     -- The two class filters follow the class chosen in the class dropdown.
-    { key = "mytrainer", label = "Class Trainer",    color = { 0.67, 0.83, 0.45 }, on = true },
-    { key = "classpet",  label = "Class Pet Trainer",color = { 0.40, 0.90, 0.70 }, on = true },
-    { key = "stable",  label = "Stable Master",      color = { 0.85, 0.60, 0.30 }, on = true,
+    { keep = true, key = "mytrainer", label = "Class Trainer",    color = { 0.67, 0.83, 0.45 }, on = true },
+    { keep = true, key = "classpet",  label = "Class Pet Trainer",color = { 0.40, 0.90, 0.70 }, on = true },
+    { keep = true, key = "stable",  label = "Stable Master",      color = { 0.85, 0.60, 0.30 }, on = true,
       words = { "stable master" } },
     { key = "general", label = "General Goods",      color = { 1.00, 0.69, 0.00 }, on = true,
       words = { "general goods", "general supplies", "general store", "general trade",
                 "trade goods", "trade supplies", "trade supplier", "tradesman" } },
-    { key = "ammo",    label = "Ammo / Bows / Guns", color = { 0.95, 0.45, 0.25 }, on = true,
+    { keep = true, key = "ammo",    label = "Ammo / Bows / Guns", color = { 0.95, 0.45, 0.25 }, on = true,
       words = { "bow", "gun", "arrow", "ammunition", "fletcher" } },
     -- Only the ones who teach a weapon your class can use that you haven't
     -- learned yet (WEAPON_MASTERS below), so they drop off as you learn.
-    { key = "weapons", label = "Weapon Masters",     color = { 0.80, 0.80, 0.90 }, on = true,
+    { keep = true, key = "weapons", label = "Weapon Masters",     color = { 0.80, 0.80, 0.90 }, on = true,
       words = { "weapon master" } },
     { key = "food",    label = "Food & Drink",       color = { 0.95, 0.75, 0.55 }, on = false,
       words = { "food", "drink", "baker", "butcher", "fruit", "cheese", "meat", "bartender", "barmaid" } },
-    { key = "inn",     label = "Innkeeper",          color = { 0.90, 0.45, 0.85 }, on = false,
+    { keep = true, key = "inn",     label = "Innkeeper",          color = { 0.90, 0.45, 0.85 }, on = false,
       words = { "innkeeper" } },
-    { key = "flight",  label = "Flight Master",      color = { 0, 0, 0 }, on = true,
+    { keep = true, key = "flight",  label = "Flight Master",      color = { 0, 0, 0 }, on = true,
       -- Black marker: a white ring keeps it visible, and its name in menus
       -- and tooltips is written in light gray so it can be read.
       ring = { 1, 1, 1 }, text = { 0.85, 0.85, 0.85 },
       words = { "flight master", "wind rider", "gryphon master", "hippogryph master", "bat handler" } },
-    { key = "mail",    label = "Mailbox",            color = { 0.30, 0.55, 1.00 }, on = true },
+    { keep = true, key = "mail",    label = "Mailbox",            color = { 0.30, 0.55, 1.00 }, on = true },
     { key = "repair",  label = "Repair",             color = { 0.75, 0.75, 0.80 }, on = false,
       words = { "armorer", "weapon merchant", "blacksmithing supplies" } },
     -- Your professions' trainers and supplies follow what this character has
     -- learned; the "All" pair shows everyone else's too.
-    { key = "prof",    label = "Your Profession Trainers", color = { 0.55, 0.55, 1.00 }, on = true },
+    { keep = true, key = "prof",    label = "Your Profession Trainers", color = { 0.55, 0.55, 1.00 }, on = true },
     { key = "profall", label = "All Profession Trainers",  color = { 0.55, 0.55, 1.00 }, on = false },
     { key = "class",   label = "Other Class Trainer",color = { 0.60, 0.60, 0.60 }, on = false },
-    { key = "bank",    label = "Banker",             color = { 1.00, 1.00, 1.00 }, on = false,
+    { keep = true, key = "bank",    label = "Banker",             color = { 1.00, 1.00, 1.00 }, on = false,
       words = { "banker" } },
-    { key = "auction", label = "Auctioneer",         color = { 0.90, 0.30, 0.30 }, on = false,
+    { keep = true, key = "auction", label = "Auctioneer",         color = { 0.90, 0.30, 0.30 }, on = false,
       words = { "auctioneer" } },
     { key = "battle",  label = "Battlemaster",       color = { 0.85, 0.20, 0.20 }, on = false,
       words = { "battlemaster" } },
@@ -137,8 +137,8 @@ local CATEGORIES = {
       words = { "barber" } },
     -- Where to fish for your Fishing skill (user, Dec 6): built-in spots
     -- for the skill range you're in, and pools you've come across.
-    { key = "fishing", label = "Fishing Spots",      color = { 0.30, 0.85, 0.95 }, on = true },
-    { key = "supplies",label = "Your Profession Supplies", color = { 0.45, 0.85, 0.95 }, on = true,
+    { keep = true, key = "fishing", label = "Fishing Spots",      color = { 0.30, 0.85, 0.95 }, on = true },
+    { keep = true, key = "supplies",label = "Your Profession Supplies", color = { 0.45, 0.85, 0.95 }, on = true,
       words = { "supplies", "supplier", "reagent" } },
     { key = "supplyall", label = "All Supplies & Reagents", color = { 0.45, 0.85, 0.95 }, on = false },
 }
@@ -152,6 +152,9 @@ local CATEGORIES = {
 -- profession trainers and supplies, weapon masters), and change by
 -- themselves when you learn or drop a profession. The rest (flight masters,
 -- mailboxes...) start from your last choice on any character.
+-- keep = true (user, Dec 10: "only stack non-essential services"): your
+-- character's types (the Auto ones) and the everyday services never go in a
+-- pile with other marks, only with their own kind (three auctioneers).
 local AUTO_KEYS = { mytrainer = true, classpet = true, stable = true, ammo = true,
                     weapons = true, prof = true, supplies = true, fishing = true }
 local STABLE_CLASSES = { HUNTER = true }
@@ -1974,7 +1977,7 @@ local function LayoutPins()
         ForEachOnMap(mapID, function(npc)
             local cat = npc.x and MainCategory(npc)
             if cat then
-                worldItems[#worldItems + 1] = { npc = npc, cat = cat, key = npc.id or npc.name,
+                worldItems[#worldItems + 1] = { npc = npc, cat = cat, key = npc.id or npc.name, kin = cat.keep and cat.key or nil,
                     x = npc.x * w / worldScale, y = npc.y * h / worldScale }
             end
         end)
@@ -2451,6 +2454,7 @@ local function LayoutMiniPins()
             local it = Slot(miniItems, ni)
             it.npc, it.cat, it.key, it.x, it.y, it.mark = item.npc, item.cat, item.npc.id or item.npc.name, east, north, nil
             it.solo = (east * east + north * north) < (OPEN_YARDS * MV.perYard) ^ 2
+            it.kin = item.cat.keep and item.cat.key or nil
         end
     end
     for i = #miniItems, ni + 1, -1 do miniItems[i] = nil end
