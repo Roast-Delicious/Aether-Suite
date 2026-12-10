@@ -21,7 +21,7 @@ local abs = math.abs
 -- Icons whose centers are closer than this (a share of an icon) count as
 -- a stack. 1.0 = any overlap at all (user, Dec 9 09:07: no half-covered
 -- icons left over).
-A.STACK_SHARE = 1.0
+A.STACK_SHARE = 0.75   -- Dec 9 18:44: only icons that mostly hide each other
 -- Search: directions tried, nearest to "straight away" first, in steps.
 local TURNS = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 }
 local MAX_STEPS = 24            -- up to six icons away
@@ -33,7 +33,7 @@ local function NewGroup()
     local g = pool[used]
     if not g then g = { members = {} }; pool[used] = g end
     for k = #g.members, 1, -1 do g.members[k] = nil end
-    g.sx, g.sy, g.tx, g.ty, g.x, g.y, g.moved, g.key = 0, 0, 0, 0, 0, 0, false, nil
+    g.sx, g.sy, g.tx, g.ty, g.x, g.y, g.moved, g.key, g.solo = 0, 0, 0, 0, 0, 0, false, nil, nil
     return g
 end
 
@@ -78,13 +78,14 @@ function A.Arrange(items, obstacles, opt)
     for i = 1, #items do
         local it = items[i]
         local joined
-        for k = 1, n do
+        for k = 1, (it.solo and 0 or n) do
             local g = groups[k]
             if Dist2(it.x, it.y, g.tx, g.ty) < stack * stack then joined = g; break end
         end
-        if not joined then
+        if not joined or (joined.solo and not it.solo) then
             n = n + 1
             joined = NewGroup()
+            joined.solo = it.solo
             groups[n] = joined
         end
         local m = joined.members
@@ -114,6 +115,15 @@ function A.Arrange(items, obstacles, opt)
             if Dist2(g.tx, g.ty, o.x, o.y) < r * r then hit = true; break end
         end
         g.x, g.y = g.tx, g.ty
+        g.ax, g.ay = nil, nil
+        if not hit and g.solo then
+            -- a near pile opened up (Dec 9 18:44): an icon that mostly hides
+            -- one already placed steps aside from it, with its own line
+            for j = 1, nPlaced do
+                local p = placed[j]
+                if Dist2(g.tx, g.ty, p.tx, p.ty) < stack * stack then hit = true; g.ax, g.ay = p.tx, p.ty; break end
+            end
+        end
         if hit then
             nb = nb + 1; blocked[nb] = g
         else
@@ -138,6 +148,10 @@ function A.Arrange(items, obstacles, opt)
                     ax, ay = ax + (g.tx - o.x) / d, ay + (g.ty - o.y) / d
                 end
             end
+        end
+        if g.ax and abs(ax) < 0.01 and abs(ay) < 0.01 then
+            local d = math.sqrt(Dist2(g.tx, g.ty, g.ax, g.ay))
+            if d > 0.01 then ax, ay = (g.tx - g.ax) / d, (g.ty - g.ay) / d end
         end
         if abs(ax) < 0.01 and abs(ay) < 0.01 then ax, ay = -0.7071, 0.7071 end
         local base = atan2(ay, ax)

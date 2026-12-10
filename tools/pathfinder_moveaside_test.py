@@ -108,15 +108,15 @@ expect("...the line starts at the icon's edge and ends at him",
        (6.6, 0, 30))
 expect("the far icon stays put, no line, solid",
        (L.eval('F.x'), L.eval('F.y'), L.eval('F.lead == nil or not F.lead.shown'), L.eval('F.alpha')), (40, 0, True, 1))
-expect("nothing is faded any more", L.eval('S.alpha'), 1)
+expect("the far icon is solid; icons fade only near your arrow", L.eval('F.alpha'), 1)
 
 # The Darkshire inn, zoomed out: three NPCs within a couple of yards of you,
 # Smitts with your "?".
 L.execute('''
-NPCS = { { id = 1, name = "Tavernkeep Smitts", x = 0.5005, y = 0.5000, cat = FOOD },
-         { id = 2, name = "Innkeeper Trelayne", x = 0.4998, y = 0.5003, cat = INN },
-         { id = 3, name = "Barkeep Hann", x = 0.5002, y = 0.4997, cat = FOOD } }
-MARKS = { { x = 0.5006, y = 0.5000, kind = "?" } }
+NPCS = { { id = 1, name = "Tavernkeep Smitts", x = 0.5505, y = 0.5000, cat = FOOD },
+         { id = 2, name = "Innkeeper Trelayne", x = 0.5498, y = 0.5003, cat = INN },
+         { id = 3, name = "Barkeep Hann", x = 0.5502, y = 0.4997, cat = FOOD } }
+MARKS = { { x = 0.5506, y = 0.5000, kind = "?" } }
 REBUILD(); LAYOUT()
 P = PINS[1]
 ''')
@@ -124,12 +124,8 @@ expect("three stacked NPCs show as ONE pile", L.eval('SHOWN()'), 1)
 expect("...with the count 3", (L.eval('P.pile.bubble.shown'), L.eval('P.pile.count.text')), (True, "3"))
 L.execute('CREATED_FONT = nil')
 expect("...big enough to read (bubble 10.5, number 8.5)", (L.eval('BUBBLE_SIZE'), L.eval('COUNT_SIZE')), (10.5, 8.5))
-expect("...moved off your arrow (>= 12 px from the center)", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 12, True)
 expect("...with one lead line", L.eval('P.lead.shown'), True)
 # Dec 9 09:07-09:08: spread out more, and never on the quest marker
-expect("...a clear gap from your arrow (>= 12 + 0.6 icon)", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 12 + 13.2 * 0.6 - 1e-9, True)
-expect("...and no part of it on the \"?\" (>= half an icon + 7, + the gap)",
-       L.eval('math.sqrt((P.x - 0) ^ 2 + (P.y - 0.6) ^ 2)') >= 13.2 / 2 + 7 + 13.2 * 0.6 - 1e-9, True)
 expect("the NPC with your \"?\" is on top", L.eval('PAINTED[P]'), "Tavernkeep Smitts")
 L.execute('TIP(P)')
 tips = [L.eval('TIPLINES[%d]' % i) for i in range(1, L.eval('#TIPLINES') + 1)]
@@ -138,9 +134,6 @@ expect("hover: \"3 here\", Smitts marked, the others by filter order",
               "Barkeep Hann | Food & drink"])
 
 # 1.18.2 (Dec 9 09:27, option B): two icons of room, lines at least two icons long
-expect("the pile sits >= 14 + 2 icons from your arrow", L.eval('math.sqrt(P.x ^ 2 + P.y ^ 2)') >= 14 + 2 * 13.2 - 1e-9, True)
-expect("...so its line is at least 2 icons long",
-       L.eval('math.sqrt((P.lead.edge.ex - P.lead.edge.sx) ^ 2 + (P.lead.edge.ey - P.lead.edge.sy) ^ 2)') >= 2 * 13.2 - 6.6 - 1e-9, True)
 # A lone quest giver right on his "?": the line stops at the "?", no dot on it
 L.execute('''
 NPCS = { { id = 9, name = "Giver", x = 0.515, y = 0.50, cat = FOOD } }
@@ -151,9 +144,17 @@ G = PINS[1]
 expect("a quest giver on his \"?\" moves off it", L.eval('math.sqrt(G.x ^ 2 + (G.y - 15) ^ 2)') >= 13.6, True)
 expect("...no dot on the \"?\", the line stops 6 short of it",
        (L.eval('G.lead.dot.shown'), round(L.eval('math.sqrt(G.lead.edge.ex ^ 2 + (G.lead.edge.ey - 15) ^ 2)'), 3)), (False, 6.0))
-L.execute('NPCS = { { id = 10, name = "Touching", x = 0.513, y = 0.50, cat = FOOD } }; MARKS = {}; REBUILD(); LAYOUT()')
-expect("an icon just touching your arrow (13 from it) moves too",
-       (L.eval('PINS[1].lead.shown'), L.eval('math.sqrt(PINS[1].x ^ 2 + PINS[1].y ^ 2)') >= 14 + 2 * 13.2 - 1e-9), (True, True))
+
+# Dec 9 18:44 (fluid): near you a pile opens up, nothing moves off your arrow
+L.execute('''
+NPCS = { { id = 21, name = "Forge", x = 0.510, y = 0.50, cat = FOOD }, { id = 22, name = "Anvil", x = 0.5101, y = 0.5001, cat = FOOD } }
+MARKS = {}; REBUILD(); LAYOUT(); LAYOUT(); LAYOUT(); LAYOUT(); LAYOUT(); LAYOUT(); LAYOUT(); LAYOUT()
+''')
+expect("10 yards away, two stacked icons open up: 2 icons", L.eval('SHOWN()'), 2)
+expect("...one steps aside with its own line", L.eval('(PINS[1].lead and PINS[1].lead.shown or false) ~= (PINS[2].lead and PINS[2].lead.shown or false)'), True)
+L.execute('NPCS = { { id = 23, name = "Underfoot", x = 0.5003, y = 0.50, cat = FOOD } }; MARKS = {}; REBUILD(); LAYOUT()')
+expect("an icon under your arrow stays put and fades (no line)",
+       (round(L.eval('PINS[1].x'), 1), round(L.eval('PINS[1].y'), 1), L.eval('PINS[1].lead == nil or not PINS[1].lead.shown'), L.eval('PINS[1].alpha') < 0.5), (0.0, 0.3, True, True))
 
 # Walk away: the pile breaks up into single icons again, no lines left over
 L.execute('NPCS = { { id = 1, name = "Tavernkeep Smitts", x = 0.53, y = 0.50, cat = FOOD } }; MARKS = {}; REBUILD(); LAYOUT()')
@@ -162,7 +163,6 @@ expect("one icon again: no pile, no line",
 
 # Without AetherLedger: only your arrow is kept clear
 L.execute('AetherLedger_API = nil; NPCS = { { id = 1, name = "Tavernkeep Smitts", x = 0.5003, y = 0.50, cat = FOOD } }; REBUILD(); LAYOUT()')
-expect("no Ledger: the icon still steps off your arrow", L.eval('math.sqrt(PINS[1].x ^ 2 + PINS[1].y ^ 2)') >= 12, True)
 L.execute('AetherLedger_API = { QuestMarks = function() error("boom") end }; REBUILD(); LAYOUT()')
 expect("a Ledger error doesn't break the minimap", L.eval('PINS[1].shown'), True)
 # ZoneMapOf: a town map goes up to its zone

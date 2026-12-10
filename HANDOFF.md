@@ -128,7 +128,7 @@ Installed in the user's AddOns folder = main on GitHub:
   AetherBars 1.17.3, AetherChat 1.1.3, AetherCoords 1.9.1,
   AetherFrames 1.18.2, AetherHub 1.41.0, AetherItemID 1.3.0,
   AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
-  AetherMeter 1.13.15, AetherPack 1.12.2, AetherPathfinder 1.18.4,
+  AetherMeter 1.13.15, AetherPack 1.12.2, AetherPathfinder 1.19.0,
   AetherSkins 1.23.4.
 Every branch on GitHub is merged into main; nothing is waiting to ship.
 
@@ -5225,3 +5225,14 @@ changes).
   piles only at 3/4 overlap and OPEN into a small ring with short lines
   when within ~30 of you; every move/fade eases (~0.2 s). Waiting for the
   user's pick and go.
+- RELEASE AetherPathfinder 1.19.0 (Dec 9 18:44 "fluid is better. go"):
+  your arrow is no obstacle anymore (ARROW_CLEAR gone); ArrowFade(dx, dy)
+  fades icons near it (0.35..1 over 4..20 units), minimap and world map.
+  MOVE_GAP 2, MOVE_SPACING 3, MIN_MOVE PIN/2+3.5 (quest markers only, a
+  fixed spot beside the marker). Arrange: STACK_SHARE 0.75; items with
+  .solo never pile, and a solo icon that mostly hides one already placed
+  steps aside from it with its own line (a near pile "opens"). Minimap:
+  items within OPEN_YARDS 30 are solo; pins glide (GLIDE 0.3 per frame,
+  a pin showing someone new jumps). DrawGroups(..., alphaOf, fadeAt,
+  glide). NOT BUILT (budget): world map piles opening on hover (the hover
+  list shows them). Tests updated. Suite 133/133. Installed.

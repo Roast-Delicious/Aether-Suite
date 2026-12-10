@@ -1782,10 +1782,19 @@ end
 -- mock/minimap_spread.py: moved icons keep two icons of room and their
 -- lines are at least two icons long, at every zoom.
 local QUEST_CLEAR = PIN_SIZE / 2 + 7  -- no part of an icon on a quest marker (~14 wide)
-local ARROW_CLEAR = 14                -- icons just touching your arrow move too
-local MOVE_GAP = PIN_SIZE * 2         -- a moved icon keeps this much more room
-local MOVE_SPACING = 5                -- and some air between it and other icons
-local MIN_MOVE = PIN_SIZE * 2.5       -- so its line is always long enough to see
+-- 18:36-18:44 ("fluid"): your arrow no longer pushes icons (it always moves,
+-- so they jumped and their lines followed you); icons near it fade instead.
+-- Quest markers stand still, so an icon steps aside once to a fixed spot
+-- beside one. Near you (minimap) a pile opens up. Minimap icons glide.
+local MOVE_GAP = 2                    -- a moved icon keeps this much more room
+local MOVE_SPACING = 3                -- and a little air between it and other icons
+local MIN_MOVE = PIN_SIZE / 2 + 3.5   -- just past its own dot, so the line shows
+local OPEN_YARDS = 30                 -- a pile this near you opens up (minimap)
+local GLIDE = 0.3                     -- share of the way a minimap icon moves per frame
+local function ArrowFade(dx, dy)       -- icons under your arrow fade, never move
+    local d = math.sqrt(dx * dx + dy * dy)
+    return math.max(0.35, math.min(1, (d - 4) / 16))
+end
 local QUEST_SPOT = 5                  -- an NPC this near a quest marker is "on" it
 local Arrange = AetherPathfinder_Arrange and AetherPathfinder_Arrange.Arrange
 
@@ -1837,7 +1846,7 @@ end
 -- Draws the arranged groups on a set of pins. getPin(i) gives the i-th pin;
 -- place(pin, x, y) puts it; lead(pin, x, y, tx, ty) draws its line.
 -- Returns how many pins it used. wasMoved is refilled for the next pass.
-local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasMoved, alphaOf)
+local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasMoved, alphaOf, fadeAt, glide)
     for k in pairs(wasMoved) do wasMoved[k] = nil end
     MarkItems(items, obstacles)
     for k = 1, n do
@@ -1860,7 +1869,16 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
             SetBlinking(pin, alert)
         end
         SetPile(pin, #list)
-        place(pin, g.x, g.y)
+        local x, y = g.x, g.y
+        if glide then
+            -- glide toward the spot; a pin showing someone new jumps there
+            local key = top.key
+            if pin.glideKey == key and pin.gx then
+                x, y = pin.gx + (x - pin.gx) * glide, pin.gy + (y - pin.gy) * glide
+            end
+            pin.glideKey, pin.gx, pin.gy = key, x, y
+        end
+        place(pin, x, y)
         if g.moved then
             -- a quest giver: the "?" (or "!") marks the spot, so no dot on it
             local onQuest = false
@@ -1870,12 +1888,12 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
                     if dx * dx + dy * dy < QUEST_SPOT * QUEST_SPOT then onQuest = true; break end
                 end
             end
-            lead(pin, g.x, g.y, g.tx, g.ty, onQuest)
+            lead(pin, x, y, g.tx, g.ty, onQuest)
             if g.key ~= nil then wasMoved[g.key] = true end
         else
             HideLead(pin)
         end
-        pin:SetAlpha(alphaOf and alphaOf(list) or 1)
+        pin:SetAlpha((alphaOf and alphaOf(list) or 1) * (fadeAt and fadeAt(x, y) or 1))
         pin:Show()
     end
     return n
@@ -1919,10 +1937,11 @@ local function ArrangeWorld()
     end
     local mapID = mapFrame:GetMapID()
     for _, m in ipairs(LedgerMarks(mapID) or {}) do Add(m.x * W, m.y * H, QUEST_CLEAR, m.kind, true) end
+    local ax, ay
     local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
     if pos and not IsSecret(pos.x) then
         local px, py = pos:GetXY()
-        if px and not (px == 0 and py == 0) then Add(px * W, py * H, ARROW_CLEAR) end
+        if px and not (px == 0 and py == 0) then ax, ay = px * W, py * H end
     end
     local half = PIN_SIZE / 2
     local level = PinLevel()
@@ -1942,7 +1961,7 @@ local function ArrangeWorld()
             pin:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
         end,
         function(pin, x, y, tx, ty, onQuest) ShowLead(pin, canvas, "TOPLEFT", x, -y, tx, -ty, scale, onQuest) end,
-        worldMoved, WorldAlpha)
+        worldMoved, WorldAlpha, ax and function(x, y) return ArrowFade(x - ax, y - ay) end)
     for i = usedPins + 1, #pins do SetBlinking(pins[i], false); HideLead(pins[i]); pins[i]:Hide() end
 end
 
@@ -2412,9 +2431,8 @@ local function LayoutMiniPins()
     end
 
     -- what to keep clear: your arrow (the center) and the quest markers
-    local no = 1
-    local o = Slot(miniObstacles, 1)
-    o.x, o.y, o.r, o.kind, o.quest = 0, 0, ARROW_CLEAR, nil, nil
+    local no = 0
+    local o
     for _, m in ipairs(questNear) do
         local east, north = MV.ToMini(m.wx, m.wy)
         if east * east + north * north <= radius * radius * 2 then
@@ -2432,13 +2450,15 @@ local function LayoutMiniPins()
             ni = ni + 1
             local it = Slot(miniItems, ni)
             it.npc, it.cat, it.key, it.x, it.y, it.mark = item.npc, item.cat, item.npc.id or item.npc.name, east, north, nil
+            it.solo = (east * east + north * north) < (OPEN_YARDS * MV.perYard) ^ 2
         end
     end
     for i = #miniItems, ni + 1, -1 do miniItems[i] = nil end
     if ni == 0 then HideMiniPins(1); return end
 
     local groups, n = Arrange(miniItems, miniObstacles, MV.opt)
-    miniUsed = DrawGroups(miniItems, miniObstacles, groups, n, GetMiniPin, MV.Place, MV.Lead, miniMoved)
+    miniUsed = DrawGroups(miniItems, miniObstacles, groups, n, GetMiniPin, MV.Place, MV.Lead, miniMoved,
+        nil, ArrowFade, GLIDE)
     HideMiniPins(miniUsed + 1)
 end
 

@@ -121,7 +121,7 @@ LAYOUT()
 for i = 1, usedPins do local p = pins[i]; if p.pile and p.pile.bubble.shown then P = p end end
 ''')
 expect("two stacked icons on your arrow: one pile of 2, plus the far one", (L.eval('usedPins'), L.eval('P.pile.count.text')), (2, "2"))
-expect("...the pile clears your arrow", L.eval('math.sqrt((P.x - 200) ^ 2 + (-P.y - 160) ^ 2)') >= 12, True)
+expect("...the pile stays on its spot under your arrow and fades (Dec 9 18:44)", (L.eval('P.lead == nil or not P.lead.shown'), L.eval('P.alpha') < 0.5), (True, True))
 expect("...and shows at the map's zoom (scale 1)", L.eval('P.lead.scale'), 1)
 L.execute('''
 GetCanvasScale = function() return 2 end
@@ -129,7 +129,6 @@ CHILDREN = { QUESTPIN(0.9, 0.9) }
 LAYOUT()
 for i = 1, usedPins do local p = pins[i]; if p.pile and p.pile.bubble.shown then P = p end end
 ''')
-expect("zoomed in 2x: icons and lines at half scale, still clear of your arrow",
-       (L.eval('P.scale'), L.eval('P.lead.scale'), L.eval('math.sqrt((P.x - 400) ^ 2 + (-P.y - 320) ^ 2)') >= 12), (0.5, 0.5, True))
+expect("zoomed in 2x: icons at half scale", L.eval('P.scale'), 0.5)
 expect("pins sit just under the map's quest pins", L.eval('P.level') < 50, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

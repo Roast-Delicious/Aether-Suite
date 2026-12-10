@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (15:05)
+Last updated: December 9, 2026 (18:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -427,22 +427,19 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     so on), your class's crest for class trainers, and the
     profession's icon for profession trainers. If WoW is missing an
     icon, that marker is a plain colored dot instead.
-  - Quest markers ("!", "?" and objectives) and your arrow win over
-    these icons. On the world map and the minimap, an NPC icon that
-    would sit on (or touch) a quest marker or your arrow moves well
-    clear of it, about two icons away, and a thin navy line with a
-    blue edge runs back to a blue dot where the NPC really stands. For
-    a quest giver the line stops at the "?" or "!", which marks the
-    spot. With
+  - Quest markers ("!", "?" and objectives) win over these icons. On the
+    world map and the minimap, an NPC icon that would sit on a quest
+    marker steps aside to a spot right beside it, and a thin navy line
+    with a blue edge runs back to a blue dot where the NPC really
+    stands (for a quest giver the line stops at the marker). With
     AetherLedger, the "!" of quests you can take and the "?" of
-    finished ones count too (the minimap's own quest markers can't be
-    read by addons, so there AetherLedger's list is what the icons
-    keep clear of).
-  - Icons that touch each other become one pile: the top NPC's
-    icon with two blue rings behind it and a small count, such as 3.
-    The pile moves aside the same way, with one line. Hover it for
-    everyone in it; the NPC with your "?" or "!" is on top and marked.
-    Zoom the minimap in and a pile splits back into single icons.
+    finished ones count too. Icons under your arrow fade softly as you
+    pass; they never move. On the minimap, icons glide when they move.
+  - Icons that mostly hide each other become one pile: the top NPC's
+    icon with two blue rings behind it and a count, such as 3. Hover it
+    for everyone in it; the NPC with your "?" or "!" is on top and
+    marked. On the minimap, a pile within about 30 yards of you opens
+    up so you can see each NPC.
   - Class trainers follow your character's class. The class pet trainer
     is the Pet Trainer for hunters, Demon Trainer for warlocks and
     Portal Trainer for mages.
