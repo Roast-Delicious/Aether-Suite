@@ -597,7 +597,7 @@ ZP.Show = function(list, at, lvl)
             f:Hide()
             -- Your pick is also your plan: directions and quest stops follow it.
             if r and AetherLedger_API and AetherLedger_API.PickPlan then pcall(AetherLedger_API.PickPlan, r.zone) end
-            if not r then print(PREFIX .. "no zone picked. Type /ledger zones to bring the window back.") end
+            if not r then print(PREFIX .. "no zone picked. Type /ledger pick to bring the window back.") end
             ApplySoon(0.1)
         end)
         b:Show()
@@ -607,7 +607,7 @@ ZP.Show = function(list, at, lvl)
     f:Show()
 end
 
--- /ledger zones: bring the window back (user, Dec 9: in case it's closed by
+-- /ledger pick: bring the window back (user, Dec 9: in case it's closed by
 -- accident, or you want a different zone).
 function AetherLedger_ZonePick()
     ZP.at, ZP.level, ZP.zone, ZP.asking = nil, nil, nil, nil

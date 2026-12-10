@@ -95,7 +95,7 @@ L.execute('CD = 1500; AetherLedger_Travel.Stop(); AetherLedger_Travel.Start(%s)'
 expect("on cooldown: still two tabs", bool(tabs()), True)
 expect("...normal route first (faster counting the wait)", row(1).startswith("Go to Ann"), True)
 expect("...the tab says how long", L.eval(W + '.tabHearth.time.text'), "about 1 min  ready in 25")
-expect("...walk tab time", L.eval(W + '.tabWalk.time.text'), "about 8 min")
+expect("...walk tab time", L.eval(W + '.tabWalk.time.text'), "about 11 min")  # flights now 1.4x the straight line (Dec 10)
 # pick the Hearthstone tab
 L.execute('AetherLedger_Travel.Choose("hearth")')
 expect("picked Hearthstone: its route", row(1), "Use your Hearthstone: Duskhaven")

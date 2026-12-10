@@ -68,7 +68,7 @@ expect("at the Stormwind flight master -> Darkshore: Harbor boat, no flight to W
 expect("... and no flight at all on the way", [x for x in s if x.startswith("fly")], [])
 s = plan((1453, 0.71, 0.72), (1437, 0.5, 0.5))
 expect("Stormwind -> deep in Wetlands: still flies (long trip, known path)", [x.split(":")[0] + ":" + x.split(":")[1] for x in s if x.startswith("fly")],
-       ["fly: Fly to Wetlands (Shellei Brondir)"])
+       ["fly: Fly to Wetlands (Shellei Brondir), about 5 min in the air (estimate)"])
 s = plan((1453, 0.71, 0.72), (1453, 0.40, 0.70))
 expect("short walk across Stormwind: walk, no flight", [x.split(":")[0] for x in s], ["walk"])
 # Nov 29 (user): from Auberdine, Ratchet known: flying there wins for a spot
@@ -79,9 +79,19 @@ L.execute('''AetherPathfinder_API = { FlightMasters = function() return {
 } end }''')
 s = plan((1439, 0.33, 0.42), (1413, 0.55, 0.6))
 expect("Auberdine -> Barrens spot 2,000 yd from Ratchet (9,200 from Auberdine): fly to Ratchet",
-       [x.split(":")[0] + ":" + x.split(":")[1] for x in s if x.startswith("fly")], ["fly: Fly to The Barrens (Bragok)"])
+       [x.split(":")[0] + ":" + x.split(":")[1] for x in s if x.startswith("fly")], ["fly: Fly to The Barrens (Bragok), about 9 min in the air (estimate)"])
 s = plan((1439, 0.33, 0.42), (1413, 0.12, 0.85))
 expect("Auberdine -> spot 5,300 yd away, 4,500 from Ratchet: walking is still faster", [x.split(":")[0] for x in s], ["walk"])
+# Dec 10 (user screenshot): Trade District -> Lago Blackwrench (Ironforge 48, 9)
+# with Ironforge's flight master known: take the tram, don't fly.
+L.execute('''AetherPathfinder_API = { FlightMasters = function() return {
+  { name = "Dungar Longdrink", map = 1453, x = 0.71, y = 0.72, known = true },
+  { name = "Gryth Thurden", map = 1426, x = 0.55, y = 0.34, known = true },
+} end }''')
+s = plan((1453, 0.645, 0.74), (1426, 0.55, 0.33))
+print("   ", s)
+expect("Trade District -> Ironforge: the Deeprun Tram, no flight", ([x for x in s if x.startswith("ride")], [x for x in s if x.startswith("fly")]),
+       (["ride: Take the tram to Ironforge"], []))
 L.execute('AetherPathfinder_API = nil')
 L.execute('FACTION = "Horde"')
 s = plan((1453, 0.5, 0.5), (1439, 0.4, 0.5))

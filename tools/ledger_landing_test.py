@@ -9,14 +9,14 @@ part = src[src.index('local function Dist('):src.index('local DIRS')] + src[src.
 L = lupa.LuaRuntime(unpack_returned_tuples=True)
 L.execute('''
 GroundSpeed = function() return 7 end
-WALK_DETOUR, FLY_SPEED, TAXI_SECONDS, FLY_RATIO = 1.3, 25, 20, 0.95
+WALK_DETOUR, FLY_SPEED, TAXI_SECONDS, FLY_RATIO, FLY_DETOUR = 1.3, 25, 20, 0.95, 1.4
 RUNS = {}   -- [flight master or "start"] = yards on foot along the crossings; else straight
 ''' + part + '''
 RunYards = function(a, am, b, bm)
     for k, v in pairs(RUNS) do if k.w == a then return v end end
     return Dist(a, b)
 end
-LANDING = Landing; LANDLEG = LandLeg
+LANDING = Landing; LANDLEG = LandLeg; FLIGHTTIME = FlightTime
 ''')
 ok = True
 def expect(label, got, want):
@@ -54,4 +54,12 @@ t, fs, toFs, ft, alt, run = L.eval('LANDLEG({ inst = 0, x = 3000, y = 10 }, LARS
 expect("from Stormwind's flight master: fly, landing Sentinel Hill", (fs.name, ft.name), ("Dungar", "Thor"))
 r = L.eval('LANDLEG({ inst = 0, x = 0, y = -600 }, LARS, { SW, SH, DS }, 1431, 1431)')
 expect("already 100 yd from Lars: just run", r if not isinstance(r, tuple) else r[1], r if not isinstance(r, tuple) else None)
+# Flight times (Dec 10): straight line x1.4 until you've flown it, then the timed one
+L.execute('AetherLedgerDB = nil')
+t, learned = L.eval('FLIGHTTIME(SW, SH)')
+expect("an untaken flight is an estimate: straight line x1.4 plus take-off", (round(t), learned), (round(20 + 3026.5 * 1.4 / 25), False))
+L.execute('AetherLedgerDB = { flightTimes = { ["Dungar>Thor"] = 170 } }')
+expect("a flight you've taken uses its timed seconds", tuple(L.eval('FLIGHTTIME(SW, SH)')), (170, True))
+expect("...in that direction only", L.eval('select(2, FLIGHTTIME(SH, SW))'), False)
+
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

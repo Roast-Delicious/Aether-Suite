@@ -722,7 +722,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     zone's quests to show, busiest first, or "Not now". Until you
     pick, only quests you hand in here and ones you track yourself
     stay. Your pick holds until you change zone or level up. Closed
-    it by accident? Type /ledger zones to bring it back.
+    it by accident? Type /ledger pick to bring it back.
     Your pick is also your quest plan, so the directions and quest
     stops go to the same zone, and a plan you pick in Ledger's own
     window counts as the answer too. Red quests in your journal no
@@ -824,10 +824,17 @@ AetherLedger - where to quest, train and skin next             /ledger
     so a long flight to a slow boat doesn't beat a short walk to a
     faster one. Walks count a bit longer than a straight line (roads
     and hills), and a known flight is taken whenever it's faster.
+    Flights don't fly straight: one you haven't taken counts 40%
+    longer than the straight line, and each flight you take is timed
+    and remembered for all your characters. The Fly step says how
+    long you'll be in the air, "timed" or "estimate". The tram
+    counts as about 2 minutes, wait included, so Stormwind to
+    Ironforge takes the tram.
   - Directions to an unfinished quest go to where its objective is (in
     our data) unless the game marks the quest on the map you're on.
   - Commands: /ledger route (your route, in chat), /ledger zones (quests
-    by zone, in chat), /ledger check or /ledger plan (plan now and show
+    by zone, in chat), /ledger pick (the "which zone?" window),
+    /ledger check or /ledger plan (plan now and show
     the window, with the plans you can pick), /ledger plan clear,
     /ledger dir (the directions window again),
     /ledger go (directions to your next hub) and /ledger stop, /ledger

@@ -1701,7 +1701,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         else
             print(PREFIX .. "export failed: " .. tostring(data))
         end
-    elseif cmd == "zones" or cmd == "zone" then
+    elseif cmd == "pick" then
         if AetherLedger_ZonePick then AetherLedger_ZonePick() end
     elseif cmd == "turnin" or cmd == "turnin on" or cmd == "turnin off" then
         local on = AetherLedgerDB.turnInDirections ~= false

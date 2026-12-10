@@ -94,12 +94,21 @@ local WALK_DETOUR = 1.3       -- a walk is longer than the straight line: roads,
 local RUN_SPEED, MOUNT_SPEED, FLY_SPEED = 7, 10.5, 25   -- yards per second (flights: straight line, so a bit slow)
 local TAXI_SECONDS = 20       -- talking to the flight master, take-off and landing
 local RIDE_SECONDS = 240      -- a boat, zeppelin or skyship: waiting plus sailing
+local TRAM_SECONDS = 120      -- the Deeprun Tram: cars come often, the ride is about a minute (user, Dec 10)
+-- Flights don't go in a straight line (user, Dec 10: Stormwind to Ironforge
+-- was "about 1 min" by air and beat the tram; it's about 3). A flight you've
+-- taken is timed and remembered (AetherLedgerDB.flightTimes, all your
+-- characters); one you haven't is the straight line plus this much.
+local FLY_DETOUR = 1.4
 local STOP_SECONDS = 180      -- each extra port it calls at on the way ("stay aboard past ...")
 local function GroundSpeed()
     local level = UnitLevel and UnitLevel("player") or 1
     return level >= 40 and MOUNT_SPEED or RUN_SPEED
 end
-local function RideTime(t) return RIDE_SECONDS + (t.via and STOP_SECONDS or 0) end
+local function RideTime(t)
+    if t.kind == "tram" then return TRAM_SECONDS end
+    return RIDE_SECONDS + (t.via and STOP_SECONDS or 0)
+end
 
 local function MapName(map)
     if type(map) == "string" then return map end
@@ -239,6 +248,35 @@ local function Landing(flights, to, toMap, fs)
     return pick.f, pick.yards, alt and { f = alt.f, yards = alt.yards } or nil
 end
 
+-- Seconds in the air from flight master fs to ft (plus take-off and landing),
+-- and whether that's learned from a flight you took.
+local function FlightKey(fs, ft) return tostring(fs.name) .. ">" .. tostring(ft.name) end
+local function FlightTime(fs, ft)
+    local learned = AetherLedgerDB and AetherLedgerDB.flightTimes and AetherLedgerDB.flightTimes[FlightKey(fs, ft)]
+    if type(learned) == "number" then return learned, true end
+    return TAXI_SECONDS + Dist(fs.w, ft.w) * FLY_DETOUR / FLY_SPEED, false
+end
+-- Timing your flights: where you took off (the nearest known flight master)
+-- and when; on landing, the nearest one there and the time it took.
+local takeoff
+local function FlightStarted()
+    local here = PlayerWorld()
+    local fs, d = here and Nearest(KnownFlights(), here)
+    takeoff = (fs and d and d <= 80) and { fs = fs, t = GetTime() } or nil
+end
+local function FlightEnded()
+    local start = takeoff
+    takeoff = nil
+    if not start then return end
+    local here = PlayerWorld()
+    local ft, d = here and Nearest(KnownFlights(), here)
+    local secs = GetTime() - start.t
+    if not (ft and d and d <= 80 and ft.name ~= start.fs.name and secs > 10 and secs < 1800) then return end
+    AetherLedgerDB = AetherLedgerDB or {}
+    AetherLedgerDB.flightTimes = AetherLedgerDB.flightTimes or {}
+    AetherLedgerDB.flightTimes[FlightKey(start.fs, ft)] = math.floor(secs + TAXI_SECONDS / 2 + 0.5)
+end
+
 -- How a trip over land from "from" to "to" goes: by flight when walking to a
 -- known flight master, flying, and walking from the landing clearly beats
 -- walking all the way. Walks are measured along the zone crossings.
@@ -251,7 +289,7 @@ local function LandLeg(from, to, flights, toMap, fromMap)
     if fs then
         local ft, fromFt, alt = Landing(flights, to, toMap, fs)
         if ft then
-            local fly = (toFs + fromFt) * WALK_DETOUR / speed + Dist(fs.w, ft.w) / FLY_SPEED + TAXI_SECONDS
+            local fly = (toFs + fromFt) * WALK_DETOUR / speed + FlightTime(fs, ft)
             if fly < walk * FLY_RATIO then return fly, fs, toFs, ft, alt, fromFt end
         end
     end
@@ -528,7 +566,9 @@ local function OverLand(steps, from, to, toLabel, flights, toMap, fromMap)
                 fs.name, MapName(fs.map), fs.x * 100, fs.y * 100),
                 wp = { map = fs.map, x = fs.x, y = fs.y, note = "Flight master: " .. fs.name, npc = fs.name } }
         end
-        local text = "Fly to " .. MapName(ft.map) .. " (" .. ft.name .. ")"
+        local air, learned = FlightTime(fs, ft)
+        local text = "Fly to " .. MapName(ft.map) .. " (" .. ft.name .. string.format("), about %d min in the air (%s)",
+            math.max(1, math.floor(air / 60 + 0.5)), learned and "timed" or "estimate")
         local speed = GroundSpeed()
         local function Min(yards) return math.max(1, math.floor(yards * WALK_DETOUR / speed / 60 + 0.5)) end
         if run then     -- why this landing (user, Dec 9): the shortest run, and the next best
@@ -537,7 +577,7 @@ local function OverLand(steps, from, to, toLabel, flights, toMap, fromMap)
                 text = text .. string.format(" (%s, %s: about %d min)", MapName(alt.f.map), alt.f.name, Min(alt.yards))
             end
         end
-        steps[#steps + 1] = { kind = "fly", w = ft.w, flight = ft, text = text }
+        steps[#steps + 1] = { kind = "fly", w = ft.w, flight = ft, from = fs, text = text }
         from, fromMap = ft.w, ft.map
     end
     AddExits(steps, from, fromMap, to, toMap)
@@ -1367,7 +1407,7 @@ local function TimeLeft(here)
         local step = trip.steps[i]
         if step.kind == "ride" or step.kind == "hearth" or not (step.w and step.w.inst == prev.inst) then return nil end
         if step.kind == "fly" then
-            t = t + TAXI_SECONDS + Dist(prev, step.w) / FLY_SPEED
+            t = t + (step.from and FlightTime(step.from, step.flight) or (TAXI_SECONDS + Dist(prev, step.w) * FLY_DETOUR / FLY_SPEED))
         else
             t = t + Dist(prev, step.w) * WALK_DETOUR / speed
         end
@@ -1507,7 +1547,9 @@ for _, event in ipairs({ "TAXIMAP_OPENED", "TAXIMAP_CLOSED", "PLAYER_TARGET_CHAN
     "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS",
     -- Dec 7: learning where your inn is (Hearthstone routes)
     "HEARTHSTONE_BOUND", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
-    "ZONE_CHANGED_NEW_AREA" }) do
+    "ZONE_CHANGED_NEW_AREA",
+    -- Dec 10: timing flights
+    "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED" }) do
     pcall(events.RegisterEvent, events, event)
 end
 if events.RegisterUnitEvent then pcall(events.RegisterUnitEvent, events, "UNIT_SPELLCAST_SUCCEEDED", "player") end
@@ -1522,7 +1564,11 @@ local function IsDestination(unit)
 end
 
 events:SetScript("OnEvent", function(_, event, ...)
-    if event == "HEARTHSTONE_BOUND" then
+    if event == "PLAYER_CONTROL_LOST" then
+        C_Timer.After(1, function() if UnitOnTaxi and UnitOnTaxi("player") then pcall(FlightStarted) end end)
+    elseif event == "PLAYER_CONTROL_GAINED" then
+        pcall(FlightEnded)
+    elseif event == "HEARTHSTONE_BOUND" then
         RememberHere()                                    -- standing at the innkeeper
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         local _, _, spellID = ...
