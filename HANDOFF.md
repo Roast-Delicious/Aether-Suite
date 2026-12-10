@@ -5238,3 +5238,4 @@ changes).
   list shows them). Tests updated. Suite 133/133. Installed.
 
 - Ledger 1.22.0 (Dec 9): tracker fallback removed. When every quest in your zone is red, a "which zone?" window (ZP.Show in AetherLedger_Tracker.lua) lists zones with doable quests plus "Not now"; the pick holds until zone or level changes. /ledger zones reopens it (AetherLedger_ZonePick). Directions not changed: the route planner can still point at red quests (Hushed Bank case).
+- Ledger 1.22.1 (Dec 9): done right per user. Planner AtLevel drops red unfinished journal quests (no stops/directions to them). Tracker zone pick = Ledger plan (pick calls API.PickPlan; an existing plan with doable quests answers the question and hides the window). Turn-ins here no longer block the question.

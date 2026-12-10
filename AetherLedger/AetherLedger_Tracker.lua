@@ -410,7 +410,9 @@ local function Apply()
         return set[home]
     end
     local count = 0
-    for _, q in ipairs(quests) do if Fits(q, here) then count = count + 1 end end
+    -- Quests to hand in here don't count: with nothing else to do, you still
+    -- get asked (they stay on the tracker either way).
+    for _, q in ipairs(quests) do if not q.complete and Fits(q, here) then count = count + 1 end end
     local focus, focusMap, why = here, hereZone, ""
     local function CountIn(map)
         local n, set = 0, { [map] = true }
@@ -424,7 +426,13 @@ local function Apply()
     if count == 0 then
         local lvl = UnitLevel("player")
         focus, focusMap = {}, nil
-        if ZP.at == hereZone and ZP.level == lvl then
+        -- A plan you picked (here or in Ledger's own window) is the answer:
+        -- the tracker and the directions follow the same zone.
+        local plan = AetherLedger_API and AetherLedger_API.Plan and AetherLedger_API.Plan()
+        if plan and plan ~= hereZone and CountIn(plan) > 0 then
+            focus, focusMap, why = { [plan] = true }, plan, " (your plan)"
+            if ZP.frame and ZP.frame:IsShown() then ZP.frame:Hide() end
+        elseif ZP.at == hereZone and ZP.level == lvl then
             if ZP.zone then focus, focusMap, why = { [ZP.zone] = true }, ZP.zone, " (your pick)" end
         else
             local tally = {}
@@ -587,6 +595,8 @@ ZP.Show = function(list, at, lvl)
         b:SetScript("OnClick", function()
             ZP.at, ZP.level, ZP.zone = at, lvl, r and r.zone or false
             f:Hide()
+            -- Your pick is also your plan: directions and quest stops follow it.
+            if r and AetherLedger_API and AetherLedger_API.PickPlan then pcall(AetherLedger_API.PickPlan, r.zone) end
             if not r then print(PREFIX .. "no zone picked. Type /ledger zones to bring the window back.") end
             ApplySoon(0.1)
         end)

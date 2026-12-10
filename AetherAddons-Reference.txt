@@ -723,6 +723,10 @@ AetherLedger - where to quest, train and skin next             /ledger
     pick, only quests you hand in here and ones you track yourself
     stay. Your pick holds until you change zone or level up. Closed
     it by accident? Type /ledger zones to bring it back.
+    Your pick is also your quest plan, so the directions and quest
+    stops go to the same zone, and a plan you pick in Ledger's own
+    window counts as the answer too. Red quests in your journal no
+    longer make a quest stop, so directions never send you to them.
   - It switches after you've been in a new zone for 5 seconds (no
     flicker along borders), and waits while you're flying or fighting.
     Quests you track yourself (shift-click in the quest log) stay

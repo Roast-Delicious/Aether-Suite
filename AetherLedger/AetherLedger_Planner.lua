@@ -314,7 +314,11 @@ function P.Sort(route, mode, from)
 end
 
 local function AtLevel(it, level)
-    if it.kind ~= "pick" then return true end          -- your journal: always
+    -- Unfinished journal quests that are red (5+ levels above you) don't make
+    -- a stop: the tracker hides them too (user, Dec 9: directions sent a
+    -- level 23 to the Hushed Bank for level 28-30 Duskwood quests).
+    if it.kind == "work" and (it.level or level) - level >= 5 then return false end
+    if it.kind ~= "pick" then return true end          -- your journal: turn-ins and the rest
     return math.abs((it.level or level) - level) <= BAND
 end
 
