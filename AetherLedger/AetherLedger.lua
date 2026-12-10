@@ -2030,7 +2030,19 @@ AetherLedger_API = {
         local list = {}
         for _, id in ipairs(lastReport and lastReport.special or {}) do
             local q = SpecialInfo(id)
-            if q then list[#list + 1] = q end
+            if q then
+                -- Two quests can share a name: Gakin's Summons is a level 10
+                -- warlock quest and a level 20 one (user, Dec 10: "I'm fairly
+                -- certain I completed" it). Say which one this is.
+                local d = DATA[id]
+                for other, od in pairs(completed and DATA or {}) do
+                    if other ~= id and completed[other] and od[1] == d[1] then
+                        q.name = q.name .. " (the level " .. tostring(d[2]) .. " one; you did the level " .. tostring(od[2]) .. " one)"
+                        break
+                    end
+                end
+                list[#list + 1] = q
+            end
         end
         return list
     end,

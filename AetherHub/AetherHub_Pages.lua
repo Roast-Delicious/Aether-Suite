@@ -858,6 +858,15 @@ end
 
 BUILDERS.Quests = function(p)
     local function api() return AetherLedger_API or {} end
+    -- Lay the page out again when a live list (stops, class quests) needs more
+    -- or less room than it was given; at most once a second, so a list that
+    -- measures differently while hidden can't loop.
+    local function Reflow(page)
+        local now = GetTime and GetTime() or 0
+        if not (page.name and AetherHub_RebuildPage) or now - (AetherHub_lastReflow or -10) < 1 then return end
+        AetherHub_lastReflow = now
+        C_Timer.After(0, function() AetherHub_RebuildPage(page.name) end)
+    end
     -- Option A fold (Nov 30): the switches up front; your route, class and
     -- profession quests, professions and the details each fold away.
     AddBand(p, "Route", "AetherLedger")
@@ -882,7 +891,7 @@ BUILDERS.Quests = function(p)
             -- hub in your zone with quests at your level, in the order you pick
             -- (Nearest / Most quests). Go on any stop makes it your next one.
             -- The list stays put until Plan Again.
-            local ROWS, ROUTE_H = 5, 5 * 62 + 30          -- rows hide when fewer
+            local ROWS = 5                                  -- stops shown at most
             local orderBtns = {}
             local Fill
             local label = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
@@ -931,7 +940,15 @@ BUILDERS.Quests = function(p)
             local empty = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
             empty:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
             empty:SetTextColor(0.7, 0.72, 0.78)
-            p.y = p.y - ROUTE_H
+            -- Only the room the stops need (user, Dec 10: "a lot of empty
+            -- space"): measured now, and the page is laid out again when
+            -- the list grows or shrinks (Reflow).
+            local function Need(route)
+                local h = (steps and route and route[1]) and steps:SetRoute(route) or nil
+                return math.ceil(h or 24) + 12
+            end
+            local reserved = Need(api().Route and (api().Route()) or nil)
+            p.y = p.y - reserved
             local again = AetherButton(p)
             again:SetText("Plan Again")
             again:SetSize(math.max(90, again:GetFontString():GetStringWidth() + 24), 22)
@@ -945,9 +962,11 @@ BUILDERS.Quests = function(p)
             Fill = function(route)
                 ShowOrder()
                 local has = route and route[1] ~= nil
-                if steps then steps:SetShown(has); if has then steps:SetRoute(route) end end
+                if steps then steps:SetShown(has) end
+                local need = Need(has and route or nil)
                 empty:SetShown(not has)
                 empty:SetText("No quests for your level nearby right now.")
+                if math.abs(need - reserved) > 4 then Reflow(p) end
             end
             again:SetScript("OnClick", function() Fill(api().PlanAgain and api().PlanAgain()) end)
             Track(p, { Refresh = function() Fill(api().Route and api().Route()) end })
@@ -988,6 +1007,7 @@ BUILDERS.Quests = function(p)
             snote:SetJustifyH("LEFT")
             snote:SetTextColor(0.59, 0.61, 0.67)
             local y0 = p.y
+            local made = math.min(#(api().Special and api().Special() or {}), SPECIAL_ROWS)   -- rows the page has room for
             Track(p, { Refresh = function()
                 local list = api().Special and api().Special() or {}
                 for i, row in ipairs(srows) do
@@ -1011,8 +1031,9 @@ BUILDERS.Quests = function(p)
                 else
                     snote:SetText("Also in the route window (Show Route Now) and /ledger check.")
                 end
+                if shown ~= made then Reflow(p) end
             end })
-            p.y = p.y - SPECIAL_ROWS * ROW_H - 24
+            p.y = p.y - made * ROW_H - 24
         end, "Class & profession quests")
 
         AddBand(p, "Quest tracker", "AetherLedger")
