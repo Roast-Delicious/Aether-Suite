@@ -405,8 +405,15 @@ function P.Route(chosen)
     local here = In.CurrentZone()
     local flights = Flights()
     local options = Options(byZone, sim, flights, here)
+    -- A plan runs out when its zone has nothing left to pick up (user, Dec 10:
+    -- Redridge stayed the plan with 0 new quests, only turn-ins and quests
+    -- in progress, so Plan Again kept showing the same two stops).
+    local picks = {}
+    for _, h in ipairs(hubs) do
+        for _, it in ipairs(h.items) do if it.kind == "pick" then picks[h.map] = (picks[h.map] or 0) + 1 end end
+    end
     local zone, planned, needsPick
-    if chosen and byZone[chosen] then
+    if chosen and byZone[chosen] and (picks[chosen] or 0) > 0 then
         zone, planned = chosen, true
     elseif here and byZone[here] then
         zone = here

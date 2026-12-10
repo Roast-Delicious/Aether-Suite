@@ -595,8 +595,9 @@ ZP.Show = function(list, at, lvl)
         b:SetScript("OnClick", function()
             ZP.at, ZP.level, ZP.zone = at, lvl, r and r.zone or false
             f:Hide()
-            -- Your pick is also your plan: directions and quest stops follow it.
-            if r and AetherLedger_API and AetherLedger_API.PickPlan then pcall(AetherLedger_API.PickPlan, r.zone) end
+            -- Directions go there too, but it isn't made your plan (Dec 10: a
+            -- tracker pick locked Redridge as the plan after it ran dry).
+            if r and AetherLedger_API and AetherLedger_API.GoZone then pcall(AetherLedger_API.GoZone, r.zone) end
             if not r then print(PREFIX .. "no zone picked. Type /ledger pick to bring the window back.") end
             ApplySoon(0.1)
         end)

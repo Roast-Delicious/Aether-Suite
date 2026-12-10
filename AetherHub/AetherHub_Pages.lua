@@ -894,6 +894,101 @@ BUILDERS.Quests = function(p)
             local ROWS = 5                                  -- stops shown at most
             local orderBtns = {}
             local Fill
+            -- Your plan (user, Dec 10: "the plan button doesn't seem to do
+            -- anything"): which zone the stops follow, and Change Plan for
+            -- the other zones (they used to be only in the route window).
+            local PLAN_ROW = 26
+            local function MapLabel(map)
+                local info = map and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+                return info and info.name or "?"
+            end
+            local function PlanState()
+                local plan = api().Plan and api().Plan()
+                local route = api().Route and (api().Route())
+                local opts = (route and route.options) or {}
+                local open = AetherHub_planListOpen or (plan == nil and route ~= nil and route.needsPick and #opts > 0) or false
+                local n = open and (#opts + (plan and 1 or 0)) or 0
+                return plan, route, opts, open, n
+            end
+            local _, _, _, _, planN0 = PlanState()
+            local planLine = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+            planLine:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
+            planLine:SetPoint("RIGHT", p, "RIGHT", -130, 0)
+            planLine:SetJustifyH("LEFT")
+            local change = AetherButton(p)
+            change:SetSize(112, 20)
+            change:SetPoint("TOPRIGHT", p, "TOPRIGHT", -8, p.y - 2)
+            Tip(change, "The zones you can make your plan: most leveling per hour first (travel not counted), any continent.")
+            change:SetScript("OnClick", function()
+                AetherHub_planListOpen = not select(4, PlanState())
+                if p.name and AetherHub_RebuildPage then AetherHub_RebuildPage(p.name) end
+            end)
+            local planRows = {}
+            for i = 1, planN0 do
+                local row = CreateFrame("Frame", nil, p)
+                row:SetPoint("TOPLEFT", p, "TOPLEFT", 16, p.y - 28 - (i - 1) * PLAN_ROW)
+                row:SetPoint("RIGHT", p, "RIGHT", -8, 0)
+                row:SetHeight(PLAN_ROW - 4)
+                row.text = row:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
+                row.text:SetPoint("LEFT", row, "LEFT", 0, 0)
+                row.text:SetPoint("RIGHT", row, "RIGHT", -70, 0)
+                row.text:SetJustifyH("LEFT")
+                if row.text.SetWordWrap then row.text:SetWordWrap(false) end
+                row.go = AetherButton(row, nil, true)
+                row.go:SetSize(60, 20)
+                row.go:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+                row.go:SetScript("OnClick", function(self)
+                    AetherHub_planListOpen = false
+                    if self.map then
+                        if api().PickPlan then api().PickPlan(self.map) end
+                    elseif api().ClearPlan then
+                        api().ClearPlan()
+                    end
+                    if p.name and AetherHub_RebuildPage then AetherHub_RebuildPage(p.name) end
+                end)
+                planRows[i] = row
+            end
+            local function FillPlan()
+                local plan, route, opts, open, n = PlanState()
+                if plan then
+                    planLine:SetText("Your plan: |cffffb000" .. MapLabel(plan) .. "|r")
+                elseif route and route.needsPick then
+                    planLine:SetText((route.hereName and (route.hereName .. " is done for your level. ") or "") .. "Pick a plan:")
+                else
+                    planLine:SetText("No plan: your stops follow the zone you're in.")
+                end
+                change:SetText(open and "Hide Plans" or (plan and "Change Plan" or "Pick a Plan"))
+                change:SetShown(#opts > 0 or plan ~= nil)
+                local P = AetherLedger_Planner
+                local i = 0
+                for _, o in ipairs(opts) do
+                    i = i + 1
+                    local row = planRows[i]
+                    if row then
+                        local words = (P and P.OptionText and P.OptionText(o)) or o.name
+                        row.text:SetText((o.map == plan and "|cffffb000" or "") .. words .. (o.map == plan and "|r" or ""))
+                        row.go.map = o.map
+                        row.go:SetText(o.map == plan and "Yours" or "Pick")
+                        row.go:SetEnabled(o.map ~= plan)
+                        Tip(row.go, "Make " .. tostring(o.name) .. " your plan: its quest stops, and no zone suggestions until nothing's left to pick up there.")
+                        row:Show()
+                    end
+                end
+                if plan then
+                    i = i + 1
+                    local row = planRows[i]
+                    if row then
+                        row.text:SetText("No plan: your stops follow the zone you're in")
+                        row.go.map = nil
+                        row.go:SetText("Pick"); row.go:SetEnabled(true)
+                        Tip(row.go, "Drop your plan: the quest stops follow the zone you're in again.")
+                        row:Show()
+                    end
+                end
+                for k = i + 1, #planRows do planRows[k]:Hide() end
+                return n
+            end
+            p.y = p.y - 28 - planN0 * PLAN_ROW
             local label = p:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
             label:SetPoint("TOPLEFT", p, "TOPLEFT", 4, p.y - 6)
             label:SetTextColor(0.59, 0.61, 0.67)
@@ -961,6 +1056,7 @@ BUILDERS.Quests = function(p)
             est:SetText("Levels are estimates")
             Fill = function(route)
                 ShowOrder()
+                if FillPlan() ~= planN0 then Reflow(p) end
                 local has = route and route[1] ~= nil
                 if steps then steps:SetShown(has) end
                 local need = Need(has and route or nil)

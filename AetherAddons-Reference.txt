@@ -566,6 +566,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     put: stops you've emptied drop off, but nothing new is added and
     nothing is re-ordered until you press Plan Again (or the list runs
     out). /ledger order nearest or /ledger order most.
+  - Your plan in the Hub: the route shows "Your plan: <zone>" (or no
+    plan), and Change Plan lists the zones you can pick, plus "No plan"
+    to have the stops follow your zone again. A plan runs out once its
+    zone has nothing new to pick up (turn-ins and quests in progress
+    don't keep it). Picking a zone in the tracker's window sends the
+    tracker and directions there, but doesn't make it your plan.
   - Plans: when your zone is used up, a small window offers the three
     zones that would level you fastest, on any continent: "Pick a plan".
     Each line names the zone (and its continent when it isn't yours),

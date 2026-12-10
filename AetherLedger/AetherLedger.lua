@@ -2004,6 +2004,20 @@ AetherLedger_API = {
         return lastRoute
     end,
     Plan = function() return ChosenPlan() end,
+    -- No plan: the stops follow your zone again (Hub "No plan", Dec 10).
+    ClearPlan = function()
+        SetPlan(nil); replanAsked = true; pcall(Check)
+        return lastRoute
+    end,
+    -- Waypoint and directions to a zone's main quest giver, without making
+    -- it your plan (the tracker's "which zone?" window, Dec 10).
+    GoZone = function(map)
+        if not lastReport then pcall(Check) end
+        for _, z in ipairs(lastReport and lastReport.zones or {}) do
+            if z.map == map then GoTo(z); return true end
+        end
+        return false
+    end,
     Plans = function()
         if not lastRoute then pcall(Check) end
         return lastRoute and lastRoute.options or {}
