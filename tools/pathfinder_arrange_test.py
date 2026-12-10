@@ -113,4 +113,11 @@ groups = sorted(len(L.eval('OUT[%d].members' % k)) for k in range(1, n + 1))
 expect("auctioneers pile with each other, the banker on its own", (n, groups), (2, [1, 2]))
 moved = [L.eval('OUT[%d].moved' % k) for k in range(1, n + 1)]
 expect("...and the one that would hide the other steps aside", any(moved), True)
+# Dec 10 07:25: Ironforge's auctioneers only touched (1.5 icons apart): same kind still piles
+n = run('{ { x = 100, y = 100, key = 1, kin = "auction" }, { x = 119.8, y = 100, key = 2, kin = "auction" }, { x = 110, y = 117, key = 3, kin = "auction" } }', '{}')
+expect("three auctioneers a step apart: one pile of 3", (n, len(L.eval('OUT[1].members'))), (1, 3))
+n = run('{ { x = 100, y = 100, key = 1 }, { x = 119.8, y = 100, key = 2 } }', '{}')
+expect("other marks that far apart don't pile", n, 2)
+n = run('{ { x = 100, y = 100, key = 1, kin = "auction" }, { x = 140, y = 100, key = 2, kin = "auction" } }', '{}')
+expect("auctioneers 3 icons apart stay separate", n, 2)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

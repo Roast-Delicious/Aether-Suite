@@ -2,7 +2,7 @@
 ## Title: AetherPathfinder
 ## Notes: Filters on the world map and minimap that highlight trainers, merchants, mailboxes and other service NPCs. Built-in locations from QuestieDB, refreshed automatically. (Formerly PathfinderMap.)
 ## Author: Aether
-## Version: 1.20.0
+## Version: 1.20.1
 ## Dependencies: AetherHub
 ## SavedVariables: AetherPathfinderDB
 ## SavedVariablesPerCharacter: AetherPathfinderCharDB

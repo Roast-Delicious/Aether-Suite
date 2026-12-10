@@ -22,6 +22,7 @@ local abs = math.abs
 -- a stack. 1.0 = any overlap at all (user, Dec 9 09:07: no half-covered
 -- icons left over).
 A.STACK_SHARE = 0.75   -- Dec 9 18:44: only icons that mostly hide each other
+A.KIN_REACH = 2        -- Dec 10 07:25: same-kind marks (auctioneers) pile within two icon widths
 -- Search: directions tried, nearest to "straight away" first, in steps.
 local TURNS = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 }
 local MAX_STEPS = 24            -- up to six icons away
@@ -34,6 +35,7 @@ local function NewGroup()
     if not g then g = { members = {} }; pool[used] = g end
     for k = #g.members, 1, -1 do g.members[k] = nil end
     g.sx, g.sy, g.tx, g.ty, g.x, g.y, g.moved, g.key, g.solo, g.kin = 0, 0, 0, 0, 0, 0, false, nil, nil, nil
+    g.fx, g.fy = nil, nil
     return g
 end
 
@@ -73,6 +75,7 @@ function A.Arrange(items, obstacles, opt)
     used = 0
     local size = opt.size
     local stack = size * A.STACK_SHARE
+    local kinReach = size * A.KIN_REACH
     local n = 0
     -- 1) piles: an icon joins the first pile whose center is within reach
     for i = 1, #items do
@@ -81,15 +84,23 @@ function A.Arrange(items, obstacles, opt)
         -- kin (Dec 10): what you need (your trainers, flight master, bank...)
         -- piles only with its own kind, e.g. three auctioneers; the rest
         -- (kin nil) pile together
+        -- Same-kind piles reach further (Dec 10 07:25: Ironforge's three
+        -- auctioneers only touched, so they never piled): within KIN_REACH
+        -- icon widths of the pile's first member.
         for k = 1, (it.solo and 0 or n) do
             local g = groups[k]
-            if g.kin == it.kin and Dist2(it.x, it.y, g.tx, g.ty) < stack * stack then joined = g; break end
+            if g.kin == it.kin then
+                local reach = it.kin and kinReach or stack
+                local fx, fy = g.fx or g.tx, g.fy or g.ty
+                if Dist2(it.x, it.y, it.kin and fx or g.tx, it.kin and fy or g.ty) < reach * reach then joined = g; break end
+            end
         end
         if not joined or (joined.solo and not it.solo) then
             n = n + 1
             joined = NewGroup()
             joined.solo = it.solo
             joined.kin = it.kin
+            joined.fx, joined.fy = it.x, it.y
             groups[n] = joined
         end
         local m = joined.members

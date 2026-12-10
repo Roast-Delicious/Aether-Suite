@@ -445,7 +445,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     trainer, your profession trainers and supplies, stable master,
     ammo, weapon masters, fishing) and the everyday services (flight
     master, mailbox, innkeeper, banker, auctioneer). They only pile
-    with their own kind, like three auctioneers side by side; when
+    with their own kind: auctioneers within about two icons of each
+    other become one pile, like Ironforge's three; when
     one would hide another, it steps aside with a lead line. Other
     professions, other classes and the rest pile when crowded.
   - Class trainers follow your character's class. The class pet trainer
