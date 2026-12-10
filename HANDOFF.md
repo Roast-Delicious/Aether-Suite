@@ -5246,3 +5246,4 @@ changes).
 - Hub 1.42.0 / Ledger 1.23.0 (Dec 10): Hub route shows Your plan + Change Plan list (route.options, PickPlan, API.ClearPlan; AetherHub_planListOpen). Planner: chosen plan needs picks>0 else chosenGone. Tracker zone pick calls API.GoZone (directions) instead of PickPlan.
 - Pathfinder 1.20.0 (Dec 10): categories with keep = true (Auto types + flight, mail, inn, bank, auction) give items kin = cat.key; Arrange piles an item only with groups of the same kin (nil kin = everything else), and kin groups step aside like solo ones.
 - Pathfinder 1.20.1 (Dec 10): same-kin items join within KIN_REACH (2) icon widths of the pile's first member (IF auctioneers only touched at STACK_SHARE).
+- Pathfinder 1.20.2 (Dec 10): a same-kin pile (no quest mark in it) draws as a plain icon (pin.sameKind; SetPile 1); tooltip "<Label> (n)" + names.

@@ -1871,7 +1871,12 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
             for _, it in ipairs(list) do if NeedsDiscovery(it.npc) then alert = true end end
             SetBlinking(pin, alert)
         end
-        SetPile(pin, #list)
+        -- all one kind (Dec 10: "why stack the auctioneer ... show it as a
+        -- single icon"): a plain icon, no rings or count; hover lists them
+        local same = g.kin ~= nil and #list > 1
+        if same then for _, it in ipairs(list) do if it.mark then same = false end end end
+        pin.sameKind = same or nil
+        SetPile(pin, same and 1 or #list)
         local x, y = g.x, g.y
         if glide then
             -- glide toward the spot; a pin showing someone new jumps there
@@ -1990,6 +1995,13 @@ end
 ShowPileTooltip = function(pin)
     local list = pin.members
     GameTooltip:SetOwner(pin, pin.tooltipAnchor or "ANCHOR_RIGHT")
+    if pin.sameKind then
+        local c = list[1].cat.text or list[1].cat.color
+        GameTooltip:AddLine(LabelFor(list[1].cat) .. " (" .. #list .. ")", c[1], c[2], c[3])
+        for _, it in ipairs(list) do GameTooltip:AddLine(it.npc.name or "?", 1, 1, 1) end
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:AddLine(#list .. " here", AE_BLUE[1], AE_BLUE[2], AE_BLUE[3])
     for _, it in ipairs(list) do
         local name = it.npc.name or "?"

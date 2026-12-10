@@ -133,6 +133,21 @@ expect("hover: \"3 here\", Smitts marked, the others by filter order",
        tips, ["3 here", "Tavernkeep Smitts  |cffffb000?|r | Food & drink", "Innkeeper Trelayne | Innkeeper",
               "Barkeep Hann | Food & drink"])
 
+# Dec 10 07:59: three auctioneers (one kind) = one plain icon, no rings or count
+L.execute('''
+AUC = { order = 4, label = "Auctioneer", color = { 1, 0.8, 0.2 }, keep = true, key = "auction" }
+NPCS = { { id = 31, name = "Redmuse", x = 0.5500, y = 0.5000, cat = AUC },
+         { id = 32, name = "Lotholin", x = 0.5502, y = 0.5002, cat = AUC },
+         { id = 33, name = "Buckslatch", x = 0.5498, y = 0.4998, cat = AUC } }
+MARKS = {}; REBUILD(); LAYOUT()
+A = PINS[1]
+''')
+expect("three auctioneers: one icon", L.eval('SHOWN()'), 1)
+expect("...plain: no rings, no count", L.eval('A.pile == nil or not A.pile.bubble.shown'), True)
+L.execute('TIP(A)')
+tips = [L.eval('TIPLINES[%d]' % i) for i in range(1, L.eval('#TIPLINES') + 1)]
+expect("...hover names them all", (tips[0], len(tips)), ("Auctioneer (3)", 4))
+
 # 1.18.2 (Dec 9 09:27, option B): two icons of room, lines at least two icons long
 # A lone quest giver right on his "?": the line stops at the "?", no dot on it
 L.execute('''
