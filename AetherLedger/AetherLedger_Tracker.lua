@@ -3,8 +3,8 @@
 -- Keeps the quest tracker (the objectives list on screen) on the zone you're
 -- in: that zone's quests in level order, lowest at the top, plus quests ready to
 -- hand in here. Red quests (too hard for now) are left out until a level-up
--- makes them orange. Somewhere with nothing to do (a city, a road), it shows
--- the quests of where you're headed instead. Quests you track or untrack yourself are left as you set
+-- makes them orange. Somewhere with nothing for your level, it asks which
+-- zone's quests to show. Quests you track or untrack yourself are left as you set
 -- them. Gray quests (little XP now) are offered for dropping in a small
 -- cleanup window; nothing is ever abandoned without your click.
 -- Runs only when something changes (a quest accepted or turned in, a level-up,
@@ -373,6 +373,9 @@ local function Watch(q, on)
     end
 end
 
+-- Zone pick: at/level = where and at what level you answered, zone = your
+-- pick (false for "Not now"), Show = the window.
+local ZP = {}
 local lastFocus
 local lastWantKey, lastReadKey   -- what we last put on the tracker, and the order the game then reported
 local function Apply()
@@ -414,22 +417,26 @@ local function Apply()
         for _, q in ipairs(quests) do if Fits(q, set) then n = n + 1 end end
         return n
     end
+    -- Nothing here for your level: no jumping to another zone on its own
+    -- (user, Dec 9: "there should not be fallback"). You're asked which zone
+    -- to show; until you answer, only quests handed in here (and ones you
+    -- track yourself) stay. Your answer holds until you change zone or level.
     if count == 0 then
-        local dest = AetherLedger_Travel and AetherLedger_Travel.DestMap and AetherLedger_Travel.DestMap()
-        if dest and CountIn(dest) == 0 then dest = nil end
-        why = " (where you're headed)"
-        if not dest then
-            why = " (most of your quests)"
-            local tally, best = {}, 0
+        local lvl = UnitLevel("player")
+        focus, focusMap = {}, nil
+        if ZP.at == hereZone and ZP.level == lvl then
+            if ZP.zone then focus, focusMap, why = { [ZP.zone] = true }, ZP.zone, " (your pick)" end
+        else
+            local tally = {}
             for _, q in ipairs(quests) do
                 local home = ZonesOf(q)
-                if home and not q.complete and Difficulty(q.level) ~= "red" then
-                    tally[home] = (tally[home] or 0) + 1
-                    if tally[home] > best then best, dest = tally[home], home end
-                end
+                if home and not q.complete and Difficulty(q.level) ~= "red" then tally[home] = (tally[home] or 0) + 1 end
             end
+            local list = {}
+            for z, n in pairs(tally) do list[#list + 1] = { zone = z, n = n, name = MapName(z) or "?" } end
+            table.sort(list, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.name < b.name end)
+            if #list > 0 and ZP.Show then C_Timer.After(0, function() ZP.Show(list, hereZone, lvl) end) end
         end
-        if dest then focus, focusMap = { [dest] = true }, dest end
     end
 
     -- A quest you just took stays on the tracker even when it belongs to
@@ -534,6 +541,68 @@ local function ApplySoon(delay)
         pending = false
         Apply()
     end)
+end
+
+-- The "which zone?" window (user, Dec 9).
+ZP.Show = function(list, at, lvl)
+    local key = tostring(at) .. ":" .. tostring(lvl)
+    local f = ZP.frame
+    if ZP.asking == key and f and f:IsShown() then return end
+    ZP.asking = key
+    if not f then
+        f = CreateFrame("Frame", "AetherLedgerZonePick", UIParent)
+        ZP.frame = f
+        f:SetFrameStrata("DIALOG")
+        f:SetWidth(260)
+        f:SetPoint("TOP", UIParent, "TOP", 0, -180)
+        f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        local edge = f:CreateTexture(nil, "BACKGROUND")
+        edge:SetAllPoints(); edge:SetColorTexture(0.30, 0.65, 1, 0.9)
+        AetherFill(f, 0.04, 0.07, 0.16, 0.97)
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        f.title:SetPoint("TOP", 0, -10); f.title:SetWidth(240)
+        f.title:SetText("Nothing here for your level.\nShow quests for:")
+        f.buttons = {}
+    end
+    local rows = {}
+    for i = 1, math.min(#list, 6) do rows[i] = list[i] end
+    rows[#rows + 1] = false
+    for i, r in ipairs(rows) do
+        local b = f.buttons[i]
+        if not b then
+            b = CreateFrame("Button", nil, f)
+            b:SetSize(220, 22)
+            AetherFill(b, 0.10, 0.18, 0.36, 0.95)
+            local hl = b:CreateTexture(nil, "HIGHLIGHT")
+            hl:SetAllPoints(); hl:SetColorTexture(0.30, 0.65, 1, 0.25)
+            b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            b.text:SetPoint("CENTER")
+            f.buttons[i] = b
+        end
+        b:ClearAllPoints()
+        b:SetPoint("TOP", f, "TOP", 0, -44 - (i - 1) * 26)
+        b.text:SetText(r and (r.name .. " (" .. r.n .. ")") or "Not now")
+        b:SetScript("OnClick", function()
+            ZP.at, ZP.level, ZP.zone = at, lvl, r and r.zone or false
+            f:Hide()
+            if not r then print(PREFIX .. "no zone picked. Type /ledger zones to bring the window back.") end
+            ApplySoon(0.1)
+        end)
+        b:Show()
+    end
+    for i = #rows + 1, #f.buttons do f.buttons[i]:Hide() end
+    f:SetHeight(52 + #rows * 26)
+    f:Show()
+end
+
+-- /ledger zones: bring the window back (user, Dec 9: in case it's closed by
+-- accident, or you want a different zone).
+function AetherLedger_ZonePick()
+    ZP.at, ZP.level, ZP.zone, ZP.asking = nil, nil, nil, nil
+    lastWantKey = nil
+    ApplySoon(0.1)
 end
 
 -- You tracked or untracked a quest yourself: remember it so it's left that way.
