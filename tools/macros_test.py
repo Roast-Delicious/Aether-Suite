@@ -113,6 +113,25 @@ check("cuts the channel" in tip("DS"), "Drain Soul's tooltip: a second press cut
 L.execute('CLASS = "PRIEST"; CRP = I.ClassRecipes(I.Context(BW))')
 kp = [E('CRP[%d].key' % i) for i in range(1, E('#CRP') + 1)]
 check(kp == ["plain", "stop", "wand", "mouseover", "self"], "priest: no pet (%s)" % kp)
+# Dec 10: opener first on each target (the Hunter's Mark trick, for a warlock's curse)
+L.execute('''CLASS = "WARLOCK"
+BO = { ["Shoot"] = {}, ["Corruption"] = { name = "Corruption", castTime = 0, harmful = true },
+       ["Curse of the Elements"] = { name = "Curse of the Elements", castTime = 0, harmful = true },
+       ["Curse of Agony"] = { name = "Curse of Agony", castTime = 0, harmful = true },
+       ["Life Tap"] = { name = "Life Tap", castTime = 0, helpful = true } }
+CRO = I.ClassRecipes(I.Context(BO))''')
+ko = [E('CRO[%d].key' % i) for i in range(1, E('#CRO') + 1)]
+check(ko[:2] == ["plain", "opener"] and len(ko) == 7, "warlock with curses: the opener recipe, second (%s)" % ko)
+ob = lambda sp, op: E('(function() for _, r in ipairs(I.RECIPES) do if r.key == "opener" then return I.Body(r, BO["%s"], true, %s) end end end)()' % (sp, op))
+check(ob("Corruption", '"Curse of the Elements"') == "#showtooltip Corruption\n/castsequence reset=target Curse of the Elements, null\n/cast Corruption",
+      "opener macro: curse once per target, then Corruption; shows Corruption's icon")
+check(ob("Corruption", '"Curse of Agony"').endswith("Curse of Agony, null\n/cast Corruption"), "the picked opener goes in")
+ops = lambda sp: [E('I.OpenersFor(BO["%s"])[%d]' % (sp, i)) for i in range(1, E('#I.OpenersFor(BO["%s"])' % sp) + 1)]
+check(ops("Corruption") == ["Curse of the Elements", "Curse of Agony"], "openers: the ones you know, in order (%s)" % ops("Corruption"))
+check(ops("Curse of Agony") == ["Curse of the Elements"], "a spell isn't its own opener")
+check(not rk("opener", 'BO["Life Tap"]'), "not for helpful spells")
+L.execute('CLASS = "PRIEST"; CRN = I.ClassRecipes(I.Context(BW))')
+check("opener" not in [E('CRN[%d].key' % i) for i in range(1, E('#CRN') + 1)], "no opener recipe without a known opener")
 L.execute('CLASS = "HUNTER"')
 check(E('I.MacroName("Aspect of the Monkey")') == "Aspect of the Mo", "name cut to 16")
 check(E('#I.MacroName("Ééééééééé")') <= 16 and E('I.MacroName("Ééééééééé")') == "Éééééééé", "cut on a whole character")

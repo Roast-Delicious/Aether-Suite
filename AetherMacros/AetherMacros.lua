@@ -132,6 +132,27 @@ local function Instant(s) return (s.castTime or 0) == 0 and not AUTO_REPEAT[s.na
 -- users' stop-first macros start with it. Not for hunters (it would end
 -- Auto Shot). Set by Context().
 local wandUser = false
+-- Openers (user, Dec 10: "always open with a curse, then corruption ... I'm
+-- running out of real estate"): spells cast once on each new target before
+-- the main spell, the way hunters use Hunter's Mark. The macro is the known
+-- /castsequence reset=target <opener>, null trick: "null" isn't a spell, so
+-- after the opener the sequence stays stuck and the /cast line below it runs.
+local OPENERS = {
+    WARLOCK = { "Curse of the Elements", "Curse of Agony", "Curse of Weakness", "Curse of Recklessness",
+                "Curse of Shadow", "Curse of Tongues", "Curse of Exhaustion", "Curse of Doom", "Immolate", "Siphon Life" },
+    HUNTER = { "Hunter's Mark" },
+    DRUID = { "Faerie Fire", "Faerie Fire (Feral)", "Moonfire", "Insect Swarm" },
+    PRIEST = { "Shadow Word: Pain", "Vampiric Embrace" },
+    WARRIOR = { "Sunder Armor", "Rend" },
+    SHAMAN = { "Flame Shock" },
+    MAGE = { "Fire Vulnerability" },
+}
+local knownOpeners = {}    -- the openers you know, in OPENERS order (set by Context)
+local function OpenersFor(s)
+    local list = {}
+    for _, n in ipairs(knownOpeners) do if not s or n ~= s.name then list[#list + 1] = n end end
+    return list
+end
 local RECIPES = {
     { key = "plain", label = "Plain cast", hint = "always your highest rank",
       ok = function() return true end,
@@ -139,6 +160,16 @@ local RECIPES = {
     -- Dec 8 (user: "I'd rather learn how not to interrupt spells than ...
     -- not being able to cast because of the wand"): spells with a cast time
     -- too, with a warning that a second press restarts the cast.
+    { key = "opener", label = "Opener first on each target", hint = "",
+      sub = "Once per target, then your main spell",
+      tip = "The first press on a new target casts the opener; every press after that casts your main spell. A new target (or clicking the same one again) starts over.",
+      tipSpell = true,
+      avail = function() return #knownOpeners > 0 end,
+      ok = function(s) return s.harmful and not AUTO_REPEAT[s.name] and #OpenersFor(s) > 0 end,
+      lines = function(s, opener)
+          opener = opener or OpenersFor(s)[1] or "?"
+          return { "/castsequence reset=target " .. opener .. ", null", "/cast " .. s.name }
+      end },
     { key = "stop", label = "Stop current cast first",
       -- Dec 8 (user's screenshot): the long hints ran over the label. Short
       -- here; the whole warning is in the row's tooltip.
@@ -177,7 +208,7 @@ local RECIPES = {
       ok = function(s) return s.helpful and not s.harmful end,
       lines = function(s) return { "/cast [mod:alt,@player][] " .. s.name } end },
 }
-local RECIPE_ROWS = 6
+local RECIPE_ROWS = 7
 
 local function Context(byName)
     local knows = {}
@@ -185,6 +216,8 @@ local function Context(byName)
     local _, class = UnitClass("player")
     local petClass = class == "HUNTER" or class == "WARLOCK" or (HasPetUI and HasPetUI() and true) or false
     wandUser = knows["Shoot"] and not knows["Auto Shot"] and true or false
+    knownOpeners = {}
+    for _, n in ipairs(OPENERS[class] or {}) do if knows[n] then knownOpeners[#knownOpeners + 1] = n end end
     return { knows = knows, petClass = petClass, class = class }
 end
 
@@ -198,9 +231,10 @@ local function ClassRecipes(ctx)
     return list
 end
 
-local function Body(recipe, spell, tooltip)
-    local lines = recipe.lines(spell)
-    if tooltip then table.insert(lines, 1, "#showtooltip") end
+local function Body(recipe, spell, tooltip, opener)
+    local lines = recipe.lines(spell, opener)
+    -- an opener macro shows its main spell (castsequence would show the opener)
+    if tooltip then table.insert(lines, 1, recipe.tipSpell and ("#showtooltip " .. spell.name) or "#showtooltip") end
     return table.concat(lines, "\n")
 end
 
@@ -373,7 +407,7 @@ local function BuildPicker(mf)
     f.radios = {}
     for i = 1, RECIPE_ROWS do
         local b = CreateFrame("Button", nil, f)
-        b:SetSize(222, 16); b:SetPoint("TOPLEFT", 16, -198 - (i - 1) * 17)
+        b:SetSize(222, 16)
         b.ring = b:CreateTexture(nil, "ARTWORK"); b.ring:SetTexture(MEDIA .. "ring_thin")
         b.ring:SetSize(13, 13); b.ring:SetPoint("LEFT", 0, 0)
         b.dot = b:CreateTexture(nil, "OVERLAY"); b.dot:SetTexture(MEDIA .. "disc_plain")
@@ -400,10 +434,66 @@ local function BuildPicker(mf)
         end)
         f.radios[i] = b
     end
+    -- the opener buttons (design A, Dec 10): under the opener recipe while it's chosen
+    local ob = CreateFrame("Frame", nil, f)
+    ob:SetSize(208, 10)
+    ob.sub = Font(ob, "AetherFontDisableSmall"); ob.sub:SetPoint("TOPLEFT", 0, 0)
+    ob.line = Fill(ob, "ARTWORK", 0.2, 0.32, 0.52, 1); ob.line:SetWidth(1)
+    ob.line:SetPoint("TOPLEFT", -11, -16); ob.line:SetPoint("BOTTOMLEFT", -11, 0)
+    ob.label = Font(ob, "AetherFontHighlightSmall"); ob.label:SetPoint("TOPLEFT", 0, -18); ob.label:SetText("Opener:")
+    ob.chips = {}
+    f.openerBox = ob
+
+    function f:Layout()
+        local y = -198
+        local open = self.recipe == "opener" and self.spell and self:CurrentRecipe().key == "opener"
+        local ops = open and OpenersFor(self.spell) or {}
+        for _, b in ipairs(self.radios) do
+            b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16, y)
+            if b:IsShown() then
+                y = y - 17
+                if b.recipe and b.recipe.key == "opener" and open then
+                    ob:ClearAllPoints(); ob:SetPoint("TOPLEFT", 35, y)
+                    ob.sub:SetText(b.recipe.sub)
+                    local rows = math.ceil(#ops / 2)
+                    for i, name in ipairs(ops) do
+                        local c = ob.chips[i]
+                        if not c then
+                            c = AetherButton(ob, nil, true); c:SetSize(102, 18)
+                            c:SetScript("OnClick", function(cb) f.opener = cb.value; f:Compose() end)
+                            ob.chips[i] = c
+                        end
+                        c:ClearAllPoints()
+                        c:SetPoint("TOPLEFT", ((i - 1) % 2) * 106, -34 - math.floor((i - 1) / 2) * 21)
+                        c.value = name; c:SetText(name)
+                        local fs = c.GetFontString and c:GetFontString()
+                        if fs and fs.SetWidth then fs:SetWidth(96); if fs.SetWordWrap then fs:SetWordWrap(false) end end
+                        Choose(c, name == f.opener)
+                        c:Show()
+                    end
+                    for i = #ops + 1, #ob.chips do ob.chips[i]:Hide() end
+                    local h = 34 + rows * 21 + 4
+                    ob:SetHeight(h); ob:Show()
+                    y = y - h
+                end
+            end
+        end
+        if not open then ob:Hide() end
+        y = y - 10
+        self.box:ClearAllPoints(); self.box:SetPoint("TOPLEFT", 12, y)
+        y = y - 62 - 10
+        self.saveL:ClearAllPoints(); self.saveL:SetPoint("TOPLEFT", 16, y - 4)
+        for i, b in ipairs(self.saveButtons) do b:ClearAllPoints(); b:SetPoint("TOPLEFT", 66 + (i - 1) * 88, y) end
+        local need = -y + 18 + 42
+        local base = self.baseH or self:GetHeight()
+        self.baseH = base
+        self:SetHeight(math.max(base, need))
+    end
 
     -- preview (editable)
     local box = CreateFrame("Frame", nil, f, "BackdropTemplate")
     box:SetPoint("TOPLEFT", 12, -304); box:SetSize(226, 62)
+    f.box = box
     if box.SetBackdrop then
         box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
         box:SetBackdropColor(0.02, 0.03, 0.06, 1)
@@ -431,6 +521,7 @@ local function BuildPicker(mf)
 
     -- general / character
     local saveL = Font(f, "AetherFontHighlightSmall"); saveL:SetPoint("TOPLEFT", 16, -376); saveL:SetText("Save as")
+    f.saveL = saveL
     f.saveButtons = {}
     for i, opt in ipairs({ { "general", "General" }, { "character", "Character" } }) do
         local b = AetherButton(f, nil, true); b:SetSize(82, 18)
@@ -476,7 +567,13 @@ local function BuildPicker(mf)
                 b.dot:SetShown(on)
             end
         end
-        if s then self.edit:SetText(Body(self:CurrentRecipe(), s, db.tooltip)) else self.edit:SetText("") end
+        -- the opener you picked stays picked while it fits this spell
+        local ops = s and OpenersFor(s) or {}
+        local keep = false
+        for _, n in ipairs(ops) do if n == self.opener then keep = true end end
+        if not keep then self.opener = ops[1] end
+        if s then self.edit:SetText(Body(self:CurrentRecipe(), s, db.tooltip, self.opener)) else self.edit:SetText("") end
+        self:Layout()
         self:DrawCombat()
     end
     function f:CurrentRecipe()
@@ -595,5 +692,6 @@ end)
 
 -- for tests
 AetherMacros_Internal = { Spells = Spells, RECIPES = RECIPES, ClassRecipes = ClassRecipes, Context = Context,
+    OpenersFor = OpenersFor,
     Body = Body, MacroName = MacroName, Create = Create, Setup = Setup, DB = function() return db end,
     Picker = function() return picker end }

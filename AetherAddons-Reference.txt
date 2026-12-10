@@ -1399,6 +1399,13 @@ AetherMacros - macros made from your spells               /amacros
   - Recipes (only the ones that fit your class show):
       Plain cast: /cast with no rank, so it always casts your highest
         rank, even after you train a new one.
+      Opener first on each target: pick an opener under it (your
+        curses or Immolate, Hunter's Mark, Faerie Fire, Sunder Armor,
+        Shadow Word: Pain, Flame Shock). The first press on a new
+        target casts the opener, every press after that your spell,
+        so one button does both. A new target (or clicking the same
+        one again) starts over. If the opener wears off mid-fight,
+        the button won't recast it.
       Stop current cast first: /stopcasting, then the spell, so a
         wand shot never eats your key press. Wand users get
         /stopattack first too, which switches the wand off. On a
