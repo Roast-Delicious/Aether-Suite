@@ -717,10 +717,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     their icon, reading "Ready for turn-in: Orgrimmar" (the zone to go).
     The zone comes from the game's own turn-in marker first, so quests
     the guide doesn't know about show up there too.
-  - Somewhere with nothing for you (a city, a road), it shows the
-    quests of the zone you're heading to with Go, or else the zone
-    holding most of your quests. A line in chat says which zone the
-    list is following whenever that changes.
+  - Somewhere with nothing for your level (every quest here is red),
+    it doesn't switch zones on its own. A small window asks which
+    zone's quests to show, busiest first, or "Not now". Until you
+    pick, only quests you hand in here and ones you track yourself
+    stay. Your pick holds until you change zone or level up. Closed
+    it by accident? Type /ledger zones to bring it back.
   - It switches after you've been in a new zone for 5 seconds (no
     flicker along borders), and waits while you're flying or fighting.
     Quests you track yourself (shift-click in the quest log) stay
