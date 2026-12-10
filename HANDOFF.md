@@ -5203,3 +5203,25 @@ changes).
   or the class word on the race/level line by a color escape; never a
   guild line (<...>), never NPCs. tooltip_look_test +6. Suite 133/133.
   Installed.
+- Dec 9 18:20 USER (screenshot, Ledger directions Duskwood -> Barrens with
+  Booty Bay known): "Look to the Stars" (174) points at the Barrens
+  (47.8, 84.8) because tools/extract_planner.py only uses an item's DROPS
+  (npcDrops, objectDrops: the Barrens parts crates); vendors are ignored.
+  Classic: Herble Baubbletump sells Bronze Tubes in Darkshire (77.9, 48.3,
+  limited stock), but QuestieDB Forever lists only Wizzle Brassbolts
+  (Thousand Needles) as its vendor (itemData field 14 = vendors).
+  Asked the user to check Herble's shop. Proposed (not built): item
+  objectives go to the nearest vendor when one sells it; learn vendors from
+  shops the player opens. Route itself: Ledger knows the BB-Ratchet boat;
+  Theramore landed closer on foot to (48, 85).
+- Dec 9 18:36 USER (video in Ratchet, 1.18.4): piles stack all the time and
+  don't split when close; lead lines follow you around; the motion feels
+  "unnatural, distracting, and jumpy. We need a solution more visually
+  fluid". Cause: icons near the ARROW move aside (the arrow always moves,
+  so they keep jumping; the search snaps by 30 degrees and 1/4 icon), and
+  piles merge at any overlap. Motion mock mock/minimap_fluid.py (today =
+  the real Arrange vs proposed): under your arrow FADE (never move, no
+  line); quest markers: step aside once to a fixed spot beside the marker;
+  piles only at 3/4 overlap and OPEN into a small ring with short lines
+  when within ~30 of you; every move/fade eases (~0.2 s). Waiting for the
+  user's pick and go.
