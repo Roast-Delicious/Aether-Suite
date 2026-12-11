@@ -953,7 +953,7 @@ BUILDERS.Quests = function(p)
                 if plan then
                     planLine:SetText("Your plan: |cffffb000" .. MapLabel(plan) .. "|r")
                 elseif route and route.needsPick then
-                    planLine:SetText((route.hereName and (route.hereName .. " is done for your level. ") or "") .. "Pick a plan:")
+                    planLine:SetText((route.hereName and ("No suitable quests found in " .. route.hereName .. ". ") or "") .. "Pick a plan:")
                 else
                     planLine:SetText("No plan: your stops follow the zone you're in.")
                 end
@@ -970,7 +970,11 @@ BUILDERS.Quests = function(p)
                         row.go.map = o.map
                         row.go:SetText(o.map == plan and "Yours" or "Pick")
                         row.go:SetEnabled(o.map ~= plan)
-                        Tip(row.go, "Make " .. tostring(o.name) .. " your plan: its quest stops, and no zone suggestions until nothing's left to pick up there.")
+                        local tip = words .. ". Make this your plan to follow its quest stops."
+                        if o.groupPerHour then
+                            tip = tip .. string.format(" Group quests separately: about %.1f levels an hour.", o.groupPerHour)
+                        end
+                        Tip(row.go, tip)
                         row:Show()
                     end
                 end

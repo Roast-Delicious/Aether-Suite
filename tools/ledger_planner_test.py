@@ -196,11 +196,12 @@ expect("API.Special lists it", (sp[1].name, sp[1].what, sp[1].giver), ("Hunter T
 # Nov 29 (user screenshot, Auberdine at 19): green quests a few levels below
 # you count (the game's green range, 5 at this level), gray ones don't.
 L.execute('''LEVEL=19; AetherLedgerNotice:Hide()
+UnitQuestTrivialLevelRange=function() return 5 end
 for id, q in pairs({ [30]={"Low A",10,14}, [31]={"Low B",10,15}, [32]={"Low C",10,16}, [33]={"Low D",10,16}, [34]={"Low E",10,16}, [35]={"Gray",8,13} }) do
   AetherLedger_Data[id] = { q[1], q[2], q[3], 101, 50.2, 50.2, "Lo", "A", 0, 0, q[3], 1 }
 end''')
 r = route()
-expect("Dec 4, at 19: green quests 3+ levels below (14-16) aren't listed (your level = within 2)", any(s.giver == "Lo" for s in r), False)
+expect("at 19: green pickups count, but level 13 is gray", sorted(it.id for s in r for it in s.hub["items"].values() if it.id >= 30), [30, 31, 32, 33, 34])
 L.execute('UnitQuestTrivialLevelRange=function() return 2 end')
 r = route()
 expect("a narrower green range from the game is followed", any(s.giver == "Lo" for s in r), False)

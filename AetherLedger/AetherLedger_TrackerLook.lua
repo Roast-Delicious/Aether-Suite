@@ -289,12 +289,79 @@ local ICON_MEANS = {
 function AetherLedger_TrackerIconLines(o)
     if not o or (AetherHubDB and AetherHubDB.markTips == false) then return nil end
     local lines = { ICON_MEANS[o.state or "open"] }
+    if o.className then lines[#lines + 1] = "Class-colored inset: " .. o.className .. " quest" end
     if o.followed then lines[#lines + 1] = "|cffffb000Gold glow:|r the quest you're following" end
     if not (AetherLedgerDB and AetherLedgerDB.turnInDirections == false) then
         lines[#lines + 1] = (o.state == "open") and "Click: directions to the quest's area" or "Click: directions to the turn-in"
     end
     return lines
 end
+local WARLOCK_INSET = { r = 0.66, g = 0.40, b = 0.90 }
+local function QuestClassColor(qid)
+    local tracker = AetherLedger_Tracker
+    if not (qid and UnitClass and tracker and tracker.IsClassQuest and tracker.IsClassQuest(qid)) then return end
+    local name, token = UnitClass("player")
+    if not token then return end
+    -- The stock periwinkle reads as blue at quest-icon size.
+    if token == "WARLOCK" then return WARLOCK_INSET, name end
+    local color = C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(token)
+    color = color or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[token])
+    if color then return color, name end
+end
+
+local function CreateClassInset(icon, parent, layer, sublevel)
+    local function Layer(file, sublevel)
+        local texture = parent:CreateTexture(nil, layer, nil, sublevel)
+        texture:SetTexture(MEDIA .. file)
+        texture:SetPoint("TOPLEFT", parent, "TOPLEFT", 3, -3)
+        texture:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -3, 3)
+        return texture
+    end
+    icon.classFill = Layer("trk_disc", sublevel)
+    icon.classRing = Layer("trk_ring", sublevel + 1)
+end
+
+local function PaintClassInset(icon, color)
+    icon.classFill:SetShown(color ~= nil)
+    icon.classRing:SetShown(color ~= nil)
+    if color then
+        icon.classFill:SetVertexColor(color.r, color.g, color.b, 1)
+        icon.classRing:SetVertexColor(color.r, color.g, color.b, 1)
+    end
+end
+
+local journalInsets = setmetatable({}, { __mode = "k" })
+local function PaintJournal()
+    local map = _G.QuestMapFrame
+    local quests = map and map.QuestsFrame
+    local scroll = quests and quests.ScrollFrame
+    local contents = scroll and scroll.Contents
+    local pool = contents and contents.buttonPool
+    if not (pool and pool.EnumerateActive) then return end
+    local enabled = Wants()
+    for button in pool:EnumerateActive() do
+        local color = enabled and QuestClassColor(button:GetQuestID()) or nil
+        local inset = journalInsets[button]
+        if color and not inset then
+            inset = {}
+            -- Above AetherSkins' ARTWORK disc, below its OVERLAY glyphs
+            -- and Blizzard's child Display frame.
+            CreateClassInset(inset, button, "OVERLAY", -2)
+            journalInsets[button] = inset
+        end
+        if inset then PaintClassInset(inset, color) end
+    end
+end
+
+local journalHooked = false
+local function InstallJournal()
+    if not journalHooked and type(_G.QuestLogQuests_Update) == "function" then
+        hooksecurefunc("QuestLogQuests_Update", PaintJournal)
+        journalHooked = true
+    end
+    if journalHooked then PaintJournal() end
+end
+
 local function StyleIcon(block)
     local button = block.poiButton
     if not button then return end
@@ -343,6 +410,7 @@ local function StyleIcon(block)
         o.glow:SetBlendMode("ADD")
         o.disc = Tex("trk_disc", "ARTWORK", 0, NAVY, 0.96)
         o.ring = Tex("trk_ring", "ARTWORK", 1, GOLD)
+        CreateClassInset(o, o, "ARTWORK", 2)
         o.dots = Tex("trk_dots", "OVERLAY", 0, GOLD)
         o.mark = o:CreateFontString(nil, "OVERLAY")
         if not pcall(o.mark.SetFont, o.mark, FontFile("Bold"), 13, "") then o.mark:SetFontObject("GameFontNormal") end
@@ -368,6 +436,9 @@ local function StyleIcon(block)
         o.fadedArt = true
     end
     local qid = tonumber(block.id)
+    local classColor, className = QuestClassColor(qid)
+    o.className = className
+    PaintClassInset(o, classColor)
     if qid then
         byQuest[qid] = o
         local t = justAccepted[qid]
@@ -496,7 +567,9 @@ local MODULES = { "QuestObjectiveTracker", "CampaignQuestObjectiveTracker", "Wor
 
 local installed = false
 local function Install()
-    if installed or not Wants() then return end
+    if not Wants() then return end
+    InstallJournal()
+    if installed then return end
     local container = _G.ObjectiveTrackerFrame
     if not container then return end
     installed = true
@@ -581,6 +654,8 @@ f:SetScript("OnEvent", function(_, event, name)
         pcall(DirectionsButton)
         local ok, err = pcall(Install)
         if not ok then print("|cff4da6ffAetherLedger:|r couldn't restyle the quest tracker: " .. tostring(err)) end
+    elseif not journalHooked and type(_G.QuestLogQuests_Update) == "function" and Wants() then
+        InstallJournal()
     end
 end)
 

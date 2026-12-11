@@ -23,6 +23,7 @@ local P = AetherLedger_Planner
 local HUB_YARDS = 260          -- givers this close together are one hub
 local HUB_FRACTION = 0.06      -- same, in map units, when yards aren't known
 local HERE_YARDS = 320         -- you're "at" a hub this close to it
+local SHARED_YARDS = 120       -- quest spots this close share a walk
 local QUEST_SECONDS = 180      -- doing a quest, besides walking to its objectives
 local ELITE_TIMES = 1.6        -- elite / group quests take longer
 local TURN_SECONDS = 20        -- handing in a finished quest
@@ -31,7 +32,6 @@ local OBJECTIVE_CAP = 1800     -- an objective further than this is a trip of it
 local STAY_LEVELS = 0.25       -- your hub is "nearly done" below this much XP...
 local STAY_RATIO = 0.6         -- ...or when another is this much better (with travel)
 local MIN_LEVELS = 0.1        -- a hub worth a stop gives at least this (turn-ins you carry count)
-local CARRY_PULL = 0.5         -- a carried quest's turn-in counts this much of its XP
 local STOPS = 3                -- rows in the compact popup (the Hub shows more: NewSteps' maxRows)
 
 local function I() return AetherLedger_Internal end
@@ -54,12 +54,14 @@ local function Plan(id) return AetherLedger_Plan and AetherLedger_Plan[id] end
 -- The planner counts all of those: LevelShare already gives lower ones less
 -- XP. (User, Nov 29: in Auberdine at 19 it walked Soup to Stonetalon past
 -- four green quests, because only quests of your level -2 counted.)
-local function GreenRange()
-    for _, f in ipairs({ UnitQuestTrivialLevelRange, GetQuestGreenRange }) do
+local function GreenRange(level)
+    local function Range(f)
+        if not f then return nil end
         local ok, n = pcall(f, "player")
-        if ok and type(n) == "number" and n > 0 then return n end
+        if ok and not (issecretvalue and issecretvalue(n)) and type(n) == "number" and n > 0 then return n end
     end
-    return 5
+    return Range(UnitQuestTrivialLevelRange) or Range(GetQuestGreenRange)
+        or (level <= 39 and 5 + math.floor(level / 10) or 9)
 end
 
 -- spot: { map, x, y } with x, y 0-1; .w = world spot (yards) when known
@@ -106,16 +108,60 @@ local function ObjectiveSpot(id)
     if p and p[2] and p[2] ~= 0 then return Spot(p[2], p[3] / 100, p[4] / 100) end
 end
 
+local function Pickup(id, d)
+    local F, p = I().F, Plan(id)
+    return { kind = "pick", id = id, level = d[F.LEVEL],
+        at = Spot(d[F.MAP], d[F.X] / 100, d[F.Y] / 100), giver = d[F.GIVER],
+        obj = ObjectiveSpot(id), turn = TurnSpot(id), elite = p and p[1] == 1 }
+end
+
+local function Followups(data, F)
+    local nextByID = {}
+    for id, d in pairs(data) do
+        for _, field in ipairs({ F.PRE_ANY, F.PRE_ALL }) do
+            for _, pre in ipairs(d[field] or {}) do
+                local list = nextByID[pre] or {}
+                list[id] = true
+                nextByID[pre] = list
+            end
+        end
+    end
+    return nextByID
+end
+
+-- Only credit a reachable solo payoff in this zone. The simulated chain
+-- satisfies its own prerequisites, never another missing prerequisite.
+local function UnlockPath(id, map, nextByID, sim, race, class, side, green, dungeon, visited)
+    local In, best = I(), nil
+    local F = In.F
+    visited[id] = true
+    for nextID in pairs(nextByID[id] or {}) do
+        local d, p = In.DATA[nextID], Plan(nextID)
+        if not visited[nextID] and d[F.MAP] == map and not d[F.KIND] and not dungeon[nextID]
+                and not (p and p[1] == 1) and not In.Available(nextID, d, sim.level, race, class, side, sim.log, 99, 4)
+                and In.Available(nextID, d, sim.level, race, class, side, sim.log, 99, 4, visited) then
+            local path = d[F.LEVEL] >= sim.level - green and {}
+                or UnlockPath(nextID, map, nextByID, sim, race, class, side, green, dungeon, visited)
+            if path and (not best or #path < #best or (#path == #best and nextID < best[1].id)) then
+                table.insert(path, 1, Pickup(nextID, d))
+                best = path
+            end
+        end
+    end
+    visited[id] = nil
+    return best
+end
+
 -- Everything you could do, as items placed at a spot:
 --   pick: a quest to pick up (at its giver)
 --   work: an unfinished quest in your log (at where it's handed in)
 --   turn: a finished quest in your log (at where it's handed in)
 --   carry: a quest picked up at an earlier stop, handed in elsewhere
-local function Gather(sim)
+local function Gather(sim, onlyMap)
     local In = I()
     local DATA, F = In.DATA, In.F
     local raceID, classID, side = In.Me()
-    local items, green = {}, GreenRange()
+    local items, green, followups = {}, GreenRange(sim.level), nil
     -- No dungeon quests (user, Dec 8 17:09: "We should not include dungeon
     -- quests in the quest suggestion/assessment"): not as stops, in plans,
     -- or in a plan's speed. Quests filed under a dungeon were never in our
@@ -123,18 +169,26 @@ local function Gather(sim)
     -- and your journal's are marked by LogQuests (header, the game's tag).
     local DUNGEON = AetherLedger_DungeonQuests or {}
     for id, d in pairs(DATA) do
-        if not d[F.KIND] and not sim.taken[id] and not DUNGEON[id]
-                and In.Available(id, d, sim.level, raceID, classID, side, sim.log, green, nil, sim.done) then
-            local p = Plan(id)
-            items[#items + 1] = { kind = "pick", id = id, level = d[F.LEVEL],
-                at = Spot(d[F.MAP], d[F.X] / 100, d[F.Y] / 100), giver = d[F.GIVER],
-                obj = ObjectiveSpot(id), turn = TurnSpot(id), elite = p and p[1] == 1 }
+        local delta = d[F.LEVEL] - sim.level
+        if (not onlyMap or d[F.MAP] == onlyMap) and not d[F.KIND] and not sim.taken[id] and not DUNGEON[id]
+                and (delta < 3 or (d[F.TOP] or d[F.LEVEL]) <= d[F.LEVEL])
+                and (delta >= -green or (d[F.LEN] or 1) > 1)
+                and In.Available(id, d, sim.level, raceID, classID, side, sim.log, 99, 4, sim.done) then
+            local it = Pickup(id, d)
+            if delta < -green and not it.elite then
+                followups = followups or Followups(DATA, F)
+                it.unlock = UnlockPath(id, d[F.MAP], followups, sim, raceID, classID, side, green, DUNGEON, {})
+            end
+            if delta >= -green or it.unlock then items[#items + 1] = it end
         end
     end
     for id, q in pairs(sim.log) do
         local d = DATA[id]
         local classQuest = d and d[F.KIND] == "c"                -- Dec 8 18:45: class quests stay
-        if not sim.done[id] and (classQuest or not (q.dungeon or DUNGEON[id])) then
+        local level = q.level or sim.level
+        if not onlyMap and not sim.done[id] and (classQuest or not (q.dungeon or DUNGEON[id]))
+                and (q.done or (level < sim.level + 5 and (classQuest or level >= sim.level - green
+                    or (d and (d[F.LEN] or 1) > 1)))) then
             local at = TurnSpot(id)
             -- Turn-in spot not known yet (a quest our data doesn't have, and the
             -- game gives no waypoint): most are handed in where they were
@@ -151,9 +205,15 @@ local function Gather(sim)
             end
             if at then
                 local p = Plan(id)
-                items[#items + 1] = { kind = q.done and "turn" or "work", id = id, level = q.level or sim.level,
+                local it = { kind = q.done and "turn" or "work", id = id, level = level,
                     at = at, obj = (not q.done) and ObjectiveSpot(id) or nil,
-                    elite = (p and p[1] == 1) or (q.group ~= nil) }
+                    index = q.index, class = classQuest,
+                    elite = not q.done and ((p and p[1] == 1) or (tonumber(q.group) or 0) > 0) }
+                if not q.done and not classQuest and level < sim.level - green and not it.elite and d then
+                    followups = followups or Followups(DATA, F)
+                    it.unlock = UnlockPath(id, at.map, followups, sim, raceID, classID, side, green, DUNGEON, {})
+                end
+                if q.done or classQuest or level >= sim.level - green or it.unlock then items[#items + 1] = it end
             end
         end
     end
@@ -161,6 +221,16 @@ local function Gather(sim)
         items[#items + 1] = { kind = "carry", id = id, level = c.level, at = c.turn }
     end
     return items
+end
+
+function P.HasLocalWork(map)
+    if not map or not I() then return false end
+    I().Ready()
+    local sim = { level = UnitLevel("player"), log = I().LogQuests(), taken = {}, done = {}, carry = {} }
+    for _, it in ipairs(Gather(sim, map)) do
+        if it.at and not it.elite then return true end
+    end
+    return false
 end
 
 -- Givers close together become one hub; its spot is the busiest giver's.
@@ -201,10 +271,86 @@ local function Hubs(items)
     return hubs
 end
 
--- How good a hub is from "from": XP (share of a level) per second, counting
--- travel there. Returns the rated hub or nil when it can't be reached.
-local function Rate(h, from, sim, flights)
+local function LiveNumber(fn, arg)
+    if not fn then return nil end
+    local ok, n = pcall(fn, arg)
+    if ok and not (issecretvalue and issecretvalue(n)) and type(n) == "number" and n > 0 then return n end
+end
+
+local function AddSpot(list, spot)
+    if not spot then return end
+    for _, other in ipairs(list) do
+        if spot.map == other.map and Yards(spot, other) <= SHARED_YARDS then return end
+    end
+    list[#list + 1] = spot
+end
+
+local function WalkStops(at, spots, speed)
+    local seconds = 0
+    while #spots > 0 do
+        local best, distance = 1, Yards(at, spots[1])
+        for i = 2, #spots do
+            local d = Yards(at, spots[i])
+            if d < distance then best, distance = i, d end
+        end
+        seconds = seconds + math.min(distance / speed, OBJECTIVE_CAP)
+        at = table.remove(spots, best)
+    end
+    return at, seconds
+end
+
+-- Price each shared walk once, in pickup / objective / turn-in order.
+local function Work(h, items, sim, credited)
+    local xp, seconds, starts = 0, SETTLE_SECONDS, 0
+    local pickups, objectives, turns, deferred = {}, {}, {}, {}
     local speed = Speed(sim.level)
+    local function Add(it, future)
+        if future then
+            if credited[it.id] then return end
+            credited[it.id] = true
+        end
+        local xpMax = sim.xpMax
+        local live = not future and (it.kind == "work" or it.kind == "turn") and LiveNumber(GetQuestLogRewardXP, it.id)
+        xp = xp + (live and xpMax and live / xpMax or P.LevelShare(it.level, sim.level))
+        if it.kind ~= "turn" and it.kind ~= "carry" then
+            local remaining = it.kind == "work" and 0.6 or 1
+            local tracker = AetherLedger_Tracker
+            if it.kind == "work" and tracker and tracker.Progress then
+                local done, need = tracker.Progress(it.id, it.index)
+                if need then remaining = math.max(0, 1 - done / need) end
+            end
+            seconds = seconds + QUEST_SECONDS * remaining * (it.elite and ELITE_TIMES or 1)
+            if it.kind == "pick" then AddSpot(pickups, it.at) end
+            if remaining > 0 then AddSpot(objectives, it.obj) end
+        end
+        AddSpot(turns, it.turn or it.at)
+        seconds = seconds + TURN_SECONDS
+        if it.unlock then
+            starts = starts + 1
+            for _, nextQuest in ipairs(it.unlock) do deferred[#deferred + 1] = nextQuest end
+        end
+    end
+    for _, it in ipairs(items) do Add(it) end
+    local at, duration = WalkStops(h.spot, pickups, speed)
+    seconds = seconds + duration
+    at, duration = WalkStops(at, objectives, speed)
+    seconds = seconds + duration
+    at, duration = WalkStops(at, turns, speed)
+    seconds = seconds + duration
+    -- A locked quest is a separate leg, not another objective you can do on
+    -- the first loop. Carry the last location into each newly unlocked leg.
+    for _, it in ipairs(deferred) do
+        pickups, objectives, turns = {}, {}, {}
+        Add(it, true)
+        for _, spots in ipairs({ pickups, objectives, turns }) do
+            at, duration = WalkStops(at, spots, speed)
+            seconds = seconds + duration
+        end
+    end
+    return xp, seconds, starts, at
+end
+
+local function Rate(h, from, sim, flights, credited)
     local travel, words = 0, nil
     local hereNow = from and Yards(from, h.spot) <= HERE_YARDS
     if not hereNow then
@@ -212,30 +358,18 @@ local function Rate(h, from, sim, flights)
         travel, words = AetherLedger_Travel.Trip(from, h.spot, nil, flights)
         if not travel then return nil end
     end
-    local xp, pull, work = 0, 0, SETTLE_SECONDS
-    local r = { hub = h, here = hereNow, travel = travel, words = words, quests = 0, ready = 0, elite = 0 }
+    local r = { hub = h, here = hereNow, travel = travel, words = words, quests = 0, ready = 0,
+                elite = 0, working = 0, solo = {}, group = {} }
     for _, it in ipairs(h.items) do
-        local share = P.LevelShare(it.level, sim.level)
-        if it.kind == "carry" then
-            pull = pull + share * CARRY_PULL
-            r.carried = (r.carried or 0) + share
-            r.ready = r.ready + 1
-            work = work + TURN_SECONDS
-        elseif it.kind == "turn" then
-            xp = xp + share
-            r.ready = r.ready + 1
-            work = work + TURN_SECONDS
-        else
-            xp = xp + share
-            local trip = it.obj and math.min(2 * Yards(h.spot, it.obj) / speed, OBJECTIVE_CAP) or 0
-            local t = (it.kind == "work" and QUEST_SECONDS * 0.6 or QUEST_SECONDS) + trip
-            if it.elite then t = t * ELITE_TIMES; r.elite = r.elite + 1 end
-            work = work + t
-            if it.kind == "pick" then r.quests = r.quests + 1 end
-        end
+        if it.kind == "pick" then r.quests = r.quests + 1
+        elseif it.kind == "work" then r.working = r.working + 1
+        else r.ready = r.ready + 1 end
+        local list = it.elite and r.group or r.solo
+        list[#list + 1] = it
     end
-    r.levels, r.work = xp, work
-    r.score = (xp + pull) / (travel + work)
+    r.elite = #r.group
+    r.levels, r.work, r.unlocks, r.lastSpot = Work(h, r.solo, sim, credited or {})
+    if r.elite > 0 then r.groupLevels, r.groupWork = Work(h, r.group, sim, {}) end
     return r
 end
 
@@ -263,17 +397,12 @@ end
 -- ==========================================
 -- THE STOP LIST (user, Dec 4: "finish this zone first")
 -- ==========================================
--- Every quest hub in your zone with quests at your level (within BAND levels
--- of yours, the game's yellow) plus your journal's turn-ins and unfinished
--- quests handed in there. When your zone has none left: the zone with the
--- most of them. Travel time is shown for each stop but chooses nothing
+-- Prefer your zone's eligible quest hubs and turn-ins. Travel time from the
+-- player is shown for each stop but does not score a zone plan.
 -- (user: "show travel time, forget about cost"). The order is yours:
 -- "nearest" (the closest stop, then the closest from there...) or "most"
 -- (most quests first). The list doesn't re-plan by itself: AetherLedger
 -- trims it as you go (P.Prune) and builds it again only on Plan Again.
-local BAND = 2
-P.BAND = BAND
-
 function P.OrderMode()
     local m = AetherLedgerDB and AetherLedgerDB.routeOrder
     return (m == "most") and "most" or "nearest"
@@ -308,26 +437,25 @@ function P.Sort(route, mode, from)
             at = out[#out].spot or at
         end
     end
-    for i = 1, #route do route[i] = out[i] end
+    local index = 0
+    for _, groupOnly in ipairs({ false, true }) do
+        for _, stop in ipairs(out) do
+            if (stop.groupOnly == true) == groupOnly then
+                index = index + 1
+                route[index] = stop
+            end
+        end
+    end
     route.order = mode
     return route
-end
-
-local function AtLevel(it, level)
-    -- Unfinished journal quests that are red (5+ levels above you) don't make
-    -- a stop: the tracker hides them too (user, Dec 9: directions sent a
-    -- level 23 to the Hushed Bank for level 28-30 Duskwood quests).
-    if it.kind == "work" and (it.level or level) - level >= 5 then return false end
-    if it.kind ~= "pick" then return true end          -- your journal: turn-ins and the rest
-    return math.abs((it.level or level) - level) <= BAND
 end
 
 -- PLAN OPTIONS (user, Dec 8 16:34): "quest plan should include multiple
 -- options, including ones that require switching continents, if it makes
 -- sense from a speed of leveling perspective. Speed of leveling does not
 -- include travel time." Every zone with quests at your level, on any
--- continent, rated by levels per hour of questing: each hub's quest XP over
--- the time its quests take, with no travel to or between hubs. The fastest
+-- continent, rated by levels per hour on its quest loop, excluding the
+-- trip from the player to the zone. The fastest
 -- few are offered; the one you pick is your plan until it runs out.
 local OPTIONS = 3              -- plans offered
 local OPTION_MIN_QUESTS = 3    -- a zone needs this many quests (and turn-ins)...
@@ -352,24 +480,40 @@ local function Options(byZone, sim, flights, here)
     local hereCont = here and ContinentOf(here)
     local list = {}
     for map, hubs in pairs(byZone) do
-        local levels, work, quests = 0, 0, 0
-        for _, h in ipairs(hubs) do
-            local r = Rate(h, h.spot, sim, flights)       -- from the hub itself: no travel
-            if r then
-                levels, work = levels + r.levels + (r.carried or 0), work + r.work
-                quests = quests + Count(r)
+        local levels, work, quests, group, groupLevels, groupWork, unlocks = 0, 0, 0, 0, 0, 0, 0
+        local pending, credited, at = {}, {}, nil
+        for _, h in ipairs(hubs) do pending[#pending + 1] = h end
+        while #pending > 0 do
+            local best = 1
+            if at then
+                for i = 2, #pending do
+                    if Yards(at, pending[i].spot) < Yards(at, pending[best].spot) then best = i end
+                end
             end
+            local h = table.remove(pending, best)
+            local r = Rate(h, h.spot, sim, flights, credited)
+            if #r.solo > 0 then
+                local between = at and math.min(Yards(at, h.spot) / Speed(sim.level), OBJECTIVE_CAP) or 0
+                levels, work = levels + r.levels, work + r.work + between
+                quests, unlocks = quests + #r.solo, unlocks + r.unlocks
+                at = r.lastSpot
+            end
+            group = group + r.elite
+            groupLevels, groupWork = groupLevels + (r.groupLevels or 0), groupWork + (r.groupWork or 0)
         end
         if quests >= OPTION_MIN_QUESTS and levels >= OPTION_MIN_LEVELS and work > 0 then
             local contID, contName = ContinentOf(map)
             list[#list + 1] = { map = map, name = In.MapName(map), levels = levels, work = work,
                 perHour = levels / work * 3600, quests = quests, hubs = #hubs, here = (map == here),
+                group = group, groupPerHour = groupWork > 0 and groupLevels / groupWork * 3600 or nil, unlocks = unlocks,
                 continent = contName, otherContinent = (hereCont ~= nil and contID ~= nil and contID ~= hereCont) }
         end
     end
     table.sort(list, function(a, b)
+        if a.here ~= b.here then return a.here end
         if math.abs(a.perHour - b.perHour) > 1e-9 then return a.perHour > b.perHour end
-        return a.quests > b.quests
+        if a.quests ~= b.quests then return a.quests > b.quests end
+        return a.map < b.map
     end)
     while #list > OPTIONS do table.remove(list) end
     -- Travel time, shown for each, decides nothing (user: speed only)
@@ -392,15 +536,18 @@ function P.Route(chosen)
     In.Ready()
     local level = UnitLevel("player")
     local sim = { level = level, start = level, frac = 0, gained = 0, done = {}, taken = {}, carry = {},
-                  log = In.LogQuests(), at = PlayerSpot() }
-    local items = {}
-    for _, it in ipairs(Gather(sim)) do if AtLevel(it, level) then items[#items + 1] = it end end
+                  log = In.LogQuests(), at = PlayerSpot(), xpMax = LiveNumber(UnitXPMax, "player") }
+    local items = Gather(sim)
+    table.sort(items, function(a, b) return a.id < b.id end)
     local hubs = Hubs(items)
-    local byZone, counts = {}, {}
+    local byZone, counts, classStops = {}, {}, {}
     for _, h in ipairs(hubs) do
         byZone[h.map] = byZone[h.map] or {}
         table.insert(byZone[h.map], h)
-        counts[h.map] = (counts[h.map] or 0) + #h.items
+        for _, it in ipairs(h.items) do
+            if not it.elite then counts[h.map] = (counts[h.map] or 0) + 1 end
+            if it.class then classStops[h.map] = true end
+        end
     end
     local here = In.CurrentZone()
     local flights = Flights()
@@ -410,18 +557,20 @@ function P.Route(chosen)
     -- in progress, so Plan Again kept showing the same two stops).
     local picks = {}
     for _, h in ipairs(hubs) do
-        for _, it in ipairs(h.items) do if it.kind == "pick" then picks[h.map] = (picks[h.map] or 0) + 1 end end
+        for _, it in ipairs(h.items) do
+            if it.kind == "pick" and not it.elite then picks[h.map] = (picks[h.map] or 0) + 1 end
+        end
     end
     local zone, planned, needsPick
     if chosen and byZone[chosen] and (picks[chosen] or 0) > 0 then
         zone, planned = chosen, true
-    elseif here and byZone[here] then
+    elseif here and (counts[here] or classStops[here]) then
         zone = here
     else                                               -- your zone is used up: the fastest plan, until you pick
         zone = options[1] and options[1].map
         if not zone then
             for map, n in pairs(counts) do
-                if not zone or n > counts[zone] then zone = map end
+                if not zone or n > counts[zone] or (n == counts[zone] and map < zone) then zone = map end
             end
         end
         needsPick = zone ~= nil
@@ -435,8 +584,7 @@ function P.Route(chosen)
             if r then r.here, r.travel, r.words = false, 0, "Travel" end
         end
         if r then
-            r.working = 0
-            for _, it in ipairs(h.items) do if it.kind == "work" then r.working = r.working + 1 end end
+            r.groupOnly = #r.solo == 0
             r.spot, r.key, r.map = h.spot, h.key, h.map
             r.zone = In.MapName(h.map)
             r.giver = h.giver
@@ -452,9 +600,11 @@ end
 -- One plan option in words: "Desolace (Kalimdor): 14 quests, 0.9 levels an
 -- hour, ~12 min away". The continent shows when it isn't yours.
 function P.OptionText(o)
-    local t = o.name .. (o.otherContinent and o.continent and (" (" .. o.continent .. ")") or "")
-        .. (o.here and " (here)" or "") .. ": " .. o.quests .. " quest" .. (o.quests == 1 and "" or "s")
-        .. ", " .. string.format("%.1f", o.perHour) .. " levels an hour"
+    local t = (o.here and "Stay in " or "") .. o.name .. (o.otherContinent and o.continent and (" (" .. o.continent .. ")") or "")
+        .. ": " .. o.quests .. " quest" .. (o.quests == 1 and "" or "s")
+        .. ", " .. string.format("%.1f", o.perHour) .. " levels an hour solo"
+    if (o.unlocks or 0) > 0 then t = t .. " (includes chain unlocks)" end
+    if (o.group or 0) > 0 then t = t .. ", " .. o.group .. " group" end
     if o.travel then t = t .. ", " .. P.MinutesText(o.travel) .. " away" end
     return t
 end
@@ -506,7 +656,8 @@ function P.Summary(stop)
     if stop.elite > 0 then parts[#parts + 1] = Hex("elite", stop.elite .. " elite") end
     if stop.ready > 0 then parts[#parts + 1] = Hex("blue", stop.ready .. " to turn in") end
     if (stop.working or 0) > 0 then parts[#parts + 1] = Hex("light", stop.working .. " in progress") end
-    parts[#parts + 1] = Hex("light", P.LevelsText(stop.levels))
+    if (stop.unlocks or 0) > 0 then parts[#parts + 1] = Hex("light", stop.unlocks .. " to unlock chains") end
+    if not stop.groupOnly then parts[#parts + 1] = Hex("light", P.LevelsText(stop.levels)) end
     return table.concat(parts, Hex("dim", "  ·  "))
 end
 
@@ -567,8 +718,8 @@ function P.NewSteps(parent, compact, makeGo, maxRows)
         local y = 0
         self.lead:SetShown(route ~= nil and route.moved == true)
         if route and route.moved then
-            self.lead:SetText(Hex("dim", (route.hereName and (route.hereName .. " is done for your level. ") or "")
-                .. "Next zone, most quests at your level:"))
+            self.lead:SetText(Hex("dim", (route.hereName and ("No suitable quests found in " .. route.hereName .. ". ") or "")
+                .. "Suggested quest stops:"))
             y = compact and 20 or 24
         end
         for i, row in ipairs(self.rows) do

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 9, 2026 (18:55)
+Last updated: December 11, 2026 (06:09)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -555,13 +555,16 @@ AetherLedger - where to quest, train and skin next             /ledger
   out which ones you could pick up right now: near your level, right
   for your race, class and faction, with any earlier quests in the
   chain already done.
-  - Your quest stops: every quest hub (a town or camp where several
-    quest givers stand) in your zone that has quests at your level
-    (within 2 levels of yours), plus the places your journal's quests
-    are handed in. You finish your zone first: only when it has nothing
-    left at your level does the list move on. Travel time is shown for
-    every stop but never decides anything. Elite quests are labeled.
-    The levels are estimates (quest XP isn't in the data). Dungeon
+  - Your quest stops: nearby quest hubs, eligible pickups, and places
+    your journal's quests are handed in. Green and gold quests count.
+    Red quests and orange starters that lead to harder quests don't
+    make a new stop. Gray quests count only if they unlock a doable
+    quest in the same zone; the stop marks them as chain unlocks.
+    Locked follow-ups do not count as pickups, and a red payoff does
+    not raise your score today. Ready turn-ins still count. Ledger
+    looks for work in your zone first, including pickups not yet in
+    your log. If it finds none, it says so rather than assuming the
+    zone is done. Elite quests are labeled. Dungeon
     quests are left out of the stops, the plans, and their speed: those
     filed under a dungeon, those done inside one, and your journal's
     under a dungeon header. Class quests are the exception: they always
@@ -586,7 +589,13 @@ AetherLedger - where to quest, train and skin next             /ledger
     zones that would level you fastest, on any continent: "Pick a plan".
     Each line names the zone (and its continent when it isn't yours),
     its quests, about how many levels an hour, and how far away it is.
-    Speed counts only the time the quests take, never the trip there.
+    The rate counts the quest loop: pickups, objectives, hand-ins,
+    and walks between hubs. Nearby objectives share a walk. The trip
+    to the zone is shown but never affects the rate. Ledger uses XP
+    and objective progress from your log when available and estimates
+    the rest. Group work is listed separately from the solo rate.
+    When your current zone qualifies, it appears first as Stay in
+    that zone.
     Pick makes it your plan; until you pick, the fastest one's stops
     show below. Show Route (opens the Hub page), Go to <stop>, and Not
     now are there too.
@@ -728,21 +737,22 @@ AetherLedger - where to quest, train and skin next             /ledger
     class quests first, then profession quests, then the rest by level.
     Take one off yourself and it stays off.
   - Finished quests from any zone that are handed in somewhere else
-    stay at the bottom of the list, under a thin gold line (it shows
-    right after a /reload), with a gold check in place of the ? for
-    their icon, reading "Ready for turn-in: Orgrimmar" (the zone to go).
+    stay at the bottom of the list, under a thin gold line. They're
+    sorted lowest level first, with names breaking ties. A gold check
+    replaces the ?, and "Ready for turn-in: Orgrimmar" shows the zone.
     The zone comes from the game's own turn-in marker first, so quests
     the guide doesn't know about show up there too.
-  - Somewhere with nothing for your level (every quest here is red),
-    it doesn't switch zones on its own. A small window asks which
-    zone's quests to show, busiest first, or "Not now". Until you
+  -   If Ledger finds neither suitable unfinished quests in your log
+  nor eligible solo pickups here, it doesn't switch zones on its
+  own. A small window asks which zone's quests to show, busiest
+  first, or "Not now". Until you
     pick, only quests you hand in here and ones you track yourself
     stay. Your pick holds until you change zone or level up. Closed
     it by accident? Type /ledger pick to bring it back.
-    Your pick is also your quest plan, so the directions and quest
-    stops go to the same zone, and a plan you pick in Ledger's own
-    window counts as the answer too. Red quests in your journal no
-    longer make a quest stop, so directions never send you to them.
+    Picking there changes the tracker and can start directions, but
+    it doesn't set your plan. Set your plan in the Hub or Ledger's
+    plan window. Red unfinished quests in your journal don't make
+    an automatic quest stop. Tracker filtering never abandons quests.
   - It switches after you've been in a new zone for 5 seconds (no
     flicker along borders), and waits while you're flying or fighting.
     Quests you track yourself (shift-click in the quest log) stay
@@ -751,6 +761,11 @@ AetherLedger - where to quest, train and skin next             /ledger
     it was red, since there's nothing left to fight. If WoW adds a quest
     to the tracker on its own (it does when you make progress), Ledger
     puts the list back a second later.
+  - Class quests have an inset in your class color, like hunter green
+    or warlock purple, in both the tracker and the map's quest journal.
+    The journal shows it even for untracked quests. Selecting a quest
+    still shows its usual highlight without covering the class color.
+    The rim, status symbol, and quest name difficulty colors are unchanged.
   - The tracker's Aether look: Blizzard's "All Objectives" bar is
     gone (each section keeps its own fold; its space stays, so move the
     tracker up in Edit Mode if you like). Section headers like

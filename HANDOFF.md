@@ -124,13 +124,45 @@ Dec 9 09:20: 133/133 pass.
 
 ## Where things stand (Dec 9, 14:05)
 
-Installed in the user's AddOns folder = main on GitHub:
+Dec 11: Ledger 1.24.4 draws the journal inset above AetherSkins' selected
+and unselected disc art, below the quest status symbol. Both views use a
+solid violet inset for Warlocks instead of a faint periwinkle.
+Confirmed in-game by the user with The Orb of Soran'ruk after loading
+1.24.4. The tracker and AetherSkins integration regressions passed.
+Full 13-addon package: Aether-Full-1.24.4 (local worktree only).
+All 13 addon manifest versions match the source, package, and README.
+Class color comparison: mock/quest-class-colors.html.
+
+Ledger 1.24.3 extends the class-color inset to the quest journal,
+even for untracked quests. The journal keeps its original status symbol
+and click behavior; regular and profession quest icons are unchanged.
+
+Ledger 1.24.2 combines the previous planner and hand-in changes
+with approved design C: class-color inset, gold rim and status symbol.
+The tracker diagnostic, difficulty, and hand-in location fixes are not
+included. In Copilot Code, stage a complete versioned release folder
+with all addons and docs and send its path. The user replaces AddOns
+contents, leaving WTF alone and preserving refreshed Pathfinder data
+if used. Do not copy the repository placeholder over refreshed data.
+
+Dec 10, 21:08: Ledger 1.24.1 stages a tracker-only update over 1.24.0.
+Out-of-zone hand-ins stay below the divider and sort by level, then
+name. The quests shown and readiness rules are unchanged.
+
+Dec 10, 15:47: Hub 1.42.1 / Ledger 1.24.0 prepared locally for the Wetlands
+report. Solo plan scoring uses shared quest loops, progress and XP when
+known, and counts reachable gray-chain payoffs without treating locked
+quests as pickups. Group work is separate. The tracker checks for local
+pickups before offering another zone; no change to abandoning or travel.
+This Code session cannot write into WoW's AddOns folder; not installed.
+
+Older installed-version snapshot (before the releases above):
   AetherBars 1.17.3, AetherChat 1.1.3, AetherCoords 1.9.1,
   AetherFrames 1.18.2, AetherHub 1.41.0, AetherItemID 1.3.0,
   AetherLedger 1.21.2, AetherMacros 1.0.5, AetherMarks 1.7.0,
   AetherMeter 1.13.15, AetherPack 1.12.2, AetherPathfinder 1.19.0,
   AetherSkins 1.23.4.
-Every branch on GitHub is merged into main; nothing is waiting to ship.
+At that point, every branch on GitHub had been merged into main.
 
 Queued for the next build: nothing.
 

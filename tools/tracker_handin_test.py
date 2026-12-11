@@ -89,4 +89,12 @@ expect("a finished quest from another zone sits in the hand-in list", 208 in sho
 expect("...with its hand-in zone", L.eval('AetherLedger_Tracker.ElsewhereZone(208)'), "Stranglethorn Vale")
 expect("...below the quests for here", shown.index(208) > shown.index(202), True)
 expect("an unfinished quest from another zone still stays off", 205 in shown, False)
+L.execute('''
+table.insert(LOG, {id=209, title="Alpha Delivery", level=35, done=true})
+AetherLedger_Zones[209] = {1443,1454}
+AetherLedger_Tracker.Apply()
+''')
+shown = [L.eval('WATCH[%d]' % i) for i in range(1, L.eval('#WATCH') + 1)]
+expect("out-of-zone hand-ins stay below local quests, ordered by level then title",
+       shown, [204, 201, 202, 208, 209, 203, 207])
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

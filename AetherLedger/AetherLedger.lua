@@ -1541,15 +1541,14 @@ local function Suggest(force, level, picked)
             routeHeader = picked and ("Your plan: " .. planName .. ". Quest stops:")
                 or (route.planned and ("Your plan: " .. planName .. ". Quest stops:") or "Your quest stops:")
             if not picked and route.options and #route.options > 1 then
-                AddOptions(route.planned and "Switch to another plan (fastest leveling first, travel not counted):"
-                    or "Plans you can pick (fastest leveling first, travel not counted):")
+                AddOptions(route.planned and "Switch to another plan:" or "Plans you can pick:")
             end
         elseif route.needsPick then
             local tag = tostring(report.current) .. ":" .. tostring(report.level)
             if not (last and last.pick == tag) then
                 db.shown[key] = { pick = tag, level = report.level }
-                routeHeader = (route.hereName and (route.hereName .. " is done for your level. ") or "")
-                    .. "Pick a plan (fastest leveling first, travel not counted). Until you do, the first one's stops are below."
+                routeHeader = (route.hereName and ("No suitable quests found in " .. route.hereName .. ". ") or "")
+                    .. "Pick a plan (fastest leveling first, not counting the trip there). Until you do, the first one's stops are below."
                 AddOptions("Plans:")
             end
         end
@@ -1898,7 +1897,7 @@ end
 -- For the quest route planner (AetherLedger_Planner.lua).
 AetherLedger_Internal = {
     DATA = DATA, F = { NAME = NAME, REQ = REQ, LEVEL = LEVEL, MAP = MAP, X = X, Y = Y, GIVER = GIVER, KIND = KIND,
-                       TOP = TOP, LEN = LEN },
+                       TOP = TOP, LEN = LEN, PRE_ANY = PRE_ANY, PRE_ALL = PRE_ALL },
     BAND_LOW = BAND_LOW, BAND_HIGH = BAND_HIGH,
     Available = Available, LogQuests = LogQuests, Me = Me, CurrentZone = CurrentZone, MapName = MapName,
     TurnElsewhere = TurnElsewhere,

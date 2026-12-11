@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aether Ledger | Class quest colors</title>
+<style>
+  :root { color-scheme: dark; --gold: #ffb000; --navy: #13284a; --muted: #a7b3c9; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #eef2fa;
+    background: radial-gradient(ellipse at top, #172746, #0b111e 70%);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  main { max-width: 760px; margin: auto; padding: 48px clamp(16px, 5vw, 42px) 36px; }
+  .eyebrow { margin: 0 0 8px; color: #f7bd4c; font-size: 12px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; }
+  h1 { margin: 0; font: 600 clamp(32px, 7vw, 46px)/1.12 Georgia, serif; }
+  .intro { margin: 12px 0 26px; color: var(--muted); max-width: 55ch; }
+  .palette {
+    overflow: hidden; border: 1px solid #33425d; border-radius: 12px;
+    background: #101a2b; box-shadow: 0 18px 55px #03070e80;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 7px clamp(8px, 2.8vw, 24px); text-align: center; }
+  thead th {
+    padding-block: 13px; background: #18263c; color: #d3def0;
+    font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+  }
+  th:first-child { text-align: left; }
+  tbody tr + tr, tfoot tr { border-top: 1px solid #25334b; }
+  tbody th, tfoot th { font-weight: 600; }
+  tbody th { color: var(--ink, var(--tone)); }
+  tbody td { width: 26%; }
+  .badge {
+    display: inline-grid; position: relative; z-index: 0; width: 31px; height: 31px;
+    place-items: center; vertical-align: middle; border-radius: 50%;
+    background: var(--navy); border: 2px solid var(--gold); isolation: isolate;
+  }
+  .badge::before { content: ""; position: absolute; z-index: -1; inset: 3px; border-radius: 50%; background: var(--tone, var(--navy)); }
+  .badge::after { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--gold); box-shadow: -5px 0 var(--gold), 5px 0 var(--gold); }
+  .followed { box-shadow: 0 0 0 4px #ffb00038, 0 0 10px 4px #ffb00036; }
+  tfoot { background: #0c1524; }
+  tfoot th { color: var(--muted); }
+  .note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Aether Ledger 1.24.4 &middot; Icon preview</p>
+    <h1>Class quest colors</h1>
+    <p class="intro">The inset identifies the class. The gold rim and status dots stay the same, and a gold glow marks the quest you&rsquo;re following.</p>
+  </header>
+  <div class="palette">
+    <table aria-label="Classic class quest icons in the tracker">
+      <thead><tr><th scope="col">Class</th><th scope="col">At rest</th><th scope="col">Followed</th></tr></thead>
+      <tbody>
+        <tr style="--tone:#ff7c0a"><th scope="row">Druid</th><td><span class="badge" aria-label="Orange inset" role="img"></span></td><td><span class="badge followed" aria-label="Orange inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#aad372"><th scope="row">Hunter</th><td><span class="badge" aria-label="Green inset" role="img"></span></td><td><span class="badge followed" aria-label="Green inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#3fc7eb"><th scope="row">Mage</th><td><span class="badge" aria-label="Light blue inset" role="img"></span></td><td><span class="badge followed" aria-label="Light blue inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#f48cba"><th scope="row">Paladin</th><td><span class="badge" aria-label="Pink inset" role="img"></span></td><td><span class="badge followed" aria-label="Pink inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#fff"><th scope="row">Priest</th><td><span class="badge" aria-label="White inset" role="img"></span></td><td><span class="badge followed" aria-label="White inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#fff468"><th scope="row">Rogue</th><td><span class="badge" aria-label="Yellow inset" role="img"></span></td><td><span class="badge followed" aria-label="Yellow inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#0070dd;--ink:#70b8ff"><th scope="row">Shaman</th><td><span class="badge" aria-label="Blue inset" role="img"></span></td><td><span class="badge followed" aria-label="Blue inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#a866e6"><th scope="row">Warlock</th><td><span class="badge" aria-label="Violet inset" role="img"></span></td><td><span class="badge followed" aria-label="Violet inset with gold glow" role="img"></span></td></tr>
+        <tr style="--tone:#c69b6d"><th scope="row">Warrior</th><td><span class="badge" aria-label="Tan inset" role="img"></span></td><td><span class="badge followed" aria-label="Tan inset with gold glow" role="img"></span></td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">Regular quest</th><td><span class="badge" aria-label="Navy inset" role="img"></span></td><td><span class="badge followed" aria-label="Navy inset with gold glow" role="img"></span></td></tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="note">Tracker mockup, not an in-game screenshot. The journal uses the same class inset; colors and scale may vary slightly in-game.</p>
+</main>
+</body>
+</html>

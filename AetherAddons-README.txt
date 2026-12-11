@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 10, 2026 (08:05)
+Last updated: December 11, 2026 (06:09)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -19,7 +19,7 @@ every color and mark the addons use.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.42.0    The settings window. The other addons
+  AetherHub          1.42.1    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.15   Damage and healing meter
   AetherBars         1.17.3    Clean action bars, a cooldown glow,
@@ -32,7 +32,7 @@ every color and mark the addons use.
                                you to rares
   AetherItemID       1.3.0     Shows what an item is for when you
                                hover it
-  AetherLedger       1.23.0    Plans your quest route, and tells you
+  AetherLedger       1.24.4    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.12.2    Your bags in one window, sorted into
                                sections
@@ -53,8 +53,8 @@ Two more files come with this one:
 INSTALL
 -------
 1. Close WoW.
-2. Open AetherAddons.zip and copy the thirteen Aether folders into your
-   WoW Forever AddOns folder. It's usually:
+2. Copy the contents of the full Aether release folder into your WoW
+   Forever AddOns folder. It's usually:
        C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
 3. Check that the folders sit directly in AddOns, not inside another
    folder. Otherwise WoW won't find them.
@@ -62,8 +62,12 @@ INSTALL
    Aether addons are ticked.
 5. Log in and type /hub.
 
-To update: close WoW, copy the new folders over the old ones, and start
-WoW. Your settings are kept.
+To update from a full release: close WoW and replace the old Aether
+folders, rather than merging them. This removes obsolete files. Leave
+any other addons and the WTF folder alone. Your settings are kept.
+If you use the optional Pathfinder NPC updater, save
+AetherPathfinder\AetherPathfinder_Raw.lua before replacing the folders
+and restore it afterward; the release ships a placeholder.
 
 
 YOUR FIRST FIVE MINUTES
@@ -160,7 +164,9 @@ TOP TIPS
    Mode, then click Align Bars... on the Action Bar Area tab.
 2. Get a quest route. Right-click the minimap logo and pick Show Route
    Now. Aether plans your next quest hubs, numbers them 1, 2 and 3 on
-   your map, and gives you directions.
+   your map, and gives you directions. It looks for worthwhile quests
+   where you are first, and estimates how fast you can level by doing
+   nearby quests together.
 3. Get directions to a finished quest. Click the quest's icon in the
    tracker.
 4. Set a waypoint. Type /way 26 42 Rok'Alim to place a star at those

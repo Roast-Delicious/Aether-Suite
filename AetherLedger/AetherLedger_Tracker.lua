@@ -378,6 +378,10 @@ end
 local ZP = {}
 local lastFocus
 local lastWantKey, lastReadKey   -- what we last put on the tracker, and the order the game then reported
+local function ByLevel(a, b)
+    if a.level ~= b.level then return a.level < b.level end
+    return tostring(a.title) < tostring(b.title)
+end
 local function Apply()
     if not Wants("manageTracker") then return end
     if InCombatLockdown() then waitingForCombat = true; return end
@@ -423,7 +427,10 @@ local function Apply()
     -- (user, Dec 9: "there should not be fallback"). You're asked which zone
     -- to show; until you answer, only quests handed in here (and ones you
     -- track yourself) stay. Your answer holds until you change zone or level.
-    if count == 0 then
+    local planner = AetherLedger_Planner
+    local localWork = count == 0 and planner and planner.HasLocalWork and planner.HasLocalWork(hereZone)
+    if (count > 0 or localWork) and ZP.frame and ZP.frame:IsShown() then ZP.frame:Hide() end
+    if count == 0 and not localWork then
         local lvl = UnitLevel("player")
         focus, focusMap = {}, nil
         -- A plan you picked (here or in Ledger's own window) is the answer:
@@ -469,8 +476,7 @@ local function Apply()
     for _, q in ipairs(want) do rank[q] = KIND_RANK[ClassOrProfession(q) or ""] or 3 end
     table.sort(want, function(a, b)
         if rank[a] ~= rank[b] then return rank[a] < rank[b] end
-        if a.level ~= b.level then return a.level < b.level end
-        return tostring(a.title) < tostring(b.title)
+        return ByLevel(a, b)
     end)
     -- Finished quests handed in somewhere else, from ANY zone: they stay, at
     -- the bottom, and the tracker says where (user, Nov 25: "hunting through
@@ -488,7 +494,7 @@ local function Apply()
             end
         end
     end
-    table.sort(elsewhere, function(a, b) return tostring(a.title) < tostring(b.title) end)
+    table.sort(elsewhere, ByLevel)
     local cap = MaxWatches()
     while #want + #elsewhere > cap and #elsewhere > 0 do table.remove(elsewhere) end
     while #want > cap do table.remove(want) end
@@ -571,7 +577,7 @@ ZP.Show = function(list, at, lvl)
         AetherFill(f, 0.04, 0.07, 0.16, 0.97)
         f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         f.title:SetPoint("TOP", 0, -10); f.title:SetWidth(240)
-        f.title:SetText("Nothing here for your level.\nShow quests for:")
+        f.title:SetText("No local quests in your log.\nShow quests for:")
         f.buttons = {}
     end
     local rows = {}
@@ -912,6 +918,25 @@ local function GrayText(q)
 end
 
 AetherLedger_Tracker = {}
+AetherLedger_Tracker.Progress = function(id, index) return Progress({ id = id, index = index }) end
+function AetherLedger_Tracker.IsClassQuest(id)
+    if not id then return false end
+    local q = { id = id }
+    if MODERN and Q.GetLogIndexForQuestID then
+        local index = Q.GetLogIndexForQuestID(id)
+        if index and index > 0 then
+            for i = index - 1, 1, -1 do
+                local info = Q.GetInfo(i)
+                if info and info.isHeader then q.header = info.title; break end
+            end
+        end
+    else
+        for _, entry in ipairs(LogQuests()) do
+            if entry.id == id then q.header = entry.header; break end
+        end
+    end
+    return ClassOrProfession(q) == "c"
+end
 
 -- The zone a finished quest from here is handed in (nil if it's handed in here),
 -- for the tracker look's "Ready for turn-in: <zone>".

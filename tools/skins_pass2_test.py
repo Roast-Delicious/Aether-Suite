@@ -4,6 +4,7 @@
 # spellbook entries, Group Finder role buttons, vendor tiles, the world map
 # (chrome one level down) and maximize/minimize buttons.
 import sys
+from pathlib import Path
 src = open('skins_windows_test.py').read()
 env = src.rsplit("L.execute(open('/home/claude/brand/AetherSkins/AetherSkins.lua').read())", 1)[0]
 exec(env)
@@ -521,7 +522,14 @@ expect("coin: back to rest", (E('CB.aetherCoin.hot.shown'), E('CB.aetherCoin.mar
 # world map / quest log quest markers (Dec 1, user screenshot): the picked
 # (super-tracked) quest shows inverted colors, gold disc + navy ring and mark
 L.execute(r"""
-PB = kid(WIN, "Button"); PB.NormalTexture = tex(PB, "UI-QuestPoi-QuestNumber")
+PB = kid(WIN, "Button")
+local create = PB.CreateTexture
+function PB:CreateTexture(name, layer, template, sublevel)
+    local t = create(self, name, layer, template, sublevel)
+    t.drawLayer, t.sublevel = layer, sublevel
+    return t
+end
+PB.NormalTexture = tex(PB, "UI-QuestPoi-QuestNumber")
 R3 = AetherSkins_Windows.P3.MapLogRule
 R3(PB.NormalTexture, "UI-QuestPoi-QuestNumber")
 PL = AetherSkins_Windows.P3.PoiLook(PB)
@@ -534,4 +542,28 @@ L.execute('R3(PB.NormalTexture, "UI-QuestPoi-QuestNumber-Pressed-SuperTracked")'
 expect("quest marker pressed while picked: stays inverted", E('PC(PL.disc)'), 100)
 L.execute('R3(PB.NormalTexture, "UI-QuestPoi-QuestNumber")')
 expect("quest marker unpicked: back to navy disc, gold ring", (E('PC(PL.disc) < 20'), E('PC(PL.ring)')), (True, 100))
+L.execute((Path(__file__).resolve().parents[1] / "AetherLedger" / "AetherLedger_TrackerLook.lua").read_text(encoding="utf-8"))
+L.execute(r'''
+UnitClass = function() return "Warlock", "WARLOCK" end
+AetherLedger_Tracker = { IsClassQuest = function(id) return id == 1740 end }
+function PB:GetQuestID() return self.questID end
+local pool = { EnumerateActive = function() return pairs({[PB]=true}) end }
+QuestMapFrame = { QuestsFrame = { ScrollFrame = { Contents = { buttonPool = pool } } } }
+function QuestLogQuests_Update(id, picked)
+    PB.questID = id
+    R3(PB.NormalTexture, picked and "UI-QuestPoi-QuestNumber-SuperTracked" or "UI-QuestPoi-QuestNumber")
+end
+AetherLedger_TrackerLook.Install()
+QuestLogQuests_Update(1740, true)
+INSET = PB.regs[#PB.regs - 1]
+RIM = PB.regs[#PB.regs]
+''')
+expect("selected class journal icon: opaque violet inset above Skins' gold disc and below its status glyph",
+       (E('PC(PL.disc)'), E('PL.disc.drawLayer'), E('INSET.drawLayer'), E('INSET.sublevel < RIM.sublevel and RIM.sublevel < PL.dots.sublevel'),
+        E('INSET.vc[1]'), E('INSET.vc[2]'), E('INSET.vc[3]'), E('INSET.vc[4]')),
+       (100, "ARTWORK", "OVERLAY", True, 0.66, 0.40, 0.90, 1))
+L.execute('QuestLogQuests_Update(1740, false)')
+expect("unselecting leaves the inset visible without the selected gold disc", (E('PC(PL.disc) < 20'), E('INSET.shown')), (True, True))
+L.execute('QuestLogQuests_Update(123, true)')
+expect("reusing the selected button for a regular quest restores its all-gold disc", (E('PC(PL.disc)'), E('INSET.shown'), E('RIM.shown')), (100, False, False))
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

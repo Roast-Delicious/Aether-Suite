@@ -89,4 +89,52 @@ expect("Hub: a Directions button", 'api().Directions()' in hub, True)
 expect("Hub: your plan and Change Plan", '"Your plan: |cffffb000"' in hub and 'api().ClearPlan()' in hub, True)
 look = open('/home/claude/aether-suite/AetherLedger/AetherLedger_TrackerLook.lua').read()
 expect("tracker: a Directions button on the Quests header", 'fs:SetText("Directions")' in look, True)
+
+# Wetlands at 25: the first local pickups are green, some chains are not
+# workable yet, and starting gray quests is useful only with a real payoff.
+L.execute('''
+LEVEL=25; PLAYER.map=101; UnitQuestTrivialLevelRange=function() return 5 end
+for id in pairs(AetherLedger_Data) do AetherLedger_Data[id]=nil end
+for id in pairs(AetherLedger_Plan) do AetherLedger_Plan[id]=nil end
+local function quest(id, level, top, len, pre, all)
+    AetherLedger_Data[id]={"Quest "..id,1,level,101,50,50,"Gus","A",0,0,top,len,pre,all}
+end
+for id=700,710 do quest(id,22,22,1) end
+quest(711,19,19,1)                     -- gray dead end
+quest(712,19,25,2); quest(713,25,25,1,{712})
+quest(714,19,30,2); quest(715,30,30,1,{714})
+quest(716,28,29,2); quest(717,29,29,1,{716})
+quest(718,19,25,2); quest(719,25,25,1,nil,{718,720})
+quest(720,25,25,1); AetherLedger_Data[720][8]="H"
+quest(721,25,25,1); AetherLedger_Plan[721]={1,101,50,50,101,50,50}
+WET=AetherLedger_Planner.Route()
+''')
+wet = L.globals().WET
+ids = sorted(it.id for i in range(1, len(wet) + 1) for it in wet[i].hub['items'].values())
+expect("stay with 11 green pickups, one gray unlock, and one optional elite", ids, list(range(700, 711)) + [712, 721])
+expect("local pickups suppress the tracker zone picker", L.eval("AetherLedger_Planner.HasLocalWork(101)"), True)
+expect("the available count excludes locked and group quests", (wet.options[1].quests, wet.options[1].unlocks, wet.options[1].group), (12, 1, 1))
+
+L.execute('''
+for id in pairs(AetherLedger_Data) do AetherLedger_Data[id]=nil end
+for id in pairs(AetherLedger_Plan) do AetherLedger_Plan[id]=nil end
+for id=800,802 do
+    AetherLedger_Data[id]={"Shared "..id,20,25,101,50,50,"Gus","A",0,0,25,1}
+    AetherLedger_Plan[id]={0,101,70,50,101,50,50}
+end
+SHARED=AetherLedger_Planner.Route().options[1].work
+AetherLedger_Plan[801][4]=65; AetherLedger_Plan[802][4]=35
+SPLIT=AetherLedger_Planner.Route().options[1].work
+LOG={{"Zone A",nil,nil,true},{"Shared 800",25,nil,false,nil,nil,nil,800}}
+GetQuestLogRewardXP=function(id) if id==800 then return 15 end end
+AetherLedger_Tracker={Progress=function() return 9,10 end}
+PROGRESS=AetherLedger_Planner.Route()[1]
+AetherLedger_Tracker.Progress=function() return 0,10 end
+UNFINISHED=AetherLedger_Planner.Route()[1]
+''')
+expect("three quests at the same camp pay for one round trip",
+       round(L.globals().SHARED, 1), round(60 + 3 * (180 + 20) + 1600 / 7, 1))
+expect("spreading the same objectives out takes longer", L.globals().SPLIT > L.globals().SHARED, True)
+expect("actual journal XP replaces the estimate", round(L.globals().PROGRESS.levels, 2), 0.28)
+expect("90 percent objective progress saves work time", round(L.globals().UNFINISHED.work - L.globals().PROGRESS.work), 162)
 print("ALL OK" if ok else "FAILED")

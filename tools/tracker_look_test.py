@@ -2,6 +2,7 @@
 # tracker (structure from Blizzard_ObjectiveTracker, wow-ui-source) and checks
 # what it changes. Also checks the new watch order in AetherLedger_Tracker.lua.
 import lupa.lua51 as l, sys
+from pathlib import Path
 L = l.LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
 local M = {}
@@ -40,7 +41,7 @@ function M.SetFontObject() end
 function M.RegisterEvent() end
 CreateFrame = function(kind, name, parent) local f = new("frame"); f.parent = parent; f.GetParent = function(self) return self.parent end; FRAMES = FRAMES or {}; FRAMES[#FRAMES+1] = f; return f end
 hooksecurefunc = function(obj, name, fn)
-  if type(obj) == "string" then return end
+  if type(obj) == "string" then obj, name, fn = _G, obj, name end
   local orig = obj[name]
   obj[name] = function(...) local r = { orig(...) }; fn(...); return unpack(r) end
 end
@@ -109,7 +110,7 @@ B2 = Block(2, "[37] Headhunting", {1, 0.5, 0.25}, {"0/20 Shrunken Head"}, false,
 B3 = Block(3, "|cffffd100[35]|r Bloodscalp Ears", {1, 1, 1}, {"0/15 Bloodscalp Ear"}, false, false)
 QuestObjectiveTracker.usedBlocks.QuestTemplate = { [1] = B1, [2] = B2, [3] = B3 }
 ''')
-L.execute(open('/home/claude/brand/AetherLedger/AetherLedger_TrackerLook.lua').read())
+L.execute((Path(__file__).resolve().parents[1] / "AetherLedger" / "AetherLedger_TrackerLook.lua").read_text(encoding="utf-8"))
 L.execute('for _, f in ipairs(FRAMES) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "PLAYER_LOGIN") end end')
 L.execute('QuestObjectiveTracker:Update()')
 ok = True
@@ -137,6 +138,49 @@ expect("in-progress icon shows dots", (L.eval('AetherLedger_TrackerIconFor(B2.po
 il2 = lambda b: [t for t in (L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(%s.poiButton))' % b) or {}).values()]
 expect("ready icon explained (Dec 8)", il2("B1"), ["|cffffb000?:|r ready to turn in", "Click: directions to the turn-in"])
 expect("in-progress, followed icon explained", il2("B2"), ["|cffffb000Dots:|r in progress", "|cffffb000Gold glow:|r the quest you're following", "Click: directions to the quest's area"])
+L.execute('''
+UnitClass = function() return "Hunter", "HUNTER" end
+C_ClassColor = { GetClassColor = function(token) if token == "HUNTER" then return {r=0.67,g=0.83,b=0.45} end end }
+AetherLedger_Tracker = { IsClassQuest = function(id) return id == 2 end }
+QuestObjectiveTracker:Update()
+CLASS_ICON = AetherLedger_TrackerIconFor(B2.poiButton)
+''')
+expect("class color is on the inset, not the rim, dots, or followed glow",
+       tuple(col("CLASS_ICON." + layer + ".vc") for layer in ("classRing", "ring", "dots", "glow")),
+       ((0.67, 0.83, 0.45), (1, 0.69, 0), (1, 0.69, 0), (1, 0.69, 0)))
+expect("the followed quest's inset stays opaque over the gold glow", L.eval("CLASS_ICON.classFill.vc[4]"), 1)
+expect("the class icon explains its inset", "Class-colored inset: Hunter quest" in il2("B2"), True)
+L.execute('AetherLedger_Tracker = nil; QuestObjectiveTracker:Update()')
+expect("a reused regular icon hides both class layers",
+       (L.eval("CLASS_ICON.classFill.shown"), L.eval("CLASS_ICON.classRing.shown")), (False, False))
+L.execute('''
+UnitClass = function() return "Warlock", "WARLOCK" end
+C_ClassColor = nil
+RAID_CLASS_COLORS = { WARLOCK = {r=0.53,g=0.53,b=0.93} }
+AetherLedger_Tracker = { IsClassQuest = function(id) return id == 17 end }
+JOURNAL_BUTTON = NEW("button")
+JOURNAL_BUTTON.Display = NEW("frame")
+JOURNAL_BUTTON.Display.Icon = JOURNAL_BUTTON.Display:CreateTexture()
+function JOURNAL_BUTTON:GetQuestID() return self.questID end
+JOURNAL_CONTENTS = { buttonPool = { EnumerateActive = function() return pairs({[JOURNAL_BUTTON]=true}) end } }
+QuestMapFrame = { QuestsFrame = { ScrollFrame = { Contents = JOURNAL_CONTENTS } } }
+function QuestLogQuests_Update(id) JOURNAL_BUTTON.questID = id end
+for _, f in ipairs(FRAMES) do
+    if f.scripts.OnEvent then f.scripts.OnEvent(f, "ADDON_LOADED", "Blizzard_WorldMap") end
+end
+QuestLogQuests_Update(17)
+''')
+expect("an untracked Warlock quest gets a purple journal inset below its status symbol",
+       (col("JOURNAL_BUTTON.kids[1].vc"), L.eval("JOURNAL_BUTTON.Display.Icon.alpha")),
+       ((0.66, 0.40, 0.90), 1))
+L.execute('QuestLogQuests_Update(18)')
+expect("a pooled journal button drops the inset when reused by another quest",
+       (L.eval("JOURNAL_BUTTON.kids[1].shown"), L.eval("JOURNAL_BUTTON.kids[2].shown")),
+       (False, False))
+L.execute('QuestLogQuests_Update(17)')
+expect("returning to the class quest reuses the same inset layers",
+       (L.eval("#JOURNAL_BUTTON.kids"), L.eval("JOURNAL_BUTTON.kids[2].shown")), (2, True))
+L.execute('AetherLedger_Tracker = nil')
 L.execute('AetherHubDB = { markTips = false }')
 expect("switched off: no lines", L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(B1.poiButton))'), None)
 L.execute('AetherHubDB = nil')
