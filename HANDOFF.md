@@ -221,6 +221,10 @@ only actual pool observations, stop saving player positions as pool
 pins, and clean up legacy learned fishing pins without touching NPCs
 or built-in fishing data. The Elwynn Oily Blackmouth/Floating Debris
 pile has no matching Elwynn seed; its origin needs a separate check.
+Confirmed: the bundled fishing file uses external Classic spawn data
+and Forever catch data. It is separate from saved fishSpots; clearing
+fishSpots would not remove the bundled data. Redridge 57.6, 39.3 is
+learned, not either of the two bundled Whimsyfin coordinates.
 No fix built.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
