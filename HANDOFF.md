@@ -225,6 +225,12 @@ Confirmed: the bundled fishing file uses external Classic spawn data
 and Forever catch data. It is separate from saved fishSpots; clearing
 fishSpots would not remove the bundled data. Redridge 57.6, 39.3 is
 learned, not either of the two bundled Whimsyfin coordinates.
+Ledger source check: forever-db is the best lead; its map help lists
+fishing pools and labels Classic vs Forever evidence. Verify actual
+coordinate rows, provenance, and reuse terms before importing. DonData
+and the Wiki export are quest-focused; Luredon documents fish by zone
+and skill, not pin coordinates. QuestieDB has object coordinates, but
+Forever pool coverage is not confirmed.
 No fix built.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
