@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 12, 2026 (20:15)
+Last updated: December 12, 2026 (20:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -742,8 +742,13 @@ AetherLedger - where to quest, train and skin next             /ledger
     replaces the ?, and "Ready for turn-in: Orgrimmar" shows the zone.
     The zone comes from the game's own turn-in marker first, so quests
     the guide doesn't know about show up there too.
-  - Dungeon quests stay off the tracker, unless they're class quests,
-    ones you track yourself, or ready to turn in.
+  - Elite and dungeon quests stay off the tracker, unless they're class
+    quests, ones you track yourself, ones you just picked up, or ready to
+    turn in. A line under the last quest counts them, like "Elite 3 2
+    Dungeon 1": each number is how many there are at one difficulty
+    color (gray, green, gold, orange, red, easiest first). Hover it to
+    see them. Click it to show them on the tracker for when you're in a
+    group (red ones stay off); click again to take them off.
   - If there are quests to pick up here but none of this zone's are
     in your log, the tracker stays empty and chat tells you once (per
     zone and level) to use Show Route Now to find them.

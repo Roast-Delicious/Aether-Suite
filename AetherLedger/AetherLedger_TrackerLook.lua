@@ -529,15 +529,119 @@ local function Divider(module, block)
     d:Show()
 end
 
+
+-- ------------------------------------------
+-- Elite and dungeon counter (user, Dec 12, design A)
+-- ------------------------------------------
+-- Under the last quest: "Elite 3 2   Dungeon 1", one number per difficulty
+-- color (gray, green, gold, orange, red: easiest first). Hover lists them;
+-- click shows them on the tracker for now (click again to take them off).
+local TIER_ORDER = { "gray", "green", "gold", "orange", "red" }
+local TIER_HEX = { gray = "9d9d9d", green = "40bf40", gold = "ffb000", orange = "ff9654", red = "ff6058" }
+local LABEL_HEX = "aab4c8"
+local counter
+local function CounterText(hidden, shown)
+    local T = AetherLedger_Tracker
+    local parts = {}
+    for _, kind in ipairs({ "elite", "dungeon" }) do
+        local list = hidden[kind] or {}
+        if #list > 0 then
+            local n = {}
+            for _, q in ipairs(list) do
+                local t = T.Tier(q.level or 0)
+                n[t] = (n[t] or 0) + 1
+            end
+            local nums = {}
+            for _, t in ipairs(TIER_ORDER) do
+                if n[t] then nums[#nums + 1] = "|cff" .. TIER_HEX[t] .. n[t] .. "|r" end
+            end
+            parts[#parts + 1] = "|cff" .. LABEL_HEX .. (kind == "elite" and "Elite" or "Dungeon") .. "|r  "
+                .. table.concat(nums, " ")
+        end
+    end
+    if #parts == 0 then return nil end
+    return table.concat(parts, "      ") .. (shown and ("   |cff" .. LABEL_HEX .. "(shown)|r") or "")
+end
+local function CounterTip(self)
+    local T = AetherLedger_Tracker
+    local hidden, shown = T.GroupQuests()
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+    GameTooltip:AddLine("Elite and dungeon quests", GOLD[1], GOLD[2], GOLD[3])
+    GameTooltip:AddLine(shown and "Shown on the tracker for now. The numbers count them by difficulty color."
+        or "Kept off the tracker, since they're for a group. The numbers count them by difficulty color.", 1, 1, 1, true)
+    for _, kind in ipairs({ "elite", "dungeon" }) do
+        local list = hidden[kind] or {}
+        if #list > 0 then
+            GameTooltip:AddLine(kind == "elite" and "Elite" or "Dungeon", 0.67, 0.71, 0.78)
+            table.sort(list, function(a, b)
+                if (a.level or 0) ~= (b.level or 0) then return (a.level or 0) < (b.level or 0) end
+                return tostring(a.title) < tostring(b.title)
+            end)
+            for _, q in ipairs(list) do
+                local title = tostring(q.title):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+                if not title:find("^%[") then title = "[" .. tostring(q.level or "?") .. "] " .. title end
+                local hex = TIER_HEX[T.Tier(q.level or 0)]
+                GameTooltip:AddLine("  " .. title, tonumber(hex:sub(1, 2), 16) / 255,
+                    tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255)
+            end
+        end
+    end
+    GameTooltip:AddLine(shown and "Click: take them off the tracker" or "Click: show them on the tracker (red ones stay off)",
+        BLUE[1], BLUE[2], BLUE[3])
+    GameTooltip:Show()
+end
+local function Counter(module)
+    if counter then return counter end
+    local b = CreateFrame("Button", nil, module)
+    b:SetSize(240, 26)
+    b.line = b:CreateTexture(nil, "OVERLAY")
+    b.line:SetTexture(MEDIA .. "trk_line")
+    b.line:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 0.85)
+    b.line:SetHeight(4)
+    b.line:SetPoint("TOPLEFT", b, "TOPLEFT", -6, 0)
+    b.line:SetPoint("TOPRIGHT", b, "TOPRIGHT", 6, 0)
+    b.text = b:CreateFontString(nil, "OVERLAY")
+    if not pcall(b.text.SetFont, b.text, FontFile("SemiBold"), 12, "") then b.text:SetFontObject("GameFontNormal") end
+    b.text:SetShadowColor(0, 0, 0, 0.9); b.text:SetShadowOffset(1, -1)
+    b.text:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -8)
+    b:SetScript("OnClick", function()
+        GameTooltip:Hide()
+        if AetherLedger_Tracker and AetherLedger_Tracker.ToggleGroup then AetherLedger_Tracker.ToggleGroup() end
+    end)
+    b:SetScript("OnEnter", CounterTip)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    counter = b
+    return b
+end
+-- Placed under the lowest quest shown (or the Quests header when none is).
+local function PlaceCounter(module, lowest)
+    local T = AetherLedger_Tracker
+    if not (T and T.GroupQuests and T.Tier) then return end
+    local hidden, shown = T.GroupQuests()
+    local text = Wants() and CounterText(hidden, shown)
+    if not text then if counter then counter:Hide() end; return end
+    local b = Counter(module)
+    b.text:SetText(text)
+    b:ClearAllPoints()
+    local anchor = lowest or module.Header
+    if anchor then b:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", lowest and 0 or 6, -8) end
+    b:Show()
+end
+AetherLedger_TrackerCounterText = CounterText   -- for tests
+
 local function PaintModule(module)
     if not module then return end
     StyleHeader(module.Header)
     local blocks = module.usedBlocks
     if type(blocks) ~= "table" then return end
-    local firstElsewhere, firstTop
+    local firstElsewhere, firstTop, lowest, lowestBottom
     local function One(block)
         HookBlock(block); Paint(block)
         local id = tonumber(block.id)
+        if block.IsShown and block:IsShown() then
+            local bottom = block.GetBottom and block:GetBottom()
+            if bottom and (not lowestBottom or bottom < lowestBottom) then lowest, lowestBottom = block, bottom end
+        end
         if id and AetherLedger_Tracker and AetherLedger_Tracker.ElsewhereZone and AetherLedger_Tracker.ElsewhereZone(id)
             and block.IsShown and block:IsShown() then
             local top = block.GetTop and block:GetTop()
@@ -555,6 +659,7 @@ local function PaintModule(module)
         end
     end
     Divider(module, firstElsewhere)
+    if module == _G.QuestObjectiveTracker then pcall(PlaceCounter, module, lowest) end
 end
 
 -- ------------------------------------------
