@@ -354,6 +354,24 @@ local function ClassOrProfession(q)
     end
     return nil
 end
+-- Dungeon quests stay off the tracker (user, Dec 12: "don't we have a
+-- ledger rule against dungeon quests on the tracker?"), like the planner
+-- (Dec 8). Kept: class quests, ones you track yourself, ones you just took
+-- (until the map opens), and ones ready to turn in.
+local function IsDungeon(q)
+    if AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id] then return true end
+    if AetherLedger_DungeonZone and q.header and AetherLedger_DungeonZone[q.header] then return true end
+    local fn = (Q and Q.GetQuestTagInfo) or GetQuestTagInfo
+    if fn then
+        local ok, a, b = pcall(fn, q.id)
+        if ok and a then
+            local tagID, name = a, b
+            if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+            if tagID == 81 or name == "Dungeon" then return true end
+        end
+    end
+    return false
+end
 -- On the tracker: class quests first, then profession quests, then the rest
 -- (user, Dec 6: "always want profession and class quests at the top").
 local KIND_RANK = { c = 1, p = 2 }
@@ -478,7 +496,7 @@ local function Apply()
     local want = {}
     for _, q in ipairs(quests) do
         if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or ClassOrProfession(q)
-            or Fits(q, focus) or (q.complete and Fits(q, here))) then
+            or (Fits(q, focus) and (q.complete or not IsDungeon(q))) or (q.complete and Fits(q, here))) then
             want[#want + 1] = q
         end
     end
