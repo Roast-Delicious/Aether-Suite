@@ -156,7 +156,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   These are now in "Lessons learned" in AGENTS.md. Reply here if you
   disagree with any of it.
 
-## Where things stand (Dec 12, 20:55)
+## Where things stand (Dec 13, 07:30)
 
 Installed in the user's AddOns folder = main on GitHub (Ledger 1.24.6,
 Hub 1.42.1; the rest as listed below). Tests: 135/135 pass.
@@ -172,27 +172,48 @@ Queued for the next build (waiting for the user's go):
   elite kill); Nek'rosh was pinned at 20:41 (pinned: shown, not counted)
   and later hidden by the user. Hidden-by-you quests aren't counted.
 
-In progress (Dec 13 05:30): compare WoW Forever data sources, user: "run a
-comparison of all the sources you mentioned. what are the commonalities and
-the outliers". Goal: quest rewards (items, XP, money) and the Forever-only
-quests our data lacks, for a planned cleanup change (gray quest whose chain
-ends in green: show rewards, the user chooses; quests with no data listed
-with a note). Sources:
-- QuestieDB (GPLv3, github.com/Questie/QuestieDB, data/Forever): our current
-  source. Dec 13: 4,244 quests; no quest reward field, but item data's
-  questRewards (field 6) gives reward items for 1,792 quests. Still lacks the
-  Forever Wetlands quests (Carnage, Bring Back a Bang, Gleaning Our Future...).
-- forever-db (GPLv3 data, github.com/foreverfraddons/forever-db; NOT
-  foreverdb.net): QuestieDB + VMaNGOS/cMaNGOS + pfQuest + in-game
-  recordings; claims rewards (XP, money, items). Cloned, not yet read.
-- DonData (GPLv3, CurseForge only; data from ForeverDB.net): 5,000+ quests,
-  chains; rewards not listed. Needs CurseForge download access (the user is
-  adding curseforge.com and forgecdn.net to allowed websites).
-- Not usable: Wowhead (Fanbyte terms forbid tools/crawlers and reuse),
-  Outplayed DB (All Rights Reserved).
-Compare per quest: which quests each has (Forever-only ones too), levels,
-chains, reward items, XP, money; where they agree and where one is the
-outlier. Report to the user before building anything.
+Data-source comparison (Dec 13 07:30, Claude): DONE, reported to the user.
+Nothing built. Scripts + results: tools/datasources/ (README there).
+Sources as of Dec 13: QuestieDB dc820d5, forever-db build 2026-12-13,
+DonData v1.11.0 (CurseForge file 10246722; curseforge.com blocks scripts,
+download from mediafilez.forgecdn.net/files/10246/722/DonData-v1.11.0.zip).
+- BIG ONE: our tools read only QuestieDB data/Forever/foreverQuestDB.lua,
+  the converted CLASSIC base (4,244 quests). Forever-new quests live in
+  src/corrections/Forever (generated delta, traces, authored fixes).
+  `lua5.1 tools/export-forever.lua --include-authored` (in the QuestieDB
+  clone) writes the merged data: 6,117 quests, incl. Carnage, Bring Back
+  a Bang, Gleaning Our Future. So the "QuestieDB lacks them" note was wrong.
+- Wowhead caveat: QuestieDB's generated delta (1,738 quests) was built
+  from Wowhead's Forever pages (every row links one). 1,575 of the new
+  quests are also confirmed by player traces, 188 are traces-only, 103
+  Wowhead-only. USER TO DECIDE whether delta-derived data is OK (they ruled
+  out Wowhead itself). Our shipped data has none of it: apply_exclusive.py
+  globs generated/*Quest*.lua but that file has no exclusiveTo/breadcrumb.
+- None of the three is independent: forever-db = QuestieDB + ATT + Classic
+  servers + recordings; DonData = ATT + cMaNGOS + ForeverDB.net + players.
+- Agree (quests in all 3): names 4,871/5,151 (rest = ATT suffixes like
+  "(1/3)", "[CATA+]"); quest level vs the level the game showed (DonData
+  GAME_LEVELS) 5,017/5,042; min level 4,697/5,151 (DonData = ATT differs
+  454); prerequisites 4,550/5,151 (DonData/ATT differs 587).
+- XP: best = QuestieDB support/Forever/QuestXP/xpDB-traces.lua (3,770
+  quests, from Forever play; matches forever-db's own in-game recordings
+  212/228). OUTLIER: forever-db's XP (Classic formula from money fields)
+  is 10x too high on ~280 level-60 quests (Egg Collection 99,500 vs 9,950)
+  and >3% off on 981 of 2,372 compared. Don't use forever-db XP unless it
+  is recorded (qinfo xb).
+- Reward items: forever-db rew (union) is best: lists every item DonData
+  players picked for 477/483 quests; QuestieDB misses Forever's new reward
+  items (IDs 270000+) for 38 (e.g. 7701 -> 270113 Singed Cloth Robe).
+- Money: forever-db only (877 quests, Classic values; 78 recorded in game).
+- Outliers in coverage: forever-db's 100 ATT-only Forever "quests" are bare
+  IDs (98 untitled); DonData-only entries are hidden tracking flags; DonData
+  lacks 164 Forever-new quests the other two have (Darkspear Isles, Maul).
+- Carnage/Bring Back a Bang/Gleaning Our Future: in all three, levels agree;
+  XP only from QuestieDB traces (3,050 / 2,500 / 3,200). Reward items:
+  Carnage 2 and Gleaning 3 in forever-db (DonData players picked them all);
+  QuestieDB has 0 and 1; Bring Back a Bang has none anywhere.
+Open for the user: (1) delta OK or traces+authored only? (2) then switch
+our extract tools to the merged export (a build: needs the go).
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):

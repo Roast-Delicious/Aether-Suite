@@ -1,0 +1,2280 @@
+{
+ "counts": {
+  "questie": 6117,
+  "foreverdb": 6338,
+  "foreverdb_gone": 0,
+  "dondata": 5209
+ },
+ "venn": {
+  "F": 204,
+  "QFD": 5151,
+  "QF": 961,
+  "Q": 4,
+  "D": 35,
+  "FD": 22,
+  "QD": 1
+ },
+ "venn_forever_new": {
+  "QFD": 1689,
+  "QF": 172,
+  "FD": 18,
+  "D": 28,
+  "Q": 3,
+  "F": 100,
+  "QD": 1
+ },
+ "fdb_provenance": {
+  "- | classic": 106,
+  "questie+att | classic": 3393,
+  "questie+att": 1697,
+  "questie | classic": 858,
+  "att": 118,
+  "questie": 164,
+  "att | classic": 2
+ },
+ "fdb_forever_new_from_att_only": 118,
+ "d_not_q": 57,
+ "d_not_q_classic": 11,
+ "d_not_q_in_noclient": 1,
+ "q_not_d": 965,
+ "names": {
+  "all agree": 3630,
+  "DonData differs": 1521
+ },
+ "names_examples": [
+  [
+   "D",
+   8,
+   "A Rogue's Deal",
+   "A Rogue's Deal (1/2)"
+  ],
+  [
+   "D",
+   12,
+   "The People's Militia",
+   "The People's Militia (1/3)"
+  ],
+  [
+   "D",
+   13,
+   "The People's Militia",
+   "The People's Militia (2/3)"
+  ],
+  [
+   "D",
+   14,
+   "The People's Militia",
+   "The People's Militia (3/3)"
+  ],
+  [
+   "D",
+   17,
+   "Uldaman Reagent Run",
+   "Uldaman Reagent Run [A]"
+  ],
+  [
+   "D",
+   25,
+   "Stonetalon Standstill",
+   "Stonetalon Standstill / Simmer Down Now [CATA+]"
+  ],
+  [
+   "D",
+   26,
+   "A Lesson to Learn",
+   "A Lesson to Learn [A]"
+  ],
+  [
+   "D",
+   27,
+   "A Lesson to Learn",
+   "A Lesson to Learn [H]"
+  ],
+  [
+   "D",
+   36,
+   "Westfall Stew",
+   "Westfall Stew (1/2)"
+  ],
+  [
+   "D",
+   38,
+   "Westfall Stew",
+   "Westfall Stew (2/2)"
+  ],
+  [
+   "D",
+   48,
+   "Sweet Amber",
+   "Sweet Amber (1/5)"
+  ],
+  [
+   "D",
+   49,
+   "Sweet Amber",
+   "Sweet Amber (2/5)"
+  ],
+  [
+   "D",
+   50,
+   "Sweet Amber",
+   "Sweet Amber (3/5)"
+  ],
+  [
+   "D",
+   51,
+   "Sweet Amber",
+   "Sweet Amber (4/5)"
+  ],
+  [
+   "D",
+   53,
+   "Sweet Amber",
+   "Sweet Amber (5/5)"
+  ],
+  [
+   "D",
+   56,
+   "The Night Watch",
+   "The Night Watch (1/3)"
+  ],
+  [
+   "D",
+   57,
+   "The Night Watch",
+   "The Night Watch (2/3)"
+  ],
+  [
+   "D",
+   58,
+   "The Night Watch",
+   "The Night Watch (3/3)"
+  ],
+  [
+   "D",
+   63,
+   "Call of Water",
+   "Call of Water (7/9)"
+  ],
+  [
+   "D",
+   65,
+   "The Defias Brotherhood",
+   "The Defias Brotherhood (1/7)"
+  ],
+  [
+   "D",
+   66,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (1/13)"
+  ],
+  [
+   "D",
+   67,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (2/13)"
+  ],
+  [
+   "D",
+   68,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (3/13)"
+  ],
+  [
+   "D",
+   69,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (4/13)"
+  ],
+  [
+   "D",
+   70,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (5/13)"
+  ],
+  [
+   "D",
+   72,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (6/13)"
+  ],
+  [
+   "D",
+   74,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (7/13)"
+  ],
+  [
+   "D",
+   75,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (8/13)"
+  ],
+  [
+   "D",
+   78,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (9/13)"
+  ],
+  [
+   "D",
+   79,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (10/13)"
+  ],
+  [
+   "D",
+   80,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (11/13)"
+  ],
+  [
+   "D",
+   96,
+   "Call of Water",
+   "Call of Water (9/9)"
+  ],
+  [
+   "D",
+   97,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (12/13)"
+  ],
+  [
+   "D",
+   98,
+   "The Legend of Stalvan",
+   "The Legend of Stalvan (13/13)"
+  ],
+  [
+   "D",
+   99,
+   "Arugal's Folly",
+   "Arugal's Folly (4/5)"
+  ],
+  [
+   "D",
+   100,
+   "Call of Water",
+   "Call of Water (8/9)"
+  ],
+  [
+   "D",
+   110,
+   "Insect Part Analysis",
+   "Insect Part Analysis (1/2)"
+  ],
+  [
+   "D",
+   113,
+   "Insect Part Analysis",
+   "Insect Part Analysis (2/2)"
+  ],
+  [
+   "D",
+   120,
+   "Messenger to Stormwind",
+   "Messenger to Stormwind (1/2)"
+  ],
+  [
+   "D",
+   121,
+   "Messenger to Stormwind",
+   "Messenger to Stormwind (2/2)"
+  ]
+ ],
+ "quest_level_vs_game": {
+  "Q=ok F=ok": 5017,
+  "Q=x F=x": 19,
+  "Q=x F=ok": 2,
+  "Q=ok F=x": 1,
+  "Q=- F=ok": 3
+ },
+ "quest_level_examples": {
+  "Q": [
+   [
+    8433,
+    "Battle of Warsong Gulch",
+    49,
+    49,
+    40
+   ],
+   [
+    349,
+    "Stranglethorn Fever",
+    45,
+    45,
+    35
+   ],
+   [
+    421,
+    "Prove Your Worth",
+    10,
+    11,
+    11
+   ],
+   [
+    795,
+    "Seal of the Earth",
+    55,
+    55,
+    50
+   ],
+   [
+    1484,
+    "The Corrupter",
+    35,
+    35,
+    33
+   ],
+   [
+    91736,
+    "Applejack Still",
+    1,
+    1,
+    60
+   ],
+   [
+    92109,
+    "My First Alchemy Set",
+    10,
+    10,
+    1
+   ],
+   [
+    2741,
+    "The Super Egg-O-Matic",
+    60,
+    60,
+    47
+   ],
+   [
+    2858,
+    "Wild Leather Boots",
+    48,
+    48,
+    45
+   ],
+   [
+    93161,
+    "The Ancient Hilt",
+    -1,
+    -1,
+    2
+   ],
+   [
+    86615,
+    "Treaty Obligations",
+    51,
+    51,
+    41
+   ],
+   [
+    86620,
+    "Fledgling Rescue",
+    51,
+    51,
+    41
+   ],
+   [
+    97029,
+    "Eluvi'ana",
+    -1,
+    -1,
+    25
+   ],
+   [
+    7028,
+    "Twisted Evils",
+    47,
+    47,
+    1
+   ],
+   [
+    7041,
+    "Vyletongue Corruption",
+    47,
+    47,
+    1
+   ],
+   [
+    7044,
+    "Legends of Maraudon",
+    49,
+    49,
+    1
+   ],
+   [
+    7065,
+    "Corruption of Earth and Seed",
+    51,
+    51,
+    1
+   ],
+   [
+    7066,
+    "Seed of Life",
+    51,
+    51,
+    1
+   ],
+   [
+    7946,
+    "Spawn of Jubjub",
+    60,
+    60,
+    1
+   ],
+   [
+    8417,
+    "A Troubled Spirit",
+    50,
+    50,
+    52
+   ],
+   [
+    8410,
+    "Elemental Mastery",
+    50,
+    52,
+    52
+   ]
+  ],
+  "F": [
+   [
+    8433,
+    "Battle of Warsong Gulch",
+    49,
+    49,
+    40
+   ],
+   [
+    349,
+    "Stranglethorn Fever",
+    45,
+    45,
+    35
+   ],
+   [
+    795,
+    "Seal of the Earth",
+    55,
+    55,
+    50
+   ],
+   [
+    1484,
+    "The Corrupter",
+    35,
+    35,
+    33
+   ],
+   [
+    91736,
+    "Applejack Still",
+    1,
+    1,
+    60
+   ],
+   [
+    92109,
+    "My First Alchemy Set",
+    10,
+    10,
+    1
+   ],
+   [
+    2741,
+    "The Super Egg-O-Matic",
+    60,
+    60,
+    47
+   ],
+   [
+    2750,
+    "A Bad Egg",
+    60,
+    47,
+    60
+   ],
+   [
+    2858,
+    "Wild Leather Boots",
+    48,
+    48,
+    45
+   ],
+   [
+    93161,
+    "The Ancient Hilt",
+    -1,
+    -1,
+    2
+   ],
+   [
+    86615,
+    "Treaty Obligations",
+    51,
+    51,
+    41
+   ],
+   [
+    86620,
+    "Fledgling Rescue",
+    51,
+    51,
+    41
+   ],
+   [
+    97029,
+    "Eluvi'ana",
+    -1,
+    -1,
+    25
+   ],
+   [
+    7028,
+    "Twisted Evils",
+    47,
+    47,
+    1
+   ],
+   [
+    7041,
+    "Vyletongue Corruption",
+    47,
+    47,
+    1
+   ],
+   [
+    7044,
+    "Legends of Maraudon",
+    49,
+    49,
+    1
+   ],
+   [
+    7065,
+    "Corruption of Earth and Seed",
+    51,
+    51,
+    1
+   ],
+   [
+    7066,
+    "Seed of Life",
+    51,
+    51,
+    1
+   ],
+   [
+    7946,
+    "Spawn of Jubjub",
+    60,
+    60,
+    1
+   ],
+   [
+    8417,
+    "A Troubled Spirit",
+    50,
+    50,
+    52
+   ]
+  ]
+ },
+ "quest_level_q_diff_hist": {
+  "6": 14,
+  "1": 1,
+  "5": 1,
+  "2": 3,
+  "3": 2
+ },
+ "q_vs_f_level_disagree": {
+  "F right": 2,
+  "Q right": 1
+ },
+ "min_level": {
+  "all agree": 4697,
+  "DonData differs": 454
+ },
+ "min_level_examples": [
+  [
+   98372,
+   "An Unfortunate End",
+   1,
+   1,
+   null
+  ],
+  [
+   117,
+   "Thunderbrew",
+   10,
+   10,
+   null
+  ],
+  [
+   98601,
+   "A Difficult Path",
+   1,
+   1,
+   null
+  ],
+  [
+   303,
+   "The Dark Iron War",
+   22,
+   22,
+   25
+  ],
+  [
+   308,
+   "Distracting Jarven",
+   1,
+   1,
+   2
+  ],
+  [
+   403,
+   "Guarded Thunderbrew Barrel",
+   1,
+   1,
+   2
+  ],
+  [
+   593,
+   "Filling the Soul Gem",
+   1,
+   1,
+   30
+  ],
+  [
+   614,
+   "The Captain's Chest",
+   35,
+   35,
+   null
+  ],
+  [
+   615,
+   "The Captain's Cutlass",
+   35,
+   35,
+   null
+  ],
+  [
+   618,
+   "Facing Negolash",
+   40,
+   40,
+   null
+  ],
+  [
+   630,
+   "Message in a Bottle",
+   45,
+   45,
+   42
+  ],
+  [
+   631,
+   "The Thandol Span",
+   26,
+   26,
+   28
+  ],
+  [
+   632,
+   "The Thandol Span",
+   26,
+   26,
+   28
+  ],
+  [
+   633,
+   "The Thandol Span",
+   26,
+   26,
+   28
+  ],
+  [
+   914,
+   "Leaders of the Fang",
+   11,
+   11,
+   10
+  ],
+  [
+   926,
+   "Flawed Power Stone",
+   1,
+   1,
+   9
+  ],
+  [
+   971,
+   "Knowledge in the Deeps",
+   18,
+   18,
+   10
+  ],
+  [
+   1132,
+   "Fiora Longears",
+   30,
+   30,
+   18
+  ],
+  [
+   1144,
+   "Willix the Importer",
+   23,
+   23,
+   22
+  ],
+  [
+   1160,
+   "Test of Lore",
+   25,
+   25,
+   28
+  ],
+  [
+   1475,
+   "Into The Temple of Atal'Hakkar",
+   41,
+   41,
+   38
+  ],
+  [
+   1489,
+   "Hamuul Runetotem",
+   12,
+   12,
+   10
+  ],
+  [
+   1490,
+   "Nara Wildmane",
+   12,
+   12,
+   10
+  ],
+  [
+   2341,
+   "Necklace Recovery, Take 3",
+   40,
+   40,
+   37
+  ],
+  [
+   2904,
+   "A Fine Mess",
+   24,
+   24,
+   20
+  ],
+  [
+   98338,
+   "REUSE ME",
+   30,
+   30,
+   null
+  ],
+  [
+   3379,
+   "Shadoweaver",
+   46,
+   46,
+   40
+  ],
+  [
+   3385,
+   "The Undermarket",
+   46,
+   46,
+   40
+  ],
+  [
+   3402,
+   "The Undermarket",
+   43,
+   43,
+   40
+  ],
+  [
+   3566,
+   "Rise, Obsidion!",
+   45,
+   45,
+   40
+  ]
+ ],
+ "prereqs": {
+  "all agree": 4550,
+  "DonData differs": 587,
+  "forever-db differs": 8,
+  "QuestieDB differs": 5,
+  "all differ": 1
+ },
+ "prereq_examples": {
+  "D": [
+   [
+    11,
+    "Riverpaw Gnoll Bounty",
+    [
+     76
+    ],
+    []
+   ],
+   [
+    28,
+    "Trial of the Lake",
+    [
+     27
+    ],
+    [
+     26
+    ]
+   ],
+   [
+    29,
+    "Trial of the Lake",
+    [
+     26
+    ],
+    [
+     26,
+     27
+    ]
+   ],
+   [
+    33,
+    "Wolves Across the Border",
+    [],
+    [
+     5261
+    ]
+   ],
+   [
+    40,
+    "A Fishy Peril",
+    [],
+    [
+     47
+    ]
+   ],
+   [
+    98342,
+    "The Great Cat Spirit",
+    [
+     98405
+    ],
+    []
+   ],
+   [
+    65,
+    "The Defias Brotherhood",
+    [],
+    [
+     12,
+     109
+    ]
+   ],
+   [
+    98407,
+    "Show of Force",
+    [
+     244
+    ],
+    []
+   ],
+   [
+    109,
+    "Report to Gryan Stoutmantle",
+    [],
+    [
+     35,
+     52,
+     62,
+     76,
+     91775
+    ]
+   ],
+   [
+    214,
+    "Red Silk Bandanas",
+    [
+     155
+    ],
+    [
+     153,
+     155
+    ]
+   ],
+   [
+    261,
+    "Down the Scarlet Path",
+    [],
+    [
+     6141
+    ]
+   ],
+   [
+    287,
+    "Frostmane Hold",
+    [],
+    [
+     420
+    ]
+   ],
+   [
+    304,
+    "A Grim Task",
+    [],
+    [
+     472
+    ]
+   ],
+   [
+    305,
+    "In Search of the Excavation Team",
+    [],
+    [
+     98461
+    ]
+   ],
+   [
+    322,
+    "Blessed Arm",
+    [
+     324
+    ],
+    [
+     324,
+     526
+    ]
+   ],
+   [
+    334,
+    "Package for Thurman",
+    [],
+    [
+     333
+    ]
+   ],
+   [
+    410,
+    "The Dormant Shade",
+    [
+     366
+    ],
+    []
+   ],
+   [
+    415,
+    "Rejold's New Brew",
+    [
+     315
+    ],
+    []
+   ],
+   [
+    427,
+    "At War With The Scarlet Crusade",
+    [],
+    [
+     383
+    ]
+   ],
+   [
+    431,
+    "Candles of Beckoning",
+    [
+     366
+    ],
+    []
+   ],
+   [
+    464,
+    "War Banners",
+    [],
+    [
+     473
+    ]
+   ],
+   [
+    480,
+    "The Weaver",
+    [
+     479,
+     95981
+    ],
+    [
+     479
+    ]
+   ],
+   [
+    484,
+    "Young Crocolisk Skins",
+    [],
+    [
+     469
+    ]
+   ],
+   [
+    501,
+    "Elixir of Pain",
+    [],
+    [
+     499
+    ]
+   ],
+   [
+    509,
+    "Elixir of Agony",
+    [],
+    [
+     502
+    ]
+   ],
+   [
+    526,
+    "Lightforge Ingots",
+    [
+     321
+    ],
+    [
+     324
+    ]
+   ],
+   [
+    536,
+    "Down the Coast",
+    [],
+    [
+     98219
+    ]
+   ],
+   [
+    545,
+    "Dalaran Patrols",
+    [
+     544,
+     93680
+    ],
+    [
+     544
+    ]
+   ],
+   [
+    576,
+    "Keep An Eye Out",
+    [
+     597
+    ],
+    [
+     595
+    ]
+   ],
+   [
+    618,
+    "Facing Negolash",
+    [
+     615,
+     8553
+    ],
+    [
+     615
+    ]
+   ]
+  ],
+  "F": [
+   [
+    788,
+    "Cutting Teeth",
+    [],
+    [
+     787
+    ]
+   ],
+   [
+    969,
+    "Luck Be With You",
+    [],
+    [
+     6606
+    ]
+   ],
+   [
+    1712,
+    "Cyclonian",
+    [
+     1791
+    ],
+    []
+   ],
+   [
+    4490,
+    "Summon Felsteed",
+    [
+     3631,
+     4487,
+     4488,
+     4489
+    ],
+    []
+   ],
+   [
+    7141,
+    "The Battle of Alterac",
+    [],
+    [
+     7221
+    ]
+   ],
+   [
+    7142,
+    "The Battle for Alterac",
+    [],
+    [
+     7222
+    ]
+   ],
+   [
+    8153,
+    "Courser Antlers",
+    [
+     8151
+    ],
+    []
+   ],
+   [
+    95183,
+    "Step One: Rock",
+    [
+     95424,
+     95425
+    ],
+    [
+     95420,
+     95424,
+     95425
+    ]
+   ]
+  ],
+  "Q": [
+   [
+    1642,
+    "The Tome of Divinity",
+    [],
+    [
+     1641
+    ]
+   ],
+   [
+    1646,
+    "The Tome of Divinity",
+    [],
+    [
+     1645
+    ]
+   ],
+   [
+    1649,
+    "The Tome of Valor",
+    [],
+    [
+     1793,
+     1794
+    ]
+   ],
+   [
+    3505,
+    "Betrayed",
+    [],
+    [
+     3504
+    ]
+   ],
+   [
+    94971,
+    "A Paladin's Steed",
+    [],
+    [
+     97022
+    ]
+   ]
+  ],
+  "all": [
+   [
+    95427,
+    "Twilight No More!",
+    [
+     95601,
+     95602
+    ],
+    [
+     95433,
+     95601,
+     95602
+    ],
+    [
+     95601
+    ]
+   ]
+  ]
+ },
+ "learned_prereqs": {
+  "Q lists another": 754,
+  "F lists another": 754,
+  "D lists another": 782,
+  "Q no prereq listed": 34,
+  "F no prereq listed": 34,
+  "D no quest": 6
+ },
+ "learned_prereqs_n": 788,
+ "reward_item_coverage": {
+  "questie": 2132,
+  "foreverdb_rew": 2342,
+  "foreverdb_qrw": 1814,
+  "dondata_learned": 483
+ },
+ "reward_items_q_vs_f": {
+  "same": 1875,
+  "forever-db has more": 143,
+  "QuestieDB has more": 21
+ },
+ "reward_items_q_vs_f_examples": [
+  [
+   8193,
+   "Master Angler",
+   [
+    19970,
+    19979
+   ],
+   [
+    19970,
+    19979,
+    274026
+   ]
+  ],
+  [
+   98310,
+   "Gleaning Our Future",
+   [
+    281319
+   ],
+   [
+    281319,
+    281320,
+    281321
+   ]
+  ],
+  [
+   98,
+   "The Legend of Stalvan",
+   [
+    2043,
+    2044
+   ],
+   [
+    2043,
+    2044,
+    270053
+   ]
+  ],
+  [
+   140,
+   "Captain Sander's Hidden Treasure",
+   [
+    2842,
+    3342,
+    3343,
+    3344,
+    270257
+   ],
+   [
+    2842,
+    3342,
+    3343,
+    3344,
+    270001,
+    270002,
+    270257,
+    276694
+   ]
+  ],
+  [
+   82062,
+   "Ever After",
+   [
+    216619,
+    221316
+   ],
+   [
+    216619,
+    221315,
+    221316
+   ]
+  ],
+  [
+   8348,
+   "Signet of the Dukes",
+   [
+    20601
+   ],
+   [
+    20601,
+    20695,
+    20696,
+    20697,
+    20698
+   ]
+  ],
+  [
+   8352,
+   "Scepter of the Council",
+   [
+    20602
+   ],
+   [
+    20602,
+    20720,
+    20721,
+    20722
+   ]
+  ],
+  [
+   8361,
+   "Abyssal Contacts",
+   [
+    20603
+   ],
+   [
+    20603,
+    20692,
+    20693,
+    20694
+   ]
+  ],
+  [
+   8362,
+   "Abyssal Crests",
+   [
+    20603
+   ],
+   [
+    20603,
+    20692,
+    20693,
+    20694
+   ]
+  ],
+  [
+   8363,
+   "Abyssal Signets",
+   [
+    20601
+   ],
+   [
+    20601,
+    20695,
+    20696,
+    20697,
+    20698
+   ]
+  ],
+  [
+   8364,
+   "Abyssal Scepters",
+   [
+    20602
+   ],
+   [
+    20602,
+    20720,
+    20721,
+    20722
+   ]
+  ],
+  [
+   202,
+   "Colonel Kurzen",
+   [
+    4127
+   ],
+   [
+    4127,
+    270070,
+    270071
+   ]
+  ],
+  [
+   206,
+   "Mai'Zoth",
+   [
+    4125
+   ],
+   [
+    4125,
+    270096,
+    270097
+   ]
+  ],
+  [
+   208,
+   "Big Game Hunter",
+   [
+    17686,
+    17687
+   ],
+   [
+    17686,
+    17687,
+    270084,
+    270085
+   ]
+  ],
+  [
+   224,
+   "In Defense of the King's Lands",
+   [
+    414
+   ],
+   [
+    414,
+    287061
+   ]
+  ],
+  [
+   231,
+   "A Daughter's Love",
+   [
+    2000
+   ],
+   [
+    2000,
+    270051
+   ]
+  ],
+  [
+   296,
+   "Ormer's Revenge",
+   [
+    3493,
+    3566,
+    3682,
+    5246
+   ],
+   [
+    3493,
+    3566,
+    3682,
+    5246,
+    270039
+   ]
+  ],
+  [
+   304,
+   "A Grim Task",
+   [
+    2916,
+    2917
+   ],
+   [
+    2916,
+    2917,
+    270050
+   ]
+  ],
+  [
+   338,
+   "The Green Hills of Stranglethorn",
+   [
+    3928,
+    8173,
+    17688
+   ],
+   [
+    3928,
+    4116,
+    8173,
+    17688
+   ]
+  ],
+  [
+   474,
+   "Defeat Nek'rosh",
+   [
+    3209,
+    6194
+   ],
+   [
+    3209,
+    6194,
+    287067
+   ]
+  ],
+  [
+   504,
+   "Crushridge Warmongers",
+   [
+    3763,
+    5249
+   ],
+   [
+    3763,
+    5249,
+    270072
+   ]
+  ],
+  [
+   515,
+   "Elixir of Agony",
+   [
+    3747,
+    3749
+   ],
+   [
+    3747,
+    3749,
+    276727
+   ]
+  ],
+  [
+   547,
+   "Humbert's Sword",
+   [
+    3750,
+    3751
+   ],
+   [
+    3750,
+    3751,
+    270046
+   ]
+  ],
+  [
+   8744,
+   "A Carefully Wrapped Present",
+   [
+    21191
+   ],
+   [
+    21191,
+    21254
+   ]
+  ],
+  [
+   8746,
+   "Metzen the Reindeer",
+   [
+    21213
+   ],
+   [
+    21211,
+    21213,
+    21314,
+    21315
+   ]
+  ],
+  [
+   8767,
+   "A Gently Shaken Gift",
+   [
+    21270
+   ],
+   [
+    21235,
+    21270
+   ]
+  ],
+  [
+   8768,
+   "A Gaily Wrapped Present",
+   [
+    21310
+   ],
+   [
+    21301,
+    21305,
+    21308,
+    21309,
+    21310
+   ]
+  ],
+  [
+   8769,
+   "A Ticking Present",
+   [
+    21327
+   ],
+   [
+    17706,
+    17709,
+    17720,
+    17722,
+    17724,
+    17725,
+    21213,
+    21325,
+    21327
+   ]
+  ],
+  [
+   8788,
+   "A Gently Shaken Gift",
+   [
+    21271
+   ],
+   [
+    21241,
+    21271
+   ]
+  ],
+  [
+   608,
+   "The Bloodsail Buccaneers",
+   [
+    4138
+   ],
+   [
+    4138,
+    270092,
+    270093
+   ]
+  ]
+ ],
+ "picked_rewards_check": {
+  "Q all picked items listed": 403,
+  "F all picked items listed": 477,
+  "Q misses a picked item": 38,
+  "Q none listed": 42,
+  "F none listed": 5,
+  "F misses a picked item": 1
+ },
+ "picked_rewards_examples": [
+  [
+   7701,
+   "WANTED: Overseer Maltorius",
+   [
+    270113
+   ]
+  ],
+  [
+   4126,
+   "Hurley Blackbreath",
+   [
+    270123
+   ]
+  ],
+  [
+   98310,
+   "Gleaning Our Future",
+   [
+    281320,
+    281321
+   ]
+  ],
+  [
+   95646,
+   "Horrors in the Highland",
+   [
+    271667,
+    271670
+   ]
+  ],
+  [
+   98025,
+   "WANTED: Jai'vhanel",
+   [
+    287062
+   ]
+  ],
+  [
+   608,
+   "The Bloodsail Buccaneers",
+   [
+    270092
+   ]
+  ],
+  [
+   98,
+   "The Legend of Stalvan",
+   [
+    270053
+   ]
+  ],
+  [
+   611,
+   "The Curse of the Tides",
+   [
+    270076,
+    270077
+   ]
+  ],
+  [
+   96222,
+   "Khan Hratha",
+   [
+    6773
+   ]
+  ],
+  [
+   96060,
+   "Tempered Expectations",
+   [
+    272179
+   ]
+  ],
+  [
+   648,
+   "Rescue OOX-17/TN!",
+   [
+    270102,
+    270103
+   ]
+  ],
+  [
+   96016,
+   "The Tempest's Weapons",
+   [
+    280605
+   ]
+  ],
+  [
+   89053,
+   "Your Final Reward",
+   [
+    260207
+   ]
+  ],
+  [
+   4242,
+   "Abandoned Hope",
+   [
+    270118
+   ]
+  ],
+  [
+   95912,
+   "WANTED: Blademaster Kaijo",
+   [
+    276102
+   ]
+  ],
+  [
+   682,
+   "Stromgarde Badges",
+   [
+    270056,
+    270057
+   ]
+  ],
+  [
+   684,
+   "WANTED: Marez Cowl",
+   [
+    270067,
+    270068
+   ]
+  ],
+  [
+   685,
+   "WANTED: Otto and Falconcrest",
+   [
+    270080
+   ]
+  ],
+  [
+   697,
+   "Malin's Request",
+   [
+    270066
+   ]
+  ],
+  [
+   95064,
+   "Preventative Measures",
+   [
+    274961
+   ]
+  ],
+  [
+   202,
+   "Colonel Kurzen",
+   [
+    270071
+   ]
+  ],
+  [
+   206,
+   "Mai'Zoth",
+   [
+    270096,
+    270097
+   ]
+  ],
+  [
+   208,
+   "Big Game Hunter",
+   [
+    270085
+   ]
+  ],
+  [
+   93404,
+   "Rot and Regret",
+   [
+    272186
+   ]
+  ],
+  [
+   95795,
+   "Fallen in the Fen",
+   [
+    271769
+   ]
+  ],
+  [
+   762,
+   "An Ambassador of Evil",
+   [
+    270089
+   ]
+  ],
+  [
+   95809,
+   "Heartwoven",
+   [
+    1710,
+    3827
+   ]
+  ],
+  [
+   79980,
+   "Scramble",
+   [
+    281660
+   ]
+  ],
+  [
+   8551,
+   "The Captain's Chest",
+   [
+    270100
+   ]
+  ],
+  [
+   296,
+   "Ormer's Revenge",
+   [
+    270039
+   ]
+  ]
+ ],
+ "xp_money": {
+  "qrw_total": 4207,
+  "recorded_in_game": 267,
+  "recorded_xp": 258,
+  "recorded_money": 78,
+  "recorded_items": 22,
+  "forever_new_with_xp": 109,
+  "forever_new_total": 1979
+ },
+ "questie_layers": {
+  "converted Classic base": 4244,
+  "new: traces only": 188,
+  "new: authored only": 7,
+  "new: Wowhead-derived delta": 103,
+  "new: Wowhead-derived delta + traces": 1575
+ },
+ "questie_new_traced": 1763,
+ "questie_new_delta_only": 103,
+ "xp_traces_vs_fdb": {
+  "classic: within 3%": 941,
+  "classic: differs": 981,
+  "recorded: same": 121,
+  "classic: same": 450,
+  "recorded: within 3%": 91,
+  "forever-db has no XP": 1170,
+  "recorded: differs": 16
+ },
+ "xp_examples": [
+  [
+   3628,
+   "You Are Rakh'likh, Demon",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   4735,
+   "Egg Collection",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   4743,
+   "Seal of Ascension",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   5166,
+   "Breastplate of the Chromatic Flight",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   5167,
+   "Legplates of the Chromatic Defier",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   5265,
+   "The Argent Hold",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   5942,
+   "Hidden Treasures",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   5944,
+   "In Dreams",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   6187,
+   "Order Must Be Restored",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   6403,
+   "The Great Masquerade",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   7141,
+   "The Battle of Alterac",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   7142,
+   "The Battle for Alterac",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   8114,
+   "Control Four Bases",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   8121,
+   "Take Four Bases",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   8306,
+   "Into The Maw of Madness",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   8315,
+   "The Calling",
+   60,
+   9950,
+   99500,
+   "classic"
+  ],
+  [
+   5242,
+   "A Final Blow",
+   58,
+   9300,
+   93000,
+   "classic"
+  ],
+  [
+   8182,
+   "The Hand of Rastakhan",
+   58,
+   9300,
+   93000,
+   "classic"
+  ],
+  [
+   105,
+   "Alas, Andorhal",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   211,
+   "Alas, Andorhal",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   3627,
+   "Uniting the Shattered Amulet",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   4734,
+   "Egg Freezing",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   5056,
+   "Shy-Rotam",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   5124,
+   "Fiery Plate Gauntlets",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   5342,
+   "The Last Barov",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   5344,
+   "The Last Barov",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   5464,
+   "Menethil's Gift",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   5721,
+   "The Battle of Darrowshire",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   6148,
+   "The Scarlet Oracle, Demetria",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   6185,
+   "The Eastern Plagues",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8279,
+   "The Twilight Lexicon",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8308,
+   "Brann Bronzebeard's Lost Letter",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8309,
+   "Glyph Chasing",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8310,
+   "Breaking the Code",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8367,
+   "For Great Honor",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8369,
+   "Invaders of Alterac Valley",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8371,
+   "Concerted Efforts",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8375,
+   "Remember Alterac Valley!",
+   60,
+   8300,
+   83000,
+   "classic"
+  ],
+  [
+   8283,
+   "WANTED: Deathclasp, Terror of the Sands",
+   59,
+   8050,
+   80500,
+   "classic"
+  ],
+  [
+   3602,
+   "Azsharite",
+   58,
+   7750,
+   77500,
+   "classic"
+  ]
+ ],
+ "xp_traces_vs_classic": {
+  "same": 2442,
+  "differs": 54,
+  "no Classic value (Forever-new)": 1271,
+  "within 3%": 3
+ },
+ "trace_level_vs_game": {
+  "trace level = game level": 3732,
+  "trace level differs": 3
+ },
+ "named": {
+  "Carnage": [
+   [
+    "Q",
+    98283
+   ],
+   [
+    "F",
+    98283
+   ],
+   [
+    "D",
+    98283
+   ]
+  ],
+  "Bring Back a Bang": [
+   [
+    "Q",
+    88756
+   ],
+   [
+    "F",
+    88756
+   ],
+   [
+    "D",
+    88756
+   ]
+  ],
+  "Gleaning Our Future": [
+   [
+    "Q",
+    98310
+   ],
+   [
+    "F",
+    98310
+   ],
+   [
+    "D",
+    98310
+   ]
+  ]
+ }
+}
