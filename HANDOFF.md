@@ -160,10 +160,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   These are now in "Lessons learned" in AGENTS.md. Reply here if you
   disagree with any of it.
 
-## Where things stand (Dec 13, 09:20)
+## Where things stand (Dec 13, 09:45)
 
 Installed in the user's AddOns folder = main on GitHub (Ledger 1.26.0,
-Hub 1.43.0; the rest as listed below). Tests: 137/137 pass.
+Hub 1.43.0, Pack 1.12.3; the rest as listed below). Tests: 137/137 pass.
+Queue empty: nothing waits for a go.
+
+Pack 1.12.3 (Dec 13 09:40, user "Go" 07:39): the old branch
+claude/pack-stay-open was cut before today's work, so its one commit was
+cherry-picked onto main (only the docs' "Last updated" lines conflicted).
+That branch is stale now: don't merge it.
 
 Ledger 1.26.0 / Hub 1.43.0 (Dec 13 09:15, user "Go with build" 07:29):
 soloable dungeons, design B + C (mock/out_solo_dungeons.png). Soloable =
@@ -205,12 +211,7 @@ regenerated (still QuestieDB base).
 
 Soloable dungeons: BUILT as Ledger 1.26.0 (see above).
 
-Queued for the next build (waiting for the user's go):
-- Pack 1.12.3 on branch claude/pack-stay-open: the bank, guild bank,
-  mailbox, auction house and trade open AetherPack and keep it open. They
-  toggled it (an open Pack closed when the bank opened; user video Dec 13
-  04:01). Same fix as the vendor one (Nov 30), now for all five.
-  pack_test.py covers it (fails on the old code); 135/135 pass.
+Queued for the next build: nothing (Pack 1.12.3 shipped Dec 13 09:40).
 - Settled Dec 13 04:14 (/ledger tracker output): the counter is right.
   Its red elite was A Grim Task [34] (Wetlands, AetherLedger_Plan marks an
   elite kill); Nek'rosh was pinned at 20:41 (pinned: shown, not counted)
@@ -5493,3 +5494,4 @@ changes).
 - Pathfinder 1.20.2 (Dec 10): a same-kin pile (no quest mark in it) draws as a plain icon (pin.sameKind; SetPile 1); tooltip "<Label> (n)" + names.
 - Ledger 1.25.0 (Dec 13 08:20, Claude): quest data from the merged list (QuestieDB merged Forever export, forever-db, DonData, Warcraft Wiki); 3,984 quests (was 2,723), game levels, unavailable quests out, DonData giver spots, dungeon rule "half or more inside". tools/rebuild_ledger_data.sh. 136/136 tests. Installed (6 files, CRLF, md5 = main). Unknown until played: planner speed and Hub list with more quests; DonData giver spots.
 - Ledger 1.26.0 / Hub 1.43.0 (Dec 13 09:15, Claude): soloable dungeons (design B + C + journal tag). 137/137 tests. Installed (11 files, CRLF, md5 = main). Unknown until played: tag placement, notice placement, waypoint.
+- Pack 1.12.3 (Dec 13 09:40, Claude; fix written Dec 13 04:10): AetherPack opens and stays open at the bank, guild bank, mailbox, auction house and trade (it toggled closed). Cherry-picked from claude/pack-stay-open. 137/137. Installed (4 files, CRLF, md5 = main).
