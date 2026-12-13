@@ -163,7 +163,12 @@ Hub 1.42.1; the rest as listed below). Pilot's branch
 roast-delicious-verbose-funicular is merged into main.
 Tests: 134/134 pass.
 
-Queued for the next build: nothing.
+Queued for the next build (waiting for the user's go):
+- Ledger 1.24.6 on branch claude/tracker-no-dungeon: dungeon quests stay
+  off the tracker (kept: class quests, tracked yourself, just taken,
+  ready to turn in). User Dec 12 20:13, screenshot: [31] Horrors in the
+  Highland (Dungeon) on the tracker in the Wetlands. The Dec 8 rule only
+  covered the planner. tracker_dungeon_test.py; 135/135 pass.
 
 Line endings: since Pilot's 1.24.4 install, EVERY text file in the
 user's AddOns folder is CRLF (.lua, .toc, .xml, .txt, .ps1, .cmd). Install
