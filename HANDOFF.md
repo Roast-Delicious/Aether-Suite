@@ -172,6 +172,28 @@ Queued for the next build (waiting for the user's go):
   elite kill); Nek'rosh was pinned at 20:41 (pinned: shown, not counted)
   and later hidden by the user. Hidden-by-you quests aren't counted.
 
+In progress (Dec 13 05:30): compare WoW Forever data sources, user: "run a
+comparison of all the sources you mentioned. what are the commonalities and
+the outliers". Goal: quest rewards (items, XP, money) and the Forever-only
+quests our data lacks, for a planned cleanup change (gray quest whose chain
+ends in green: show rewards, the user chooses; quests with no data listed
+with a note). Sources:
+- QuestieDB (GPLv3, github.com/Questie/QuestieDB, data/Forever): our current
+  source. Dec 13: 4,244 quests; no quest reward field, but item data's
+  questRewards (field 6) gives reward items for 1,792 quests. Still lacks the
+  Forever Wetlands quests (Carnage, Bring Back a Bang, Gleaning Our Future...).
+- forever-db (GPLv3 data, github.com/foreverfraddons/forever-db; NOT
+  foreverdb.net): QuestieDB + VMaNGOS/cMaNGOS + pfQuest + in-game
+  recordings; claims rewards (XP, money, items). Cloned, not yet read.
+- DonData (GPLv3, CurseForge only; data from ForeverDB.net): 5,000+ quests,
+  chains; rewards not listed. Needs CurseForge download access (the user is
+  adding curseforge.com and forgecdn.net to allowed websites).
+- Not usable: Wowhead (Fanbyte terms forbid tools/crawlers and reuse),
+  Outplayed DB (All Rights Reserved).
+Compare per quest: which quests each has (Forever-only ones too), levels,
+chains, reward items, XP, money; where they agree and where one is the
+outlier. Report to the user before building anything.
+
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
 elite and dungeon quests stay off the tracker (kept: class quests, ones
