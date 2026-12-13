@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 12, 2026 (20:50)
+Last updated: December 13, 2026 (04:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -939,7 +939,9 @@ AetherPack - your bags, sorted into sections                    /pack
     won't free a regular bag slot. A known recipe's check moves to the
     bottom left when a letter is there. The letters follow the marks
     switch (Hub, Bags & Items, or /pack marks on|off).
-  - The window opens by itself at a vendor (and stays open).
+  - The window opens by itself at a vendor, the bank, the guild bank,
+    the mailbox, the auction house, or a trade, and stays open if it
+    already was.
   - Locked items: Alt-click an item to lock it (or unlock it). It gets
     a small gold padlock, top left. At a vendor a locked item can't be
     sold: right-click, picking it up and Sell junk all leave it alone
