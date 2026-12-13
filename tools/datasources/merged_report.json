@@ -1,0 +1,39 @@
+{
+ "quests": 6252,
+ "dropped": {
+  "DonData tracking flag": 25,
+  "no name in any source": 100
+ },
+ "by_presence": {
+  "foreverdb": 106,
+  "questie+foreverdb+dondata": 5151,
+  "questie+foreverdb": 961,
+  "dondata": 8,
+  "foreverdb+dondata": 22,
+  "questie+dondata": 1,
+  "questie": 3
+ },
+ "forever_new": 1890,
+ "not_in_client": 768,
+ "level_seen_in_game": 5089,
+ "xp": {
+  "none": 1452,
+  "questie-traces": 3770,
+  "questie-classic": 969,
+  "foreverdb-estimate": 31,
+  "foreverdb-recorded": 30
+ },
+ "money": {
+  "none": 5345,
+  "foreverdb-classic": 829,
+  "foreverdb-recorded": 78
+ },
+ "reward_items": {
+  "any": 2408,
+  "recorded": 22,
+  "picked_in_game": 475,
+  "unlabelled": 637
+ },
+ "prereq_review": 454,
+ "single_source": 117
+}

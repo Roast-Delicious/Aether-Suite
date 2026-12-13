@@ -24,6 +24,10 @@ tests and art generators; `mock/` has the mockup scripts.
 
 ## How the user works with me (standing rules)
 
+- Data: use every source we can get and merge them into one reliable
+  list (user Dec 13). Wowhead is not ruled out by the user. Claude won't
+  scrape Wowhead's site itself (its terms forbid automated downloading);
+  data others published from it (QuestieDB's Forever delta) is fine.
 - WoW Forever ONLY. Answer for Forever; Retail/Midnight or Classic
   sources are background at most (say so, and what still needs checking).
 - Casual, friendly, concise: the user reads on a phone. Oxford comma.
@@ -183,12 +187,12 @@ download from mediafilez.forgecdn.net/files/10246/722/DonData-v1.11.0.zip).
   `lua5.1 tools/export-forever.lua --include-authored` (in the QuestieDB
   clone) writes the merged data: 6,117 quests, incl. Carnage, Bring Back
   a Bang, Gleaning Our Future. So the "QuestieDB lacks them" note was wrong.
-- Wowhead caveat: QuestieDB's generated delta (1,738 quests) was built
-  from Wowhead's Forever pages (every row links one). 1,575 of the new
-  quests are also confirmed by player traces, 188 are traces-only, 103
-  Wowhead-only. USER TO DECIDE whether delta-derived data is OK (they ruled
-  out Wowhead itself). Our shipped data has none of it: apply_exclusive.py
-  globs generated/*Quest*.lua but that file has no exclusiveTo/breadcrumb.
+- QuestieDB's generated delta (1,738 quests) was built from Wowhead's
+  Forever pages (every row links one). 1,575 of the new quests are also
+  confirmed by player traces, 188 are traces-only, 103 lack traces (89
+  of them have nothing but the Wowhead row; flagged "Wowhead-derived only").
+  USED (user Dec 13 06:51: all sources). The old "Not usable: Wowhead"
+  line was Claude's call, not the user's.
 - None of the three is independent: forever-db = QuestieDB + ATT + Classic
   servers + recordings; DonData = ATT + cMaNGOS + ForeverDB.net + players.
 - Agree (quests in all 3): names 4,871/5,151 (rest = ATT suffixes like
@@ -212,8 +216,21 @@ download from mediafilez.forgecdn.net/files/10246/722/DonData-v1.11.0.zip).
   XP only from QuestieDB traces (3,050 / 2,500 / 3,200). Reward items:
   Carnage 2 and Gleaning 3 in forever-db (DonData players picked them all);
   QuestieDB has 0 and 1; Bring Back a Bang has none anywhere.
-Open for the user: (1) delta OK or traces+authored only? (2) then switch
-our extract tools to the merged export (a build: needs the go).
+MERGED LIST (Dec 13 07:10, user: "use all possible sources to build a
+single, reliable list"): tools/datasources/merge.py -> merged.json (6,252
+quests; 5,484 in the Forever client) + merged_report.json. Rules: what
+the game showed wins (QuestieDB traces, forever-db recordings, DonData
+game levels and reward picks), then majority, ties QuestieDB > forever-db
+> DonData. Each field has src + game flags. Dropped: 100 bare IDs, 25
+DonData tracking flags. Game levels agree 3,741/3,744 between in-game
+sources; they override the static level on 22 (e.g. 65 Defias Brotherhood
+18, ATT says 14). Live quests: XP for 4,596 (3,749 from traces), money
+for 877 (only 78 in-game), reward items for 1,867. Gaps: XP for 888 live
+quests, money mostly Classic. 454 chains where ATT/DonData differs are
+kept as prereqs_dondata for review. Darkspear's Advanced Care Package
+98915 is faction A in QuestieDB and forever-db: looks odd, check in game.
+NEXT (needs the user's go, it's a build): feed merged.json into the
+extract tools (AetherLedger data, planner) instead of QuestieDB's base.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):

@@ -22,3 +22,8 @@ Then, from a scratch folder:
     python3 -I compare.py   # prints the report, writes results.json
 
 results.json here is the Dec 13 run.
+    python3 -I merge.py     # one list from all sources -> merged.json, merged_report.json
+
+merged.json: [questID] = {name, level, game_level, minLevel, faction, prereqs, next,
+exclusive, xp, money, choice, fixed, items, items_seen_in_game, flags, in, src}. src says
+which sources back each value; rules are at the top of merge.py.
