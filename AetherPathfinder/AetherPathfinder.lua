@@ -530,6 +530,21 @@ local function LoadData()
     for key, value in pairs(OPTION_DEFAULTS) do
         if merged[key] == nil then merged[key] = value end
     end
+    -- Drop "pools" learned from our own map pins (Dec 13): names the game
+    -- never uses, saved where the player stood, often on dry land.
+    if type(merged.fishSpots) == "table" then
+        for mapID, list in pairs(merged.fishSpots) do
+            if type(list) == "table" then
+                for i = #list, 1, -1 do
+                    local name = list[i][3]
+                    if type(name) == "string" and (name:find(",", 1, true) or name:find("%+%d")) then
+                        table.remove(list, i)
+                    end
+                end
+                if #list == 0 then merged.fishSpots[mapID] = nil end
+            end
+        end
+    end
     db = merged
     -- Both saved tables point at the same data from now on.
     AetherPathfinderDB = db
@@ -1387,6 +1402,10 @@ local POOL_WORDS = { "school", "debris", "wreckage", "flotsam", "swarm", "whimsy
 local FISH_SAME = 40   -- yards: closer than this is the same pool
 local function LearnPool(name)
     if not db or type(name) ~= "string" then return end
+    -- A name the game never gives a pool: our own pin names ("Oily Blackmouth,
+    -- Floating Debris +2"). Dec 13: hovering those pins on the world map taught
+    -- "pools" where you stood, out on dry land.
+    if name:find(",", 1, true) or name:find("%+%d") then return end
     local s = name:lower()
     local isPool = false
     for _, w in ipairs(POOL_WORDS) do if s:find(w, 1, true) then isPool = true end end
@@ -1402,9 +1421,26 @@ local function LearnPool(name)
     db.fishSpots[mapID] = list
     pinsDirty = true
 end
+-- Only a pool you point at in the world counts: the tooltip belongs to the
+-- world (UIParent's default anchor) and the mouse is over the 3D world, not
+-- over a window, the map or a bag. (Kept off the main chunk's locals: the
+-- file is at Lua's limit of 200.)
+AetherPathfinder_OverTheWorld = function(tip)
+    local owner = tip.GetOwner and tip:GetOwner()
+    if owner ~= UIParent and owner ~= WorldFrame then return false end
+    local focus
+    if GetMouseFoci then
+        local foci = GetMouseFoci()
+        focus = foci and foci[1]
+    elseif GetMouseFocus then
+        focus = GetMouseFocus()
+    end
+    return focus == nil or focus == WorldFrame
+end
 if GameTooltip and GameTooltip.HookScript then
     GameTooltip:HookScript("OnShow", function(tip)
         if InCombatLockdown() or (tip.GetUnit and tip:GetUnit()) then return end
+        if not AetherPathfinder_OverTheWorld(tip) then return end   -- not map pins, bags or quests
         local line = _G.GameTooltipTextLeft1
         local text = line and line:GetText()
         if Readable(text) then pcall(LearnPool, text) end
@@ -2652,6 +2688,8 @@ AetherPathfinder_API = {
     SetAllTypes    = function(v) if db then db.allTypes = v and true or nil; pinsDirty = true end end,
     ForgetKnown    = function() ForgetKnown(); pinsDirty = true end,
     LearnPool      = LearnPool,
+    OverTheWorld   = function(tip) return AetherPathfinder_OverTheWorld(tip) end,
+    LoadData       = function() return LoadData() end,
     FishZoneState  = function(zone, skill) return FishZoneState(zone, skill) end,
     SetClassChoice = SetClassChoice,
     LabelFor       = function(key) return CATEGORY_BY_KEY[key] and LabelFor(CATEGORY_BY_KEY[key]) or key end,
