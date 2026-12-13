@@ -160,10 +160,30 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   These are now in "Lessons learned" in AGENTS.md. Reply here if you
   disagree with any of it.
 
-## Where things stand (Dec 13, 08:25)
+## Where things stand (Dec 13, 09:20)
 
-Installed in the user's AddOns folder = main on GitHub (Ledger 1.25.0,
-Hub 1.42.1; the rest as listed below). Tests: 136/136 pass.
+Installed in the user's AddOns folder = main on GitHub (Ledger 1.26.0,
+Hub 1.43.0; the rest as listed below). Tests: 137/137 pass.
+
+Ledger 1.26.0 / Hub 1.43.0 (Dec 13 09:15, user "Go with build" 07:29):
+soloable dungeons, design B + C (mock/out_solo_dungeons.png). Soloable =
+UnitLevel >= dungeon top level + AetherLedgerDB.soloMargin (5-25, 15).
+Tracker: GroupKind returns nil for a soloable dungeon quest (back on the
+tracker, out of the Dungeon counter); dungeon found by quest log header
+(DUNGEON_ALIAS for "Deadmines" etc.), then AetherLedger_QuestDungeon.
+Finished quests get no tag. TrackerLook SoloTagOn: blue "solo" tag after
+the title, on tracker blocks AND quest journal buttons (user 07:33: "should
+be visible in the quest journal as well"), tooltip explains it.
+AetherLedger_Solo.lua: notice left of the tracker on PLAYER_LEVEL_UP, once
+per dungeon per character (soloSeen; first run silent), Track Quests
+(Tracker.Keep), Show on Map (waypoint at DonData entrance; 5 newer Forever
+dungeons have none, button hidden). /ledger solo [on|off|margin N|show].
+Hub: all four controls in the Quest tracker "More options" fold (the
+Quests page max is 14 controls; hub_fold_test). Plan file gained
+AetherLedger_QuestDungeon, _DungeonLevels, _DungeonEntrances (DonData;
+no Scholomance/Molten Core/Zul'Gurub levels). ledger_solo_test.py.
+Not checked in game yet: tag position after long titles (tracker and
+journal), the notice's spot left of the tracker, Show on Map's waypoint.
 
 Ledger 1.25.0 (Dec 13 08:20, user "go" 07:15 for "switch the Ledger and
 planner to the merged list"): quest data rebuilt with
@@ -183,18 +203,7 @@ game yet: the planner/tracker with ~1,260 more quests (speed, Hub list),
 and the DonData-placed givers' spots. AetherLedger_Routes.lua was NOT
 regenerated (still QuestieDB base).
 
-DESIGN APPROVED, NOT BUILT (Dec 13 07:27, user: "Go with your pick"; NOT a
-go to build): soloable dungeons. A dungeon counts as soloable at its top
-level + 15 (Hub slider 5-25, default 15; levels from DonData's
-DUNGEON_LEVELS / the game's Group Finder ranges). B: a toast left of the
-tracker, once per dungeon when you level into it ("Soloable now", name,
-levels, you're N, your quests there, Track Quests / Show on Map; one flat
-blue sword icon, crossed swords read as a close button). C: dungeon quests
-you can solo come back to the tracker with a blue "solo" tag (tooltip
-explains it) and leave the Dungeon counter. Hub > Quests & Mobs: on/off,
-the slider, "Soloable for you now" list, Show Again (closed toast comes
-back). Mockup: mock/solo_dungeons.py -> mock/out_solo_dungeons.png (the
-user's continent_src.png as backdrop). Waiting for the user's go.
+Soloable dungeons: BUILT as Ledger 1.26.0 (see above).
 
 Queued for the next build (waiting for the user's go):
 - Pack 1.12.3 on branch claude/pack-stay-open: the bank, guild bank,
@@ -5483,3 +5492,4 @@ changes).
 - Pathfinder 1.20.1 (Dec 10): same-kin items join within KIN_REACH (2) icon widths of the pile's first member (IF auctioneers only touched at STACK_SHARE).
 - Pathfinder 1.20.2 (Dec 10): a same-kin pile (no quest mark in it) draws as a plain icon (pin.sameKind; SetPile 1); tooltip "<Label> (n)" + names.
 - Ledger 1.25.0 (Dec 13 08:20, Claude): quest data from the merged list (QuestieDB merged Forever export, forever-db, DonData, Warcraft Wiki); 3,984 quests (was 2,723), game levels, unavailable quests out, DonData giver spots, dungeon rule "half or more inside". tools/rebuild_ledger_data.sh. 136/136 tests. Installed (6 files, CRLF, md5 = main). Unknown until played: planner speed and Hub list with more quests; DonData giver spots.
+- Ledger 1.26.0 / Hub 1.43.0 (Dec 13 09:15, Claude): soloable dungeons (design B + C + journal tag). 137/137 tests. Installed (11 files, CRLF, md5 = main). Unknown until played: tag placement, notice placement, waypoint.
