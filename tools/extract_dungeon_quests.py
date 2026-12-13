@@ -74,6 +74,33 @@ s = s[:s.index('\n-- Dungeon quests')] + '\n' if '\n-- Dungeon quests' in s else
 s += ('-- Dungeon quests (Dec 8): at least half the objectives inside a dungeon or raid.\n'
       '-- Left out of quest stops, plans and their speed. tools/extract_dungeon_quests.py.\n'
       'AetherLedger_DungeonQuests = {\n' + ''.join('[%d]=true,\n' % q for q in sorted(found)) + '}\n')
+# Soloable dungeons (Ledger 1.26.0, Dec 13): each dungeon quest's dungeon, and every dungeon's
+# level range from DonData's Data/Dungeon_Levels.lua (hand-checked against the game's Group Finder;
+# DON = the unzipped DonData folder). A dungeon counts as soloable at its top level + a margin.
+import os
+DON = os.environ.get('DON', '/tmp/dl/dondata/x/DonData')
+lv = {}
+for m in re.finditer(r'^\s*\[\d+\]\s*=\s*\{\s*(\d+),\s*(\d+)\s*\},?\s*--\s*([^(\n]+?)\s*(?:\(|$)', open(DON + '/Data/Dungeon_Levels.lua', encoding='utf-8').read(), re.M):
+    lv[m.group(3).strip()] = (int(m.group(1)), int(m.group(2)))
+assert len(lv) > 25, lv
+def q(t): return '"' + t.replace('\\', '\\\\').replace('"', '\\"') + '"'
+s += ('-- Each dungeon quest\'s dungeon (the dungeon most of its objectives are in).\n'
+      'AetherLedger_QuestDungeon = {\n' + ''.join('[%d]=%s,\n' % (k, q(found[k])) for k in sorted(found)) + '}\n'
+      '-- Dungeon level ranges { lowest, top } (DonData, checked against the game\'s Group Finder).\n'
+      'AetherLedger_DungeonLevels = {\n' + ''.join('[%s]={%d,%d},\n' % (q(n), a, b) for n, (a, b) in sorted(lv.items())) + '}\n')
+# Main entrance of each dungeon (DonData's Data/Dungeon_Entrances.lua, checked by hand in the game):
+# where Show on Map puts its waypoint.
+ent = {}
+for m in re.finditer(r'^\s*\[\d+\]\s*=\s*\{\s*\{\s*(\d+),\s*([\d.]+),\s*([\d.]+)\s*\}.*?--\s*(.*)$', open(DON + '/Data/Dungeon_Entrances.lua', encoding='utf-8').read(), re.M):
+    note = m.group(4).strip()
+    # the dungeon's name starts the comment ("The Deadmines: the mine in Moonbrook"); names can hold
+    # a colon themselves ("Excavation Site: Wetlands"), so match the longest known name first
+    names = sorted((n for n in lv if note.startswith(n)), key=len, reverse=True)
+    name = names[0] if names else re.split(r'[:(]', note)[0].strip()
+    ent.setdefault(name, (int(m.group(1)), float(m.group(2)), float(m.group(3))))
+s += ('-- Each dungeon\'s main entrance { uiMapID, x, y } (DonData, checked in the game).\n'
+      'AetherLedger_DungeonEntrances = {\n' + ''.join('[%s]={%d,%g,%g},\n' % (q(n), a, b, c) for n, (a, b, c) in sorted(ent.items())) + '}\n')
+print('entrances', len(ent), 'levels without an entrance:', sorted(set(lv) - set(ent)))
 open(plan, 'w', encoding='utf-8').write(s)
 by = {}
 for q, d in found.items(): by[d] = by.get(d, 0) + 1

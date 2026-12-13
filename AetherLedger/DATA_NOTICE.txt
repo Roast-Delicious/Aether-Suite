@@ -13,7 +13,8 @@ differ, what players saw in WoW Forever wins):
   (WoW Forever database, GPL-3.0: quest levels, deleted and missing quests,
   quest rewards recorded in game).
 - DonData, https://www.curseforge.com/wow/addons/dondata (quest levels players
-  saw in the quest log, quests givers never offer, quest giver spots).
+  saw in the quest log, quests givers never offer, quest giver spots, dungeon
+  level ranges and entrances).
   DonData's quest spots come from All The Things,
   https://github.com/ATTWoWAddon/AllTheThings, MIT License,
   Copyright (c) 2026 AllTheThings WoW Addon. Its other data is GPLv3 and

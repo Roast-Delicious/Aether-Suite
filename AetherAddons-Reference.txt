@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 13, 2026 (08:10)
+Last updated: December 13, 2026 (09:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -108,11 +108,12 @@ AETHERHUB, TAB BY TAB
       back the directions window). Folded below: your quest stops
       (with Nearest / Most Quests and Go), class and profession
       quests. What to suggest is on Your Character.
-    Quest tracker: click a quest's icon for directions, your
-      Hearthstone in directions, a quest's rewards when you point at
-      it, Clean Up Quest Log. More options:
-      keep the tracker on your zone, its Aether look, tooltips left of
-      the meter, Sort Tracker Now, Stop Directions.
+    Quest tracker: click a quest's icon for directions, your Hearthstone
+      in directions, a quest's rewards when you point at it, Clean Up
+      Quest Log. More options: soloable dungeons (on or off, how many
+      levels above a dungeon, the ones you can solo now, Show Again), keep
+      the tracker on your zone, its Aether look, tooltips left of the
+      meter, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
       rare alert, other mobs' names with Rare Radar on.
     Details: training rank-ups and skinning spots.
@@ -749,6 +750,16 @@ AetherLedger - where to quest, train and skin next             /ledger
     color (gray, green, gold, orange, red, easiest first). Hover it to
     see them. Click it to show them on the tracker for when you're in a
     group (red ones stay off); click again to take them off.
+  - Soloable dungeons: a dungeon counts as soloable once you're 15 levels
+    above its top level (The Deadmines, levels 17-26, from level 41;
+    change the 15 on AetherHub's Quests & Mobs page, from 5 to 25). Its
+    quests in your log come back to the tracker and the quest journal with
+    a blue "solo" tag (point at it to see why) and leave the Dungeon
+    count. When you level up into one, a notice opens left of the tracker,
+    once per dungeon and character: its levels, your quests there, Track
+    Quests (keeps them on the tracker wherever you are) and Show on Map (a
+    waypoint at the entrance). Close it with x; Show Again on the Hub
+    brings it back. /ledger solo lists the dungeons you can solo now.
   - If there are quests to pick up here but none of this zone's are
     in your log, the tracker stays empty and chat tells you once (per
     zone and level) to use Show Route Now to find them.
@@ -890,7 +901,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     (tooltip spot), /ledger turnin (click a finished quest's icon for
     directions, on or off), /ledger hearth (the Hearthstone route in
     directions, on or off), /ledger markers (the numbered hubs, on or
-    off), /ledger rewards (the reward card, on or off), /ledger
+    off), /ledger rewards (the reward card, on or off), /ledger solo
+    (dungeons you can solo now; on, off, margin <5-25>, show), /ledger
     defaults, /ledger (record now), /ledger status.
 
 AetherPack - your bags, sorted into sections                    /pack
