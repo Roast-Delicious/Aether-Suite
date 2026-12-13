@@ -354,6 +354,56 @@ local function ClassOrProfession(q)
     end
     return nil
 end
+-- Elite and dungeon quests stay off the tracker (user, Dec 12: "don't we
+-- have a ledger rule against dungeon quests on the tracker?", then design A:
+-- a counter under the tracker, numbers in difficulty colors, hover lists
+-- them, click shows them). Kept: class quests, ones you track yourself, ones
+-- you just took (until the map opens), and ones ready to turn in.
+local function IsDungeon(q)
+    if AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id] then return true end
+    if AetherLedger_DungeonZone and q.header and AetherLedger_DungeonZone[q.header] then return true end
+    local fn = (Q and Q.GetQuestTagInfo) or GetQuestTagInfo
+    if fn then
+        local ok, a, b = pcall(fn, q.id)
+        if ok and a then
+            local tagID, name = a, b
+            if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+            if tagID == 81 or name == "Dungeon" then return true end
+        end
+    end
+    return false
+end
+local function IsElite(q)
+    if (tonumber(q.group) or 0) > 0 then return true end
+    local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
+    if plan and plan[1] == 1 then return true end
+    if type(q.title) == "string" and q.title:find("%(Elite%)") then return true end
+    local fn = (Q and Q.GetQuestTagInfo) or GetQuestTagInfo
+    if fn then
+        local ok, a, b = pcall(fn, q.id)
+        if ok and a then
+            local tagID, name = a, b
+            if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+            if tagID == 1 or tagID == 62 or name == "Elite" or name == "Group" then return true end
+        end
+    end
+    return false
+end
+local function GroupKind(q)
+    if IsDungeon(q) then return "dungeon" end
+    if IsElite(q) then return "elite" end
+end
+-- Forever reports level 0 for quests in the log: read "[30+]" in the title,
+-- then our data.
+local function QuestLevel(q)
+    if (tonumber(q.level) or 0) > 0 then return q.level end
+    local n = type(q.title) == "string" and tonumber(q.title:match("%[(%d+)"))
+    if n then return n end
+    local d = AetherLedger_Data and AetherLedger_Data[q.id]
+    return d and d[3] or 0
+end
+local showGroup = false                    -- you clicked the counter: they show for now
+local groupHidden = { elite = {}, dungeon = {} }
 -- On the tracker: class quests first, then profession quests, then the rest
 -- (user, Dec 6: "always want profession and class quests at the top").
 local KIND_RANK = { c = 1, p = 2 }
@@ -413,14 +463,18 @@ local function Apply()
         if not home then return true end
         return set[home]
     end
+    local function Hideable(q)
+        return not showGroup and not q.complete and GroupKind(q) ~= nil and not ClassOrProfession(q)
+            and not manual.keep[q.id] and not manual.fresh[q.id]
+    end
     local count = 0
     -- Quests to hand in here don't count: with nothing else to do, you still
     -- get asked (they stay on the tracker either way).
-    for _, q in ipairs(quests) do if not q.complete and Fits(q, here) then count = count + 1 end end
+    for _, q in ipairs(quests) do if not q.complete and Fits(q, here) and not Hideable(q) then count = count + 1 end end
     local focus, focusMap, why = here, hereZone, ""
     local function CountIn(map)
         local n, set = 0, { [map] = true }
-        for _, q in ipairs(quests) do if Fits(q, set) then n = n + 1 end end
+        for _, q in ipairs(quests) do if Fits(q, set) and not Hideable(q) then n = n + 1 end end
         return n
     end
     -- Nothing here for your level: no jumping to another zone on its own
@@ -455,7 +509,7 @@ local function Apply()
             local tally = {}
             for _, q in ipairs(quests) do
                 local home = ZonesOf(q)
-                if home and not q.complete and Difficulty(q.level) ~= "red" then tally[home] = (tally[home] or 0) + 1 end
+                if home and not q.complete and Difficulty(q.level) ~= "red" and not Hideable(q) then tally[home] = (tally[home] or 0) + 1 end
             end
             local list = {}
             for z, n in pairs(tally) do list[#list + 1] = { zone = z, n = n, name = MapName(z) or "?" } end
@@ -478,8 +532,20 @@ local function Apply()
     local want = {}
     for _, q in ipairs(quests) do
         if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or ClassOrProfession(q)
-            or Fits(q, focus) or (q.complete and Fits(q, here))) then
+            or (Fits(q, focus) and not Hideable(q)) or (q.complete and Fits(q, here))) then
             want[#want + 1] = q
+        end
+    end
+    -- The counter's list: elite and dungeon quests here (or in the zone
+    -- shown), red ones too, whether hidden now or shown because you clicked.
+    groupHidden = { elite = {}, dungeon = {} }
+    for _, q in ipairs(quests) do
+        local kind = GroupKind(q)
+        if kind and not q.complete and not manual.hide[q.id] and not ClassOrProfession(q)
+                and not manual.keep[q.id] and not manual.fresh[q.id]
+                and (function() local h = ZonesOf(q); return not h or focus[h] or here[h] end)() then
+            local list = groupHidden[kind]
+            list[#list + 1] = { id = q.id, title = q.title, level = QuestLevel(q) }
         end
     end
     local rank = {}
@@ -928,6 +994,20 @@ local function GrayText(q)
 end
 
 AetherLedger_Tracker = {}
+-- For the counter under the tracker (AetherLedger_TrackerLook).
+function AetherLedger_Tracker.GroupQuests() return groupHidden, showGroup end
+function AetherLedger_Tracker.ToggleGroup()
+    showGroup = not showGroup
+    lastWantKey = nil
+    ApplySoon(0)
+end
+-- Difficulty color names for the counter: red, orange, gold (your level),
+-- green, gray. Forever's log level is 0, so the title's "[30+]" counts.
+function AetherLedger_Tracker.Tier(level)
+    local d = Difficulty(level)
+    if d == "red" or d == "orange" or d == "gray" then return d end
+    return (level >= (UnitLevel("player") or 1) - 2) and "gold" or "green"
+end
 AetherLedger_Tracker.Progress = function(id, index) return Progress({ id = id, index = index }) end
 function AetherLedger_Tracker.IsClassQuest(id)
     if not id then return false end
