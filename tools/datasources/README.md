@@ -27,3 +27,9 @@ results.json here is the Dec 13 run.
 merged.json: [questID] = {name, level, game_level, minLevel, faction, prereqs, next,
 exclusive, xp, money, choice, fixed, items, items_seen_in_game, flags, in, src}. src says
 which sources back each value; rules are at the top of merge.py.
+
+Fourth source (lowest priority): Warcraft Wiki via
+github.com/danielalanbates/wow-completionist-data, data under CC BY-SA 4.0 (clone it to
+/tmp/src/wcd, or set WIKI_DIR to its data/forever/quests). It votes on min level, faction and
+chains; where it lists another chain, merged.json keeps it as prereqs_wiki for review.
+Credit Warcraft Wiki and wow-completionist-data (CC BY-SA 4.0) if wiki-backed values ship.

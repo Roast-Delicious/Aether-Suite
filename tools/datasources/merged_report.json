@@ -5,10 +5,13 @@
   "no name in any source": 100
  },
  "by_presence": {
-  "foreverdb": 106,
-  "questie+foreverdb+dondata": 5151,
-  "questie+foreverdb": 961,
+  "foreverdb": 101,
+  "questie+foreverdb+dondata+wiki": 3165,
+  "questie+foreverdb+dondata": 1986,
+  "questie+foreverdb": 653,
+  "questie+foreverdb+wiki": 308,
   "dondata": 8,
+  "foreverdb+wiki": 5,
   "foreverdb+dondata": 22,
   "questie+dondata": 1,
   "questie": 3
@@ -35,5 +38,7 @@
   "unlabelled": 637
  },
  "prereq_review": 454,
- "single_source": 117
+ "prereq_review_wiki": 248,
+ "chains_confirmed_by_wiki": 1449,
+ "single_source": 112
 }

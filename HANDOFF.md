@@ -241,6 +241,17 @@ Checked, adds nothing (Dec 13 07:05): github.com/gBlaku/wow-forever-kb.
 Its quests are QuestieDB's data/Forever base only (the Classic file, no
 Forever-new quests); items come from the Forever client tables, which
 forever-db already has. No licence file.
+ADDED as 4th, lowest-priority source (Dec 13 07:20): github.com/
+danielalanbates/wow-completionist-data, data/forever (Warcraft Wiki + client
+QuestV2; data CC BY-SA 4.0, code PolyForm Noncommercial: we use only the
+data). 3,483 quests, 189 Forever-only, no XP/money/rewards. Independent of
+QuestieDB: confirms 1,449 of our chains, faction 2,475/2,481. Its levels
+lag Forever (105 of 136 level differences are levels seen in game). Its
+"required" is AND-of-OR lists ([[a, b], [c]]); an empty list means "not
+written up", so it only votes on chains it lists. Added 4 factions; 132
+quests where it lists a chain we lack + 116 different: prereqs_wiki in
+merged.json, for review. If wiki-backed values ship: credit Warcraft Wiki
+and wow-completionist-data (CC BY-SA 4.0).
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):

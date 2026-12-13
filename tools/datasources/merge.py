@@ -10,6 +10,10 @@ Rules (from the Dec 13 comparison, see HANDOFF.md):
 - Left out: quests with no name in any source (bare IDs) and DonData-only tracking flags.
 Each field carries "src" (who backs the chosen value) and "game" (true if seen in game).
 
+Also: Warcraft Wiki via wow-completionist-data (CC BY-SA 4.0, data/forever/quests), lowest priority:
+it votes on min level, faction and prerequisites and adds a static level, never overrides the game.
+If wiki-backed values ship, credit Warcraft Wiki and wow-completionist-data (CC BY-SA 4.0).
+
 Run from a folder with qdb.json, qdb2.json, fdb_base.json, fdb_full.json, don.json, don_extra.json:
     python3 -I merge.py   -> merged.json, merged_report.json
 """
@@ -46,8 +50,23 @@ GL = {int(k): v for k, v in DX['GAME_LEVELS'].items()}
 COLL = {int(k): v for k, v in DX['COLLECTION_FILLED'].items()}
 LREW = {int(k): v for k, v in DX['LEARNED_REWARDS'].items()}
 NOTHERE = {int(k) for k in DX['EXTRA_NOT_HERE']}
+import glob, os
+WDIR = os.environ.get('WIKI_DIR', '/tmp/src/wcd/data/forever/quests')
+W = {}
+for fn in sorted(glob.glob(WDIR + '/*.json')):
+    for r in json.load(open(fn))['records']: W[r['id']] = r
+def wiki_pre(i):
+    r = W.get(i)
+    if not r or not isinstance(r.get('prerequisites'), dict) or r['prerequisites'].get('basis') in (None, 'none'): return None
+    flat = []
+    for x in r['prerequisites'].get('required') or []:   # AND of OR-groups: [[a, b], [c]]
+        flat += x if isinstance(x, list) else [x]
+    t = tuple(sorted({x for x in flat if isinstance(x, int)}))
+    return t or None                         # an empty wiki list means "not written up", not "none"
+def wiki_fac(i):
+    return {'Alliance': 'A', 'Horde': 'H'}.get((W.get(i) or {}).get('faction'))
 
-ORDER = ['questie', 'foreverdb', 'dondata']
+ORDER = ['questie', 'foreverdb', 'dondata', 'wiki']
 def pick(cands, game=()):
     """cands: list of (source, value); game: list of (source, value) seen in game.
     Returns (value, sources agreeing, seen_in_game)."""
@@ -89,31 +108,36 @@ for i in sorted(ids):
     name, nsrc, _ = pick([('questie', q and q['name']), ('foreverdb', f and f[0]), ('dondata', d and strip(d['name']))])
     if not name: dropped['no name in any source'] += 1; continue
     e = {'name': name, 'src': {'name': nsrc}}
-    present = [s for s, x in (('questie', q), ('foreverdb', f), ('dondata', d)) if x]
+    present = [s for s, x in (('questie', q), ('foreverdb', f), ('dondata', d), ('wiki', W.get(i))) if x]
     e['in'] = present
     # quest level
     g = []
     if i in GL and 'l' not in COLL.get(i, ''): g.append(('dondata-game', GL[i]))
     if i in XPT: g.append(('questie-traces', XPT[i][0]))
     if QINFO.get(i, {}).get('lv'): g.append(('foreverdb-recorded', QINFO[i]['lv']))
-    e['level'], e['src']['level'], e['game_level'] = pick([('questie', q and q['level']), ('foreverdb', f and f[1])], g)
+    w = W.get(i)
+    e['level'], e['src']['level'], e['game_level'] = pick([('questie', q and q['level']), ('foreverdb', f and f[1]), ('wiki', w and w['level'])], g)
     # minimum level
-    e['minLevel'], e['src']['minLevel'], _ = pick([('questie', q and q['minLevel']), ('foreverdb', f and f[2]), ('dondata', d and d['level'])])
+    e['minLevel'], e['src']['minLevel'], _ = pick([('questie', q and q['minLevel']), ('foreverdb', f and f[2]), ('dondata', d and d['level']), ('wiki', w and w['min_level'])])
     # faction
     fx = FX.get(i, {})
     e['faction'], e['src']['faction'], _ = pick([('questie', q and faction_of_mask(q['races'])),
                                                 ('foreverdb', faction_of_flag(FFLAG.get(i)) or faction_of_mask(fx.get('1'))),
-                                                ('dondata', d and d['faction'] if d and d['faction'] in ('A', 'H') else None)])
+                                                ('dondata', d and d['faction'] if d and d['faction'] in ('A', 'H') else None),
+                                                ('wiki', wiki_fac(i))])
     # prerequisites: QuestieDB merged (incl. relation traces), then forever-db, then DonData
     qp = sorted(set(q['preSingle']) | set(q['preGroup'])) if q else None
     fp = sorted(set(fx.get('3') or []) | set(fx.get('4') or [])) if i in FX else None
     dp = sorted(d['prereqs']) if d else None
     pv, ps, _ = pick([('questie', tuple(qp) if qp is not None else None), ('foreverdb', tuple(fp) if fp is not None else None),
-                      ('dondata', tuple(dp) if dp is not None else None)])
+                      ('dondata', tuple(dp) if dp is not None else None), ('wiki', wiki_pre(i))])
     e['prereqs'] = list(pv) if pv is not None else []
     e['src']['prereqs'] = ps
     if d and dp is not None and qp is not None and set(dp) != set(qp) and dp:
         e['prereqs_dondata'] = dp                  # kept for review: AllTheThings' chain differs
+    wpre = wiki_pre(i)
+    if wpre and set(wpre) != set(e['prereqs']):
+        e['prereqs_wiki'] = list(wpre)             # kept for review: Warcraft Wiki lists another chain
     e['next'] = q and q['next'] or fx.get('7') or None
     e['exclusive'] = (q and q['excl']) or fx.get('5') or []
     # XP
@@ -166,7 +190,8 @@ rep = dict(
                       recorded=sum(1 for e in out.values() if e['src'].get('items') == 'foreverdb-recorded'),
                       picked_in_game=sum(1 for e in out.values() if e.get('items_seen_in_game')),
                       unlabelled=count('items')),
-    prereq_review=count('prereqs_dondata'),
+    prereq_review=count('prereqs_dondata'), prereq_review_wiki=count('prereqs_wiki'),
+    chains_confirmed_by_wiki=sum(1 for e in out.values() if 'wiki' in (e['src'].get('prereqs') or [])),
     single_source=sum(1 for e in out.values() if len(e['in']) == 1),
 )
 json.dump(rep, open('merged_report.json', 'w'), indent=1)
