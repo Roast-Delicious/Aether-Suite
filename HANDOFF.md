@@ -205,11 +205,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 13, Ledger 1.26.1)
+## Where things stand (Dec 13, fishing marker report)
 
 Ledger 1.26.1 is staged, not installed by Pilot. Main carries the staged
 build; last confirmed installed: Ledger 1.26.0, Hub 1.43.0, Pack 1.12.3.
 Tests: 137/137 pass. Queue empty: nothing else waits for a go.
+
+Open bug report (Dec 13, Pilot): fishing pins often land away from water.
+The minimap crop doesn't identify the zone or show a pin's tooltip.
+Pathfinder mixes approximate guide spots, Classic pool spawns, Forever
+catch locations, and pins learned from tooltip keywords. Learned pins
+record where the player stood, not where the pool was. These are leads,
+not a confirmed cause for the pictured pins. Need one full-screen
+world-map screenshot with a misplaced pin's tooltip open to identify
+the source and distinguish bad data from minimap placement. No fix built.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
 logged quests from the current zone by difficulty, including ready to
