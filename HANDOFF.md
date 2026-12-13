@@ -167,10 +167,10 @@ Queued for the next build (waiting for the user's go):
   toggled it (an open Pack closed when the bank opened; user video Dec 13
   04:01). Same fix as the vendor one (Nov 30), now for all five.
   pack_test.py covers it (fails on the old code); 135/135 pass.
-- Still open from Dec 12 20:41 (user screenshot): Nek'rosh (Elite) stayed
-  on the tracker (likely pinned) and the counter showed a red elite we
-  can't name (likely an elite from another zone with no zone data, counted
-  as here). Waiting for the user's /ledger tracker output.
+- Settled Dec 13 04:14 (/ledger tracker output): the counter is right.
+  Its red elite was A Grim Task [34] (Wetlands, AetherLedger_Plan marks an
+  elite kill); Nek'rosh was pinned at 20:41 (pinned: shown, not counted)
+  and later hidden by the user. Hidden-by-you quests aren't counted.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
