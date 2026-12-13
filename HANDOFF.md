@@ -239,7 +239,8 @@ the school; a bobber location is not evidence of that fish's location.
 Keep the existing Redridge catch hints distinct from pool spawns.
 DonData and the Wiki export are quest-focused; Luredon documents fish
 by zone and skill, not pin coordinates.
-No fix built.
+User declined the proposed learned fishing pin cleanup (Dec 13).
+Leave learned and bundled pins unchanged; nothing queued for this.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
 logged quests from the current zone by difficulty, including ready to
