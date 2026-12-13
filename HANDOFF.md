@@ -237,6 +237,10 @@ republish and grant no licence; user won't ask permission. Don't use it,
 not even to fill gaps quest by quest. Idea offered, not approved: Ledger
 records XP, money and reward items at turn-in (fills the 888 XP gaps).
 Note: the repo has NO licence file; the data we merge is GPL-3.0.
+Checked, adds nothing (Dec 13 07:05): github.com/gBlaku/wow-forever-kb.
+Its quests are QuestieDB's data/Forever base only (the Classic file, no
+Forever-new quests); items come from the Forever client tables, which
+forever-db already has. No licence file.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
