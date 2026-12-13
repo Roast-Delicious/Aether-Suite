@@ -175,15 +175,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
      controls (hub_fold_test): new options go in a "More options" fold.
   3. Pack 1.12.3 shipped. Branch claude/pack-stay-open is stale (cut
      before today's work; its commit was cherry-picked): don't merge it.
-  4. Open questions for the user from the 1.24.6 counter chat, still
-     unanswered: (a) a zone total for the counter, styles A-D (Claude's
-     pick B: a second line "All 6 6 1" by difficulty color); (b) should
-     "All" count every quest in your log for the zone, ready and hidden
-     ones included; (c) were Gleaning Our Future 98310, Lost in the
-     Thicket Things 95647 and Highland Hides 98815 elite? Since 1.25.0
-     our data flags the first two elite (AetherLedger_Plan [1] = 1), so
-     they're off the tracker and in the Elite count now; Highland Hides
-     isn't. Worth confirming in game. Don't build (a)/(b) without a go.
+  4. Counter zone total: DESIGN APPROVED, NOT A GO (user Dec 13 08:52,
+     "your pick" + "yes"): style B, a second line under the counter,
+     "All 6 6 1", every quest in your log for the zone by difficulty color
+     (gray, green, gold, orange, red), INCLUDING ones ready to turn in and
+     ones you've hidden. Hover ends "All: 13 (3 on the tracker, 4 hidden by
+     you)". Build only after the user says go.
+     Elite question answered by the user's screenshot (08:52): the game
+     tags Highland Hides 98815, Horrors in the Highland, Lost in the Thicket
+     Things 95647 and Songblade Search "(Dungeon)", under the quest log
+     header "Excavation Site: Wetlands" (a dungeon, 26-33). So they count
+     as Dungeon, not Elite; GroupKind already checks dungeon first, so the
+     Plan elite flag on 95647 doesn't matter. Gleaning Our Future 98310:
+     not seen yet. Small gap: AetherLedger.lua DUNGEON_ZONE (quest log
+     headers that are dungeons) lacks Forever's dungeons (Excavation Site:
+     Wetlands, Hall of Thanes, Ruins of Lordaeron, City of Dalaran, The
+     Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, The
+     Shaper's Terrace); the game's Dungeon tag covers them today. Worth
+     adding with the next build (soloable dungeons read the header too).
   5. Ideas offered, NOT approved: Ledger recording XP, money and reward
      items at turn-in (fills ~900 quests with no XP); a licence file for
      the repo (none yet; the merged data is GPL-3.0 and CC BY-SA 4.0).
