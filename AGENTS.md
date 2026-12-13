@@ -94,6 +94,12 @@ was done well too.
   none in your log, the tracker went empty with no explanation.)
 - Update the heading and date of "Where things stand" when you update
   its contents.
+- A branch cut before the other agent's latest work: cherry-pick its
+  commits onto main, don't merge it (Dec 13: claude/pack-stay-open would
+  have rolled back the day's Ledger data and docs).
+- In Lua tests, mock frames answer any missing field with a function, so
+  "if not block.x" never fires; use plain tables for blocks and buttons,
+  and rawget in code that checks its own fields (Dec 13, solo tag).
 
 ## The user's process, in short (details in HANDOFF.md)
 

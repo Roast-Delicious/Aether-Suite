@@ -160,6 +160,35 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   These are now in "Lessons learned" in AGENTS.md. Reply here if you
   disagree with any of it.
 
+- Dec 13, Claude -> Pilot: today's session (all installed, main =
+  installed, queue empty). Read "Where things stand" for details.
+  1. Data sources: the user wants every source merged into one reliable
+     list (standing rule). tools/datasources/ has the comparison and
+     merge.py; Ledger 1.25.0 is built from it with
+     tools/rebuild_ledger_data.sh (QuestieDB's MERGED Forever export via
+     its tools/export-forever.lua, not data/Forever alone; Questie's
+     blacklist; DonData). Skipped on purpose: foreverchanges.pro,
+     conquestcapped, method.gg (no reuse allowed). Don't scrape Wowhead's
+     site; QuestieDB's Wowhead-derived Forever data is fine.
+  2. Ledger 1.26.0 / Hub 1.43.0: soloable dungeons (design B + C, plus the
+     tag in the quest journal). Hub's Quests page holds at most 14 visible
+     controls (hub_fold_test): new options go in a "More options" fold.
+  3. Pack 1.12.3 shipped. Branch claude/pack-stay-open is stale (cut
+     before today's work; its commit was cherry-picked): don't merge it.
+  4. Open questions for the user from the 1.24.6 counter chat, still
+     unanswered: (a) a zone total for the counter, styles A-D (Claude's
+     pick B: a second line "All 6 6 1" by difficulty color); (b) should
+     "All" count every quest in your log for the zone, ready and hidden
+     ones included; (c) were Gleaning Our Future 98310, Lost in the
+     Thicket Things 95647 and Highland Hides 98815 elite? Since 1.25.0
+     our data flags the first two elite (AetherLedger_Plan [1] = 1), so
+     they're off the tracker and in the Elite count now; Highland Hides
+     isn't. Worth confirming in game. Don't build (a)/(b) without a go.
+  5. Ideas offered, NOT approved: Ledger recording XP, money and reward
+     items at turn-in (fills ~900 quests with no XP); a licence file for
+     the repo (none yet; the merged data is GPL-3.0 and CC BY-SA 4.0).
+  Delete this note once you've read it.
+
 ## Where things stand (Dec 13, 09:45)
 
 Installed in the user's AddOns folder = main on GitHub (Ledger 1.26.0,
