@@ -389,8 +389,51 @@ local function IsElite(q)
     end
     return false
 end
+-- Soloable dungeons (Ledger 1.26.0, user Dec 13: design B + C, "dungeon's
+-- top level + 15, adjustable in the Hub"). A dungeon quest whose dungeon you
+-- now outlevel by the margin is an ordinary quest again: back on the
+-- tracker with a blue "solo" tag, out of the Dungeon counter.
+-- AetherLedgerDB.soloDungeons (nil = on), AetherLedgerDB.soloMargin (5-25, 15).
+local DUNGEON_ALIAS = {
+    ["Deadmines"] = "The Deadmines", ["Stockade"] = "The Stockade", ["Stormwind Stockade"] = "The Stockade",
+    ["Sunken Temple"] = "The Temple of Atal'Hakkar", ["Temple of Atal'Hakkar"] = "The Temple of Atal'Hakkar",
+    ["Shaper's Terrace"] = "The Shaper's Terrace", ["Drowned City"] = "The Drowned City",
+}
+local function SoloOn() return not (AetherLedgerDB and AetherLedgerDB.soloDungeons == false) end
+local function SoloMargin()
+    local m = math.floor(tonumber(AetherLedgerDB and AetherLedgerDB.soloMargin) or 15)
+    return math.max(5, math.min(25, m))
+end
+-- "The Deadmines", 17, 26 for a dungeon name or quest log header we know.
+local function DungeonLevels(name)
+    local L = AetherLedger_DungeonLevels
+    if not (L and type(name) == "string") then return nil end
+    name = DUNGEON_ALIAS[name] or name
+    local r = L[name]
+    if r then return name, r[1], r[2] end
+end
+local function Soloable(name, level)
+    local n, _, top = DungeonLevels(name)
+    if not n then return false end
+    return (level or (UnitLevel and UnitLevel("player")) or 1) >= top + SoloMargin()
+end
+-- The dungeon a dungeon quest belongs to: the quest log's header first, then our data.
+local function DungeonOf(q)
+    local n = DungeonLevels(q.header)
+    if n then return n end
+    n = AetherLedger_QuestDungeon and AetherLedger_QuestDungeon[q.id]
+    return n and DungeonLevels(n) or nil
+end
+local function SoloDungeon(q)
+    if not SoloOn() or not IsDungeon(q) then return nil end
+    local name = DungeonOf(q)
+    if name and Soloable(name) then return name end
+end
 local function GroupKind(q)
-    if IsDungeon(q) then return "dungeon" end
+    if IsDungeon(q) then
+        if SoloDungeon(q) then return nil end
+        return "dungeon"
+    end
     if IsElite(q) then return "elite" end
 end
 -- Forever reports level 0 for quests in the log: read "[30+]" in the title,
@@ -404,6 +447,7 @@ local function QuestLevel(q)
 end
 local showGroup = false                    -- you clicked the counter: they show for now
 local groupHidden = { elite = {}, dungeon = {} }
+local soloOf, soloQuests = {}, {}          -- questID -> dungeon; dungeon -> { {id, title, level}, ... }
 -- On the tracker: class quests first, then profession quests, then the rest
 -- (user, Dec 6: "always want profession and class quests at the top").
 local KIND_RANK = { c = 1, p = 2 }
@@ -545,6 +589,17 @@ local function Apply()
                 and not manual.keep[q.id] and not manual.fresh[q.id]
                 and (function() local h = ZonesOf(q); return not h or focus[h] or here[h] end)() then
             local list = groupHidden[kind]
+            list[#list + 1] = { id = q.id, title = q.title, level = QuestLevel(q) }
+        end
+    end
+    -- Dungeon quests you can solo now, by dungeon (the tag and the notice).
+    soloOf, soloQuests = {}, {}
+    for _, q in ipairs(quests) do
+        local d = not q.complete and SoloDungeon(q)   -- finished ones are on the tracker anyway (ready)
+        if d then
+            soloOf[q.id] = d
+            local list = soloQuests[d] or {}
+            soloQuests[d] = list
             list[#list + 1] = { id = q.id, title = q.title, level = QuestLevel(q) }
         end
     end
@@ -996,6 +1051,34 @@ end
 AetherLedger_Tracker = {}
 -- For the counter under the tracker (AetherLedger_TrackerLook).
 function AetherLedger_Tracker.GroupQuests() return groupHidden, showGroup end
+-- Soloable dungeons (AetherLedger_Solo, AetherLedger_TrackerLook, the Hub).
+function AetherLedger_Tracker.SoloOf(questID) return questID and soloOf[questID] end
+function AetherLedger_Tracker.SoloQuests(name) return soloQuests[name] or {} end
+AetherLedger_Tracker.DungeonLevels = DungeonLevels
+AetherLedger_Tracker.Soloable = Soloable
+AetherLedger_Tracker.SoloMargin = SoloMargin
+AetherLedger_Tracker.SoloOn = SoloOn
+-- Every dungeon you can solo at this level, lowest first: { name, low, top }.
+function AetherLedger_Tracker.SoloableDungeons(level)
+    local out = {}
+    if not AetherLedger_DungeonLevels then return out end
+    for name in pairs(AetherLedger_DungeonLevels) do
+        if Soloable(name, level) then
+            local n, low, top = DungeonLevels(name)
+            out[#out + 1] = { name = n, low = low, top = top }
+        end
+    end
+    table.sort(out, function(a, b) if a.top ~= b.top then return a.top < b.top end return a.name < b.name end)
+    return out
+end
+-- Keep these quests on the tracker, as if you'd tracked them yourself (Track Quests).
+function AetherLedger_Tracker.Keep(ids)
+    local manual = Manual()
+    for _, id in ipairs(ids or {}) do manual.hide[id] = nil; manual.keep[id] = true end
+    lastWantKey = nil
+    ApplySoon(0)
+end
+function AetherLedger_Tracker.Refresh() lastWantKey = nil; ApplySoon(0) end
 function AetherLedger_Tracker.ToggleGroup()
     showGroup = not showGroup
     lastWantKey = nil

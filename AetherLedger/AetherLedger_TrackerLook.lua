@@ -331,6 +331,63 @@ local function PaintClassInset(icon, color)
 end
 
 local journalInsets = setmetatable({}, { __mode = "k" })
+-- "solo" after the title of a dungeon quest you can do alone now (Ledger
+-- 1.26.0, user Dec 13, design C): a small Aether-blue tag; pointing at it
+-- says why (tooltips explain every mark, user Dec 8).
+local function SoloTip(self)
+    local T = AetherLedger_Tracker
+    local name = self.dungeon
+    if not (T and name) then return end
+    local _, low, top = T.DungeonLevels(name)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Solo", BLUE[1], BLUE[2], BLUE[3])
+    GameTooltip:AddLine(string.format("You're %d or more levels above %s's top level (%d), so you can likely do it alone.",
+        T.SoloMargin(), name, top or 0), 1, 1, 1, true)
+    if low and top then GameTooltip:AddLine(string.format("%s: levels %d-%d", name, low, top), 0.67, 0.71, 0.78) end
+    GameTooltip:AddLine("Change the margin: Hub > Quests & Mobs.", 0.6, 0.64, 0.71, true)
+    GameTooltip:Show()
+end
+-- holder = the tracker block or journal button; head = its title text.
+local function SoloTagOn(holder, head, questID)
+    local T = AetherLedger_Tracker
+    local dungeon = Wants() and T and T.SoloOf and T.SoloOf(tonumber(questID))
+    local tag = rawget(holder, "aetherSolo")
+    if not dungeon then if tag then tag:Hide() end; return end
+    if not tag then
+        tag = CreateFrame("Frame", nil, holder, "BackdropTemplate")
+        tag:SetSize(30, 14)
+        if tag.SetBackdrop then
+            tag:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+            tag:SetBackdropColor(0.047, 0.11, 0.2, 0.92)
+            tag:SetBackdropBorderColor(BLUE[1], BLUE[2], BLUE[3], 1)
+        end
+        tag.text = tag:CreateFontString(nil, "OVERLAY")
+        if not pcall(tag.text.SetFont, tag.text, FontFile("SemiBold"), 10, "") then tag.text:SetFontObject("GameFontNormalSmall") end
+        tag.text:SetPoint("CENTER", 0, 0)
+        tag.text:SetText("solo")
+        tag.text:SetTextColor(BLUE[1], BLUE[2], BLUE[3])
+        tag:SetWidth(math.max(26, (tag.text:GetStringWidth() or 20) + 10))
+        tag:EnableMouse(true)
+        tag:SetScript("OnEnter", SoloTip)
+        tag:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        holder.aetherSolo = tag
+    end
+    tag.dungeon = dungeon
+    tag:ClearAllPoints()
+    if head then
+        local w = (head.GetUnboundedStringWidth and head:GetUnboundedStringWidth()) or head:GetStringWidth() or 0
+        local room = (head.GetWidth and head:GetWidth()) or w
+        tag:SetPoint("LEFT", head, "LEFT", math.min(w, room > 0 and room or w) + 6, 0)
+    else
+        tag:SetPoint("TOPRIGHT", holder, "TOPRIGHT", 0, 0)
+    end
+    tag:SetFrameLevel((holder.GetFrameLevel and holder:GetFrameLevel() or 1) + 5)
+    tag:Show()
+end
+local function SoloTag(block) SoloTagOn(block, block.HeaderText, block.id) end
+AetherLedger_TrackerSoloTag = SoloTag   -- for tests
+AetherLedger_SoloTagOn = SoloTagOn
+
 local function PaintJournal()
     local map = _G.QuestMapFrame
     local quests = map and map.QuestsFrame
@@ -350,6 +407,9 @@ local function PaintJournal()
             journalInsets[button] = inset
         end
         if inset then PaintClassInset(inset, color) end
+        -- the "solo" tag after a soloable dungeon quest's title (user, Dec 13 07:33:
+        -- "should be visible in the quest journal as well")
+        SoloTagOn(button, button.Text or button.Title, button:GetQuestID())
     end
 end
 
@@ -469,8 +529,10 @@ local function ReadyLine(line)
     return t:sub(1, #QUEST_WATCH_QUEST_READY) == QUEST_WATCH_QUEST_READY
 end
 
+
 local function Paint(block)
     if not block then return end
+    SoloTag(block)
     Recolor(block.HeaderText)
     NameColor(block.HeaderText)
     -- A finished quest handed in elsewhere (kept at the bottom by the tracker):

@@ -1712,6 +1712,31 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         if cmd == "hearth" then on = not on else on = (cmd == "hearth on") end
         AetherLedgerDB.hearth = on
         print(PREFIX .. "suggest your Hearthstone in directions: " .. (on and "on" or "off"))
+    elseif cmd == "solo" or cmd:match("^solo ") then
+        -- Soloable dungeons (1.26.0): /ledger solo [on|off|margin <5-25>|show]
+        local arg = strtrim(cmd:sub(5))
+        local T, S = AetherLedger_Tracker, AetherLedger_Solo
+        if arg == "on" or arg == "off" then
+            AetherLedgerDB.soloDungeons = (arg == "on")
+            if T and T.Refresh then T.Refresh() end
+            if S and arg == "on" then S.Check(nil, false) end
+            print(PREFIX .. "tell me when a dungeon gets soloable (and \"solo\" quests back on the tracker): " .. arg)
+        elseif arg:match("^margin") then
+            local n = tonumber(arg:match("(%d+)"))
+            if n then
+                AetherLedgerDB.soloMargin = math.max(5, math.min(25, math.floor(n)))
+                if T and T.Refresh then T.Refresh() end
+                if S then S.Check(nil, false) end
+            end
+            print(PREFIX .. "a dungeon counts as soloable " .. (T and T.SoloMargin and T.SoloMargin() or 15)
+                .. " levels above its top level.")
+        elseif arg == "show" then
+            if not (S and S.ShowAgain()) then print(PREFIX .. "no dungeon is soloable for you yet.") end
+        else
+            print(PREFIX .. "dungeons you can solo now (" .. (T and T.SoloMargin and T.SoloMargin() or 15)
+                .. " levels above their top level): " .. (S and S.ListText() or ""))
+            print("  /ledger solo on | off | margin <5-25> | show")
+        end
     elseif cmd == "rewards" or cmd == "rewards on" or cmd == "rewards off" then
         if AetherLedger_Rewards then
             local on = AetherLedger_Rewards.Toggle(cmd == "rewards" and nil or (cmd == "rewards on"))

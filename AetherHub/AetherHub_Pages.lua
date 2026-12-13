@@ -1157,7 +1157,24 @@ BUILDERS.Quests = function(p)
             { "Clean Up Quest Log", function() if api().Cleanup then api().Cleanup() end end,
               "Gray quests, and green ones that lead nowhere, each with an Abandon button. Green ones still give some XP: your call." },
         })
-        AddMore(p, "tracker", 5, function()
+        AddMore(p, "tracker", 8, function()
+            -- Soloable dungeons (Ledger 1.26.0, user Dec 13, design B + C)
+            AddCheck(p, "Tell me when a dungeon gets soloable",
+                function() return (AetherLedgerDB or {}).soloDungeons ~= false end,
+                function(v) Run("AETHERLEDGER", "solo " .. (v and "on" or "off")) end, nil, nil, nil,
+                "When you level up into a dungeon you can likely do alone, a notice opens beside the tracker with your quests there. Those quests come back to the tracker with a blue \"solo\" tag.")
+            AddSlider(p, "Soloable at this many levels above a dungeon's top level", 5, 25, 1,
+                function() return (AetherLedger_Tracker and AetherLedger_Tracker.SoloMargin and AetherLedger_Tracker.SoloMargin()) or 15 end,
+                function(v) Run("AETHERLEDGER", "solo margin " .. v) end, nil,
+                "Lower it if your class solos well (or you're well geared); raise it if dungeons still feel tough. The Deadmines tops out at 26: at 15, it counts as soloable from level 41.")
+            AddNote(p, "", function()
+                local t = AetherLedger_Solo and AetherLedger_Solo.ListText and AetherLedger_Solo.ListText() or ""
+                return "|cff4da6ffSoloable for you now:|r " .. t
+            end, 2)
+            AddButtons(p, {
+                { "Show Again", function() Run("AETHERLEDGER", "solo show") end,
+                  "Opens the soloable-dungeon notice again (the last one, or the highest dungeon you can solo)." },
+            })
             InterestCheck(p, "manageTracker")
             InterestCheck(p, "trackerLook")
             AddCheck(p, "Show tooltips beside the meter, not in the corner",
