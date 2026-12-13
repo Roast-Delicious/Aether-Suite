@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 11, 2026 (06:09)
+Last updated: December 12, 2026 (20:15)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -32,7 +32,7 @@ every color and mark the addons use.
                                you to rares
   AetherItemID       1.3.0     Shows what an item is for when you
                                hover it
-  AetherLedger       1.24.4    Plans your quest route, and tells you
+  AetherLedger       1.24.5    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.12.2    Your bags in one window, sorted into
                                sections
@@ -53,8 +53,8 @@ Two more files come with this one:
 INSTALL
 -------
 1. Close WoW.
-2. Copy the contents of the full Aether release folder into your WoW
-   Forever AddOns folder. It's usually:
+2. Copy the thirteen Aether folders into your WoW Forever AddOns
+   folder. It's usually:
        C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
 3. Check that the folders sit directly in AddOns, not inside another
    folder. Otherwise WoW won't find them.

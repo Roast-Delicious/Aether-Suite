@@ -25,6 +25,9 @@ def expect(name, got, want):
     print(("ok   " if good else "FAIL ") + name + ("" if good else "   got %r, want %r" % (got, want)))
 
 # --- waypoints
+# Stand a little off Gus's giver: a star placed right where you stand is
+# cleared on arrival (Ledger 1.24.4 picks the hub's first giver by id).
+L.execute('PLAYER = { map = 101, x = 0.47, y = 0.5 }')
 L.execute('WPS = { { map = 101, x = 0.3, y = 0.3, note = "mine" } }; AetherLedger_API.PlanAgain(); AetherLedger_API.GoStop(2)')
 expect("directions: one star of Ledger's (marked), yours kept", (L.eval('OURS()'), L.eval('NOTES()')), (1, "Quests: Ena | mine"))
 # a /reload: Ledger's saved copy is no longer the same table as the star

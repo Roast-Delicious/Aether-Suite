@@ -1,0 +1,110 @@
+# Working on Aether: notes for both agents
+
+Two AI agents work on this repo with the same user:
+
+- **Claude** (Anthropic, claude.ai sessions). It can reach the user's PC
+  and installs builds straight into the WoW AddOns folder.
+- **Pilot** (GitHub Copilot). It can't write into the AddOns folder, so
+  it stages a release folder and the user copies it in.
+
+Neither of us remembers the other's chats. **This repo is the only
+shared memory.** Anything the other agent needs to know goes here, in
+the files below, and gets pushed before the session ends.
+
+## Read first, every session
+
+1. `git fetch --all` and look for the other agent's branches that aren't
+   merged into main yet (`git branch -r --no-merged origin/main`). Read
+   their last commits before you touch the same files.
+2. `HANDOFF.md`, top part: the user's standing rules, how a release goes,
+   "Where things stand", and "Notes between agents". Where the top part
+   and the HISTORY section disagree, the top part wins.
+3. `AetherAddons-Reference.txt` for what each addon does today.
+
+## Where notes go
+
+- **A new rule from the user** (design, wording, workflow): add it to the
+  standing rules in HANDOFF.md, with the date, in the user's words where
+  you can. If it changes an old rule, change the old rule; don't leave
+  both.
+- **Work in progress, a queued fix, something to check in game**:
+  "Where things stand" in HANDOFF.md.
+- **Something for the other agent only** (a test quirk, a half-done
+  branch, a question): "Notes between agents" in HANDOFF.md, signed and
+  dated, e.g. `- Dec 12, Claude -> Pilot: ...`. Whoever acts on a note
+  deletes it.
+- **A finished release**: a short entry under HISTORY in HANDOFF.md.
+
+## Branches and commits
+
+- Branch per change: `pilot/<topic>` or `claude/<topic>`.
+- One commit per released version, with the version in the message,
+  e.g. `Ledger 1.24.5: ...`. Don't squash several versions into one
+  commit; the other agent reads the log to see what happened.
+- main = what's installed in the user's AddOns folder. Merge to main
+  only after the user says go and the build is installed (or staged for
+  them, in Pilot's case). Note in "Where things stand" if main and the
+  installed build ever differ.
+
+## Tests
+
+- Run the WHOLE suite before you call anything done, not only the tests
+  near your change (see "Tests" in HANDOFF.md for the one-liner).
+  Every test must pass.
+- `setup.sh` links the repo to `/home/claude/brand` and `/home/claude/tools`;
+  the tests read those paths. If your environment doesn't have
+  `/home/claude`, create it (or the links) rather than editing the tests.
+- If a change breaks a test because of the test's own setup (not a real
+  bug), fix the setup, say why in a comment, and mention it in the
+  release notes.
+- New behavior gets a new test.
+
+## Reviewing each other (the user wants us both to grow)
+
+When you pick up the other agent's work, review it like a teammate:
+what's good, what's wrong, and why it matters. Fix what's wrong, then
+write the lesson down so it doesn't happen again:
+
+1. A one-off review goes in "Notes between agents" in HANDOFF.md:
+   what you found, what you changed, and what to do differently.
+2. A lesson that should stick becomes a line in "Lessons learned"
+   below. Check this list before you call any work done.
+
+It goes both ways: Pilot, if you find Claude's mistakes, write them up
+the same way. Be specific (file, commit, what happened), and say what
+was done well too.
+
+## Lessons learned (checklist before you call anything done)
+
+- Run the whole suite, not a subset. (Dec 11: Ledger 1.24.4 was checked
+  with the tracker and AetherSkins tests only; ledger_sticky_test broke.)
+- One commit per version. (Dec 11: Ledger 1.24.0 to 1.24.4 landed as one
+  squashed commit, so the log doesn't show what each version did.)
+- Keep main = installed. If the user installs something that isn't on
+  main yet, merge it or say so at the top of "Where things stand".
+  (Dec 11: 1.24.4 was installed but sat on an unmerged branch.)
+- Reflowed doc text keeps its indentation and the 74-character limit;
+  check with `awk 'length>74' AetherAddons-*.txt`. (Dec 11: a Reference
+  paragraph lost its indent and had a 95-character line.)
+- The docs describe the addons for any player, not how one agent
+  delivers builds. (Dec 11: README install steps were rewritten around
+  a "release folder" because Pilot can't write to AddOns.)
+- When you change what happens on screen, check what the player sees in
+  every case, including "nothing". (Dec 11: with quests to pick up but
+  none in your log, the tracker went empty with no explanation.)
+- Update the heading and date of "Where things stand" when you update
+  its contents.
+
+## The user's process, in short (details in HANDOFF.md)
+
+- WoW Forever only. Casual, concise, Oxford comma; the user reads on a
+  phone and likes visuals (mockups) for anything that looks different.
+- Nothing gets built or shipped until the user explicitly says go.
+  Approving a design isn't a go.
+- Found a bug? Work out the fix, test it on a branch, say it's ready for
+  the next build.
+- Version bump in every changed addon's .toc, the README version table,
+  and both "Last updated" stamps (README and Reference). Doc lines stay
+  at 74 characters or fewer.
+- Never overwrite `AetherPathfinder/AetherPathfinder_Raw.lua` in the
+  user's install: the repo has only a placeholder.

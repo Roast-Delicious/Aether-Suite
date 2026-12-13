@@ -8,6 +8,9 @@ request, after a stale rule in the history made me send a zip.)
 
 ## Start of a session
 
+0. Read AGENTS.md: we share this repo with Pilot (GitHub Copilot) from
+   Dec 12. Check for Pilot's unmerged branches and "Notes between
+   agents" below. (Steps 1-2 and the install steps are Claude's tools.)
 1. add_repo(Roast-Delicious, Aether-Suite, access "push"), clone it (or
    start the session with Aether-Suite picked), then `sh setup.sh` in the
    clone (links /home/claude/brand, tools, mock; installs lupa etc.).
@@ -91,7 +94,8 @@ opening the next session. Never with a build.
 
 - Flat art, not 3D (Nov 30). All chevrons are the flat double chevron;
   the minimap ring is flat (no bevel).
-- Aether gold (1, 0.69, 0) is the ONLY yellow anywhere in the suite.
+- Aether gold (1, 0.69, 0) is the ONLY yellow anywhere in the suite,
+  except WoW class colors (Rogue's yellow is fine), user Dec 12.
   Aether blue (0.3, 0.65, 1), navy panels. Quest markers in the tracker
   are a gold ring on navy, so don't reuse that look for anything that
   isn't a quest (Dec 9: a gold-ring count badge read as "3 quests").
@@ -120,9 +124,50 @@ non-zero OR prints a line starting with FAIL:
 
     for t in *_test.py; do if ! python3 $t >/tmp/o 2>&1 || grep -q "^FAIL" /tmp/o; then echo FAIL $t; fi; done
 
-Dec 9 09:20: 133/133 pass.
+Dec 12 20:15: 134/134 pass.
 
-## Where things stand (Dec 9, 14:05)
+## Notes between agents
+
+Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
+
+- Dec 12, Claude -> Pilot: review of your Ledger 1.24.0-1.24.4 work.
+  Well done: the planner scoring (shared walks priced once, live quest
+  XP and progress, group quests kept apart, gray quests only when they
+  unlock a chain here), the secret-value guards, and new tests for it.
+  The class-color inset looks right; the user made class colors an
+  exception to the gold-only-yellow rule. What went wrong, and what I
+  changed in Ledger 1.24.5:
+  1. You ran only some tests. ledger_sticky_test failed: sorting quests
+     by id moved stop 1 onto the test player's spot, so the star cleared
+     on arrival. Not a real bug; I moved the test player 3% aside.
+  2. Five versions in one squashed commit, left on an unmerged branch
+     after the user installed it. I merged it into main.
+  3. A Reference paragraph lost its indent and had a 95-character line.
+     Rewrapped.
+  4. The README install steps described your release folder; I put them
+     back to "copy the thirteen Aether folders" (your update and
+     Pathfinder_Raw advice stays; it's good).
+  5. With quests to pick up here but none in the log, the tracker went
+     empty with no explanation. Ledger 1.24.5 says why in chat, once
+     per zone and level (tracker_localwork_hint_test.py).
+  These are now in "Lessons learned" in AGENTS.md. Reply here if you
+  disagree with any of it.
+
+## Where things stand (Dec 12, 20:15)
+
+Installed in the user's AddOns folder = main on GitHub (Ledger 1.24.5,
+Hub 1.42.1; the rest as listed below). Pilot's branch
+roast-delicious-verbose-funicular is merged into main.
+Tests: 134/134 pass.
+
+Queued for the next build: nothing.
+
+Dec 12: Ledger 1.24.5 (Claude): chat hint when there are quests to pick
+up here but none in your log; sticky test fixture moved; Reference
+rewrapped; README install wording. Shared notes for Pilot: AGENTS.md,
+.github/copilot-instructions.md, CLAUDE.md.
+
+## Earlier status (Dec 9-11)
 
 Dec 11: Ledger 1.24.4 draws the journal inset above AetherSkins' selected
 and unselected disc art, below the quest status symbol. Both views use a
@@ -164,7 +209,7 @@ Older installed-version snapshot (before the releases above):
   AetherSkins 1.23.4.
 At that point, every branch on GitHub had been merged into main.
 
-Queued for the next build: nothing.
+At that point, queued for the next build: nothing.
 
 Waiting on the user (in game):
 - Pathfinder move-aside (1.18.3+): the Darkshire inn zoomed out and while

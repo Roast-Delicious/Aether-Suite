@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 11, 2026 (06:09)
+Last updated: December 12, 2026 (20:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -742,13 +742,16 @@ AetherLedger - where to quest, train and skin next             /ledger
     replaces the ?, and "Ready for turn-in: Orgrimmar" shows the zone.
     The zone comes from the game's own turn-in marker first, so quests
     the guide doesn't know about show up there too.
-  -   If Ledger finds neither suitable unfinished quests in your log
-  nor eligible solo pickups here, it doesn't switch zones on its
-  own. A small window asks which zone's quests to show, busiest
-  first, or "Not now". Until you
-    pick, only quests you hand in here and ones you track yourself
-    stay. Your pick holds until you change zone or level up. Closed
-    it by accident? Type /ledger pick to bring it back.
+  - If there are quests to pick up here but none of this zone's are
+    in your log, the tracker stays empty and chat tells you once (per
+    zone and level) to use Show Route Now to find them.
+  - If Ledger finds neither suitable unfinished quests in your log
+    nor solo quests to pick up here, it doesn't switch zones on its
+    own. A small window asks which zone's quests to show, busiest
+    first, or "Not now". Until you pick, only quests you hand in here
+    and ones you track yourself stay. Your pick holds until you change
+    zone or level up. Closed it by accident? Type /ledger pick to bring
+    it back.
     Picking there changes the tracker and can start directions, but
     it doesn't set your plan. Set your plan in the Hub or Ledger's
     plan window. Red unfinished quests in your journal don't make
@@ -765,7 +768,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     or warlock purple, in both the tracker and the map's quest journal.
     The journal shows it even for untracked quests. Selecting a quest
     still shows its usual highlight without covering the class color.
-    The rim, status symbol, and quest name difficulty colors are unchanged.
+    The rim, status symbol, and quest name difficulty colors are
+    unchanged.
   - The tracker's Aether look: Blizzard's "All Objectives" bar is
     gone (each section keeps its own fold; its space stays, so move the
     tracker up in Edit Mode if you like). Section headers like

@@ -430,6 +430,16 @@ local function Apply()
     local planner = AetherLedger_Planner
     local localWork = count == 0 and planner and planner.HasLocalWork and planner.HasLocalWork(hereZone)
     if (count > 0 or localWork) and ZP.frame and ZP.frame:IsShown() then ZP.frame:Hide() end
+    -- Quests to pick up here but none in your log: the tracker is empty and
+    -- no zone is offered, so say why, once per zone and level (Dec 12).
+    if localWork then
+        local hint = tostring(hereZone) .. ":" .. tostring(UnitLevel("player"))
+        if ZP.hinted ~= hint then
+            ZP.hinted = hint
+            print(PREFIX .. "there are quests to pick up in " .. (MapName(hereZone) or "this zone")
+                .. ". Right-click the minimap logo and pick Show Route Now to see where.")
+        end
+    end
     if count == 0 and not localWork then
         local lvl = UnitLevel("player")
         focus, focusMap = {}, nil
