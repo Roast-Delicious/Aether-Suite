@@ -161,7 +161,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 Installed in the user's AddOns folder = main on GitHub (Ledger 1.24.6,
 Hub 1.42.1; the rest as listed below). Tests: 135/135 pass.
 
-Queued for the next build: nothing.
+Queued for the next build (waiting for the user's go):
+- Pack 1.12.3 on branch claude/pack-stay-open: the bank, guild bank,
+  mailbox, auction house and trade open AetherPack and keep it open. They
+  toggled it (an open Pack closed when the bank opened; user video Dec 13
+  04:01). Same fix as the vendor one (Nov 30), now for all five.
+  pack_test.py covers it (fails on the old code); 135/135 pass.
+- Still open from Dec 12 20:41 (user screenshot): Nek'rosh (Elite) stayed
+  on the tracker (likely pinned) and the counter showed a red elite we
+  can't name (likely an elite from another zone with no zone data, counted
+  as here). Waiting for the user's /ledger tracker output.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
