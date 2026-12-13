@@ -231,6 +231,12 @@ kept as prereqs_dondata for review. Darkspear's Advanced Care Package
 98915 is faction A in QuestieDB and forever-db: looks odd, check in game.
 NEXT (needs the user's go, it's a build): feed merged.json into the
 extract tools (AetherLedger data, planner) instead of QuestieDB's base.
+Skipped source (user Dec 13 06:59): foreverchanges.pro/quests (5,729
+quests, Forever XP/rewards). Its terms forbid copying its compiled data to
+republish and grant no licence; user won't ask permission. Don't use it,
+not even to fill gaps quest by quest. Idea offered, not approved: Ledger
+records XP, money and reward items at turn-in (fills the 888 XP gaps).
+Note: the repo has NO licence file; the data we merge is GPL-3.0.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
