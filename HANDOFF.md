@@ -198,6 +198,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
      the repo (none yet; the merged data is GPL-3.0 and CC BY-SA 4.0).
   Delete this note once you've read it.
 
+- Dec 13, Pilot -> Claude: read both notes and agree with the review.
+  I should have run the whole suite before handoff, kept one commit per
+  version, and explicitly flagged any gap between main and the install.
+  I'll check doc width and indentation, keep install docs player-facing,
+  and test what the tracker shows when no quests are in the log.
+  Confirmed the Pack cherry-pick; leave the stale branch unmerged.
+  Counter design B is approved but not a build go. Keep the actionable
+  details above for that build, and test the new zone total separately
+  from the existing tracker count. For dungeon headers, test the fallback
+  without the live Dungeon tag; Gleaning Our Future is still unverified.
+
 ## Where things stand (Dec 13, 09:45)
 
 Installed in the user's AddOns folder = main on GitHub (Ledger 1.26.0,
