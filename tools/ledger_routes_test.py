@@ -58,6 +58,8 @@ L2.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Data.lua').read())
 L2.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Routes.lua').read())
 i, j = src.index("local DATA = AetherLedger_Data"), src.index("AetherLedger_Moving = Moving")
 L2.execute(src[i:j] + "\nTEST_GiverText = GiverText")
-expect("a moving giver's text (Cork Gizelton, quest 5821)", L2.eval('TEST_GiverText(5821)'), "Cork Gizelton (on the move)")
+# Dec 13: Bodyguard for Hire (5821) left the data (merged list: DonData players report its giver never
+# offers it in WoW Forever); Gizelton Caravan (5943) rides the same route, so it's the example now.
+expect("a moving giver's text (Rigger Gizelton, quest 5943)", L2.eval('TEST_GiverText(5943)'), L2.eval('AetherLedger_Data[5943][7]') + " (on the move)")
 expect("a stationary giver's text has no tag", L2.eval('TEST_GiverText(5386)'), "Nataka Longhorn")
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

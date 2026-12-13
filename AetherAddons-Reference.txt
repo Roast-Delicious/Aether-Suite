@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 12, 2026 (20:50)
+Last updated: December 13, 2026 (08:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -841,21 +841,24 @@ AetherLedger - where to quest, train and skin next             /ledger
       _forever_\WTF\Account\<account>\SavedVariables\AetherLedger.lua
     It records automatically when you log in and out too, and opens
     any collapsed zone headers in your quest log to see every quest.
-  - Quest data comes from QuestieDB. WoW Forever's brand-new quests
-    aren't in it, so Ledger learns them: when any of your characters
-    takes a quest it doesn't know, it keeps the quest's name, level,
-    giver and spot, where its objectives are (from the world map) and
-    who takes it back, and a quest picked up right after a turn-in at
+  - Quest data is merged from QuestieDB, forever-db, DonData and Warcraft
+    Wiki: where they differ, what players saw in the game wins (quest
+    levels as the quest log shows them, for example), and quests the game
+    no longer offers are left out. It includes WoW Forever's new quests.
+    For any quest it still lacks, Ledger learns it: when any of your
+    characters takes a quest it doesn't know, it keeps the quest's name,
+    level, giver and spot, where its objectives are (from the world map)
+    and who takes it back, and a quest picked up right after a turn-in at
     the same NPC counts as the next in a chain. Gaps in built-in quests
-    (no objective area or turn-in spot) are filled the same way;
-    built-in data is never changed. Learned quests are shared by all
-    your characters and used everywhere: the route, suggestions, the
-    tracker and directions. Class quests (under your class's heading in
-    the quest log) are kept for that class. A quest a party member
-    shares with you is learned too, without them as its giver. Chat says
-    "AetherLedger: learned a new quest: <name>" the first time one is
-    learned (/ledger learnchat turns that off). /ledger learned lists
-    them, /ledger clearlearned forgets them.
+    (no objective area or turn-in spot) are filled the same way; built-in
+    data is never changed. Learned quests are shared by all your
+    characters and used everywhere: the route, suggestions, the tracker
+    and directions. Class quests (under your class's heading in the quest
+    log) are kept for that class. A quest a party member shares with you
+    is learned too, without them as its giver. Chat says "AetherLedger:
+    learned a new quest: <name>" the first time one is learned
+    (/ledger learnchat turns that off). /ledger learned lists them,
+    /ledger clearlearned forgets them.
     Every WoW Forever boat, zeppelin, skyship and the Deeprun Tram is
     built in, for both factions: Stormwind Harbor, the one-way
     Auberdine -> Menethil -> Southshore boat (it says "stay aboard"

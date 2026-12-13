@@ -1,6 +1,6 @@
 # Dungeon quests (user, Dec 8 17:09: "We should not include dungeon quests
 # in the quest suggestion/assessment"): every quest in AetherLedger_Data
-# whose objectives are mostly inside a dungeon or raid, from QuestieDB
+# whose objectives are at least half inside a dungeon or raid, from QuestieDB
 # Forever (raw area IDs of the objective spawns). Quests the quest log
 # files under a dungeon were already left out of the data (extract_ledger).
 # Usage: python3 extract_dungeon_quests.py /tmp/qdb/data/Forever
@@ -13,7 +13,9 @@ lua = LuaRuntime(unpack_returned_tuples=True)
 def body(path, var):
     s = open(path, encoding='utf-8').read()
     m = re.search(var + r"\s*=\s*\[\[(return \{.*\})\]\]", s, re.S)
-    return lua.execute(m.group(1))
+    # QuestieDB's merged Forever export (tools/export-forever.lua -> src/corrections/Forever/combined/)
+    # is plain Lua that returns the table; the raw data/Forever files wrap it in a string.
+    return lua.execute(m.group(1) if m else s)
 Q = body(SRC + '/foreverQuestDB.lua', 'QuestieDB.questData')
 N = body(SRC + '/foreverNpcDB.lua', 'QuestieDB.npcData')
 O = body(SRC + '/foreverObjectDB.lua', 'QuestieDB.objectData')
@@ -62,12 +64,14 @@ for qid in sorted(DATA):
         for nid in lst(e[1]): pts += npc(int(nid))
     if not pts: continue
     inside = [a for a in pts if a in DUNGEON_AREAS]
-    if len(inside) * 2 > len(pts):                                    # mostly inside
+    # half or more inside (Dec 13: QuestieDB's merged Forever data adds outdoor sources for some
+    # dungeon-run quests, e.g. The Test of Righteousness 1654: 2 of 4 objectives in dungeons)
+    if len(inside) * 2 >= len(pts):
         found[qid] = DUNGEON_AREAS[max(set(inside), key=inside.count)]
 plan = REPO + '/AetherLedger/AetherLedger_Plan.lua'
 s = open(plan, encoding='utf-8').read()
 s = s[:s.index('\n-- Dungeon quests')] + '\n' if '\n-- Dungeon quests' in s else s
-s += ('-- Dungeon quests (Dec 8): objectives mostly inside a dungeon or raid.\n'
+s += ('-- Dungeon quests (Dec 8): at least half the objectives inside a dungeon or raid.\n'
       '-- Left out of quest stops, plans and their speed. tools/extract_dungeon_quests.py.\n'
       'AetherLedger_DungeonQuests = {\n' + ''.join('[%d]=true,\n' % q for q in sorted(found)) + '}\n')
 open(plan, 'w', encoding='utf-8').write(s)
