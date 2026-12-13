@@ -183,6 +183,19 @@ game yet: the planner/tracker with ~1,260 more quests (speed, Hub list),
 and the DonData-placed givers' spots. AetherLedger_Routes.lua was NOT
 regenerated (still QuestieDB base).
 
+DESIGN APPROVED, NOT BUILT (Dec 13 07:27, user: "Go with your pick"; NOT a
+go to build): soloable dungeons. A dungeon counts as soloable at its top
+level + 15 (Hub slider 5-25, default 15; levels from DonData's
+DUNGEON_LEVELS / the game's Group Finder ranges). B: a toast left of the
+tracker, once per dungeon when you level into it ("Soloable now", name,
+levels, you're N, your quests there, Track Quests / Show on Map; one flat
+blue sword icon, crossed swords read as a close button). C: dungeon quests
+you can solo come back to the tracker with a blue "solo" tag (tooltip
+explains it) and leave the Dungeon counter. Hub > Quests & Mobs: on/off,
+the slider, "Soloable for you now" list, Show Again (closed toast comes
+back). Mockup: mock/solo_dungeons.py -> mock/out_solo_dungeons.png (the
+user's continent_src.png as backdrop). Waiting for the user's go.
+
 Queued for the next build (waiting for the user's go):
 - Pack 1.12.3 on branch claude/pack-stay-open: the bank, guild bank,
   mailbox, auction house and trade open AetherPack and keep it open. They
