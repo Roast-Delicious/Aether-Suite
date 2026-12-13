@@ -156,19 +156,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   These are now in "Lessons learned" in AGENTS.md. Reply here if you
   disagree with any of it.
 
-## Where things stand (Dec 12, 20:15)
+## Where things stand (Dec 12, 20:55)
 
-Installed in the user's AddOns folder = main on GitHub (Ledger 1.24.5,
-Hub 1.42.1; the rest as listed below). Pilot's branch
-roast-delicious-verbose-funicular is merged into main.
-Tests: 134/134 pass.
+Installed in the user's AddOns folder = main on GitHub (Ledger 1.24.6,
+Hub 1.42.1; the rest as listed below). Tests: 135/135 pass.
 
-Queued for the next build (waiting for the user's go):
-- Ledger 1.24.6 on branch claude/tracker-no-dungeon: dungeon quests stay
-  off the tracker (kept: class quests, tracked yourself, just taken,
-  ready to turn in). User Dec 12 20:13, screenshot: [31] Horrors in the
-  Highland (Dungeon) on the tracker in the Wetlands. The Dec 8 rule only
-  covered the planner. tracker_dungeon_test.py; 135/135 pass.
+Queued for the next build: nothing.
+
+Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
+mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
+elite and dungeon quests stay off the tracker (kept: class quests, ones
+you track, just taken, ready to turn in). A counter under the last quest,
+"Elite 3 2   Dungeon 1", one number per difficulty color (gray, green,
+gold, orange, red); hover lists them; click shows them for now (red stays
+off), click again hides. Counts only quests in the log (here or the zone
+shown), red included. Hidden quests don't count as "something to do
+here", so the zone picker can come up when only group quests are left.
+Not checked in game yet: where the counter sits under the last quest,
+and gold vs orange numbers at real size. tracker_group_test.py.
 
 Line endings: since Pilot's 1.24.4 install, EVERY text file in the
 user's AddOns folder is CRLF (.lua, .toc, .xml, .txt, .ps1, .cmd). Install
