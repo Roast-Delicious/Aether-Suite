@@ -47,6 +47,9 @@ tests and art generators; `mock/` has the mockup scripts.
   screenshot, a short video, or debug output (/qm debug, /af auras,
   /ledger tracker). The user sends FULL-SCREEN screenshots from now on
   (Dec 9 09:14); a crop once made me misread the screen.
+- Claude and Pilot take turns; never both at once (user, Dec 12). So
+  start from a fresh `git pull`, and push everything before the session
+  ends: the other agent picks up exactly where you left off.
 - All addon names start with "Aether". Every addon option gets a
   control in AetherHub (slash commands only as a backup).
 
