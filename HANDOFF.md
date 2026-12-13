@@ -162,6 +162,12 @@ Tests: 134/134 pass.
 
 Queued for the next build: nothing.
 
+Line endings: since Pilot's 1.24.4 install, EVERY text file in the
+user's AddOns folder is CRLF (.lua, .toc, .xml, .txt, .ps1, .cmd). Install
+text files as CRLF, and compare with line endings stripped
+(`tr -d '\r' < f | md5sum`) or converted; a raw md5 will differ on
+every file. Dec 12: verified, content of all 13 addons = main.
+
 Dec 12: Ledger 1.24.5 (Claude): chat hint when there are quests to pick
 up here but none in your log; sticky test fixture moved; Reference
 rewrapped; README install wording. Shared notes for Pilot: AGENTS.md,
