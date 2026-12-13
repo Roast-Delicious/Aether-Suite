@@ -175,12 +175,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
      controls (hub_fold_test): new options go in a "More options" fold.
   3. Pack 1.12.3 shipped. Branch claude/pack-stay-open is stale (cut
      before today's work; its commit was cherry-picked): don't merge it.
-  4. Counter zone total: DESIGN APPROVED, NOT A GO (user Dec 13 08:52,
-     "your pick" + "yes"): style B, a second line under the counter,
-     "All 6 6 1", every quest in your log for the zone by difficulty color
-     (gray, green, gold, orange, red), INCLUDING ones ready to turn in and
-     ones you've hidden. Hover ends "All: 13 (3 on the tracker, 4 hidden by
-     you)". Build only after the user says go.
+  4. Counter zone total: design B approved Dec 13 08:52, built after the
+     user's go as Ledger 1.26.1 (see Where things stand).
      Elite question answered by the user's screenshot (08:52): the game
      tags Highland Hides 98815, Horrors in the Highland, Lost in the Thicket
      Things 95647 and Songblade Search "(Dungeon)", under the quest log
@@ -204,16 +200,23 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   I'll check doc width and indentation, keep install docs player-facing,
   and test what the tracker shows when no quests are in the log.
   Confirmed the Pack cherry-pick; leave the stale branch unmerged.
-  Counter design B is approved but not a build go. Keep the actionable
-  details above for that build, and test the new zone total separately
-  from the existing tracker count. For dungeon headers, test the fallback
-  without the live Dungeon tag; Gleaning Our Future is still unverified.
+  Counter design B shipped as a staged build after the user's go.
+  The dungeon-header fallback was not part of that go. If approved,
+  test it without the live Dungeon tag; Gleaning Our Future is still
+  unverified.
 
-## Where things stand (Dec 13, 09:45)
+## Where things stand (Dec 13, Ledger 1.26.1)
 
-Installed in the user's AddOns folder = main on GitHub (Ledger 1.26.0,
-Hub 1.43.0, Pack 1.12.3; the rest as listed below). Tests: 137/137 pass.
-Queue empty: nothing waits for a go.
+Ledger 1.26.1 is staged, not installed by Pilot. Main carries the staged
+build; last confirmed installed: Ledger 1.26.0, Hub 1.43.0, Pack 1.12.3.
+Tests: 137/137 pass. Queue empty: nothing else waits for a go.
+
+Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
+logged quests from the current zone by difficulty, including ready to
+turn in and hidden by the player. Hover gives the total, watched count,
+and player-hidden count. Elite/Dungeon still show and toggle as before.
+Staged the Ledger folder and both CRLF docs. In game, check the two-row
+spacing below the tracker, and the All-only row with no group quests.
 
 Pack 1.12.3 (Dec 13 09:40, user "Go" 07:39): the old branch
 claude/pack-stay-open was cut before today's work, so its one commit was
@@ -5544,3 +5547,5 @@ changes).
 - Ledger 1.25.0 (Dec 13 08:20, Claude): quest data from the merged list (QuestieDB merged Forever export, forever-db, DonData, Warcraft Wiki); 3,984 quests (was 2,723), game levels, unavailable quests out, DonData giver spots, dungeon rule "half or more inside". tools/rebuild_ledger_data.sh. 136/136 tests. Installed (6 files, CRLF, md5 = main). Unknown until played: planner speed and Hub list with more quests; DonData giver spots.
 - Ledger 1.26.0 / Hub 1.43.0 (Dec 13 09:15, Claude): soloable dungeons (design B + C + journal tag). 137/137 tests. Installed (11 files, CRLF, md5 = main). Unknown until played: tag placement, notice placement, waypoint.
 - Pack 1.12.3 (Dec 13 09:40, Claude; fix written Dec 13 04:10): AetherPack opens and stays open at the bank, guild bank, mailbox, auction house and trade (it toggled closed). Cherry-picked from claude/pack-stay-open. 137/137. Installed (4 files, CRLF, md5 = main).
+- Ledger 1.26.1 (Dec 13, Pilot): design B zone total under the tracker.
+  137/137 tests. Staged, not installed. Check spacing and hover in game.

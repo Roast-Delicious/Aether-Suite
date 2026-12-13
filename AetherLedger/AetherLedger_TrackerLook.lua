@@ -602,6 +602,13 @@ local TIER_ORDER = { "gray", "green", "gold", "orange", "red" }
 local TIER_HEX = { gray = "9d9d9d", green = "40bf40", gold = "ffb000", orange = "ff9654", red = "ff6058" }
 local LABEL_HEX = "aab4c8"
 local counter
+local function TierNumbers(counts)
+    local nums = {}
+    for _, tier in ipairs(TIER_ORDER) do
+        if counts[tier] then nums[#nums + 1] = "|cff" .. TIER_HEX[tier] .. counts[tier] .. "|r" end
+    end
+    return table.concat(nums, " ")
+end
 local function CounterText(hidden, shown)
     local T = AetherLedger_Tracker
     local parts = {}
@@ -613,21 +620,19 @@ local function CounterText(hidden, shown)
                 local t = T.Tier(q.level or 0)
                 n[t] = (n[t] or 0) + 1
             end
-            local nums = {}
-            for _, t in ipairs(TIER_ORDER) do
-                if n[t] then nums[#nums + 1] = "|cff" .. TIER_HEX[t] .. n[t] .. "|r" end
-            end
             parts[#parts + 1] = "|cff" .. LABEL_HEX .. (kind == "elite" and "Elite" or "Dungeon") .. "|r  "
-                .. table.concat(nums, " ")
+                .. TierNumbers(n)
         end
     end
     if #parts == 0 then return nil end
     return table.concat(parts, "      ") .. (shown and ("   |cff" .. LABEL_HEX .. "(shown)|r") or "")
 end
-local function CounterTip(self)
+local function ZoneTotalText(stats)
+    if stats.total == 0 then return nil end
+    return "|cff" .. LABEL_HEX .. "All|r  " .. TierNumbers(stats.tiers)
+end
+local function AddGroupTip(hidden, shown)
     local T = AetherLedger_Tracker
-    local hidden, shown = T.GroupQuests()
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
     GameTooltip:AddLine("Elite and dungeon quests", GOLD[1], GOLD[2], GOLD[3])
     GameTooltip:AddLine(shown and "Shown on the tracker for now. The numbers count them by difficulty color."
         or "Kept off the tracker, since they're for a group. The numbers count them by difficulty color.", 1, 1, 1, true)
@@ -650,6 +655,21 @@ local function CounterTip(self)
     end
     GameTooltip:AddLine(shown and "Click: take them off the tracker" or "Click: show them on the tracker (red ones stay off)",
         BLUE[1], BLUE[2], BLUE[3])
+end
+local function CounterTip(self)
+    local T = AetherLedger_Tracker
+    local stats = T.ZoneTotal()
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+    if self.hasGroup then
+        AddGroupTip(T.GroupQuests())
+    else
+        GameTooltip:AddLine("Quests in this zone", GOLD[1], GOLD[2], GOLD[3])
+        GameTooltip:AddLine("The numbers count your logged quests by difficulty color.", 1, 1, 1, true)
+    end
+    if stats.total > 0 then
+        GameTooltip:AddLine(("All: %d (%d on the tracker, %d hidden by you)"):format(
+            stats.total, stats.tracked, stats.hidden), 1, 1, 1)
+    end
     GameTooltip:Show()
 end
 local function Counter(module)
@@ -665,8 +685,10 @@ local function Counter(module)
     b.text = b:CreateFontString(nil, "OVERLAY")
     if not pcall(b.text.SetFont, b.text, FontFile("SemiBold"), 12, "") then b.text:SetFontObject("GameFontNormal") end
     b.text:SetShadowColor(0, 0, 0, 0.9); b.text:SetShadowOffset(1, -1)
+    b.text:SetJustifyH("LEFT")
     b.text:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -8)
-    b:SetScript("OnClick", function()
+    b:SetScript("OnClick", function(self)
+        if not self.hasGroup then return end
         GameTooltip:Hide()
         if AetherLedger_Tracker and AetherLedger_Tracker.ToggleGroup then AetherLedger_Tracker.ToggleGroup() end
     end)
@@ -678,12 +700,16 @@ end
 -- Placed under the lowest quest shown (or the Quests header when none is).
 local function PlaceCounter(module, lowest)
     local T = AetherLedger_Tracker
-    if not (T and T.GroupQuests and T.Tier) then return end
+    if not (T and T.GroupQuests and T.Tier and T.ZoneTotal) then return end
     local hidden, shown = T.GroupQuests()
-    local text = Wants() and CounterText(hidden, shown)
-    if not text then if counter then counter:Hide() end; return end
+    local enabled = Wants()
+    local group = enabled and CounterText(hidden, shown)
+    local all = enabled and ZoneTotalText(T.ZoneTotal())
+    if not (group or all) then if counter then counter:Hide() end; return end
     local b = Counter(module)
-    b.text:SetText(text)
+    b.hasGroup = not not group
+    b:SetHeight(group and all and 40 or 26)
+    b.text:SetText(group and all and (group .. "\n" .. all) or group or all)
     b:ClearAllPoints()
     local anchor = lowest or module.Header
     if anchor then b:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", lowest and 0 or 6, -8) end

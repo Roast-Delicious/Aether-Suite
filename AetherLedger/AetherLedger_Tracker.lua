@@ -447,6 +447,7 @@ local function QuestLevel(q)
 end
 local showGroup = false                    -- you clicked the counter: they show for now
 local groupHidden = { elite = {}, dungeon = {} }
+local zoneTotal = { tiers = {}, total = 0, tracked = 0, hidden = 0 }
 local soloOf, soloQuests = {}, {}          -- questID -> dungeon; dungeon -> { {id, title, level}, ... }
 -- On the tracker: class quests first, then profession quests, then the rest
 -- (user, Dec 6: "always want profession and class quests at the top").
@@ -476,12 +477,22 @@ local function ByLevel(a, b)
     if a.level ~= b.level then return a.level < b.level end
     return tostring(a.title) < tostring(b.title)
 end
+local function Repaint()
+    if AetherLedger_TrackerLook and AetherLedger_TrackerLook.Repaint then
+        AetherLedger_TrackerLook.Repaint()
+    end
+end
 local function Apply()
     if not Wants("manageTracker") then return end
     if InCombatLockdown() then waitingForCombat = true; return end
     if UnitOnTaxi and UnitOnTaxi("player") then return end   -- after landing (PLAYER_CONTROL_GAINED)
     local quests = LogQuests()
-    if #quests == 0 then return end
+    zoneTotal = { tiers = {}, total = 0, tracked = 0, hidden = 0 }
+    if #quests == 0 then
+        groupHidden = { elite = {}, dungeon = {} }
+        Repaint()
+        return
+    end
     do local _, hz = Here(); BuildObjectiveIndex(hz) end
     local manual = Manual()
     local inLog, byIndex = {}, {}
@@ -583,13 +594,23 @@ local function Apply()
     -- The counter's list: elite and dungeon quests here (or in the zone
     -- shown), red ones too, whether hidden now or shown because you clicked.
     groupHidden = { elite = {}, dungeon = {} }
+    local zoneIDs = {}
     for _, q in ipairs(quests) do
+        local home = ZonesOf(q)
+        local level = QuestLevel(q)
+        if home and here[home] then
+            local tier = AetherLedger_Tracker.Tier(level)
+            zoneIDs[q.id] = true
+            zoneTotal.tiers[tier] = (zoneTotal.tiers[tier] or 0) + 1
+            zoneTotal.total = zoneTotal.total + 1
+            if manual.hide[q.id] then zoneTotal.hidden = zoneTotal.hidden + 1 end
+        end
         local kind = GroupKind(q)
         if kind and not q.complete and not manual.hide[q.id] and not ClassOrProfession(q)
                 and not manual.keep[q.id] and not manual.fresh[q.id]
-                and (function() local h = ZonesOf(q); return not h or focus[h] or here[h] end)() then
+                and (not home or focus[home] or here[home]) then
             local list = groupHidden[kind]
-            list[#list + 1] = { id = q.id, title = q.title, level = QuestLevel(q) }
+            list[#list + 1] = { id = q.id, title = q.title, level = level }
         end
     end
     -- Dungeon quests you can solo now, by dungeon (the tag and the notice).
@@ -648,9 +669,17 @@ local function Apply()
     for i, q in ipairs(want) do ids[i] = tostring(q.id) end
     for _, q in ipairs(elsewhere) do ids[#ids + 1] = "e" .. tostring(q.id) end
     local wantKey = table.concat(ids, ",")
-    local currentKey = table.concat(WatchOrder(byIndex), ",")
-    local function Repaint() if AetherLedger_TrackerLook and AetherLedger_TrackerLook.Repaint then AetherLedger_TrackerLook.Repaint() end end
-    if wantKey == lastWantKey and currentKey == lastReadKey then Repaint(); return end
+    local function CountTracked(order)
+        for _, id in ipairs(order) do
+            if zoneIDs[id] then zoneTotal.tracked = zoneTotal.tracked + 1 end
+        end
+    end
+    local currentOrder = WatchOrder(byIndex)
+    if wantKey == lastWantKey and table.concat(currentOrder, ",") == lastReadKey then
+        CountTracked(currentOrder)
+        Repaint()
+        return
+    end
 
     -- Say which zone the list follows when that changes.
     if focusMap and focusMap ~= lastFocus then
@@ -673,7 +702,9 @@ local function Apply()
     end)
     applying = false
     lastWantKey = wantKey
-    lastReadKey = table.concat(WatchOrder(byIndex), ",")
+    local readOrder = WatchOrder(byIndex)
+    lastReadKey = table.concat(readOrder, ",")
+    CountTracked(readOrder)
     if QuestWatch_Update then pcall(QuestWatch_Update) end
     if C_Timer and C_Timer.After then C_Timer.After(0, Repaint) else Repaint() end
     if not ok then print(PREFIX .. "couldn't sort the quest tracker: " .. tostring(err)) end
@@ -1051,6 +1082,7 @@ end
 AetherLedger_Tracker = {}
 -- For the counter under the tracker (AetherLedger_TrackerLook).
 function AetherLedger_Tracker.GroupQuests() return groupHidden, showGroup end
+function AetherLedger_Tracker.ZoneTotal() return zoneTotal end
 -- Soloable dungeons (AetherLedger_Solo, AetherLedger_TrackerLook, the Hub).
 function AetherLedger_Tracker.SoloOf(questID) return questID and soloOf[questID] end
 function AetherLedger_Tracker.SoloQuests(name) return soloQuests[name] or {} end

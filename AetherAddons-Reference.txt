@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 13, 2026 (09:40)
+Last updated: December 13, 2026 (09:13)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -750,6 +750,10 @@ AetherLedger - where to quest, train and skin next             /ledger
     color (gray, green, gold, orange, red, easiest first). Hover it to
     see them. Click it to show them on the tracker for when you're in a
     group (red ones stay off); click again to take them off.
+    The "All" line counts every quest in your log from your current
+    zone by difficulty, even quests ready to turn in or hidden by you.
+    Hover to see the total, how many are on the tracker, and how many
+    you hid. The total doesn't change when you show group quests.
   - Soloable dungeons: a dungeon counts as soloable once you're 15 levels
     above its top level (The Deadmines, levels 17-26, from level 41;
     change the 15 on AetherHub's Quests & Mobs page, from 5 to 25). Its

@@ -81,4 +81,54 @@ expect("...and the counter says (shown)", L.eval('AetherLedger_TrackerCounterTex
 L.execute('AetherLedger_Tracker.ToggleGroup(); for _, f in ipairs(TIMERS) do f() end; AetherLedger_Tracker.Apply()')
 s = shown()
 expect("click again: off again", any(i in s for i in (207, 208, 211, 212)), False)
+L.execute('''
+local function Noop() end
+local function Region()
+    return setmetatable({
+        SetText = function(self, text) self.value = text end,
+    }, { __index = function() return Noop end })
+end
+CreateFrame = function()
+    FOOTER = setmetatable({
+        CreateTexture = Region, CreateFontString = Region, scripts = {},
+        SetScript = function(self, event, handler) self.scripts[event] = handler end,
+        Show = function(self) self.shown = true end,
+        Hide = function(self) self.shown = false end,
+    }, { __index = function() return Noop end })
+    return FOOTER
+end
+GameTooltip = {
+    SetOwner = function(self) self.lines = {} end,
+    AddLine = function(self, line) self.lines[#self.lines + 1] = line end,
+    Show = Noop, Hide = Noop,
+}
+function LAST_TIP()
+    FOOTER.scripts.OnEnter(FOOTER)
+    return GameTooltip.lines[#GameTooltip.lines]
+end
+ObjectiveTrackerFrame = {}
+QuestObjectiveTracker = { Header = { aether = true }, usedBlocks = {}, Update = Noop }
+AetherLedger_TrackerLook.Install()
+AetherLedgerDB.manualWatch["Jay-Forever"].hide[201] = true
+LOG[#LOG + 1] = { id = 214, title = "Low Quest", level = 27 }
+LOG[#LOG + 1] = { id = 215, title = "Green Quest", level = 32 }
+AetherLedger_Tracker.Keep({205})  -- pinned but belongs to Badlands
+for _, f in ipairs(TIMERS) do f() end
+TIMERS = {}
+''')
+expect("All counts all local quests on a second line, grouped from gray to red",
+       L.eval('FOOTER.text.value').splitlines(),
+       [txt, "|cffaab4c8All|r  |cff9d9d9d1|r |cff40bf401|r |cffffb0009|r |cffff96541|r |cffff60581|r"])
+expect("tooltip counts watched local quests and user-hidden quests, not the pinned remote quest",
+       L.eval('LAST_TIP()'), "All: 13 (7 on the tracker, 1 hidden by you)")
+L.execute('FOOTER.scripts.OnClick(FOOTER); for _, f in ipairs(TIMERS) do f() end; TIMERS = {}')
+expect("showing group quests changes the watched count, not the total",
+       L.eval('LAST_TIP()'), "All: 13 (11 on the tracker, 1 hidden by you)")
+L.execute('LOG = {LOG[#LOG]}; WATCH = {}; AetherLedger_Tracker.Apply(); for _, f in ipairs(TIMERS) do f() end; TIMERS = {}')
+expect("All still shows with no group quests",
+       L.eval('FOOTER.text.value'), "|cffaab4c8All|r  |cff40bf401|r")
+L.execute('FOOTER.scripts.OnClick(FOOTER)')
+expect("clicking an All-only footer doesn't toggle group quests", L.eval('#TIMERS'), 0)
+L.execute('LOG = {}; AetherLedger_Tracker.Apply()')
+expect("empty log hides the footer", L.eval('FOOTER.shown'), False)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
