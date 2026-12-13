@@ -2457,7 +2457,7 @@ local function Toggle() if not win then return end; if win:IsShown() then Hide()
 -- opens that bag's own window; anything else goes to the combined window.
 local HideBlizzardBags   -- below
 local pendingAction, clickBag, bagRequests, otherCall, timerSet
-local merchantShowAt     -- GetTime() when a vendor window opened
+local openerAt           -- GetTime() when a vendor, bank, mailbox, auction house or trade window opened
 local function Act(action, source, bag)
     if not db or not db.replace then return end
     if source == "click" then clickBag = bag
@@ -2479,8 +2479,11 @@ local function Act(action, source, bag)
         end
         -- A vendor opens Blizzard's bags while we open AetherPack ourselves:
         -- that bag-window "toggle" would shut it again a frame later (user
-        -- video, Nov 30 08:00). Right after a vendor opens, it means open.
-        if a == "toggle" and merchantShowAt and GetTime and GetTime() - merchantShowAt < 0.5 then a = "open" end
+        -- video, Nov 30 08:00). The bank, mailbox, auction house and trade
+        -- do the same: the bank closed an open AetherPack (user video, Dec
+        -- 13 04:01: "inventory should remain open when opening bank,
+        -- auction, trade windows, etc."). Right after one opens, it means open.
+        if a == "toggle" and openerAt and GetTime and GetTime() - openerAt < 0.5 then a = "open" end
         if only then ToggleBagWindow(only)
         elseif a == "toggle" then Toggle()
         elseif a == "open" then Show()
@@ -2574,7 +2577,9 @@ for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "BAG_UPDATE_DELAYED", "
     "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "MERCHANT_SHOW", "MERCHANT_CLOSED", "PLAYER_REGEN_ENABLED",
     "QUEST_LOG_UPDATE", "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED",
     -- Dec 8: a recipe learned or a skill raised changes the recipe marks
-    "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED", "PLAYER_LEVEL_UP" }) do
+    "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED", "PLAYER_LEVEL_UP",
+    -- Dec 13: windows that open your bags; AetherPack opens and stays open
+    "BANKFRAME_OPENED", "GUILDBANKFRAME_OPENED", "MAIL_SHOW", "AUCTION_HOUSE_SHOW", "TRADE_SHOW" }) do
     pcall(events.RegisterEvent, events, event)
 end
 -- Picking up or putting down an item starts or stops the deposit slot's pulse
@@ -2623,9 +2628,13 @@ events:SetScript("OnEvent", function(_, event, arg1)
         C_Timer.After(2, function() UpdateBackpackCount() end)
     elseif not win then
         return
+    elseif event == "BANKFRAME_OPENED" or event == "GUILDBANKFRAME_OPENED" or event == "MAIL_SHOW"
+            or event == "AUCTION_HOUSE_SHOW" or event == "TRADE_SHOW" then
+        openerAt = GetTime and GetTime()
+        if db.replace then win:Show() end
     elseif event == "MERCHANT_SHOW" then
         win.atMerchant = true
-        merchantShowAt = GetTime and GetTime()
+        openerAt = GetTime and GetTime()
         if db.replace then win:Show() end
         LayoutSoon()
     elseif event == "MERCHANT_CLOSED" then
