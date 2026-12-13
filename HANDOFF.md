@@ -225,12 +225,20 @@ Confirmed: the bundled fishing file uses external Classic spawn data
 and Forever catch data. It is separate from saved fishSpots; clearing
 fishSpots would not remove the bundled data. Redridge 57.6, 39.3 is
 learned, not either of the two bundled Whimsyfin coordinates.
-Ledger source check: forever-db is the best lead; its map help lists
-fishing pools and labels Classic vs Forever evidence. Verify actual
-coordinate rows, provenance, and reuse terms before importing. DonData
-and the Wiki export are quest-focused; Luredon documents fish by zone
-and skill, not pin coordinates. QuestieDB has object coordinates, but
-Forever pool coverage is not confirmed.
+Ledger source audit (Dec 13, Pilot): forever-db 101b8e5 has pool rows
+in gnode and coordinates in spw/spm; the merged data is GPL-3.0.
+All six Pathfinder Westfall pins match its Classic spawn coordinates
+within 0.06 map percentage points (shared ancestry, not new evidence).
+Elwynn has three unique Classic spots repeated for Oily Blackmouth
+School and Floating Debris (1.6/70.8, 4.1/70.6, 12.6/72.1). That can
+explain duplicate names in a dataset, not the screenshot's source:
+none are bundled for Elwynn in Pathfinder. Don't import as confirmed.
+No Redridge fishing-pool row or Whimsyfin-school coordinates found.
+QuestieDB bf3b4a0 links Whimsyfin to the generic Fishing Bobber, not
+the school; a bobber location is not evidence of that fish's location.
+Keep the existing Redridge catch hints distinct from pool spawns.
+DonData and the Wiki export are quest-focused; Luredon documents fish
+by zone and skill, not pin coordinates.
 No fix built.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
