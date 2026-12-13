@@ -212,13 +212,16 @@ build; last confirmed installed: Ledger 1.26.0, Hub 1.43.0, Pack 1.12.3.
 Tests: 137/137 pass. Queue empty: nothing else waits for a go.
 
 Open bug report (Dec 13, Pilot): fishing pins often land away from water.
-The minimap crop doesn't identify the zone or show a pin's tooltip.
-Pathfinder mixes approximate guide spots, Classic pool spawns, Forever
-catch locations, and pins learned from tooltip keywords. Learned pins
-record where the player stood, not where the pool was. These are leads,
-not a confirmed cause for the pictured pins. Need one full-screen
-world-map screenshot with a misplaced pin's tooltip open to identify
-the source and distinguish bad data from minimap placement. No fix built.
+Follow-up screenshots confirm a learned Whimsyfin pin on dry land at
+Redridge 57.6, 39.3 ("Fishing pool (seen before)"). The learner saves
+the player's position, not the pool's, and listens to all non-unit
+GameTooltip titles, including Pathfinder's own single fishing pins.
+So merely inspecting a map pin can save another one. Proposed: accept
+only actual pool observations, stop saving player positions as pool
+pins, and clean up legacy learned fishing pins without touching NPCs
+or built-in fishing data. The Elwynn Oily Blackmouth/Floating Debris
+pile has no matching Elwynn seed; its origin needs a separate check.
+No fix built.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
 logged quests from the current zone by difficulty, including ready to
