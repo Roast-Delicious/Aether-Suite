@@ -129,6 +129,16 @@ L.execute('NOW=105; ContainerFrameCombinedBags:Show(); Fire()')
 print("B later at the vendor still closes it -> pack:", L.eval('AetherPackFrame.shown'))
 if L.eval('AetherPackFrame.shown'): print("FAIL vendor: B should still close it"); import sys; sys.exit(1)
 L.execute('EV.OnEvent(EV,"MERCHANT_CLOSED")')
+# Dec 13 04:01 (user video): AetherPack open, then the bank opened and shut it.
+for ev in ("BANKFRAME_OPENED", "MAIL_SHOW", "AUCTION_HOUSE_SHOW", "TRADE_SHOW", "GUILDBANKFRAME_OPENED"):
+    for was in (True, False):
+        L.execute('NOW=%d; if %s then AetherPackFrame:Show() else AetherPackFrame:Hide() end; EV.OnEvent(EV,"%s"); ToggleAllBags(); ContainerFrameCombinedBags:Show(); Fire()'
+                  % (200 + (10 if was else 0), "true" if was else "false", ev))
+        print("%s (pack %s before) -> pack:" % (ev, "open" if was else "closed"), L.eval('AetherPackFrame.shown'))
+        if not L.eval('AetherPackFrame.shown'): print("FAIL %s: Pack must be open" % ev); import sys; sys.exit(1)
+L.execute('NOW=300; ToggleAllBags(); Fire()')
+print("B later at the bank still closes it -> pack:", L.eval('AetherPackFrame.shown'))
+if L.eval('AetherPackFrame.shown'): print("FAIL bank: B should still close it"); import sys; sys.exit(1)
 
 print("== new item glow")
 L.execute("""C_NewItems={IsNewItem=function(b,s) return b==0 and s==1 end}
