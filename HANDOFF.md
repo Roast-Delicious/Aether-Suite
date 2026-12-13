@@ -261,6 +261,15 @@ beta-only (last commit Oct 24; 46 quests from a client cache, no XP; the
 player-observed "world" layer was empty). Releases live on
 storage.googleapis.com (not reachable from the workspace). Worth a recheck
 later if its world layer fills up.
+Not used as sources (Dec 13 07:25): conquestcapped.com dungeon-quests guide
+and method.gg class-quests guide: both "All rights reserved", no reuse
+permission (same as foreverchanges.pro). But conquestcapped's claim that
+Forever raised dungeon quest XP (Deviate Hides 1,600 -> ~3,100) checked
+out in our own data: forever-db's in-game recordings of 22 in-dungeon
+quests give 1.8-2.06x Classic (median 2.0); QuestieDB traces don't cover
+them (its traced "dungeon" quests are done outside and match Classic).
+merge.py now uses Classic x2 for 211 dungeon quests that only had a Classic
+value (src estimate-dungeon-x2; Deviate Hides 3,200). Real recordings win.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):

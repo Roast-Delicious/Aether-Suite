@@ -6,6 +6,7 @@ Rules (from the Dec 13 comparison, see HANDOFF.md):
 - XP: QuestieDB traces > forever-db recorded > QuestieDB Classic table. forever-db's own Classic
   formula is used only as a marked estimate (it is 10x off on many level-60 quests).
 - Reward items: forever-db recorded > union of forever-db, QuestieDB and DonData picks.
+- Dungeon quests with only a Classic XP value: Classic x2, marked estimate-dungeon-x2 (see the XP code).
 - Money: forever-db recorded > forever-db Classic value (marked "classic").
 - Left out: quests with no name in any source (bare IDs) and DonData-only tracking flags.
 Each field carries "src" (who backs the chosen value) and "game" (true if seen in game).
@@ -143,6 +144,10 @@ for i in sorted(ids):
     # XP
     if i in XPT: e['xp'], e['src']['xp'] = XPT[i][1], 'questie-traces'
     elif QINFO.get(i, {}).get('xb'): e['xp'], e['src']['xp'] = QINFO[i]['xb'], 'foreverdb-recorded'
+    elif i in XPC and d and d.get('dungeon'):
+        # Forever roughly doubled XP for quests done in dungeons: forever-db's in-game recordings of 22
+        # such quests give 1.8-2.06x the Classic value (median 2.0, Dec 13); QuestieDB has no traces for them
+        e['xp'], e['src']['xp'] = int(round(XPC[i][1] * 2 / 5.0) * 5), 'estimate-dungeon-x2'
     elif i in XPC: e['xp'], e['src']['xp'] = XPC[i][1], 'questie-classic'
     elif i in QRW and QRW[i][1] and (e['level'] or 0) < 60: e['xp'], e['src']['xp'] = QRW[i][1], 'foreverdb-estimate'
     # money
