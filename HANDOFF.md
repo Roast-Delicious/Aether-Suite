@@ -252,6 +252,15 @@ written up", so it only votes on chains it lists. Added 4 factions; 132
 quests where it lists a chain we lack + 116 different: prereqs_wiki in
 merged.json, for review. If wiki-backed values ship: credit Warcraft Wiki
 and wow-completionist-data (CC BY-SA 4.0).
+Checked, add nothing (Dec 13 07:15): github.com/Jweyant/forever-xp (GPL-3.0,
+forever-xp.com): XP is QuestieDB's (4,706 same as ours) plus ~470
+estimates (xpe) from Classic medians: where we know the real XP they're
+off by a median 86%, so not used. It fills gaps from
+github.com/wowlayerup-forever/opendata (data CC BY 4.0): repo data is
+beta-only (last commit Oct 24; 46 quests from a client cache, no XP; the
+player-observed "world" layer was empty). Releases live on
+storage.googleapis.com (not reachable from the workspace). Worth a recheck
+later if its world layer fills up.
 
 Dec 12 20:55: Ledger 1.24.6 (Claude), design A (mock:
 mock image only in chat; picked by the user 20:33 "love A. Go ahead"):
