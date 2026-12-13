@@ -160,10 +160,28 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   These are now in "Lessons learned" in AGENTS.md. Reply here if you
   disagree with any of it.
 
-## Where things stand (Dec 13, 07:30)
+## Where things stand (Dec 13, 08:25)
 
-Installed in the user's AddOns folder = main on GitHub (Ledger 1.24.6,
-Hub 1.42.1; the rest as listed below). Tests: 135/135 pass.
+Installed in the user's AddOns folder = main on GitHub (Ledger 1.25.0,
+Hub 1.42.1; the rest as listed below). Tests: 136/136 pass.
+
+Ledger 1.25.0 (Dec 13 08:20, user "go" 07:15 for "switch the Ledger and
+planner to the merged list"): quest data rebuilt with
+tools/rebuild_ledger_data.sh from QuestieDB's MERGED Forever export +
+tools/datasources/merged.json + DonData giver spots. 3,984 quests (was
+2,723): 1,011 Forever-new added (Carnage, Bring Back a Bang, Gleaning Our
+Future...), levels = what the game shows (Defias Brotherhood 18), quests
+not in the client / never offered / deleted left out (e.g. Bodyguard for
+Hire 5821), 353 givers placed from DonData where QuestieDB has no spawn
+(item-started quests excluded). Dungeon quests now "half or more of the
+objectives inside" (brings back The Test of Righteousness 1654). Old
+Questie blacklist stub needed IsInvasionActiveForCurrentFlavor (stubbed
+to false). ledger_routes_test now uses Gizelton Caravan 5943 (5821 left
+the data); new ledger_merged_data_test.py. DATA_NOTICE credits all four
+sources (incl. ATT MIT and ForeverDB.net attribution). Not checked in
+game yet: the planner/tracker with ~1,260 more quests (speed, Hub list),
+and the DonData-placed givers' spots. AetherLedger_Routes.lua was NOT
+regenerated (still QuestieDB base).
 
 Queued for the next build (waiting for the user's go):
 - Pack 1.12.3 on branch claude/pack-stay-open: the bank, guild bank,
@@ -5451,3 +5469,4 @@ changes).
 - Pathfinder 1.20.0 (Dec 10): categories with keep = true (Auto types + flight, mail, inn, bank, auction) give items kin = cat.key; Arrange piles an item only with groups of the same kin (nil kin = everything else), and kin groups step aside like solo ones.
 - Pathfinder 1.20.1 (Dec 10): same-kin items join within KIN_REACH (2) icon widths of the pile's first member (IF auctioneers only touched at STACK_SHARE).
 - Pathfinder 1.20.2 (Dec 10): a same-kin pile (no quest mark in it) draws as a plain icon (pin.sameKind; SetPile 1); tooltip "<Label> (n)" + names.
+- Ledger 1.25.0 (Dec 13 08:20, Claude): quest data from the merged list (QuestieDB merged Forever export, forever-db, DonData, Warcraft Wiki); 3,984 quests (was 2,723), game levels, unavailable quests out, DonData giver spots, dungeon rule "half or more inside". tools/rebuild_ledger_data.sh. 136/136 tests. Installed (6 files, CRLF, md5 = main). Unknown until played: planner speed and Hub list with more quests; DonData giver spots.
