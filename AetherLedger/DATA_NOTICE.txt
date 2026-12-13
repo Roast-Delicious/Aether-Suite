@@ -1,16 +1,35 @@
 AetherLedger_Data.lua, AetherLedger_Plan.lua and AetherLedger_Routes.lua contain
-data derived from
-QuestieDB's WoW Forever data,
-https://github.com/Questie/QuestieDB
-(data/Forever/foreverQuestDB.lua, foreverNpcDB.lua, foreverObjectDB.lua and
-foreverItemDB.lua, plus
-support/Forever/Zones; quests on Questie's quest blacklist are left out).
-The Questie team allows copying QuestieDB content under the GPLv3 license, but notes
-that some historic contributors have not formally agreed to it (see QuestieDB's
-LICENSE.md).
+data derived from these sources (the quest list is merged from them; where they
+differ, what players saw in WoW Forever wins):
+
+- QuestieDB's WoW Forever data, https://github.com/Questie/QuestieDB
+  (data/Forever plus its Forever corrections, generated data and player
+  traces, merged by its tools/export-forever.lua; support/Forever/Zones;
+  quests on Questie's quest blacklist are left out).
+  The Questie team allows copying QuestieDB content under the GPLv3 license,
+  but notes that some historic contributors have not formally agreed to it
+  (see QuestieDB's LICENSE.md).
+- forever-db, https://github.com/foreverfraddons/forever-db
+  (WoW Forever database, GPL-3.0: quest levels, deleted and missing quests,
+  quest rewards recorded in game).
+- DonData, https://www.curseforge.com/wow/addons/dondata (quest levels players
+  saw in the quest log, quests givers never offer, quest giver spots).
+  DonData's quest spots come from All The Things,
+  https://github.com/ATTWoWAddon/AllTheThings, MIT License,
+  Copyright (c) 2026 AllTheThings WoW Addon. Its other data is GPLv3 and
+  includes data from ForeverDB.net: Data from ForeverDB.net
+  (https://foreverdb.net), Copyright (C) 2026 ForeverDB.net, GPL-3.0 with
+  ForeverDB's attribution term (keep this credit where the sources are listed).
+- Warcraft Wiki, https://warcraft.wiki.gg, as collected by
+  wow-completionist-data, https://github.com/danielalanbates/wow-completionist-data
+  (quest pick-up levels, factions and chains), licensed under CC BY-SA 4.0,
+  https://creativecommons.org/licenses/by-sa/4.0/. CC BY-SA 4.0 material may be
+  used in a GPLv3 work (Creative Commons' one-way compatibility).
+
+How the sources are merged: tools/datasources/merge.py in the Aether repository.
 
 This copy is for personal use. If you share AetherLedger publicly, keep this notice,
-release it under the GPL, and read QuestieDB's license first.
+release it under the GPL, credit the sources above, and read QuestieDB's license first.
 
 AetherLedger_Exits.lua (the walking crossings between zones used by the
 directions) is partly derived from Carbonite Classic's Data/ZoneConnections.lua,

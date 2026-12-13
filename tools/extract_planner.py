@@ -14,13 +14,15 @@ import re, sys, statistics
 from collections import Counter, defaultdict
 from lupa import LuaRuntime
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/tmp/qdb/data/Forever'
-REPO = '/home/claude/aether-repo'
+REPO = '/home/claude/brand'   # setup.sh links it to the repo
 lua = LuaRuntime(unpack_returned_tuples=True)
 
 def body(path, var):
     s = open(path, encoding='utf-8').read()
     m = re.search(var + r"\s*=\s*\[\[(return \{.*\})\]\]", s, re.S)
-    return lua.execute(m.group(1))
+    # QuestieDB's merged Forever export (tools/export-forever.lua -> src/corrections/Forever/combined/)
+    # is plain Lua that returns the table; the raw data/Forever files wrap it in a string.
+    return lua.execute(m.group(1) if m else s)
 Q = body(SRC + '/foreverQuestDB.lua', 'QuestieDB.questData')
 N = body(SRC + '/foreverNpcDB.lua', 'QuestieDB.npcData')
 O = body(SRC + '/foreverObjectDB.lua', 'QuestieDB.objectData')

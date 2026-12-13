@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 12, 2026 (20:50)
+Last updated: December 13, 2026 (08:10)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -32,7 +32,7 @@ every color and mark the addons use.
                                you to rares
   AetherItemID       1.3.0     Shows what an item is for when you
                                hover it
-  AetherLedger       1.24.6    Plans your quest route, and tells you
+  AetherLedger       1.25.0    Plans your quest route, and tells you
                                where to train and skin
   AetherPack         1.12.2    Your bags in one window, sorted into
                                sections
@@ -217,8 +217,10 @@ Good to know:
     fight ends.
   - Settings are saved per character and account-wide, so they survive
     if WoW Forever drops one copy.
-  - NPC, mailbox and quest data comes from QuestieDB
-    (https://github.com/Questie/QuestieDB). Recipe data comes from
+  - NPC and mailbox data comes from QuestieDB
+    (https://github.com/Questie/QuestieDB). Quest data is merged from
+    QuestieDB, forever-db, DonData and Warcraft Wiki (see
+    AetherLedger\DATA_NOTICE.txt). Recipe data comes from
     AtlasLootClassic (https://github.com/Hoizame/AtlasLootClassic). See
     the DATA_NOTICE.txt files in AetherPathfinder, AetherItemID,
     AetherLedger and AetherMarks before sharing the addons publicly.
