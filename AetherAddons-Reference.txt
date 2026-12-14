@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 13, 2026 (09:13)
+Last updated: December 13, 2026 (20:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -421,8 +421,9 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     tooltip gives the zone's fishing level: the skill where every
     catch lands (green when you're there, gold when some get away) and
     the skill you can start at.
-    Pools you hover (schools, floating debris, wreckage) are
-    remembered where you stood, for all your characters.
+    Pools you point at in the world (schools, floating debris,
+    wreckage) are remembered where you stood, for all your characters.
+    Hovering the map's own markers doesn't count.
   - Each marker shows an icon inside a ring in its category's color:
     WoW's own town icons (flight master, innkeeper, mailbox, bank and
     so on), your class's crest for class trainers, and the
