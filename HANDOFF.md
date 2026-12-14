@@ -216,7 +216,11 @@ Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
 Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
 
 RELEASED Dec 14 14:13 (user "go"): Ledger 1.27.5, from branch
-claude/class-pin-color (merged; stale). User Dec 14 13:48: "the class quest
+claude/class-pin-color (merged; stale). INSTALLED 14:16: 4 files
+(TrackerLook, toc, README, Reference), md5-equal to the previous build
+before, to main after; CRLF. To confirm in game: the Tome of the Cabal
+pin on the Wetlands map is purple (if not: /dump the canvas children's
+pinTemplate values, the template match may differ in Forever). User Dec 14 13:48: "the class quest
 should show class colors on both the tracker and the world map". The
 tracker already had the class inset; the map pin didn't. Mock A/B on his
 screenshot (mock/class_quest_color.py); 13:55 picked A: the world-map
