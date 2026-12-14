@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 14, 2026 (11:50)
+Last updated: December 14, 2026 (12:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -380,6 +380,8 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     has its axe just below and right of the shield. Levels are the
     game's own WoW Forever zone levels. Turn it off with "Zone levels
     on the continent map" (Map & Waypoints) or /mc levels off.
+  - Your arrow stays on top of the shields, axes and NPC icons, so you
+    can always see where you are.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
   - Commands: /mc decimals 0-2, minimap on|off, popup on|off,
