@@ -205,22 +205,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 13 14:10, Ledger 1.26.1 + queued fix)
+## Where things stand (Dec 13 20:15, Pathfinder 1.20.3)
 
-Ledger 1.26.1 is staged, not installed by Pilot. Main carries the staged
-build; last confirmed installed: Ledger 1.26.0, Hub 1.43.0, Pack 1.12.3.
+Installed = main: Pathfinder 1.20.3 (Claude, 20:15), Ledger 1.26.1 (the
+user copied Pilot's staged build in; checked by md5, CRLF aside), Hub
+1.43.0, Pack 1.12.3. Tests: 138/138 pass. Queue empty.
 
-QUEUED, waiting for the user's go: branch claude/fish-learn-world-only
-(Pathfinder 1.20.3 when built; no version bump or docs yet). Bug (user's
-Duskwood screenshot, Dec 13): "seen before" fishing pools on dry land.
-Cause: LearnPool ran on ANY GameTooltip whose first line had "debris",
-"school"..., saving the PLAYER's spot; hovering Pathfinder's own pool
-pins on the world map ("Oily Blackmouth, Floating Debris") taught fake
-pools. Fix: only tooltips owned by UIParent/WorldFrame with the mouse
-over the world; names with "," or "+N" never learn; LoadData drops such
-saved spots. AetherPathfinder.lua is at Lua's 200-local limit, so the
-check is the global AetherPathfinder_OverTheWorld.
-pfm_fish_learn_test.py; 138/138 pass on the branch.
+Pathfinder 1.20.3 (Dec 13 20:15, user "go ahead" 20:04): "seen before"
+fishing pools on dry land (user's Duskwood screenshot). LearnPool ran on
+ANY GameTooltip whose first line had "debris", "school"..., saving the
+PLAYER's spot; hovering Pathfinder's own pool pins on the world map
+("Oily Blackmouth, Floating Debris") taught fake pools. Now: only
+tooltips owned by UIParent/WorldFrame with the mouse over the world
+(global AetherPathfinder_OverTheWorld: AetherPathfinder.lua is at Lua's
+200-local limit); names with "," or "+N" never learn; LoadData drops
+such saved spots for every character. pfm_fish_learn_test.py. Reference
+text updated. Not checked in game yet: that the Duskwood pin is gone
+after login, and that hovering a real pool still learns it (the world
+tooltip's owner should be UIParent; if real pools stop learning, check
+GameTooltip:GetOwner() on one with /dump).
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
 logged quests from the current zone by difficulty, including ready to
@@ -5559,4 +5562,5 @@ changes).
 - Ledger 1.26.0 / Hub 1.43.0 (Dec 13 09:15, Claude): soloable dungeons (design B + C + journal tag). 137/137 tests. Installed (11 files, CRLF, md5 = main). Unknown until played: tag placement, notice placement, waypoint.
 - Pack 1.12.3 (Dec 13 09:40, Claude; fix written Dec 13 04:10): AetherPack opens and stays open at the bank, guild bank, mailbox, auction house and trade (it toggled closed). Cherry-picked from claude/pack-stay-open. 137/137. Installed (4 files, CRLF, md5 = main).
 - Ledger 1.26.1 (Dec 13, Pilot): design B zone total under the tracker.
-  137/137 tests. Staged, not installed. Check spacing and hover in game.
+  137/137 tests. Staged; the user copied it in (md5 = main, checked Dec 13 20:15).
+- Pathfinder 1.20.3 (Dec 13 20:15, Claude): fishing pools learned only from the world; pin-name spots dropped on load. 138/138. Installed (2 files CRLF + README/Reference, md5 = main). Unknown until played: Duskwood pin gone, real pools still learn.
