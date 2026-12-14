@@ -209,6 +209,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 Installed = main: Ledger 1.27.0, Hub 1.44.0 (Claude, Dec 14), Pathfinder
 1.20.3, Pack 1.12.3. Tests: 139/139 pass. Queue empty.
+QUEUED, waiting for the user's go: branch claude/dungeon-layout-fix
+(Ledger 1.27.1 when built; no version bump yet). From the user's first
+in-game screenshot (Dec 14 07:44, map works, real layout shows): From
+hid under Pathfinder's NPCs button (now x 76); the quest side's name
+and level column were cut by AetherSkins' border (insets 16/34/34); the
+checklist's levels ran under the icons right of the tracker (width 236,
+the counter's). 72 checks in ledger_dungeon_maps_test.py.
 User Dec 14 07:40: the unit frames' enemy portraits in dungeons look
 fixed now (no open item for it).
 

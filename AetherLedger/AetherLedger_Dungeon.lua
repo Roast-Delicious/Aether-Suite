@@ -401,6 +401,7 @@ end
 -- ------------------------------------------
 local list
 local MAX_ROWS = 10
+local LIST_W = 236       -- the counter's width: wider ran under the icons right of the tracker (user Dec 14 07:44)
 local function BuildList(parent)
     list = CreateFrame("Frame", "AetherLedgerBossList", parent)
     list:SetSize(300, 40)
@@ -507,8 +508,7 @@ function D.Place(module, anchor)
     else
         list.more:Hide()
     end
-    local w = module.GetWidth and module:GetWidth() or 280
-    list:SetSize(math.max(220, math.min(w, 380)), -y + 4)
+    list:SetSize(LIST_W, -y + 4)
     list:ClearAllPoints()
     if anchor then
         list:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", (anchor == module.Header) and 6 or 0, -14)
@@ -534,6 +534,9 @@ end
 local view, side, back
 local pins, chevs, extras = {}, {}, {}
 local HEAD, FOOT, PAD = 34, 26, 10
+-- the quest side's insets: AetherSkins' border sits over the quest log's edges (user Dec 14 07:44:
+-- the name was cut at the top, the levels at the right)
+local SIDE_L, SIDE_T, SIDE_R = 16, 34, 34
 local function MapData(inst) return AetherLedger_DungeonMaps and AetherLedger_DungeonMaps[inst] end
 -- world spot -> spot on the view (from its top-left), with the art's scale
 local function ToView(m, x, y)
@@ -568,7 +571,7 @@ local function BuildView()
     view.head = Fill(view, { 0.04, 0.07, 0.125 }, 1, "ARTWORK")
     view.head:SetPoint("TOPLEFT"); view.head:SetPoint("TOPRIGHT"); view.head:SetHeight(HEAD)
     view.from = HeadButton(view, "From", TXT)
-    view.from:SetPoint("TOPLEFT", view, "TOPLEFT", 12, -6)
+    view.from:SetPoint("TOPLEFT", view, "TOPLEFT", 76, -6)     -- right of Pathfinder's NPCs button (user Dec 14 07:44)
     view.from:SetScript("OnClick", function()
         local order = { last = "start", start = D.here and "here" or "last", here = "last" }
         D.from = order[D.from or "last"] or "last"
@@ -662,7 +665,7 @@ local function BuildSide()
     side:EnableMouse(true)
     side.bg = Fill(side, PANEL, 1, "BACKGROUND"); side.bg:SetAllPoints()
     side.name = FS(side, "SemiBold", 17, GOLD)
-    side.name:SetPoint("TOPLEFT", 14, -14)
+    side.name:SetPoint("TOPLEFT", SIDE_L, -SIDE_T)
     side.levels = FS(side, "Regular", 12, GRAY)
     side.levels:SetPoint("LEFT", side.name, "RIGHT", 10, 0)
     side.solo = CreateFrame("Frame", nil, side, "BackdropTemplate")
@@ -677,7 +680,7 @@ local function BuildSide()
     side.solo.text:SetText("solo")
     side.solo:SetPoint("LEFT", side.levels, "RIGHT", 8, 0)
     side.bossHead = FS(side, "SemiBold", 15, GOLD)
-    side.bossHead:SetPoint("TOPLEFT", 14, -48)
+    side.bossHead:SetPoint("TOPLEFT", SIDE_L, -SIDE_T - 34)
     side.bossHead:SetText("Bosses")
     side.rows = {}
     side.div = Fill(side, { 0.24, 0.27, 0.35 }, 1, "ARTWORK"); side.div:SetHeight(1)
@@ -685,7 +688,7 @@ local function BuildSide()
     side.qHead:SetText("Your quests here")
     side.qText = FS(side, "Regular", 12, TXT)
     side.qText:SetSpacing(3)
-    side.qText:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+    side.qText:SetPoint("RIGHT", side, "RIGHT", -SIDE_R, 0)
     side:Hide()
 end
 local function SideRow(i)
@@ -693,8 +696,8 @@ local function SideRow(i)
     if r then return r end
     r = CreateFrame("Button", nil, side)
     r:SetHeight(22)
-    r:SetPoint("LEFT", side, "LEFT", 14, 0)
-    r:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+    r:SetPoint("LEFT", side, "LEFT", SIDE_L, 0)
+    r:SetPoint("RIGHT", side, "RIGHT", -SIDE_R, 0)
     r.mark = Marker(r, 16)
     r.mark:SetPoint("LEFT", r, "LEFT", -6, 0)
     r.mark:EnableMouse(false)
@@ -904,7 +907,7 @@ function D.DrawSide()
     side.solo:SetShown(solo and true or false)
     local r = Run(inst)
     local nextName = D.Next(inst, r.killed)
-    local y = -76
+    local y = -SIDE_T - 62
     local bosses = D.Bosses(inst)
     for i = 1, math.max(#bosses, #side.rows) do
         local row = SideRow(i)
@@ -927,10 +930,10 @@ function D.DrawSide()
         end
     end
     side.div:ClearAllPoints()
-    side.div:SetPoint("TOPLEFT", side, "TOPLEFT", 14, y - 8)
-    side.div:SetPoint("TOPRIGHT", side, "TOPRIGHT", -14, y - 8)
+    side.div:SetPoint("TOPLEFT", side, "TOPLEFT", SIDE_L, y - 8)
+    side.div:SetPoint("TOPRIGHT", side, "TOPRIGHT", -SIDE_R, y - 8)
     side.qHead:ClearAllPoints()
-    side.qHead:SetPoint("TOPLEFT", side, "TOPLEFT", 14, y - 22)
+    side.qHead:SetPoint("TOPLEFT", side, "TOPLEFT", SIDE_L, y - 22)
     local qs = D.Quests(name)
     local lines = {}
     for _, q in ipairs(qs) do
@@ -939,8 +942,8 @@ function D.DrawSide()
     end
     side.qText:SetText(#lines > 0 and table.concat(lines, "\n") or "|cff9aa3b5None in your quest log.|r")
     side.qText:ClearAllPoints()
-    side.qText:SetPoint("TOPLEFT", side, "TOPLEFT", 14, y - 46)
-    side.qText:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+    side.qText:SetPoint("TOPLEFT", side, "TOPLEFT", SIDE_L, y - 46)
+    side.qText:SetPoint("RIGHT", side, "RIGHT", -SIDE_R, 0)
 end
 -- show (or hide) the dungeon map on the open world map
 function D.Show(on)
