@@ -1297,6 +1297,11 @@ function AetherLedger_Travel.Choose(choice)
     AetherLedger_Travel.Start(trip.dest)
 end
 
+-- Where the trip goes (Ledger 1.27.2: re-aimed when a quest's next objective is elsewhere).
+function AetherLedger_Travel.Current()
+    return trip and not trip.doneAt and trip.dest or nil
+end
+
 -- The map you're headed to (the quest tracker shows its quests on the way).
 function AetherLedger_Travel.DestMap()
     return trip and not trip.doneAt and trip.dest.map or nil

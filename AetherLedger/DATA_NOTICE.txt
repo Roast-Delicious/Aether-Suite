@@ -1,4 +1,5 @@
-AetherLedger_Data.lua, AetherLedger_Plan.lua and AetherLedger_Routes.lua contain
+AetherLedger_Data.lua, AetherLedger_Plan.lua, AetherLedger_ObjectiveSpots.lua and
+AetherLedger_Routes.lua contain
 data derived from these sources (the quest list is merged from them; where they
 differ, what players saw in WoW Forever wins):
 

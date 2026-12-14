@@ -210,12 +210,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 08:30, Ledger 1.27.1)
+## Where things stand (Dec 14 11:50, Ledger 1.27.2)
 
-Installed = main: Ledger 1.27.1 (Claude, Dec 14 08:30), Hub 1.44.0,
-Pathfinder 1.20.3, Pack 1.12.3. Tests: 139/139 pass. Queue empty.
-User Dec 14 07:40: the unit frames' enemy portraits in dungeons look
-fixed now (no open item for it).
+Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
+Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass. Queue empty.
+
+Ledger 1.27.2 (Dec 14, user "go ahead with the fix now" 11:29): Tome of
+the Cabal's Moldy Tome was done (1/1) in Hillsbrad but the quest's
+waypoint/directions still went to Hillsbrad 27.8, 72.8 (the game keeps
+the quest's map area there; TurnInSpot used it first). New data
+AetherLedger_ObjectiveSpots.lua (tools/extract_objective_spots.py, from
+QuestieDB Forever via extract_planner.py's helpers): per-objective spots
+for 149 quests whose objectives are in different zones or >8 units
+apart, named after the item/creature/object so they match the game's
+objective text. ObjectiveSpot(qid) (global AetherLedger_ObjectiveSpot):
+once one is done, an unfinished one's spot (current map first) beats the
+game's area. Running directions to a quest objective (dest.objective)
+are re-aimed on QUEST_LOG_UPDATE when that spot changes; turn-in trips
+untouched. AetherLedger_Travel.Current() added. Test:
+ledger_objective_spots_test.py. Not checked in game yet.
 
 Ledger 1.27.1 (Dec 14, user "go with the build" 07:58): from the first
 in-game look (07:44-07:52): the map, arrows and kill tracking WORK in
@@ -5609,3 +5622,4 @@ changes).
 - Pathfinder 1.20.3 (Dec 13 20:15, Claude): fishing pools learned only from the world; pin-name spots dropped on load. 138/138. Installed (2 files CRLF + README/Reference, md5 = main). Unknown until played: Duskwood pin gone, real pools still learn.
 - Ledger 1.27.0 / Hub 1.44.0 (Dec 14 08:00, Claude): dungeon maps (design D: map on M, checklist under the tracker, path to a picked boss, learning by area). Real layout from ForeverDB_Nav_Instances; bosses from ATT + ForeverDB. 139/139. Installed. Unknown until played: see Where things stand.
 - Ledger 1.27.1 (Dec 14 08:30, Claude): layout fixes from the first in-game look; "you (about)" dot walking the arrows at your speed, arrows ahead only, default to the next boss; learning area starts, area labels, pace. 139/139. Installed.
+- Ledger 1.27.2 (Dec 14 11:50, Claude): directions skip objectives you've finished when a quest's objectives are in different places (Tome of the Cabal: Thousand Needles after the Moldy Tome); running directions re-aim. 140/140. Installed.

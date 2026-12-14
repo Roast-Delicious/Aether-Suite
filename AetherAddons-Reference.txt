@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 14, 2026 (08:30)
+Last updated: December 14, 2026 (11:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -929,6 +929,10 @@ AetherLedger - where to quest, train and skin next             /ledger
     Ironforge takes the tram.
   - Directions to an unfinished quest go to where its objective is (in
     our data) unless the game marks the quest on the map you're on.
+    When a quest's objectives are in different places and you've done
+    one, they go to one you haven't (on your map first), and if you're
+    already on the way when one gets done, the directions switch and
+    chat says where to.
   - Commands: /ledger route (your route, in chat), /ledger zones (quests
     by zone, in chat), /ledger pick (the "which zone?" window),
     /ledger check or /ledger plan (plan now and show

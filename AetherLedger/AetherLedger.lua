@@ -1229,8 +1229,47 @@ local function PlanObjective(qid)
     local p = AetherLedger_Plan and AetherLedger_Plan[qid]
     if p and p[2] and p[2] ~= 0 then return p[2], p[3] / 100, p[4] / 100 end
 end
+-- Objectives in different places (AetherLedger_ObjectiveSpots): the spot of
+-- one you haven't finished, once you've finished another (Ledger 1.27.2, user
+-- Dec 14: with the Moldy Tome done in Hillsbrad, Tome of the Cabal's
+-- directions still went there, not to the Tattered Manuscript in Thousand
+-- Needles; the game keeps marking a quest's area there after that objective is
+-- done). Returns map, x, y and the objective's name.
+local function ObjectiveSpot(qid)
+    local rows = AetherLedger_ObjectiveSpots and AetherLedger_ObjectiveSpots[qid]
+    local Q = C_QuestLog
+    if not (rows and Q and Q.GetQuestObjectives) then return nil end
+    local ok, objs = pcall(Q.GetQuestObjectives, qid)
+    if not ok or type(objs) ~= "table" then return nil end
+    local anyDone, open, unknown = false, {}, {}
+    for _, row in ipairs(rows) do
+        local state
+        for _, o in ipairs(objs) do
+            local t = type(o) == "table" and o.text
+            if type(t) == "string" and not (issecretvalue and issecretvalue(t)) and t:find(row[1], 1, true) then
+                state = o.finished and "done" or "open"
+            end
+        end
+        if state == "done" then anyDone = true
+        elseif state == "open" then open[#open + 1] = row
+        else unknown[#unknown + 1] = row end
+    end
+    if not anyDone then return nil end
+    if #open == 0 then open = unknown end
+    if #open == 0 then return nil end
+    local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local pick = open[1]
+    for _, r in ipairs(open) do if r[2] == here then pick = r; break end end
+    return pick[2], pick[3] / 100, pick[4] / 100, pick[1]
+end
+AetherLedger_ObjectiveSpot = ObjectiveSpot
+
 local function TurnInSpot(qid, homeFirst)
     local Q = C_QuestLog
+    if homeFirst then
+        local m, x, y = ObjectiveSpot(qid)
+        if m then return m, x, y end
+    end
     local function Waypoint()
         if not Q.GetNextWaypoint then return end
         local ok, map, x, y = pcall(Q.GetNextWaypoint, qid)
@@ -1302,12 +1341,34 @@ function AetherLedger_GoToQuest(qid)
         return false
     end
     local label = "Quest: " .. (title or "quest")
-    local dest = { name = label, map = map, x = x, y = y, qid = qid }
+    local dest = { name = label, map = map, x = x, y = y, qid = qid, objective = true }
     QuestMarkersOff()
     PlaceWaypoint(map, x, y, label)
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
     return true
 end
+
+-- On the way to a quest's objective and one gets done: if the next one is
+-- somewhere else, the waypoint and directions go there (Ledger 1.27.2).
+local reaim = CreateFrame("Frame")
+pcall(reaim.RegisterEvent, reaim, "QUEST_LOG_UPDATE")
+local reaimSoon
+reaim:SetScript("OnEvent", function()
+    if reaimSoon then return end
+    reaimSoon = true
+    C_Timer.After(1, function()
+        reaimSoon = nil
+        local T = AetherLedger_Travel
+        local d = T and T.Current and T.Current()
+        if not (d and d.objective and d.qid and d.map) then return end
+        local m, x, y, what = ObjectiveSpot(d.qid)
+        if not m then return end
+        if m == d.map and math.abs(x - (d.x or 0)) < 0.03 and math.abs(y - (d.y or 0)) < 0.03 then return end
+        local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(m)
+        print(PREFIX .. "next: " .. what .. (info and info.name and (" in " .. info.name) or "") .. ". Directions updated.")
+        AetherLedger_GoToQuest(d.qid)
+    end)
+end)
 
 function AetherLedger_GoToTurnIn(qid)
     qid = tonumber(qid)
