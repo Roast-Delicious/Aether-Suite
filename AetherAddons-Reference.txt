@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 14, 2026 (13:45)
+Last updated: December 14, 2026 (14:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -837,7 +837,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     The journal shows it even for untracked quests. Selecting a quest
     still shows its usual highlight without covering the class color.
     The rim, status symbol, and quest name difficulty colors are
-    unchanged.
+    unchanged. On the world map, a class quest's marker is filled with
+    your class color too, except the quest you're following, which
+    keeps its gold look.
   - The tracker's Aether look: Blizzard's "All Objectives" bar is
     gone (each section keeps its own fold; its space stays, so move the
     tracker up in Edit Mode if you like). Section headers like

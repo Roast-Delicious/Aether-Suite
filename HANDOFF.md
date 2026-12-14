@@ -215,8 +215,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
 Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
 
-QUEUED, waiting for the user's go: branch claude/class-pin-color (Ledger
-1.27.5 when built; no bump yet). User Dec 14 13:48: "the class quest
+RELEASED Dec 14 14:13 (user "go"): Ledger 1.27.5, from branch
+claude/class-pin-color (merged; stale). User Dec 14 13:48: "the class quest
 should show class colors on both the tracker and the world map". The
 tracker already had the class inset; the map pin didn't. Mock A/B on his
 screenshot (mock/class_quest_color.py); 13:55 picked A: the world-map
@@ -227,8 +227,7 @@ and a rogue's yellow would break the gold-only-yellow rule.
 TrackerLook PaintMapPins, twice a second while the map is open; pins
 found like Pathfinder's IsQuestPin (pinTemplate has "Quest", not "Blob",
 plus a questID) since Forever's template name isn't confirmed.
-tracker_look_test: 6 new checks. 142/142. Reference: add a line under
-the tracker's class inset when built.
+tracker_look_test: 6 new checks. 142/142. Reference line added.
 
 RELEASED Dec 14 13:41 (user "go"): Ledger 1.27.4, from branch
 claude/replan-loop (merged; stale). INSTALLED 13:47: 4 files (Ledger
