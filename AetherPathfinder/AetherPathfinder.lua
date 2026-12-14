@@ -1737,13 +1737,17 @@ end
 
 -- Our icons sit above the map and everything else on it, but just below the
 -- quest markers, so a "!" or "?" is never hidden behind an NPC icon.
+-- ...and below the player marker too (user Dec 14 11:42: on the continent map
+-- it was under the weapon-master axes; with no quest markers there, ours went
+-- above everything). The game's player marker: the group members pin.
 local function PinLevel()
     local base, top, questFloor = canvas:GetFrameLevel(), canvas:GetFrameLevel(), nil
     for _, child in ipairs({ canvas:GetChildren() }) do
         if not child.isAetherPin then
             local level = child:GetFrameLevel()
             if level then
-                if IsQuestPin(child) then
+                local t = type(child.pinTemplate) == "string" and child.pinTemplate or ""
+                if IsQuestPin(child) or t:find("GroupMember", 1, true) or t:find("UnitPosition", 1, true) then
                     if not questFloor or level < questFloor then questFloor = level end
                 elseif level > top then
                     top = level

@@ -679,15 +679,23 @@ local function CanvasScale(sc)
     return 1
 end
 
--- Above everything else on the map canvas (zone maps add layers of their own).
+-- Above everything else on the map canvas (zone maps add layers of their own),
+-- except the player marker: the shields stay under it (user Dec 14 11:42).
 local function TopLevel(canvas)
-    local top = canvas:GetFrameLevel()
+    local base = canvas:GetFrameLevel()
+    local top, player = base, nil
     for _, child in ipairs({ canvas:GetChildren() }) do
         if not child.isAetherPin then
             local level = child:GetFrameLevel()
-            if level and level > top then top = level end
+            local t = type(child.pinTemplate) == "string" and child.pinTemplate or ""
+            if level and (t:find("GroupMember", 1, true) or t:find("UnitPosition", 1, true)) then
+                if not player or level < player then player = level end
+            elseif level and level > top then
+                top = level
+            end
         end
     end
+    if player then return math.max(base + 1, math.min(top + 1, player - 1)) end
     return math.min(top + 25, 9000)
 end
 

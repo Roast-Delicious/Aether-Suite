@@ -213,7 +213,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 ## Where things stand (Dec 14 11:50, Ledger 1.27.2)
 
 Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
-Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass. Queue empty.
+Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
+
+QUEUED, waiting for the user's go: branch claude/player-pin-top
+(Pathfinder 1.20.4 + Coords 1.9.2 when built; no bumps yet). User Dec 14
+11:42: on the continent map the player marker sat under Pathfinder's
+axes (NPC icons) and Coords' zone shields. PinLevel / TopLevel went 20-25
+above every Blizzard pin when no quest pins were present; now the player
+marker (pinTemplate containing GroupMember or UnitPosition) caps them
+like quest pins do. map_player_level_test.py (7). Template name not
+confirmed in Forever: if the marker still sits under, /dump the canvas
+children's pinTemplate values.
 
 Ledger 1.27.2 (Dec 14, user "go ahead with the fix now" 11:29): Tome of
 the Cabal's Moldy Tome was done (1/1) in Hillsbrad but the quest's
