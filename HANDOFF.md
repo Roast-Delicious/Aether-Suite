@@ -215,6 +215,23 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
 Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
 
+QUEUED, waiting for the user's go: branch claude/replan-loop (Ledger
+1.27.4 when built; no bump yet). User Dec 14 13:24, standing in
+Stormwind with directions to the Tome of the Cabal turn-in (Ironforge
+74.2, 9.4): "Waypoint removed / added: Flight master: Dungar Longdrink"
+every ~10 s; with AetherLedger_Travel.debug=print: "replan: faster from
+here" each time. Cause: the tram's Ironforge end was on Dun Morogh's map
+(1426, 63.6, 29.3), so Plan walked it out the front gate and back in
+(zone exits) and flew; Trip (the 10 s check) called LandLeg without
+fromMap, measured straight across, and found the tram far faster.
+Fixes: tram b on the Ironforge map (1455, 76.3, 51.3; allthings.how
+Tinker Town 76.28, 51.31); Trip passes the start map (and r.to[1]) like
+Plan; a "faster" re-plan that comes out the same sets trip.noFaster (no
+more checks on that trip); Start no longer clears the step waypoint and
+SyncStepWaypoint keeps one at the same spot. Plan now takes the tram.
+Test: travel_replan_loop_test.py; ledger_routes_alliance_test's world
+got an Ironforge map. 142/142.
+
 RELEASED Dec 14 12:41 (user "go"): Pathfinder 1.20.4 + Coords 1.9.2
 and Ledger 1.27.3, from branch claude/player-pin-top (merged; stale).
 INSTALLED 12:50: 9 files (Coords lua/toc, Pathfinder lua/toc, Ledger
