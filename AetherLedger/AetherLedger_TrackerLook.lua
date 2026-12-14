@@ -413,8 +413,68 @@ local function PaintJournal()
     end
 end
 
+-- The world map's quest pins too (user, Dec 14 13:48: "the class quest
+-- should show class colors on both the tracker and the world map"; picked
+-- A 13:55, mock class_quest_color_mockup.png): the pin's navy fill turns
+-- the class color, inside its gold ring and under its gold dots. Not on the
+-- quest you're following: its pin is gold (the picked look), so it shows.
+local mapPins = setmetatable({}, { __mode = "k" })
+local PIN_FILL = 14          -- AetherSkins' pin: an 18 px disc and ring
+local function PinQuestID(pin)
+    local id = pin.questID
+    if not id and pin.GetQuestID then
+        local ok, v = pcall(pin.GetQuestID, pin)
+        if ok then id = v end
+    end
+    if type(id) ~= "number" or (issecretvalue and issecretvalue(id)) then return nil end
+    return id
+end
+local function PaintMapPins()
+    local map = _G.WorldMapFrame
+    local canvas = map and map.GetCanvas and map:GetCanvas()
+    if not (canvas and canvas.GetChildren) then return end
+    local enabled = Wants()
+    local followed = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
+    -- quest pins as Pathfinder finds them (template name not pinned down in
+    -- Forever): a template with "Quest" in it (not the area blobs) and a quest
+    for _, pin in ipairs({ canvas:GetChildren() }) do
+        local t = pin.pinTemplate
+        local qid = type(t) == "string" and t:find("Quest", 1, true) and not t:find("Blob", 1, true) and PinQuestID(pin)
+        local color = enabled and qid and qid ~= followed and QuestClassColor(qid) or nil
+        local fill = mapPins[pin]
+        if color and not fill and pin.CreateTexture then
+            -- above AetherSkins' disc and ring (ARTWORK 6, 7), below its dots
+            fill = pin:CreateTexture(nil, "OVERLAY", nil, -2)
+            fill:SetTexture(MEDIA .. "trk_disc")
+            fill:SetSize(PIN_FILL, PIN_FILL)
+            fill:SetPoint("CENTER", pin, "CENTER")
+            mapPins[pin] = fill
+        end
+        if fill then
+            fill:SetShown(color ~= nil)
+            if color then fill:SetVertexColor(color.r, color.g, color.b, 1) end
+        end
+    end
+end
+AetherLedger_TrackerPaintMapPins = PaintMapPins   -- for tests
+local mapWatch
+local function InstallMapPins()
+    local map = _G.WorldMapFrame
+    if mapWatch or not (map and CreateFrame) then return end
+    -- pins come and go with the map: paint twice a second while it's open
+    mapWatch = CreateFrame("Frame", nil, map)
+    local t = 0
+    mapWatch:SetScript("OnUpdate", function(_, dt)
+        t = t + (dt or 0)
+        if t < 0.5 then return end
+        t = 0
+        pcall(PaintMapPins)
+    end)
+end
+
 local journalHooked = false
 local function InstallJournal()
+    pcall(InstallMapPins)
     if not journalHooked and type(_G.QuestLogQuests_Update) == "function" then
         hooksecurefunc("QuestLogQuests_Update", PaintJournal)
         journalHooked = true
