@@ -205,11 +205,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 13, Ledger 1.26.1)
+## Where things stand (Dec 13 14:10, Ledger 1.26.1 + queued fix)
 
 Ledger 1.26.1 is staged, not installed by Pilot. Main carries the staged
 build; last confirmed installed: Ledger 1.26.0, Hub 1.43.0, Pack 1.12.3.
-Tests: 137/137 pass. Queue empty: nothing else waits for a go.
+
+QUEUED, waiting for the user's go: branch claude/fish-learn-world-only
+(Pathfinder 1.20.3 when built; no version bump or docs yet). Bug (user's
+Duskwood screenshot, Dec 13): "seen before" fishing pools on dry land.
+Cause: LearnPool ran on ANY GameTooltip whose first line had "debris",
+"school"..., saving the PLAYER's spot; hovering Pathfinder's own pool
+pins on the world map ("Oily Blackmouth, Floating Debris") taught fake
+pools. Fix: only tooltips owned by UIParent/WorldFrame with the mouse
+over the world; names with "," or "+N" never learn; LoadData drops such
+saved spots. AetherPathfinder.lua is at Lua's 200-local limit, so the
+check is the global AetherPathfinder_OverTheWorld.
+pfm_fish_learn_test.py; 138/138 pass on the branch.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
 logged quests from the current zone by difficulty, including ready to
