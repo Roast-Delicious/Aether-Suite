@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 14, 2026 (12:45)
+Last updated: December 14, 2026 (13:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -707,6 +707,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     landing). On the same continent too: when you head 200 yards away
     from the step you're on, or when starting over from where you are
     would be clearly faster (a flight path you just learned, say).
+    A new plan with the same next stop keeps its waypoint where it is.
     If a new request can't find a way, the old directions
     close (they used to stay up), and chat says why.
   - Hearthstone: when hearthing to your inn and going on from there
