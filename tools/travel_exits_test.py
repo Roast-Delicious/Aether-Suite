@@ -160,6 +160,8 @@ expect("data: no Loch Modan <-> Searing Gorge (a locked gate)", frozenset((1432,
 expect("data: The Great Lift (Barrens <-> Thousand Needles)", frozenset((1413, 1441)) in pairs_, True)
 dt = [(L.eval('AetherLedger_Exits[%d][2]' % i), L.eval('AetherLedger_Exits[%d][3]' % i)) for i in range(1, L.eval('#AetherLedger_Exits') + 1) if frozenset((L.eval('AetherLedger_Exits[%d][1]' % i), L.eval('AetherLedger_Exits[%d][4]' % i))) == frozenset((1445, 1441))]
 expect("data: Dustwallow <-> Thousand Needles only by Scalding Ridge (66.8, 68.5; not 42.4, 77.6)", dt, [(66.8, 68.5)])
+sr = [L.eval('AetherLedger_Exits[%d].mobs' % i) for i in range(1, L.eval('#AetherLedger_Exits') + 1) if L.eval('AetherLedger_Exits[%d][1]' % i) == 1445 and L.eval('AetherLedger_Exits[%d][4]' % i) == 1441]
+expect("data: Scalding Ridge mobs 40+", sr, [40])
 expect("data: Dustwallow -> Barrens, for the way round by the Great Lift", frozenset((1445, 1413)) in pairs_, True)
 expect("data: Mount Hyjal, by name", frozenset((1452, "Mount Hyjal")) in pairs_, True)
 expect("data: no Hillsbrad <-> Western Plaguelands (it's through Alterac)", frozenset((1424, 1422)) in pairs_, False)
@@ -184,7 +186,36 @@ AetherLedger_Travel.Stop()
 AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0.434, y = 0.327 })
 """)
 t = list(L.eval('TEXTS()').values())
-expect("Theramore -> Splithoof Hold: south to Scalding Ridge (67, 68)", t[0] if t else None, "Dustwallow Marsh: head south to Thousand Needles (67, 68)")
-expect("...then the walk in Thousand Needles", any(s.startswith("Walk to Quest: Tome of the Cabal in Thousand Needles") for s in t), True)
-expect("...not the old southwest 'exit' (42, 78)", any("(42, 78)" in s for s in t), False)
+print("   level 30:", t)
+# 12:06 "bit of a death run. all nearby mobs are lvl 40+": below 40, the way round
+expect("level 30: not over Scalding Ridge", any("(67, 68)" in s for s in t), False)
+expect("level 30: through the Barrens", any("to The Barrens" in s for s in t), True)
+expect("level 30: then the walk in Thousand Needles", any(s.startswith("Walk to Quest: Tome of the Cabal in Thousand Needles") for s in t), True)
+expect("level 30: not the old southwest 'exit' (42, 78)", any("(42, 78)" in s for s in t), False)
+L.execute("""UnitLevel = function() return 45 end
+AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0.434, y = 0.327 })""")
+t = list(L.eval('TEXTS()').values())
+print("   level 45:", t)
+expect("level 45: south to Scalding Ridge, with the warning", t[0] if t else None, "Dustwallow Marsh: head south to Thousand Needles (67, 68) (mobs 40+)")
+expect("level 45: then the walk in Thousand Needles", any(s.startswith("Walk to Quest: Tome of the Cabal in Thousand Needles") for s in t), True)
+# the only way: below 40 it's still used, with the warning
+L.execute("""UnitLevel = function() return 30 end
+SAVED_EXITS = AetherLedger_Exits
+AetherLedger_Exits = { { 1445, 66.8, 68.5, 1441, 89.5, 43.1, mobs = 40 } }
+AetherLedger_Travel_ForgetCrossings()
+AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0.434, y = 0.327 })""")
+t = list(L.eval('TEXTS()').values())
+expect("level 30, no other way: the ridge, with the warning", t[0] if t else None, "Dustwallow Marsh: head south to Thousand Needles (67, 68) (mobs 40+)")
+L.execute("AetherLedger_Exits = SAVED_EXITS; AetherLedger_Travel_ForgetCrossings()")
+# walking the ridge once (your crossing replaces the built-in one) doesn't make it safe
+L.execute("""AetherLedgerDB = AetherLedgerDB or {}
+AetherLedgerDB.crossings = { { 1445, 66.9, 68.4, 1441, 89.4, 43.0, 1 } }
+AetherLedger_Travel_ForgetCrossings()
+AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0.434, y = 0.327 })""")
+t = list(L.eval('TEXTS()').values())
+expect("walked the ridge, level 30: still the way round", any("to The Barrens" in s for s in t) and not any("(67, 68)" in s for s in t), True)
+L.execute("AetherLedgerDB.crossings = nil; AetherLedger_Travel_ForgetCrossings()")
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

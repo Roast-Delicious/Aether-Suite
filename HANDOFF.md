@@ -236,6 +236,14 @@ Theramore -> coast south (short swim DW 67, 55-58) -> climb DW 66.8, 68.5
 near TN 64, 46 -> Splithoof (4,755 yd). Lesson: two ends far apart is NOT
 evidence (Dun Algaz 598 yd); compare walking vs straight (Thalanaar 1.3x).
 travel_exits_test: data + Theramore -> "head south ... (67, 68)".
+User 12:06: "bit of a death run. all nearby mobs are lvl 40+"; 12:09:
+keep the trail ("still important data for other characters and
+users"). Exits now take mobs = N (Scalding Ridge: mobs = 40). Below
+that level ExitPath adds a 1e6 penalty kept apart from the yards
+(RunYards stays real), so the ridge is used only when nothing else
+joins the zones; the step text ends "(mobs 40+)". A crossing you walk
+near it keeps its mobs level. Test: level 30 -> Barrens / Great Lift,
+45 -> the ridge with the warning, the only way -> the ridge.
 
 Ledger 1.27.2 (Dec 14, user "go ahead with the fix now" 11:29): Tome of
 the Cabal's Moldy Tome was done (1/1) in Hillsbrad but the quest's
