@@ -222,6 +222,17 @@ for a path to a picked boss with arrows following each other. Mockup
 mock/dungeon_path.py (out_dm_path.gif): pick a boss, gold flat double
 chevrons move along the tunnels from the last kill; "From" can be the
 entrance or a map click ("I'm here"). Not approved yet.
+Dec 14 06:59: user asked for the REAL WC layout ("go for it" = redo the
+mockup, still design only). mock/dungeon_wc_layout.py: schematic from Icy
+Veins' route, Warcraft Wiki (subzones, walkthrough, Winding Chasm page)
+and Millenium. Order: Anacondra (Screaming Gully, one of several torch
+rings), Kresh (river, west pool), Cobrahn (Pit of Fangs, up from Kresh;
+jump back down), Pythas and Skum (Winding Chasm, east), Serpentis and
+Verdan (Crag of the Everliving; jump behind Verdan into water), Mutanus
+(Dreamer's Rock island, after the escort from the entrance). Sources
+disagree on Pythas (the wiki walkthrough puts him with Cobrahn); 3 of 4
+say Winding Chasm. Routing honours one-way jumps. Proportions are not
+to scale; the user will check in game.
 
 Pathfinder 1.20.3 (Dec 13 20:15, user "go ahead" 20:04): "seen before"
 fishing pools on dry land (user's Duskwood screenshot). LearnPool ran on
