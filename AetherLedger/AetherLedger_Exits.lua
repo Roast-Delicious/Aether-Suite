@@ -16,6 +16,8 @@
 --        expcarry.com (all agree)
 --   [R]  wowforeveratlas.com Riverglades guide
 --   [U]  the user's own checks in game (Hillsbrad, Dec 4 13:50-13:57)
+--   [F]  ForeverDB's walking map of the world (ForeverDB_Nav, GPL-3.0) and area
+--        table (Dec 14: Scalding Ridge)
 --   [C]  Carbonite Classic Data/ZoneConnections.lua (GPLv3, DATA_NOTICE):
 --        kept only where a Forever source agrees, or both zones are ones
 --        Carbonite gets right. Dropped: its points in Hillsbrad, the
@@ -78,10 +80,13 @@ AetherLedger_Exits = {
     { "Shen'dralas", 21.2, 22.4, 1443 },            -- Valley of Bones: Shen'dralas -> Desolace [H]
     { 1444, 86.7, 42.8, 1441, 7.8, 17.9 },          -- Thalanaar gate: Feralas <-> Thousand Needles [C][H: 7.8, 17.9]
     { 1446, 50.7, 25.4, 1441, 74.4, 93 },           -- Tanaris <-> Thousand Needles [C]
-    -- (Dec 14, removed: Dustwallow 42.4, 77.6 <-> Thousand Needles 73, 48.2 [C]. No pass in
-    -- Forever: ForeverDB's walking map joins them only by a 3,600-yard detour along the
-    -- coast and over a ridge, against 1.3x for the real Thalanaar gate; Classic guides go
-    -- Theramore -> the Barrens -> the Great Lift; the Mudsprocket pass came in Cataclysm.)
+    { 1445, 66.8, 68.5, 1441, 89.5, 43.1 },         -- Scalding Ridge: Dustwallow <-> Thousand Needles [F]
+    -- Forever's trail (user Dec 14 11:54, a source he found): ForeverDB's area table has
+    -- Scalding Ridge (17052, in Thousand Needles); the walking map goes from Theramore down
+    -- the coast, climbs at Dustwallow 66.8, 68.5, runs along the ridge east of Thousand
+    -- Needles (about 120 yd up) and comes down onto the mesas at Thousand Needles 89.5,
+    -- 43.1 (a steep way down to the canyon floor near 64, 46). It replaces Carbonite's
+    -- Dustwallow 42.4, 77.6 <-> 73, 48.2 [C], which led nowhere (Dec 14 11:48).
     { 1446, 28.2, 57.2, 1449, 71.44, 77.23 },       -- Tanaris <-> Un'Goro [C]
     { 1449, 29.43, 22.42, 1451, 83.68, 14.26 },     -- Un'Goro <-> Silithus [C]
     { 1438, 39, 47.6, 1457, 71.5, 49.8 },           -- Teldrassil <-> Darnassus [C]
