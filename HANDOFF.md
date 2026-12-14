@@ -216,7 +216,12 @@ Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
 Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
 
 RELEASED Dec 14 12:41 (user "go"): Pathfinder 1.20.4 + Coords 1.9.2
-and Ledger 1.27.3, from branch claude/player-pin-top (merged; stale). User Dec 14
+and Ledger 1.27.3, from branch claude/player-pin-top (merged; stale).
+INSTALLED 12:50: 9 files (Coords lua/toc, Pathfinder lua/toc, Ledger
+Exits/Travel/toc, README, Reference), installed copies md5-equal to the
+previous build before, to main after; CRLF. Still to confirm in game:
+the player arrow over shields/axes (template name), Ledger's way round
+below 40 and the ridge's ends. User Dec 14
 11:42: on the continent map the player marker sat under Pathfinder's
 axes (NPC icons) and Coords' zone shields. PinLevel / TopLevel went 20-25
 above every Blizzard pin when no quest pins were present; now the player
