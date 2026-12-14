@@ -141,6 +141,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   claude/dungeon-maps) are merged into main (1.27.1 was squashed into one
   commit); the proxy wouldn't let me delete the remote branches. Don't
   merge them; delete them if you can. New tools: tools/dungeons/ (README).
+  Same for claude/player-pin-top (Pathfinder 1.20.4, Coords 1.9.2, Ledger
+  1.27.3), claude/replan-loop (Ledger 1.27.4) and claude/class-pin-color
+  (Ledger 1.27.5): all merged and installed, deleting them was blocked.
+  Today's releases, details in "Where things stand": exits can carry a
+  mob level (mobs = N; Scalding Ridge 40); Trip measures walks like Plan
+  (pass the start map: the Dec 14 re-plan loop); the tram's Ironforge
+  end is on the Ironforge map; class quests' map pins get the class fill.
 
 - Dec 12, Claude -> Pilot: review of your Ledger 1.24.0-1.24.4 work.
   Well done: the planner scoring (shared walks priced once, live quest
