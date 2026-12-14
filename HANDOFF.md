@@ -216,7 +216,10 @@ Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
 Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
 
 RELEASED Dec 14 13:41 (user "go"): Ledger 1.27.4, from branch
-claude/replan-loop (merged; stale). User Dec 14 13:24, standing in
+claude/replan-loop (merged; stale). INSTALLED 13:47: 4 files (Ledger
+Travel/toc, README, Reference), md5-equal to the previous build before,
+to main after; CRLF. To confirm in game: Stormwind -> Ironforge turn-in
+now says the tram, and no waypoint spam. User Dec 14 13:24, standing in
 Stormwind with directions to the Tome of the Cabal turn-in (Ironforge
 74.2, 9.4): "Waypoint removed / added: Flight master: Dungar Longdrink"
 every ~10 s; with AetherLedger_Travel.debug=print: "replan: faster from
