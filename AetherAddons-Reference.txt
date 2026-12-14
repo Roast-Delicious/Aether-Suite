@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 13, 2026 (20:10)
+Last updated: December 14, 2026 (07:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -101,6 +101,10 @@ AETHERHUB, TAB BY TAB
       follow your class and professions are on Your Character. More
       options: show or hide all, built-in locations, the other
       faction, minimap markers.
+    Dungeon maps: the dungeon's map when you open the map in a
+      dungeon, the boss checklist under the quest tracker, learning
+      where bosses are and which areas connect, Clear Dungeon
+      Learning....
 
   Quests & Mobs
     Route: suggest your quest stops, number them on the map, Show
@@ -765,6 +769,30 @@ AetherLedger - where to quest, train and skin next             /ledger
     Quests (keeps them on the tracker wherever you are) and Show on Map (a
     waypoint at the entrance). Close it with x; Show Again on the Hub
     brings it back. /ledger solo lists the dungeons you can solo now.
+  - Dungeon maps: open the map (M) inside a dungeon and it shows the
+    dungeon instead: the real layout (from the game's own floor data;
+    higher floors lighter, water blue), each boss as a numbered blue
+    diamond in the usual order, the entrance (green ring) and quest
+    spots (gold !). The quest side lists the bosses and your quests
+    there, with the dungeon's levels and the "solo" tag. A boss you've
+    killed this run turns gray with a check; the next one has an
+    outline. Click a boss to see the way: gold arrows walk the real
+    route from your last kill. "From" at the top switches the start
+    to the entrance, or click the map to say "I'm here". The game
+    hides your position inside dungeons, so the arrows can't follow
+    you. Clear removes them; they also go when that boss dies. World
+    Map shows the normal map; Dungeon Map brings this one back. Drawn
+    so far: Wailing Caverns.
+  - Boss checklist: in any dungeon or raid, the bosses show under the
+    quest tracker (below the Elite and Dungeon line), checked when you
+    kill them, the next one in bold. Long lists hide the ones you've
+    killed and show ten. Click a boss to see the way on the map (where
+    there's a map). A new run starts when you come back after 30
+    minutes or more, or from another dungeon.
+  - Ledger learns from your runs, on every character: the area each
+    boss dies in (point at a boss to see it), which areas lead to
+    which, your kill order (it picks the next boss), and bosses missing
+    from the list (they're added at the end).
   - If there are quests to pick up here but none of this zone's are
     in your log, the tracker stays empty and chat tells you once (per
     zone and level) to use Show Route Now to find them.
@@ -908,6 +936,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     directions, on or off), /ledger markers (the numbered hubs, on or
     off), /ledger rewards (the reward card, on or off), /ledger solo
     (dungeons you can solo now; on, off, margin <5-25>, show), /ledger
+    dungeon (map, list or learn on|off, forget, show), /ledger
     defaults, /ledger (record now), /ledger status.
 
 AetherPack - your bags, sorted into sections                    /pack

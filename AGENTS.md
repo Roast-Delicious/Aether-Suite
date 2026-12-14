@@ -97,6 +97,9 @@ was done well too.
 - A branch cut before the other agent's latest work: cherry-pick its
   commits onto main, don't merge it (Dec 13: claude/pack-stay-open would
   have rolled back the day's Ledger data and docs).
+- Check a new file's name is free before writing it (Dec 14: a new
+  tools/ledger_dungeon_test.py overwrote the existing Ledger 1.20.1 test;
+  caught by git status, restored, the new one is ledger_dungeon_maps_test.py).
 - In Lua tests, mock frames answer any missing field with a function, so
   "if not block.x" never fires; use plain tables for blocks and buttons,
   and rawget in code that checks its own fields (Dec 13, solo tag).

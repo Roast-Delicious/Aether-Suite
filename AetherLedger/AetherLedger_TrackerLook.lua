@@ -747,7 +747,14 @@ local function PaintModule(module)
         end
     end
     Divider(module, firstElsewhere)
-    if module == _G.QuestObjectiveTracker then pcall(PlaceCounter, module, lowest) end
+    if module == _G.QuestObjectiveTracker then
+        pcall(PlaceCounter, module, lowest)
+        -- the boss checklist goes under the counter (Ledger 1.27.0, AetherLedger_Dungeon)
+        if AetherLedger_Dungeon and AetherLedger_Dungeon.PlaceFrom then
+            local below = (counter and counter:IsShown() and counter) or lowest or module.Header
+            pcall(AetherLedger_Dungeon.PlaceFrom, module, below)
+        end
+    end
 end
 
 -- ------------------------------------------

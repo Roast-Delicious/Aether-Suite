@@ -205,54 +205,43 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 13 20:15, Pathfinder 1.20.3)
+## Where things stand (Dec 14 08:00, Ledger 1.27.0 / Hub 1.44.0)
 
-Installed = main: Pathfinder 1.20.3 (Claude, 20:15), Ledger 1.26.1 (the
-user copied Pilot's staged build in; checked by md5, CRLF aside), Hub
-1.43.0, Pack 1.12.3. Tests: 138/138 pass. Queue empty.
+Installed = main: Ledger 1.27.0, Hub 1.44.0 (Claude, Dec 14), Pathfinder
+1.20.3, Pack 1.12.3. Tests: 139/139 pass. Queue empty.
+User Dec 14 07:40: the unit frames' enemy portraits in dungeons look
+fixed now (no open item for it).
 
-Design in progress (Dec 14 06:19, NOT approved): dungeon maps with boss
-spots. In-game check in Wailing Caverns: GetBestMapForUnit = nil,
-GetMapInfo(279) = nil, no dungeon map on M, coordinates "--, --"; the
-minimap does draw the cave. So we'd draw our own flat layouts and can't
-show "you are here". Mockups A-D in mock/ (dungeon_maps.py; my pick D:
-map on M + boss checklist under the tracker). WC layout is a sketch.
-User Dec 14 06:57: "I like D" (a design choice, not a go). Same time: asked
-for a path to a picked boss with arrows following each other. Mockup
-mock/dungeon_path.py (out_dm_path.gif): pick a boss, gold flat double
-chevrons move along the tunnels from the last kill; "From" can be the
-entrance or a map click ("I'm here"). Not approved yet.
-Dec 14 06:59: user asked for the REAL WC layout ("go for it" = redo the
-mockup, still design only). mock/dungeon_wc_layout.py: schematic from Icy
-Veins' route, Warcraft Wiki (subzones, walkthrough, Winding Chasm page)
-and Millenium. Order: Anacondra (Screaming Gully, one of several torch
-rings), Kresh (river, west pool), Cobrahn (Pit of Fangs, up from Kresh;
-jump back down), Pythas and Skum (Winding Chasm, east), Serpentis and
-Verdan (Crag of the Everliving; jump behind Verdan into water), Mutanus
-(Dreamer's Rock island, after the escort from the entrance). Sources
-disagree on Pythas (the wiki walkthrough puts him with Cobrahn); 3 of 4
-say Winding Chasm. Routing honours one-way jumps. Proportions are not
-to scale; the user will check in game.
-Dec 14 07:15-07:17, in game: UnitPosition("player") gives only [4]=43
-(instance ID; no position). GetSubZoneText() works: "" in an unnamed
-spot, "Screaming Gully" in the cavern (minimap label shows it too). So
-"learn as you complete dungeons" is possible by AREA, not by spot:
-boss kill -> area, area-to-area moves (connections, one-way drops),
-kill order. Blank subzone = a tunnel between areas. Not designed yet.
-
-Pathfinder 1.20.3 (Dec 13 20:15, user "go ahead" 20:04): "seen before"
-fishing pools on dry land (user's Duskwood screenshot). LearnPool ran on
-ANY GameTooltip whose first line had "debris", "school"..., saving the
-PLAYER's spot; hovering Pathfinder's own pool pins on the world map
-("Oily Blackmouth, Floating Debris") taught fake pools. Now: only
-tooltips owned by UIParent/WorldFrame with the mouse over the world
-(global AetherPathfinder_OverTheWorld: AetherPathfinder.lua is at Lua's
-200-local limit); names with "," or "+N" never learn; LoadData drops
-such saved spots for every character. pfm_fish_learn_test.py. Reference
-text updated. Not checked in game yet: that the Duskwood pin is gone
-after login, and that hovering a real pool still learns it (the world
-tooltip's owner should be UIParent; if real pools stop learning, check
-GameTooltip:GetOwner() on one with /dump).
+Ledger 1.27.0 / Hub 1.44.0 (Dec 14, user "Go" 07:19, "Ledger is fine",
+scope: Wailing Caverns drawn + checklist and learning everywhere):
+dungeon maps, design D (mock/dungeon_maps.py, dungeon_path.py) built on
+REAL data instead of the mockups' sketch:
+- tools/dungeons/: boss lists for 31 Forever dungeons/raids from ATT's
+  Forever db (MIT) + ForeverDB names/levels; the WC map from
+  ForeverDB_Nav_Instances (the client's walkable floor, GPL-3.0): floor
+  reachable from the entrance, one hand link (crag ramp the mesh lost),
+  flat art by height (water = river), path network from real walking
+  paths between all spots. Boss spawns from ForeverDB spwz (Pythas is in
+  the east, Winding Chasm: settles the sources' disagreement).
+- AetherLedger_Dungeon.lua: map overlay on WorldMapFrame.ScrollContainer
+  + side panel on QuestMapFrame (World Map / Dungeon Map toggle), pins,
+  click a boss -> animated gold double chevrons (dg_chev) along the
+  network from last kill / entrance / map click ("I'm here"); checklist
+  under the tracker counter (falls back to ObjectiveTrackerFrame's
+  header when no quests are tracked; >10 bosses: killed hidden, 10 rows);
+  learning in AetherLedgerDB.dungeonData[inst] (kill areas, area moves,
+  last run's kill order -> next boss, extra bosses); runs per character
+  in .dungeonRun (new run after 30 min away or another dungeon).
+- Kills: ENCOUNTER_END (success) / BOSS_KILL (ForeverDB's recorder uses
+  both in Forever), backup: dead boss in target after combat; secret
+  names are never read.
+- Hub Map tab: "Dungeon maps" band (3 checks + Clear Dungeon Learning...;
+  the Quests tab is at its 14-control cap). /ledger dungeon ...
+- ledger_dungeon_maps_test.py (69 checks).
+Not checked in game yet: the art's orientation vs the minimap, pin
+spots, arrow rotation direction (SetRotation sign), the side panel over
+the skinned quest log, ENCOUNTER_END names matching our list (Forever
+spellings), the checklist's spot under the counter.
 
 Ledger 1.26.1 (Dec 13, Pilot): counter design B. The "All" row counts
 logged quests from the current zone by difficulty, including ready to
@@ -5593,3 +5582,4 @@ changes).
 - Ledger 1.26.1 (Dec 13, Pilot): design B zone total under the tracker.
   137/137 tests. Staged; the user copied it in (md5 = main, checked Dec 13 20:15).
 - Pathfinder 1.20.3 (Dec 13 20:15, Claude): fishing pools learned only from the world; pin-name spots dropped on load. 138/138. Installed (2 files CRLF + README/Reference, md5 = main). Unknown until played: Duskwood pin gone, real pools still learn.
+- Ledger 1.27.0 / Hub 1.44.0 (Dec 14 08:00, Claude): dungeon maps (design D: map on M, checklist under the tracker, path to a picked boss, learning by area). Real layout from ForeverDB_Nav_Instances; bosses from ATT + ForeverDB. 139/139. Installed. Unknown until played: see Where things stand.

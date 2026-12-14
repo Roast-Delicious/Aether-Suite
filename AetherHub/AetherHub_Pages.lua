@@ -836,9 +836,36 @@ BUILDERS.Map = function(p)
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
         end)
     end
+    -- Dungeon maps (Ledger 1.27.0, user Dec 14: design D, path to a boss, learning)
+    AddBand(p, "Dungeon maps", "AetherLedger")
+    if Need(p, "AetherLedger") then
+        local function on(key) return (AetherLedgerDB or {})[key] ~= false end
+        AddCheck(p, "Show the dungeon's map when you open the map in a dungeon",
+            function() return on("dungeonMap") end,
+            function(v) Run("AETHERLEDGER", "dungeon map " .. (v and "on" or "off")) end, nil, nil, nil,
+            "The real layout, the bosses numbered in the usual order, the entrance, and your quests there. Click a boss: gold arrows show the way from your last kill. Drawn so far: Wailing Caverns (more to come).")
+        AddCheck(p, "Boss checklist under the quest tracker in dungeons",
+            function() return on("bossList") end,
+            function(v) Run("AETHERLEDGER", "dungeon list " .. (v and "on" or "off")) end, nil, nil, nil,
+            "Every dungeon's bosses: the ones you've killed this run are checked and gray, the next one is in bold. Click one to see the way on the map.")
+        AddCheck(p, "Learn where bosses are and which areas connect",
+            function() return on("dungeonLearn") end,
+            function(v) Run("AETHERLEDGER", "dungeon learn " .. (v and "on" or "off")) end, nil, nil, nil,
+            "From your runs, on every character: the area each boss dies in, which areas lead to which, your kill order (it picks the next boss), and bosses missing from the list.")
+        AddButtons(p, {
+            { "Clear Dungeon Learning...", function()
+                Confirm("Forget what your dungeon runs taught (boss areas, connections, kill order)?",
+                    function() Run("AETHERLEDGER", "dungeon forget") end)
+            end, "Forgets the boss areas, connections and kill order learned from your runs (asks first)." },
+        })
+    end
     AddDefaults(p, "Map & Waypoints", { "AetherCoords", "AetherPathfinder" }, nil, function()
         if IsLoaded("AetherCoords") then Run("AETHERCOORDS", "defaults") end
         if IsLoaded("AetherPathfinder") then Run("AETHERPATHFINDER", "defaults") end
+        if IsLoaded("AetherLedger") and type(AetherLedgerDB) == "table" then
+            AetherLedgerDB.dungeonMap, AetherLedgerDB.bossList, AetherLedgerDB.dungeonLearn = nil, nil, nil
+            if AetherLedger_Dungeon then AetherLedger_Dungeon.Refresh() end
+        end
     end)
 end
 

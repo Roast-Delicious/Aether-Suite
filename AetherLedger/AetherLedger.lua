@@ -1737,6 +1737,29 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
                 .. " levels above their top level): " .. (S and S.ListText() or ""))
             print("  /ledger solo on | off | margin <5-25> | show")
         end
+    elseif cmd == "dungeon" or cmd:match("^dungeon ") then
+        -- Dungeon maps (1.27.0): /ledger dungeon [map|list|learn on|off | forget | show]
+        local D = AetherLedger_Dungeon
+        local what, onoff = cmd:match("^dungeon (%a+) (%a+)$")
+        local KEYS = { map = "dungeonMap", list = "bossList", learn = "dungeonLearn" }
+        local SAY = { map = "the dungeon map when you open the map in a dungeon",
+                      list = "the boss checklist under the quest tracker",
+                      learn = "learning where bosses are and which areas connect" }
+        if what and KEYS[what] and (onoff == "on" or onoff == "off") then
+            AetherLedgerDB[KEYS[what]] = (onoff == "on")
+            if D then D.Refresh(); if what == "map" and WorldMapFrame and WorldMapFrame:IsShown() then D.Show(onoff == "on") end end
+            print(PREFIX .. SAY[what] .. ": " .. onoff)
+        elseif cmd == "dungeon forget" then
+            if D then D.Forget() end
+            print(PREFIX .. "forgot what your dungeon runs taught (boss areas, connections, kill order).")
+        elseif cmd == "dungeon show" then
+            if D and D.Current() then D.OpenMap() else print(PREFIX .. "no dungeon map here.") end
+        else
+            print(PREFIX .. "dungeon maps: map " .. ((AetherLedgerDB.dungeonMap ~= false) and "on" or "off")
+                .. ", checklist " .. ((AetherLedgerDB.bossList ~= false) and "on" or "off")
+                .. ", learning " .. ((AetherLedgerDB.dungeonLearn ~= false) and "on" or "off"))
+            print("  /ledger dungeon map on|off | list on|off | learn on|off | forget | show")
+        end
     elseif cmd == "rewards" or cmd == "rewards on" or cmd == "rewards off" then
         if AetherLedger_Rewards then
             local on = AetherLedger_Rewards.Toggle(cmd == "rewards" and nil or (cmd == "rewards on"))
@@ -1778,6 +1801,9 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         AetherLedgerDB.cleanupNearFull = nil
         AetherLedgerDB.tooltipSpot = nil
         AetherLedgerDB.learnNotice = nil
+        AetherLedgerDB.dungeonMap = nil
+        AetherLedgerDB.bossList = nil
+        AetherLedgerDB.dungeonLearn = nil
         print(PREFIX .. "settings back to their defaults.")
     elseif cmd == "order nearest" or cmd == "order most" then
         AetherLedger_API.SetOrder(cmd == "order most" and "most" or "nearest")
@@ -1868,6 +1894,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger hearth    suggest your Hearthstone in directions (a second route to pick), on or off")
         print("  /ledger markers   numbered markers on your next three quest hubs (map and minimap), on or off")
         print("  /ledger rewards   a quest's rewards when you point at it in the tracker, on or off")
+        print("  /ledger dungeon   dungeon maps and the boss checklist: map, list, learn on|off, forget, show")
         print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
         print("  /ledger clearlearned   forget the learned quests")
         print("  /ledger learnchat a chat line for each newly learned quest, on or off")
