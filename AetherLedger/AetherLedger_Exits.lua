@@ -78,7 +78,10 @@ AetherLedger_Exits = {
     { "Shen'dralas", 21.2, 22.4, 1443 },            -- Valley of Bones: Shen'dralas -> Desolace [H]
     { 1444, 86.7, 42.8, 1441, 7.8, 17.9 },          -- Thalanaar gate: Feralas <-> Thousand Needles [C][H: 7.8, 17.9]
     { 1446, 50.7, 25.4, 1441, 74.4, 93 },           -- Tanaris <-> Thousand Needles [C]
-    { 1445, 42.4, 77.6, 1441, 73, 48.2 },           -- Dustwallow <-> Thousand Needles [C]
+    -- (Dec 14, removed: Dustwallow 42.4, 77.6 <-> Thousand Needles 73, 48.2 [C]. No pass in
+    -- Forever: ForeverDB's walking map joins them only by a 3,600-yard detour along the
+    -- coast and over a ridge, against 1.3x for the real Thalanaar gate; Classic guides go
+    -- Theramore -> the Barrens -> the Great Lift; the Mudsprocket pass came in Cataclysm.)
     { 1446, 28.2, 57.2, 1449, 71.44, 77.23 },       -- Tanaris <-> Un'Goro [C]
     { 1449, 29.43, 22.42, 1451, 83.68, 14.26 },     -- Un'Goro <-> Silithus [C]
     { 1438, 39, 47.6, 1457, 71.5, 49.8 },           -- Teldrassil <-> Darnassus [C]

@@ -224,6 +224,14 @@ marker (pinTemplate containing GroupMember or UnitPosition) caps them
 like quest pins do. map_player_level_test.py (7). Template name not
 confirmed in Forever: if the marker still sits under, /dump the canvas
 children's pinTemplate values.
+Also on that branch (Ledger 1.27.3 when built): removed the Carbonite
+exit Dustwallow 42.4, 77.6 <-> Thousand Needles 73, 48.2 (user Dec 14
+11:48, directions sent him there). Checked on ForeverDB_Nav_Kalimdor
+(/home/claude/nav/kal.py: zone->world fitted from quest givers' ForeverDB
+spawns, ~1 yd): walking 3,599 yd for 772 straight (4.7x, along the coast
+and over a ridge) vs Thalanaar gate 322 for 239 (1.3x). Two ends far apart
+is NOT evidence by itself (Dun Algaz 598 yd, tunnels). travel_exits_test:
+data check + Theramore -> Splithoof route (via the Barrens/Great Lift).
 
 Ledger 1.27.2 (Dec 14, user "go ahead with the fix now" 11:29): Tome of
 the Cabal's Moldy Tome was done (1/1) in Hillsbrad but the quest's

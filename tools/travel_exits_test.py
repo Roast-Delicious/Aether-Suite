@@ -158,8 +158,31 @@ expect("data: Wetlands <-> Loch Modan (Dun Algaz)", frozenset((1437, 1432)) in p
 expect("data: Loch Modan <-> Badlands", frozenset((1432, 1418)) in pairs_, True)
 expect("data: no Loch Modan <-> Searing Gorge (a locked gate)", frozenset((1432, 1427)) in pairs_, False)
 expect("data: The Great Lift (Barrens <-> Thousand Needles)", frozenset((1413, 1441)) in pairs_, True)
+expect("data: no Dustwallow <-> Thousand Needles (no pass in Forever; user Dec 14)", frozenset((1445, 1441)) in pairs_, False)
+expect("data: Dustwallow -> Barrens, for the way round by the Great Lift", frozenset((1445, 1413)) in pairs_, True)
 expect("data: Mount Hyjal, by name", frozenset((1452, "Mount Hyjal")) in pairs_, True)
 expect("data: no Hillsbrad <-> Western Plaguelands (it's through Alterac)", frozenset((1424, 1422)) in pairs_, False)
 hb = [L.eval('AetherLedger_Exits[%d][2]' % i) for i in range(1, L.eval('#AetherLedger_Exits') + 1) if L.eval('AetherLedger_Exits[%d][1]' % i) == 1424 and L.eval('AetherLedger_Exits[%d][4]' % i) == 1417]
 expect("data: Hillsbrad -> Arathi at the user's 82.6 (not 69.3)", hb, [82.6])
+# 11) Theramore to Splithoof Hold with the shipped exits (user Dec 14 11:48: Ledger
+# said "Dustwallow Marsh: head southwest to Thousand Needles (42, 78)", a crossing
+# that isn't there). World positions fitted from quest givers (ForeverDB spawns).
+FIT = {}
+L.execute("""
+FIT = { [1445] = { -34.99881671294323, -2033.187285311953, -52.473639513149486, -976.3918337057071 }, [1441] = { -29.32756000357381, -3967.19954744156, -43.99439728869917, -433.98423725771477 }, [1413] = { -67.56432284545959, 1612.5464793840345, -101.28434646619853, 2620.588004336908 } }
+NAMES[1445] = "Dustwallow Marsh"; NAMES[1413] = "The Barrens"; NAMES[1441] = "Thousand Needles"
+CHILDREN = { { name = "Dustwallow Marsh", mapID = 1445 }, { name = "The Barrens", mapID = 1413 }, { name = "Thousand Needles", mapID = 1441 } }
+local old = C_Map.GetWorldPosFromMapPos
+C_Map.GetWorldPosFromMapPos = function(m, v)
+  local f = FIT[m]; if not f then return old(m, v) end
+  return 1, { x = f[1] * v.y * 100 + f[2], y = f[3] * v.x * 100 + f[4] } end
+FMS = {}; WPS = {}
+PLAYER = { map = 1445, x = 0.66, y = 0.45 }
+AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0.434, y = 0.327 })
+""")
+t = list(L.eval('TEXTS()').values())
+expect("Theramore -> Splithoof Hold: west into the Barrens first", (t[0] if t else "").startswith("Dustwallow Marsh: head west to The Barrens"), True)
+expect("...then the Barrens to Thousand Needles at the Great Lift (44, 92)", any(s.startswith("The Barrens:") and "Thousand Needles (44, 92)" in s for s in t), True)
+expect("...not the old southwest 'exit' (42, 78)", any("(42, 78)" in s for s in t), False)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
