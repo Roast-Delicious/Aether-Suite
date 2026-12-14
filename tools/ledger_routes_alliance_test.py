@@ -13,13 +13,14 @@ CreateVector2D = function(x, y) return { x = x, y = y, GetXY = function(v) retur
 WORLD = {
   [1453] = { 0, 0, 0, 1000 },        -- Stormwind City
   [1426] = { 0, 4000, 0, 2000 },     -- Dun Morogh (Ironforge)
+  [1455] = { 0, 4814, 278, 600 },    -- Ironforge, inside Dun Morogh (Dec 14: the tram's Tinker Town end, IF 76.3, 51.3 = DM 63.6, 29.3)
   [1437] = { 0, 6000, -1000, 2000 }, -- Wetlands
   [1424] = { 0, 9000, 0, 2000 },     -- Hillsbrad Foothills
   [1439] = { 1, 0, 0, 2000 },        -- Darkshore
   [1438] = { 1, -4000, -3000, 2000 },-- Teldrassil
   [1413] = { 1, 4000, -9000, 8000 }, -- The Barrens (Ratchet ~8500 yd from Auberdine)
 }
-NAMES = { [1453]="Stormwind City", [1426]="Dun Morogh", [1437]="Wetlands", [1424]="Hillsbrad Foothills", [1439]="Darkshore", [1438]="Teldrassil", [1413]="The Barrens" }
+NAMES = { [1453]="Stormwind City", [1426]="Dun Morogh", [1455]="Ironforge", [1437]="Wetlands", [1424]="Hillsbrad Foothills", [1439]="Darkshore", [1438]="Teldrassil", [1413]="The Barrens" }
 C_Map = {
   GetWorldPosFromMapPos = function(m, v) local w = WORLD[m]; if not w then return nil end
     return w[1], CreateVector2D(w[2] + v.x * w[4], w[3] + v.y * w[4]) end,

@@ -73,7 +73,9 @@ local TRANSPORTS = {
       b = { 1444, 31.0, 39.5, "the docks at Feathermoon Stronghold", "Feathermoon Stronghold" } },
     { kind = "tram", side = "A",
       a = { 1453, 69.6, 30.3, "the Deeprun Tram in Stormwind's Dwarven District", "Stormwind" },
-      b = { 1426, 63.6, 29.3, "the Deeprun Tram in Ironforge's Tinker Town", "Ironforge" } },
+      -- Dec 14: on the Ironforge map (allthings.how: Tinker Town 76.28, 51.31). On
+      -- Dun Morogh's map the walk from it went out the front gate and back in.
+      b = { 1455, 76.3, 51.3, "the Deeprun Tram in Ironforge's Tinker Town", "Ironforge" } },
     { kind = "skyship", side = "A",
       a = { "Zephras Isle", 65.8, 83.8, "the Alliance skydock in Valanaar", "Valanaar" },
       b = { 1416, 12.8, 51.2, "the skyship dock at Dalaran", "Dalaran" } },
@@ -1178,8 +1180,8 @@ AetherLedger_Travel.PlaceName = PlaceName
 AetherLedger_Travel.World = function(map, x, y) return World(map, x, y) end
 AetherLedger_Travel.Flights = function() return KnownFlights() end
 
-local function LandTime(from, to, flights, toMap, toName)
-    local t, fs, _, ft = LandLeg(from, to, flights, toMap)
+local function LandTime(from, to, flights, toMap, toName, fromMap)
+    local t, fs, _, ft = LandLeg(from, to, flights, toMap, fromMap)
     if fs then return t, "fly to " .. Short(PlaceName(ft.map, ft.x, ft.y, toName or MapName(ft.map))) end
     return t, nil
 end
@@ -1188,14 +1190,17 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
     local a = from and (from.w or World(from.map, from.x, from.y)) or PlayerWorld()
     local b = to and (to.w or World(to.map, to.x, to.y))
     if not (a and b) then return nil end
+    -- the map you start on, as Plan has it: walks are measured the same way
+    -- (Dec 14: they weren't, and "faster from here" planned again every 10 s)
+    local aMap = from and from.map or (not from and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")) or nil
     flights = flights or KnownFlights()
     local sameLand = a.inst == b.inst
     local best, bestWords
-    if sameLand then best, bestWords = LandTime(a, b, flights, to.map, toName) end
+    if sameLand then best, bestWords = LandTime(a, b, flights, to.map, toName, aMap) end
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == a.inst and r.toW.inst == b.inst then
-            local t1, w1 = LandTime(a, r.fromW, flights)
-            local t2, w2 = LandTime(r.toW, b, flights, to.map, toName)
+            local t1, w1 = LandTime(a, r.fromW, flights, nil, nil, aMap)
+            local t2, w2 = LandTime(r.toW, b, flights, to.map, toName, r.to[1])
             local t = t1 + RideTime(r.t) + t2
             if not best or (sameLand and t < best * FLY_RATIO) or (not sameLand and t < best) then
                 best = t
@@ -1259,6 +1264,8 @@ local function SyncStepWaypoint()
         if trip.wpStep == trip.at and (stepWp ~= nil) == (wp ~= nil) then return end
         trip.wpStep = trip.at
     end
+    -- the same spot as the one up already (a new plan, same first step): keep it
+    if stepWp and wp and stepWp.map == wp.map and math.abs(stepWp.x - wp.x) < 0.002 and math.abs(stepWp.y - wp.y) < 0.002 then return end
     ClearStepWaypoint()
     if wp and AetherCoords_API and AetherCoords_API.AddWaypoint then
         local w, isNew = AetherCoords_API.AddWaypoint(wp.map, wp.x, wp.y, wp.note, wp.npc)
@@ -1295,7 +1302,7 @@ function AetherLedger_Travel.Start(dest)
     end
     dest.choice = (hSteps and steps) and choice or dest.choice
     local here = PlayerWorld()
-    ClearStepWaypoint()
+    -- the step waypoint stays until the new plan's is known (SyncStepWaypoint)
     trip = { dest = dest, steps = (choice == "hearth") and hSteps or steps, at = 1, target = tgt,
              inst = here and here.inst, started = GetTime(), choice = choice,
              alt = (hSteps and steps) and { walk = normalT, hearth = hearthT } or nil }
@@ -1438,11 +1445,20 @@ local function TimeLeft(here)
 end
 
 -- Plan the same trip again from where you are now (quietly: same window).
+local function StepsKey(t)
+    local k = {}
+    for i = t.at, #t.steps do k[#k + 1] = t.steps[i].kind .. ":" .. tostring(t.steps[i].text) end
+    return table.concat(k, "|")
+end
 local function Replan(why)
     if not trip then return end
     local dest = trip.dest
+    local before = why == "faster from here" and StepsKey(trip) or nil
     if AetherLedger_Travel.debug then AetherLedger_Travel.debug("replan: " .. why) end
     AetherLedger_Travel.Start(dest)
+    -- the "faster" way came out the same as the plan you had: the two
+    -- estimates disagree, so stop comparing them on this trip (no loop)
+    if before and trip and StepsKey(trip) == before then trip.noFaster = true end
 end
 AetherLedger_Travel.Replan = Replan
 
@@ -1536,7 +1552,7 @@ function AetherLedger_Travel.Update()
         end
         --  * a fresh plan from here clearly beats the rest of this one
         local now = GetTime()
-        if cur and now - (trip.checked or trip.started or now) >= RECHECK_SECONDS then
+        if cur and not trip.noFaster and now - (trip.checked or trip.started or now) >= RECHECK_SECONDS then
             trip.checked = now
             local left = TimeLeft(here)
             local fresh = left and AetherLedger_Travel.Trip(nil, { w = trip.target, map = trip.dest.map }, trip.dest.name)
