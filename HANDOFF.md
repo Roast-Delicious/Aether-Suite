@@ -217,6 +217,11 @@ GetMapInfo(279) = nil, no dungeon map on M, coordinates "--, --"; the
 minimap does draw the cave. So we'd draw our own flat layouts and can't
 show "you are here". Mockups A-D in mock/ (dungeon_maps.py; my pick D:
 map on M + boss checklist under the tracker). WC layout is a sketch.
+User Dec 14 06:57: "I like D" (a design choice, not a go). Same time: asked
+for a path to a picked boss with arrows following each other. Mockup
+mock/dungeon_path.py (out_dm_path.gif): pick a boss, gold flat double
+chevrons move along the tunnels from the last kill; "From" can be the
+entrance or a map click ("I'm here"). Not approved yet.
 
 Pathfinder 1.20.3 (Dec 13 20:15, user "go ahead" 20:04): "seen before"
 fishing pools on dry land (user's Duskwood screenshot). LearnPool ran on
