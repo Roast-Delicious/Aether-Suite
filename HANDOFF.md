@@ -211,6 +211,13 @@ Installed = main: Pathfinder 1.20.3 (Claude, 20:15), Ledger 1.26.1 (the
 user copied Pilot's staged build in; checked by md5, CRLF aside), Hub
 1.43.0, Pack 1.12.3. Tests: 138/138 pass. Queue empty.
 
+Design in progress (Dec 14 06:19, NOT approved): dungeon maps with boss
+spots. In-game check in Wailing Caverns: GetBestMapForUnit = nil,
+GetMapInfo(279) = nil, no dungeon map on M, coordinates "--, --"; the
+minimap does draw the cave. So we'd draw our own flat layouts and can't
+show "you are here". Mockups A-D in mock/ (dungeon_maps.py; my pick D:
+map on M + boss checklist under the tracker). WC layout is a sketch.
+
 Pathfinder 1.20.3 (Dec 13 20:15, user "go ahead" 20:04): "seen before"
 fishing pools on dry land (user's Duskwood screenshot). LearnPool ran on
 ANY GameTooltip whose first line had "debris", "school"..., saving the
