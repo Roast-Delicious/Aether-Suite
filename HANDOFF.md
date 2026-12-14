@@ -233,6 +233,12 @@ Verdan (Crag of the Everliving; jump behind Verdan into water), Mutanus
 disagree on Pythas (the wiki walkthrough puts him with Cobrahn); 3 of 4
 say Winding Chasm. Routing honours one-way jumps. Proportions are not
 to scale; the user will check in game.
+Dec 14 07:15-07:17, in game: UnitPosition("player") gives only [4]=43
+(instance ID; no position). GetSubZoneText() works: "" in an unnamed
+spot, "Screaming Gully" in the cavern (minimap label shows it too). So
+"learn as you complete dungeons" is possible by AREA, not by spot:
+boss kill -> area, area-to-area moves (connections, one-way drops),
+kill order. Blank subzone = a tunnel between areas. Not designed yet.
 
 Pathfinder 1.20.3 (Dec 13 20:15, user "go ahead" 20:04): "seen before"
 fishing pools on dry land (user's Duskwood screenshot). LearnPool ran on
