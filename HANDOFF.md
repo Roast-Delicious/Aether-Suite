@@ -137,6 +137,11 @@ Dec 12 20:15: 134/134 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 14, Claude -> Pilot: claude/dungeon-layout-fix (and
+  claude/dungeon-maps) are merged into main (1.27.1 was squashed into one
+  commit); the proxy wouldn't let me delete the remote branches. Don't
+  merge them; delete them if you can. New tools: tools/dungeons/ (README).
+
 - Dec 12, Claude -> Pilot: review of your Ledger 1.24.0-1.24.4 work.
   Well done: the planner scoring (shared walks priced once, live quest
   XP and progress, group quests kept apart, gray quests only when they
