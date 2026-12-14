@@ -180,6 +180,32 @@ expect("a pooled journal button drops the inset when reused by another quest",
 L.execute('QuestLogQuests_Update(17)')
 expect("returning to the class quest reuses the same inset layers",
        (L.eval("#JOURNAL_BUTTON.kids"), L.eval("JOURNAL_BUTTON.kids[2].shown")), (2, True))
+# Dec 14 13:55 (user picked A): the world map's quest pin gets the class fill too
+L.execute('''
+PIN_CLASS = NEW("pin"); PIN_CLASS.questID = 17
+PIN_OTHER = NEW("pin"); PIN_OTHER.questID = 18
+PIN_CLASS.pinTemplate = "QuestPinTemplate"; PIN_OTHER.pinTemplate = "QuestPinTemplate"
+PIN_BLOB = NEW("pin"); PIN_BLOB.questID = 17; PIN_BLOB.pinTemplate = "QuestBlobPinTemplate"
+PIN_NPC = NEW("pin"); PIN_NPC.questID = 17
+WorldMapFrame = NEW("frame")
+CANVAS = NEW("frame")
+function CANVAS:GetChildren() return PIN_CLASS, PIN_OTHER, PIN_BLOB, PIN_NPC end
+function WorldMapFrame:GetCanvas() return CANVAS end
+FOLLOWED = nil
+C_SuperTrack = { GetSuperTrackedQuestID = function() return FOLLOWED end }
+AetherLedger_TrackerPaintMapPins()
+''')
+expect("map pin of a Warlock quest: a purple fill, 14 px, under the gold dots",
+       (col("PIN_CLASS.kids[1].vc"), L.eval("PIN_CLASS.kids[1].shown"), L.eval("PIN_CLASS.kids[1].texture")),
+       ((0.66, 0.40, 0.90), True, "Interface\\AddOns\\AetherHub\\Media\\trk_disc"))
+expect("...another quest's pin: nothing added", L.eval("#PIN_OTHER.kids"), 0)
+expect("...not the quest's area blob, nor a pin that isn't a quest pin", (L.eval("#PIN_BLOB.kids"), L.eval("#PIN_NPC.kids")), (0, 0))
+L.execute('FOLLOWED = 17; AetherLedger_TrackerPaintMapPins()')
+expect("...the quest you're following keeps the gold picked look", L.eval("PIN_CLASS.kids[1].shown"), False)
+L.execute('FOLLOWED = nil; AetherLedger_TrackerPaintMapPins()')
+expect("...not followed again: purple again, same texture", (L.eval("PIN_CLASS.kids[1].shown"), L.eval("#PIN_CLASS.kids")), (True, 1))
+L.execute('PIN_CLASS.questID = 18; AetherLedger_TrackerPaintMapPins()')
+expect("...a pooled pin reused by another quest drops the fill", L.eval("PIN_CLASS.kids[1].shown"), False)
 L.execute('AetherLedger_Tracker = nil')
 L.execute('AetherHubDB = { markTips = false }')
 expect("switched off: no lines", L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(B1.poiButton))'), None)
