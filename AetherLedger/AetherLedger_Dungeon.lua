@@ -16,6 +16,12 @@
 --  * Learning (every character, kept in AetherLedgerDB.dungeonData): the
 --    area each boss dies in, which areas lead to which, your kill order
 --    (it sets the "next" boss), and bosses our list doesn't have.
+--  * "You (about)" (1.27.1, user Dec 14 07:50 "the arrows should disappear as
+--    I walk", 07:58 "can we make it learn?"): the game hides your position and
+--    facing inside dungeons, not your speed. The dot walks the arrows at your
+--    speed (not in fights); the arrows behind it go. It snaps back at each
+--    kill, an "I'm here" click, and where an area begins once learned. With no
+--    boss picked, the arrows go to the next boss.
 -- Kills: ENCOUNTER_END / BOSS_KILL (what ForeverDB's recorder uses in
 -- Forever), and after a fight a dead boss in your target (a backup).
 -- AetherLedgerDB.dungeonMap / .bossList / .dungeonLearn (nil = on),
@@ -169,6 +175,7 @@ end
 -- ------------------------------------------
 -- Learning: kills and moves
 -- ------------------------------------------
+local LearnPace          -- below ("you (about)")
 local pending = false    -- a kill came in combat with its name hidden: check the target after the fight
 local lastArea
 local Refresh            -- below
@@ -192,20 +199,27 @@ local function Kill(name)
         for _, b in ipairs(D.Bosses(inst)) do if b.name == name then known = true end end
         if not known then L.extra[name] = true end
     end
+    if LearnPace then pcall(LearnPace, inst, name) end
     if D.target == name then D.target = nil end
+    D.cleared = nil
+    D.from = nil           -- a kill is where you are now: the arrows start there
+    if D.Retrack then D.Retrack() end
     if Refresh then Refresh() end
 end
 D.Kill = Kill
 local function Moved()
-    if not D.LearnOn() then return end
     local inst = D.Current()
     if not inst then lastArea = nil; return end
     local area = GetSubZoneText and GetSubZoneText() or ""
     if IsSecret(area) or area == "" then return end      -- unnamed spots: tunnels between areas
-    if lastArea and lastArea ~= area then
-        local L = Learned(inst)
-        local key = lastArea .. ">" .. area
-        L.moves[key] = (L.moves[key] or 0) + 1
+    if lastArea ~= area then
+        if lastArea and D.LearnOn() then
+            local L = Learned(inst)
+            local key = lastArea .. ">" .. area
+            L.moves[key] = (L.moves[key] or 0) + 1
+        end
+        if D.AreaChanged then pcall(D.AreaChanged, inst, lastArea, area) end
+        D.area = area
     end
     lastArea = area
 end
@@ -313,6 +327,134 @@ function D.FromSpots(inst)
 end
 
 -- ------------------------------------------
+-- "You (about)": where you are along the arrows
+-- Learned (dungeonData[inst]): borders["A>B"] = { x, y, n } (where the dot
+-- was when the game said you came into B), spots[area] = { x, y, n } (the
+-- area's name on the map), pace = { v, n } (how much more you walk than the
+-- arrows' length, from kills of the boss they led to; 1 = exactly).
+-- ------------------------------------------
+local track            -- { inst, target, pts = { { x, y, along }, ... }, len, dist, walked }
+function D.Track() return track end
+local function Maps(inst) return AetherLedger_DungeonMaps and AetherLedger_DungeonMaps[inst] end
+-- the boss the arrows go to: the one you picked, else the next one (until Clear)
+function D.TargetOf(inst)
+    if D.target then return D.target end
+    if D.cleared then return nil end
+    return D.Next(inst, Run(inst).killed)
+end
+-- start the arrows again: from where you are, as far as we know, to the target
+function D.Retrack()
+    track = nil
+    local inst = D.Current()
+    local m = inst and Maps(inst)
+    if not m then return end
+    local target = D.TargetOf(inst)
+    local to = target and m.spots[target]
+    if not to then return end
+    local route = D.Route(inst, (D.FromSpots(inst)), to)
+    if not route or #route < 2 then return end
+    local pts, len = {}, 0
+    for i, p in ipairs(route) do
+        if i > 1 then
+            local q = pts[#pts]
+            len = len + math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2)
+        end
+        pts[#pts + 1] = { p[1], p[2], len }
+    end
+    track = { inst = inst, target = target, pts = pts, len = len, dist = 0, walked = 0 }
+end
+-- the spot d yards along the arrows, and the stretch it's on
+function D.PointAt(d)
+    local pts = track and track.pts
+    if not pts then return nil end
+    for i = 2, #pts do
+        local a, b = pts[i - 1], pts[i]
+        if d <= b[3] or i == #pts then
+            local L = b[3] - a[3]
+            local f = L > 0 and math.max(0, math.min(1, (d - a[3]) / L)) or 1
+            return a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a, b
+        end
+    end
+    return pts[1][1], pts[1][2], pts[1], pts[1]
+end
+-- the nearest spot on the arrows to (x, y): yards along, yards off
+local function Project(x, y)
+    local pts = track and track.pts
+    if not pts then return nil end
+    local best, off
+    for i = 2, #pts do
+        local a, b = pts[i - 1], pts[i]
+        local vx, vy = b[1] - a[1], b[2] - a[2]
+        local L2 = vx * vx + vy * vy
+        local f = L2 > 0 and math.max(0, math.min(1, ((x - a[1]) * vx + (y - a[2]) * vy) / L2)) or 0
+        local px, py = a[1] + vx * f, a[2] + vy * f
+        local d = math.sqrt((x - px) ^ 2 + (y - py) ^ 2)
+        if not off or d < off then off, best = d, a[3] + (b[3] - a[3]) * f end
+    end
+    return best, off
+end
+local function Avg(t, key, x, y, cap)
+    local e = t[key]
+    if not e then t[key] = { x, y, 1 }; return end
+    local n = math.min(e[3], cap or 20)
+    e[1] = (e[1] * n + x) / (n + 1); e[2] = (e[2] * n + y) / (n + 1); e[3] = e[3] + 1
+end
+local function Pace(inst)
+    local db = DB().dungeonData
+    local p = db and db[inst] and db[inst].pace
+    return (p and p.v) or 1
+end
+-- walk the dot: your speed, out of fights (pulls aren't walking the arrows)
+function D.Step(dt)
+    if not track then return end
+    if (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and UnitAffectingCombat("player")) then return end
+    if not GetUnitSpeed then return end
+    local ok, speed = pcall(GetUnitSpeed, "player")
+    if not ok or type(speed) ~= "number" or IsSecret(speed) or speed <= 0 then return end
+    local yd = speed * dt
+    track.walked = track.walked + yd
+    track.dist = math.min(track.len, track.dist + yd / Pace(track.inst))
+end
+-- the game said you came into an area: snap the dot to where that area begins
+-- (once learned), else learn where it begins from the dot
+function D.AreaChanged(inst, from, to)
+    if not (track and track.inst == inst and to and to ~= "") then return end
+    local key = (from or "") .. ">" .. to
+    local db = DB().dungeonData
+    local b = db and db[inst] and db[inst].borders and db[inst].borders[key]
+    if b and b[3] >= 2 then
+        local d, off = Project(b[1], b[2])
+        if d and off < 40 then track.dist = d; return end
+    end
+    if D.LearnOn() and track.dist > 0 then
+        local L = Learned(inst)
+        L.borders = L.borders or {}
+        local x, y = D.PointAt(track.dist)
+        Avg(L.borders, key, x, y)
+    end
+end
+-- now and then: where the dot is while you're in a named area (its label on the map)
+function D.Sample(area)
+    if not (track and D.LearnOn() and area and area ~= "" and track.dist > 0) then return end
+    local L = Learned(track.inst)
+    L.spots = L.spots or {}
+    local x, y = D.PointAt(track.dist)
+    Avg(L.spots, area, x, y, 30)
+end
+-- a kill of the boss the arrows led to teaches your pace
+LearnPace = function(inst, name)
+    if not (track and track.inst == inst and track.target == name and D.LearnOn()) then return end
+    if track.len < 30 or track.walked <= 0 then return end
+    local ratio = track.walked / track.len
+    if ratio < 0.7 or ratio > 4 then return end
+    local L = Learned(inst)
+    local p = L.pace or { v = 1, n = 1 }      -- starts from "you walk the arrows" (one run can't swing it)
+    local n = math.min(p.n or 0, 10)
+    p.v = (p.v * n + ratio) / (n + 1); p.n = (p.n or 0) + 1
+    L.pace = p
+end
+
+-- ------------------------------------------
 -- Shared bits: fonts, markers
 -- ------------------------------------------
 local function Font(fs, weight, size)
@@ -401,6 +543,7 @@ end
 -- ------------------------------------------
 local list
 local MAX_ROWS = 10
+local LIST_W = 236       -- the counter's width: wider ran under the icons right of the tracker (user Dec 14 07:44)
 local function BuildList(parent)
     list = CreateFrame("Frame", "AetherLedgerBossList", parent)
     list:SetSize(300, 40)
@@ -507,8 +650,7 @@ function D.Place(module, anchor)
     else
         list.more:Hide()
     end
-    local w = module.GetWidth and module:GetWidth() or 280
-    list:SetSize(math.max(220, math.min(w, 380)), -y + 4)
+    list:SetSize(LIST_W, -y + 4)
     list:ClearAllPoints()
     if anchor then
         list:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", (anchor == module.Header) and 6 or 0, -14)
@@ -534,6 +676,9 @@ end
 local view, side, back
 local pins, chevs, extras = {}, {}, {}
 local HEAD, FOOT, PAD = 34, 26, 10
+-- the quest side's insets: AetherSkins' border sits over the quest log's edges (user Dec 14 07:44:
+-- the name was cut at the top, the levels at the right)
+local SIDE_L, SIDE_T, SIDE_R = 16, 34, 34
 local function MapData(inst) return AetherLedger_DungeonMaps and AetherLedger_DungeonMaps[inst] end
 -- world spot -> spot on the view (from its top-left), with the art's scale
 local function ToView(m, x, y)
@@ -568,10 +713,11 @@ local function BuildView()
     view.head = Fill(view, { 0.04, 0.07, 0.125 }, 1, "ARTWORK")
     view.head:SetPoint("TOPLEFT"); view.head:SetPoint("TOPRIGHT"); view.head:SetHeight(HEAD)
     view.from = HeadButton(view, "From", TXT)
-    view.from:SetPoint("TOPLEFT", view, "TOPLEFT", 12, -6)
+    view.from:SetPoint("TOPLEFT", view, "TOPLEFT", 76, -6)     -- right of Pathfinder's NPCs button (user Dec 14 07:44)
     view.from:SetScript("OnClick", function()
         local order = { last = "start", start = D.here and "here" or "last", here = "last" }
         D.from = order[D.from or "last"] or "last"
+        D.Retrack()
         D.Draw()
     end)
     view.from:SetScript("OnEnter", function(self)
@@ -583,10 +729,11 @@ local function BuildView()
     view.to = FS(view, "SemiBold", 13, GOLD)
     view.to:SetPoint("TOP", view, "TOP", 40, -11)
     view.clear = HeadButton(view, "Clear  x", GRAY)
-    view.clear:SetScript("OnClick", function() D.target = nil; D.Draw() end)
+    view.clear:SetScript("OnClick", function() D.target = nil; D.cleared = true; D.Retrack(); D.Draw(); PlaceAgain() end)
     view.clear:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine("Removes the arrows.", 1, 1, 1)
+        GameTooltip:AddLine("They come back when you pick a boss or kill one.", GRAY[1], GRAY[2], GRAY[3], true)
         GameTooltip:Show()
     end)
     view.world = HeadButton(view, "World Map", BLUE)
@@ -608,6 +755,18 @@ local function BuildView()
     view.empty = FS(view, "Regular", 14, GRAY)
     view.empty:SetJustifyH("CENTER")
     view.empty:SetPoint("CENTER")
+    view.you = view:CreateTexture(nil, "OVERLAY", nil, 4)
+    view.you:SetTexture(MEDIA .. "dg_dot")
+    view.you:SetVertexColor(GREEN[1], GREEN[2], GREEN[3])
+    view.you:SetSize(12, 12)
+    view.youRing = view:CreateTexture(nil, "OVERLAY", nil, 3)
+    view.youRing:SetTexture(MEDIA .. "dg_dot")
+    view.youRing:SetVertexColor(GREEN[1], GREEN[2], GREEN[3], 0.3)
+    view.youRing:SetSize(24, 24)
+    view.youText = FS(view, "SemiBold", 11, { 0.55, 0.9, 0.63 })
+    view.youText:SetJustifyH("CENTER")
+    view.youText:SetText("you (about)")
+    view.labels = {}
     view.here = view:CreateTexture(nil, "OVERLAY", nil, 2)
     view.here:SetTexture(MEDIA .. "dg_ring")
     view.here:SetVertexColor(GREEN[1], GREEN[2], GREEN[3])
@@ -623,14 +782,14 @@ local function BuildView()
         local x, y = FromView(m, px, py)
         D.here = { inst = D.inst, x = x, y = y }
         D.from = "here"
+        D.Retrack()
         D.Draw()
     end)
     view:SetScript("OnSizeChanged", function() if view:IsShown() then D.Draw() end end)
     -- moving arrows (only while the map shows a path)
     view.phase = 0
     view:SetScript("OnUpdate", function(self, dt)
-        if not self.way then return end
-        self.phase = (self.phase + dt * 26) % self.gap
+        self.phase = (self.phase + dt * 26) % 28
         D.PlaceChevrons()
     end)
     view:Hide()
@@ -662,7 +821,7 @@ local function BuildSide()
     side:EnableMouse(true)
     side.bg = Fill(side, PANEL, 1, "BACKGROUND"); side.bg:SetAllPoints()
     side.name = FS(side, "SemiBold", 17, GOLD)
-    side.name:SetPoint("TOPLEFT", 14, -14)
+    side.name:SetPoint("TOPLEFT", SIDE_L, -SIDE_T)
     side.levels = FS(side, "Regular", 12, GRAY)
     side.levels:SetPoint("LEFT", side.name, "RIGHT", 10, 0)
     side.solo = CreateFrame("Frame", nil, side, "BackdropTemplate")
@@ -677,7 +836,7 @@ local function BuildSide()
     side.solo.text:SetText("solo")
     side.solo:SetPoint("LEFT", side.levels, "RIGHT", 8, 0)
     side.bossHead = FS(side, "SemiBold", 15, GOLD)
-    side.bossHead:SetPoint("TOPLEFT", 14, -48)
+    side.bossHead:SetPoint("TOPLEFT", SIDE_L, -SIDE_T - 34)
     side.bossHead:SetText("Bosses")
     side.rows = {}
     side.div = Fill(side, { 0.24, 0.27, 0.35 }, 1, "ARTWORK"); side.div:SetHeight(1)
@@ -685,7 +844,7 @@ local function BuildSide()
     side.qHead:SetText("Your quests here")
     side.qText = FS(side, "Regular", 12, TXT)
     side.qText:SetSpacing(3)
-    side.qText:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+    side.qText:SetPoint("RIGHT", side, "RIGHT", -SIDE_R, 0)
     side:Hide()
 end
 local function SideRow(i)
@@ -693,8 +852,8 @@ local function SideRow(i)
     if r then return r end
     r = CreateFrame("Button", nil, side)
     r:SetHeight(22)
-    r:SetPoint("LEFT", side, "LEFT", 14, 0)
-    r:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+    r:SetPoint("LEFT", side, "LEFT", SIDE_L, 0)
+    r:SetPoint("RIGHT", side, "RIGHT", -SIDE_R, 0)
     r.mark = Marker(r, 16)
     r.mark:SetPoint("LEFT", r, "LEFT", -6, 0)
     r.mark:EnableMouse(false)
@@ -742,66 +901,68 @@ local function Extra(i)
     extras[i] = e
     return e
 end
+local function Chev(k)
+    local c = chevs[k]
+    if not c then
+        c = view:CreateTexture(nil, "OVERLAY", nil, 1)
+        c:SetTexture(MEDIA .. "dg_chev")
+        c:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
+        c:SetSize(15, 15)
+        chevs[k] = c
+    end
+    return c
+end
+-- the dot and the arrows still ahead of it (every frame while the map shows)
 function D.PlaceChevrons()
-    local way = view.way
-    if not way then return end
-    local gap, phase = view.gap, view.phase
+    local m = MapData(D.inst)
     local k = 0
-    local t = 16 + phase
-    local seg, segStart = 1, 0
-    while way[seg + 1] and t < view.len - 14 do
-        local a, b = way[seg], way[seg + 1]
-        local L = b.len
-        if t <= segStart + L then
-            local f = (t - segStart) / L
-            local x, y = a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f
-            k = k + 1
-            local c = chevs[k]
-            if not c then
-                c = view:CreateTexture(nil, "OVERLAY", nil, 1)
-                c:SetTexture(MEDIA .. "dg_chev")
-                c:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
-                c:SetSize(15, 15)
-                chevs[k] = c
-            end
-            c:ClearAllPoints()
-            c:SetPoint("CENTER", view, "TOPLEFT", x, -y)
-            -- the art points right; screen y grows down, SetRotation turns counter-clockwise
-            c:SetRotation(-math.atan2(b.y - a.y, b.x - a.x))
-            local fade = math.min(1, (t - 10) / 30)
-            c:SetAlpha(fade)
-            c:Show()
-            t = t + gap
-        else
-            segStart = segStart + L
-            seg = seg + 1
+    if track and m and view.scale and track.inst == D.inst then
+        local ypu = 1 / (m.ppy * view.scale)          -- yards per map unit
+        local x, y = D.PointAt(track.dist)
+        local vx, vy = ToView(m, x, y)
+        for _, t in ipairs({ view.you, view.youRing }) do
+            t:ClearAllPoints(); t:SetPoint("CENTER", view, "TOPLEFT", vx, -vy); t:Show()
         end
+        view.youText:ClearAllPoints(); view.youText:SetPoint("BOTTOM", view, "TOPLEFT", vx, -vy + 10); view.youText:Show()
+        local t = track.dist + (18 + (view.phase or 0)) * ypu
+        while t < track.len - 12 * ypu do
+            local px, py, a, b = D.PointAt(t)
+            local ax, ay = ToView(m, a[1], a[2])
+            local bx, by = ToView(m, b[1], b[2])
+            px, py = ToView(m, px, py)
+            k = k + 1
+            local c = Chev(k)
+            c:ClearAllPoints()
+            c:SetPoint("CENTER", view, "TOPLEFT", px, -py)
+            -- the art points right; screen y grows down, SetRotation turns counter-clockwise
+            c:SetRotation(-math.atan2(by - ay, bx - ax))
+            c:SetAlpha(math.min(1, (t - track.dist) / (40 * ypu)))
+            c:Show()
+            t = t + 28 * ypu
+        end
+    else
+        view.you:Hide(); view.youRing:Hide(); view.youText:Hide()
     end
     for i = k + 1, #chevs do chevs[i]:Hide() end
 end
--- the arrows from where you are (as far as we know) to the picked boss
-local function MakeWay(m, inst)
-    view.way = nil
-    for _, c in ipairs(chevs) do c:Hide() end
-    if not D.target then return nil end
-    local to = m.spots[D.target]
-    local from, fromText = D.FromSpots(inst)
-    if not to then return nil end
-    local route = D.Route(inst, from, to)
-    if not route or #route < 2 then return nil end
-    local way, len = {}, 0
-    for i, p in ipairs(route) do
-        local x, y = ToView(m, p[1], p[2])
-        local w = { x = x, y = y, len = 0 }
-        if i > 1 then
-            local q = way[#way]
-            w.len = math.sqrt((x - q.x) ^ 2 + (y - q.y) ^ 2)
-            if w.len < 0.5 then w = nil end
+-- learned area names on the map
+local function DrawLabels(m, inst)
+    local db = DB().dungeonData
+    local spots = db and db[inst] and db[inst].spots
+    local k = 0
+    if spots then
+        for area, e in pairs(spots) do
+            if e[3] >= 3 then
+                k = k + 1
+                local f = view.labels[k]
+                if not f then f = FS(view, "SemiBold", 12, { 0.59, 0.64, 0.72 }, "ARTWORK"); f:SetJustifyH("CENTER"); view.labels[k] = f end
+                local x, y = ToView(m, e[1], e[2])
+                f:ClearAllPoints(); f:SetPoint("CENTER", view, "TOPLEFT", x, -y)
+                f:SetText(area); f:Show()
+            end
         end
-        if w then len = len + w.len; way[#way + 1] = w end
     end
-    view.way, view.len, view.gap = way, len, 28
-    return fromText
+    for i = k + 1, #view.labels do view.labels[i]:Hide() end
 end
 function D.Draw()
     if not (view and view:IsShown()) then return end
@@ -876,20 +1037,25 @@ function D.Draw()
     else
         view.here:Hide()
     end
+    DrawLabels(m, inst)
     -- header and footer
-    local fromText = MakeWay(m, inst)
+    if not track or track.inst ~= inst or track.target ~= D.TargetOf(inst) then D.Retrack() end
+    D.PlaceChevrons()
     local _, ft = D.FromSpots(inst)
     view.from.text:SetText("From  " .. (ft or "the entrance") .. "  |cff9aa3b5v|r")
     view.from:SetWidth(view.from.text:GetStringWidth() + 4)
-    if D.target then
-        view.to:SetText(fromText and ("To  " .. D.target) or ("To  " .. D.target .. "  |cff9aa3b5(no way found)|r"))
+    local target = D.TargetOf(inst)
+    if target then
+        view.to:SetText("To  " .. target .. (D.target and "" or "  |cff9aa3b5(next)|r")
+            .. (track and "" or "  |cff9aa3b5(no way found)|r"))
         view.clear:Show()
     else
         view.to:SetText(nextName and ("|cff9aa3b5Next:|r  " .. nextName) or "|cff9aa3b5All bosses done|r")
         view.clear:Hide()
     end
     local last = r.order[#r.order]
-    view.foot:SetText(last and ("Last kill: " .. last) or "No kills yet this run")
+    local area = D.area and ("|cff4da6ffYou're in: " .. D.area .. "|r  ·  ") or ""
+    view.foot:SetText(area .. (last and ("Last kill: " .. last) or "No kills yet this run"))
 end
 function D.DrawSide()
     if not (side and side:IsShown()) then return end
@@ -904,7 +1070,7 @@ function D.DrawSide()
     side.solo:SetShown(solo and true or false)
     local r = Run(inst)
     local nextName = D.Next(inst, r.killed)
-    local y = -76
+    local y = -SIDE_T - 62
     local bosses = D.Bosses(inst)
     for i = 1, math.max(#bosses, #side.rows) do
         local row = SideRow(i)
@@ -927,10 +1093,10 @@ function D.DrawSide()
         end
     end
     side.div:ClearAllPoints()
-    side.div:SetPoint("TOPLEFT", side, "TOPLEFT", 14, y - 8)
-    side.div:SetPoint("TOPRIGHT", side, "TOPRIGHT", -14, y - 8)
+    side.div:SetPoint("TOPLEFT", side, "TOPLEFT", SIDE_L, y - 8)
+    side.div:SetPoint("TOPRIGHT", side, "TOPRIGHT", -SIDE_R, y - 8)
     side.qHead:ClearAllPoints()
-    side.qHead:SetPoint("TOPLEFT", side, "TOPLEFT", 14, y - 22)
+    side.qHead:SetPoint("TOPLEFT", side, "TOPLEFT", SIDE_L, y - 22)
     local qs = D.Quests(name)
     local lines = {}
     for _, q in ipairs(qs) do
@@ -939,8 +1105,8 @@ function D.DrawSide()
     end
     side.qText:SetText(#lines > 0 and table.concat(lines, "\n") or "|cff9aa3b5None in your quest log.|r")
     side.qText:ClearAllPoints()
-    side.qText:SetPoint("TOPLEFT", side, "TOPLEFT", 14, y - 46)
-    side.qText:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+    side.qText:SetPoint("TOPLEFT", side, "TOPLEFT", SIDE_L, y - 46)
+    side.qText:SetPoint("RIGHT", side, "RIGHT", -SIDE_R, 0)
 end
 -- show (or hide) the dungeon map on the open world map
 function D.Show(on)
@@ -955,7 +1121,7 @@ function D.Show(on)
         if back then back:Hide() end
         D.Draw()
     else
-        view:Hide(); view.way = nil
+        view:Hide()
         if side then side:Hide() end
         if back then back:SetShown(inst and MapData(inst) and D.MapOn() and true or false) end
     end
@@ -971,6 +1137,8 @@ function D.OpenMap()
 end
 function D.Target(name)
     D.target = (D.target ~= name) and name or nil
+    D.cleared = nil
+    D.Retrack()
     if view and view:IsShown() then D.Draw() end
     PlaceAgain()
 end
@@ -1015,13 +1183,30 @@ events:SetScript("OnEvent", function(_, event, a1, a2, _, _, a5)
             if D.hidden and D.hidden ~= inst then D.hidden = nil end
             if D.here and D.here.inst ~= inst then D.here = nil; if D.from == "here" then D.from = nil end end
         end
-        D.target = nil
+        D.target, D.cleared, D.area = nil, nil, nil
         pcall(Moved)
+        pcall(D.Retrack)
         C_Timer.After(1, Refresh)
     elseif event == "QUEST_LOG_UPDATE" then
         if side and side:IsShown() then pcall(D.DrawSide) end
     else
         pcall(Moved)
+    end
+end)
+-- the dot's clock: walks it every 0.1 s, notes the area's spot every 3 s
+local ticker = CreateFrame("Frame")
+local acc, sample = 0, 0
+ticker:SetScript("OnUpdate", function(_, dt)
+    if not track then return end
+    acc = acc + dt
+    if acc < 0.1 then return end
+    pcall(D.Step, acc)
+    sample = sample + acc
+    acc = 0
+    if sample >= 3 then
+        sample = 0
+        local area = GetSubZoneText and GetSubZoneText() or ""
+        if not IsSecret(area) then pcall(D.Sample, area) end
     end
 end)
 -- the map loads on demand: hooked now, at login, and when Blizzard's map addon loads

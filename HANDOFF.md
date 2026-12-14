@@ -205,12 +205,32 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 08:00, Ledger 1.27.0 / Hub 1.44.0)
+## Where things stand (Dec 14 08:30, Ledger 1.27.1)
 
-Installed = main: Ledger 1.27.0, Hub 1.44.0 (Claude, Dec 14), Pathfinder
-1.20.3, Pack 1.12.3. Tests: 139/139 pass. Queue empty.
+Installed = main: Ledger 1.27.1 (Claude, Dec 14 08:30), Hub 1.44.0,
+Pathfinder 1.20.3, Pack 1.12.3. Tests: 139/139 pass. Queue empty.
 User Dec 14 07:40: the unit frames' enemy portraits in dungeons look
 fixed now (no open item for it).
+
+Ledger 1.27.1 (Dec 14, user "go with the build" 07:58): from the first
+in-game look (07:44-07:52): the map, arrows and kill tracking WORK in
+Forever (Kresh died -> checked, "1 of 8"; arrows animate the right way).
+- Layout: From right of Pathfinder's NPCs button (x 76); quest side
+  insets 16/34/34 (AetherSkins' border cut the name and levels);
+  checklist 236 wide (the counter's; levels ran under the icons).
+- "You (about)" (user 07:50 "the arrows should disappear as I walk",
+  07:58 "can we make it learn?"): in game GetPlayerFacing() and
+  UnitPosition are hidden in instances, GetUnitSpeed works (0/7/7/4.7).
+  The dot walks the route at your speed (not in combat, not when the
+  speed is secret); chevrons only ahead of it. With no boss picked the
+  arrows go to the next boss (Clear = none until a pick or kill). A kill
+  resets From to the kill. Learned in dungeonData[inst]: borders["A>B"]
+  (dot spot at the subzone change; with n>=2 it snaps the dot there if
+  within 40 yd of the route), spots[area] (sampled every 3 s, label on
+  the map from 3), pace {v, n} (walked / route length at a kill of the
+  route's boss, 0.7-4, starts v=1 n=1). Footer: "You're in: <subzone>".
+- ledger_dungeon_maps_test.py: 88 checks.
+Not checked in game: the dot's pace in practice, the snap, labels.
 
 Ledger 1.27.0 / Hub 1.44.0 (Dec 14, user "Go" 07:19, "Ledger is fine",
 scope: Wailing Caverns drawn + checklist and learning everywhere):
@@ -5583,3 +5603,4 @@ changes).
   137/137 tests. Staged; the user copied it in (md5 = main, checked Dec 13 20:15).
 - Pathfinder 1.20.3 (Dec 13 20:15, Claude): fishing pools learned only from the world; pin-name spots dropped on load. 138/138. Installed (2 files CRLF + README/Reference, md5 = main). Unknown until played: Duskwood pin gone, real pools still learn.
 - Ledger 1.27.0 / Hub 1.44.0 (Dec 14 08:00, Claude): dungeon maps (design D: map on M, checklist under the tracker, path to a picked boss, learning by area). Real layout from ForeverDB_Nav_Instances; bosses from ATT + ForeverDB. 139/139. Installed. Unknown until played: see Where things stand.
+- Ledger 1.27.1 (Dec 14 08:30, Claude): layout fixes from the first in-game look; "you (about)" dot walking the arrows at your speed, arrows ahead only, default to the next boss; learning area starts, area labels, pace. 139/139. Installed.

@@ -1,6 +1,7 @@
 # Art for the dungeon maps (Ledger 1.27.0): white + alpha, tinted in game, RLE TGA.
 #   dg_diamond  boss marker fill      dg_ring   its outline (also the "next" and "picked" frames)
 #   dg_check    killed                dg_chev   the flat double chevron for paths (points right)
+#   dg_dot      "you (about)" (Ledger 1.27.1)
 import os, numpy as np
 from PIL import Image
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'AetherLedger', 'Media')
@@ -23,4 +24,5 @@ chev = np.zeros_like(X, bool)
 for ox in (-8, 8):                                    # two chevrons, 16 apart, pointing right
     chev |= seg(22 + ox, 18, 36 + ox, 32, 6.5) | seg(36 + ox, 32, 22 + ox, 46, 6.5)
 save('dg_chev', chev.astype(float))
+save('dg_dot', ((np.hypot(X - 32, Y - 32) <= 30)).astype(float))
 print('ok')
