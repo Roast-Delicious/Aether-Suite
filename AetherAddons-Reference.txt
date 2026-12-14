@@ -695,6 +695,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     recorded, and the directions use it first from then on (walk it
     again and it's refined). Flights, portals and boats don't count.
     /ledger crossings lists them; /ledger crossings forget clears them.
+  - Dustwallow Marsh to Thousand Needles: WoW Forever's Scalding Ridge
+    trail climbs at Dustwallow 67, 68 and comes down onto the Thousand
+    Needles mesas at 89, 43. Its mobs are level 40 and up, so below 40
+    the directions go round by the Barrens and the Great Lift, and take
+    the ridge only when there's no other way; the step then ends
+    "(mobs 40+)".
   - Directions plan again by themselves when you leave their route: a
     portal, hearthstone or boat that takes you to another continent,
     or a flight you didn't take at the flight master they named (on

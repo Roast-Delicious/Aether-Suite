@@ -213,7 +213,37 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 ## Where things stand (Dec 14 11:50, Ledger 1.27.2)
 
 Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
-Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass. Queue empty.
+Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
+
+RELEASED Dec 14 12:41 (user "go"): Pathfinder 1.20.4 + Coords 1.9.2
+and Ledger 1.27.3, from branch claude/player-pin-top (merged; stale). User Dec 14
+11:42: on the continent map the player marker sat under Pathfinder's
+axes (NPC icons) and Coords' zone shields. PinLevel / TopLevel went 20-25
+above every Blizzard pin when no quest pins were present; now the player
+marker (pinTemplate containing GroupMember or UnitPosition) caps them
+like quest pins do. map_player_level_test.py (7). Template name not
+confirmed in Forever: if the marker still sits under, /dump the canvas
+children's pinTemplate values.
+Also on that branch (Ledger 1.27.3): Carbonite's exit
+Dustwallow 42.4, 77.6 <-> Thousand Needles 73, 48.2 (user Dec 14 11:48,
+directions sent him there; it leads nowhere) is replaced by Forever's
+SCALDING RIDGE trail (user 11:54 found a source; ForeverDB area 17052
+"Scalding Ridge", parent Thousand Needles): { 1445, 66.8, 68.5, 1441,
+89.5, 43.1 } [F]. Traced on ForeverDB_Nav_Kalimdor (/home/claude/nav/
+kal.py; zone->world fitted from quest givers' ForeverDB spawns, ~1 yd):
+Theramore -> coast south (short swim DW 67, 55-58) -> climb DW 66.8, 68.5
+-> ridge ~120 yd up east of TN -> mesas TN 89.5, 43 -> steep way down
+near TN 64, 46 -> Splithoof (4,755 yd). Lesson: two ends far apart is NOT
+evidence (Dun Algaz 598 yd); compare walking vs straight (Thalanaar 1.3x).
+travel_exits_test: data + Theramore -> "head south ... (67, 68)".
+User 12:06: "bit of a death run. all nearby mobs are lvl 40+"; 12:09:
+keep the trail ("still important data for other characters and
+users"). Exits now take mobs = N (Scalding Ridge: mobs = 40). Below
+that level ExitPath adds a 1e6 penalty kept apart from the yards
+(RunYards stays real), so the ridge is used only when nothing else
+joins the zones; the step text ends "(mobs 40+)". A crossing you walk
+near it keeps its mobs level. Test: level 30 -> Barrens / Great Lift,
+45 -> the ridge with the warning, the only way -> the ridge.
 
 Ledger 1.27.2 (Dec 14, user "go ahead with the fix now" 11:29): Tome of
 the Cabal's Moldy Tome was done (1/1) in Hillsbrad but the quest's

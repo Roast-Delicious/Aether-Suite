@@ -318,7 +318,7 @@ end
 local function Crossings()
     if crossings then return crossings end
     crossings, zoneSet = {}, {}
-    local function Add(id, za, ax, ay, zb, bx, by, learned)
+    local function Add(id, za, ax, ay, zb, bx, by, learned, mobs)
         za, zb = ZoneID(za), ZoneID(zb)
         if not (za and zb) then return end
         zoneSet[za] = true; zoneSet[zb] = true
@@ -332,21 +332,25 @@ local function Crossings()
         end
         -- ax, ay are on map "on": the exit's own zone, or (one-sided, coming
         -- the other way) the zone across the border
-        crossings[#crossings + 1] = { id = id .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned }
+        crossings[#crossings + 1] = { id = id .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs }
         crossings[#crossings + 1] = { id = id .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
-                                      on = bx and zb or za, open = open, learned = learned }
+                                      on = bx and zb or za, open = open, learned = learned, mobs = mobs }
     end
     for i, c in ipairs(Learned()) do Add("L" .. i, c[1], c[2], c[3], c[4], c[5], c[6], true) end
     local learnedN = #crossings
     for i, c in ipairs(AetherLedger_Exits or {}) do
         local before = #crossings
-        Add(i, c[1], c[2], c[3], c[4], c[5], c[6])
+        Add(i, c[1], c[2], c[3], c[4], c[5], c[6], nil, c.mobs)
         -- a crossing you've walked near this one, between the same zones, replaces it
+        -- (and keeps its mobs' level: walking a trail doesn't make it safe)
         local a = crossings[before + 1]
         if a and not a.open then
             for j = 1, learnedN do
                 local l = crossings[j]
                 if l.za == a.za and l.zb == a.zb and Dist(l.wa, a.wa) <= LEARNED_REPLACES then
+                    l.mobs = l.mobs or a.mobs
+                    local back = crossings[j % 2 == 1 and j + 1 or j - 1]
+                    if back then back.mobs = back.mobs or a.mobs end
                     table.remove(crossings, before + 2); table.remove(crossings, before + 1)
                     break
                 end
@@ -464,6 +468,17 @@ local function ZoneOf(map)
     end
 end
 
+-- A crossing through mobs above your level (an exit's mobs = N, Dec 14:
+-- Scalding Ridge, "bit of a death run, all nearby mobs are lvl 40+") is
+-- taken only when no other way joins the zones. The yards stay real.
+local DANGER = 1e6
+local function Danger(c)
+    if not c.mobs then return 0 end
+    local lvl = UnitLevel and UnitLevel("player")
+    if type(lvl) == "number" and not (issecretvalue and issecretvalue(lvl)) and lvl >= c.mobs then return 0 end
+    return DANGER
+end
+
 -- The zones to walk through from (fromW in fromZone) to (toW in toZone):
 -- a list of { from, to, w = the exit (nil on an open border), x, y (0-100) }.
 -- nil when it's one zone, or no chain of crossings joins them.
@@ -471,33 +486,33 @@ local function ExitPath(fromW, fromZone, toW, toZone)
     if not (fromW and toW and fromZone and toZone) or fromZone == toZone or fromW.inst ~= toW.inst then return nil end
     local list = Crossings()
     local best, done = {}, {}
-    local start = { z = fromZone, w = fromW, pid = "s", cost = 0 }
+    local start = { z = fromZone, w = fromW, pid = "s", cost = 0, pen = 0 }
     best[fromZone .. ":s"] = start
     local goal
     while true do
         local node, key
         for k, n in pairs(best) do
-            if not done[k] and (not node or n.cost < node.cost) then node, key = n, k end
+            if not done[k] and (not node or n.cost + n.pen < node.cost + node.pen) then node, key = n, k end
         end
         if not node then break end
         if node.goal then goal = node; break end
         done[key] = true
         local function Offer(k, n)
             local old = best[k]
-            if not done[k] and (not old or n.cost < old.cost) then best[k] = n end
+            if not done[k] and (not old or n.cost + n.pen < old.cost + old.pen) then best[k] = n end
         end
         if node.z == toZone then
-            Offer("goal", { goal = true, cost = node.cost + Dist(node.w, toW), prev = node })
+            Offer("goal", { goal = true, cost = node.cost + Dist(node.w, toW), pen = node.pen, prev = node })
         end
         for _, c in ipairs(list) do
             if c.za == node.z then
                 if c.open then
-                    Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, prev = node, via = c })
+                    Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, pen = node.pen, prev = node, via = c })
                 else
                     local d = Dist(node.w, c.wa)
                     if d < math.huge then
                         Offer(c.zb .. ":" .. c.id, { z = c.zb, w = c.wb, pid = c.id, prev = node, via = c,
-                                                    cost = node.cost + d + Dist(c.wa, c.wb) })
+                                                    cost = node.cost + d + Dist(c.wa, c.wb), pen = node.pen + Danger(c) })
                     end
                 end
             end
@@ -508,7 +523,7 @@ local function ExitPath(fromW, fromZone, toW, toZone)
     local n = goal.prev
     while n and n.via do
         table.insert(path, 1, { from = n.via.za, to = n.via.zb, w = (not n.via.open) and n.via.wa or nil,
-                                x = n.via.ax, y = n.via.ay, on = n.via.on })
+                                x = n.via.ax, y = n.via.ay, on = n.via.on, mobs = n.via.mobs })
         n = n.prev
     end
     return #path > 0 and path or nil, goal.cost
@@ -549,6 +564,7 @@ local function AddExits(steps, fromW, fromMap, toW, toMap)
         else
             text = string.format("%s: head %s into %s", MapName(t.from), Direction(prev, aim), MapName(t.to))
         end
+        if t.mobs then text = text .. string.format(" (mobs %d+)", t.mobs) end
         steps[#steps + 1] = { kind = "walk", w = aim, exit = true, after = after, text = text,
                               wp = t.w and { map = t.on, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
         prev = t.w or prev
