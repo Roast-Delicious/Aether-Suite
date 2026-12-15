@@ -38,12 +38,20 @@ def check(c, m):
     print(("ok   " if c else "FAIL ") + m); ok = ok and c
 T = 'AetherFramesTarget'
 check(L.eval(T + '.faceMode') == "3d" and L.eval(T + '.model.file') != 0, "a target with a model: 3D (%s)" % L.eval(T + '.faceMode'))
+# look B (user, Dec 15 14:29): in 3D the gold ring hugs the face, sized to the model's square
+check(L.eval(T + '.crestGold3d.shown') and not L.eval(T + '.crestGold.shown') and L.eval(T + '.crestRim.shown'),
+      "3D: the hugging gold ring and the rim show, the usual gold ring hides")
+for u in ('Target', 'Pet'):
+    f = 'AetherFrames' + u
+    check(abs(L.eval(f + '.crestGold3d.w') - L.eval(f + '.model.w')) < 0.01 and abs(L.eval(f + '.portraitBack.w') - L.eval(f + '.model.w')) < 0.01,
+          "%s: gold ring and glow are the model's square (%.1f)" % (u, L.eval(f + '.model.w')))
 # a dungeon mob the game won't model: a new target, SetUnit gives nothing
 L.execute('NOMODEL.target = true; GUIDS.target = "Creature-2"; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED")')
 check(L.eval(T + '.model.file') == 0, "the old model is cleared first, not left showing")
 L.execute('NOWT = NOWT + 1; for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end')
 check(L.eval(T + '.faceMode') == "2d", "no model for it: the flat portrait instead (%s, %s)" % (L.eval(T + '.faceMode'), L.eval(T + '.faceWhy')))
 check(not L.eval(T + '.model.shown'), "the 3D model is hidden")
+check(L.eval(T + '.crestGold.shown') and not L.eval(T + '.crestGold3d.shown'), "flat portrait: the usual gold ring is back")
 # a mob with a model again
 L.execute('NOMODEL.target = nil; GUIDS.target = "Creature-3"; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED"); NOWT = NOWT + 1; for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end')
 check(L.eval(T + '.faceMode') == "3d" and L.eval(T + '.model.shown'), "next target with a model: 3D again")

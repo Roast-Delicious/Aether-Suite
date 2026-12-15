@@ -68,6 +68,14 @@ def crest(S):
     ci = inner / 2
     di = lambda X, Y: np.hypot(X - ci, Y - ci)
     render('crest%d_gold' % S, 0, 0, inner, inner, lambda X, Y: (di(X, Y) <= ci) & (di(X, Y) >= ci - 1))
+    # With a 3D portrait (user, Dec 15 14:29, look B in
+    # mock/portrait_square_frame.py): the model is a square of side S/sqrt2,
+    # so the rim's hole is a unit inside that square (no corners ever show)
+    # and a gold ring hugs the hole in place of the usual one.
+    hole = S / math.sqrt(2) / 2 - 1
+    render('crest%d_rim' % S, 0, 0, S, S, lambda X, Y: (d(X, Y) <= R - 1.25) & (d(X, Y) >= hole))
+    g = hole + 1; dg = lambda X, Y: np.hypot(X - g, Y - g)
+    render('crest%d_gold3d' % S, 0, 0, 2 * g, 2 * g, lambda X, Y: (dg(X, Y) <= hole + 0.75) & (dg(X, Y) >= hole - 0.25))
     # threat halo: soft glow from the ring outward (smooth falloff)
     # a wide glow (16 units past the ring), bright at the ring and fading slowly
     HS = S + 34; hc = HS / 2

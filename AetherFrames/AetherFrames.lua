@@ -316,7 +316,14 @@ local function Build(name, spec)
     f.crestRim = Art(f, "ARTWORK", 0, "crest" .. S .. "_rim", DARK, 1, true, cx - R, cy - R, S, S)
     f.crestRim:Hide()
     f.crestBlue = Art(f, "ARTWORK", 2, "crest" .. S .. "_blue", BLUE, 1, true, cx - R, cy - R, S, S)
-    Art(f, "ARTWORK", 2, "crest" .. S .. "_gold", GOLD, 1, true, cx - inner / 2, cy - inner / 2, inner, inner)
+    f.crestGold = Art(f, "ARTWORK", 2, "crest" .. S .. "_gold", GOLD, 1, true, cx - inner / 2, cy - inner / 2, inner, inner)
+    -- With a 3D portrait the rim's hole sits a unit inside the model's square,
+    -- so its corners never show (a ghost's glow, a warlock's pet), and this
+    -- gold ring hugs the hole in place of the usual one (user, Dec 15 14:29,
+    -- look B in mock/portrait_square_frame.py; art from tools/gen_frame_art.py).
+    local g = S / math.sqrt(2) / 2
+    f.crestGold3d = Art(f, "ARTWORK", 2, "crest" .. S .. "_gold3d", GOLD, 1, true, cx - g, cy - g, 2 * g, 2 * g)
+    f.crestGold3d:Hide()
     -- Threat halo: a soft glow just outside the blue ring, under everything
     -- else. Hidden until there's threat; it doesn't fade with the frame.
     local HS = S + 34
@@ -365,7 +372,7 @@ local function Build(name, spec)
     f.faceBacking = backing
     local okM, m = pcall(CreateFrame, "PlayerModel", nil, f)
     if okM and m then
-        local fd = inner - 2
+        local fd = 2 * g        -- the glow fills the rim's hole (the model's square)
         local back = CreateFrame("Frame", nil, f)
         back:SetFrameLevel(math.max(0, f:GetFrameLevel() - 2))
         back:SetSize(fd, fd)
@@ -842,6 +849,7 @@ local function Show2D(f, why)
     f.faceWhy = why
     if f.model then f.model:Hide(); f.portraitBack:Hide() end
     f.crestRim:Hide(); f.crestDark:Show()
+    f.crestGold3d:Hide(); f.crestGold:Show()
     f.face:Show()
     SetPortraitTexture(f.face, f.unit)
     f.faceMode, f.modelCheck = "2d", nil
@@ -886,6 +894,7 @@ local function SetFace(f, force, poll)
     f.faceKey, f.faceMode, f.faceWhy = key, "3d", nil
     f.modelCheck = not portraitTest and (GetTime() + 0.75) or nil   -- still no model by then: back to 2D
     f.face:Hide(); f.crestDark:Hide(); f.crestRim:Show()
+    f.crestGold:Hide(); f.crestGold3d:Show()
     f.portraitBack:Show(); m:Show()
 end
 
@@ -2070,6 +2079,7 @@ local function Placeholder(f)
     f.face:SetTexture(nil); f.face:Show()
     if f.model then f.model:Hide(); f.portraitBack:Hide() end
     f.crestRim:Hide(); f.crestDark:Show()
+    f.crestGold3d:Hide(); f.crestGold:Show()
     f.faceMode = nil
     for _, bar in ipairs(f.bars) do
         bar.sb:SetMinMaxValues(0, 1); bar.sb:SetValue(0)
