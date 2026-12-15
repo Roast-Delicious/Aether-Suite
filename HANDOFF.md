@@ -254,14 +254,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~09:40, Hub 1.47.1, Skins 1.24.1)
+## Where things stand (Dec 15 ~10:20, Hub 1.47.2, Skins 1.24.2)
 
-Installed = main: Hub 1.47.1, Skins 1.24.1, ItemID 1.3.1, Chat 1.1.4, Pack 1.12.4,
+Installed = main: Hub 1.47.2, Skins 1.24.2, ItemID 1.3.1, Chat 1.1.4, Pack 1.12.4,
 Ledger 1.27.9, Macros 1.1.1, Bars 1.18.0 (Claude, Dec 15), Pathfinder
 1.20.4, Coords 1.9.2. Tests: 147/147.
 
-QUEUED for the next build (waiting for go): branch claude/strip-touch (Hub
-1.47.2, Skins 1.24.2). User 09:43: "i think the insert should touch the
+RELEASED Dec 15 ~10:20 (user "touching. go"): branch claude/strip-touch
+(merged; stale): Hub 1.47.2, Skins 1.24.2. User 09:43: "i think the insert should touch the
 border": the inset strip now starts one bar unit in (inside the outer
 line) on Aether and Blizzard windows; strip BORDER sub 1 over the fine
 inner line (now sub 0); Aether close button re-centered (y -13.5 in a 26
@@ -5922,3 +5922,4 @@ changes).
 - Hub 1.46.0 (Dec 15 05:55, Claude, user "yes"): defaults for new installs from Roast's snapshot incl. its Edit Mode layout (first-run popup); generator fills editMode/editModeName; personal lists (Pack locked, fishSpots, statWeights) left out. 146/146. Installed.
 - B3 window look (Dec 15 ~09:50, Claude, user "go"): Hub 1.47.0, Skins 1.24.0, Chat 1.1.4, Pack 1.12.4, Ledger 1.27.9, Macros 1.1.1. Every window gets the action bars' faded trim, solid body with drifting mist (Hub setting Off/Still/Drifting), inset title strip without gold line, no chevrons, square widgets, one inset close button with a gold cut-in X. 147/147. Installed.
 - Hub 1.47.1, Skins 1.24.1, ItemID 1.3.1 (Dec 15 ~09:40, Claude, user "yes"): strip edge lines lifted above Blizzard panes (Character level bar); smaller window buttons moved in off the border; item details for any hovered item (loot, vendors, rewards, gear). 147/147. Installed.
+- Hub 1.47.2, Skins 1.24.2 (Dec 15 ~10:20, Claude, user "touching. go"): the inset title strip runs right up to the window border. 147/147. Installed.
