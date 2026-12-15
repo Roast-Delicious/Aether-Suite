@@ -260,6 +260,17 @@ Installed = main: Hub 1.47.0, Skins 1.24.0, Chat 1.1.4, Pack 1.12.4,
 Ledger 1.27.9, Macros 1.1.1, Bars 1.18.0 (Claude, Dec 15), Pathfinder
 1.20.4, Coords 1.9.2. Tests: 147/147.
 
+QUEUED for the next build (waiting for go): branch claude/strip-edges (Hub
+1.47.1, Skins 1.24.1). User 09:26 screenshot: (1) "the header for the
+character window seems to be under the gray bar of the character pane":
+Blizzard's level bar (a pane) covered the strip's bottom edge -> the strip's
+5 edge lines now go on an overlay frame lifted above the window's highest
+pane (old underline Lift logic, crest kept above; W.lines[f]);
+AetherHub_B3Strip(f, h, S, lineOwner). (2) "the Xs need to be slightly
+smaller or moved left ... they overlap with the border": Aether close 14 in
+a 26 strip, right side 10 units in; Blizzard buttons' art 16, nudged -4,-1
+(AetherHub_B3Button dx, dy; button never moved). 147/147.
+
 RELEASED Dec 15 ~09:50 (user "go" 09:14): the B3 window look. Hub 1.47.0,
 Skins 1.24.0, Chat 1.1.4, Pack 1.12.4, Ledger 1.27.9, Macros 1.1.1, branch
 claude/b3-windows (merged; stale). User picked it 08:12-09:14 (mocks

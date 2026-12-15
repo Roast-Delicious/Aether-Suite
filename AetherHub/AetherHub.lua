@@ -518,8 +518,13 @@ end
 -- The inset title strip from the top down to titleHeight, sides in by S:
 -- darker at the top, lighter at the bottom, a shadow along the top and left
 -- edges and a faint light along the bottom and right (pressed in).
-function AetherHub_B3Strip(f, titleHeight, S)
+-- lineOwner: the frame the strip's edge lines go on (default f). Blizzard's
+-- windows pass a frame lifted above their own panes, so a pane that starts
+-- at the title (Character's level bar) can't cover the strip's edges (user
+-- Dec 15 09:26: "the header ... seems to be under the gray bar").
+function AetherHub_B3Strip(f, titleHeight, S, lineOwner)
     S = S or 4
+    lineOwner = lineOwner or f
     local px = PixelOf(f)
     local strip = B3Tex(f, "BORDER", 0, nil, B3.NAVY, 1)
     strip:SetPoint("TOPLEFT", f, "TOPLEFT", S, -S); strip:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -S, -titleHeight)
@@ -528,7 +533,7 @@ function AetherHub_B3Strip(f, titleHeight, S)
         pcall(strip.SetGradient, strip, "VERTICAL", CreateColor(Lc[1], Lc[2], Lc[3], 1), CreateColor(D[1], D[2], D[3], 1))
     end
     local function Line(p1, p2, horiz, c, a, off)
-        local t = B3Tex(f, "BORDER", 2, nil, c, a)
+        local t = B3Tex(lineOwner, lineOwner == f and "BORDER" or "OVERLAY", 2, nil, c, a)
         t:SetPoint(p1, strip, p1, horiz and 0 or off, horiz and off or 0)
         t:SetPoint(p2, strip, p2, horiz and 0 or off, horiz and off or 0)
         if horiz then t:SetHeight(px) else t:SetWidth(px) end
@@ -548,13 +553,15 @@ end
 -- An inset navy box with a faint blue edge and the symbol cut into it in
 -- gold; under the mouse the edge brightens and the gold lights up. kind:
 -- "x" (close), "max", "min". Our textures only (safe on Blizzard's buttons).
-function AetherHub_B3Button(b, kind, size)
+-- dx, dy: nudge the art inside the button (Blizzard's close buttons hang over
+-- the window's edge; the art moves in, the button itself never moves).
+function AetherHub_B3Button(b, kind, size, dx, dy)
     if not b or b.aetherB3 then return end
     kind = kind or "x"
     size = size or math.min(20, math.max(14, math.floor(math.min(b:GetWidth() or 20, b:GetHeight() or 20))))
     local px = PixelOf(b)
     local box = B3Tex(b, "BACKGROUND", 1, nil, B3.NAVY, 1)
-    box:SetSize(size, size); box:SetPoint("CENTER", b, "CENTER", 0, 0)
+    box:SetSize(size, size); box:SetPoint("CENTER", b, "CENTER", dx or 0, dy or 0)
     if box.SetGradient and CreateColor then
         local D = B3.NAVY_D
         pcall(box.SetGradient, box, "VERTICAL", CreateColor(B3.NAVY[1], B3.NAVY[2], B3.NAVY[3], 1), CreateColor(D[1], D[2], D[3], 1))
@@ -604,16 +611,18 @@ function AetherHub_CloseButton(parent)
     local b = CreateFrame("Button", nil, parent)
     local th = parent.aetherTitleH or 0
     local S = 4
+    -- a little smaller and clear of the edge and the gold corners (user Dec 15
+    -- 09:26: "the Xs ... overlap with the border a bit")
     if th >= 18 then
-        local size = math.min(20, th - S - 4)
+        local size = math.min(16, th - S - 8)
         b:SetSize(size + 4, size + 4)
         local y = -(S + (th - S) / 2)
-        b:SetPoint("CENTER", parent, "TOPRIGHT", -(S + 3 + size / 2), y)
+        b:SetPoint("CENTER", parent, "TOPRIGHT", -(S + 6 + size / 2), y)
         AetherHub_B3Button(b, "x", size)
     else
-        b:SetSize(20, 20)
-        b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -5, -5)
-        AetherHub_B3Button(b, "x", 16)
+        b:SetSize(18, 18)
+        b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
+        AetherHub_B3Button(b, "x", 14)
     end
     b:SetFrameLevel((parent:GetFrameLevel() or 0) + 5)
     b:SetScript("OnClick", function() parent:Hide() end)

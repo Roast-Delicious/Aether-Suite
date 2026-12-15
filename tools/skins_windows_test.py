@@ -232,6 +232,8 @@ for _, c in ipairs({ LV:GetChildren() }) do
 end
 """)
 # B3 (Dec 15, user: "inset, no gold line"): no gold line under the title, so no frame lifted for it
-expect("no gold underline frame lifted over the panes (B3)", E('LVline < 30'), True)
+expect("strip edge lines above the window's highest pane", E('LVline > 30'), True)
+expect("crest above the strip's edge lines", E('(LV.PortraitContainer.level or 0) > LVline'), True)
+expect("the lines are on that lifted frame", E('(function() local n = 0 for _, r in ipairs(AetherSkins_Windows.lines[LV].regs) do n = n + 1 end return n end)()'), 5)
 print("ALL OK" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)
