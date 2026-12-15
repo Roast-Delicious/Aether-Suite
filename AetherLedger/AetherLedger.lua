@@ -118,8 +118,16 @@ end
 -- QUEST LOG
 -- ==========================================
 
+-- In combat Ledger leaves the quest log alone: opening or closing a header,
+-- or selecting a quest, makes the game refresh its open Map & Quest Log from
+-- our code, and that is blocked in combat ("Blocked action x138 ...
+-- AetherLedger: Button:SetPassThroughButtons()", Roast in Hillsbrad, in
+-- combat, Dec 14 03:56). Reads wait for the fight to end or use the last ones.
+local function Fighting() return InCombatLockdown and InCombatLockdown() and true or false end
+AetherLedger_Fighting = Fighting
 -- Collapsed zone headers hide their quests from addons, so open them all.
 local function ExpandAllHeaders()
+    if Fighting() then return end
     if ExpandQuestHeader then
         pcall(ExpandQuestHeader, 0)
     end
@@ -411,13 +419,16 @@ local function QuestTag(id)
 end
 local AvailableByZone      -- below Available
 
+local lastJournal                -- the last full count: shown again during a fight
 local function JournalZones()
+    local fighting = Fighting()
+    if fighting and lastJournal then return lastJournal end
     local closed = {}
     for i = 1, LogCount() do
         local title, isHeader, isCollapsed = LogEntry(i)
         if isHeader and isCollapsed and title then closed[title] = true end
     end
-    local any = next(closed) ~= nil
+    local any = next(closed) ~= nil and not fighting   -- in a fight: only the zones already open
     if any then ExpandAllHeaders() end
     local ok, quests = pcall(CollectQuestLog, true)
     if any and CollapseQuestHeader then       -- close them again, from the bottom up (indexes stay put)
@@ -460,6 +471,7 @@ local function JournalZones()
         end
         z.avail = items
     end
+    if not fighting then lastJournal = list end
     return list
 end
 
@@ -1994,7 +2006,7 @@ end
 local function ObjectiveText(index)
     local text
     pcall(function()
-        if not (index and SelectQuestLogEntry and GetQuestLogQuestText) then return end
+        if not (index and SelectQuestLogEntry and GetQuestLogQuestText) or Fighting() then return end
         local prev = GetQuestLogSelection and GetQuestLogSelection()
         SelectQuestLogEntry(index)
         local _, obj = GetQuestLogQuestText()

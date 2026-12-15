@@ -136,4 +136,14 @@ expect("...and a quest in your journal isn't also counted as available (6 now)",
 L.execute('GetQuestTagInfo = function(id) if id == 3 then return 81, "Dungeon" end end; GetTime = function() return 200 end')
 L.execute('JZ = {}; for _, z in ipairs(AetherLedger_API.JournalZones()) do JZ[z.name] = z end')
 expect("the game's Dungeon tag counts too", L.eval('JZ["Zone A"].open[1].dungeon'), "Zone A")
+# Ledger 1.27.8 (Dec 14, Blocked action x138 ... Button:SetPassThroughButtons(), in combat): no
+# opening or closing headers in a fight; the map shows the last count instead.
+L.execute('ENTRIES[4][3] = true; EXPANDED = 0; InCombatLockdown = function() return true end')
+L.execute('JZ = {}; for _, z in ipairs(AetherLedger_API.JournalZones()) do JZ[z.name] = z end')
+expect("in combat: no header is opened", L.eval('EXPANDED'), 0)
+expect("...Ashenvale stays collapsed", L.eval('ENTRIES[4][3]'), True)
+expect("...and the last count is shown (Ashenvale still on it)", L.eval('JZ["Ashenvale, Blackfathom Deeps"] ~= nil'), True)
+L.execute('InCombatLockdown = function() return false end; EXPANDED = 0')
+L.execute('JZ = {}; for _, z in ipairs(AetherLedger_API.JournalZones()) do JZ[z.name] = z end')
+expect("after the fight: read in full again", L.eval('EXPANDED'), 1)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

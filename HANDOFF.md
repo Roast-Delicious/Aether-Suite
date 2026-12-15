@@ -246,10 +246,29 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 18:45, Ledger 1.27.7)
+## Where things stand (Dec 14 19:15, Ledger 1.27.8 queued)
 
 Installed = main: Ledger 1.27.7 (Claude, Dec 14 18:45), Hub 1.44.0,
 Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 145/145 pass.
+
+QUEUED, NOT BUILT (waiting for the user's go): Ledger 1.27.8 on branch
+claude/combat-questlog (pushed, not merged). User's Aether error report
+(18:59): "Blocked action x138, last Dec 14 03:56, Roast in Hillsbrad
+Foothills (in combat), Hub 1.43.0 / AetherLedger:
+Button:SetPassThroughButtons()". Not called by our code: Blizzard calls it
+when it refreshes its open Map & Quest Log, and the refresh ran from
+Ledger's code, so it's blocked in combat and blamed on Ledger (same
+pattern as Bazooka/WQT on the map canvas). Ledger changed the log in
+combat in: JournalZones (Coords' continent badges, on quest events while
+the map is open: ExpandQuestHeader/CollapseQuestHeader), CollectQuestLog's
+ExpandAllHeaders, Rewards' SetSelectedQuest (tracker reward card), and
+ObjectiveText (SelectQuestLogEntry). Now none of them touch the log in
+combat (AetherLedger_Fighting): JournalZones returns the last full count
+(or reads only open headers), Rewards returns the last read (card says
+"Rewards after the fight"). Not seen again after 03:56 (the error list
+shows one entry), so the trigger is likely the map open on the continent
+during a fight. Tests: ledger_journal_zones_test, rewards_test (+combat
+checks). 145/145.
 
 RELEASED Dec 14 18:43 (user "go"): Ledger 1.27.7, from branch
 claude/talk-quests (merged; stale).

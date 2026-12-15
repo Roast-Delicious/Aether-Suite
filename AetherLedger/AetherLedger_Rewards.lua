@@ -114,14 +114,24 @@ end
 
 -- The rewards the game gives for a quest in your log. Older game calls read
 -- the quest selected in the log: select it, read, and put the selection back.
+-- Not in combat: selecting a quest refreshes the game's open quest log from
+-- our code, which is blocked then (Dec 14, Blocked action x138). The last
+-- rewards read for the quest are used instead (nil if none yet).
+local lastRead = {}
 local function Selected(id, fn)
+    if InCombatLockdown and InCombatLockdown() then return lastRead[id] end
     local Q = C_QuestLog or {}
-    if Q.SetSelectedQuest then Call(Q.SetSelectedQuest, id); return fn() end
-    local idx = Call(GetQuestLogIndexByID, id)
-    local prev = Call(GetQuestLogSelection)
-    if idx and SelectQuestLogEntry then Call(SelectQuestLogEntry, idx) end
-    local r = fn()
-    if prev and SelectQuestLogEntry then Call(SelectQuestLogEntry, prev) end
+    local r
+    if Q.SetSelectedQuest then
+        Call(Q.SetSelectedQuest, id); r = fn()
+    else
+        local idx = Call(GetQuestLogIndexByID, id)
+        local prev = Call(GetQuestLogSelection)
+        if idx and SelectQuestLogEntry then Call(SelectQuestLogEntry, idx) end
+        r = fn()
+        if prev and SelectQuestLogEntry then Call(SelectQuestLogEntry, prev) end
+    end
+    lastRead[id] = r
     return r
 end
 local function Rewards(id)
@@ -211,6 +221,8 @@ local function Fill(id)
     local info = idx and Call(Q.GetInfo, idx)
     local level = info and info.level or (AetherLedger_Data and AetherLedger_Data[id] and AetherLedger_Data[id][3])
     local r = Rewards(id)
+    local later = not r                   -- in a fight, never read before: shown once it ends
+    r = r or { xp = 0, money = 0, items = {}, choices = {} }
     card.title:SetText(title)
     card.level:SetText(level and ("Level " .. level) or "")
     local y, nl, nr = -44, 0, 0
@@ -221,6 +233,7 @@ local function Fill(id)
         if color then l.right:SetTextColor(color[1], color[2], color[3]) else l.right:SetTextColor(1, 1, 1) end
         y = y - 20
     end
+    if later then Pair("Rewards", "after the fight") end
     if r.xp > 0 then Pair("Experience", (BreakUpLargeNumbers and BreakUpLargeNumbers(r.xp) or r.xp) .. " XP", BLUE) end
     if r.money > 0 then Pair("Money", Coins(r.money)) end
     local function Text(text, color, gap)
