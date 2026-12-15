@@ -165,8 +165,13 @@ function SetBinding(k, c) BINDS[k] = c end
 SAVEDSET=nil; function SaveBindings(w) SAVEDSET=w end
 function GetCurrentBindingSet() return 1 end
 LAYOUT="SOUPLAYOUT"
-C_EditMode={ GetLayouts=function() return { layouts={ { layoutName="Soup UI" } }, activeLayout=3 } end,
-             ConvertLayoutInfoToString=function(l) return LAYOUT end }
+-- the account's custom layouts (shared by every character); ACTIVE counts
+-- Blizzard's two presets first, like the game
+LAYOUTS={ { layoutName="Soup UI" }, { layoutName="Jay UI" } }; ACTIVE=3; SWITCHES=0
+C_EditMode={ GetLayouts=function() return { layouts=LAYOUTS, activeLayout=ACTIVE } end,
+             SetActiveLayout=function(i) ACTIVE=i; SWITCHES=SWITCHES+1 end,
+             ConvertLayoutInfoToString=function(l) return l.layoutName=="Jay UI" and "JAYLAYOUT" or LAYOUT end }
+REAPPLIED=0; AetherBars_Reapply=function() REAPPLIED=REAPPLIED+1 end
 Enum = Enum or {}; Enum.EditModePresetLayoutsMeta = { NumValues = 2 }
 
 NAME="Soup"; PRINTED={}
@@ -177,10 +182,11 @@ AetherHub_Copy.Save("Soup Keys")
 """)
 check(E('#AetherHubCharsDB.saves["Soup Keys"].binds') == 4, "saved setup keeps the key bindings")
 check(E('AetherHubCharsDB.saves["Soup Keys"].editMode') == "SOUPLAYOUT", "saved setup keeps the Edit Mode layout text")
+check(E('AetherHubCharsDB.saves["Soup Keys"].editModeName') == "Soup UI", "... and its name")
 L.execute(r"""
 NAME="Jay"; PRINTED={}; SAVEDSET=nil
 BINDS={ W="MOVEFORWARD", SPACE="JUMP", F="ACTIONBUTTON1", ["1"]="TOGGLEWORLDMAP" }
-LAYOUT="JAYLAYOUT"
+ACTIVE=4    -- Jay uses his own layout
 AetherBarsDB={size=40}; AetherBarsCharDB={size=40}; AetherHubCharDB={x=1}
 SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
 AetherHub_Copy.Start("saved:Soup Keys")
@@ -190,19 +196,57 @@ check(E('BINDS["1"]') == "ACTIONBUTTON1" and E('BINDS.M') == "TOGGLEWORLDMAP" an
 check(E('SAVEDSET') == 1, "bindings saved to the set in use")
 pr = list(E('PRINTED').values())
 check(any('key bindings copied from the saved setup "Soup Keys"' in x for x in pr), "chat says the bindings came over")
-eb = E('_G.AetherHubEditModeText')
-check(eb is not None and E('AetherHubEditModeText:IsShown() and AetherHubEditModeText.edit:GetText()') == "SOUPLAYOUT", "the saved Edit Mode layout opens to import")
+check(E('ACTIVE') == 3 and E('SWITCHES') == 1, "Jay switched to the saved setup's layout (Soup UI) (Dec 15)")
+check(any('Edit Mode layout "Soup UI" from the saved setup "Soup Keys" is in use' in x for x in pr), "chat says the layout is in use")
+check(E('_G.AetherHubEditModeText == nil or not AetherHubEditModeText:IsShown()'), "no text box when the account has the layout")
+check(E('REAPPLIED') >= 1, "the bars settle on the new layout (AetherBars_Reapply)")
+check(E('AetherHubCharsDB.chars["Jay-91"].editModeName') == "Soup UI", "Jay's snapshot now names Soup UI")
+# a layout this account doesn't have: the text opens to import
+L.execute(r"""
+AetherHubCharsDB.saves["Far"] = { t=1, data={ AetherBars={size=40} }, editMode="FARLAYOUT", editModeName="Other Account UI" }
+PRINTED={}; SWITCHES=0
+AetherHub_Copy.Start("saved:Far")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+""")
+check(E('SWITCHES') == 0 and E('AetherHubEditModeText:IsShown() and AetherHubEditModeText.edit:GetText()') == "FARLAYOUT", "layout not on this account: its text opens to import")
+L.execute('AetherHubEditModeText:Hide()')
+# already in use: nothing to switch
+L.execute(r"""
+PRINTED={}; SWITCHES=0; ACTIVE=3
+AetherHub_Copy.Start("saved:Soup Keys")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+""")
+check(E('SWITCHES') == 0 and E('ACTIVE') == 3, "same layout already in use: no switch")
+# the game doesn't answer at logout: the snapshot keeps the last good read
+L.execute(r"""
+ACTIVE=4; EVENT("EDIT_MODE_LAYOUTS_UPDATED")
+local real = C_EditMode.GetLayouts; C_EditMode.GetLayouts = function() error("not now") end
+EVENT("PLAYER_LOGOUT")
+C_EditMode.GetLayouts = real
+""")
+check(E('AetherHubCharsDB.chars["Jay-91"].editModeName') == "Jay UI" and E('AetherHubCharsDB.chars["Jay-91"].editMode') == "JAYLAYOUT", "logout read fails: snapshot keeps the layout read earlier (Dec 15: Roast's had none)")
+# Blizzard's own list (presets first) is used when the game has it
+L.execute(r"""
+EditModeManagerFrame.layoutInfo = { layouts={ {layoutName="Modern"}, {layoutName="Classic"}, {layoutName="Soup UI"}, {layoutName="Jay UI"} }, activeLayout=4 }
+PRINTED={}; SWITCHES=0
+AetherHub_Copy.Start("saved:Soup Keys")
+SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
+EditModeManagerFrame.layoutInfo = nil
+""")
+check(E('ACTIVE') == 3 and E('SWITCHES') == 1, "Blizzard's list: switches to index 3 (Soup UI) with no preset guessing")
 check(E('AetherHubCharsDB.chars["Jay-91"].binds ~= nil'), "Jay's own snapshot now has bindings too")
 # combat: bindings wait until it ends
 L.execute(r"""
-BINDS={ Q="JUMP" }; SAVEDSET=nil; PRINTED={}; COMBAT=true
+BINDS={ Q="JUMP" }; SAVEDSET=nil; PRINTED={}; COMBAT=true; ACTIVE=4
 AetherHub_Copy.Start("saved:Soup Keys")
 SESSION(); LOADED("AetherBars"); EVENT("PLAYER_LOGIN")
 """)
 check(E('BINDS.Q') == "JUMP" and E('SAVEDSET') is None, "in combat: bindings not touched yet")
 check(any("when combat ends" in x for x in E('PRINTED').values()), "chat says they'll come when combat ends")
+check(E('ACTIVE') == 4, "in combat: layout not switched yet")
 L.execute('COMBAT=false; EVENT("PLAYER_REGEN_ENABLED")')
 check(E('BINDS.Q') is None and E('BINDS.SPACE') == "JUMP" and E('SAVEDSET') == 1, "combat ends: bindings copied")
+check(E('ACTIVE') == 3, "combat ends: the layout switch that waited happens too")
 # an old save without bindings: says so, leaves bindings alone
 L.execute(r"""
 AetherHubCharsDB.saves["Old"] = { t=1, data={ AetherBars={size=12} } }

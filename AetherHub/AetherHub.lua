@@ -840,7 +840,7 @@ end
 -- settings (the Hub loads first: every Aether addon lists it in OptionalDeps).
 -- Learned data, waypoints, quest memory and tracker pins are never copied.
 local COPY = {
-    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true, heldBars = true } },
+    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true, heldBars = true, alignUndo = true, alignXPUndo = true } },
     { addon = "AetherMeter",      vars = { "AetherMeterDB", "AetherMeterCharDB" } },
     { addon = "AetherCoords",     vars = { "AetherCoordsDB", "AetherCoordsCharDB" },         skip = { waypoints = true } },
     { addon = "AetherMarks",      vars = { "AetherMarksDB", "AetherMarksCharDB" },           skip = { learned = true, savedCVars = true } },
@@ -911,6 +911,7 @@ end
 -- can't be (addons can't save Edit Mode layouts), so it opens as text to
 -- import. Both are defined further down.
 local ActiveEditModeExport, ShowEditModeText, EDIT_MODE_HOW
+local GetLastLayout, UseLayoutFrom   -- also defined further down
 
 -- Every binding as { command, key, key, ... } (only those with a key).
 local function ReadBindings()
@@ -978,8 +979,14 @@ local function TakeSnapshot()
     -- bindings may not be loaded yet very early: keep the last ones then
     local old = CharsDB().chars[me]
     snap.binds = ReadBindings() or (type(old) == "table" and old.binds) or nil
-    local ok, text = pcall(function() return ActiveEditModeExport and ActiveEditModeExport() end)
-    snap.editMode = (ok and text) or nil
+    -- the layout: read now, else this session's last good read, else the
+    -- last snapshot's (the game may not answer at logout)
+    local ok, text, name = pcall(function() if ActiveEditModeExport then return ActiveEditModeExport() end end)
+    if not ok then text, name = nil, nil end
+    local last = GetLastLayout and GetLastLayout()
+    if not (text or name) and last then text, name = last.text, last.name end
+    if not (text or name) and type(old) == "table" then text, name = old.editMode, old.editModeName end
+    snap.editMode, snap.editModeName = text, name
     CharsDB().chars[me] = snap
 end
 
@@ -1064,16 +1071,13 @@ local function FinishCopy()
                 print(PREFIX .. "key bindings from " .. who .. " will be copied when combat ends.")
             end
         end
+        local layoutName = snap.editModeName
         local function Layout()
-            if type(layout) == "string" and layout ~= "" and ShowEditModeText then
-                if InCombatLockdown and InCombatLockdown() then return end
-                ShowEditModeText("Edit Mode layout from " .. who, layout,
-                    "Blizzard doesn't let addons set Edit Mode, so import this one by hand. " .. EDIT_MODE_HOW)
-            end
+            if UseLayoutFrom then UseLayoutFrom(layoutName, layout, who) end
         end
         if C_Timer then
             C_Timer.After(2, Binds)
-            C_Timer.After(6, Layout)
+            C_Timer.After(3, Layout)
         else
             Binds(); Layout()
         end
@@ -1236,17 +1240,74 @@ end
 -- for Blizzard's own code), so the Aether layout is given as an export
 -- string to import by hand. Your own active layout's string is kept at each
 -- logout (AetherHubDB.editModeExport), so you can copy it from the Hub too.
-function ActiveEditModeExport()
+-- Custom layouts belong to the whole account, though, so Copy Settings
+-- switches to the source's layout by name (C_EditMode.SetActiveLayout,
+-- which addons may call) and only falls back to the text when this account
+-- doesn't have it (Dec 15: Sauce kept Blizzard's default bars after a copy).
+
+-- Every layout as Blizzard lists them in Edit Mode (its presets first),
+-- the index of the active one, and how many presets come first. Blizzard's
+-- own list (EditModeManagerFrame.layoutInfo) is used when it's there, so
+-- no guessing at the number of presets; else C_EditMode's custom list.
+local function EditModeLayouts()
+    local em = EditModeManagerFrame
+    local li = em and rawget(em, "layoutInfo")
+    if type(li) == "table" and type(li.layouts) == "table" and #li.layouts > 0
+        and type(li.activeLayout) == "number" and li.layouts[li.activeLayout] then
+        return li.layouts, li.activeLayout, 0
+    end
     local E = C_EditMode
-    if not (E and E.GetLayouts and E.ConvertLayoutInfoToString) then return nil end
+    if not (E and E.GetLayouts) then return nil end
     local ok, info = pcall(E.GetLayouts)
-    if not ok or type(info) ~= "table" or type(info.layouts) ~= "table" or not info.activeLayout then return nil end
-    -- activeLayout counts Blizzard's two presets (Modern, Classic) first
+    if not ok or type(info) ~= "table" or type(info.layouts) ~= "table" then return nil end
     local presets = (Enum and Enum.EditModePresetLayoutsMeta and Enum.EditModePresetLayoutsMeta.NumValues) or 2
-    local layout = info.layouts[info.activeLayout - presets]
+    return info.layouts, info.activeLayout, presets
+end
+
+-- The active layout: its export string (nil for Blizzard's presets) and name.
+local lastLayout        -- the last good read this session ({ text, name })
+function ActiveEditModeExport()
+    local list, active, presets = EditModeLayouts()
+    if not (list and type(active) == "number") then return nil end
+    local layout = list[active - presets]
     if type(layout) ~= "table" then return nil end
-    local ok2, str = pcall(E.ConvertLayoutInfoToString, layout)
-    if ok2 and type(str) == "string" and str ~= "" then return str, layout.layoutName end
+    local name = layout.layoutName
+    local str
+    if C_EditMode and C_EditMode.ConvertLayoutInfoToString then
+        local ok2, s = pcall(C_EditMode.ConvertLayoutInfoToString, layout)
+        if ok2 and type(s) == "string" and s ~= "" then str = s end
+    end
+    if str or name then lastLayout = { text = str, name = name } end
+    return str, name
+end
+
+-- Switch this character to the layout with that name, if the account has
+-- it. "on" = now in use (or already was), "missing", "wait" (combat, or the
+-- game hasn't loaded its layouts yet), or "failed".
+local function UseEditModeLayout(name)
+    if type(name) ~= "string" or name == "" then return "missing" end
+    if InCombatLockdown and InCombatLockdown() then return "wait" end
+    local list, active, presets = EditModeLayouts()
+    if not list then return "wait" end
+    for i, l in ipairs(list) do
+        if type(l) == "table" and l.layoutName == name then
+            local index = i + presets
+            if index == active then return "on" end
+            if not (C_EditMode and C_EditMode.SetActiveLayout) then return "failed" end
+            local ok = pcall(C_EditMode.SetActiveLayout, index)
+            return ok and "on" or "failed"
+        end
+    end
+    -- Blizzard's own presets aren't in C_EditMode's list
+    if presets > 0 and C_EditMode and C_EditMode.SetActiveLayout then
+        for i, preset in ipairs({ LAYOUT_STYLE_MODERN or "Modern", LAYOUT_STYLE_CLASSIC or "Classic" }) do
+            if name == preset and i <= presets then
+                if i == active then return "on" end
+                return pcall(C_EditMode.SetActiveLayout, i) and "on" or "failed"
+            end
+        end
+    end
+    return "missing"
 end
 
 local function SaveEditModeExport()
@@ -1256,6 +1317,58 @@ local function SaveEditModeExport()
     local W, H = Screen()
     if W then hubDB.screen = { math.floor(W * 100 + 0.5) / 100, math.floor(H * 100 + 0.5) / 100 } end
 end
+
+GetLastLayout = function() return lastLayout end
+
+-- Copy Settings: put the source's layout in use (bar sizes, which bars show,
+-- the bag bar, and where things sit), then let the bars, chat and meter
+-- settle on it. Waits out combat and a game that hasn't loaded its layouts;
+-- if the account doesn't have that layout, its text opens to import.
+local layoutWaiting     -- { name, text, who, tries } while waiting
+UseLayoutFrom = function(name, text, who)
+    layoutWaiting = nil
+    local result = UseEditModeLayout(name)
+    if result == "on" then
+        print(PREFIX .. 'Edit Mode layout "' .. name .. '" from ' .. who .. " is in use (bar sizes and places).")
+        local function Settle()
+            if AetherBars_Reapply then pcall(AetherBars_Reapply) end
+            TakeSnapshot()
+        end
+        if C_Timer then C_Timer.After(1, Settle); C_Timer.After(3, Settle) else Settle() end
+        return
+    end
+    if result == "wait" then
+        layoutWaiting = { name = name, text = text, who = who }
+        return
+    end
+    if type(text) == "string" and text ~= "" and ShowEditModeText then
+        ShowEditModeText("Edit Mode layout from " .. who, text,
+            "This account doesn't have that layout, so import it by hand. " .. EDIT_MODE_HOW)
+    elseif type(name) == "string" and name ~= "" then
+        print(PREFIX .. 'couldn\'t switch to the Edit Mode layout "' .. name .. '" from ' .. who ..
+            ". Pick it in Esc > Edit Mode > Layout.")
+    else
+        print(PREFIX .. "no Edit Mode layout in " .. who .. ", so the bars keep this character's layout.")
+    end
+end
+
+-- A waiting layout switch: try again (combat ended, or layouts arrived).
+local function RetryLayout()
+    local w = layoutWaiting
+    if not w then return end
+    if InCombatLockdown and InCombatLockdown() then return end
+    w.tries = (w.tries or 0) + 1
+    if w.tries > 5 then
+        layoutWaiting = nil
+        print(PREFIX .. 'couldn\'t switch to the Edit Mode layout "' .. tostring(w.name) .. '" from ' .. w.who ..
+            ". Pick it in Esc > Edit Mode > Layout.")
+        return
+    end
+    local tries = w.tries
+    UseLayoutFrom(w.name, w.text, w.who)
+    if layoutWaiting then layoutWaiting.tries = tries end
+end
+AetherHub_RetryLayout = RetryLayout
 
 local editModeBox
 function ShowEditModeText(title, text, how)
@@ -3090,6 +3203,7 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_LOGOUT")
 pcall(events.RegisterEvent, events, "SKILL_LINES_CHANGED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")   -- key bindings that waited for combat to end
+pcall(events.RegisterEvent, events, "EDIT_MODE_LAYOUTS_UPDATED")   -- layouts loaded or changed
 
 events:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" then
@@ -3127,6 +3241,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
             print(PREFIX .. "key bindings copied (combat ended).")
             TakeSnapshot()
         end
+        AetherHub_RetryLayout()
+    elseif event == "EDIT_MODE_LAYOUTS_UPDATED" then
+        pcall(ActiveEditModeExport)     -- remember the layout in use
+        if C_Timer then C_Timer.After(0.5, AetherHub_RetryLayout) else AetherHub_RetryLayout() end
     elseif event == "SKILL_LINES_CHANGED" then
         profDirty = true
         CheckSoon(1)

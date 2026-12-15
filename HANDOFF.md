@@ -144,7 +144,7 @@ non-zero OR prints a line starting with FAIL:
 
     for t in *_test.py; do if ! python3 $t >/tmp/o 2>&1 || grep -q "^FAIL" /tmp/o; then echo FAIL $t; fi; done
 
-Dec 12 20:15: 134/134 pass.
+Dec 15: 146/146 pass.
 
 ## Notes between agents
 
@@ -246,10 +246,39 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 19:05, Ledger 1.27.8)
+## Where things stand (Dec 15 ~05:00, Hub 1.45.0, Bars 1.18.0)
 
-Installed = main: Ledger 1.27.8 (Claude, Dec 14 19:05), Hub 1.44.0,
-Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 145/145 pass.
+Installed = main: Hub 1.45.0, Bars 1.18.0 (Claude, Dec 15), Ledger
+1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
+
+RELEASED Dec 15 (user "go"): Hub 1.45.0 + Bars 1.18.0, branch
+claude/copy-editmode (merged; stale). User's video (04:37): Copy Settings
+Roast -> Sauce (level 1) left Sauce on Blizzard's default Edit Mode
+layout: one bar row, bigger buttons, small bag bar, XP bar, chat, and
+meter out of place; the promised import box never opened. Found:
+- Roast's snapshot had NO editMode (no snapshot since Nov 30 had one, and
+  no AetherHubDB.editModeExport): ActiveEditModeExport returned nil at
+  logout. Cause not proven (preset count guess or the game not answering
+  at logout); WTF caches show 2 custom layouts, Roast on layout 3/4 by
+  spec, Sauce on none (-1).
+- Custom layouts are ACCOUNT-wide, so nothing needs importing: Copy now
+  switches to the source layout BY NAME with C_EditMode.SetActiveLayout
+  (out of combat; waits for EDIT_MODE_LAYOUTS_UPDATED / combat end, 5
+  tries). Index from EditModeManagerFrame.layoutInfo (presets included)
+  when present, else C_EditMode list + presets. The import box opens only
+  for a layout this account lacks. Snapshots keep editModeName; a failed
+  logout read falls back to this session's last good read, then the old
+  snapshot's.
+- Bars 1.18.0: EDIT_MODE_LAYOUTS_UPDATED -> AetherBars_Reapply (ApplyAll,
+  ApplyAlign, MatchSizes, MatchUtilitySizes, LayoutTrims; skipped while
+  Edit Mode is open, waits in combat). Chat and meter follow the panels.
+- COPY no longer copies AetherBars alignUndo/alignXPUndo (per character).
+UNKNOWN until tested in game: whether SetActiveLayout takes effect at once
+on Forever, and the real cause of the empty export. Diagnostic asked of
+the user: /run local i=C_EditMode.GetLayouts() print(#i.layouts,
+i.activeLayout, i.layouts[1] and i.layouts[1].layoutName). Note: Roast's
+and Sauce's old snapshots have no layout name; Roast gets one at its next
+logout, so copying from Roast works after Roast logs in and out once.
 
 RELEASED Dec 14 19:05 (user "yep"): Ledger 1.27.8, from branch
 claude/combat-questlog (merged; stale). User's Aether error report
@@ -5811,3 +5840,4 @@ changes).
 - Ledger 1.27.6 (Dec 14 18:25, Claude): Forever's dungeons on the dungeon list (745 quests, 9 headings), the game's isElite read, only shift-click or a box tick pins a quest (old elite/dungeon pins cleared once). 144/144. Installed (6 files, CRLF; md5 = previous build before, = the zip after; the whole AddOns folder = AetherAddons.zip). First release with the zip rebuilt. Unknown until played: whether Forever sends isElite (if The Thandol Span still shows, /ledger tracker prints the tag); GLOBAL_MOUSE_DOWN in Forever (without it the old rule stays).
 - Ledger 1.27.7 (Dec 14 18:45, Claude): walk-to quests (no objectives) in a dungeon or elite area count as not done: off the tracker, in the counter (Thandol Span, Songblade Search). 145/145. Installed (4 files + README/Reference, CRLF; whole AddOns folder = AetherAddons.zip). Unknown until played: GetQuestObjectives returning {} for walk-to quests in Forever.
 - Ledger 1.27.8 (Dec 14 19:05, Claude): Ledger leaves the quest log alone in combat (no header open/close, no quest selection): fixes 'Blocked action ... AetherLedger: Button:SetPassThroughButtons()' (x138, Hillsbrad, Dec 14 03:56). 145/145. Installed (Ledger lua/Rewards/toc + README/Reference, CRLF; AddOns = AetherAddons.zip). Unknown until played: the error stays gone with the map open on the continent in a fight.
+- Hub 1.45.0 + Bars 1.18.0 (Dec 15, Claude, user "go"): Copy Settings switches the new character to the source's Edit Mode layout by name (C_EditMode.SetActiveLayout; layouts are account-wide), import box only for a layout the account lacks; snapshots keep editModeName with a fallback when the logout read fails; Bars re-applies align/sizes/panels on EDIT_MODE_LAYOUTS_UPDATED; alignUndo no longer copied. 146/146 (hub_copy_test extended, new bars_reapply_test). Unknown until played: SetActiveLayout on Forever; why the export was empty.
