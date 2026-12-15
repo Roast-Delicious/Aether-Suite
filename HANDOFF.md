@@ -264,8 +264,11 @@ action bars. User picked B3: AetherBars' trim on windows (square panel,
 blue lines + soft glow + inner line, gold L corners, all FADED the way the
 bars fade them, ~0.42 lines / 0.5 gold), square navy title strip INSET
 (user 09:02: full-strength inset, NO gold underline; mock/
-windows_header_depth.py 'inset' gold=False), close X = square navy box,
-blue edge, white x (as in the mocks), ONE shared close button for every
+windows_header_depth.py 'inset' gold=False), close X = square INSET navy box
+(darker at top, shadow top/left, light bottom/right) with a faint blue
+edge, centered in the strip, and the X itself CUT IN in lighter gold (user
+09:14: mock/windows_close_inset.py 'groove_gold_lt': base (205,145,20),
+darker top row, lit bottom edge; offered brighten on hover), ONE shared close button for every
 window (user 09:02: Pack's differs: AetherPack uses AetherButton text "x",
 18x18, main + bag windows, AetherPack.lua ~1671 and ~2387), no chevrons, square slots/buttons/tabs (slots like empty
 bar buttons), round portrait crest kept. Body stays SOLID (opaque windows
