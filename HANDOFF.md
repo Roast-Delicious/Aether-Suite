@@ -128,6 +128,10 @@ opening the next session. Never with a build.
   values; boolean tests on them error). Aura rows use Blizzard's
   AuraContainer (CustomAuraContainerTemplate). IsMouseOver on those can
   return a secret boolean.
+- Quest tags (checked Dec 14 18:40, /ledger tracker): Forever's
+  C_QuestLog.GetQuestTagInfo works: tagID 1 "Elite", 81 "Dungeon". Quests
+  with no objectives ("find X") are IsComplete from the moment you take
+  them.
 - Pet happiness: C_PetInfo.GetPetHappiness().
 - Texture:SetRotation: positive = counter-clockwise.
 - TGA art: white with alpha, bottom-left origin (tools/gen_round_art.py
@@ -242,10 +246,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 18:25, Ledger 1.27.6)
+## Where things stand (Dec 14 18:55, Ledger 1.27.7 queued)
 
 Installed = main: Ledger 1.27.6 (Claude, Dec 14 18:25), Hub 1.44.0,
 Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 144/144 pass.
+
+QUEUED, NOT BUILT (waiting for the user's go): Ledger 1.27.7 on branch
+claude/talk-quests (pushed, not merged). The user's /ledger tracker
+(18:40, Roast 30 in Stormwind) showed both quests "tracked ... ready" with
+tag 1/Elite and 81/Dungeon: the tags always worked, 1.27.6's isElite read
+wasn't the cause (harmless, kept). The Thandol Span 631 and Songblade
+Search 95772 are "find someone" quests with NO objectives, so the game
+calls them complete from the start, and the tracker keeps finished quests
+(want: q.complete and Fits(here); the elsewhere list) past the group rule.
+Fix: TalkOnly(q) = complete with no objectives (GetQuestObjectives, else
+GetNumQuestLeaderBoards); Done(q) = complete and not TalkOnly. Hideable,
+the counter and the solo list use Done; the ready-here and elsewhere
+lists skip Hideable quests. A dungeon quest with objectives done (e.g.
+Save Techbot's Brain) still shows ready; pins and the counter click still
+show them. Test: tracker_talkonly_test.py. 145/145.
 
 RELEASED Dec 14 18:24 (user "gooo"): Ledger 1.27.6, from branch
 claude/forever-dungeons (its release commit replayed on main; the branch

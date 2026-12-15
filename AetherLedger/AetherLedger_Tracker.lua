@@ -434,6 +434,27 @@ local function SoloDungeon(q)
     local name = DungeonOf(q)
     if name and Soloable(name) then return name end
 end
+-- A quest with nothing to do but find someone ("Look for Daewyn in
+-- Whelgar's Excavation Site"): the game calls it complete from the start,
+-- but the hand-in IS the trip. Dec 14 18:40 (/ledger tracker): Songblade
+-- Search and The Thandol Span showed "ready" and so stayed on the tracker
+-- past the elite/dungeon rule, though both are handed in inside the
+-- dungeon or the elite area.
+local function TalkOnly(q)
+    if not q.complete then return false end
+    if Q and Q.GetQuestObjectives then
+        local ok, list = pcall(Q.GetQuestObjectives, q.id)
+        if ok and type(list) == "table" then return #list == 0 end
+    end
+    if GetNumQuestLeaderBoards and q.index then
+        local ok, n = pcall(GetNumQuestLeaderBoards, q.index)
+        if ok and type(n) == "number" then return n == 0 end
+    end
+    return false
+end
+-- Finished for real: objectives done (a quest you only have to walk to
+-- doesn't count, see TalkOnly).
+local function Done(q) return q.complete and not TalkOnly(q) end
 local function GroupKind(q)
     if IsDungeon(q) then
         if SoloDungeon(q) then return nil end
@@ -532,7 +553,7 @@ local function Apply()
         return set[home]
     end
     local function Hideable(q)
-        return not showGroup and not q.complete and GroupKind(q) ~= nil and not ClassOrProfession(q)
+        return not showGroup and not Done(q) and GroupKind(q) ~= nil and not ClassOrProfession(q)
             and not manual.keep[q.id] and not manual.fresh[q.id]
     end
     local count = 0
@@ -600,7 +621,7 @@ local function Apply()
     local want = {}
     for _, q in ipairs(quests) do
         if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or ClassOrProfession(q)
-            or (Fits(q, focus) and not Hideable(q)) or (q.complete and Fits(q, here))) then
+            or (Fits(q, focus) and not Hideable(q)) or (q.complete and Fits(q, here) and not Hideable(q))) then
             want[#want + 1] = q
         end
     end
@@ -619,7 +640,7 @@ local function Apply()
             if manual.hide[q.id] then zoneTotal.hidden = zoneTotal.hidden + 1 end
         end
         local kind = GroupKind(q)
-        if kind and not q.complete and not manual.hide[q.id] and not ClassOrProfession(q)
+        if kind and not Done(q) and not manual.hide[q.id] and not ClassOrProfession(q)
                 and not manual.keep[q.id] and not manual.fresh[q.id]
                 and (not home or focus[home] or here[home]) then
             local list = groupHidden[kind]
@@ -629,7 +650,7 @@ local function Apply()
     -- Dungeon quests you can solo now, by dungeon (the tag and the notice).
     soloOf, soloQuests = {}, {}
     for _, q in ipairs(quests) do
-        local d = not q.complete and SoloDungeon(q)   -- finished ones are on the tracker anyway (ready)
+        local d = not Done(q) and SoloDungeon(q)   -- finished ones are on the tracker anyway (ready)
         if d then
             soloOf[q.id] = d
             local list = soloQuests[d] or {}
@@ -651,7 +672,7 @@ local function Apply()
     for _, q in ipairs(want) do inWant[q.id] = true end
     for k in pairs(elsewhereZone) do elsewhereZone[k] = nil end
     for _, q in ipairs(quests) do
-        if q.complete and not inWant[q.id] and not manual.hide[q.id] then
+        if q.complete and not inWant[q.id] and not manual.hide[q.id] and not Hideable(q) then
             local turnIn = TurnInOf(q)
             if turnIn and not here[turnIn] then
                 elsewhere[#elsewhere + 1] = q
