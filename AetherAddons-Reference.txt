@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (11:31)
+Last updated: December 15, 2026 (14:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1301,7 +1301,9 @@ AetherFrames - player, pet, target and party frames            /af
     addons in a fight, the glow simply stays off.
   - Portraits: live 3D models on a soft glow in Aether blue, brightest
     in the middle and fading to navy at the gold ring, so dark pets and
-    targets (a black wolf, say) stand out. Your pet's camera sits a bit
+    targets (a black wolf, say) stand out. With a live model the gold
+    ring sits a little closer in, hugging the face, so the model's
+    square corners never show (a ghost's glow, a warlock's pet). Your pet's camera sits a bit
     farther back so more of the glow shows. Where the game won't give a
     model (a unit out of sight, some units in dungeons and raids, or an
     offline party member, shown in gray), the frame uses the game's
@@ -1407,7 +1409,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     the bars' thin blue lines and small gold corners, faded like the bars.
     The window itself stays solid, with a faint mist floating through it
     right to left. Text sits on soft-edged panes, so the mist goes around
-    it, not behind it.
+    it, not behind it, quest and gossip pages included.
     The title bar is pressed in. Square navy buttons and tabs, gold
     checks, and Aether gold in place of Blizzard's yellow text. Aether's
     own windows (the Hub, the pack, the Ledger's windows, and the rest)

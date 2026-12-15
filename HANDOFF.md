@@ -254,19 +254,32 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~11:45, Hub 1.48.0, Skins 1.24.3)
+## Where things stand (Dec 15 ~14:45, Hub 1.48.1, Skins 1.24.4, Frames 1.18.3)
 
-Installed = main: Hub 1.48.0, Skins 1.24.3, ItemID 1.3.2, Chat 1.1.5, Pack 1.12.4,
-Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0 (Claude, Dec 15), Pathfinder
-1.20.4. Tests: 147/147.
+Installed = main: Hub 1.48.1, Skins 1.24.4, Frames 1.18.3, ItemID 1.3.2, Chat 1.1.5,
+Pack 1.12.4, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0 (Claude, Dec 15),
+Pathfinder 1.20.4. Tests: 147/147.
 
-QUEUED for the next build (waiting for go): branch claude/page-panes (Hub
-1.48.1, Skins 1.24.4). User 11:34 screenshot (gossip, Nadyia Maneweaver):
-the quest/gossip page was still a hard-edged box (Pass3 Page(): flat PAGE
-fill + blue Edge). Now Page() hides the flat page and puts
-AetherHub_SoftPane(par, 3,-3,-3,3, PAGE, area) over the inset (anchor
-offsets now honored by SoftPane). Also offered: Hub sidebar open to the
-mist (its old Backdrop with Blizzard's rounded tooltip border), mock first.
+RELEASED Dec 15 ~14:45 (user "go" 14:29): branch claude/portrait-ring
+(merged; stale), with claude/page-panes merged in.
+(1) 3D portrait square edges (user 14:12 "SQUARE FRAMES STILL VISIBLE IN
+CHARACTER PORTRAITS GHOST MODE, WARLOCK PET FRAMES"): the PlayerModel is a
+square of side S/sqrt2 (56.6 player/target, 41.0 pet) but crest{S}_rim's
+hole was ~32.5 / ~23.6 units, so the model's corners showed when the model
+fills its square (ghost glow). Look B (mock/portrait_square_frame.py): rim
+hole now S/sqrt2/2 - 1 (27.3 / 19.5), and in 3D mode f.crestGold (usual
+ring) hides and f.crestGold3d (crest{S}_gold3d, a 1-unit ring hugging the
+hole, box = model square) shows; Show2D / Placeholder swap back. The glow
+frame (portraitBack) is now the model's square too. Art: rim and gold3d
+from tools/gen_frame_art.py (other crest art there is byte-different in
+headers only; don't recopy it). Watch in game: the face is a bit smaller
+in 3D; the dark band between gold and blue is wider (user may want it
+lighter).
+(2) Quest/gossip pages as soft panes (was queued): Pass3 Page() hides the
+flat page and puts AetherHub_SoftPane(par, 3,-3,-3,3, PAGE, area) over the
+inset (anchor offsets now honored by SoftPane).
+Still offered, not asked: Hub sidebar open to the mist (its old Backdrop
+with Blizzard's rounded tooltip border), mock first.
 
 RELEASED Dec 15 ~11:45 (user "go ahead. let's try it" 11:29): branch
 claude/mist-flow-panes (merged; stale). Hub 1.48.0, Skins 1.24.3, ItemID
@@ -5952,3 +5965,4 @@ changes).
 - Hub 1.47.1, Skins 1.24.1, ItemID 1.3.1 (Dec 15 ~09:40, Claude, user "yes"): strip edge lines lifted above Blizzard panes (Character level bar); smaller window buttons moved in off the border; item details for any hovered item (loot, vendors, rewards, gear). 147/147. Installed.
 - Hub 1.47.2, Skins 1.24.2 (Dec 15 ~10:20, Claude, user "touching. go"): the inset title strip runs right up to the window border. 147/147. Installed.
 - Hub 1.48.0 etc. (Dec 15 ~11:45, Claude, user "go ahead. let's try it"): mist floats right to left (two layers, parallax, slow waves); soft-edged reading panes behind text (Hub, ItemID, Chat copy, Ledger windows, Macros, Coords; Blizzard content insets). 147/147. Installed.
+- Hub 1.48.1, Skins 1.24.4, Frames 1.18.3 (Dec 15 ~14:45, Claude, user "go"): 3D portraits: tighter rim and the gold ring hugs the face, so the model's square never shows (ghosts, warlock pets); quest and gossip pages on soft-edged panes. 147/147. Installed.
