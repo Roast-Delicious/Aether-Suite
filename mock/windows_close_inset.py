@@ -15,13 +15,19 @@ def xbox(im, x, y, s, kind):
         d.line([x, y, x + s, y], fill=(0, 0, 0, 210)); d.line([x, y, x, y + s], fill=(0, 0, 0, 170))
         d.line([x + 1, y + 1, x + s - 1, y + 1], fill=(0, 0, 0, 90))
         d.line([x, y + s, x + s, y + s], fill=(110, 160, 220, 120)); d.line([x + s, y, x + s, y + s], fill=(110, 160, 220, 90))
-        if kind in ('inset_blue', 'engraved', 'engraved_dim'):
+        if kind in ('inset_blue', 'engraved', 'engraved_dim') or kind.startswith('groove_'):
             d.rectangle([x - 1, y - 1, x + s + 1, y + s + 1], outline=BLUE + (150,))
     k = 6; cx, cy = x + s / 2, y + s / 2          # dead center of the box
     def X(dx, dy, c, w=2):
         d.line([cx - k + dx, cy - k + dy, cx + k + dx, cy + k + dy], fill=c, width=w)
         d.line([cx - k + dx, cy + k + dy, cx + k + dx, cy - k + dy], fill=c, width=w)
-    if kind.startswith('engraved'):              # the X cut into the box: darker than the box,
+    if kind.startswith('groove_'):               # a lit groove: darker along the top of each
+        base = {'groove_gold': (150, 104, 10), 'groove_gold_lt': (205, 145, 20),          # stroke, lighter
+                'groove_blue': (40, 100, 170), 'groove_blue_lt': (70, 150, 235)}[kind]    # along the bottom
+        dark = tuple(int(c * 0.35) for c in base); lite = tuple(min(255, int(c * 1.25 + 40)) for c in base)
+        X(0, -1, dark + (255,)); X(0, 1, lite + (200,), 1); X(0, 0, base + (255,), 2)
+        X(0, -1, dark + (200,), 1)
+    elif kind.startswith('engraved'):              # the X cut into the box: darker than the box,
         X(0, 1, (120, 170, 230, 170) if kind == 'engraved' else (150, 190, 240, 200))   # light catching its lower edge
         X(0, 0, (2, 6, 14, 255) if kind == 'engraved' else (34, 50, 78, 255))
     else: X(0, 0, WHITE)
@@ -40,6 +46,15 @@ def head(kind, t1, t2):
     return caption(big, t1, t2)
 
 import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'v3':
+    ps = [head('groove_gold', "Gold, deeper", "A gold X cut in: darker along the\ntop of each stroke, lit along the bottom"),
+          head('groove_gold_lt', "Gold, lighter", "Brighter gold, the same cut"),
+          head('groove_blue', "Blue, deeper", "The Aether blue, cut in"),
+          head('groove_blue_lt', "Blue, lighter", "Brighter blue, the same cut")]
+    pw, ph = ps[0].width, ps[0].height
+    out = Image.new('RGBA', (pw * 2 + 30, ph * 2 + 30), (10, 11, 14, 255))
+    for i, p in enumerate(ps): out.alpha_composite(p, (10 + (i % 2) * (pw + 10), 10 + (i // 2) * (ph + 10)))
+    out.convert('RGB').save('/home/claude/mk/windows_close_colors.png'); print(out.size); sys.exit()
 if len(sys.argv) > 1:
     ps = [head('inset_blue', "Inset box, plain X", "As shown before"),
           head('engraved', "X cut in, dark", "The X is darker than the box, with\nlight catching the lower edge"),
