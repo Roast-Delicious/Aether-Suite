@@ -254,31 +254,39 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~05:55, Hub 1.46.0, Bars 1.18.0)
+## Where things stand (Dec 15 ~09:50, Hub 1.47.0, Skins 1.24.0)
 
-Installed = main: Hub 1.46.0, Bars 1.18.0 (Claude, Dec 15), Ledger
-1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
+Installed = main: Hub 1.47.0, Skins 1.24.0, Chat 1.1.4, Pack 1.12.4,
+Ledger 1.27.9, Macros 1.1.1, Bars 1.18.0 (Claude, Dec 15), Pathfinder
+1.20.4, Coords 1.9.2. Tests: 147/147.
 
-DESIGN PICKED, NOT BUILT (Dec 15 08:12-08:20): windows should match the
-action bars. User picked B3: AetherBars' trim on windows (square panel,
-blue lines + soft glow + inner line, gold L corners, all FADED the way the
-bars fade them, ~0.42 lines / 0.5 gold), square navy title strip INSET
-(user 09:02: full-strength inset, NO gold underline; mock/
-windows_header_depth.py 'inset' gold=False), close X = square INSET navy box
-(darker at top, shadow top/left, light bottom/right) with a faint blue
-edge, centered in the strip, and the X itself CUT IN in lighter gold (user
-09:14: mock/windows_close_inset.py 'groove_gold_lt': base (205,145,20),
-darker top row, lit bottom edge; offered brighten on hover), ONE shared close button for every
-window (user 09:02: Pack's differs: AetherPack uses AetherButton text "x",
-18x18, main + bag windows, AetherPack.lua ~1671 and ~2387), no chevrons, square slots/buttons/tabs (slots like empty
-bar buttons), round portrait crest kept. Body stays SOLID (opaque windows
-must stay opaque) with a faint cool mist drifting through it: two layers
-of one shared tileable texture slid by texcoords, one shared ~20/s timer,
-only while an Aether-skinned window is open. Hub setting Mist: Off /
-Still / Drifting, default Drifting. User: stay light on performance.
-Mocks: mock/windows_bar_trim.py, windows_wispy.py (B3 = 'mist'),
-windows_mist_anim.py, windows_b3_char_vendor.py. Waiting for the user's go
-to build (AetherSkins_Windows + Pass2/3 + Pack/Hub windows).
+RELEASED Dec 15 ~09:50 (user "go" 09:14): the B3 window look. Hub 1.47.0,
+Skins 1.24.0, Chat 1.1.4, Pack 1.12.4, Ledger 1.27.9, Macros 1.1.1, branch
+claude/b3-windows (merged; stale). User picked it 08:12-09:14 (mocks
+mock/windows_bar_trim.py, windows_wispy.py 'mist', windows_mist_anim.py,
+windows_b3_char_vendor.py, windows_header_depth.py 'inset' no gold line,
+windows_close_inset.py 'groove_gold_lt'). ONE implementation in AetherHub
+(section "THE AETHER WINDOW LOOK"): AetherHub_B3Trim (bars' trim faded:
+line 0.42, inner 0.13, halo 0.05, gold L corners 0.5, sized in whole pixels
+like the bars), AetherHub_B3Strip (inset strip, gradient + shadow/light
+lines, NO gold underline), AetherHub_AddMist (two layers of one tileable
+win_mist.tga, REPEAT wrap, texcoords slid by ONE shared OnUpdate driver
+throttled to 0.05 s, runs only while a mist window is visible;
+AetherHubDB.mist drift(default)/still/off, Hub > Window Look > "Mist in the
+windows"), AetherHub_B3Button (inset box, faint blue rim, gold cut-in
+symbol win_x/max/min_gold(+_hot) from tools/gen_b3_art.py; hover lights it),
+AetherHub_CloseButton (the ONE close button, centered in the strip; Chat,
+Pack x2, Ledger tracker/travel, Macros, Hub use it; Ledger solo card uses
+the button look; Hub waypoint-row "x" is a remove button, left alone).
+AetherDecorate (every Aether window) and AetherSkins Frame()/Close()/Coin()
+use them. Opaque windows (alpha >= 0.9) are forced to 1 and get mist;
+see-through ones (the meter) stay see-through, no mist. Square everywhere:
+Hub RoundShape and Skins RoundPieces draw squares (SQUARE = true). No
+chevrons on windows (aetherChevrons = {} and W.chev[f] = {} kept as
+markers). Tooltips still rounded (not part of this). Tests 147/147 (new
+hub_b3_look_test; skins tests load the Hub's B3 chunk). UNKNOWN until seen
+in game: mist strength/scale (B3.MIST_A 0.75, TILE 300), the strip
+gradient, SetTexture wrap "REPEAT" on Forever.
 
 RELEASED Dec 15 05:55 (user "yes"): Hub 1.46.0, branch claude/roast-defaults
 (merged; stale). Aether defaults for new installs are now Roast's setup
@@ -5888,3 +5896,4 @@ changes).
 - Hub 1.45.0 + Bars 1.18.0 (Dec 15, Claude, user "go"): Copy Settings switches the new character to the source's Edit Mode layout by name (C_EditMode.SetActiveLayout; layouts are account-wide), import box only for a layout the account lacks; snapshots keep editModeName with a fallback when the logout read fails; Bars re-applies align/sizes/panels on EDIT_MODE_LAYOUTS_UPDATED; alignUndo no longer copied. 146/146 (hub_copy_test extended, new bars_reapply_test). Unknown until played: SetActiveLayout on Forever; why the export was empty.
 - Hub 1.45.1 (Dec 15 05:25, Claude, user "yes"): Copy Settings also copies AetherBars heldBars (pet/stance bar spots while hidden), so a new character with no pet keeps full-height chat and meter. 146/146. Installed. Confirmed in game by the user (05:23, "looks good").
 - Hub 1.46.0 (Dec 15 05:55, Claude, user "yes"): defaults for new installs from Roast's snapshot incl. its Edit Mode layout (first-run popup); generator fills editMode/editModeName; personal lists (Pack locked, fishSpots, statWeights) left out. 146/146. Installed.
+- B3 window look (Dec 15 ~09:50, Claude, user "go"): Hub 1.47.0, Skins 1.24.0, Chat 1.1.4, Pack 1.12.4, Ledger 1.27.9, Macros 1.1.1. Every window gets the action bars' faded trim, solid body with drifting mist (Hub setting Off/Still/Drifting), inset title strip without gold line, no chevrons, square widgets, one inset close button with a gold cut-in X. 147/147. Installed.

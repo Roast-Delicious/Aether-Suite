@@ -29,6 +29,10 @@ local AetherButton = (AetherHub_Internal and AetherHub_Internal.AetherButton) or
     local b = CreateFrame("Button", name, parent, "UIPanelButtonTemplate"); b:SetSize(100, 22); return b
 end
 local AetherDecorate = AetherHub_Decorate or function() end
+local AetherCloseButton = AetherHub_CloseButton or function(p)   -- the one Aether close button (AetherHub)
+    local b = CreateFrame("Button", nil, p); b:SetSize(18, 18); b:SetPoint("TOPRIGHT", p, "TOPRIGHT", -6, -6)
+    b:SetScript("OnClick", function() p:Hide() end); return b
+end
 
 -- ==========================================
 -- YOUR SPELLS
@@ -316,8 +320,7 @@ local function BuildPicker(mf)
     end
     AetherDecorate(f, 28)
     local title = Font(f, "AetherFontNormal"); title:SetPoint("TOP", 0, -8); title:SetText("New From Spell")
-    local close = AetherButton(f, nil, true); close:SetSize(18, 18); close:SetText("x")
-    close:SetPoint("TOPRIGHT", -6, -5); close:SetScript("OnClick", function() f:Hide() end)
+    local close = AetherCloseButton(f)   -- the one Aether close button (Dec 15)
 
     f.spells, f.filtered, f.offset, f.recipe = {}, {}, 0, "plain"
 

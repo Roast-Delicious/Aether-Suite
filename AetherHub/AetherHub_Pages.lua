@@ -1351,6 +1351,16 @@ end
 -- ----- Window Look -----
 BUILDERS.Look = function(p)
     local function db() return AetherSkinsDB or {} end
+    -- the mist in every window's body (B3, user Dec 15 08:18-08:20)
+    AddBand(p, "Every window")
+    AddChoice(p, "Mist in the windows",
+        { { "drift", "Drifting" }, { "still", "Still" }, { "off", "Off" } },
+        function() return AetherHub_MistMode and AetherHub_MistMode() or "drift" end,
+        function(v)
+            HubDB().mist = (v ~= "drift") and v or nil
+            if AetherHub_MistApply then AetherHub_MistApply() end
+        end,
+        "A faint cool haze in every solid window, Aether's and Blizzard's. Drifting: it moves very slowly, only while a window is open. Still: the same haze, holding still. Off: plain dark windows.")
     AddBand(p, "Blizzard's windows", "AetherSkins")
     if Need(p, "AetherSkins") then
         AddCheck(p, "Restyle Blizzard's windows (needs a reload)",
@@ -1429,9 +1439,10 @@ BUILDERS.Look = function(p)
                 "Navy tooltips with a blue edge, and a gold name for people and creatures (foes stay red).")
         end
     end
-    AddDefaults(p, "Windows & Minimap", { "AetherSkins" }, { "minimapHidden", "minimapAngle" }, function()
+    AddDefaults(p, "Windows & Minimap", { "AetherSkins" }, { "minimapHidden", "minimapAngle", "mist" }, function()
         if IsLoaded("AetherSkins") then Run("AETHERSKINS", "defaults") end
         HubDB().minimapHidden = nil; UpdateMinimapButton()
+        HubDB().mist = nil; if AetherHub_MistApply then AetherHub_MistApply() end
     end)
 end
 

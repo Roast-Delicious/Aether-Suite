@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (05:53)
+Last updated: December 15, 2026 (09:22)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -134,6 +134,8 @@ AETHERHUB, TAB BY TAB
       More options: hover delay. Your key stats are on Your Character.
 
   Windows & Minimap
+    Mist in the windows: Drifting (the default), Still, or Off. The mist
+      moves only while a window is open.
     Blizzard's windows: restyle them, Reset Window Sizes....
     Minimap: restyle it, animate new mail, mail reminder glow, the
       AetherHub button, and "Animate Bobby" (Bobby, the Aether mascot, a
@@ -1400,8 +1402,13 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
 
   Windows (Character, Reputation, Friends, Talents, the spellbook, the
   world map, vendors, Group Finder and every other standard window):
-  - The Aether frame, navy buttons and tabs, gold checks, and Aether gold
-    in place of Blizzard's yellow text.
+  - The Aether frame: the action bars' look on every window. Square, with
+    the bars' thin blue lines and small gold corners, faded like the bars.
+    The window itself stays solid, with a faint mist drifting through it.
+    The title bar is pressed in. Square navy buttons and tabs, gold
+    checks, and Aether gold in place of Blizzard's yellow text. Aether's
+    own windows (the Hub, the pack, the Ledger's windows, and the rest)
+    look the same.
   - List windows have a small blue grip in the bottom-right corner: drag
     it to make the window bigger and see more (it's remembered); the
     text never gets bigger. Right-click the grip for the normal size.
@@ -1427,8 +1434,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     points or learnable now, gray for locked.
   - Vendors: flat repair, guild repair and sell junk buttons. When there's
     nothing to repair or sell, their tooltips say so.
-  - Close, maximize and minimize are round navy coins that turn gold under
-    the mouse.
+  - Close, maximize and minimize are pressed-in navy boxes with the symbol
+    cut in in gold; it lights up under the mouse. Every window, Aether's
+    and Blizzard's, has the same close button.
   - Blizzard's own art is only faded out, never removed or moved, so every
     window works as usual. A window opened in combat gets the look right
     after the fight.

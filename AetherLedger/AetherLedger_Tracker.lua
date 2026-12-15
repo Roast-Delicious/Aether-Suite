@@ -49,6 +49,10 @@ end
 -- brackets, a title strip with a gold underline, and a small gold gem at the
 -- top center. Plain colored textures only. titleHeight 0 = no title strip.
 local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether window frame (AetherHub)
+local AetherCloseButton = AetherHub_CloseButton or function(p)   -- the one Aether close button (AetherHub)
+    local b = CreateFrame("Button", nil, p); b:SetSize(18, 18); b:SetPoint("TOPRIGHT", p, "TOPRIGHT", -6, -6)
+    b:SetScript("OnClick", function() p:Hide() end); return b
+end
 
 local Q = C_QuestLog or {}
 local MODERN = Q.GetInfo and Q.AddQuestWatch and Q.RemoveQuestWatch and true or false
@@ -1053,11 +1057,7 @@ local function BuildWindow()
     local title = win:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText("|cff4da6ffAetherLedger|r  quest log cleanup")
-    local close = AetherButton(win, nil, true)
-    close:SetSize(18, 18)
-    close:SetText("x")
-    close:SetPoint("TOPRIGHT", -6, -6)
-    close:SetScript("OnClick", function() win:Hide() end)
+    local close = AetherCloseButton(win)   -- the one Aether close button (Dec 15)
     win.intro = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     win.intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     win.intro:SetPoint("RIGHT", win, "RIGHT", -12, 0)

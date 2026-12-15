@@ -240,7 +240,7 @@ expect("plain (white) item: silver frame", round(gear_edge(), 2), 0.8)
 expect("empty vendor tile: navy tile hidden", E('(function() for _, r in ipairs(MI2.regs) do if r.vc and r.vc[3] == NAVYZ then end end; local n = 0; for _, r in ipairs(MI2.regs) do if r.shown == false then n = n + 1 end end; return n >= 5 end)()'), True)
 L.execute('MI2.ItemButton:Show()')
 expect("item appears: tile shown", E('(function() for _, r in ipairs(MI2.regs) do if r.shown == false then return false end end; return true end)()'), True)
-expect("red close button on a page: faded, our coin (B2, Nov 30)", E('RCB.a.alpha == 0 and rawget(RCB, "aetherCoin") ~= nil and #RCB.aetherCoin.marks == 2'), True)
+expect("red close button on a page: faded, the B3 inset button with the gold X (Dec 15)", E('RCB.a.alpha == 0 and rawget(RCB, "aetherB3") ~= nil and RCB.aetherB3.kind == "x"'), True)
 expect("New Player Friendly disc clamped to the 64 size", E('(function() for _, r in ipairs(NPF.regs) do if r.texture and r.texture:find("disc_plain") then return r.w end end end)()'), 64 * 0.92)
 expect("scroll list registered for new rows", E('#SCROLLUTIL_CB'), 2)
 L.execute('NEWROW = kid(LIST.ScrollTarget, "Button"); NEWROW.bg1 = tex(NEWROW, "common-button-list-collapseExpand"); SCROLLUTIL_CB[1](nil, NEWROW)')
@@ -297,7 +297,7 @@ RINGR = 0
 for _, k in ipairs(NT.kids or {}) do for _, r in ipairs(k.regs or {}) do if r.texture and tostring(r.texture):find("btn_round4_line") then RINGR = RINGR + 1 end end end
 """)
 expect("open tab glow: hole = box minus 2 px a side", (E('GLW'), E('GLH')), (96, 90))
-expect("open tab: inner gold rings rounded (radius 4 corners)", E('RINGR'), 4)
+expect("open tab: inner gold rings square since B3 (no rounded corner art)", E('RINGR'), 0)
 L.execute('VB = kid(WIN, "Button", "MerchantRepairAllButton"); VB.Icon = tex(VB, "SpellIcon-256x256-RepairAll"); VG = kid(WIN, "Button", "MerchantGuildBankRepairButton"); VG.Icon = tex(VG, "SpellIcon-256x256-RepairAll"); AetherSkins_Windows.Contents(WIN)')
 L.execute('VB.enabled = false; VB.IsEnabled = function(s) return s.enabled end; VB.Disable = function(s) s.enabled = false end; VB.Enable = function(s) s.enabled = true end')
 expect("vendor: flat anvil on repair all, shield on guild repair", (has_tex('VB', 'btn_repairall'), has_tex('VG', 'btn_guild'), E('VB.Icon.alpha'), E('VB.Icon.atlas')), (True, True, 0, "SpellIcon-256x256-RepairAll"))
@@ -509,16 +509,14 @@ L.execute('HT:SetTextColor("P", 0.18, 0.12, 0.06); HT:SetText("page 2")')
 expect("book page: still light after turning the page", E('HT.cols.P[1] > 0.5'), True)
 L.execute('HT:SetTextColor("H1", 1, 0.69, 0)')
 expect("book page: a gold heading stays gold", E('HT.cols.H1[2]'), 0.69)
-# window buttons as coins (Nov 30, look B2): gold symbol at rest; on hover the gold face shows and the symbol turns navy
+# window buttons (B3, Dec 15): inset navy box, gold symbol cut in; on hover the bright gold and a bright edge
 L.execute('CB = kid(WIN, "Button"); CB.hooks = {}; CB.HookScript = function(s, ev, fn) s.hooks[ev] = fn end; AetherSkins_Windows.H.Coin(CB, "max")')
-# Nov 30 16:04 (user error, Friends window): the coin faces were given the WHITE
-# file path as their color; the game's SetVertexColor errors on that
-expect("coin faces get a real color (numbers), untinted", (E('type(CB.aetherCoin.face.vc[1])'), E('CB.aetherCoin.face.vc[1]'), E('CB.aetherCoin.hot.vc[1]')), ("number", 1, 1))
-expect("coin: 4 gold bars for maximize, gold face hidden", (E('#CB.aetherCoin.marks'), E('CB.aetherCoin.marks[1].vc[1]'), E('CB.aetherCoin.hot.shown')), (4, 1, False))
+expect("maximize: gold max symbol, hover art hidden", (E('tostring(CB.aetherB3.sym.texture):find("win_max_gold") ~= nil'), E('CB.aetherB3.hot.shown')), (True, False))
+expect("colors are numbers (Nov 30 16:04 lesson)", E('type(CB.aetherB3.box.vc[1])'), "number")
 L.execute('CB.hooks.OnEnter()')
-expect("coin hover: gold face, navy symbol", (E('CB.aetherCoin.hot.shown'), E('CB.aetherCoin.marks[1].vc[1] < 0.1')), (True, True))
+expect("hover: bright gold, bright edge", (E('CB.aetherB3.hot.shown'), E('CB.aetherB3.sym.shown'), E('CB.aetherB3.rim[1].vc[4]')), (True, False, 1))
 L.execute('CB.hooks.OnLeave()')
-expect("coin: back to rest", (E('CB.aetherCoin.hot.shown'), E('CB.aetherCoin.marks[1].vc[1]')), (False, 1))
+expect("back to rest", (E('CB.aetherB3.hot.shown'), round(E('CB.aetherB3.rim[1].vc[4]'), 2)), (False, 0.59))
 # world map / quest log quest markers (Dec 1, user screenshot): the picked
 # (super-tracked) quest shows inverted colors, gold disc + navy ring and mark
 L.execute(r"""

@@ -14,7 +14,7 @@ flat_gold = [f for f, s in lua.items() if re.search(r'win_chev_gold|chev(58|80)_
 expect("no flat gold chevron art loaded anywhere: %s" % [os.path.relpath(f, BRAND) for f in flat_gold], not flat_gold)
 # window pattern: gold3d never rotated, white tint
 win = [f for f, s in lua.items() if 'chev3d_" .. ({ top = "up"' in s]
-expect("the one shared window frame (AetherHub) uses chev3d (%d)" % len(win), len(win) == 1)   # Nov 29: one copy, in AetherHub
+expect("windows have no chevrons since B3 (Dec 15) (%d)" % len(win), len(win) == 0)
 for f in win:
     s = lua[f]
     expect(os.path.relpath(f, BRAND) + ": gold not rotated, white tint",
