@@ -98,8 +98,48 @@ def label(img, s, y):
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
     d.text((CW - 14, 12), s, font=CAP, anchor='ra', fill=(255, 176, 0), stroke_width=3, stroke_fill=(0, 0, 0))
     return np.array(im).astype(np.float32)
+MID2 = CAP_TOP - LIFT - BH / 2           # B2 rides in the old strip's place: room to flare both ways
+def smoke_band(img, head, t, a):
+    """The dark wispy backdrop (user 15:54: "can B still have the dark wispy
+    background we tried before?"): smoky dark behind the whole cast, its edges
+    torn by drifting streaks, running a little ahead of the head."""
+    n = tex(UX, UY, 0.9, 5.0, 14, 1.5, t)
+    n3 = tex(UX, UY, 0.5, 2.2, 9, -2.0, t, FIRE_N)
+    half = 7.5 * (0.75 + 0.5 * n3)                      # torn top and bottom edges
+    prof = np.clip((half - np.abs(UY - MID2)) / 2.5, 0, 1)
+    ahead = UX - head
+    reach = 30 * (0.55 + 0.9 * n)
+    run = np.where(ahead <= 0, 1.0, np.clip(1 - ahead / reach, 0, 1) ** 1.2)
+    start = np.clip((UX - 22) / 10, 0, 1)
+    al = prof * run * start * (0.7 + 0.3 * n) * INSIDE
+    al = cv2.GaussianBlur(al.astype(np.float32), (0, 0), 0.5 * U)
+    return over(img, np.clip(al * 0.95, 0, 1) * a, np.array((6, 8, 14), np.float32))
+def comet_flare(img, head, t, school, a):
+    """B2: B's wisps on the dark backdrop, with flames that shoot up and down
+    off the bar (user 15:54: "let the flames shoot up and down a bit away from the bar")."""
+    global MID
+    keep = MID; MID = MID2
+    img = smoke_band(img, head, t, a)
+    pal = SCHOOLS[school]
+    n2 = tex(UX, UY, 1.3, 3.0, 18, 9, t, FIRE_N)
+    back = np.clip((UX - 30) / max(1, head - 30), 0, 1)
+    # flares: narrow licks that leave the bar up and down, flickering, tallest near the head
+    col_n = tex(UX, UX * 0, 0.8, 1, 4, 0, t, FIRE_N)       # one value per column, drifting
+    flick = tex(UX, UX * 0 + 7, 0.9, 1, -3, 0, t * 3.1, FIRE_N)
+    reach = 12 * np.clip(col_n * 3.2 - 1.25, 0, 1.3) * (0.3 + 0.7 * back ** 1.3) * (0.5 + 0.8 * flick)
+    up_dn = np.where(tex(UX, UX * 0 + 40, 0.7, 1, 6, 0, t, SMOKE) > 0.5, -1.0, 1.0)   # some up, some down
+    dy = (UY - MID2) * up_dn                                  # distance away from the bar on the flare's side
+    lick = ((dy < -1.5) & (-dy < 1.5 + reach) & (UX <= head)).astype(np.float32) * INSIDE
+    lick *= np.clip(1 - (-dy - 1.5) / np.maximum(reach, .01), 0, 1) ** 0.7
+    lick = cv2.GaussianBlur(lick, (0, 0), 0.75 * U) * 1.6
+    img = comet(img, head, t, school, a)
+    MID = keep
+    al = np.clip(lick, 0, 1) * a
+    img = glow_add(img, al, pal[2], 0.6, 2.0)
+    return over(img, al * 0.9, ramp(np.clip(0.35 + 0.45 * back + 0.3 * (n2 - 0.5), 0, 1), school))
 CW = 780
 DESIGNS = [('A: thin ribbon', ribbon, 6.0), ('B: wisps (no bar)', comet, 9.0), ('C: burning fuse', fuse, 3.0)]
+DESIGNS_B2 = [('B as it was', comet, 9.0), ('B + dark wisps + flares', comet_flare, 13.0)]
 def row(t, name, fn, h, school, spell, dur, chan, caption):
     s0 = 0.5; img = BG.copy(); loop = dur + 1.4
     tt = (t - s0) % loop if t >= s0 else -1
@@ -107,15 +147,19 @@ def row(t, name, fn, h, school, spell, dur, chan, caption):
         p = min(1, tt / dur); prog = 1 - p if chan else p
         a = min(1, tt / 0.2) * (1 if tt < dur else max(0, 1 - (tt - dur) / 0.4))
         head = X0 + (END - X0) * prog
-        img = wisp_shadow(img, head, t, h, a)
+        if fn is not comet_flare: img = wisp_shadow(img, head, t, h, a)
         img = fn(img, head, t, school, a)
         img = np.clip(img, 0, 255)
-        img = text2(img, spell, False, a)
-        if tt < dur: img = text2(img, '%.1f' % (dur - tt), True, a)
+        if fn is comet_flare:                 # text on the backdrop, like the first strip
+            img = text(img, fr, spell, False, (255, 255, 255), a)
+            if tt < dur: img = text(img, fr, '%.1f' % (dur - tt), True, (255, 255, 255), a)
+        else:
+            img = text2(img, spell, False, a)
+            if tt < dur: img = text2(img, '%.1f' % (dur - tt), True, a)
     return label(img[:, :CW], caption, 0)
 def frame_a(t):
     return np.vstack([row(t, n, f, h, 'physical', 'Aimed Shot', 3.0, False, n) for n, f, h in DESIGNS])
-SCH = [('frost', 'Frostbolt', 2.5, False), ('shadow', 'Drain Life', 5.0, True), ('nature', 'Scare Beast', 1.5, False)]
+SCH = [('frost', 'Frostbolt', 2.5, False), ('nature', 'Drain Life', 5.0, True), ('shadow', 'Drain Soul', 5.0, True)]
 def frame_b(t):
     return np.vstack([np.hstack([row(t, n, f, h, sc, sp, d, ch, '%s  ·  %s' % (n[:1], sp))[:, 210:] for sc, sp, d, ch in SCH]) for n, f, h in DESIGNS])
 def render(fn, out, secs):
@@ -124,6 +168,14 @@ def render(fn, out, secs):
                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(FPS * secs)): p.stdin.write(np.clip(fn(i / FPS), 0, 255).astype(np.uint8).tobytes())
     p.stdin.close(); p.wait()
+def frame_b2(t):
+    rows = [row(t, n, f, h, 'physical', 'Aimed Shot', 3.0, False, n) for n, f, h in DESIGNS_B2]
+    rows += [row(t, 'B2', comet_flare, 13.0, sc, sp, d, ch, 'B + flares  ·  %s' % sp) for sc, sp, d, ch in SCH]
+    return np.vstack(rows)
+if os.environ.get('B2'):
+    if os.environ.get('STILL'):
+        Image.fromarray(np.clip(frame_b2(2.0), 0, 255).astype(np.uint8)).save('/home/claude/mk/castbar_b2.png'); sys.exit()
+    render(frame_b2, '/home/claude/mk/castbar_b2.mp4', 8); sys.exit()
 if __name__ == '__main__':
     if len(sys.argv) > 2 or os.environ.get('STILL'):
         Image.fromarray(np.clip(frame_a(2.0), 0, 255).astype(np.uint8)).save('/home/claude/mk/castbar_wispy.png'); sys.exit()
