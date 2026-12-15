@@ -11,14 +11,17 @@ def frame(t, speed):
     globals()['SPEED'] = speed
     globals()['mist'] = make_mist(t)
     return window('mist')
+SPEEDS = [(1.0, "Now"), (1.25, "25% faster"), (2.0, "2x"), (3.0, "3x")]
 for i in range(FPS * SECS):
     t = i / FPS
-    a, b = frame(t, 1.0), frame(t, 1.25)
-    out = Image.new('RGB', (a.width * 2 + 30, a.height + 50), (10, 11, 14)); dr = ImageDraw.Draw(out)
-    out.paste(a.convert('RGB'), (10, 50)); out.paste(b.convert('RGB'), (a.width + 20, 50))
-    dr.text((20, 12), "Now", font=F(24, 'SemiBold'), fill=GOLD)
-    dr.text((a.width + 30, 12), "25% faster", font=F(24, 'SemiBold'), fill=GOLD)
+    fr = [frame(t, sp) for sp, _ in SPEEDS]
+    w, h = fr[0].width, fr[0].height
+    out = Image.new('RGB', (w * 2 + 30, (h + 50) * 2 + 10), (10, 11, 14)); dr = ImageDraw.Draw(out)
+    for k, (im, (sp, lab)) in enumerate(zip(fr, SPEEDS)):
+        x = 10 + (k % 2) * (w + 10); y = (k // 2) * (h + 60)
+        out.paste(im.convert('RGB'), (x, y + 50))
+        dr.text((x + 10, y + 12), lab, font=F(24, 'SemiBold'), fill=GOLD)
     out.save('%s/f%03d.png' % (d, i))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', d + '/f%03d.png', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
-                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '/home/claude/mk/mist_speed_compare.mp4'], check=True)
+                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '/home/claude/mk/mist_speeds.mp4'], check=True)
 print('ok')
