@@ -55,14 +55,15 @@ def ribbon(img, head, t, school, a):
 def comet(img, head, t, school, a):
     """B: no solid bar: streaky wisps that trail back toward the crest, brightest at the head."""
     pal = SCHOOLS[school]
-    n = tex(UX, UY, 0.45, 6.0, 30, 0.8, t)                # long horizontal streaks, flowing back
+    n = tex(UX, UY, 0.45, 2.2, 30, 0.8, t)                # long soft streaks, flowing back (wide, so they don't read as lines)
     n2 = tex(UX, UY, 1.3, 3.0, 18, 9, t, FIRE_N)
     wav = 1.0 * np.sin(UX * 0.12 - t * 5) + 0.6 * np.sin(UX * 0.31 + t * 3)
-    w = 3.2 * (0.6 + 0.8 * n2)
-    prof = np.exp(-((UY - MID - wav) / w) ** 2)
+    w = 3.6 * (0.6 + 0.8 * n2)
+    # flat-topped profile (no bright center line, user 16:00 "a line running through them")
+    prof = np.exp(-(np.abs((UY - MID - wav) / w)) ** 4) * (0.55 + 0.45 * n2)
     back = np.clip((UX - 30) / max(1, head - 30), 0, 1)   # 0 at the crest .. 1 at the head
-    al = prof * np.clip(0.2 + n * 2.4 - 0.5, 0, 1) * (0.35 + 0.65 * back ** 1.2) * (UX <= head + 2 * (n2 - 0.5) * 3) * INSIDE
-    hb = np.exp(-(((UX - head) / 4.0) ** 2 + ((UY - MID - wav) / 3.2) ** 2))   # the bright head
+    al = prof * np.clip(0.45 + n * 1.5 - 0.5, 0, 1) * (0.35 + 0.65 * back ** 1.2) * (UX <= head + 2 * (n2 - 0.5) * 3) * INSIDE
+    hb = np.exp(-(((UX - head) / 4.0) ** 2 + ((UY - MID - wav) / 4.0) ** 2))   # the bright head
     al = np.clip(al + hb, 0, 1) * a
     img = glow_add(img, al, pal[2], 1.0)
     heat = np.clip(0.35 + 0.5 * back + 0.4 * hb + 0.3 * (n - 0.5), 0, 1)
@@ -129,9 +130,9 @@ def comet_flare(img, head, t, school, a):
     reach = 12 * np.clip(col_n * 3.2 - 1.25, 0, 1.3) * (0.3 + 0.7 * back ** 1.3) * (0.5 + 0.8 * flick)
     up_dn = np.where(tex(UX, UX * 0 + 40, 0.7, 1, 6, 0, t, SMOKE) > 0.5, -1.0, 1.0)   # some up, some down
     dy = (UY - MID2) * up_dn                                  # distance away from the bar on the flare's side
-    lick = ((dy < -1.5) & (-dy < 1.5 + reach) & (UX <= head)).astype(np.float32) * INSIDE
-    lick *= np.clip(1 - (-dy - 1.5) / np.maximum(reach, .01), 0, 1) ** 0.7
-    lick = cv2.GaussianBlur(lick, (0, 0), 0.75 * U) * 1.6
+    lick = ((dy < 0) & (-dy < 2.5 + reach) & (UX <= head) & (reach > 0.5)).astype(np.float32) * INSIDE
+    lick *= np.clip(1 - (-dy - 2.5) / np.maximum(reach, .01), 0, 1) ** 0.7
+    lick = cv2.GaussianBlur(lick, (0, 0), 0.9 * U) * 1.5
     img = comet(img, head, t, school, a)
     MID = keep
     al = np.clip(lick, 0, 1) * a
