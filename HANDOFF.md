@@ -59,7 +59,8 @@ tests and art generators; `mock/` has the mockup scripts.
 - The repo is public and Aether is GPL-3.0 (LICENSE; user Dec 14 17:55:
   "I want full capabilities available to the users"). The data notices
   require the GPL for sharing anyway. Players get AetherAddons.zip from
-  the repo (release step 3).
+  the repo (release step 3). Not GitHub Releases (offered for download
+  counts, user Dec 14 18:20: "let's stick to zips").
 
 ## How a release goes (after the go)
 
