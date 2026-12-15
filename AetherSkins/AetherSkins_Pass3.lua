@@ -440,7 +440,8 @@ function P3.BelowTitle(o, t)
     o:SetPoint("TOP", win, "TOP", 0, -TITLE_LINE)
 end
 
--- The Aether page in place of the parchment, with a thin blue edge.
+-- The Aether page in place of the parchment: a soft-edged pane (Dec 15);
+-- without AetherHub's pane, a flat page with a thin blue edge.
 local pageEdge = weak()
 local function Page(t)
     local o = Ours(t, nil, { PAGE[1], PAGE[2], PAGE[3], 1 }, nil, nil, WHITE)   -- flat page (bg_tiers A)
@@ -454,6 +455,15 @@ local function Page(t)
         area = inset
         o:ClearAllPoints()
         o:SetPoint("TOPLEFT", inset, "TOPLEFT", 3, -3); o:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -3, 3)
+    end
+    -- Quest and gossip pages read on a soft-edged pane, the window's mist
+    -- around it (user Dec 15 11:34 screenshot: the gossip page was still a
+    -- hard-edged box): our flat page hides, the pane takes its place.
+    if not pageEdge[t] and par and AetherHub_SoftPane then
+        local d = (area == t) and 0 or 3
+        if o then o:SetAlpha(0) end
+        pageEdge[t] = AetherHub_SoftPane(par, d, -d, -d, d, { PAGE[1], PAGE[2], PAGE[3], 1 }, area)
+        return
     end
     if not pageEdge[t] and par then
         local f = CreateFrame("Frame", nil, par)

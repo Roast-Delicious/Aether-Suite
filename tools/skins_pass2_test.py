@@ -404,6 +404,10 @@ L.execute('''LCB = kid(WIN, "Button"); LCB.mid = tex(LCB, "Legacy-Challenge-Card
 LCB.bg = tex(LCB, "Legacy-Challenge-Cards-Disable"); AetherSkins_Windows.Contents(WIN)''')
 expect("legacy card: one blue edge, none on the hidden tiled pieces", E('(function() local n = 0; for _, k in ipairs(LCB.kids or {}) do if k.shown ~= false then n = n + 1 end end return n end)()'), 1)
 L.execute('''GF = kid(WIN, "Frame"); GF.Inset = kid(GF, "Frame"); GF.bg = tex(GF, "QuestBG-Parchment"); AetherSkins_Windows.Contents(WIN)''')
+expect("gossip page (Dec 15 11:34): a soft-edged pane over the inset, 3 in, the flat page hidden",
+       (E('(function() local n = 0 for _, r in ipairs(GF.regs) do if r.texture and tostring(r.texture):find("win_soft_corner") then n = n + 1 end end return n end)()'),
+        E('(function() for _, r in ipairs(GF.regs) do local p = r.points and r.points[1] if p and p[2] == GF.Inset and p[4] == 3 and p[5] == -3 and r.layer == "BACKGROUND" and r.sub == -5 then return true end end return false end)()')),
+       (4, True))
 expect("gossip page: our blue fills the inset, not just Blizzard's smaller parchment", E('(function() for _, r in ipairs(GF.regs) do if r.vc and math.abs(r.vc[1] - 10/255) < 0.01 then for _, p in ipairs(r.points or {}) do if p[2] == GF.Inset then return true end end end end return false end)()'), True)
 L.execute('''GFP = kid(WIN, "Frame"); GFP.WhoListingTab = kid(GFP, "Frame"); GFP.WhoListingTab.Icon = tex(GFP.WhoListingTab, nil, 8197123)
 GFP.BrowsingTab = kid(GFP, "Frame"); GFP.BrowsingTab.Icon = tex(GFP.BrowsingTab, nil, 8197095)
