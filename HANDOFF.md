@@ -56,6 +56,10 @@ tests and art generators; `mock/` has the mockup scripts.
   ends: the other agent picks up exactly where you left off.
 - All addon names start with "Aether". Every addon option gets a
   control in AetherHub (slash commands only as a backup).
+- The repo is public and Aether is GPL-3.0 (LICENSE; user Dec 14 17:55:
+  "I want full capabilities available to the users"). The data notices
+  require the GPL for sharing anyway. Players get AetherAddons.zip from
+  the repo (release step 3).
 
 ## How a release goes (after the go)
 
@@ -63,7 +67,12 @@ tests and art generators; `mock/` has the mockup scripts.
 2. Bump the version in each changed addon's .toc; update the README's
    version table and BOTH "Last updated" stamps (README and Reference),
    and the Reference text for what changed.
-3. Merge to main, push.
+3. Merge to main. Then rebuild the players' zip from main and commit it
+   in its own commit: `python3 -I tools/make_release_zip.py` then
+   `git add AetherAddons.zip && git commit -m "AetherAddons.zip: <versions>"`
+   (user Dec 14 17:55: players download AetherAddons.zip from the repo
+   and unzip it into AddOns; it must always be the latest release).
+   Push. Pilot too: the zip is the public release, not just Claude's.
 4. INSTALL STRAIGHT INTO THE USER'S ADDONS FOLDER (Dec 6 16:27, again
    Dec 9 09:05):
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
@@ -75,10 +84,9 @@ tests and art generators; `mock/` has the mockup scripts.
    - README/Reference/NPC-Refresh go in with CRLF line endings.
    - NEVER overwrite AetherPathfinder_Raw.lua: the updater fills it with
      ~2 MB of NPC data; the repo only has a placeholder.
-   - NO AetherAddons.zip unless the user asks or the PC can't be reached
-     (then `zip -qr9 AetherAddons.zip Aether*` from the repo root, docs
-     converted to CRLF). No backup zip of the previous build, ever (the
-     user does their own backups).
+   - Don't SEND the user AetherAddons.zip unless they ask or the PC
+     can't be reached (it's in the repo anyway, step 3). No backup zip
+     of the previous build, ever (the user does their own backups).
 5. Write the release into HISTORY (what changed, tests, what's unknown
    until tested in game), update "Where things stand", push.
 6. Tell the user it's installed and what to try first.

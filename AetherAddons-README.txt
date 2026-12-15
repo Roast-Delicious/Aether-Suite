@@ -52,10 +52,15 @@ Two more files come with this one:
 
 INSTALL
 -------
+Get AetherAddons.zip from https://github.com/Roast-Delicious/Aether-Suite
+(click AetherAddons.zip in the file list, then the download button).
+It always holds the latest release.
+
 1. Close WoW.
-2. Copy the thirteen Aether folders into your WoW Forever AddOns
-   folder. It's usually:
+2. Unzip AetherAddons.zip into your WoW Forever AddOns folder. It's
+   usually:
        C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns
+   That gives you the thirteen Aether folders and four text files.
 3. Check that the folders sit directly in AddOns, not inside another
    folder. Otherwise WoW won't find them.
 4. Start WoW. On the character screen, click AddOns and make sure the
@@ -223,6 +228,10 @@ Good to know:
     AetherLedger\DATA_NOTICE.txt). Recipe data comes from
     AtlasLootClassic (https://github.com/Hoizame/AtlasLootClassic). See
     the DATA_NOTICE.txt files in AetherPathfinder, AetherItemID,
-    AetherLedger and AetherMarks before sharing the addons publicly.
+    AetherLedger and AetherMarks for the sources and their credits.
+  - Aether is free software under the GNU General Public License v3
+    (AetherAddons-LICENSE.txt). You may use, change and share it, and
+    share your changes, as long as they stay under the same license
+    and keep the credits.
   - The font is Fira Sans, included under the SIL Open Font License
     (AetherHub\Media\Fonts\FiraSans-OFL.txt).

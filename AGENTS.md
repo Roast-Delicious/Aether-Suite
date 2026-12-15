@@ -117,3 +117,6 @@ was done well too.
   at 74 characters or fewer.
 - Never overwrite `AetherPathfinder/AetherPathfinder_Raw.lua` in the
   user's install: the repo has only a placeholder.
+- Players download `AetherAddons.zip` from this repo (Dec 14). After every
+  release, rebuild it on main with `python3 -I tools/make_release_zip.py`
+  and commit it. Aether is GPL-3.0 (LICENSE).

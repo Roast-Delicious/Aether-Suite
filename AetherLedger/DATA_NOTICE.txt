@@ -30,14 +30,15 @@ differ, what players saw in WoW Forever wins):
 
 How the sources are merged: tools/datasources/merge.py in the Aether repository.
 
-This copy is for personal use. If you share AetherLedger publicly, keep this notice,
-release it under the GPL, credit the sources above, and read QuestieDB's license first.
+Aether is released under the GNU GPL v3 (AetherAddons-LICENSE.txt, LICENSE in the
+repository). If you share or change AetherLedger, keep this notice and the GPL, credit
+the sources above, and read QuestieDB's license.
 
 AetherLedger_Exits.lua (the walking crossings between zones used by the
 directions) is partly derived from Carbonite Classic's Data/ZoneConnections.lua,
 https://github.com/mikepauer/CarboniteClassic, licensed under the GPLv3.
-The same terms apply: keep this notice and release under the GPL if you
-share AetherLedger publicly.
+The same terms apply: keep this notice and the GPL if you share or change
+AetherLedger.
 
 Dungeon maps (AetherLedger_DungeonData.lua and Media/dungeon_*.tga):
 - The dungeon layouts, boss spots and paths come from forever-db,

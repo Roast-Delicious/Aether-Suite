@@ -7,5 +7,6 @@ The Questie team allows copying QuestieDB content under the GPLv3 license, but n
 that some historic contributors have not formally agreed to it (see QuestieDB's
 LICENSE.md).
 
-This copy is for personal use. If you share AetherMarks publicly, keep this notice,
-release it under the GPL, and read QuestieDB's license first.
+Aether is released under the GNU GPL v3 (AetherAddons-LICENSE.txt, LICENSE in the
+repository). If you share or change AetherMarks, keep this notice and the GPL, and
+read QuestieDB's license.

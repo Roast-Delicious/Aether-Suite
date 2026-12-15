@@ -5,8 +5,9 @@ map coordinates derived from QuestieDB's WoW Forever data:
 
 The Questie team allows copying QuestieDB content under the GPLv3 license, but notes
 that some historic contributors have not formally agreed to it (see QuestieDB's
-LICENSE.md). This copy is for personal use. If you share AetherPathfinder publicly,
-keep this notice, release it under GPLv3, and read QuestieDB's LICENSE.md first.
+LICENSE.md). Aether is released under the GNU GPL v3 (AetherAddons-LICENSE.txt,
+LICENSE in the repository). If you share or change AetherPathfinder, keep this
+notice and the GPL, and read QuestieDB's LICENSE.md.
 "Questie" is the Questie team's name and is not used to name this addon.
 
 AetherPathfinder_Fish.lua holds fishing pool spots grouped from the spawn points

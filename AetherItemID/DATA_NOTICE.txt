@@ -11,5 +11,6 @@ Recipes (which recipes use an item as a reagent, and their skill levels):
   AtlasLootClassic, https://github.com/Hoizame/AtlasLootClassic
   (AtlasLootClassic/Data/Profession.lua, Classic table), GPLv2.
 
-This copy is for personal use. If you share AetherItemID publicly, keep this notice,
-release it under the GPL, and read both projects' licenses first.
+Aether is released under the GNU GPL v3 (AetherAddons-LICENSE.txt, LICENSE in the
+repository). If you share or change AetherItemID, keep this notice and the GPL, and
+read both projects' licenses.
