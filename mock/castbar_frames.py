@@ -80,6 +80,18 @@ def bar(img, key, prog, state, a, name, remain, t):
     body = np.where(ahead, np.clip(soft, 0, 1), m)
     img = comp(img, body * sh, (6, 8, 14), 0.92 * a)
     img = comp(img, (m - mi) * np.clip(sh * 1.4 - 0.4, 0, 1), (60, 52, 20), a)
+    if STYLE == 'flame':
+        if state == 'interrupted':
+            img = flame(img, key, head, a * 0.9, t, dying=0.75)
+            img = comp(img, fill, RED, 0.45 * a)
+        else:
+            img = flame(img, key, head, a, t)
+            if state == 'done': img = comp(img, mi, (255, 230, 160), 0.45 * a)
+        img = text(img, fr, name, False, (255, 255, 255), a)
+        if remain:
+            ta = float(np.clip((head + REACH - (END - 18)) / 10, 0, 1))
+            img = text(img, fr, remain, True, (255, 255, 255), a * ta)
+        return img
     ys = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     # glow: the fill, blurred wide, pulsing while casting
     pulse = 0.85 + 0.3 * math.sin(t * 2 * math.pi * 1.6) if state == 'cast' else (0.9 if state == 'done' else 0.6)
@@ -101,6 +113,34 @@ def bar(img, key, prog, state, a, name, remain, t):
         ta = float(np.clip((head + REACH - (END - 18)) / 10, 0, 1))
         img = text(img, fr, remain, True, (255, 255, 255), a * ta)
     return img
+FIRE_N = 0.6 * octave(128, 3.0) + 0.4 * octave(128, 1.4)
+def ramp(v):                             # 0 dark red .. 1 white-yellow
+    pts = np.array([0, 0.35, 0.6, 0.85, 1.0], np.float32)
+    cols = np.array([(90, 10, 0), (200, 50, 5), (250, 130, 15), (255, 205, 60), (255, 245, 200)], np.float32)
+    return np.stack([np.interp(v, pts, cols[:, i]) for i in range(3)], -1)
+def flame(img, key, head, a, t, dying=0.0):
+    fr = FRAMES[key]; m, ux = M[key]; mi = MI[key]
+    ys = np.arange(H, dtype=np.float32)[:, None] - fr['cy']; uy = ys / U
+    top = CAP_TOP - LIFT - BH
+    # fire texture: rising (y moves up fast), drifting outward
+    sx = ((ux - t * 6) * 2.2).astype(np.int32) % 128
+    sy = ((uy + t * 22) * 2.6).astype(np.int32) % 128
+    n = FIRE_N[sy, sx]
+    along = np.clip((ux - X0) / max(1, head - X0), 0, 1)          # 0 at the crest end .. 1 at the head
+    heat = np.clip(0.25 + 0.55 * along + 0.55 * (n - 0.5) + 0.15 * (uy - top) / BH, 0, 1) * (1 - dying)
+    rag = head + 3.5 * (n - 0.5) * 2 - 1.0                     # a ragged, flickering head
+    fill = np.clip((rag - ux) * U / 2, 0, 1) * mi
+    # tongues: above the strip, over the last part of the fill, taller near the head
+    h_t = 14.0 * np.clip(1 - (head - ux) / 45, 0, 1) ** 1.2 * np.clip(n * 2.2 - 0.3, 0, 1.5)
+    tong = ((uy < top + 2) & (uy > top - h_t) & (ux <= rag) & (ux >= X0)).astype(np.float32)
+    tong *= np.clip((uy - (top - h_t)) / np.maximum(h_t, 0.01), 0, 1) ** 0.8 * (1 - dying)
+    tong = cv2.GaussianBlur(tong, (0, 0), 0.6 * U)
+    al = np.clip(fill + tong * (1 - fill), 0, 1) * a
+    col = ramp(np.clip(np.maximum(heat, tong * (0.45 + 0.5 * n)), 0, 1))
+    glow = cv2.GaussianBlur(al, (0, 0), 3.0 * U) * (0.9 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3))
+    img = img + np.array((255, 120, 20), np.float32) * (glow * 0.9)[..., None]
+    return np.clip(img * (1 - al[..., None]) + col * al[..., None], 0, 255)
+STYLE = os.environ.get('STYLE', 'glow')
 FPS, DUR = 30, 7.0
 # player: Aimed Shot 0.5-3.5, done flash; target: Frost Bolt 2.0-5.0, interrupted at 4.0
 def player(t):
@@ -124,7 +164,7 @@ def frame(t):
         if st: img = bar(img, key, st[0], st[1], st[2], st[3], st[4], t)
     return img.astype(np.uint8)
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/mk/castbar_wisp.mp4'
+    out = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/mk/castbar_%s.mp4' % ('flame' if STYLE == 'flame' else 'wisp')
     if out.endswith('.png'):
         Image.fromarray(np.vstack([frame(x) for x in (2.6, 4.3)])).save(out); sys.exit()
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
