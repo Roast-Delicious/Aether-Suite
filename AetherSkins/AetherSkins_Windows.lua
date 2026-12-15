@@ -211,7 +211,7 @@ local function Frame(f, noStrip)
         end
         Lift()
         if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
-        AetherHub_B3Strip(f, TITLE_H, IN, ol)
+        AetherHub_B3Strip(f, TITLE_H, nil, ol)   -- right up to the border (Dec 15 09:43)
         W.lines = W.lines or setmetatable({}, { __mode = "k" }); W.lines[f] = ol
     end
     W.chev[f] = {}              -- (marks a skinned window; no chevrons since B3)
