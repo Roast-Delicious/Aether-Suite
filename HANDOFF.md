@@ -128,6 +128,10 @@ opening the next session. Never with a build.
   values; boolean tests on them error). Aura rows use Blizzard's
   AuraContainer (CustomAuraContainerTemplate). IsMouseOver on those can
   return a secret boolean.
+- Quest tags (checked Dec 14 18:40, /ledger tracker): Forever's
+  C_QuestLog.GetQuestTagInfo works: tagID 1 "Elite", 81 "Dungeon". Quests
+  with no objectives ("find X") are IsComplete from the moment you take
+  them.
 - Pet happiness: C_PetInfo.GetPetHappiness().
 - Texture:SetRotation: positive = counter-clockwise.
 - TGA art: white with alpha, bottom-left origin (tools/gen_round_art.py
@@ -242,10 +246,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 18:25, Ledger 1.27.6)
+## Where things stand (Dec 14 18:45, Ledger 1.27.7)
 
-Installed = main: Ledger 1.27.6 (Claude, Dec 14 18:25), Hub 1.44.0,
-Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 144/144 pass.
+Installed = main: Ledger 1.27.7 (Claude, Dec 14 18:45), Hub 1.44.0,
+Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 145/145 pass.
+
+RELEASED Dec 14 18:43 (user "go"): Ledger 1.27.7, from branch
+claude/talk-quests (merged; stale). The user's /ledger tracker
+(18:40, Roast 30 in Stormwind) showed both quests "tracked ... ready" with
+tag 1/Elite and 81/Dungeon: the tags always worked, 1.27.6's isElite read
+wasn't the cause (harmless, kept). The Thandol Span 631 and Songblade
+Search 95772 are "find someone" quests with NO objectives, so the game
+calls them complete from the start, and the tracker keeps finished quests
+(want: q.complete and Fits(here); the elsewhere list) past the group rule.
+Fix: TalkOnly(q) = complete with no objectives (GetQuestObjectives, else
+GetNumQuestLeaderBoards); Done(q) = complete and not TalkOnly. Hideable,
+the counter and the solo list use Done; the ready-here and elsewhere
+lists skip Hideable quests. A dungeon quest with objectives done (e.g.
+Save Techbot's Brain) still shows ready; pins and the counter click still
+show them. Test: tracker_talkonly_test.py. 145/145.
 
 RELEASED Dec 14 18:24 (user "gooo"): Ledger 1.27.6, from branch
 claude/forever-dungeons (its release commit replayed on main; the branch
@@ -5768,3 +5787,4 @@ changes).
 - Ledger 1.27.5 (Dec 14 14:16, Claude): class quests' map pins in the class color. 142/142. Installed.
 - Repo public release (Dec 14 18:15, Claude, user "full capabilities", "the AetherAddons zip should be in git"): GPL-3.0 LICENSE, notices and README say so, AetherAddons.zip in the repo built by tools/make_release_zip.py (every text file CRLF; byte for byte the user's install), release_zip_test. README, notices and AetherAddons-LICENSE.txt installed.
 - Ledger 1.27.6 (Dec 14 18:25, Claude): Forever's dungeons on the dungeon list (745 quests, 9 headings), the game's isElite read, only shift-click or a box tick pins a quest (old elite/dungeon pins cleared once). 144/144. Installed (6 files, CRLF; md5 = previous build before, = the zip after; the whole AddOns folder = AetherAddons.zip). First release with the zip rebuilt. Unknown until played: whether Forever sends isElite (if The Thandol Span still shows, /ledger tracker prints the tag); GLOBAL_MOUSE_DOWN in Forever (without it the old rule stays).
+- Ledger 1.27.7 (Dec 14 18:45, Claude): walk-to quests (no objectives) in a dungeon or elite area count as not done: off the tracker, in the counter (Thandol Span, Songblade Search). 145/145. Installed (4 files + README/Reference, CRLF; whole AddOns folder = AetherAddons.zip). Unknown until played: GetQuestObjectives returning {} for walk-to quests in Forever.

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 14, 2026 (18:25)
+Last updated: December 14, 2026 (18:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -762,11 +762,14 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Elite and dungeon quests stay off the tracker, unless they're class
     quests, ones you track yourself, ones you just picked up, or ready to
     turn in. That includes Forever's own dungeons, like Excavation Site:
-    Wetlands and the Drowned City. A line under the last quest counts
-    them, like "Elite 3 2 Dungeon 1": each number is how many there are at
-    one difficulty color (gray, green, gold, orange, red, easiest first).
-    Hover it to see them. Click it to show them on the tracker for when
-    you're in a group (red ones stay off); click again to take them off.
+    Wetlands and the Drowned City. A quest that only asks you to find
+    someone inside a dungeon or an elite area isn't ready yet, even though
+    the game says so: getting there is the quest. A line under the last
+    quest counts them, like "Elite 3 2 Dungeon 1": each number is how many
+    there are at one difficulty color (gray, green, gold, orange, red,
+    easiest first). Hover it to see them. Click it to show them on the
+    tracker for when you're in a group (red ones stay off); click again to
+    take them off.
     The "All" line counts every quest in your log from your current
     zone by difficulty, even quests ready to turn in or hidden by you.
     Hover to see the total, how many are on the tracker, and how many
