@@ -251,6 +251,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 Installed = main: Hub 1.45.0, Bars 1.18.0 (Claude, Dec 15), Ledger
 1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
 
+QUEUED for the next build (waiting for go): branch claude/copy-heldbars
+(Hub 1.45.1): Copy Settings also brings AetherBars heldBars (pet/stance
+bar spots), so a new character with no pet keeps full-height chat and
+meter (user 04:59, Sauce). Source must log out once after install.
+
 RELEASED Dec 15 (user "go"): Hub 1.45.0 + Bars 1.18.0, branch
 claude/copy-editmode (merged; stale). User's video (04:37): Copy Settings
 Roast -> Sauce (level 1) left Sauce on Blizzard's default Edit Mode
