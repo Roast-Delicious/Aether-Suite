@@ -133,6 +133,10 @@ end
 -- brackets, a title strip with a gold underline, and a small gold gem at the
 -- top center. Plain colored textures only. titleHeight 0 = no title strip.
 local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether window frame (AetherHub)
+local AetherCloseButton = AetherHub_CloseButton or function(p)   -- the one Aether close button (AetherHub)
+    local b = CreateFrame("Button", nil, p); b:SetSize(18, 18); b:SetPoint("TOPRIGHT", p, "TOPRIGHT", -6, -6)
+    b:SetScript("OnClick", function() p:Hide() end); return b
+end
 
 -- ==========================================
 -- BAGS AND ITEMS
@@ -1668,11 +1672,7 @@ local function BuildWindow()
     win:HookScript("OnShow", function() if AetherPack_PlaceBagWindows then AetherPack_PlaceBagWindows() end end)
     win:HookScript("OnHide", function() if AetherPack_PlaceBagWindows then AetherPack_PlaceBagWindows() end end)
 
-    local close = AetherButton(win, nil, true)
-    close:SetSize(18, 18)
-    close:SetText("x")
-    close:SetPoint("TOPRIGHT", -6, -6)
-    close:SetScript("OnClick", function() win:Hide() end)
+    local close = AetherCloseButton(win)   -- the one Aether close button (Dec 15)
 
     -- Search box
     local search = CreateFrame("EditBox", "AetherPackSearch", win, "BackdropTemplate")
@@ -2384,11 +2384,7 @@ local function BuildBagWindow(bag)
     w.holder:SetSize(1, 1)
     w.holder:SetPoint("TOPLEFT")
 
-    local close = AetherButton(w, nil, true)
-    close:SetSize(18, 18)
-    close:SetText("x")
-    close:SetPoint("TOPRIGHT", -6, -6)
-    close:SetScript("OnClick", function() w:Hide() end)
+    local close = AetherCloseButton(w)     -- the one Aether close button (Dec 15)
     -- Like the pack (look A): the name in Aether-blue capitals, the count in a pill.
     w.pill = CountPill(w, close)
     w.count = w.pill:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")

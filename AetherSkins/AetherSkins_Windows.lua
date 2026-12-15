@@ -4,14 +4,18 @@
 -- ButtonFrameTemplate and friends, wow-ui-source 12.1.5), which covers
 -- Character/Reputation, Friends, Talents, Progress Track and most others.
 --
--- The approved look (style A, Nov 24): rounded dark panel, blue edge with a
--- fine inner line, soft blue glow, navy title strip with a gold underline,
--- gold title text, the four 3D gold chevrons, a plain navy crest with a blue
--- rim behind the portrait, a navy close button with a white x. Inside:
--- navy buttons with a blue edge and white text, dark checkboxes with a gold
--- check, blue scroll bars, navy tabs (gold edge when selected), and
--- Blizzard's yellow text turned Aether gold (the only yellow).
---
+-- The look (B3, user Dec 15 08:12-09:14; was style A, Nov 24): the action
+-- bars' trim on every window, faded the way the bars fade it: square, thin
+-- blue lines and small gold corner brackets. The body stays solid with a
+-- faint cool mist drifting through it (Hub > Window Look > Mist). The title
+-- strip is pressed in, with no gold line under it. No chevrons. Window
+-- buttons: an inset navy box with the symbol cut in in gold. A plain navy
+-- crest with a blue rim behind the portrait. Inside: square navy buttons
+-- with a blue edge and white text, dark checkboxes with a gold check, blue
+-- scroll bars, square navy tabs (gold edge when selected), and Blizzard's
+-- yellow text turned Aether gold (the only yellow). The frame, mist and
+-- buttons are AetherHub's (AetherHub_B3*), shared with Aether's own windows.
+
 -- Safety: Blizzard's own art is only faded out (SetAlpha 0), never removed,
 -- moved or resized, so their code keeps working; nothing is written into
 -- Blizzard's frames (our notes live in weak tables); windows that open in
@@ -167,88 +171,16 @@ local function Shape(f, layer, sub, file, color, inset, line)
 end
 
 local function Frame(f, noStrip)
-    Shape(f, "BACKGROUND", -7, "win_round_fill", PANEL, 0, nil)
-    Shape(f, "BORDER", 3, "win_round_line", { BLUE[1], BLUE[2], BLUE[3], 1 }, 0, 1)
-    Shape(f, "BORDER", 1, "win_round_inner", { BLUE[1], BLUE[2], BLUE[3], 0.3 }, IN, 1)
-    -- soft blue glow outside
-    local G = { BLUE[1], BLUE[2], BLUE[3], 0.42 }
-    local function Glow(file, l, r, t, b)
-        local g = Tex(f, "BACKGROUND", -8, MEDIA .. file, G); g:SetTexCoord(l, r, t, b); return g
-    end
-    local t = Glow("win_glow_v", 0, 1, 1, 0)
-    t:SetPoint("BOTTOMLEFT", f, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -R, 0); t:SetHeight(GLOW)
-    t = Glow("win_glow_v", 0, 1, 0, 1)
-    t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", R, 0); t:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", -R, 0); t:SetHeight(GLOW)
-    t = Glow("win_glow_h", 1, 0, 0, 1)
-    t:SetPoint("TOPRIGHT", f, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMLEFT", 0, R); t:SetWidth(GLOW)
-    t = Glow("win_glow_h", 0, 1, 0, 1)
-    t:SetPoint("TOPLEFT", f, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMLEFT", f, "BOTTOMRIGHT", 0, R); t:SetWidth(GLOW)
-    for _, c in ipairs(CORNERS) do
-        local fl = FLIP[c]
-        t = Glow("win_rglow_c", fl[1], fl[2], fl[3], fl[4])
-        t:SetSize(GLOW + R, GLOW + R)
-        t:SetPoint(c, f, c, c:find("LEFT") and -GLOW or GLOW, c:find("TOP") and GLOW or -GLOW)
-    end
-    -- (icon pickers have no title: no strip, no underline)
-    if not noStrip then
-        -- navy title strip, rounded at the top, gold underline
-        local S = IN + 1
-        for _, c in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
-            local fl = FLIP[c]
-            t = Tex(f, "BORDER", 0, MEDIA .. "win_round_strip", NAVY)
-            t:SetTexCoord(fl[1], fl[2], fl[3], fl[4]); t:SetSize(R, R); t:SetPoint(c, f, c, 0, 0)
-        end
-        t = Tex(f, "BORDER", 0, WHITE, NAVY)
-        t:SetPoint("TOPLEFT", f, "TOPLEFT", R, -S); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -R, -S); t:SetHeight(R - S)
-        t = Tex(f, "BORDER", 0, WHITE, NAVY)
-        t:SetPoint("TOPLEFT", f, "TOPLEFT", S, -R); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S, -R); t:SetHeight(TITLE_H - R)
-        -- the underline sits on its own frame above the window's contents: a
-        -- side panel that starts at the title (Character stats) used to cover
-        -- its right half (user, Nov 25 12:40)
-        local ul = CreateFrame("Frame", nil, f)
-        ul:SetPoint("TOPLEFT", f, "TOPLEFT", S, -TITLE_H); ul:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S, -TITLE_H); ul:SetHeight(1)
-        -- well above the window's own panes (+20 wasn't enough for Character's
-        -- stats pane, user 16:25), and again whenever the window opens
-        -- just above the highest of the window's own parts: Character's "Level
-        -- 36 Hunter" strip on the left sits higher than a fixed +20 (user 16:29)
-        -- the crest (portrait disc) stays ON TOP of the line: lifting the line
-        -- over everything put it across the crest (user 16:46, Talents)
-        local crest = T(f, "PortraitContainer") or (T(f, "BorderFrame") and T(T(f, "BorderFrame"), "PortraitContainer"))
-        local function Highest(fr, depth, best)
-            if depth > 4 or not fr.GetChildren then return best end
-            for _, c in ipairs({ fr:GetChildren() }) do
-                if c ~= ul and c ~= crest and c.GetFrameLevel and not (c.IsForbidden and c:IsForbidden()) then
-                    local ok, lv = pcall(c.GetFrameLevel, c)
-                    if ok and type(lv) == "number" and lv > best then best = lv end
-                    best = Highest(c, depth + 1, best)
-                end
-            end
-            return best
-        end
-        local function Lift()
-            if not (ul.SetFrameLevel and f.GetFrameLevel) then return end
-            local top = Highest(f, 1, f:GetFrameLevel() or 0)
-            local lv = math.min(9000, math.max(top + 1, (f:GetFrameLevel() or 0) + 20))
-            pcall(ul.SetFrameLevel, ul, lv)
-            if crest and crest.SetFrameLevel and not (crest.IsForbidden and crest:IsForbidden()) then
-                pcall(crest.SetFrameLevel, crest, lv + 1)
-            end
-        end
-        Lift()
-        if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
-        t = Tex(ul, "OVERLAY", 2, WHITE, { GOLD[1], GOLD[2], GOLD[3], 0.7 })
-        t:SetPoint("TOPLEFT", ul, "TOPLEFT"); t:SetPoint("BOTTOMRIGHT", ul, "BOTTOMRIGHT")
-    end
-    -- one 3D gold chevron on the top edge (bottom/sides dropped Nov 27)
-    W.chev[f] = {}
-    for _, c in ipairs({ { "up", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
-        local dark = Tex(f, "OVERLAY", 6, MEDIA .. "win_chev_dark", { 0.04, 0.05, 0.07, 1 })
-        dark:SetSize(c[6], c[6]); dark:SetPoint("CENTER", f, c[2], c[3], c[4])
-        if c[5] ~= 0 and dark.SetRotation then dark:SetRotation(c[5]) end
-        local gold = Tex(f, "OVERLAY", 7, MEDIA .. "chev3d_" .. c[1], { 1, 1, 1, 1 })
-        gold:SetSize(c[6], c[6]); gold:SetPoint("CENTER", f, c[2], c[3], c[4])
-        W.chev[f][c[1]] = { dark, gold }
-    end
+    -- The B3 look (user Dec 15 08:12-09:14), shared with every Aether window
+    -- (AetherHub_B3*): solid body with a drifting mist, the action bars' trim
+    -- faded the way the bars fade it, square, an inset title strip with no
+    -- gold line, no chevrons.
+    local fill = Tex(f, "BACKGROUND", -8, WHITE, PANEL)
+    fill:SetAllPoints(f)
+    if AetherHub_AddMist then AetherHub_AddMist(f, -7) end
+    if AetherHub_B3Trim then AetherHub_B3Trim(f, { BLUE[1], BLUE[2], BLUE[3], 1 }) end
+    if not noStrip and AetherHub_B3Strip then AetherHub_B3Strip(f, TITLE_H, IN) end
+    W.chev[f] = {}              -- (marks a skinned window; no chevrons since B3)
 end
 
 -- Portrait crest: plain navy disc with a blue rim behind Blizzard's portrait.
@@ -262,41 +194,14 @@ local function Crest(f)
     disc:SetPoint("CENTER", p, "CENTER", 0, 0)
 end
 
--- Close button: navy square, blue edge, white x. Blizzard's art fades out.
--- Window buttons as coins (user picked B2, Nov 30 13:34): a navy disc with
--- a navy-blue ring and a gold symbol; under the mouse the coin turns solid
--- gold and the symbol navy. Close, maximize and minimize all use it.
-local DEEP = { 0.04, 0.07, 0.14 }
+-- Window buttons (B3, user Dec 15 09:02-09:14): an inset navy box with a
+-- faint blue edge and the symbol cut into it in lighter gold, lit up under
+-- the mouse (AetherHub_B3Button). Close, maximize and minimize all use it.
+-- (Was the navy coin, Nov 30.) Blizzard's art fades out; the button itself
+-- is never moved or resized.
 local function Coin(b, kind)
-    local face = Tex(b, "BACKGROUND", 1, MEDIA .. "winbtn_coin", { 1, 1, 1, 1 })   -- (a color here, not the WHITE file: user error Nov 30 16:04)
-    face:SetSize(19, 19); face:SetPoint("CENTER", b, "CENTER", 0, 0)
-    local hot = Tex(b, "BACKGROUND", 2, MEDIA .. "winbtn_coin_gold", { 1, 1, 1, 1 })
-    hot:SetAllPoints(face); hot:Hide()
-    local marks = {}
-    local function Bar(w, h, x, y, rot)
-        local t = Tex(b, "ARTWORK", 1, WHITE, GOLD)
-        t:SetSize(w, h); t:SetPoint("CENTER", face, "CENTER", x, y)
-        if rot and t.SetRotation then t:SetRotation(rot) end
-        marks[#marks + 1] = t
-    end
-    if kind == "close" then
-        Bar(2, 11, 0, 0, math.pi / 4); Bar(2, 11, 0, 0, -math.pi / 4)
-    elseif kind == "min" then
-        Bar(8, 2, 0, -2)
-    else
-        Bar(8, 2, 0, 4); Bar(8, 2, 0, -4); Bar(2, 8, -4, 0); Bar(2, 8, 4, 0)
-    end
-    local function Light(on)
-        hot:SetShown(on)
-        local c = on and DEEP or GOLD
-        for _, t in ipairs(marks) do t:SetVertexColor(c[1], c[2], c[3], 1) end
-    end
-    if b.HookScript then
-        b:HookScript("OnEnter", function() Light(true) end)
-        b:HookScript("OnLeave", function() Light(false) end)
-    end
-    b.aetherCoin = { face = face, hot = hot, marks = marks, Light = Light }
-    return face
+    if not AetherHub_B3Button then return end
+    return AetherHub_B3Button(b, kind == "close" and "x" or kind, 18)
 end
 
 local function Close(b)
@@ -317,9 +222,28 @@ end
 -- (ClearAllPoints / SetPoint), recolor it (SetVertexColor) and show or hide
 -- it, exactly as with the old single square texture.
 local RFLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
+local SQUARE = true   -- B3 (Dec 15): square boxes, buttons and tabs, like the bars
 local function RoundPieces(owner, layer, sub, box, kind, c, R)
     R = R or 5
     local parts = {}
+    if SQUARE then
+        if kind == "line" then
+            for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", 0, 0, true }, { "BOTTOMLEFT", "BOTTOMRIGHT", 0, 0, true },
+                                 { "TOPLEFT", "BOTTOMLEFT", 0, -1, false }, { "TOPRIGHT", "BOTTOMRIGHT", 0, -1, false } }) do
+                local t = Tex(owner, layer, sub, WHITE, c)
+                if e[5] then
+                    t:SetPoint(e[1], box, e[1], 0, 0); t:SetPoint(e[2], box, e[2], 0, 0); t:SetHeight(1)
+                else
+                    t:SetPoint(e[1], box, e[1], 0, -1); t:SetPoint(e[2], box, e[2], 0, 1); t:SetWidth(1)
+                end
+                parts[#parts + 1] = t
+            end
+        else
+            local t = Tex(owner, layer, sub, WHITE, c); t:SetAllPoints(box)
+            parts[#parts + 1] = t
+        end
+        return parts
+    end
     for corner, fl in pairs(RFLIP) do
         local t = Tex(owner, layer, sub, MEDIA .. "btn_round" .. R .. "_" .. kind, c)
         t:SetTexCoord(fl[1], fl[2], fl[3], fl[4]); t:SetSize(R, R); t:SetPoint(corner, box, corner, 0, 0)

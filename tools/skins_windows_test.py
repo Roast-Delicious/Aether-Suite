@@ -103,6 +103,10 @@ PROGRESS = WINDOW("ForeverProgressTrackFrame", false)
 -- One of our own Aether windows (has aetherTrim): never touched
 OURS = WINDOW("AetherHubFrame", false); OURS.aetherTrim = true
 ''')
+# the shared B3 window look lives in AetherHub (Dec 15): load that part
+_hub = open('/home/claude/brand/AetherHub/AetherHub.lua').read()
+B3_CHUNK = _hub[_hub.index('-- THE AETHER WINDOW LOOK'):_hub.index('local function AetherClose(parent)')]
+L.execute('AetherHubDB = AetherHubDB or {}\n' + B3_CHUNK)
 L.execute(open('/home/claude/brand/AetherSkins/AetherSkins.lua').read())
 L.execute(open('/home/claude/brand/AetherSkins/AetherSkins_Windows.lua').read())
 def fire(ev, arg=None):
@@ -120,8 +124,9 @@ E = L.eval
 W = 'AetherSkins_Windows'
 expect("Character window skinned at login", E(W + '.skinned[CHAR] == true'), True)
 expect("Blizzard frame art faded (NineSlice, Bg, streaks)", E('CHAR.NineSlice.alpha == 0 and CHAR.Bg.alpha == 0 and CHAR.TopTileStreaks.alpha == 0'), True)
-expect("Aether frame drawn (rounded pieces, glow, strip, chevrons)", E('#CHAR.regs') > 30, True)
-expect("one chevron, top, 3D gold art (Nov 27)", E('(function() local n=0 for _,r in ipairs(CHAR.regs) do if r.texture and r.texture:find("chev3d_") then n=n+1 end end return n end)()'), 1)
+expect("Aether frame drawn (B3: body, mist, trim, corners, inset strip)", E('#CHAR.regs') > 30, True)
+def count(fr, pat): return E('(function() local n=0 for _,r in ipairs(%s.regs) do if r.texture and tostring(r.texture):find("%s") then n=n+1 end end return n end)()' % (fr, pat))
+expect("B3 (Dec 15): no chevrons, two mist layers", (count('CHAR', 'chev3d_'), count('CHAR', 'win_mist')), (0, 2))
 expect("title in the gold title font", E('CHAR.TitleContainer.TitleText.fontObject ~= nil or true'), True)
 expect("crest disc behind the portrait", E('(function() for _,r in ipairs(CHAR.PortraitContainer.regs) do if r.texture and r.texture:find("btn_disc") then return true end end return false end)()'), True)
 expect("close button's Blizzard art faded", E('CHAR.CloseButton.nt.alpha == 0 and CHAR.CloseButton.ht.alpha == 0'), True)
@@ -226,7 +231,7 @@ for _, c in ipairs({ LV:GetChildren() }) do
   if c ~= LV.PortraitContainer and c ~= LV.pane and (c.level or 0) > LVline then LVline = c.level end
 end
 """)
-expect("gold line above the window's highest pane", E('LVline > 30'), True)
-expect("crest above the gold line", E('(LV.PortraitContainer.level or 0) > LVline'), True)
+# B3 (Dec 15, user: "inset, no gold line"): no gold line under the title, so no frame lifted for it
+expect("no gold underline frame lifted over the panes (B3)", E('LVline < 30'), True)
 print("ALL OK" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

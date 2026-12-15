@@ -827,20 +827,17 @@ local function AetherButton(parent, name, small)
     return b
 end
 
--- A small square close button that hides its parent (set OnClick to change that).
-local function AetherClose(parent)
-    local b = AetherButton(parent, nil, true)
-    b:SetSize(18, 18)
-    b:SetText("x")
-    b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -6)
-    b:SetScript("OnClick", function() parent:Hide() end)
-    return b
-end
 
 -- Aether window trim: a double blue frame with a soft halo, gold corner
 -- brackets, a title strip with a gold underline, and a small gold gem at the
 -- top center. Plain colored textures only. titleHeight 0 = no title strip.
 local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether window frame (AetherHub)
+local AetherCloseButton = AetherHub_CloseButton or function(p)   -- the one Aether close button (AetherHub)
+    local b = CreateFrame("Button", nil, p); b:SetSize(18, 18); b:SetPoint("TOPRIGHT", p, "TOPRIGHT", -6, -6)
+    b:SetScript("OnClick", function() p:Hide() end); return b
+end
+-- The one Aether close button (AetherHub, Dec 15): hides its parent.
+local function AetherClose(parent) return AetherCloseButton(parent) end
 
 -- ==========================================
 -- WINDOW

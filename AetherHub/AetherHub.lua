@@ -209,6 +209,7 @@ function AetherHub_MakeWisp(parent, size, small, bare)
     w:SetScript("OnUpdate", WispUpdate)
     return w
 end
+local SQUARE = true   -- B3 (Dec 15): every Aether box and button is square
 local ROUND_FLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
 local BTN = { normal = { 0.07, 0.17, 0.32, 0.95 }, pushed = { 0.03, 0.09, 0.19, 0.95 },
               disabled = { 0.13, 0.13, 0.15, 0.9 }, hover = { 0.3, 0.65, 1, 0.3 } }
@@ -222,6 +223,19 @@ local function RoundShape(f, layer, sub, R, kind, color)
         if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
         parts[#parts + 1] = t
         return t
+    end
+    -- Square since the B3 look (user Dec 15: square buttons, boxes and tabs,
+    -- like the bars). Same parts list, so callers still recolor them.
+    if SQUARE then
+        if kind == "line" then
+            local t = Tex(W8); t:SetPoint("TOPLEFT", f, "TOPLEFT"); t:SetPoint("TOPRIGHT", f, "TOPRIGHT"); t:SetHeight(1)
+            t = Tex(W8); t:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT"); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT"); t:SetHeight(1)
+            t = Tex(W8); t:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -1); t:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 1); t:SetWidth(1)
+            t = Tex(W8); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -1); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 1); t:SetWidth(1)
+        else
+            local t = Tex(W8); t:SetAllPoints(f)
+        end
+        return parts
     end
     for c, fl in pairs(ROUND_FLIP) do
         local t = Tex(ROUND_MEDIA .. "btn_round" .. R .. "_" .. kind)
@@ -328,72 +342,293 @@ local function SetSelected(b, on)
     if on then b:LockHighlight() else b:UnlockHighlight() end
 end
 
--- A small square close button that hides its parent (set OnClick to change that).
-local function AetherClose(parent)
-    local b = AetherButton(parent, nil, true)
-    b:SetSize(18, 18)
-    b:SetText("x")
-    b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -6)
+-- ==========================================
+-- THE AETHER WINDOW LOOK (B3, user Dec 15 08:12-09:14; mocks
+-- mock/windows_wispy.py 'mist', windows_header_depth.py 'inset' no gold
+-- line, windows_close_inset.py 'groove_gold_lt'): the action bars' trim on
+-- every window. Square, the bars' thin blue lines and small gold corner
+-- brackets, faded the way the bars fade them (the "wispy" look). Opaque
+-- windows stay opaque: their body is solid, with a faint cool mist drifting
+-- through it. The title strip is pressed in (inset), with no gold line under
+-- it. No chevrons. Shared by AetherSkins for Blizzard's windows.
+-- ==========================================
+local B3 = {
+    MEDIA = "Interface\\AddOns\\AetherHub\\Media\\",
+    WHITE = "Interface\\Buttons\\WHITE8X8",
+    LINE = 0.42,            -- the outer blue line, as the bars show it
+    INNER = 0.13,           -- the fine inner line
+    HALO = 0.05,            -- the soft glow just outside
+    GOLD = 0.5,             -- the gold corner brackets
+    NAVY = { 0.075, 0.157, 0.29 },
+    NAVY_D = { 0.047, 0.102, 0.196 },   -- the inset strip: darker at the top...
+    NAVY_L = { 0.118, 0.227, 0.392 },   -- ...lighter at the bottom
+    MIST = { 0.133, 0.204, 0.29 },      -- the mist's color over the dark body
+    MIST_A = 0.75,
+    TILE = 300,             -- one mist tile spans this many UI units
+}
+AetherHub_B3 = B3
+
+-- One screen pixel in this frame's units, and whole pixels per unit (like the bars).
+local function PixelOf(frame)
+    local scale = (frame.GetEffectiveScale and frame:GetEffectiveScale()) or 1
+    local physH = GetPhysicalScreenSize and select(2, GetPhysicalScreenSize()) or 768
+    if not physH or physH <= 0 then physH = 768 end
+    if not scale or scale <= 0 then scale = 1 end
+    local px = 768 / (physH * scale)
+    return px, math.max(1, math.floor(1 / px + 0.5))
+end
+
+local function B3Tex(owner, layer, sub, file, c, a)
+    local t = owner:CreateTexture(nil, layer, nil, sub)
+    t:SetTexture(file or B3.WHITE)
+    t:SetVertexColor(c[1], c[2], c[3], a or c[4] or 1)
+    if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+    return t
+end
+
+-- A rectangle outline, w units thick, inset units in from owner's edges.
+local function B3Outline(owner, layer, sub, c, a, inset, w)
+    local parts = {}
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local t = B3Tex(owner, layer, sub, nil, c, a)
+        if side == "TOP" or side == "BOTTOM" then
+            local dy = side == "TOP" and -inset or inset
+            t:SetPoint(side .. "LEFT", owner, side .. "LEFT", inset, dy)
+            t:SetPoint(side .. "RIGHT", owner, side .. "RIGHT", -inset, dy)
+            t:SetHeight(w)
+        else
+            local dx = side == "LEFT" and inset or -inset
+            t:SetPoint("TOP" .. side, owner, "TOP" .. side, dx, -inset)
+            t:SetPoint("BOTTOM" .. side, owner, "BOTTOM" .. side, dx, inset)
+            t:SetWidth(w)
+        end
+        parts[#parts + 1] = t
+    end
+    return parts
+end
+
+-- ----- The mist -----
+-- Two layers of one small tileable image (Media\win_mist), drifting slowly
+-- in different directions by sliding where the image is shown: no new art
+-- per frame. One shared timer (about 20 a second) moves the mist in every
+-- open window and stops when none is open. AetherHubDB.mist: "drift"
+-- (default), "still" or "off" (Hub > Aether Skins).
+local mistFrames = setmetatable({}, { __mode = "k" })   -- frame -> { a, b }
+local mistDriver, mistT = nil, 0
+local function MistMode()
+    local m = AetherHubDB and AetherHubDB.mist
+    return (m == "still" or m == "off") and m or "drift"
+end
+AetherHub_MistMode = MistMode
+
+local function MistPlace(f, layers, t)
+    local w, h = f:GetWidth() or 0, f:GetHeight() or 0
+    if w <= 0 or h <= 0 then return end
+    local tile = B3.TILE
+    -- layer A drifts right and a little up (~90 s a loop), B drifts left (~140 s)
+    local ax, ay = t / 90, -t / 300
+    local bx = -t / 140
+    local a, b = layers[1], layers[2]
+    a:SetTexCoord(ax, ax + w / tile, ay, ay + h / tile)
+    local s2 = tile * 0.62
+    b:SetTexCoord(bx + 0.37, bx + 0.37 + w / s2, 0.21, 0.21 + h / s2)
+end
+
+local function MistTick(self, elapsed)
+    self.acc = (self.acc or 0) + elapsed
+    if self.acc < 0.05 then return end
+    mistT = mistT + self.acc; self.acc = 0
+    local any = false
+    for f, layers in pairs(mistFrames) do
+        if f:IsVisible() then any = true; MistPlace(f, layers, mistT) end
+    end
+    if not any then self:Hide() end
+end
+
+local function MistWake()
+    if MistMode() ~= "drift" then return end
+    if not mistDriver then
+        mistDriver = CreateFrame("Frame")
+        mistDriver:SetScript("OnUpdate", MistTick)
+    end
+    mistDriver:Show()
+end
+
+-- Show the mist as the setting says, in every window that has it.
+function AetherHub_MistApply()
+    local mode = MistMode()
+    for f, layers in pairs(mistFrames) do
+        for _, l in ipairs(layers) do l:SetShown(mode ~= "off") end
+        if mode ~= "off" then MistPlace(f, layers, mistT) end
+    end
+    if mode == "drift" then MistWake() elseif mistDriver then mistDriver:Hide() end
+end
+
+local function AddMist(f, sub)
+    if mistFrames[f] then return end
+    local layers = {}
+    for i, alpha in ipairs({ B3.MIST_A, B3.MIST_A * 0.55 }) do
+        local t = f:CreateTexture(nil, "BACKGROUND", nil, sub)
+        t:SetTexture(B3.MEDIA .. "win_mist", "REPEAT", "REPEAT")   -- wraps, so coordinates past 1 tile it
+        t:SetVertexColor(B3.MIST[1], B3.MIST[2], B3.MIST[3], alpha)
+        t:SetAllPoints(f)
+        layers[i] = t
+    end
+    mistFrames[f] = layers
+    local mode = MistMode()
+    for _, l in ipairs(layers) do l:SetShown(mode ~= "off") end
+    MistPlace(f, layers, mistT)
+    if f.HookScript then
+        f:HookScript("OnShow", function() MistPlace(f, layers, mistT); MistWake() end)
+        f:HookScript("OnSizeChanged", function() MistPlace(f, layers, mistT) end)
+    end
+    if f:IsVisible() then MistWake() end
+end
+AetherHub_AddMist = AddMist
+AetherHub_MistFrames = mistFrames   -- (tests)
+
+-- ----- Trim, strip and body -----
+-- The bars' trim on f: soft halo outside, blue line on the edge, fine inner
+-- line, gold corner brackets (thick with a fine echo inside). Faded.
+-- Returns the outer line's parts (SetBackdropBorderColor repaints them).
+function AetherHub_B3Trim(f, edge)
+    local px, m = PixelOf(f)
+    local P = px * m                       -- one bar "unit": m whole pixels
+    edge = edge or { 0.3, 0.7, 1, 1 }
+    B3Outline(f, "BACKGROUND", -8, edge, B3.HALO * (edge[4] or 1), -3 * P, 3 * P)
+    local outline = B3Outline(f, "BORDER", 3, edge, B3.LINE * (edge[4] or 1), 0, P)
+    B3Outline(f, "BORDER", 1, { 0.3, 0.7, 1 }, B3.INNER, 3 * P, P)
+    local corners = {}
+    for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+        local ix = corner:find("LEFT") and 1 or -1
+        local iy = corner:find("TOP") and -1 or 1
+        local set = {}
+        for _, spec in ipairs({ { 10, 2, 0, 1 }, { 2, 10, 0, 1 }, { 6, 1, 3, 0.9 }, { 1, 6, 3, 0.9 } }) do
+            local t = B3Tex(f, "OVERLAY", 6, nil, { 1, 0.69, 0 }, B3.GOLD * spec[4])
+            t:SetSize(spec[1] * P, spec[2] * P)
+            t:SetPoint(corner, f, corner, ix * spec[3] * P, iy * spec[3] * P)
+            set[#set + 1] = t
+        end
+        corners[corner] = set
+    end
+    f.aetherB3Corners = corners
+    return outline
+end
+
+-- The inset title strip from the top down to titleHeight, sides in by S:
+-- darker at the top, lighter at the bottom, a shadow along the top and left
+-- edges and a faint light along the bottom and right (pressed in).
+function AetherHub_B3Strip(f, titleHeight, S)
+    S = S or 4
+    local px = PixelOf(f)
+    local strip = B3Tex(f, "BORDER", 0, nil, B3.NAVY, 1)
+    strip:SetPoint("TOPLEFT", f, "TOPLEFT", S, -S); strip:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -S, -titleHeight)
+    if strip.SetGradient and CreateColor then
+        local D, Lc = B3.NAVY_D, B3.NAVY_L
+        pcall(strip.SetGradient, strip, "VERTICAL", CreateColor(Lc[1], Lc[2], Lc[3], 1), CreateColor(D[1], D[2], D[3], 1))
+    end
+    local function Line(p1, p2, horiz, c, a, off)
+        local t = B3Tex(f, "BORDER", 2, nil, c, a)
+        t:SetPoint(p1, strip, p1, horiz and 0 or off, horiz and off or 0)
+        t:SetPoint(p2, strip, p2, horiz and 0 or off, horiz and off or 0)
+        if horiz then t:SetHeight(px) else t:SetWidth(px) end
+        return t
+    end
+    local K, LT = { 0, 0, 0 }, { 0.35, 0.55, 0.78 }
+    Line("TOPLEFT", "TOPRIGHT", true, K, 0.8, 0)
+    Line("TOPLEFT", "TOPRIGHT", true, K, 0.35, -px)
+    Line("TOPLEFT", "BOTTOMLEFT", false, K, 0.6, 0)
+    Line("BOTTOMLEFT", "BOTTOMRIGHT", true, LT, 0.43, 0)
+    Line("TOPRIGHT", "BOTTOMRIGHT", false, LT, 0.27, 0)
+    f.aetherStrip = strip
+    return strip
+end
+
+-- ----- The window buttons -----
+-- An inset navy box with a faint blue edge and the symbol cut into it in
+-- gold; under the mouse the edge brightens and the gold lights up. kind:
+-- "x" (close), "max", "min". Our textures only (safe on Blizzard's buttons).
+function AetherHub_B3Button(b, kind, size)
+    if not b or b.aetherB3 then return end
+    kind = kind or "x"
+    size = size or math.min(20, math.max(14, math.floor(math.min(b:GetWidth() or 20, b:GetHeight() or 20))))
+    local px = PixelOf(b)
+    local box = B3Tex(b, "BACKGROUND", 1, nil, B3.NAVY, 1)
+    box:SetSize(size, size); box:SetPoint("CENTER", b, "CENTER", 0, 0)
+    if box.SetGradient and CreateColor then
+        local D = B3.NAVY_D
+        pcall(box.SetGradient, box, "VERTICAL", CreateColor(B3.NAVY[1], B3.NAVY[2], B3.NAVY[3], 1), CreateColor(D[1], D[2], D[3], 1))
+    end
+    local function Edge(p1, p2, horiz, c, a, out)
+        local t = B3Tex(b, "BORDER", 1, nil, c, a)
+        local o = out and px or 0
+        if horiz then
+            local dy = p1:find("TOP") and o or -o
+            t:SetPoint(p1, box, p1, -o, dy); t:SetPoint(p2, box, p2, o, dy); t:SetHeight(px)
+        else
+            local dx = p1:find("LEFT") and -o or o
+            t:SetPoint(p1, box, p1, dx, o); t:SetPoint(p2, box, p2, dx, -o); t:SetWidth(px)
+        end
+        return t
+    end
+    local K, LT, BL = { 0, 0, 0 }, { 0.43, 0.63, 0.86 }, { 0.3, 0.65, 1 }
+    Edge("TOPLEFT", "TOPRIGHT", true, K, 0.82)              -- shadow top and left (pressed in)
+    Edge("TOPLEFT", "BOTTOMLEFT", false, K, 0.67)
+    Edge("BOTTOMLEFT", "BOTTOMRIGHT", true, LT, 0.47)       -- light bottom and right
+    Edge("TOPRIGHT", "BOTTOMRIGHT", false, LT, 0.35)
+    local rim = {}
+    for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+                         { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
+        rim[#rim + 1] = Edge(e[1], e[2], e[3], BL, 0.59, true)   -- the faint blue edge
+    end
+    local sym = B3Tex(b, "ARTWORK", 1, B3.MEDIA .. "win_" .. kind .. "_gold", { 1, 1, 1 }, 1)
+    sym:SetSize(size * 0.8, size * 0.8); sym:SetPoint("CENTER", box, "CENTER", 0, 0)
+    local hot = B3Tex(b, "ARTWORK", 2, B3.MEDIA .. "win_" .. kind .. "_gold_hot", { 1, 1, 1 }, 1)
+    hot:SetAllPoints(sym); hot:Hide()
+    local function Light(on)
+        hot:SetShown(on); sym:SetShown(not on)
+        for _, t in ipairs(rim) do t:SetVertexColor(BL[1], BL[2], BL[3], on and 1 or 0.59) end
+    end
+    if b.HookScript then
+        b:HookScript("OnEnter", function() Light(true) end)
+        b:HookScript("OnLeave", function() Light(false) end)
+    end
+    b.aetherB3 = { box = box, sym = sym, hot = hot, rim = rim, Light = Light, kind = kind }
+    return box
+end
+
+-- The one Aether close button (every window, user Dec 15 09:02: Pack's
+-- differed). Centered in parent's title strip; hides parent when clicked
+-- (set OnClick to change that).
+function AetherHub_CloseButton(parent)
+    local b = CreateFrame("Button", nil, parent)
+    local th = parent.aetherTitleH or 0
+    local S = 4
+    if th >= 18 then
+        local size = math.min(20, th - S - 4)
+        b:SetSize(size + 4, size + 4)
+        local y = -(S + (th - S) / 2)
+        b:SetPoint("CENTER", parent, "TOPRIGHT", -(S + 3 + size / 2), y)
+        AetherHub_B3Button(b, "x", size)
+    else
+        b:SetSize(20, 20)
+        b:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -5, -5)
+        AetherHub_B3Button(b, "x", 16)
+    end
+    b:SetFrameLevel((parent:GetFrameLevel() or 0) + 5)
     b:SetScript("OnClick", function() parent:Hide() end)
     return b
 end
+local function AetherClose(parent) return AetherHub_CloseButton(parent) end
 
--- Aether window trim: a double blue frame with a soft halo, gold corner
--- brackets, a title strip with a gold underline, and a small gold gem at the
--- top center. Plain colored textures only. titleHeight 0 = no title strip.
+-- Every Aether window: the look above. The window's own backdrop colors are
+-- kept (body color and edge color; SetBackdropColor and
+-- SetBackdropBorderColor keep working). See-through windows (the HUD: the
+-- meter) stay see-through, with no mist; opaque ones get the mist.
+-- titleHeight 0 = no title strip. Square.
 local function AetherDecorate(frame, titleHeight)
     if frame.aetherTrim then return end
     frame.aetherTrim = true
-    -- The Aether window look: rounded corners, a blue edge with a fine inner
-    -- line, a soft blue glow, a navy title strip with a gold underline, and
-    -- gold chevrons at 12, 3, 6 and 9. Smooth images (Media\win_*), so it
-    -- stays crisp at any UI scale.
-    local MEDIA, WHITE = "Interface\\AddOns\\AetherHub\\Media\\", "Interface\\Buttons\\WHITE8X8"
-    local R, IN, GLOW = 8, 3, 6.7          -- corner radius, inner line inset, glow width
-    local function Tex(layer, sub, file, c)
-        local t = frame:CreateTexture(nil, layer, nil, sub)
-        t:SetTexture(file)
-        t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
-        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-        return t
-    end
-    -- corner images are drawn as the top-left corner; flip them for the others
-    local FLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
-    local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
-    -- A rounded shape: a corner image at each corner, plus straight pieces.
-    -- line = thickness for an outline (nil: a solid fill); inset = distance in.
-    local function Shape(layer, sub, file, color, inset, line)
-        local parts = {}
-        local function Add(t) parts[#parts + 1] = t; return t end
-        for _, c in ipairs(CORNERS) do
-            local t = Add(Tex(layer, sub, MEDIA .. file, color))
-            local f = FLIP[c]
-            t:SetTexCoord(f[1], f[2], f[3], f[4])
-            t:SetSize(R, R)
-            t:SetPoint(c, frame, c, 0, 0)
-        end
-        if line then
-            local t = Add(Tex(layer, sub, WHITE, color))       -- top
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, -inset); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -R, -inset); t:SetHeight(line)
-            t = Add(Tex(layer, sub, WHITE, color))             -- bottom
-            t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", R, inset); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -R, inset); t:SetHeight(line)
-            t = Add(Tex(layer, sub, WHITE, color))             -- left
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", inset, R); t:SetWidth(line)
-            t = Add(Tex(layer, sub, WHITE, color))             -- right
-            t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -inset, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, R); t:SetWidth(line)
-        else
-            local t = Add(Tex(layer, sub, WHITE, color))       -- middle, full height
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -R, 0)
-            t = Add(Tex(layer, sub, WHITE, color))             -- left side, between the corners
-            t:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, R); t:SetWidth(R)
-            t = Add(Tex(layer, sub, WHITE, color))             -- right side
-            t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, R); t:SetWidth(R)
-        end
-        return parts
-    end
-
-    -- The window's own (square) backdrop becomes the rounded fill and edge, in
-    -- the same colors; later color changes go to the rounded pieces.
     local bg, edge = { 0.05, 0.05, 0.05, 0.95 }, { 0.3, 0.7, 1, 1 }
     if frame.GetBackdrop and frame:GetBackdrop() then
         local r, g, b, a = frame:GetBackdropColor()
@@ -402,74 +637,25 @@ local function AetherDecorate(frame, titleHeight)
         if r then edge = { r, g, b, a or 1 } end
         frame:SetBackdrop(nil)
     end
-    local fill = Shape("BACKGROUND", -7, "win_round_fill", bg, 0, nil)
-    local outline = Shape("BORDER", 3, "win_round_line", edge, 0, 1)
-    Shape("BORDER", 1, "win_round_inner", { 0.3, 0.65, 1, 0.3 }, IN, 1)
-    local function Paint(parts, r, g, b, a) for _, t in ipairs(parts) do t:SetVertexColor(r, g, b, a or 1) end end
-    frame.SetBackdropColor = function(_, r, g, b, a) bg = { r, g, b, a or 1 }; Paint(fill, r, g, b, a) end
-    frame.SetBackdropBorderColor = function(_, r, g, b, a) edge = { r, g, b, a or 1 }; Paint(outline, r, g, b, a) end
+    local opaque = (bg[4] or 1) >= 0.9
+    if opaque then bg[4] = 1 end                     -- opaque windows stay fully opaque
+    local fill = B3Tex(frame, "BACKGROUND", -7, nil, bg)
+    fill:SetAllPoints(frame)
+    if opaque then AddMist(frame, -6) end
+    local outline = AetherHub_B3Trim(frame, edge)
+    frame.SetBackdropColor = function(_, r, g, b, a)
+        bg = { r, g, b, a or 1 }
+        fill:SetVertexColor(r, g, b, a or 1)
+    end
+    frame.SetBackdropBorderColor = function(_, r, g, b, a)
+        edge = { r, g, b, a or 1 }
+        for _, t in ipairs(outline) do t:SetVertexColor(r, g, b, B3.LINE * (a or 1)) end
+    end
     frame.GetBackdropColor = function() return bg[1], bg[2], bg[3], bg[4] end
     frame.GetBackdropBorderColor = function() return edge[1], edge[2], edge[3], edge[4] end
-
-    -- Soft blue glow just outside, brightest at the edge, following the corners.
-    local BLUE = { 0.3, 0.65, 1, 0.42 }
-    local function Glow(file, l, r, t, b)
-        local g = Tex("BACKGROUND", -8, MEDIA .. file, BLUE)
-        g:SetTexCoord(l, r, t, b)
-        return g
-    end
-    local t = Glow("win_glow_v", 0, 1, 1, 0)          -- top
-    t:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -R, 0); t:SetHeight(GLOW)
-    t = Glow("win_glow_v", 0, 1, 0, 1)                -- bottom
-    t:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", R, 0); t:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -R, 0); t:SetHeight(GLOW)
-    t = Glow("win_glow_h", 1, 0, 0, 1)                -- left
-    t:SetPoint("TOPRIGHT", frame, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", 0, R); t:SetWidth(GLOW)
-    t = Glow("win_glow_h", 0, 1, 0, 1)                -- right
-    t:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 0, R); t:SetWidth(GLOW)
-    for _, c in ipairs(CORNERS) do
-        local f = FLIP[c]
-        t = Glow("win_rglow_c", f[1], f[2], f[3], f[4])
-        t:SetSize(GLOW + R, GLOW + R)
-        t:SetPoint(c, frame, c, c:find("LEFT") and -GLOW or GLOW, c:find("TOP") and GLOW or -GLOW)
-    end
-
-    -- Title strip (navy, rounded at the top) with a gold underline.
-    if titleHeight and titleHeight > R then
-        local NAVY = { 0.075, 0.157, 0.29, 1 }
-        local S = IN + 1
-        for _, c in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
-            local f = FLIP[c]
-            t = Tex("BORDER", 0, MEDIA .. "win_round_strip", NAVY)
-            t:SetTexCoord(f[1], f[2], f[3], f[4]); t:SetSize(R, R); t:SetPoint(c, frame, c, 0, 0)
-        end
-        t = Tex("BORDER", 0, WHITE, NAVY)                 -- top band between the rounded corners
-        t:SetPoint("TOPLEFT", frame, "TOPLEFT", R, -S); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -R, -S); t:SetHeight(R - S)
-        t = Tex("BORDER", 0, WHITE, NAVY)                 -- the rest, full width
-        t:SetPoint("TOPLEFT", frame, "TOPLEFT", S, -R); t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S, -R); t:SetHeight(titleHeight - R)
-        local line = Tex("BORDER", 2, WHITE, { 1, 0.69, 0, 0.7 })
-        line:SetPoint("TOPLEFT", frame, "TOPLEFT", S, -titleHeight); line:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -S, -titleHeight)
-        line:SetHeight(1)
-    end
-
-    -- One gold chevron, centered on the top edge, 3 px out (the bottom and
-    -- side ones were dropped Nov 27: fewer chevrons). frame.aetherChevrons.top
-    -- lets a docked window hide it.
-    frame.aetherChevrons = {}
-    for _, c in ipairs({ { "top", "TOP", 0, 3, 0, 26 } }) do   -- top only (user Nov 27: fewer chevrons)
-        local set = {}
-        for _, g in ipairs({ { "dark", { 0.04, 0.05, 0.07, 1 }, 6 }, { "gold", { 1, 0.69, 0, 1 }, 7 } }) do
-            -- the gold is the 3D bevel, baked per direction and lit from the
-            -- top-right, so it's never rotated; the dark backing still turns
-            local gold3d = g[1] == "gold"
-            local ch = Tex("OVERLAY", g[3], MEDIA .. (gold3d and ("chev3d_" .. ({ top = "up", bottom = "down", left = "left", right = "right" })[c[1]]) or ("win_chev_" .. g[1])),
-                gold3d and { 1, 1, 1, 1 } or g[2])
-            ch:SetSize(c[6], c[6])
-            ch:SetPoint("CENTER", frame, c[2], c[3], c[4])
-            if not gold3d and c[5] ~= 0 and ch.SetRotation then ch:SetRotation(c[5]) end   -- positive turns counter-clockwise
-            set[#set + 1] = ch
-        end
-        frame.aetherChevrons[c[1]] = set
-    end
+    frame.aetherTitleH = titleHeight or 0
+    if titleHeight and titleHeight >= 12 then AetherHub_B3Strip(frame, titleHeight) end
+    frame.aetherChevrons = {}            -- no chevrons (kept for callers that hide them)
 end
 -- Shared with every Aether addon (Nov 29 cleanup: it was copied into ten
 -- files). AetherHub is required by all of them, so it is always loaded first.

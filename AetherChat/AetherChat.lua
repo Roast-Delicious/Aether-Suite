@@ -432,6 +432,10 @@ end
 -- Midnight's limits (WoW Forever 1.60): lines from inside instances can be
 -- "secret" to addons; those are skipped and counted.
 local AetherDecorate = AetherHub_Decorate or function() end   -- the one Aether window frame (AetherHub)
+local AetherCloseButton = AetherHub_CloseButton or function(p)   -- the one Aether close button (AetherHub)
+    local b = CreateFrame("Button", nil, p); b:SetSize(18, 18); b:SetPoint("TOPRIGHT", p, "TOPRIGHT", -6, -6)
+    b:SetScript("OnClick", function() p:Hide() end); return b
+end
 
 local copyWin, copyBtn
 
@@ -497,11 +501,7 @@ local function MakeCopyWindow()
     w.title = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     w.title:SetPoint("TOP", w, "TOP", 0, -6)
     w.title:SetTextColor(1, 0.69, 0)
-    local close = SmallButton(w, 18)
-    close:SetPoint("TOPRIGHT", -6, -3)
-    local x = close:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    x:SetPoint("CENTER", 0, 1); x:SetText("x")
-    close:SetScript("OnClick", function() w:Hide() end)
+    local close = AetherCloseButton(w)   -- the one Aether close button (Dec 15)
     w.note = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     w.note:SetPoint("TOPLEFT", 14, -32)
     w.note:SetPoint("TOPRIGHT", -14, -32)
