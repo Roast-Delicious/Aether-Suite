@@ -1329,10 +1329,10 @@ BUILDERS.Bags = function(p)
     AddBand(p, "Item details", "AetherItemID")
     if Need(p, "AetherItemID") then
         local function db() return AetherItemIDDB or {} end
-        AddCheck(p, "Show item details when you hover items in your bags or bank",
+        AddCheck(p, "Show item details when you hover an item",
             function() return db().enabled ~= false end,
             function(v) Run("AETHERITEMID", v and "on" or "off") end, nil, nil, nil,
-            "Quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have, and its vendor price.")
+            "In your bags and bank, the loot window, vendors, quest rewards, and your gear: quests that need the item (or \"safe to discard\"), professions that use it, soulbound, how many you have, and its vendor price.")
         AddNote(p, "Open each of your profession windows once so it learns your recipes.")
         AddMore(p, "itemid", 1, function()
             AddSlider(p, "Hover delay", 0.25, 3, 0.25,

@@ -1,5 +1,5 @@
 -- ==========================================
--- AetherItemID - hover an item in your bags or bank for a moment and a small
+-- AetherItemID - hover an item (bags, bank, loot, vendors, rewards, gear) and a small
 -- window shows what it's good for: the quests that need it (or that it's safe
 -- to discard), which professions craft with it, whether it's soulbound, how
 -- many you have and what a vendor pays for it.
@@ -538,8 +538,16 @@ local function StillOver(entry)
 end
 
 local reported = false
-local function Open(bag, slot)
-    local itemID, count, link, bound = SlotInfo(bag, slot)
+local function Open(bag, slot, link)
+    local itemID, count, bound
+    if link then
+        -- not in your bags (loot window, vendor, quest reward, a link):
+        -- straight from the item link (Dec 15, user: a loot window reagent
+        -- showed no recipes)
+        itemID, count = tonumber(link:match("item:(%d+)")), 0
+    else
+        itemID, count, link, bound = SlotInfo(bag, slot)
+    end
     if not itemID then Debug("no item found in bag " .. tostring(bag) .. " slot " .. tostring(slot)); return end
     local ok, lines = pcall(Describe, itemID, count, link, bound)
     if not ok then
@@ -552,22 +560,23 @@ local function Open(bag, slot)
     window:Show()
 end
 
-local function Hovering(tooltip, bag, slot)
+-- link: for an item that isn't in your bags or bank (bag and slot are nil)
+local function Hovering(tooltip, bag, slot, link)
     if not db or not db.enabled or tooltip ~= GameTooltip then return end
     local owner = tooltip:GetOwner()
     -- Same item as before and still waiting (or already open): keep going.
-    if pending and pending.owner == owner and pending.bag == bag and pending.slot == slot
+    if pending and pending.owner == owner and pending.bag == bag and pending.slot == slot and pending.link == link
         and (pending.timer or window:IsShown()) then
         return
     end
     Stop()
-    Debug("hovering bag " .. tostring(bag) .. " slot " .. tostring(slot))
-    local entry = { owner = owner, bag = bag, slot = slot }
+    Debug("hovering " .. (link and ("item " .. tostring(link:match("item:(%d+)"))) or ("bag " .. tostring(bag) .. " slot " .. tostring(slot))))
+    local entry = { owner = owner, bag = bag, slot = slot, link = link }
     entry.timer = C_Timer.NewTimer(db.delay or 1, function()
         entry.timer = nil
         if pending ~= entry then return end
         if StillOver(entry) then
-            Open(bag, slot)
+            Open(bag, slot, link)
         else
             Debug("moved away before it opened")
             pending = nil
@@ -604,7 +613,18 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
         if tooltip ~= GameTooltip then return end
         local bag, slot = BagSlotOf(tooltip:GetOwner())
-        if bag and slot then Hovering(tooltip, bag, slot) end
+        if bag and slot then Hovering(tooltip, bag, slot); return end
+        -- any other item: the loot window, a vendor, quest rewards, links, your gear
+        local ok, _, link = pcall(tooltip.GetItem, tooltip)
+        if ok and type(link) == "string" and link:find("item:%d+") then Hovering(tooltip, nil, nil, link) end
+    end)
+elseif GameTooltip.HookScript then
+    -- older tooltips: every item tooltip still says so here
+    GameTooltip:HookScript("OnTooltipSetItem", function(tooltip)
+        local bag, slot = BagSlotOf(tooltip:GetOwner())
+        if bag and slot then return end            -- SetBagItem's hook below has it
+        local ok, _, link = pcall(tooltip.GetItem, tooltip)
+        if ok and type(link) == "string" and link:find("item:%d+") then Hovering(tooltip, nil, nil, link) end
     end)
 end
 -- Older bag and bank windows.
@@ -681,7 +701,7 @@ SlashCmdList.AETHERITEMID = function(input)
         end
         print(PREFIX .. "settings back to their defaults (learned recipes kept).")
     else
-        print(PREFIX .. "hover an item in your bags or bank for " .. (db.delay or 1) .. " second(s).")
+        print(PREFIX .. "hover an item for " .. (db.delay or 1) .. " second(s).")
         print("  /itemid on|off    turn the item window on or off (now " .. (db.enabled and "on" or "off") .. ")")
         print("  /itemid delay 1   seconds to hover before it opens")
         print("  /itemid reset     default settings (keeps learned recipes)")

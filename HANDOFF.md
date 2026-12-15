@@ -269,7 +269,13 @@ pane (old underline Lift logic, crest kept above; W.lines[f]);
 AetherHub_B3Strip(f, h, S, lineOwner). (2) "the Xs need to be slightly
 smaller or moved left ... they overlap with the border": Aether close 14 in
 a 26 strip, right side 10 units in; Blizzard buttons' art 16, nudged -4,-1
-(AetherHub_B3Button dx, dy; button never moved). 147/147.
+(AetherHub_B3Button dx, dy; button never moved). (3) ItemID (user 09:34:
+"the tooltip is not showing the recipes for this crafting reagent", Small
+Spider Leg in the LOOT window): details only opened for bag/bank items;
+now any GameTooltip item (loot, vendor, rewards, gear) via the tooltip's
+item link (TooltipDataProcessor, else OnTooltipSetItem); Hub/Reference
+text updated. Note: for professions you don't have, the window lists only
+"Cooking: 1 recipe" (gray), no recipe names (unchanged). 147/147.
 
 RELEASED Dec 15 ~09:50 (user "go" 09:14): the B3 window look. Hub 1.47.0,
 Skins 1.24.0, Chat 1.1.4, Pack 1.12.4, Ledger 1.27.9, Macros 1.1.1, branch

@@ -42,7 +42,7 @@ ITEMS = {
   [1307] = { name="Gold Pickup Schedule", class=12, price=0 },
 }
 C_Item = {
-  GetItemInfo = function(id) id = tonumber(id) or id; local it = ITEMS[id]; return it.name, nil, 1, nil,nil,nil,nil,nil,nil,nil, it.price end,
+  GetItemInfo = function(id) id = tonumber(id) or tonumber(tostring(id):match("item:(%d+)")) or id; local it = ITEMS[id]; return it.name, nil, 1, nil,nil,nil,nil,nil,nil,nil, it.price end,
   GetItemInfoInstant = function(id) return id,nil,nil,nil,nil, ITEMS[id].class end,
   GetItemCount = function(id, bank) return bank and 12 or 8 end,
 }
@@ -100,6 +100,19 @@ print("hover: timers started =", L.eval('#TIMERS'), "(expect 1 despite 3 refresh
 L.execute('RunTimers()'); print("after 1s: window shown:", L.eval('FRAMES[1].shown'))
 L.execute('GameTooltip:Hide()'); print("tooltip hidden: window shown:", L.eval('FRAMES[1].shown'))
 L.execute('GameTooltip:Show(); GameTooltip:SetBagItem(0, 1); GameTooltip:Hide(); RunTimers()'); print("moved away before 1s: window shown:", L.eval('FRAMES[1].shown'))
+# Dec 15 (user: a loot window reagent showed no recipes): any item tooltip,
+# not only bags and bank, opens the details (older tooltips: OnTooltipSetItem)
+L.execute('''
+TIMERS = {}; FRAMES[1]:Hide()
+GameTooltip.owner = "lootrow1"; GameTooltip:Show()
+function GameTooltip:GetItem() return "Light Leather", "|cffffffff|Hitem:2318::::::::7:::::|h[Light Leather]|h|r" end
+GameTooltip.scripts.OnTooltipSetItem(GameTooltip); GameTooltip.scripts.OnTooltipSetItem(GameTooltip)
+''')
+n = L.eval('#TIMERS')
+L.execute('RunTimers()')
+shown = L.eval('FRAMES[1].shown')
+print(("ok   " if n == 1 and shown else "FAIL ") + "loot window item: details open (timers %s, shown %s)" % (n, shown))
+L.execute('GameTooltip:Hide()')
 L.execute('''
 C_TradeSkillUI = {
   GetBaseProfessionInfo = function() return { professionName = "Leatherworking" } end,
