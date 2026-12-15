@@ -143,11 +143,11 @@ BUILDERS.Start = function(p)
             "The character or saved setup whose Aether settings you want here.")
         AddButtons(p, {
             { "Copy Settings...", function()
-                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings are replaced; its Edit Mode layout opens to import. Waypoints and learned data stay.",
+                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings and Edit Mode layout (bar sizes and places) are replaced. Waypoints and learned data stay.",
                     function() C.Start(copyFromSel) end)
-            end, "Copies every Aether setting and the key bindings from that character or saved setup (asks first; type /reload to finish). Its Edit Mode layout then opens to import. Waypoints, learned NPCs, and quests stay as they are." },
+            end, "Copies every Aether setting, the key bindings, and the Edit Mode layout (bar sizes and places) from that character or saved setup (asks first; type /reload to finish). Waypoints, learned NPCs, and quests stay as they are." },
         })
-        AddNote(p, "|cff9aa0aaCopies bars, frames, chat, map, and bag settings. Class and profession choices stay with each character.|r")
+        AddNote(p, "|cff9aa0aaCopies bars (with their Edit Mode sizes and places), frames, chat, map, and bag settings. Class and profession choices stay with each character.|r")
     end
 
     AddBand(p, "The settings most people change")
@@ -1710,9 +1710,9 @@ BUILDERS.Debug = function(p)
             "The character or saved setup whose Aether settings you want here.")
         local row = {
             { "Copy Settings...", function()
-                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings are replaced; its Edit Mode layout opens to import. Waypoints and learned data stay.",
+                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings and Edit Mode layout (bar sizes and places) are replaced. Waypoints and learned data stay.",
                     function() C.Start(copyFromSel) end)
-            end, "Copies every Aether setting and the key bindings from that character or saved setup (asks first; type /reload to finish). Its Edit Mode layout then opens as text to import (Blizzard doesn't let addons set it). Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
+            end, "Copies every Aether setting, the key bindings, and the Edit Mode layout (bar sizes and places) from that character or saved setup (asks first; type /reload to finish). A layout this account doesn't have opens as text to import. Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
             saveBtn,
         }
         if C.IsSaved(copyFromSel) then

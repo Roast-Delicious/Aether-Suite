@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 14, 2026 (19:05)
+Last updated: December 15, 2026 (04:50)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -19,10 +19,10 @@ every color and mark the addons use.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.44.0    The settings window. The other addons
+  AetherHub          1.45.0    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.15   Damage and healing meter
-  AetherBars         1.17.3    Clean action bars, a cooldown glow,
+  AetherBars         1.18.0    Clean action bars, a cooldown glow,
                                range-colored key numbers, and one-click
                                bar alignment
   AetherCoords       1.9.2     Coordinates and your own map waypoints
@@ -215,9 +215,9 @@ the same tab: its report buttons show what each addon sees. Copy Full
 Report puts everything in one box.
 
 Good to know:
-  - Blizzard doesn't let addons change Edit Mode. When Aether copies a
-    setup, it shows the Edit Mode layout as text for you to import
-    yourself.
+  - Copying a setup also switches to its Edit Mode layout, so bar
+    sizes and places match. A layout from another account shows as
+    text for you to import yourself.
   - Key bindings can't change during combat. Aether waits until the
     fight ends.
   - Settings are saved per character and account-wide, so they survive

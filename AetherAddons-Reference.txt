@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 14, 2026 (19:05)
+Last updated: December 15, 2026 (04:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -25,8 +25,10 @@ AETHERHUB, TAB BY TAB
       that, the Hub opens to the last page you used).
     Bring your setup over: pick a character or saved setup in Copy from,
       then Copy Settings... (asks first; /reload to finish). Copies bars,
-      frames, chat, map, and bag settings. Class and profession choices
-      stay with each character. On your very first character this is a
+      frames, chat, map, and bag settings, the key bindings, and the
+      Edit Mode layout (bar sizes and places; one from another account
+      opens as text to import). Class and profession choices stay with
+      each character. On your very first character this is a
       welcome line instead.
     The settings most people change: Open Edit Mode and Align Bars...,
       bar opacity out of combat, unit frame size, the damage meter, chat

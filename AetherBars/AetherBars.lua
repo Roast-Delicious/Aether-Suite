@@ -2500,6 +2500,24 @@ f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
 f:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
+pcall(f.RegisterEvent, f, "EDIT_MODE_LAYOUTS_UPDATED")
+
+-- A different Edit Mode layout came into use (Copy Settings switches it, or
+-- you picked one): Blizzard places the bars for it, so put Align's places,
+-- the button sizes and the panels back on top (chat and the meter follow
+-- the panels). Not while Edit Mode is open: its OnHide does that.
+local reapplyQueued
+function AetherBars_Reapply()
+    if not db or alignSuspended then return end
+    if InCombatLockdown() then alignPending = true; sizePending = true; return end
+    ApplyAll(); ApplyAlign(); MatchSizes(); MatchUtilitySizes(); LayoutTrims()
+end
+local function QueueReapply()
+    if reapplyQueued then return end
+    reapplyQueued = true
+    C_Timer.After(0.5, function() reapplyQueued = false; AetherBars_Reapply() end)
+end
+
 f:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
         -- The per-character copy (WoW Forever may not load account-wide
@@ -2567,6 +2585,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
                 MatchUtilitySizes(); LayoutTrims()
             end)
         end
+    elseif event == "EDIT_MODE_LAYOUTS_UPDATED" then
+        if db then QueueReapply() end
     elseif event == "PLAYER_REGEN_ENABLED" then
         if sizePending then MatchSizes() end
         if alignPending then ApplyAlign() end
