@@ -246,15 +246,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~05:00, Hub 1.45.0, Bars 1.18.0)
+## Where things stand (Dec 15 ~05:25, Hub 1.45.1, Bars 1.18.0)
 
-Installed = main: Hub 1.45.0, Bars 1.18.0 (Claude, Dec 15), Ledger
+Installed = main: Hub 1.45.1, Bars 1.18.0 (Claude, Dec 15), Ledger
 1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
 
-QUEUED for the next build (waiting for go): branch claude/copy-heldbars
-(Hub 1.45.1): Copy Settings also brings AetherBars heldBars (pet/stance
-bar spots), so a new character with no pet keeps full-height chat and
-meter (user 04:59, Sauce). Source must log out once after install.
+RELEASED Dec 15 05:25 (user "yes"): Hub 1.45.1, branch claude/copy-heldbars
+(merged; stale). User 04:59 (Sauce, new hunter, after the copy): "chat and
+aether are once again cut off because of the missing pet frame". COPY
+skipped AetherBars heldBars, so with no pet the block was two rows and
+chat/meter shrank. heldBars is copied now (the layout matches since
+1.45.0). The source must log out once after install so its snapshot has
+heldBars. Nothing queued.
 
 RELEASED Dec 15 (user "go"): Hub 1.45.0 + Bars 1.18.0, branch
 claude/copy-editmode (merged; stale). User's video (04:37): Copy Settings
@@ -5846,3 +5849,4 @@ changes).
 - Ledger 1.27.7 (Dec 14 18:45, Claude): walk-to quests (no objectives) in a dungeon or elite area count as not done: off the tracker, in the counter (Thandol Span, Songblade Search). 145/145. Installed (4 files + README/Reference, CRLF; whole AddOns folder = AetherAddons.zip). Unknown until played: GetQuestObjectives returning {} for walk-to quests in Forever.
 - Ledger 1.27.8 (Dec 14 19:05, Claude): Ledger leaves the quest log alone in combat (no header open/close, no quest selection): fixes 'Blocked action ... AetherLedger: Button:SetPassThroughButtons()' (x138, Hillsbrad, Dec 14 03:56). 145/145. Installed (Ledger lua/Rewards/toc + README/Reference, CRLF; AddOns = AetherAddons.zip). Unknown until played: the error stays gone with the map open on the continent in a fight.
 - Hub 1.45.0 + Bars 1.18.0 (Dec 15, Claude, user "go"): Copy Settings switches the new character to the source's Edit Mode layout by name (C_EditMode.SetActiveLayout; layouts are account-wide), import box only for a layout the account lacks; snapshots keep editModeName with a fallback when the logout read fails; Bars re-applies align/sizes/panels on EDIT_MODE_LAYOUTS_UPDATED; alignUndo no longer copied. 146/146 (hub_copy_test extended, new bars_reapply_test). Unknown until played: SetActiveLayout on Forever; why the export was empty.
+- Hub 1.45.1 (Dec 15 05:25, Claude, user "yes"): Copy Settings also copies AetherBars heldBars (pet/stance bar spots while hidden), so a new character with no pet keeps full-height chat and meter. 146/146. Installed. Unknown until played: Roast logs out, Sauce copies again.

@@ -839,8 +839,12 @@ end
 -- reloads; it's applied as each addon loads, before that addon reads its
 -- settings (the Hub loads first: every Aether addon lists it in OptionalDeps).
 -- Learned data, waypoints, quest memory and tracker pins are never copied.
+-- AetherBars' heldBars (where the pet and stance bars sit while hidden) IS
+-- copied (Dec 15): the Edit Mode layout comes along now, so the spots
+-- match, and a new character with no pet yet keeps the full-height block
+-- for chat and the meter (Sauce's were cut down to two rows).
 local COPY = {
-    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true, heldBars = true, alignUndo = true, alignXPUndo = true } },
+    { addon = "AetherBars",       vars = { "AetherBarsDB", "AetherBarsCharDB" },             skip = { cdLearned = true, alignUndo = true, alignXPUndo = true } },
     { addon = "AetherMeter",      vars = { "AetherMeterDB", "AetherMeterCharDB" } },
     { addon = "AetherCoords",     vars = { "AetherCoordsDB", "AetherCoordsCharDB" },         skip = { waypoints = true } },
     { addon = "AetherMarks",      vars = { "AetherMarksDB", "AetherMarksCharDB" },           skip = { learned = true, savedCVars = true } },

@@ -41,7 +41,7 @@ E = L.eval
 
 # --- 1. Jay plays and logs out
 L.execute(r'''
-AetherBarsDB={size=40, cdLearned={x=1}}; AetherBarsCharDB=AetherBarsDB
+AetherBarsDB={size=40, cdLearned={x=1}, heldBars={PetActionButton={500,900,200,170}}}; AetherBarsCharDB=AetherBarsDB
 AetherCoordsDB={decimals=2, waypoints={{1}}}; AetherCoordsCharDB=AetherCoordsDB
 AetherItemIDDB={enabled=true, statPicks={["Jay-91"]={AGI=true}}, known={["Jay-91"]={}}}; AetherItemIDCharDB=AetherItemIDDB
 AetherLedgerDB={suggest=false, tooltipSpot="B", characters={Jay={}}, manualWatch={}}
@@ -53,6 +53,7 @@ EVENT("PLAYER_LOGIN"); EVENT("PLAYER_LOGOUT")
 ''')
 snap = 'AetherHubCharsDB.chars["Jay-91"].data'
 check(E(snap+'.AetherBars.size') == 40 and E(snap+'.AetherBars.cdLearned') is None, "snapshot: Bars settings in, learned cooldowns out")
+check(E(snap+'.AetherBars.heldBars.PetActionButton[3]') == 200, "snapshot: the pet bar's held spot comes along (Dec 15)")
 check(E(snap+'.AetherCoords.decimals') == 2 and E(snap+'.AetherCoords.waypoints') is None, "snapshot: Coords settings in, waypoints out")
 check(E(snap+'.AetherLedger.suggest') is False and E(snap+'.AetherLedger.characters') is None and E(snap+'.AetherLedger.tooltipSpot') == "B", "snapshot: Ledger switches only (no quest memory)")
 check(E(snap+'.AetherItemID["@statPicks"].AGI') is True and E(snap+'.AetherItemID.known') is None, "snapshot: Jay's stat ticks kept apart, recipes out")
@@ -84,6 +85,7 @@ SESSION(); for _,a in ipairs({"AetherBars","AetherCoords","AetherItemID","Aether
 ''')
 check(E('AetherBarsCharDB.size') == 40 and E('AetherBarsDB.size') == 40, "Bars: Jay's size in both of Soup's tables")
 check(E('AetherBarsCharDB.cdLearned.y') == 1 and E('AetherBarsCharDB.cdLearned.x') is None, "Bars: Soup's learned cooldowns kept")
+check(E('AetherBarsCharDB.heldBars.PetActionButton[4]') == 170, "Bars: Jay's held pet-bar spot, so chat and the meter keep full height with no pet yet (Dec 15)")
 check(E('AetherCoordsCharDB.decimals') == 2 and E('AetherCoordsCharDB.waypoints[1][1]') == 9, "Coords: Jay's decimals, Soup's waypoints")
 check(E('AetherLedgerDB.suggest') is False and E('AetherLedgerDB.characters.Soup') is not None, "Ledger: Jay's switch, quest memory untouched")
 L.execute('EVENT("PLAYER_LOGIN")')
