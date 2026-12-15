@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (16:50)
+Last updated: December 15, 2026 (16:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1300,7 +1300,8 @@ AetherFrames - player, pet, target and party frames            /af
     blue-violet, arcane pink, holy cream), physical in Aether gold;
     Drain Life and taming burn green. Spells the addon doesn't know burn gold. A
     finished cast flares and fades; an interrupted one turns red, says
-    so, and fades. Blizzard's own cast bar is hidden. /af cast off
+    so, and fades, and so does a channel that breaks early (a tame
+    broken by damage). Blizzard's own cast bar is hidden. /af cast off
     turns it off (reload; Blizzard's bar comes back).
   - Threat glow: a wide, soft Aether-blue halo around the portrait. How it
     moves says how urgent it is; steady means fine, moving means act.

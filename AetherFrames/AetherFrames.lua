@@ -2117,6 +2117,24 @@ local function CastFinish(s, kind)
     end
 end
 
+-- Seconds left, when the game lets us read it (nil when hidden).
+local function CastLeft(s)
+    if s.mode == "times" then return (s.endMS - GetTime() * 1000) / 1000 end
+    if s.mode == "timer" and s.dur then
+        local ok, left = pcall(s.dur.GetRemainingDuration, s.dur)
+        if ok and Readable(left) then return left end
+    end
+end
+
+-- The cast or channel stopped. The game reports a broken channel (a tame
+-- broken by damage, user Dec 15 16:42 video) as an ordinary stop, so a stop
+-- with time still left counts as interrupted; at the end it's done.
+local EARLY = 0.4
+local function CastStopped(s)
+    local left = CastLeft(s)
+    CastFinish(s, (left and left > EARLY) and "interrupted" or "done")
+end
+
 local function CastTick(s, dt)
     s.t = (s.t or 0) + dt
     local t = s.t
@@ -2270,8 +2288,8 @@ castEv:SetScript("OnEvent", function(_, event, unit)
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" or event == "UNIT_SPELLCAST_CHANNEL_UPDATE" then CastBegin(s, true)
     elseif event == "UNIT_SPELLCAST_INTERRUPTED" then CastFinish(s, "interrupted")
     elseif event == "UNIT_SPELLCAST_FAILED" then if s.active and not s.channel then CastFinish(s, "failed") end
-    elseif event == "UNIT_SPELLCAST_STOP" then if s.active and not s.channel then CastFinish(s, "done") end
-    elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then if s.active and s.channel then CastFinish(s, "done") end
+    elseif event == "UNIT_SPELLCAST_STOP" then if s.active and not s.channel and not s.ending then CastStopped(s) end
+    elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then if s.active and s.channel and not s.ending then CastStopped(s) end
     end
 end)
 

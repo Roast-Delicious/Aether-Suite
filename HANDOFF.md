@@ -254,11 +254,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~16:50, Hub 1.49.0, Frames 1.19.1)
+## Where things stand (Dec 15 ~16:55, Hub 1.49.0, Frames 1.19.2)
 
-Installed = main: Hub 1.49.0, Frames 1.19.1, Skins 1.24.4, ItemID 1.3.2, Chat 1.1.5,
+Installed = main: Hub 1.49.0, Frames 1.19.2, Skins 1.24.4, ItemID 1.3.2, Chat 1.1.5,
 Pack 1.12.4, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0, Pathfinder
 1.20.4. Tests: 148/148.
+
+RELEASED Dec 15 ~16:55 (user "yep!" 16:48): Frames 1.19.2, branch
+claude/cast-early-stop (merged; stale). User 16:42 video: a Tame Beast
+broken by damage at 11.6 s left came as a plain UNIT_SPELLCAST_CHANNEL_STOP
+(no INTERRUPTED), and the strip jumped empty and faded as "done". Now
+CastStopped(): STOP/CHANNEL_STOP with readable time left > 0.4 s (times
+mode, or a readable duration:GetRemainingDuration) -> "interrupted" (red,
+frozen where it stopped); else "done". Hidden time left in combat: can't
+tell, still "done". The user liked the look in game otherwise (16:42 "I
+think it looks good").
 
 RELEASED Dec 15 ~16:50 (user "B. Go" 16:38): Frames 1.19.1, branch
 claude/cast-text (merged; stale). User 16:32 video (Tame Strigid Screecher,
@@ -6012,3 +6022,4 @@ changes).
 - Hub 1.48.1, Skins 1.24.4, Frames 1.18.3 (Dec 15 ~14:45, Claude, user "go"): 3D portraits: tighter rim and the gold ring hugs the face, so the model's square never shows (ghosts, warlock pets); quest and gossip pages on soft-edged panes. 147/147. Installed.
 - Hub 1.49.0, Frames 1.19.0 (Dec 15 ~16:45, Claude, user "boogie"): flame cast bar over your frame and your target's, in the game's spell-type colors (physical gold, Drain Life green), dark smoky strip, flares; Blizzard's cast bar hidden; brighter gold close/max/min buttons. 148/148. Installed.
 - Frames 1.19.1 (Dec 15 ~16:50, Claude, user "B. Go"): cast bar text above the flame in soft gold; taming spells green; darker smoky strip. 148/148. Installed.
+- Frames 1.19.2 (Dec 15 ~16:55, Claude, user "yep!"): a cast or channel that stops with time left (a tame broken by damage) shows as Interrupted instead of finished. 148/148. Installed.

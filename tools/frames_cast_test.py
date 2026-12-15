@@ -85,8 +85,26 @@ fire('UNIT_SPELLCAST_CHANNEL_START')
 tick(0.05, 20)
 check(abs(L.eval(P + '.bar.value') - 204000) < 1, "a channel burns back toward the crest")
 vc = L.eval(P + '.glow.vc'); check(abs(vc[1] - 0.3) < 1e-6 and vc[2] == 1, "Drain Life burns green")
-fire('UNIT_SPELLCAST_CHANNEL_STOP'); tick(0.05, 12)
+tick(0.05, 79)                                    # to the end of the channel
+fire('UNIT_SPELLCAST_CHANNEL_STOP')
+check(L.eval(P + '.ending') == "done", "a channel that runs out is done")
+tick(0.05, 12)
 check(not L.eval(P + '.frame.shown'), "a finished channel flares and fades")
+# a channel that stops with time left (a tame broken by damage): interrupted, and it stays where it stopped
+L.execute('NOWT = 250; CASTS.player = { name = "Tame Beast", s = 250000, e = 270000, channel = true }')
+fire('UNIT_SPELLCAST_CHANNEL_START'); tick(0.05, 20)
+v = L.eval(P + '.bar.value')
+fire('UNIT_SPELLCAST_CHANNEL_STOP')
+check(L.eval(P + '.nameFS.text') == "Interrupted" and L.eval(P + '.glow.vc')[1] > 0.8, "a channel stopped early reads Interrupted, in red")
+tick(0.05, 2)
+check(abs(L.eval(P + '.bar.value') - v) < 1, "and stays where it stopped (no jump)")
+tick(0.05, 20)
+# a cast that stops right at its end: done, not interrupted
+L.execute('NOWT = 280; CASTS.player = { name = "Aimed Shot", s = 280000, e = 283000 }')
+fire('UNIT_SPELLCAST_START'); tick(0.05, 59)
+fire('UNIT_SPELLCAST_STOP')
+check(L.eval(P + '.ending') == "done" and L.eval(P + '.nameFS.text') == "Aimed Shot", "a stop at the end is done, not interrupted")
+tick(0.05, 12)
 # unknown spell: gold; a teleport: arcane
 for name, exp, what in (("Hearthstone", (1, 0.69, 0), "a spell not on the list burns gold"), ("Teleport: Darnassus", (1, 0.5, 1), "teleports burn arcane")):
     L.execute('NOWT = 300; CASTS.player = { name = "%s", s = 300000, e = 310000 }' % name)
