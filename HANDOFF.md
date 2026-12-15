@@ -54,6 +54,14 @@ tests and art generators; `mock/` has the mockup scripts.
 - Claude and Pilot take turns; never both at once (user, Dec 12). So
   start from a fresh `git pull`, and push everything before the session
   ends: the other agent picks up exactly where you left off.
+- Default settings for new installs = Roast's setup (user Dec 15 05:24:
+  "I want that to be the default setting"; was Soup's since Nov 29), incl.
+  Roast's Edit Mode layout "MAIN" for the first-run import popup. Build
+  AetherHub_Defaults.lua with: python3 -I tools/gen_hub_defaults.py
+  <WTF...SavedVariables/AetherHub.lua> Roast- 1705.6 1066 <out>
+  (screen = Roast's AetherHubDB.screen). Class/profession picks, learned
+  data, and personal lists (Pack locked items, fish spots, stat weights)
+  stay out.
 - All addon names start with "Aether". Every addon option gets a
   control in AetherHub (slash commands only as a backup).
 - The repo is public and Aether is GPL-3.0 (LICENSE; user Dec 14 17:55:
@@ -250,6 +258,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 Installed = main: Hub 1.45.1, Bars 1.18.0 (Claude, Dec 15), Ledger
 1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
+
+QUEUED for the next build (waiting for go): branch claude/roast-defaults
+(Hub, would be 1.46.0): AetherHub_Defaults.lua regenerated from Roast's
+snapshot (Dec 15 05:2x) with its Edit Mode layout (the generator now fills
+editMode/editModeName; it never did, so new players got no layout popup);
+skips AetherPack.locked, Pathfinder.fishSpots, ItemID.statWeights (also in
+DEFAULTS_SKIP, kept on Restore). hub_defaults_test now reads the screen
+from the defaults. 146/146.
 
 RELEASED Dec 15 05:25 (user "yes"): Hub 1.45.1, branch claude/copy-heldbars
 (merged; stale). User 04:59 (Sauce, new hunter, after the copy): "chat and

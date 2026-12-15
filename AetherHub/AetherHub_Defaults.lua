@@ -1,15 +1,15 @@
 -- AetherHub: the starting settings for a fresh install of Aether, taken
--- from Soup's own setup (2026-11-29). tools/gen_hub_defaults.py; don't edit by hand.
+-- from Roast's own setup (2026-12-15). tools/gen_hub_defaults.py; don't edit by hand.
 -- Used only for an addon that has no saved settings yet; Hub > Help & Debug
 -- > Restore Aether Default Settings... puts them back. Class and profession
 -- choices and anything the addons set up themselves are left out.
 AetherHub_Defaults = {
-    from = "Soup",
-    screen = { 1706.67, 960 },   -- UI units (UIParent) of the screen they came from
-    -- Blizzard Edit Mode layout (export string) for the first-run popup; nil
-    -- until it's been captured (AetherHubDB.editModeExport, Hub 1.17.0+).
-    editMode = nil,
-    editModeName = nil,
+    from = "Roast",
+    screen = { 1705.6, 1066 },   -- UI units (UIParent) of the screen they came from
+    -- Blizzard Edit Mode layout (export string) for the first-run popup
+    -- (from the character's snapshot; nil if it had none).
+    editMode = "5 0 59 0 0 0 0 0 UIParent 263.8 -1020.3 -1 ##$$%/&&'%)#+#,$ 0 1 0 6 6 UIParent 264.5 52.7 -1 ##$$%/&&'%(#,$ 0 2 0 7 7 UIParent 94.3 53.5 -1 ##$$%/&&'%(#,$ 0 3 1 5 5 UIParent -5.0 -77.0 -1 #$$$%/&('%(#,$ 0 4 1 5 5 UIParent -5.0 -77.0 -1 #$$$%/&('%(#,$ 0 5 1 1 4 UIParent 0.0 0.0 -1 ##$$%/&('%(#,$ 0 6 1 1 4 UIParent 0.0 -50.0 -1 ##$$%/&('%(#,$ 0 7 1 1 4 UIParent 0.0 -100.0 -1 ##$$%/&('%(#,$ 0 10 1 7 7 UIParent 0.0 -4.0 -1 ##$$&('% 0 11 0 6 0 MultiBarBottomLeft 0.0 4.0 -1 ##$$&('%,# 0 12 1 7 7 UIParent 0.0 -4.0 -1 ##$$&('% 1 -1 0 4 4 UIParent -352.4 -213.7 -1 ##$#%# 2 -1 1 2 2 UIParent 0.0 0.0 -1 ##$#%(&( 3 0 0 7 7 UIParent -360.0 198.0 -1 $#3# 3 1 0 7 7 UIParent -140.3 195.4 -1 %#3# 3 2 0 7 7 UIParent -12.7 125.5 -1 %#&#3# 3 3 1 0 2 CompactRaidFrameManager 0.0 -7.0 -1 '#(#)#-=.+/#1$3#5#6(7-7$8(9( 3 4 1 0 2 CompactRaidFrameManager 0.0 -5.0 -1 ,#-A.+/#0#1#2(3#5#6(7-7$8(9( 3 5 1 5 5 UIParent 0.0 0.0 -1 &#*$3# 3 6 1 5 5 UIParent 0.0 0.0 -1 -=.+/#4$5#6(7-7$8(9( 3 7 0 7 7 UIParent -343.1 140.7 -1 3# 4 -1 1 7 7 UIParent 0.0 -4.0 -1 # 5 -1 1 7 7 UIParent 0.0 -4.0 -1 # 6 0 1 2 2 UIParent -255.0 -10.0 -1 ##$#%#&.(()( 6 1 1 2 2 UIParent -270.0 -155.0 -1 ##$#%#'+(()(-$ 6 2 1 1 1 UIParent 0.0 -25.0 -1 ##$#%$&.(()(+#,-,$ 7 -1 1 7 7 UIParent 0.0 -4.0 -1 # 8 -1 0 6 6 UIParent 14.0 13.0 -1 #&$+%$&7 9 -1 0 6 6 UIParent 189.2 53.7 -1 # 10 -1 1 0 0 UIParent 16.0 -116.0 -1 # 11 -1 1 8 8 UIParent -9.0 85.0 -1 # 12 -1 0 5 5 UIParent -104.3 -18.3 -1 #0$#%# 13 -1 0 0 0 UIParent 1008.8 -1021.0 -1 ##$#%) 14 -1 0 0 0 UIParent 721.2 -1018.0 -1 ##$#%& 15 0 0 7 7 UIParent 119.2 102.3 -1 &# 15 1 1 7 7 UIParent 0.0 17.0 -1 &- 16 -1 1 5 5 UIParent 0.0 0.0 -1 #( 17 -1 1 1 1 UIParent 0.0 -100.0 -1 ## 18 -1 1 5 5 UIParent 0.0 0.0 -1 #- 19 -1 1 7 7 UIParent 0.0 0.0 -1 ## 20 0 1 7 7 UIParent 0.0 310.0 -1 ##$/%$&('%(-($)#+$,$-$ 20 1 1 7 7 UIParent 0.0 240.0 -1 ##$*%$&('%(-($)#+$,$-$ 20 2 1 7 7 UIParent 0.0 370.0 -1 ##$$%$&('((-($)#+$,$-$ 20 3 1 7 7 UIParent 420.0 430.0 -1 #$$$%#&('((-($)#*#+$,$-$.-.$ 21 -1 1 7 7 UIParent -410.0 380.0 -1 ##%#&#'((()#*-*$+#,&-#.#/(0#1# 22 0 1 8 7 UIParent -457.0 336.0 -1 #$$$%#&('((#)U*$+%,$-#.#/U0% 22 1 1 1 1 UIParent 0.0 -40.0 -1 &('()U*#+% 22 2 1 1 1 UIParent 0.0 -90.0 -1 &('()U*#+% 22 3 1 1 1 UIParent 0.0 -130.0 -1 &('()U*#+% 23 -1 1 0 0 UIParent 0.0 0.0 -1 ##$#%$&7&%'7(%)U+$,$-$.(/U 24 -1 1 1 1 UIParent 0.0 -182.0 -1 # 25 -1 1 5 7 UIParent -28.0 128.0 -1 # 26 0 0 6 6 UIParent -22.4 0.5 -1 #$ 26 1 0 8 8 UIParent 14.5 10.5 -1 #$ 27 -1 1 4 4 Minimap -68.0 -68.0 -1 #- 28 -1 1 4 4 UIParent 0.0 0.0 -1 #( 29 0 1 7 7 UIParent 0.0 450.0 -1 #($U%#&D&%'2($)$ 29 1 1 7 7 UIParent 0.0 425.0 -1 #($U%#&D&%'2($)$ 29 2 1 7 7 UIParent 0.0 400.0 -1 #($U%#&D&%'2($)$",
+    editModeName = "MAIN",
     data = {
         ["AetherBars"] = {
             ["align"] = {
@@ -31,10 +31,10 @@ AetherHub_Defaults = {
             ["size"] = "all",
             ["trim"] = true,
             ["xp"] = {
-                ["bottom"] = 114.33,
-                ["h"] = 9.67,
-                ["left"] = 685.01,
-                ["w"] = 583.34,
+                ["bottom"] = 116.32,
+                ["h"] = 10.34,
+                ["left"] = 681.13,
+                ["w"] = 588.01,
             },
         },
         ["AetherChat"] = {
@@ -45,9 +45,11 @@ AetherHub_Defaults = {
             ["trim"] = true,
         },
         ["AetherCoords"] = {
+            ["badges"] = true,
             ["decimals"] = 1,
             ["minimap"] = true,
             ["popup"] = true,
+            ["zoneLevels"] = true,
         },
         ["AetherFrames"] = {
             ["aggroFade"] = true,
@@ -85,17 +87,18 @@ AetherHub_Defaults = {
                 ["target"] = { 976.43, 339.05 },
                 ["tot"] = { 976.43, 235.41 },
             },
+            ["pvp"] = true,
             ["scale"] = 0.9,
             ["threat"] = true,
             ["tot"] = true,
         },
         ["AetherHub"] = {
-            ["minimapAngle"] = 239.14,
+            ["minimapAngle"] = 218.49,
             ["panels"] = {
                 ["opacityInCombat"] = 0.8,
                 ["opacityOutCombat"] = 0.2,
             },
-            ["size"] = { 741, 754 },
+            ["size"] = { 972, 809 },
         },
         ["AetherItemID"] = {
             ["delay"] = 0.5,
@@ -126,8 +129,8 @@ AetherHub_Defaults = {
                     ["top"] = 557.38,
                 },
                 ["main"] = {
-                    ["left"] = 722.8,
-                    ["top"] = 557.38,
+                    ["left"] = 1363,
+                    ["top"] = 94,
                 },
             },
             ["singleH"] = 143,
@@ -136,13 +139,10 @@ AetherHub_Defaults = {
         },
         ["AetherPack"] = {
             ["backpackCount"] = true,
-            ["bagPos"] = {
-                { 1043.89, 468.57 },
-                { 1044.56, 468.87 },
-                { 1045.22, 468.87 },
-                { 1045.23, 470.21 },
-                { 1038.56, 469.85 },
-            },
+            ["bagCols"] = 5,
+            ["bagLineup"] = true,
+            ["bagLineupV1"] = true,
+            ["bagPos"] = {},
             ["collapsed"] = {
                 ["ammo"] = false,
                 ["empty"] = true,
@@ -150,22 +150,30 @@ AetherHub_Defaults = {
             ["columns"] = 10,
             ["deposit"] = true,
             ["depositPulse"] = "item",
-            ["pos"] = { 1245.63, 803.93 },
+            ["locks"] = true,
+            ["markTips"] = true,
+            ["marks"] = true,
+            ["pos"] = { 1245.63, 610.77 },
             ["replace"] = true,
             ["scale"] = 1,
         },
         ["AetherPathfinder"] = {
             ["filters"] = {
                 ["auction"] = true,
-                ["bank"] = false,
+                ["bank"] = true,
+                ["barber"] = true,
                 ["battle"] = false,
-                ["class"] = false,
+                ["class"] = true,
+                ["fishing"] = true,
                 ["flight"] = true,
                 ["food"] = false,
                 ["general"] = true,
-                ["inn"] = false,
+                ["inn"] = true,
                 ["mail"] = true,
+                ["profall"] = false,
                 ["repair"] = true,
+                ["supplyall"] = false,
+                ["transmog"] = true,
             },
             ["minimap"] = true,
             ["otherFaction"] = false,
@@ -173,9 +181,11 @@ AetherHub_Defaults = {
         },
         ["AetherSkins"] = {
             ["minimap"] = true,
-            ["scale"] = {
-                ["CharacterFrame"] = 1.06,
-                ["ProfessionsFrame"] = 1.04,
+            ["scale"] = {},
+            ["scalesRetired"] = true,
+            ["size"] = {
+                ["AetherChatCopy"] = { 661, 616 },
+                ["MacroFrame"] = { 502, 535 },
             },
             ["windows"] = true,
         },

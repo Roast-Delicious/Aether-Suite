@@ -8,7 +8,7 @@ pre = src.split("ok = True")[0]
 exec(pre)
 L.execute(open('/home/claude/brand/AetherHub/AetherHub_Defaults.lua').read())
 L.execute(r'''
-SCREEN={1706.67,960}
+SCREEN={AetherHub_Defaults.screen[1],AetherHub_Defaults.screen[2]}
 UIParent.GetWidth=function() return SCREEN[1] end; UIParent.GetHeight=function() return SCREEN[2] end
 NAME="Newbie"
 function FRESH()
@@ -21,6 +21,7 @@ end
 ALL={"AetherBars","AetherFrames","AetherPack","AetherMeter","AetherChat","AetherItemID","AetherPathfinder","AetherLedger"}
 ''')
 ok = True
+W0, H0 = L.eval('AetherHub_Defaults.screen[1]'), L.eval('AetherHub_Defaults.screen[2]')
 def check(c, m):
     global ok
     print(("ok   " if c else "FAIL ") + m); ok = ok and c
@@ -30,7 +31,7 @@ D = 'AetherHub_Defaults.data'
 # 1. fresh install, same screen
 L.execute('FRESH(); SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")')
 check(E('AetherFramesDB.scale') == E(D + '.AetherFrames.scale'), "fresh: Frames scale from the defaults")
-check(E('AetherPackDB.pos[1]') == E(D + '.AetherPack.pos[1]'), "fresh, same screen: bag window where Soup has it")
+check(E('AetherPackDB.pos[1]') == E(D + '.AetherPack.pos[1]'), "fresh, same screen: bag window where the defaults have it")
 check(E('AetherMeterDB.dock') is True and E('AetherMeterDB.dockSpot') is None, "fresh: Meter docked, no stale dock spot")
 check(E('AetherChatDB.fit') is True and E('AetherChatDB.fontSize') is None, "fresh: Chat settings, font size left to Chat")
 check(E('AetherItemIDDB.statPicks') is None, "fresh: no stat picks (class)")
@@ -38,7 +39,9 @@ check(E('AetherPathfinderDB.trainerClass') is None, "fresh: trainer filter not s
 check(E('AetherBarsDB.noDim191') is None and E('AetherBarsDB.align.MainActionBar[1]') == E(D + '.AetherBars.align.MainActionBar[1]'), "fresh: bar layout in, one-time markers out")
 check(E('AetherHubDB.size[1]') == E(D + '.AetherHub.size[1]'), "fresh: Hub window size")
 check(E('AetherHubDB.interests == nil or next(AetherHubDB.interests["Newbie-91"] or {}) == nil'), "fresh: no professions or interests")
-check(E('AetherHubDB.editModePopup') is None, "no popup while no Edit Mode layout is baked in")
+check(E('AetherHub_Defaults.editModeName') == "MAIN" and len(E('AetherHub_Defaults.editMode') or "") > 1000, "the defaults carry Roast's Edit Mode layout (Dec 15)")
+for a, k in (("AetherPack", "locked"), ("AetherPathfinder", "fishSpots"), ("AetherItemID", "statWeights")):
+    check(E(D + '.' + a + '.' + k) is None, "defaults leave out personal %s.%s" % (a, k))
 
 # 2. existing settings untouched
 L.execute(r'''
@@ -54,19 +57,21 @@ check(E('AetherPackDB.pos ~= nil'), "an addon new to an old install still gets i
 L.execute('FRESH(); SCREEN={1365.33,768}; SESSION(); for _,a in ipairs(ALL) do LOADED(a) end')
 x0, y0 = E(D + '.AetherPack.pos[1]'), E(D + '.AetherPack.pos[2]')
 x1, y1 = E('AetherPackDB.pos[1]'), E('AetherPackDB.pos[2]')
-check(abs((1706.67 - x0) - (1365.33 - x1)) < 0.01, "small screen: bag window same distance from the right (%.1f)" % x1)
-check(abs((960 - y0) - (768 - y1)) < 0.01, "small screen: bag window same distance from the top (%.1f)" % y1)
+def fit(v, a, b):   # the Hub's rule: near the start, the middle, or the end keeps its distance
+    return v if v < a / 3 else (v + (b - a) if v > a * 0.6 else v + (b - a) / 2)
+check(abs(fit(x0, W0, 1365.33) - x1) < 0.01, "small screen: bag window keeps its distance from its nearest edge or the middle (x %.1f)" % x1)
+check(abs(fit(y0, H0, 768) - y1) < 0.01, "small screen: ... and up and down (y %.1f)" % y1)
 pl0 = E(D + '.AetherFrames.pos.player[1]'); pl1 = E('AetherFramesDB.pos.player[1]')
-check(abs((pl1 - 1365.33 / 2) - (pl0 - 1706.67 / 2)) < 0.01, "small screen: player frame same distance from the middle")
+check(abs((pl1 - 1365.33 / 2) - (pl0 - W0 / 2)) < 0.01, "small screen: player frame same distance from the middle")
 xw = E(D + '.AetherBars.xp.w'); xl0 = E(D + '.AetherBars.xp.left'); xl1 = E('AetherBarsDB.xp.left')
-check(abs((xl1 + xw / 2 - 1365.33 / 2) - (xl0 + xw / 2 - 1706.67 / 2)) < 0.01, "small screen: XP bar's middle keeps its place")
+check(abs((xl1 + xw / 2 - 1365.33 / 2) - (xl0 + xw / 2 - W0 / 2)) < 0.01, "small screen: XP bar's middle keeps its place")
 check(E('AetherBarsDB.xp.bottom') == E(D + '.AetherBars.xp.bottom'), "small screen: XP bar height above the bottom kept")
 check(E('AetherHubDB.size[2]') <= 728, "small screen: Hub window fits (%s tall)" % E('AetherHubDB.size[2]'))
 check(E('AetherHub_Defaults.data.AetherPack.pos[1]') == x0, "the defaults table itself isn't changed")
 
 # 4. restore: back to defaults, class picks and learned data kept
 L.execute(r'''
-SCREEN={1706.67,960}
+SCREEN={AetherHub_Defaults.screen[1],AetherHub_Defaults.screen[2]}
 FRESH(); AetherFramesDB={scale=1.4, locked=false}; AetherItemIDDB={enabled=false, delay=9, statPicks={["Newbie-91"]={INT=true}}, known={k=1}}
 AetherPathfinderDB={trainerClass="MAGE", npcs={[1]={}}}; AetherLedgerDB={suggest=false, learned={quests={[5]={}}}, characters={x={}}}
 AetherHubDB={size={400,400}, interests={["Newbie-91"]={cooking=true}}}
@@ -121,7 +126,7 @@ C_EditMode={GetLayouts=function() return {activeLayout=3, layouts={{layoutName="
 EVENT("PLAYER_LOGOUT")
 ''')
 check(E('AetherHubDB.editModeExport.text') == "STR:Jay's" and E('AetherHubDB.editModeExport.name') == "Jay's", "logout keeps your active Edit Mode layout's string")
-check(E('AetherHubDB.screen[1]') == 1706.67, "logout keeps your screen size in UI units")
+check(E('AetherHubDB.screen[1]') == W0, "logout keeps your screen size in UI units")
 L.execute('C_EditMode.GetLayouts=function() return {activeLayout=1, layouts={}} end; AetherHubDB.editModeExport=nil; EVENT("PLAYER_LOGOUT")')
 check(E('AetherHubDB.editModeExport') is None, "a Blizzard preset isn't captured")
 print("ALL OK" if ok else "SOME FAILED")

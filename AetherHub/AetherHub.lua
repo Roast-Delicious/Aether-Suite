@@ -1102,7 +1102,9 @@ end
 
 -- Kept as they are on Restore (in step with SKIP in tools/gen_hub_defaults.py).
 local DEFAULTS_SKIP = {
-    AetherItemID = { statPicks = true }, AetherPathfinder = { trainerClass = true, mine = true, allTypes = true },
+    AetherItemID = { statPicks = true, statWeights = true },
+    AetherPathfinder = { trainerClass = true, mine = true, allTypes = true, fishSpots = true },
+    AetherPack = { locked = true },
     AetherFrames = { petPowerBy = true },
     AetherChat = { fontSize = true }, AetherMeter = { dockSpot = true },
     AetherBars = { noDim191 = true, sideFix1134 = true, alignUndo = true, alignXPUndo = true },
