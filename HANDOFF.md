@@ -252,7 +252,10 @@ Installed = main: Ledger 1.27.7 (Claude, Dec 14 18:45), Hub 1.44.0,
 Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 145/145 pass.
 
 RELEASED Dec 14 18:43 (user "go"): Ledger 1.27.7, from branch
-claude/talk-quests (merged; stale). The user's /ledger tracker
+claude/talk-quests (merged; stale).
+CONFIRMED IN GAME 18:55 (user screenshot, Stormwind): Thandol Span and
+Songblade gone; the 5 hand-ins elsewhere stay; counter "Dungeon 1 / All 1"
+(Power Overwhelming, filed under Stormwind City). The user's /ledger tracker
 (18:40, Roast 30 in Stormwind) showed both quests "tracked ... ready" with
 tag 1/Elite and 81/Dungeon: the tags always worked, 1.27.6's isElite read
 wasn't the cause (harmless, kept). The Thandol Span 631 and Songblade
