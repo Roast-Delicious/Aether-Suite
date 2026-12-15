@@ -497,8 +497,8 @@ AetherHub_MistFrames = mistFrames   -- (tests)
 -- edges fade into the mist around it (user Dec 15 11:22-11:29: "mist should
 -- go around the text, not through it" ... "a pane but give it soft edges").
 -- Drawn once, above the mist and below everything else; costs nothing per
--- frame. Covers owner's rect from TOPLEFT (x1, y1) to BOTTOMRIGHT (x2, y2)
--- (offsets as for SetPoint), or anchor's rect when anchor is given; the
+-- frame. Covers owner's rect (or anchor's, when given) from TOPLEFT (x1, y1)
+-- to BOTTOMRIGHT (x2, y2), offsets as for SetPoint; the
 -- fade runs outward over B3.FEATHER units, so the rect itself is solid.
 B3.FEATHER = 7
 function AetherHub_SoftPane(owner, x1, y1, x2, y2, color, anchor)
@@ -507,8 +507,8 @@ function AetherHub_SoftPane(owner, x1, y1, x2, y2, color, anchor)
     local F = B3.FEATHER
     local core = B3Tex(owner, "BACKGROUND", -5, nil, color, 1)
     local rel = anchor or owner
-    core:SetPoint("TOPLEFT", rel, "TOPLEFT", anchor and 0 or x1, anchor and 0 or y1)
-    core:SetPoint("BOTTOMRIGHT", rel, "BOTTOMRIGHT", anchor and 0 or x2, anchor and 0 or y2)
+    core:SetPoint("TOPLEFT", rel, "TOPLEFT", x1 or 0, y1 or 0)
+    core:SetPoint("BOTTOMRIGHT", rel, "BOTTOMRIGHT", x2 or 0, y2 or 0)
     local parts = { core }
     local function Fade(t, orient, inside)
         if t.SetGradient and CreateColor then
