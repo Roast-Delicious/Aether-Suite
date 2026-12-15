@@ -383,7 +383,12 @@ local function IsElite(q)
         local ok, a, b = pcall(fn, q.id)
         if ok and a then
             local tagID, name = a, b
-            if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+            if type(a) == "table" then
+                -- The modern tag table says elite in its own field (Dec 14: The Thandol Span showed
+                -- "(Elite)" on the tracker but stayed on it; AetherLedger_Learn already read this).
+                if a.isElite == true then return true end
+                tagID, name = a.tagID, a.tagName
+            end
             if tagID == 1 or tagID == 62 or name == "Elite" or name == "Group" then return true end
         end
     end
@@ -500,6 +505,14 @@ local function Apply()
     for id in pairs(manual.keep) do if not inLog[id] then manual.keep[id] = nil end end
     for id in pairs(manual.hide) do if not inLog[id] then manual.hide[id] = nil end end
     for id in pairs(manual.fresh) do if not inLog[id] then manual.fresh[id] = nil end end
+    -- Once per character: elite and dungeon quests "pinned by you" under the
+    -- old rule (the map open counted as you) go back to the counter (Dec 14).
+    if not manual.groupPinsCleared then
+        for _, q in ipairs(quests) do
+            if manual.keep[q.id] and GroupKind(q) then manual.keep[q.id] = nil end
+        end
+        manual.groupPinsCleared = true
+    end
 
     -- Which zone to show: the one you're in, or (if it has nothing for you)
     -- the zone you're traveling to, or else the one with most of your quests.
@@ -796,12 +809,40 @@ local function LogOpen()
     return false
 end
 
+-- Your clicks on a check box (the quest log's track boxes), from the
+-- game's mouse events. Dec 14: Songblade Search was "pinned by you" on Roast
+-- though the user never tracked it: the game tracks a quest by itself, e.g.
+-- when you click its pin on the map, and the map being open was taken as
+-- you doing it. Now only a shift-click or a click on a check box counts.
+local lastBoxClick, seesClicks = -100, false
+local BOX_SECONDS = 1
+local function ClickedBox()
+    local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
+    for _, f in ipairs(foci or {}) do
+        -- a CheckButton, or the quest log row's own box (its parent's .Checkbox,
+        -- which the newer quest log may build as a plain button)
+        local ok, box = pcall(function()
+            if f:GetObjectType() == "CheckButton" then return true end
+            local parent = f.GetParent and f:GetParent()
+            return parent ~= nil and rawget(parent, "Checkbox") == f
+        end)
+        if ok and box then return true end
+    end
+    return false
+end
+local function YourClick()
+    if IsShiftKeyDown and IsShiftKeyDown() then return true end
+    if IsModifiedClick and IsModifiedClick("QUESTWATCHTOGGLE") then return true end
+    if seesClicks then return GetTime() - lastBoxClick <= BOX_SECONDS end
+    return LogOpen()   -- no mouse events in this client: the old rule (log or map open)
+end
 local function YouChanged(questID, added)
     if applying or not questID or GetTime() < quietUntil then return end
-    -- The game also adds quests by itself (on accepting, or when you make
-    -- progress). Only count it as yours when the quest log is open, where you
-    -- shift-click. Taking a quest off the tracker counts from anywhere.
-    if added and not LogOpen() then
+    -- The game also adds quests by itself (on accepting, when you make
+    -- progress, or when you click a quest's pin on the map). Only count it as
+    -- yours when you shift-click or tick its box. Taking a quest off the
+    -- tracker counts from anywhere.
+    if added and not YourClick() then
         ApplySoon(1)      -- the game added it: put the list back the way it should be
         return
     end
@@ -886,6 +927,7 @@ local function Progress(q)
 end
 local function DungeonOrElite(q)
     if q.group and q.group > 0 then return true end
+    if AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id] then return true end
     if AetherLedger_DungeonZone and q.header and AetherLedger_DungeonZone[q.header] then return true end
     local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
     if plan and plan[1] == 1 then return true end
@@ -894,7 +936,10 @@ local function DungeonOrElite(q)
         local ok, a, b = pcall(fn, q.id)
         if ok and a then
             local tagID, name = a, b
-            if type(a) == "table" then tagID, name = a.tagID, a.tagName end
+            if type(a) == "table" then
+                if a.isElite == true then return true end
+                tagID, name = a.tagID, a.tagName
+            end
             if tagID == 1 or tagID == 81 or tagID == 62 or name == "Elite" or name == "Group" or name == "Dungeon" then return true end
         end
     end
@@ -1292,6 +1337,18 @@ function AetherLedger_Tracker.Explain()
         if manual.keep[q.id] then why[#why + 1] = "pinned by you" end
         if manual.fresh[q.id] then why[#why + 1] = "just accepted (until you open the map)" end
         if manual.hide[q.id] then why[#why + 1] = "hidden by you" end
+        local kind = GroupKind(q)
+        if kind then why[#why + 1] = kind end
+        -- What the game says (Dec 14: to see whether Forever reports elite in isElite).
+        local fn = (Q and Q.GetQuestTagInfo) or GetQuestTagInfo
+        local ok, a, b = false, nil, nil
+        if fn then ok, a, b = pcall(fn, q.id) end
+        if ok and type(a) == "table" then
+            why[#why + 1] = "tag " .. tostring(a.tagID) .. "/" .. tostring(a.tagName) .. (a.isElite and "/isElite" or "")
+        elseif ok and a then
+            why[#why + 1] = "tag " .. tostring(a) .. "/" .. tostring(b)
+        end
+        if (tonumber(q.group) or 0) > 0 then why[#why + 1] = "group " .. tostring(q.group) end
         print(string.format("  %s [%d] %s - %s", q.watched and "|cff33dd66tracked|r" or "|cff888888-|r",
             q.level, tostring(q.title), table.concat(why, ", ")))
     end
@@ -1333,7 +1390,12 @@ for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD"
     "PLAYER_REGEN_ENABLED", "QUEST_WATCH_LIST_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_CONTROL_GAINED" }) do
     pcall(events.RegisterEvent, events, event)
 end
+seesClicks = pcall(events.RegisterEvent, events, "GLOBAL_MOUSE_DOWN") and true or false
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
+    if event == "GLOBAL_MOUSE_DOWN" then
+        if ClickedBox() then lastBoxClick = GetTime() end
+        return
+    end
     if event == "ADDON_LOADED" then
         HookMap()
         return

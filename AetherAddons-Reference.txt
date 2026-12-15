@@ -743,8 +743,10 @@ AetherLedger - where to quest, train and skin next             /ledger
     orange; when one you just accepted goes, a chat line says why.
   - A quest you just accepted stays on the tracker even if it belongs
     to another zone, until you next open the world map; then the
-    tracker goes back to your zone's quests. Quests you shift-click in
-    the quest log stay on until you take them off.
+    tracker goes back to your zone's quests. Quests you shift-click or
+    tick in the quest log stay on until you take them off. When the
+    game tracks a quest by itself (say you click its pin on the map),
+    that doesn't count as yours.
   - Class and profession quests stay on the tracker from the moment
     you take them until you hand them in, whatever zone you're in and
     whatever their level (Forever's own ones too: the quest log files
@@ -759,11 +761,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     the guide doesn't know about show up there too.
   - Elite and dungeon quests stay off the tracker, unless they're class
     quests, ones you track yourself, ones you just picked up, or ready to
-    turn in. A line under the last quest counts them, like "Elite 3 2
-    Dungeon 1": each number is how many there are at one difficulty
-    color (gray, green, gold, orange, red, easiest first). Hover it to
-    see them. Click it to show them on the tracker for when you're in a
-    group (red ones stay off); click again to take them off.
+    turn in. That includes Forever's own dungeons, like Excavation Site:
+    Wetlands and the Drowned City. A line under the last quest counts
+    them, like "Elite 3 2 Dungeon 1": each number is how many there are at
+    one difficulty color (gray, green, gold, orange, red, easiest first).
+    Hover it to see them. Click it to show them on the tracker for when
+    you're in a group (red ones stay off); click again to take them off.
     The "All" line counts every quest in your log from your current
     zone by difficulty, even quests ready to turn in or hidden by you.
     Hover to see the total, how many are on the tracker, and how many
@@ -826,7 +829,7 @@ AetherLedger - where to quest, train and skin next             /ledger
     an automatic quest stop. Tracker filtering never abandons quests.
   - It switches after you've been in a new zone for 5 seconds (no
     flicker along borders), and waits while you're flying or fighting.
-    Quests you track yourself (shift-click in the quest log) stay
+    Quests you track yourself (shift-click or tick in the quest log) stay
     pinned in every zone until you untrack or finish them; quests you
     untrack stay hidden. A quest that's ready to hand in shows even if
     it was red, since there's nothing left to fight. If WoW adds a quest
@@ -862,7 +865,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     progress and you get a waypoint to its area on your map (or the
     zone it's in, when no area is marked).
   - /ledger tracker lists every quest in your log with its color, zone
-    and why it is or isn't on the tracker.
+    and why it is or isn't on the tracker, and the elite or dungeon tag
+    the game gives it.
   - Tooltips: ones the game puts in its usual corner (bottom right,
     over AetherMeter) show in the open space just left of the meter,
     sitting on the XP bar, and grow upward, clear of the tracker and
