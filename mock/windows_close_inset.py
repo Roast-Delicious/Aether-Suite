@@ -15,10 +15,16 @@ def xbox(im, x, y, s, kind):
         d.line([x, y, x + s, y], fill=(0, 0, 0, 210)); d.line([x, y, x, y + s], fill=(0, 0, 0, 170))
         d.line([x + 1, y + 1, x + s - 1, y + 1], fill=(0, 0, 0, 90))
         d.line([x, y + s, x + s, y + s], fill=(110, 160, 220, 120)); d.line([x + s, y, x + s, y + s], fill=(110, 160, 220, 90))
-        if kind == 'inset_blue':
+        if kind in ('inset_blue', 'engraved', 'engraved_dim'):
             d.rectangle([x - 1, y - 1, x + s + 1, y + s + 1], outline=BLUE + (150,))
-    k = 6; cx, cy = x + s / 2, y + s / 2 + (1 if kind != 'flat' else 0)
-    d.line([cx - k, cy - k, cx + k, cy + k], fill=WHITE, width=2); d.line([cx - k, cy + k, cx + k, cy - k], fill=WHITE, width=2)
+    k = 6; cx, cy = x + s / 2, y + s / 2          # dead center of the box
+    def X(dx, dy, c, w=2):
+        d.line([cx - k + dx, cy - k + dy, cx + k + dx, cy + k + dy], fill=c, width=w)
+        d.line([cx - k + dx, cy + k + dy, cx + k + dx, cy - k + dy], fill=c, width=w)
+    if kind.startswith('engraved'):              # the X cut into the box
+        X(-1, -1, (0, 0, 0, 230)); X(1, 1, (120, 170, 230, 150))
+        X(0, 0, (200, 206, 218, 255) if kind == 'engraved' else (150, 158, 175, 255))
+    else: X(0, 0, WHITE)
 
 def head(kind, t1, t2):
     w, h = 560, 70
@@ -33,6 +39,15 @@ def head(kind, t1, t2):
     big = im.crop((x1 - 230, 0, x1 + 40, im.height)).resize((270 * 3, im.height * 3), Image.LANCZOS)
     return caption(big, t1, t2)
 
+import sys
+if len(sys.argv) > 1:
+    ps = [head('inset_blue', "Before", "Inset box, plain X"),
+          head('engraved', "Box and X inset, centered", "The X is cut into the box: shadow\nabove each stroke, light below"),
+          head('engraved_dim', "Same, quieter X", "A softer X, so the title stays\nthe brightest thing in the strip")]
+    pw, ph = ps[0].width, ps[0].height
+    out = Image.new('RGBA', (pw * 3 + 40, ph + 20), (10, 11, 14, 255))
+    for i, p in enumerate(ps): out.alpha_composite(p, (10 + i * (pw + 10), 10))
+    out.convert('RGB').save('/home/claude/mk/windows_close_engraved.png'); print(out.size); sys.exit()
 ps = [head('flat', "As mocked", "Square navy box, bright blue edge"),
       head('inset', "Inset", "Pressed in like the header: shadow\ntop and left, light bottom and right"),
       head('inset_blue', "Inset + faint blue edge", "Inset, with a dim blue outline\nso it still reads as a button")]
