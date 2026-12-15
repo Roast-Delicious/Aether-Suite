@@ -526,6 +526,12 @@ local function Inset(f)
     local okh, h = pcall(f.GetHeight, f)
     local small = okh and type(h) == "number" and h > 0 and h < 60
     local c = small and { NAVY[1], NAVY[2], NAVY[3], 1 } or { PAGE[1], PAGE[2], PAGE[3], 1 }
+    if not small and AetherHub_SoftPane then
+        -- the content area is a soft-edged reading pane: solid under the
+        -- text, its edges fading into the window's mist (user Dec 15 11:26)
+        AetherHub_SoftPane(f, 0, 0, 0, 0, c)
+        return
+    end
     local fill = Tex(f, "BACKGROUND", -6, WHITE, c)
     fill:SetAllPoints(f)
     Edge(f, "BORDER", -1, { 0.24, 0.43, 0.69, 0.9 }, 0)

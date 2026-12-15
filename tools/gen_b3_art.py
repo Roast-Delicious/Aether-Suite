@@ -5,6 +5,8 @@
 #   win_x_gold_hot.tga   top of each stroke, lit along the bottom; _hot = hover
 #   win_max_gold(_hot)   maximize (square), same cut
 #   win_min_gold(_hot)   minimize (bar), same cut
+#   win_soft_corner.tga  32 x 32: a soft pane's corner (Dec 15 11:26), white; alpha
+#                        s(x) * s(y), s linear 0 at the outer corner to 1 inside
 # 64 x 64, the symbol drawn in the middle 40 px. TGA: bottom-left origin.
 import sys, struct, os
 import numpy as np
@@ -59,4 +61,9 @@ write_rgba(OUT + '/win_mist.tga', mist())
 for kind, name in (('x', 'x'), ('max', 'max'), ('min', 'min')):
     write_rgba(OUT + '/win_%s_gold.tga' % name, symbol(kind, False))
     write_rgba(OUT + '/win_%s_gold_hot.tga' % name, symbol(kind, True))
+N = 32
+t = np.clip((np.arange(N) + 0.5) / N, 0, 1); sm = t      # linear, like the edges (SetGradient)
+a = np.outer(sm, sm)                     # top-left corner: rows top->bottom, cols left->right
+out = np.zeros((N, N, 4), np.uint8); out[..., :3] = 255; out[..., 3] = (a * 255).astype(np.uint8)
+write_rgba(OUT + '/win_soft_corner.tga', Image.fromarray(out))
 print('wrote B3 art to', OUT)

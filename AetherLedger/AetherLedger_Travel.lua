@@ -954,6 +954,7 @@ local function BuildWindow()
         win:SetBackdropBorderColor(0.3, 0.65, 1, 0.8)
     end
     AetherDecorate(win, 26)
+    if AetherHub_ReadingPane then AetherHub_ReadingPane(win) end   -- text on a soft-edged pane, the mist around it (Dec 15)
     if AetherSkins_Grip then AetherSkins_Grip(win) end   -- corner grip: drag to size it (AetherSkins)
     win.title = win:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     win.title:SetPoint("TOPLEFT", 10, -8)

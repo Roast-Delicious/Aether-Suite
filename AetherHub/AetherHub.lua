@@ -421,17 +421,22 @@ local function MistMode()
 end
 AetherHub_MistMode = MistMode
 
+-- The mist floats right to left and off the window, in a loop you can't see
+-- (the image tiles): the nearer layer (A) crosses a tile in 18 s, the farther
+-- (B) in 28 s, for depth, and each rises and falls a little on its own slow
+-- wave (user Dec 15 11:19-11:29, mock/windows_mist_flow.py).
 local function MistPlace(f, layers, t)
     local w, h = f:GetWidth() or 0, f:GetHeight() or 0
     if w <= 0 or h <= 0 then return end
     local tile = B3.TILE
-    -- layer A drifts right and a little up (~90 s a loop), B drifts left (~140 s)
-    local ax, ay = t / 90, -t / 300
-    local bx = -t / 140
+    local ax = t / 18
+    local ay = 4 / tile * math.sin(2 * math.pi * t / 23)
     local a, b = layers[1], layers[2]
     a:SetTexCoord(ax, ax + w / tile, ay, ay + h / tile)
     local s2 = tile * 0.62
-    b:SetTexCoord(bx + 0.37, bx + 0.37 + w / s2, 0.21, 0.21 + h / s2)
+    local bx = t / 28 + 0.37
+    local by = 0.21 + 6 / s2 * math.sin(2 * math.pi * t / 31 + 1.3)
+    b:SetTexCoord(bx, bx + w / s2, by, by + h / s2)
 end
 
 local function MistTick(self, elapsed)
@@ -486,6 +491,67 @@ local function AddMist(f, sub)
 end
 AetherHub_AddMist = AddMist
 AetherHub_MistFrames = mistFrames   -- (tests)
+
+-- ----- Soft-edged reading pane -----
+-- Text you read sits on solid ground: a pane in the window's own color whose
+-- edges fade into the mist around it (user Dec 15 11:22-11:29: "mist should
+-- go around the text, not through it" ... "a pane but give it soft edges").
+-- Drawn once, above the mist and below everything else; costs nothing per
+-- frame. Covers owner's rect from TOPLEFT (x1, y1) to BOTTOMRIGHT (x2, y2)
+-- (offsets as for SetPoint), or anchor's rect when anchor is given; the
+-- fade runs outward over B3.FEATHER units, so the rect itself is solid.
+B3.FEATHER = 7
+function AetherHub_SoftPane(owner, x1, y1, x2, y2, color, anchor)
+    color = color or (owner.GetBackdropColor and { owner:GetBackdropColor() }) or { 0.047, 0.055, 0.075 }
+    if not color[1] then color = { 0.047, 0.055, 0.075 } end
+    local F = B3.FEATHER
+    local core = B3Tex(owner, "BACKGROUND", -5, nil, color, 1)
+    local rel = anchor or owner
+    core:SetPoint("TOPLEFT", rel, "TOPLEFT", anchor and 0 or x1, anchor and 0 or y1)
+    core:SetPoint("BOTTOMRIGHT", rel, "BOTTOMRIGHT", anchor and 0 or x2, anchor and 0 or y2)
+    local parts = { core }
+    local function Fade(t, orient, inside)
+        if t.SetGradient and CreateColor then
+            local on, off = CreateColor(color[1], color[2], color[3], 1), CreateColor(color[1], color[2], color[3], 0)
+            -- VERTICAL: min = bottom, max = top. HORIZONTAL: min = left, max = right.
+            local minC, maxC
+            if orient == "VERTICAL" then minC, maxC = (inside == "bottom") and on or off, (inside == "bottom") and off or on
+            else minC, maxC = (inside == "left") and on or off, (inside == "left") and off or on end
+            pcall(t.SetGradient, t, orient, minC, maxC)
+        else
+            t:SetVertexColor(color[1], color[2], color[3], 0.5)
+        end
+    end
+    -- top edge (above the core: opaque at its bottom), bottom, left, right
+    local top = B3Tex(owner, "BACKGROUND", -5, nil, color, 1)
+    top:SetPoint("BOTTOMLEFT", core, "TOPLEFT"); top:SetPoint("BOTTOMRIGHT", core, "TOPRIGHT"); top:SetHeight(F)
+    Fade(top, "VERTICAL", "bottom"); parts[#parts + 1] = top
+    local bottom = B3Tex(owner, "BACKGROUND", -5, nil, color, 1)
+    bottom:SetPoint("TOPLEFT", core, "BOTTOMLEFT"); bottom:SetPoint("TOPRIGHT", core, "BOTTOMRIGHT"); bottom:SetHeight(F)
+    Fade(bottom, "VERTICAL", "top"); parts[#parts + 1] = bottom
+    local left = B3Tex(owner, "BACKGROUND", -5, nil, color, 1)
+    left:SetPoint("TOPRIGHT", core, "TOPLEFT"); left:SetPoint("BOTTOMRIGHT", core, "BOTTOMLEFT"); left:SetWidth(F)
+    Fade(left, "HORIZONTAL", "right"); parts[#parts + 1] = left
+    local right = B3Tex(owner, "BACKGROUND", -5, nil, color, 1)
+    right:SetPoint("TOPLEFT", core, "TOPRIGHT"); right:SetPoint("BOTTOMLEFT", core, "BOTTOMRIGHT"); right:SetWidth(F)
+    Fade(right, "HORIZONTAL", "left"); parts[#parts + 1] = right
+    -- corners: the soft corner art, flipped for each
+    for _, c in ipairs({ { "BOTTOMRIGHT", "TOPLEFT", 0, 1, 0, 1 }, { "BOTTOMLEFT", "TOPRIGHT", 1, 0, 0, 1 },
+                         { "TOPRIGHT", "BOTTOMLEFT", 0, 1, 1, 0 }, { "TOPLEFT", "BOTTOMRIGHT", 1, 0, 1, 0 } }) do
+        local t = B3Tex(owner, "BACKGROUND", -5, B3.MEDIA .. "win_soft_corner", color, 1)
+        t:SetSize(F, F); t:SetPoint(c[1], core, c[2]); t:SetTexCoord(c[3], c[4], c[5], c[6])
+        parts[#parts + 1] = t
+    end
+    return parts
+end
+
+-- The usual reading pane: the window's body below its title strip, in from
+-- the edges by inset (the mist shows in the margins).
+function AetherHub_ReadingPane(frame, inset)
+    inset = inset or 10
+    local th = frame.aetherTitleH or 0
+    return AetherHub_SoftPane(frame, inset, -(th + inset), -inset, inset)
+end
 
 -- ----- Trim, strip and body -----
 -- The bars' trim on f: soft halo outside, blue line on the edge, fine inner
@@ -3014,6 +3080,9 @@ local function BuildWindow()
     title:SetText("|cff4da6ffAETHER HUB|r  |cff9d9d9dv" .. Version("AetherHub") .. "|r")
 
     AetherClose(hub)
+    -- the settings side reads on a soft-edged pane; the mist stays in the
+    -- margins and around the sidebar (user Dec 15 11:24-11:29)
+    AetherHub_SoftPane(hub, SIDE_W + 16, -38, -14, 40)
 
     -- Sidebar
     local side = CreateFrame("Frame", nil, hub, "BackdropTemplate")

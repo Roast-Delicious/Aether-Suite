@@ -106,5 +106,32 @@ check('local SQUARE = true' in sk, "Blizzard window boxes, buttons and tabs squa
 import os
 for n in ('win_mist', 'win_x_gold', 'win_x_gold_hot', 'win_max_gold', 'win_max_gold_hot', 'win_min_gold', 'win_min_gold_hot'):
     check(os.path.exists('/home/claude/brand/AetherHub/Media/%s.tga' % n), "art: %s.tga" % n)
+
+# 7. the mist floats right to left (Dec 15 11:19-11:29): both layers' left
+# texture coordinate grows, so the image moves left; the near layer faster;
+# up and down only a little, on slow waves
+L.execute('AetherHubDB.mist = nil; AetherHub_MistApply(); WIN:Show(); la, lb = AetherHub_MistFrames[WIN][1], AetherHub_MistFrames[WIN][2]; A0, B0 = la.tc[1], lb.tc[1]; DRV.scripts.OnUpdate(DRV, 1.0)')
+da, db = E('la.tc[1]') - E('A0'), E('lb.tc[1]') - E('B0')
+check(da > 0 and db > 0, "both layers flow right to left (%.4f, %.4f tiles a second)" % (da, db))
+check(abs(da - 1 / 18) < 0.01 and abs(db - 1 / 28) < 0.01 and da > db, "near layer crosses a tile in 18 s, far one in 28 s (depth)")
+check(abs(E('la.tc[3]')) <= 4 / 300 + 1e-9, "up and down: a few units at most")
+# 8. soft-edged reading pane (Dec 15 11:22-11:29)
+L.execute('RP = CreateFrame("Frame", nil, UIParent); RP.w, RP.h = 300, 200; RP.bd = {}; RP.bdc = {0.05, 0.05, 0.08, 0.95}; RP.bde = {0.3, 0.7, 1, 1}; AetherDecorateT(RP, 26); NREG = #RP.regs; PANE = AetherHub_ReadingPane(RP)')
+check(E('#PANE') == 9, "pane: a solid core, four fading edges, four soft corners")
+check(E('PANE[1].points[1][4]') == 10 and E('PANE[1].points[1][5]') == -36 and E('PANE[1].points[2][4]') == -10 and E('PANE[1].points[2][5]') == 10,
+      "reading pane: below the title strip, 10 in from the edges (the mist in the margins)")
+check(all(E('PANE[%d].layer' % i) == "BACKGROUND" and E('PANE[%d].sub' % i) == -5 for i in range(1, 10)), "pane drawn above the mist (-6), below everything else")
+check(E('PANE[2].h') == 7 and E('PANE[4].w') == 7, "edges fade over 7 units, outward (the core itself is solid)")
+check(sum(1 for i in range(6, 10) if "win_soft_corner" in E('tostring(PANE[%d].texture)' % i)) == 4, "corners use the soft corner art")
+check(E('PANE[1].vc[1]') == 0.05 and E('PANE[1].vc[4]') == 1, "pane in the window's own color, fully solid")
+import os
+check(os.path.exists('/home/claude/brand/AetherHub/Media/win_soft_corner.tga'), "art: win_soft_corner.tga")
+hubsrc = open('/home/claude/brand/AetherHub/AetherHub.lua').read()
+check('AetherHub_SoftPane(hub, SIDE_W + 16, -38, -14, 40)' in hubsrc, "the Hub's settings side reads on a soft pane")
+for f in ('AetherItemID/AetherItemID.lua', 'AetherChat/AetherChat.lua', 'AetherLedger/AetherLedger_Tracker.lua', 'AetherLedger/AetherLedger_Travel.lua',
+          'AetherLedger/AetherLedger.lua', 'AetherMacros/AetherMacros.lua', 'AetherCoords/AetherCoords.lua'):
+    check('AetherHub_ReadingPane(' in open('/home/claude/brand/' + f).read(), "reading pane: " + f)
+check('AetherHub_ReadingPane(' not in open('/home/claude/brand/AetherPack/AetherPack.lua').read(), "no pane in the Pack (user: its text was fine)")
+check('AetherHub_SoftPane(f, 0, 0, 0, 0, c)' in open('/home/claude/brand/AetherSkins/AetherSkins_Windows.lua').read(), "Blizzard content areas: soft panes")
 print("ALL OK" if ok else "SOME FAILED")
 raise SystemExit(0 if ok else 1)

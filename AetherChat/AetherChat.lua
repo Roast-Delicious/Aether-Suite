@@ -494,6 +494,7 @@ local function MakeCopyWindow()
         w:SetBackdropBorderColor(0.3, 0.7, 1, 1)
     end
     AetherDecorate(w, 24)
+    if AetherHub_ReadingPane then AetherHub_ReadingPane(w) end   -- text on a soft-edged pane, the mist around it (Dec 15)
     w.aetherResize = true   -- a text list: the grip sizes the window, not the text
     if AetherSkins_Grip then AetherSkins_Grip(w) end   -- corner grip: drag to size it (AetherSkins)
     w:Hide()
