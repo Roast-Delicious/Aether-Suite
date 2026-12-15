@@ -5,7 +5,7 @@
 #
 # - Only committed files (git archive of HEAD): nothing half-done gets in.
 # - The thirteen Aether folders at the top of the zip, plus the docs and the
-#   license as AetherAddons-*.txt beside them, in CRLF for Notepad.
+#   license as AetherAddons-*.txt beside them; every .txt in CRLF for Notepad.
 # - Fixed timestamps and sorted entries: the same commit gives the same zip,
 #   so git only sees a change when the addons change.
 # Usage: python3 -I tools/make_release_zip.py [REF]   (default HEAD)
@@ -34,8 +34,9 @@ with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         data = t.extractfile(m).read()
         name = m.name
         if name in DOCS:
-            data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
             name = DOCS[name]
+        if name.endswith('.txt'):          # every text file in CRLF, like the user's install
+            data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
         entries[name] = data
 tmp = OUT + '.tmp'
 with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:

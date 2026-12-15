@@ -22,7 +22,7 @@ expect("thirteen Aether folders at the top", (len(folders), all(f.startswith('Ae
 docs = sorted(t for t in tops if '.' in t)
 expect("the docs and the license beside them", docs,
        ['AetherAddons-LICENSE.txt', 'AetherAddons-NPC-Refresh.txt', 'AetherAddons-README.txt', 'AetherAddons-Reference.txt'])
-for d in docs:
+for d in [n for n in names if n.endswith('.txt')]:
     data = z.read(d)
     expect(d + " has CRLF line ends", data.count(b'\n') == data.count(b'\r\n') and data.count(b'\n') > 0, True)
 expect("the license is the GNU GPL v3", z.read('AetherAddons-LICENSE.txt').decode().startswith(
