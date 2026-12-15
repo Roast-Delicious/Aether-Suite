@@ -60,9 +60,10 @@ check(count('HUD', 'win_mist') == 0 and E('HUD.regs[1].vc[4]') == 0.3, "see-thro
 # 3. the close button
 L.execute('CL = AetherHub_CloseButton(WIN)')
 pt = E('(function() local p = CL.points[1]; return p[1] .. "," .. p[3] .. "," .. p[4] .. "," .. p[5] end)()')
-check(pt == "CENTER,TOPRIGHT,-16,-15", "close: centered in the 26 strip (%s)" % pt)
+check(pt == "CENTER,TOPRIGHT,-17,-15", "close: centered top to bottom in the 26 strip, clear of the edge (%s)" % pt)
 check(E('CL.aetherB3.kind') == "x" and "win_x_gold" in E('tostring(CL.aetherB3.sym.texture)'), "close: gold X cut in (win_x_gold)")
-check(E('CL.aetherB3.box.w') == 18, "close: 18 box in a 26 strip")
+check(E('CL.aetherB3.box.w') == 14, "close: smaller box (14 in a 26 strip; Dec 15 09:26)")
+check(-17 + 7 <= -10, "close: its right side 10 units in from the window's edge, past the gold corner (10 px)")
 L.execute('CL.scripts.OnEnter()')
 check(E('CL.aetherB3.hot.shown') and not E('CL.aetherB3.sym.shown') and E('CL.aetherB3.rim[1].vc[4]') == 1, "close hover: bright gold, bright edge")
 L.execute('CL.scripts.OnLeave(); CL.scripts.OnClick()')

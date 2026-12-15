@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (09:22)
+Last updated: December 15, 2026 (09:38)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -130,7 +130,7 @@ AETHERHUB, TAB BY TAB
       lining up bag windows beside the pack, and Line Up Bag Windows.
       More options: icons per row in bag windows, when the drop slot's
       number pulses, icons per row, and window size.
-    Item details when you hover items in your bags or bank: on or off.
+    Item details when you hover an item: on or off.
       More options: hover delay. Your key stats are on Your Character.
 
   Windows & Minimap
@@ -540,8 +540,9 @@ AetherMarks - quest and rare mob highlights                    /qm
     /qm defaults.
 
 AetherItemID - item details                                    /itemid
-  Hover an item in your bags or bank for a second and a small window
-  opens next to its tooltip, placed so it never sits under your cursor.
+  Hover an item for a second (in your bags or bank, the loot window, a
+  vendor, quest rewards, or your gear) and a small window opens next to
+  its tooltip, placed so it never sits under your cursor.
   - Quests: which quests in your log need it, with your progress, and
     whether it starts a quest. A quest item that no quest in your log
     needs says "safe to discard" in red.

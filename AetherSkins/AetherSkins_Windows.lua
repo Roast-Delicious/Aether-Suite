@@ -179,7 +179,41 @@ local function Frame(f, noStrip)
     fill:SetAllPoints(f)
     if AetherHub_AddMist then AetherHub_AddMist(f, -7) end
     if AetherHub_B3Trim then AetherHub_B3Trim(f, { BLUE[1], BLUE[2], BLUE[3], 1 }) end
-    if not noStrip and AetherHub_B3Strip then AetherHub_B3Strip(f, TITLE_H, IN) end
+    if not noStrip and AetherHub_B3Strip then
+        -- the strip's edge lines sit on their own frame just above the
+        -- window's own panes: Character's level bar starts at the title and
+        -- covered the strip's bottom edge (user Dec 15 09:26). The crest
+        -- (portrait disc) stays above the lines, and the title text, on its
+        -- own frame, isn't covered (the lines are 1 px at the strip's edges).
+        local ol = CreateFrame("Frame", nil, f)
+        ol:SetAllPoints(f)
+        if ol.EnableMouse then ol:EnableMouse(false) end
+        local crest = T(f, "PortraitContainer") or (T(f, "BorderFrame") and T(T(f, "BorderFrame"), "PortraitContainer"))
+        local function Highest(fr, depth, best)
+            if depth > 4 or not fr.GetChildren then return best end
+            for _, c in ipairs({ fr:GetChildren() }) do
+                if c ~= ol and c ~= crest and c.GetFrameLevel and not (c.IsForbidden and c:IsForbidden()) then
+                    local ok, lv = pcall(c.GetFrameLevel, c)
+                    if ok and type(lv) == "number" and lv > best then best = lv end
+                    best = Highest(c, depth + 1, best)
+                end
+            end
+            return best
+        end
+        local function Lift()
+            if not (ol.SetFrameLevel and f.GetFrameLevel) then return end
+            local top = Highest(f, 1, f:GetFrameLevel() or 0)
+            local lv = math.min(9000, math.max(top + 1, (f:GetFrameLevel() or 0) + 20))
+            pcall(ol.SetFrameLevel, ol, lv)
+            if crest and crest.SetFrameLevel and not (crest.IsForbidden and crest:IsForbidden()) then
+                pcall(crest.SetFrameLevel, crest, lv + 1)
+            end
+        end
+        Lift()
+        if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
+        AetherHub_B3Strip(f, TITLE_H, IN, ol)
+        W.lines = W.lines or setmetatable({}, { __mode = "k" }); W.lines[f] = ol
+    end
     W.chev[f] = {}              -- (marks a skinned window; no chevrons since B3)
 end
 
@@ -201,7 +235,9 @@ end
 -- is never moved or resized.
 local function Coin(b, kind)
     if not AetherHub_B3Button then return end
-    return AetherHub_B3Button(b, kind == "close" and "x" or kind, 18)
+    -- 16, moved 4 in and 1 down: Blizzard's buttons hang over the window's
+    -- edge, and the box sat on the border and the gold corner (user Dec 15 09:26)
+    return AetherHub_B3Button(b, kind == "close" and "x" or kind, 16, -4, -1)
 end
 
 local function Close(b)
