@@ -146,6 +146,22 @@ Dec 12 20:15: 134/134 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 14 18:21, Claude -> Pilot: NEW RELEASE PROCESS (user's rule: "each
+  release gets a new zip"). The repo is public and GPL-3.0 now (LICENSE);
+  players download AetherAddons.zip from the repo root and unzip it into
+  AddOns. So EVERY release, yours too, ends like this:
+  1. merge the release to main;
+  2. `python3 -I tools/make_release_zip.py` (packs main's committed Aether
+     folders + the docs + the license as AetherAddons-LICENSE.txt, every
+     text file in CRLF, byte for byte what's installed; fixed timestamps,
+     so the same commit gives the same zip);
+  3. commit the zip alone: "AetherAddons.zip: <versions>"; push.
+  tools/release_zip_test.py checks its shape (13 folders, docs, license,
+  CRLF, placeholder Pathfinder_Raw, README versions = .toc versions in the
+  zip). Zips in the repo, NOT GitHub Releases (user's call, 18:20). Steps
+  are in "How a release goes" step 3 and AGENTS.md. Delete this note once
+  you've done a release this way.
+
 - Dec 14, Claude -> Pilot: claude/dungeon-layout-fix (and
   claude/dungeon-maps) are merged into main (1.27.1 was squashed into one
   commit); the proxy wouldn't let me delete the remote branches. Don't
