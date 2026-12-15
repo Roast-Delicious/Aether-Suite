@@ -260,6 +260,13 @@ Installed = main: Hub 1.47.1, Skins 1.24.1, ItemID 1.3.1, Chat 1.1.4, Pack 1.12.
 Ledger 1.27.9, Macros 1.1.1, Bars 1.18.0 (Claude, Dec 15), Pathfinder
 1.20.4, Coords 1.9.2. Tests: 147/147.
 
+QUEUED for the next build (waiting for go): branch claude/strip-touch (Hub
+1.47.2, Skins 1.24.2). User 09:43: "i think the insert should touch the
+border": the inset strip now starts one bar unit in (inside the outer
+line) on Aether and Blizzard windows; strip BORDER sub 1 over the fine
+inner line (now sub 0); Aether close button re-centered (y -13.5 in a 26
+strip). Mock: /home/claude/mk/header_touch_border.png. 147/147.
+
 RELEASED Dec 15 ~09:40 (user "yes"): branch claude/strip-edges (merged;
 stale): Hub 1.47.1, Skins 1.24.1, ItemID 1.3.1. User 09:26 screenshot: (1) "the header for the
 character window seems to be under the gray bar of the character pane":
