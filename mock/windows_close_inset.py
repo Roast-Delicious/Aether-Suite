@@ -21,9 +21,9 @@ def xbox(im, x, y, s, kind):
     def X(dx, dy, c, w=2):
         d.line([cx - k + dx, cy - k + dy, cx + k + dx, cy + k + dy], fill=c, width=w)
         d.line([cx - k + dx, cy + k + dy, cx + k + dx, cy - k + dy], fill=c, width=w)
-    if kind.startswith('engraved'):              # the X cut into the box
-        X(-1, -1, (0, 0, 0, 230)); X(1, 1, (120, 170, 230, 150))
-        X(0, 0, (200, 206, 218, 255) if kind == 'engraved' else (150, 158, 175, 255))
+    if kind.startswith('engraved'):              # the X cut into the box: darker than the box,
+        X(0, 1, (120, 170, 230, 170) if kind == 'engraved' else (150, 190, 240, 200))   # light catching its lower edge
+        X(0, 0, (2, 6, 14, 255) if kind == 'engraved' else (34, 50, 78, 255))
     else: X(0, 0, WHITE)
 
 def head(kind, t1, t2):
@@ -41,9 +41,9 @@ def head(kind, t1, t2):
 
 import sys
 if len(sys.argv) > 1:
-    ps = [head('inset_blue', "Before", "Inset box, plain X"),
-          head('engraved', "Box and X inset, centered", "The X is cut into the box: shadow\nabove each stroke, light below"),
-          head('engraved_dim', "Same, quieter X", "A softer X, so the title stays\nthe brightest thing in the strip")]
+    ps = [head('inset_blue', "Inset box, plain X", "As shown before"),
+          head('engraved', "X cut in, dark", "The X is darker than the box, with\nlight catching the lower edge"),
+          head('engraved_dim', "X cut in, shallower", "A lighter X and a brighter edge:\na shallower cut, easier to see")]
     pw, ph = ps[0].width, ps[0].height
     out = Image.new('RGBA', (pw * 3 + 40, ph + 20), (10, 11, 14, 255))
     for i, p in enumerate(ps): out.alpha_composite(p, (10 + i * (pw + 10), 10))
