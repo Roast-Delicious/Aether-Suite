@@ -260,6 +260,14 @@ Installed = main: Hub 1.48.0, Skins 1.24.3, ItemID 1.3.2, Chat 1.1.5, Pack 1.12.
 Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0 (Claude, Dec 15), Pathfinder
 1.20.4. Tests: 147/147.
 
+QUEUED for the next build (waiting for go): branch claude/page-panes (Hub
+1.48.1, Skins 1.24.4). User 11:34 screenshot (gossip, Nadyia Maneweaver):
+the quest/gossip page was still a hard-edged box (Pass3 Page(): flat PAGE
+fill + blue Edge). Now Page() hides the flat page and puts
+AetherHub_SoftPane(par, 3,-3,-3,3, PAGE, area) over the inset (anchor
+offsets now honored by SoftPane). Also offered: Hub sidebar open to the
+mist (its old Backdrop with Blizzard's rounded tooltip border), mock first.
+
 RELEASED Dec 15 ~11:45 (user "go ahead. let's try it" 11:29): branch
 claude/mist-flow-panes (merged; stale). Hub 1.48.0, Skins 1.24.3, ItemID
 1.3.2, Chat 1.1.5, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3.
