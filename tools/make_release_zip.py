@@ -5,7 +5,8 @@
 #
 # - Only committed files (git archive of HEAD): nothing half-done gets in.
 # - The thirteen Aether folders at the top of the zip, plus the docs and the
-#   license as AetherAddons-*.txt beside them; every .txt in CRLF for Notepad.
+#   license as AetherAddons-*.txt beside them; .txt, .xml, .ps1 and .cmd in CRLF
+#   (as installed on the user's PC, checked file by file Dec 14).
 # - Fixed timestamps and sorted entries: the same commit gives the same zip,
 #   so git only sees a change when the addons change.
 # Usage: python3 -I tools/make_release_zip.py [REF]   (default HEAD)
@@ -18,6 +19,7 @@ DOCS = {'AetherAddons-README.txt': 'AetherAddons-README.txt',
         'AetherAddons-NPC-Refresh.txt': 'AetherAddons-NPC-Refresh.txt',
         'LICENSE': 'AetherAddons-LICENSE.txt'}
 STAMP = (2026, 1, 1, 0, 0, 0)
+CRLF = ('.txt', '.xml', '.ps1', '.cmd')      # Lua files stay as they are (LF)
 
 names = subprocess.run(['git', '-C', REPO, 'ls-tree', '--name-only', REF],
                        check=True, capture_output=True, text=True).stdout.split()
@@ -35,7 +37,7 @@ with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         name = m.name
         if name in DOCS:
             name = DOCS[name]
-        if name.endswith('.txt'):          # every text file in CRLF, like the user's install
+        if name.endswith(CRLF):            # Windows text files in CRLF, like the user's install
             data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
         entries[name] = data
 tmp = OUT + '.tmp'
