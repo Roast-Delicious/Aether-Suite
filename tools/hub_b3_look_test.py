@@ -40,6 +40,9 @@ check(E('WIN.regs[1].vc[4]') == 1, "opaque window: body fully opaque (0.95 -> 1)
 check(count('WIN', 'win_mist') == 2, "opaque window: two mist layers")
 check(count('WIN', 'chev3d') == 0 and E('next(WIN.aetherChevrons)') is None, "no chevrons")
 check(E('WIN.aetherStrip ~= nil') and E('WIN.aetherTitleH') == 26, "inset title strip made, title height kept")
+pts = E('(function() local p = WIN.aetherStrip.points; return p[1][4] .. "," .. p[1][5] end)()')
+check(pts == "0.96,-0.96", "strip runs right up to the border: just inside the outer line, one bar unit (Dec 15 09:43) (%s)" % pts)
+check(E('WIN.aetherStrip.sub') == 1, "strip drawn over the fine inner line (sub 1 > 0), under the outer line (3)")
 check(E('(function() for _, r in ipairs(WIN.regs) do if r.vc and r.vc[1] == 1 and r.vc[2] == 0.69 and r.vc[3] == 0 and r.layer == "BORDER" then return true end end return false end)()') is False,
       "no gold line under the title")
 gold = E('(function() local n, a = 0, 0 for _, r in ipairs(WIN.regs) do if r.vc and r.vc[2] == 0.69 and r.layer == "OVERLAY" then n = n + 1; a = math.max(a, r.vc[4]) end end return n .. "/" .. a end)()')
@@ -60,7 +63,7 @@ check(count('HUD', 'win_mist') == 0 and E('HUD.regs[1].vc[4]') == 0.3, "see-thro
 # 3. the close button
 L.execute('CL = AetherHub_CloseButton(WIN)')
 pt = E('(function() local p = CL.points[1]; return p[1] .. "," .. p[3] .. "," .. p[4] .. "," .. p[5] end)()')
-check(pt == "CENTER,TOPRIGHT,-17,-15", "close: centered top to bottom in the 26 strip, clear of the edge (%s)" % pt)
+check(pt == "CENTER,TOPRIGHT,-17,-13.5", "close: centered top to bottom in the 26 strip, clear of the edge (%s)" % pt)
 check(E('CL.aetherB3.kind') == "x" and "win_x_gold" in E('tostring(CL.aetherB3.sym.texture)'), "close: gold X cut in (win_x_gold)")
 check(E('CL.aetherB3.box.w') == 14, "close: smaller box (14 in a 26 strip; Dec 15 09:26)")
 check(-17 + 7 <= -10, "close: its right side 10 units in from the window's edge, past the gold corner (10 px)")

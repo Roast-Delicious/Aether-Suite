@@ -497,7 +497,7 @@ function AetherHub_B3Trim(f, edge)
     edge = edge or { 0.3, 0.7, 1, 1 }
     B3Outline(f, "BACKGROUND", -8, edge, B3.HALO * (edge[4] or 1), -3 * P, 3 * P)
     local outline = B3Outline(f, "BORDER", 3, edge, B3.LINE * (edge[4] or 1), 0, P)
-    B3Outline(f, "BORDER", 1, { 0.3, 0.7, 1 }, B3.INNER, 3 * P, P)
+    B3Outline(f, "BORDER", 0, { 0.3, 0.7, 1 }, B3.INNER, 3 * P, P)   -- under the title strip
     local corners = {}
     for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         local ix = corner:find("LEFT") and 1 or -1
@@ -523,10 +523,13 @@ end
 -- at the title (Character's level bar) can't cover the strip's edges (user
 -- Dec 15 09:26: "the header ... seems to be under the gray bar").
 function AetherHub_B3Strip(f, titleHeight, S, lineOwner)
-    S = S or 4
+    local px, m = PixelOf(f)
+    -- right up to the window's border (user Dec 15 09:43: "the insert should
+    -- touch the border"): one bar unit in, inside the outer line, over the
+    -- fine inner line
+    S = S or px * m
     lineOwner = lineOwner or f
-    local px = PixelOf(f)
-    local strip = B3Tex(f, "BORDER", 0, nil, B3.NAVY, 1)
+    local strip = B3Tex(f, "BORDER", 1, nil, B3.NAVY, 1)
     strip:SetPoint("TOPLEFT", f, "TOPLEFT", S, -S); strip:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -S, -titleHeight)
     if strip.SetGradient and CreateColor then
         local D, Lc = B3.NAVY_D, B3.NAVY_L
@@ -616,7 +619,7 @@ function AetherHub_CloseButton(parent)
     if th >= 18 then
         local size = math.min(16, th - S - 8)
         b:SetSize(size + 4, size + 4)
-        local y = -(S + (th - S) / 2)
+        local y = -(1 + (th - 1) / 2)        -- the strip runs from the border (Dec 15 09:43)
         b:SetPoint("CENTER", parent, "TOPRIGHT", -(S + 6 + size / 2), y)
         AetherHub_B3Button(b, "x", size)
     else
