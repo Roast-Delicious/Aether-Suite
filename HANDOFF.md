@@ -262,8 +262,10 @@ Installed = main: Hub 1.46.0, Bars 1.18.0 (Claude, Dec 15), Ledger
 DESIGN PICKED, NOT BUILT (Dec 15 08:12-08:20): windows should match the
 action bars. User picked B3: AetherBars' trim on windows (square panel,
 blue lines + soft glow + inner line, gold L corners, all FADED the way the
-bars fade them, ~0.42 lines / 0.5 gold), square navy title strip with the
-gold underline, no chevrons, square slots/buttons/tabs (slots like empty
+bars fade them, ~0.42 lines / 0.5 gold), square navy title strip INSET
+(user 09:02: full-strength inset, NO gold underline; mock/
+windows_header_depth.py 'inset' gold=False), close X = square navy box,
+blue edge, white x (as in the mocks), no chevrons, square slots/buttons/tabs (slots like empty
 bar buttons), round portrait crest kept. Body stays SOLID (opaque windows
 must stay opaque) with a faint cool mist drifting through it: two layers
 of one shared tileable texture slid by texcoords, one shared ~20/s timer,
