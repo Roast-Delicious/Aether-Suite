@@ -251,6 +251,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 Installed = main: Hub 1.45.0, Bars 1.18.0 (Claude, Dec 15), Ledger
 1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
 
+QUEUED for the next build (waiting for go): branch claude/copy-heldbars
+(Hub only, would be 1.45.1). User 04:59, new hunter Sauce after the copy:
+"looks good but chat and aether are once again cut off because of the
+missing pet frame". The layout switch worked; but COPY skipped AetherBars
+heldBars, so with no pet yet the block was two rows and chat/meter shrank.
+heldBars is now copied (layout matches now). Needs the source (Roast) to
+log out once after install so its snapshot carries heldBars. 146/146.
+
 RELEASED Dec 15 (user "go"): Hub 1.45.0 + Bars 1.18.0, branch
 claude/copy-editmode (merged; stale). User's video (04:37): Copy Settings
 Roast -> Sauce (level 1) left Sauce on Blizzard's default Edit Mode
