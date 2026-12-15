@@ -254,18 +254,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~05:25, Hub 1.45.1, Bars 1.18.0)
+## Where things stand (Dec 15 ~05:55, Hub 1.46.0, Bars 1.18.0)
 
-Installed = main: Hub 1.45.1, Bars 1.18.0 (Claude, Dec 15), Ledger
+Installed = main: Hub 1.46.0, Bars 1.18.0 (Claude, Dec 15), Ledger
 1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
 
-QUEUED for the next build (waiting for go): branch claude/roast-defaults
-(Hub, would be 1.46.0): AetherHub_Defaults.lua regenerated from Roast's
-snapshot (Dec 15 05:2x) with its Edit Mode layout (the generator now fills
-editMode/editModeName; it never did, so new players got no layout popup);
-skips AetherPack.locked, Pathfinder.fishSpots, ItemID.statWeights (also in
-DEFAULTS_SKIP, kept on Restore). hub_defaults_test now reads the screen
-from the defaults. 146/146.
+RELEASED Dec 15 05:55 (user "yes"): Hub 1.46.0, branch claude/roast-defaults
+(merged; stale). Aether defaults for new installs are now Roast's setup
+with its Edit Mode layout "MAIN" (first-run import popup; before this the
+defaults never carried a layout). Personal lists left out: Pack locked
+items, Pathfinder fishSpots, ItemID statWeights (kept on Restore). Held
+pet-bar spot NOT in the defaults (screen-specific; offered to fit it to
+other screens, user hasn't asked). Nothing queued.
 
 RELEASED Dec 15 05:25 (user "yes"): Hub 1.45.1, branch claude/copy-heldbars
 (merged; stale). User 04:59 (Sauce, new hunter, after the copy): "chat and
@@ -5866,3 +5866,4 @@ changes).
 - Ledger 1.27.8 (Dec 14 19:05, Claude): Ledger leaves the quest log alone in combat (no header open/close, no quest selection): fixes 'Blocked action ... AetherLedger: Button:SetPassThroughButtons()' (x138, Hillsbrad, Dec 14 03:56). 145/145. Installed (Ledger lua/Rewards/toc + README/Reference, CRLF; AddOns = AetherAddons.zip). Unknown until played: the error stays gone with the map open on the continent in a fight.
 - Hub 1.45.0 + Bars 1.18.0 (Dec 15, Claude, user "go"): Copy Settings switches the new character to the source's Edit Mode layout by name (C_EditMode.SetActiveLayout; layouts are account-wide), import box only for a layout the account lacks; snapshots keep editModeName with a fallback when the logout read fails; Bars re-applies align/sizes/panels on EDIT_MODE_LAYOUTS_UPDATED; alignUndo no longer copied. 146/146 (hub_copy_test extended, new bars_reapply_test). Unknown until played: SetActiveLayout on Forever; why the export was empty.
 - Hub 1.45.1 (Dec 15 05:25, Claude, user "yes"): Copy Settings also copies AetherBars heldBars (pet/stance bar spots while hidden), so a new character with no pet keeps full-height chat and meter. 146/146. Installed. Confirmed in game by the user (05:23, "looks good").
+- Hub 1.46.0 (Dec 15 05:55, Claude, user "yes"): defaults for new installs from Roast's snapshot incl. its Edit Mode layout (first-run popup); generator fills editMode/editModeName; personal lists (Pack locked, fishSpots, statWeights) left out. 146/146. Installed.
