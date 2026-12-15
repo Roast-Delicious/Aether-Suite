@@ -26,6 +26,7 @@ def strip_mask(fr, inner=False):
     m = (uy >= y0) & (uy <= y1) & (np.hypot(ux, uy) >= GAP + 5 + e) & (ux >= 0) & ((ux <= ecx) | (np.hypot(ux - ecx, uy - ecy) <= r))
     return m.astype(np.float32).reshape(H, SS, W, SS).mean(axis=(1, 3)), ux.reshape(H, SS, W, SS).mean(axis=(1, 3))
 M = {k: strip_mask(f) for k, f in FRAMES.items()}
+MS = {k: cv2.GaussianBlur(M[k][0], (0, 0), 1.6 * U) for k in FRAMES}
 MI = {k: strip_mask(f, True)[0] for k, f in FRAMES.items()}
 # the fill's span in units (left edge at the ring gap, along the strip's middle row)
 X0 = math.sqrt((GAP + 5) ** 2 - (CAP_TOP - LIFT - BH / 2) ** 2) - 3
@@ -42,6 +43,27 @@ def text(img, fr, s, at_end, col=(255, 255, 255), a=1.0):
     d.text((x, cy), s, font=FONT, fill=col + (255,), anchor=anchor + 'm', stroke_width=max(1, K), stroke_fill=(0, 0, 0, 255))
     t = np.array(L).astype(np.float32)
     return comp(img, t[..., 3] / 255, (0, 0, 0), 0) * 1 + 0 if False else img * (1 - t[..., 3:4] / 255 * a) + t[..., :3] * (t[..., 3:4] / 255 * a)
+# Smoke for the shadow's leading edge (user Dec 15 15:34: "can the black
+# background grow slightly ahead of the cast bar, in a shadowy/wispy sort of
+# way"): two octaves of soft noise, tiled, drifting outward with the cast.
+rng = np.random.default_rng(7)
+def octave(n, blur):
+    t = rng.random((n, n)).astype(np.float32)
+    t = cv2.GaussianBlur(np.tile(t, (3, 3)), (0, 0), blur)[n:2 * n, n:2 * n]
+    return (t - t.min()) / (t.max() - t.min())
+SMOKE = 0.65 * octave(128, 6) + 0.35 * octave(128, 2.5)
+REACH = 36.0                            # units the shadow runs ahead of the head
+def shadow(key, ux, head, t):
+    fr = FRAMES[key]
+    ahead = (ux - head)                 # units past the head
+    ys = np.arange(H, dtype=np.float32)[:, None] - fr['cy']
+    # smoke coordinates in units, drifting outward (away from the crest) over time
+    sx = ((ux - t * 14.0) * 0.9).astype(np.int32) % 128
+    sy = ((ys / U + t * 1.5) * 5.0).astype(np.int32) % 128
+    n = SMOKE[sy % 128, sx % 128]
+    reach = REACH * (0.55 + 0.9 * n)    # wisps of different lengths
+    a = np.clip(1 - ahead / reach, 0, 1) ** 1.2
+    return np.where(ahead <= 0, 1.0, a).astype(np.float32)
 YEL, YEL_HI, RED, GREEN_FLASH = (255, 190, 30), (255, 236, 150), (215, 40, 30), (255, 245, 200)
 def bar(img, key, prog, state, a, name, remain, t):
     """prog 0..1; state 'cast' | 'done' | 'interrupted'"""
@@ -52,8 +74,12 @@ def bar(img, key, prog, state, a, name, remain, t):
     fill = np.clip((head - ux) * U, 0, 1) * mi
     col = YEL if state != 'interrupted' else RED
     # track, then the edge (the bars' dark rim), then the fill with a lit top
-    img = comp(img, m, (10, 14, 24), 0.82 * a)
-    img = comp(img, m - mi, (60, 52, 20), a)
+    sh = shadow(key, ux, head, t)
+    ahead = ux > head
+    soft = MS[key] * (0.75 + 0.5 * SMOKE[(np.arange(H)[:, None] * 3 + int(t * 20)) % 128, (np.arange(W)[None, :] // 3) % 128])
+    body = np.where(ahead, np.clip(soft, 0, 1), m)
+    img = comp(img, body * sh, (6, 8, 14), 0.92 * a)
+    img = comp(img, (m - mi) * np.clip(sh * 1.4 - 0.4, 0, 1), (60, 52, 20), a)
     ys = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     # glow: the fill, blurred wide, pulsing while casting
     pulse = 0.85 + 0.3 * math.sin(t * 2 * math.pi * 1.6) if state == 'cast' else (0.9 if state == 'done' else 0.6)
@@ -71,7 +97,9 @@ def bar(img, key, prog, state, a, name, remain, t):
         img = comp(img, mi, GREEN_FLASH, 0.5 * a)
     img = np.clip(img, 0, 255)
     img = text(img, fr, name, False, (255, 255, 255), a)
-    if remain: img = text(img, fr, remain, True, (255, 255, 255), a)
+    if remain:
+        ta = float(np.clip((head + REACH - (END - 18)) / 10, 0, 1))
+        img = text(img, fr, remain, True, (255, 255, 255), a * ta)
     return img
 FPS, DUR = 30, 7.0
 # player: Aimed Shot 0.5-3.5, done flash; target: Frost Bolt 2.0-5.0, interrupted at 4.0
@@ -96,7 +124,7 @@ def frame(t):
         if st: img = bar(img, key, st[0], st[1], st[2], st[3], st[4], t)
     return img.astype(np.uint8)
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/mk/castbar_frames.mp4'
+    out = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/mk/castbar_wisp.mp4'
     if out.endswith('.png'):
         Image.fromarray(np.vstack([frame(x) for x in (2.6, 4.3)])).save(out); sys.exit()
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
