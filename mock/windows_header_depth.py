@@ -29,7 +29,7 @@ def strip(im, x0, y0, x1, y1, kind):
             for k in range(1, 5): ds.line([x0 + 2, y1 + k, x1, y1 + k], fill=(0, 0, 0, 120 - k * 25))
             im.alpha_composite(sh)
 
-def header(kind, label):
+def header(kind, label, gold=True):
     w, h = 560, 150
     im = bg(w + 80, h + 60, 1500, 900)
     box = (40, 30, 40 + w, 30 + h)
@@ -38,7 +38,7 @@ def header(kind, label):
     lines(im, box, a_mul=FADE, gold_a=255 * 0.5)
     strip(im, x0 + 8, y0 + 8, x1 - 8, y0 + 36, kind)
     d = ImageDraw.Draw(im, 'RGBA')
-    d.line([x0 + 14, y0 + 37 + (3 if kind.startswith('emb') else 0), x1 - 14, y0 + 37 + (3 if kind.startswith('emb') else 0)], fill=GOLD + (154,), width=1)
+    if gold: d.line([x0 + 14, y0 + 37 + (3 if kind.startswith('emb') else 0), x1 - 14, y0 + 37 + (3 if kind.startswith('emb') else 0)], fill=GOLD + (154,), width=1)
     off = 1 if kind.startswith('inset') else 0
     text(d, ((x0 + x1) / 2, y0 + 22 + off), "Innkeeper Keldamyr", 19, GOLD, 'SemiBold', 'mm')
     close(d, x1 - 38, y0 + 11, 22)
@@ -49,6 +49,17 @@ def header(kind, label):
     big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
     return caption(big, label[0], label[1])
 
+import sys
+if len(sys.argv) > 1 and sys.argv[1] == 'nogold':
+    ps = [header('inset', ("Inset, with the gold line", "As shown before, for comparison")),
+          header('inset', ("Inset, no gold line", "The strip's own edges mark the header")),
+          header('inset_soft', ("Inset, softer, no gold line", "Half strength, no gold line"))]
+    pw, ph = ps[0].width, ps[0].height
+    out = Image.new('RGBA', (pw + 20, ph * 3 + 40), (10, 11, 14, 255))
+    ps[1] = header('inset', ("Inset, no gold line", "The strip's own edges mark the header"), gold=False)
+    ps[2] = header('inset_soft', ("Inset, softer, no gold line", "Half strength, no gold line"), gold=False)
+    for i, p in enumerate(ps): out.alpha_composite(p, (10, 10 + i * (ph + 10)))
+    out.convert('RGB').save('/home/claude/mk/windows_header_nogold.png'); print(out.size); sys.exit()
 opts = [('flat', ("Flat (as mocked)", "Today's B3 strip")),
         ('inset', ("Inset", "Pressed in: shadow along the top,\nlight along the bottom, title sits 1 px lower")),
         ('emboss', ("Embossed", "Raised: light along the top, shadow\nbelow it, so it sits above the window")),
