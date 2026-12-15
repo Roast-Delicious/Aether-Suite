@@ -2,6 +2,9 @@
 # the starting settings for a fresh install (user, Nov 29: "save my current
 # layout as the default for Aether"; 08:17: all settings except class and
 # profession ones and anything we set automatically; Soup wins over Jay).
+# Dec 15 (user): Roast's settings are the default now, with its Edit Mode
+# layout for the first-run popup:
+#   python3 gen_hub_defaults.py <...AetherHub.lua> Roast- 1705.6 1066
 #
 #   python3 gen_hub_defaults.py <WTF ...\SavedVariables\AetherHub.lua> [char] [width height]
 #
@@ -15,8 +18,9 @@ from lupa import LuaRuntime
 # Never part of the defaults (kept in step with DEFAULTS_SKIP in AetherHub.lua):
 # class/profession picks, values the addons set themselves, one-time markers.
 SKIP = {
-    "AetherItemID": ["@statPicks", "statPicks"],
-    "AetherPathfinder": ["trainerClass", "mine", "allTypes", "mineMigrated",
+    "AetherItemID": ["@statPicks", "statPicks", "statWeights"],
+    "AetherPack": ["locked"],          # your own locked items (Dec 15)
+    "AetherPathfinder": ["trainerClass", "mine", "allTypes", "mineMigrated", "fishSpots",
                          # NPC types that follow your class and professions (Auto)
                          "filters.mytrainer", "filters.classpet", "filters.stable", "filters.ammo",
                          "filters.weapons", "filters.prof", "filters.supplies"],
@@ -85,10 +89,10 @@ def main():
         "AetherHub_Defaults = {",
         "    from = %s," % json.dumps(name),
         "    screen = { %s, %s },   -- UI units (UIParent) of the screen they came from" % (ser(w, 0), ser(h, 0)),
-        "    -- Blizzard Edit Mode layout (export string) for the first-run popup; nil",
-        "    -- until it's been captured (AetherHubDB.editModeExport, Hub 1.17.0+).",
-        "    editMode = nil,",
-        "    editModeName = nil,",
+        "    -- Blizzard Edit Mode layout (export string) for the first-run popup",
+        "    -- (from the character's snapshot; nil if it had none).",
+        "    editMode = %s," % ser(snap.get("editMode"), 1),
+        "    editModeName = %s," % ser(snap.get("editModeName"), 1),
         "    data = " + ser(data, 1) + ",",
         "}",
         "",
