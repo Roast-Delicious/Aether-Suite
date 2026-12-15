@@ -2016,6 +2016,7 @@ local function CastColor(name)
         if c then return end
         local school = SPELL_SCHOOL[name]
         if not school and (name:find("^Teleport: ") or name:find("^Portal: ") or name:find("^Conjure ")) then school = "arcane" end
+        if not school and name:find("^Tame ") then school = "nature" end   -- quest taming ("Tame Strigid Screecher", user Dec 15 16:32)
         c = SCHOOL_COLOR[school or "physical"]
     end)
     return c or SCHOOL_COLOR.physical
@@ -2027,6 +2028,8 @@ local CAST_TIMER_REMAINING = Enum and Enum.StatusBarTimerDirection and Enum.Stat
 local CAST_TIMER_SMOOTH = Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.Immediate
 local function Readable(v) return v ~= nil and not IsSecret(v) end
 
+local CAST_FONT = BadgeFont("AetherFramesCastFont", 10)
+local CAST_TEXT = { 1.00, 0.84, 0.47 }                      -- soft gold
 local castStrips = {}
 AetherFrames_CastStrips = castStrips   -- (tests)
 
@@ -2068,6 +2071,8 @@ local function CastBegin(s, channel)
     if not ok or (not IsSecret(name) and name == nil) then return false end
     s.active, s.channel, s.ending, s.dur = true, channel, nil, nil
     pcall(s.nameFS.SetText, s.nameFS, name)
+    s.nameFS:SetTextColor(CAST_TEXT[1], CAST_TEXT[2], CAST_TEXT[3])
+    s.timeFS:SetTextColor(CAST_TEXT[1], CAST_TEXT[2], CAST_TEXT[3])
     s.timeFS:SetText("")
     CastTint(s, CastColor(name))
     s.frame:SetAlpha(1)
@@ -2107,6 +2112,7 @@ local function CastFinish(s, kind)
         if s.mode ~= "times" and s.mode ~= "none" then CastClearTimer(s) end
         CastTint(s, CAST_RED)
         s.nameFS:SetText(kind == "failed" and "Failed" or "Interrupted")
+        s.nameFS:SetTextColor(1, 0.35, 0.3)
         s.timeFS:SetText("")
     end
 end
@@ -2200,15 +2206,15 @@ local function MakeCastStrip(f)
     local s = { f = f, frame = c, bar = bar, fill = fill, w = w }
     -- the dark smoky strip, and its wisps running on ahead of the head
     s.smoke = Tile("cast_smoke", "BACKGROUND", 0, 18, nil, { upTo })
-    s.smoke:SetVertexColor(0.02, 0.027, 0.05, 0.88)
+    s.smoke:SetVertexColor(0.02, 0.027, 0.05, 0.95)
     if s.smoke.SetGradient and CreateColor then                 -- thinner by the crest
-        local a, z = CreateColor(0.02, 0.027, 0.05, 0.35), CreateColor(0.02, 0.027, 0.05, 0.88)
+        local a, z = CreateColor(0.02, 0.027, 0.05, 0.5), CreateColor(0.02, 0.027, 0.05, 0.95)
         if f.mirror then a, z = z, a end
         s.smoke:SetGradient("HORIZONTAL", a, z)
     end
     s.lead = Spot("cast_lead", "BACKGROUND", 1, 32, 18)
     s.lead:SetPoint(near, fill, head, 0, 0)
-    s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.88)
+    s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.95)
     -- the flame: a soft glow, the wisps, a hot trail into the head, flares, the head
     s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo })
     s.body = Tile("cast_flame", "ARTWORK", 1, 16, nil, { upTo })
@@ -2219,13 +2225,16 @@ local function MakeCastStrip(f)
     s.halo:SetPoint("CENTER", fill, head, 0, 0)
     s.hot = Spot("cast_head", "ARTWORK", 5, 15, 13, "ADD")
     s.hot:SetPoint("CENTER", fill, head, 0, 0)
-    -- the spell's name by the crest, the time left at the far end
+    -- the spell's name over the crest end and the time left over the far end,
+    -- in a thin line just above the flame, so the letters never cover it
+    -- (user Dec 15 16:32 "with the white letters, the cast bar is hard to
+    -- see", 16:38 picked B in mock/castbar_text_options.py)
     s.nameFS = c:CreateFontString(nil, "OVERLAY")
-    s.nameFS:SetFontObject(NAME_FONT_SM)
-    s.nameFS:SetPoint(near, c, near, f.mirror and -4 or 4, 0)
+    s.nameFS:SetFontObject(CAST_FONT)
+    s.nameFS:SetPoint("BOTTOM" .. near, c, "TOP" .. near, f.mirror and -4 or 4, 1.5)
     s.timeFS = c:CreateFontString(nil, "OVERLAY")
-    s.timeFS:SetFontObject(NUM_FONT)
-    s.timeFS:SetPoint(far, c, far, f.mirror and 9 or -9, 0)
+    s.timeFS:SetFontObject(CAST_FONT)
+    s.timeFS:SetPoint("BOTTOM" .. far, c, "TOP" .. far, f.mirror and 4 or -4, 1.5)
     CastTint(s, SCHOOL_COLOR.physical)
     c:SetScript("OnUpdate", function(_, dt) CastTick(s, dt) end)
     c:Hide()

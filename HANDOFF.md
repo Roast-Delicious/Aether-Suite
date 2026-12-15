@@ -254,11 +254,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~16:45, Hub 1.49.0, Frames 1.19.0)
+## Where things stand (Dec 15 ~16:50, Hub 1.49.0, Frames 1.19.1)
 
-Installed = main: Hub 1.49.0, Frames 1.19.0, Skins 1.24.4, ItemID 1.3.2, Chat 1.1.5,
+Installed = main: Hub 1.49.0, Frames 1.19.1, Skins 1.24.4, ItemID 1.3.2, Chat 1.1.5,
 Pack 1.12.4, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0, Pathfinder
 1.20.4. Tests: 148/148.
+
+RELEASED Dec 15 ~16:50 (user "B. Go" 16:38): Frames 1.19.1, branch
+claude/cast-text (merged; stale). User 16:32 video (Tame Strigid Screecher,
+a 20 s channel near its end): "with the white letters, the cast bar is hard
+to see". Cast text moved to a thin line ABOVE the strip (CAST_FONT = Fira
+Bold 10 outline, soft gold 1,.84,.47; name BOTTOM-near at TOP-near +4/1.5,
+time BOTTOM-far at TOP-far -4/1.5; "Interrupted"/"Failed" in light red);
+"^Tame " -> nature; smoke/lead alpha .88 -> .95 (gradient .5 -> .95). Mock
+mock/castbar_text_options.py (B).
 
 RELEASED Dec 15 ~16:45 (user "boogie" 16:09 = go): branch claude/cast-flame
 (merged; stale).
@@ -6002,3 +6011,4 @@ changes).
 - Hub 1.48.0 etc. (Dec 15 ~11:45, Claude, user "go ahead. let's try it"): mist floats right to left (two layers, parallax, slow waves); soft-edged reading panes behind text (Hub, ItemID, Chat copy, Ledger windows, Macros, Coords; Blizzard content insets). 147/147. Installed.
 - Hub 1.48.1, Skins 1.24.4, Frames 1.18.3 (Dec 15 ~14:45, Claude, user "go"): 3D portraits: tighter rim and the gold ring hugs the face, so the model's square never shows (ghosts, warlock pets); quest and gossip pages on soft-edged panes. 147/147. Installed.
 - Hub 1.49.0, Frames 1.19.0 (Dec 15 ~16:45, Claude, user "boogie"): flame cast bar over your frame and your target's, in the game's spell-type colors (physical gold, Drain Life green), dark smoky strip, flares; Blizzard's cast bar hidden; brighter gold close/max/min buttons. 148/148. Installed.
+- Frames 1.19.1 (Dec 15 ~16:50, Claude, user "B. Go"): cast bar text above the flame in soft gold; taming spells green; darker smoky strip. 148/148. Installed.

@@ -94,6 +94,13 @@ for name, exp, what in (("Hearthstone", (1, 0.69, 0), "a spell not on the list b
     vc = L.eval(P + '.glow.vc')
     check(all(abs(vc[i + 1] - exp[i]) < 1e-6 for i in range(3)), what)
     fire('UNIT_SPELLCAST_STOP'); tick(0.05, 12)
+# quest taming spells burn nature green; the text sits above the flame
+L.execute('NOWT = 350; CASTS.player = { name = "Tame Strigid Screecher", s = 350000, e = 370000, channel = true }')
+fire('UNIT_SPELLCAST_CHANNEL_START')
+vc = L.eval(P + '.glow.vc'); check(abs(vc[1] - 0.3) < 1e-6 and vc[2] == 1, "quest taming (Tame ...) burns nature green")
+np_ = L.eval(P + '.nameFS.pts[1]'); tp = L.eval(P + '.timeFS.pts[1]')
+check(np_[1] == "BOTTOMLEFT" and np_[3] == "TOPLEFT" and tp[1] == "BOTTOMRIGHT" and tp[3] == "TOPRIGHT", "name and time sit just above the flame, not on it")
+fire('UNIT_SPELLCAST_CHANNEL_STOP'); tick(0.05, 12)
 # hidden times: the game's sealed timer drives it, the time shown without reading it
 L.execute('CASTS.player = { name = SECRET, s = SECRET, e = SECRET }')
 fire('UNIT_SPELLCAST_START')
