@@ -259,6 +259,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 Installed = main: Hub 1.46.0, Bars 1.18.0 (Claude, Dec 15), Ledger
 1.27.8, Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 146/146.
 
+DESIGN PICKED, NOT BUILT (Dec 15 08:12-08:20): windows should match the
+action bars. User picked B3: AetherBars' trim on windows (square panel,
+blue lines + soft glow + inner line, gold L corners, all FADED the way the
+bars fade them, ~0.42 lines / 0.5 gold), square navy title strip with the
+gold underline, no chevrons, square slots/buttons/tabs (slots like empty
+bar buttons), round portrait crest kept. Body stays SOLID (opaque windows
+must stay opaque) with a faint cool mist drifting through it: two layers
+of one shared tileable texture slid by texcoords, one shared ~20/s timer,
+only while an Aether-skinned window is open. Hub setting Mist: Off /
+Still / Drifting, default Drifting. User: stay light on performance.
+Mocks: mock/windows_bar_trim.py, windows_wispy.py (B3 = 'mist'),
+windows_mist_anim.py, windows_b3_char_vendor.py. Waiting for the user's go
+to build (AetherSkins_Windows + Pass2/3 + Pack/Hub windows).
+
 RELEASED Dec 15 05:55 (user "yes"): Hub 1.46.0, branch claude/roast-defaults
 (merged; stale). Aether defaults for new installs are now Roast's setup
 with its Edit Mode layout "MAIN" (first-run import popup; before this the
