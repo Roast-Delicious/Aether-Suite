@@ -419,6 +419,7 @@ if window.SetBackdrop then
     window:SetBackdropBorderColor(0.3, 0.7, 1, 0.8)
 end
 AetherDecorate(window, 0)
+if AetherHub_ReadingPane then AetherHub_ReadingPane(window, 6) end   -- text on a soft-edged pane, the mist around it (Dec 15)
 
 -- Text is 10% larger than the game's standard small tooltip text.
 local TEXT_SCALE = 1.1

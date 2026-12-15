@@ -1360,7 +1360,7 @@ BUILDERS.Look = function(p)
             HubDB().mist = (v ~= "drift") and v or nil
             if AetherHub_MistApply then AetherHub_MistApply() end
         end,
-        "A faint cool haze in every solid window, Aether's and Blizzard's. Drifting: it moves very slowly, only while a window is open. Still: the same haze, holding still. Off: plain dark windows.")
+        "A faint cool haze in every solid window, Aether's and Blizzard's, flowing around the text. Drifting: it floats slowly right to left, only while a window is open. Still: the same haze, holding still. Off: plain dark windows.")
     AddBand(p, "Blizzard's windows", "AetherSkins")
     if Need(p, "AetherSkins") then
         AddCheck(p, "Restyle Blizzard's windows (needs a reload)",

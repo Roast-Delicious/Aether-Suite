@@ -319,6 +319,7 @@ local function BuildPicker(mf)
         f:SetBackdropBorderColor(BLUE[1], BLUE[2], BLUE[3], 0.8)
     end
     AetherDecorate(f, 28)
+    if AetherHub_ReadingPane then AetherHub_ReadingPane(f) end   -- text on a soft-edged pane, the mist around it (Dec 15)
     local title = Font(f, "AetherFontNormal"); title:SetPoint("TOP", 0, -8); title:SetText("New From Spell")
     local close = AetherCloseButton(f)   -- the one Aether close button (Dec 15)
 

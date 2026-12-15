@@ -254,11 +254,31 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~10:20, Hub 1.47.2, Skins 1.24.2)
+## Where things stand (Dec 15 ~11:45, Hub 1.48.0, Skins 1.24.3)
 
-Installed = main: Hub 1.47.2, Skins 1.24.2, ItemID 1.3.1, Chat 1.1.4, Pack 1.12.4,
-Ledger 1.27.9, Macros 1.1.1, Bars 1.18.0 (Claude, Dec 15), Pathfinder
-1.20.4, Coords 1.9.2. Tests: 147/147.
+Installed = main: Hub 1.48.0, Skins 1.24.3, ItemID 1.3.2, Chat 1.1.5, Pack 1.12.4,
+Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0 (Claude, Dec 15), Pathfinder
+1.20.4. Tests: 147/147.
+
+RELEASED Dec 15 ~11:45 (user "go ahead. let's try it" 11:29): branch
+claude/mist-flow-panes (merged; stale). Hub 1.48.0, Skins 1.24.3, ItemID
+1.3.2, Chat 1.1.5, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3.
+(1) Mist floats RIGHT TO LEFT (user 11:19 "float right to left off screen in
+a believable loop"; mock/windows_mist_flow.py): MistPlace layer A +t/18
+tiles/s, B +t/28 (+0.37), vertical sines (A 4 units, 23 s; B 6 units, 31 s).
+(2) Soft-edged reading panes (user 11:22 "mist should go around the text,
+not through it", 11:24 "text in Pack was fine ... hub ... was not", 11:26
+"a pane but give it soft edges"; mocks windows_mist_hub.py,
+windows_mist_softpane.py): AetherHub_SoftPane(owner, x1,y1,x2,y2, color,
+anchor) = solid core + 4 gradient edges + 4 win_soft_corner corners, fading
+OUTWARD over B3.FEATHER 7 units, BACKGROUND -5 (above mist -6);
+AetherHub_ReadingPane(frame, inset 10) = body below the strip. Used: Hub
+settings side (SIDE_W+16,-38,-14,40), ItemID (inset 6), Chat copy, Ledger
+cleanup/travel/notice, Macros, Coords. NOT Pack (user: fine). Skins
+Inset(): large content areas -> soft pane (PAGE color, no edge line);
+small ones (money bar) unchanged. Pass3 PAGE fills untouched (hard-edged).
+UNKNOWN until seen: pane coverage on Blizzard quest/gossip text (their pages
+come from Pass3 fills, not Inset).
 
 RELEASED Dec 15 ~10:20 (user "touching. go"): branch claude/strip-touch
 (merged; stale): Hub 1.47.2, Skins 1.24.2. User 09:43: "i think the insert should touch the
@@ -5923,3 +5943,4 @@ changes).
 - B3 window look (Dec 15 ~09:50, Claude, user "go"): Hub 1.47.0, Skins 1.24.0, Chat 1.1.4, Pack 1.12.4, Ledger 1.27.9, Macros 1.1.1. Every window gets the action bars' faded trim, solid body with drifting mist (Hub setting Off/Still/Drifting), inset title strip without gold line, no chevrons, square widgets, one inset close button with a gold cut-in X. 147/147. Installed.
 - Hub 1.47.1, Skins 1.24.1, ItemID 1.3.1 (Dec 15 ~09:40, Claude, user "yes"): strip edge lines lifted above Blizzard panes (Character level bar); smaller window buttons moved in off the border; item details for any hovered item (loot, vendors, rewards, gear). 147/147. Installed.
 - Hub 1.47.2, Skins 1.24.2 (Dec 15 ~10:20, Claude, user "touching. go"): the inset title strip runs right up to the window border. 147/147. Installed.
+- Hub 1.48.0 etc. (Dec 15 ~11:45, Claude, user "go ahead. let's try it"): mist floats right to left (two layers, parallax, slow waves); soft-edged reading panes behind text (Hub, ItemID, Chat copy, Ledger windows, Macros, Coords; Blizzard content insets). 147/147. Installed.

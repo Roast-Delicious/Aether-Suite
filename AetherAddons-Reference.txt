@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (10:19)
+Last updated: December 15, 2026 (11:31)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -134,8 +134,8 @@ AETHERHUB, TAB BY TAB
       More options: hover delay. Your key stats are on Your Character.
 
   Windows & Minimap
-    Mist in the windows: Drifting (the default), Still, or Off. The mist
-      moves only while a window is open.
+    Mist in the windows: Drifting (the default), Still, or Off. Drifting
+      mist floats right to left, and only while a window is open.
     Blizzard's windows: restyle them, Reset Window Sizes....
     Minimap: restyle it, animate new mail, mail reminder glow, the
       AetherHub button, and "Animate Bobby" (Bobby, the Aether mascot, a
@@ -1405,7 +1405,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   world map, vendors, Group Finder and every other standard window):
   - The Aether frame: the action bars' look on every window. Square, with
     the bars' thin blue lines and small gold corners, faded like the bars.
-    The window itself stays solid, with a faint mist drifting through it.
+    The window itself stays solid, with a faint mist floating through it
+    right to left. Text sits on soft-edged panes, so the mist goes around
+    it, not behind it.
     The title bar is pressed in. Square navy buttons and tabs, gold
     checks, and Aether gold in place of Blizzard's yellow text. Aether's
     own windows (the Hub, the pack, the Ledger's windows, and the rest)

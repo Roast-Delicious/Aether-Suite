@@ -589,6 +589,7 @@ local function GetNoteBox()
         f:SetBackdropBorderColor(0.3, 0.7, 1, 0.8)
     end
     AetherDecorate(f, 28)
+    if AetherHub_ReadingPane then AetherHub_ReadingPane(f) end   -- text on a soft-edged pane, the mist around it (Dec 15)
     if AetherSkins_Grip then AetherSkins_Grip(f) end   -- corner grip: drag to size it (AetherSkins)
 
     f.title = f:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
