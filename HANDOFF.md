@@ -281,7 +281,7 @@ meter out of place; the promised import box never opened. Found:
   ApplyAlign, MatchSizes, MatchUtilitySizes, LayoutTrims; skipped while
   Edit Mode is open, waits in combat). Chat and meter follow the panels.
 - COPY no longer copies AetherBars alignUndo/alignXPUndo (per character).
-UNKNOWN until tested in game: whether SetActiveLayout takes effect at once
+CONFIRMED in game Dec 15 05:23: the layout switch works on Forever. Still
 on Forever, and the real cause of the empty export. Diagnostic asked of
 the user: /run local i=C_EditMode.GetLayouts() print(#i.layouts,
 i.activeLayout, i.layouts[1] and i.layouts[1].layoutName). Note: Roast's
@@ -5849,4 +5849,4 @@ changes).
 - Ledger 1.27.7 (Dec 14 18:45, Claude): walk-to quests (no objectives) in a dungeon or elite area count as not done: off the tracker, in the counter (Thandol Span, Songblade Search). 145/145. Installed (4 files + README/Reference, CRLF; whole AddOns folder = AetherAddons.zip). Unknown until played: GetQuestObjectives returning {} for walk-to quests in Forever.
 - Ledger 1.27.8 (Dec 14 19:05, Claude): Ledger leaves the quest log alone in combat (no header open/close, no quest selection): fixes 'Blocked action ... AetherLedger: Button:SetPassThroughButtons()' (x138, Hillsbrad, Dec 14 03:56). 145/145. Installed (Ledger lua/Rewards/toc + README/Reference, CRLF; AddOns = AetherAddons.zip). Unknown until played: the error stays gone with the map open on the continent in a fight.
 - Hub 1.45.0 + Bars 1.18.0 (Dec 15, Claude, user "go"): Copy Settings switches the new character to the source's Edit Mode layout by name (C_EditMode.SetActiveLayout; layouts are account-wide), import box only for a layout the account lacks; snapshots keep editModeName with a fallback when the logout read fails; Bars re-applies align/sizes/panels on EDIT_MODE_LAYOUTS_UPDATED; alignUndo no longer copied. 146/146 (hub_copy_test extended, new bars_reapply_test). Unknown until played: SetActiveLayout on Forever; why the export was empty.
-- Hub 1.45.1 (Dec 15 05:25, Claude, user "yes"): Copy Settings also copies AetherBars heldBars (pet/stance bar spots while hidden), so a new character with no pet keeps full-height chat and meter. 146/146. Installed. Unknown until played: Roast logs out, Sauce copies again.
+- Hub 1.45.1 (Dec 15 05:25, Claude, user "yes"): Copy Settings also copies AetherBars heldBars (pet/stance bar spots while hidden), so a new character with no pet keeps full-height chat and meter. 146/146. Installed. Confirmed in game by the user (05:23, "looks good").
