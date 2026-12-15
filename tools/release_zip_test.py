@@ -22,9 +22,9 @@ expect("thirteen Aether folders at the top", (len(folders), all(f.startswith('Ae
 docs = sorted(t for t in tops if '.' in t)
 expect("the docs and the license beside them", docs,
        ['AetherAddons-LICENSE.txt', 'AetherAddons-NPC-Refresh.txt', 'AetherAddons-README.txt', 'AetherAddons-Reference.txt'])
-for d in [n for n in names if n.endswith(('.txt', '.xml', '.ps1', '.cmd'))]:
-    data = z.read(d)
-    expect(d + " has CRLF line ends", data.count(b'\n') == data.count(b'\r\n') and data.count(b'\n') > 0, True)
+bad = [d for d in names if d.endswith(('.lua', '.toc', '.xml', '.txt', '.ps1', '.cmd'))
+       and z.read(d).count(b'\n') != z.read(d).count(b'\r\n')]
+expect("every text file has CRLF line ends", bad, [])
 expect("the license is the GNU GPL v3", z.read('AetherAddons-LICENSE.txt').decode().startswith(
     '                    GNU GENERAL PUBLIC LICENSE\r\n                       Version 3, 29 June 2007'), True)
 expect("no repo-only files (tools, mock, notes)", [n for n in names if re.match(r'(tools|mock|refs)/|.*\.md$|setup\.sh', n)], [])
