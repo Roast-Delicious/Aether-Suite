@@ -39,8 +39,10 @@ SS = 4
 def symbol(kind, hot):
     S = 64 * SS
     L = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-    base = (255, 196, 70) if hot else (205, 145, 20)
-    dark = tuple(int(c * 0.35) for c in base); lite = tuple(min(255, int(c * 1.25 + 40)) for c in base)
+    # Look B of mock/close_x_gold.py (user Dec 15 15:46): Aether gold with a
+    # faint cut (was base 205,145,20, dark x0.35, cut 0.45 wide: read as dark).
+    base = (255, 222, 120) if hot else (255, 186, 30)
+    dark = tuple(int(c * 0.7) for c in base); lite = (255, 240, 170)
     c = S / 2; k = 15 * SS; w = int(5.5 * SS); o = int(1.6 * SS)
     def shape(dx, dy, col, width):
         if kind == 'x':
@@ -53,7 +55,7 @@ def symbol(kind, hot):
     shape(0, -o, dark + (255,), w)
     shape(0, o, lite + (200,), int(w * 0.6))
     shape(0, 0, base + (255,), w)
-    shape(0, -o, dark + (200,), int(w * 0.45))
+    shape(0, -o, dark + (200,), int(w * 0.25))
     return L.resize((64, 64), Image.LANCZOS)
 
 os.makedirs(OUT, exist_ok=True)

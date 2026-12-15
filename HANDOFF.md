@@ -254,11 +254,46 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~14:45, Hub 1.48.1, Skins 1.24.4, Frames 1.18.3)
+## Where things stand (Dec 15 ~16:45, Hub 1.49.0, Frames 1.19.0)
 
-Installed = main: Hub 1.48.1, Skins 1.24.4, Frames 1.18.3, ItemID 1.3.2, Chat 1.1.5,
-Pack 1.12.4, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0 (Claude, Dec 15),
-Pathfinder 1.20.4. Tests: 147/147.
+Installed = main: Hub 1.49.0, Frames 1.19.0, Skins 1.24.4, ItemID 1.3.2, Chat 1.1.5,
+Pack 1.12.4, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0, Pathfinder
+1.20.4. Tests: 148/148.
+
+RELEASED Dec 15 ~16:45 (user "boogie" 16:09 = go): branch claude/cast-flame
+(merged; stale).
+(1) Close X / max / min brighter (user 14:44 "Xs are too dark. more of a gold
+color"; picked B in mock/close_x_gold.py): gen_b3_art.py symbol() base
+255,186,30 (hot 255,222,120), dark x0.7, cut 0.25 wide.
+(2) FLAME CAST STRIP (user 14:45-16:09; mocks castbar_frames.py,
+castbar_wispy.py comet_flare = "B + dark wisps + flares", castbar_b2.mp4;
+in-game stack preview mock/castbar_ingame_preview.py). AetherFrames "Cast"
+block (wrapped in do...end: the file is AT Lua's 200-local limit; add new
+top-level code inside blocks). Player + target only (user: pet "not sure if
+we need it"). Rides 3 units above the capsule, 13 tall, from crest center
++27.6 to capW-12. A StatusBar (fill alpha 0) is the clock; every layer hangs
+off its fill texture (head = fill RIGHT, LEFT when mirrored): masks
+cast_mask_solid (up to the head) and cast_mask_ramp(m) (last 50 units, for
+flares); layers smoke+lead (dark), glow ADD, body cast_flame (gradient alpha
+0.12 -> 1 toward the head), trail ADD, flares, halo+hot (cast_head) ADD.
+Wrapping art scrolled with SetTexCoord (REPEAT), 64 units per tile. Timing:
+readable UnitCastingInfo times -> SetValue per frame; else (hidden in combat)
+UnitCastingDuration/UnitChannelDuration + SetTimerDuration (time text via
+duration:GetRemainingDuration, pcall); else a full static strip. Colors: the
+client's COMBATLOG_DEFAULT_COLORS.schoolColoring (user ran /run 16:02:
+phys 1,1,0 holy 1,.9,.5 fire 1,.5,0 nature .3,1,.3 frost .5,1,1 shadow
+.5,.5,1 arcane 1,.5,1), physical in Aether gold (Claude's call, user didn't
+object); SPELL_COLOR override Drain Life green. CLEU is closed (Midnight
+rules), so SPELL_SCHOOL is a hand list of English cast/channel names
+(Teleport:/Portal:/Conjure -> arcane); unknown -> gold. Ends: done = flare +
+fade 0.45 s; interrupted/failed = red + "Interrupted"/"Failed" + fade 0.8 s.
+Blizzard's PlayerCastingBarFrame/CastingBarFrame unregistered + hidden +
+reparented (db.castStrip; Hub checkbox; /af cast on|off, reload). Art:
+tools/gen_cast_art.py (cast_*.tga in AetherHub/Media). Test:
+frames_cast_test.py. UNVERIFIED in game: SetTimerDuration path in combat,
+masks on REPEAT-scrolled textures, AddMaskTexture with 2 masks (flares),
+duration:GetRemainingDuration on a hidden timer; user may want spell colors
+added to SPELL_COLOR as noticed.
 
 RELEASED Dec 15 ~14:45 (user "go" 14:29): branch claude/portrait-ring
 (merged; stale), with claude/page-panes merged in.
@@ -5966,3 +6001,4 @@ changes).
 - Hub 1.47.2, Skins 1.24.2 (Dec 15 ~10:20, Claude, user "touching. go"): the inset title strip runs right up to the window border. 147/147. Installed.
 - Hub 1.48.0 etc. (Dec 15 ~11:45, Claude, user "go ahead. let's try it"): mist floats right to left (two layers, parallax, slow waves); soft-edged reading panes behind text (Hub, ItemID, Chat copy, Ledger windows, Macros, Coords; Blizzard content insets). 147/147. Installed.
 - Hub 1.48.1, Skins 1.24.4, Frames 1.18.3 (Dec 15 ~14:45, Claude, user "go"): 3D portraits: tighter rim and the gold ring hugs the face, so the model's square never shows (ghosts, warlock pets); quest and gossip pages on soft-edged panes. 147/147. Installed.
+- Hub 1.49.0, Frames 1.19.0 (Dec 15 ~16:45, Claude, user "boogie"): flame cast bar over your frame and your target's, in the game's spell-type colors (physical gold, Drain Life green), dark smoky strip, flares; Blizzard's cast bar hidden; brighter gold close/max/min buttons. 148/148. Installed.

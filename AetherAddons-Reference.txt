@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (14:40)
+Last updated: December 15, 2026 (16:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -84,7 +84,8 @@ AETHERHUB, TAB BY TAB
       Open the Macro Maker.
 
   Unit Frames
-    Frames: yours, party, target of target, buffs, Line Up Frames.
+    Frames: yours, party, target of target, flame cast bar, buffs, Line
+      Up Frames.
       More options: frame size (pet resource numbers are on Your
       Character).
     Portraits: 3D or flat. Show the PvP swords and time left, and Test
@@ -1290,6 +1291,17 @@ AetherFrames - player, pet, target and party frames            /af
     the swords too, without a time (the game only tells you your own).
     /af pvptest shows them with a 5:00 countdown without flagging you
     (again to stop); /af pvp off turns them off.
+  - Cast bar: while you or your target cast, a wispy flame burns along
+    the top of the frame, over a dark smoky strip, from the portrait
+    outward (channels burn back toward it), with flames flaring up and
+    down near the front. The spell's name sits by the portrait and the
+    time left at the far end. The flame takes the spell's type in the
+    game's own colors (fire orange, frost cyan, nature green, shadow
+    blue-violet, arcane pink, holy cream), physical in Aether gold;
+    Drain Life burns green. Spells the addon doesn't know burn gold. A
+    finished cast flares and fades; an interrupted one turns red, says
+    so, and fades. Blizzard's own cast bar is hidden. /af cast off
+    turns it off (reload; Blizzard's bar comes back).
   - Threat glow: a wide, soft Aether-blue halo around the portrait. How it
     moves says how urgent it is; steady means fine, moving means act.
     On your frame and the target's: nothing while your threat is low,

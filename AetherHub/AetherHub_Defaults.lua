@@ -55,6 +55,7 @@ AetherHub_Defaults = {
             ["aggroFade"] = true,
             ["alpha"] = 0.5,
             ["buffs"] = true,
+            ["castStrip"] = true,
             ["centered"] = true,
             ["classGlow"] = true,
             ["combatAlpha"] = 0.2,

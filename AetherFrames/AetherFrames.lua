@@ -79,6 +79,7 @@ local defaults = {
     hitNumbers  = false,  -- the damage, floating up over the portrait
     levelGlow   = true,   -- an enemy mob as your target: its portrait glow in its level color
     classGlow   = true,   -- players and friendly NPCs (target, target of target, party): class color
+    castStrip   = true,   -- a flame over your frame and your target's while casting (Blizzard's cast bar hidden; reload)
     pvp         = true,   -- the minimap's flame swords by your crest while you're PvP flagged (time left in front), and on a flagged player you target
 }
 
@@ -1956,6 +1957,331 @@ local function HideBlizzard()
 end
 
 -- ==========================================
+-- CAST STRIP: A FLAME OVER YOUR FRAME AND YOUR TARGET'S
+-- ==========================================
+-- User Dec 15 14:45-16:09: "a glowing yellow strip ... right above the
+-- character name", then "more of a flame", "thinner and more wispy", "the dark
+-- wispy background", "flames shoot up and down a bit away from the bar",
+-- "colored by type" (look: mock/castbar_wispy.py comet_flare; art:
+-- tools/gen_cast_art.py). Rides 3 units above the capsule; fills from the
+-- crest outward (channels burn back toward it); the target's is mirrored.
+--
+-- WoW Forever hides cast timings from addons in combat, so the strip is a
+-- status bar the game drives itself where it must (a sealed cast timer), and
+-- every flame layer hangs off the bar's fill: its edge is the head, masks
+-- show the flame only up to it. Nothing reads the hidden numbers.
+local Cast = {}   -- (in its own block: the file is near Lua's 200-local limit)
+do
+local CAST_X0, CAST_PAD, CAST_H = 27.6, 12, 13   -- start from the crest's center; gap at the far end; height
+local CAST_TILE = 64                              -- UI units one tile of the wrapping art covers
+-- The game's own spell-type colors (COMBATLOG_DEFAULT_COLORS.schoolColoring,
+-- read in the user's WoW Forever client Dec 15 16:02), physical in Aether gold.
+local SCHOOL_COLOR = {
+    physical = { 1.00, 0.69, 0.00 }, holy = { 1.00, 0.90, 0.50 }, fire = { 1.00, 0.50, 0.00 },
+    nature = { 0.30, 1.00, 0.30 }, frost = { 0.50, 1.00, 1.00 }, shadow = { 0.50, 0.50, 1.00 },
+    arcane = { 1.00, 0.50, 1.00 },
+}
+local CAST_RED = { 0.85, 0.16, 0.12 }
+-- Spells whose effect looks unlike their type (user Dec 15 15:54: "Drain life is green").
+local SPELL_COLOR = { ["Drain Life"] = SCHOOL_COLOR.nature }
+-- The combat log (and its spell types) is closed to addons here, so the types
+-- come from this list of cast and channeled spells; anything else burns gold.
+local SPELL_SCHOOL = {}
+for school, names in pairs({
+    fire = { "Fireball", "Pyroblast", "Flamestrike", "Scorch", "Immolate", "Searing Pain", "Soul Fire",
+        "Rain of Fire", "Hellfire", "Incinerate", "Inferno" },
+    frost = { "Frostbolt", "Blizzard", "Frostfire Bolt" },
+    arcane = { "Arcane Missiles", "Polymorph", "Evocation", "Conjure Water", "Conjure Food", "Conjure Mana Agate",
+        "Conjure Mana Jade", "Conjure Mana Citrine", "Conjure Mana Ruby", "Ritual of Refreshment", "Starfire",
+        "Volley", "Mana Burn", "Arcane Blast" },
+    shadow = { "Shadow Bolt", "Drain Life", "Drain Soul", "Drain Mana", "Health Funnel", "Fear", "Howl of Terror",
+        "Banish", "Enslave Demon", "Summon Imp", "Summon Voidwalker", "Summon Succubus", "Summon Felhunter",
+        "Summon Felsteed", "Summon Dreadsteed", "Ritual of Summoning", "Ritual of Doom", "Eye of Kilrogg",
+        "Corruption", "Mind Blast", "Mind Flay", "Mind Control", "Mind Soothe", "Mind Vision" },
+    nature = { "Wrath", "Entangling Roots", "Healing Touch", "Regrowth", "Rebirth", "Tranquility", "Hurricane",
+        "Hibernate", "Soothe Animal", "Lightning Bolt", "Chain Lightning", "Healing Wave", "Lesser Healing Wave",
+        "Chain Heal", "Ancestral Spirit", "Far Sight", "Ghost Wolf", "Astral Recall", "Scare Beast", "Revive Pet",
+        "Mend Pet", "Eyes of the Beast", "Tame Beast" },
+    holy = { "Smite", "Holy Fire", "Heal", "Lesser Heal", "Greater Heal", "Flash Heal", "Prayer of Healing",
+        "Resurrection", "Holy Light", "Flash of Light", "Redemption", "Hammer of Wrath", "Turn Undead",
+        "Shackle Undead" },
+}) do for _, n in ipairs(names) do SPELL_SCHOOL[n] = school end end
+
+-- The flame's color for a spell (by name; a hidden name, or one not listed: gold).
+local function CastColor(name)
+    local c
+    pcall(function()
+        if type(name) ~= "string" then return end
+        c = SPELL_COLOR[name]
+        if c then return end
+        local school = SPELL_SCHOOL[name]
+        if not school and (name:find("^Teleport: ") or name:find("^Portal: ") or name:find("^Conjure ")) then school = "arcane" end
+        c = SCHOOL_COLOR[school or "physical"]
+    end)
+    return c or SCHOOL_COLOR.physical
+end
+local function Lighter(c, k) return c[1] + (1 - c[1]) * k, c[2] + (1 - c[2]) * k, c[3] + (1 - c[3]) * k end
+
+local CAST_TIMER_ELAPSED = Enum and Enum.StatusBarTimerDirection and Enum.StatusBarTimerDirection.ElapsedTime
+local CAST_TIMER_REMAINING = Enum and Enum.StatusBarTimerDirection and Enum.StatusBarTimerDirection.RemainingTime
+local CAST_TIMER_SMOOTH = Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.Immediate
+local function Readable(v) return v ~= nil and not IsSecret(v) end
+
+local castStrips = {}
+AetherFrames_CastStrips = castStrips   -- (tests)
+
+local function CastTint(s, c)
+    s.color = c
+    local r, g, b = c[1], c[2], c[3]
+    s.glow:SetVertexColor(r, g, b, 1)
+    s.halo:SetVertexColor(r, g, b, 1)
+    s.flares:SetVertexColor(Lighter(c, 0.15))
+    s.trail:SetVertexColor(Lighter(c, 0.45))
+    s.hot:SetVertexColor(Lighter(c, 0.85))
+    -- the flame fades toward the crest
+    local near, far = 0.12, 1
+    if s.body.SetGradient and CreateColor then
+        local a, z = CreateColor(r, g, b, near), CreateColor(r, g, b, far)
+        if s.f.mirror then a, z = z, a end
+        s.body:SetVertexColor(1, 1, 1, 1)
+        s.body:SetGradient("HORIZONTAL", a, z)
+    else
+        s.body:SetVertexColor(r, g, b, 0.85)
+    end
+end
+
+local function CastStop(s)
+    s.active, s.ending, s.mode, s.dur = nil, nil, nil, nil
+    s.frame:Hide()
+end
+
+local function CastClearTimer(s)
+    if s.bar.ClearTimerDuration then pcall(s.bar.ClearTimerDuration, s.bar) end
+end
+
+-- A cast (or channel) has started or changed: show it.
+local function CastBegin(s, channel)
+    local unit = s.f.unit
+    local get = channel and UnitChannelInfo or UnitCastingInfo
+    if not get then return false end
+    local ok, name, _, _, startMS, endMS = pcall(get, unit)
+    if not ok or (not IsSecret(name) and name == nil) then return false end
+    s.active, s.channel, s.ending, s.dur = true, channel, nil, nil
+    pcall(s.nameFS.SetText, s.nameFS, name)
+    s.timeFS:SetText("")
+    CastTint(s, CastColor(name))
+    s.frame:SetAlpha(1)
+    local bar = s.bar
+    CastClearTimer(s)
+    if Readable(startMS) and Readable(endMS) and endMS > startMS then
+        s.mode, s.startMS, s.endMS = "times", startMS, endMS
+        bar:SetMinMaxValues(startMS, endMS)
+        local now = GetTime() * 1000
+        bar:SetValue(channel and (startMS + endMS - now) or now)
+    else
+        local getter = channel and UnitChannelDuration or UnitCastingDuration
+        local timed = getter and bar.SetTimerDuration and pcall(function()
+            local d = getter(unit)
+            if not d then error("no timer") end
+            bar:SetTimerDuration(d, CAST_TIMER_SMOOTH, channel and CAST_TIMER_REMAINING or CAST_TIMER_ELAPSED)
+            s.dur = d
+        end)
+        if timed then s.mode = "timer"
+        else
+            s.mode = "none"                    -- nothing to time it by: a full strip until it ends
+            bar:SetMinMaxValues(0, 1); bar:SetValue(1)
+        end
+    end
+    s.frame:Show()
+    return true
+end
+
+-- The cast ended: "done" flares and fades; "interrupted" and "failed" turn red and fade.
+local function CastFinish(s, kind)
+    if not s.active or s.ending then return end
+    s.ending, s.endT = kind, 0
+    if kind == "done" then
+        if s.mode == "times" then s.bar:SetValue(s.channel and s.startMS or s.endMS) end
+        s.timeFS:SetText("")
+    else
+        if s.mode ~= "times" and s.mode ~= "none" then CastClearTimer(s) end
+        CastTint(s, CAST_RED)
+        s.nameFS:SetText(kind == "failed" and "Failed" or "Interrupted")
+        s.timeFS:SetText("")
+    end
+end
+
+local function CastTick(s, dt)
+    s.t = (s.t or 0) + dt
+    local t = s.t
+    local span = s.w / CAST_TILE
+    local function Scroll(tex, u0, v0, v1)
+        if s.f.mirror then tex:SetTexCoord(u0 + span, u0, v0, v1) else tex:SetTexCoord(u0, u0 + span, v0, v1) end
+    end
+    Scroll(s.body, t * 0.55, 0, 1)                       -- wisps stream back toward the crest
+    Scroll(s.smoke, -t * 0.12, 0, 1)                     -- the smoke drifts outward
+    Scroll(s.flares, t * 0.07, 0, 1)
+    Scroll(s.glow, 0, 0, 1)
+    local flick = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3)
+    local pulse = 0.85 + 0.15 * math.sin(t * 10)
+    local flash = 0
+    if s.ending then
+        s.endT = s.endT + dt
+        local len = s.ending == "done" and 0.45 or 0.8
+        if s.ending == "done" then flash = math.max(0, 1 - s.endT / 0.25) end
+        local hold = s.ending == "done" and 0.12 or 0.35
+        s.frame:SetAlpha(math.max(0, 1 - math.max(0, s.endT - hold) / (len - hold)))
+        if s.endT >= len then CastStop(s); return end
+    elseif s.mode == "times" then
+        local now = GetTime() * 1000
+        s.bar:SetValue(s.channel and (s.startMS + s.endMS - now) or now)
+        local left = (s.endMS - now) / 1000
+        if left <= 0 then CastFinish(s, "done") else s.timeFS:SetFormattedText("%.1f", left) end
+    elseif s.mode == "timer" and s.dur then
+        -- the time left may be hidden; a hidden number can still be shown
+        if not pcall(function() s.timeFS:SetFormattedText("%.1f", s.dur:GetRemainingDuration()) end) then s.timeFS:SetText("") end
+    end
+    s.flares:SetAlpha(flick)
+    s.glow:SetAlpha(math.min(1, 0.45 * pulse + 0.5 * flash))
+    s.halo:SetAlpha(math.min(1, 0.55 * pulse + 0.45 * flash))
+    s.hot:SetAlpha(0.9 + 0.1 * flash)
+end
+
+local function MakeCastStrip(f)
+    local spec = f.spec
+    local x0, w = f.cx + CAST_X0, spec.capW - CAST_PAD - CAST_X0
+    local c = CreateFrame("Frame", nil, f)
+    c:SetFrameLevel(f:GetFrameLevel() + 6)
+    if c.EnableMouse then c:EnableMouse(false) end
+    Place(f, c, x0, f.capTop - 3 - CAST_H, w, CAST_H)
+    local bar = CreateFrame("StatusBar", nil, c)
+    bar:SetAllPoints(c)
+    bar:SetStatusBarTexture(ART .. "cast_mask_solid")
+    bar:SetMinMaxValues(0, 1); bar:SetValue(0)
+    if f.mirror and bar.SetReverseFill then bar:SetReverseFill(true) end
+    if bar.EnableMouse then bar:EnableMouse(false) end
+    local fill = bar:GetStatusBarTexture()
+    fill:SetAlpha(0)                                     -- only its edge matters: the head
+    local head = f.mirror and "LEFT" or "RIGHT"          -- the fill's moving edge
+    local far, near = head, f.mirror and "RIGHT" or "LEFT"
+
+    local function Mask(file)
+        local m = c:CreateMaskTexture()
+        m:SetTexture(ART .. file, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        return m
+    end
+    local upTo = Mask("cast_mask_solid")                -- everything up to the head
+    upTo:SetPoint("TOPLEFT", fill, "TOPLEFT", 0, 24)
+    upTo:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 0, -24)
+    local nearHead = Mask(f.mirror and "cast_mask_rampm" or "cast_mask_ramp")   -- the last 50 units, ramping up
+    nearHead:SetPoint("TOP" .. head, fill, "TOP" .. head, 0, 24)
+    nearHead:SetPoint("BOTTOM" .. head, fill, "BOTTOM" .. head, 0, -24)
+    nearHead:SetWidth(50)
+
+    local function Tile(file, layer, sub, h, blend, masks)
+        local t = c:CreateTexture(nil, layer, nil, sub)
+        t:SetTexture(ART .. file, "REPEAT", "CLAMP")    -- wraps left-right, scrolled in CastTick
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        t:SetPoint("LEFT", c, "LEFT", 0, 0); t:SetPoint("RIGHT", c, "RIGHT", 0, 0); t:SetHeight(h)
+        if blend then t:SetBlendMode(blend) end
+        for _, m in ipairs(masks) do t:AddMaskTexture(m) end
+        return t
+    end
+    local function Spot(file, layer, sub, w2, h2, blend, masks)
+        local t = c:CreateTexture(nil, layer, nil, sub)
+        t:SetTexture(ART .. file)
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        t:SetSize(w2, h2)
+        if blend then t:SetBlendMode(blend) end
+        for _, m in ipairs(masks or {}) do t:AddMaskTexture(m) end
+        if f.mirror then t:SetTexCoord(1, 0, 0, 1) end
+        return t
+    end
+    local s = { f = f, frame = c, bar = bar, fill = fill, w = w }
+    -- the dark smoky strip, and its wisps running on ahead of the head
+    s.smoke = Tile("cast_smoke", "BACKGROUND", 0, 18, nil, { upTo })
+    s.smoke:SetVertexColor(0.02, 0.027, 0.05, 0.88)
+    if s.smoke.SetGradient and CreateColor then                 -- thinner by the crest
+        local a, z = CreateColor(0.02, 0.027, 0.05, 0.35), CreateColor(0.02, 0.027, 0.05, 0.88)
+        if f.mirror then a, z = z, a end
+        s.smoke:SetGradient("HORIZONTAL", a, z)
+    end
+    s.lead = Spot("cast_lead", "BACKGROUND", 1, 32, 18)
+    s.lead:SetPoint(near, fill, head, 0, 0)
+    s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.88)
+    -- the flame: a soft glow, the wisps, a hot trail into the head, flares, the head
+    s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo })
+    s.body = Tile("cast_flame", "ARTWORK", 1, 16, nil, { upTo })
+    s.trail = Spot("cast_trail", "ARTWORK", 2, 50, 12, "ADD", { upTo })
+    s.trail:SetPoint(head, fill, head, 0, 0)
+    s.flares = Tile("cast_flares", "ARTWORK", 3, 32, nil, { upTo, nearHead })
+    s.halo = Spot("cast_head", "ARTWORK", 4, 34, 26, "ADD")
+    s.halo:SetPoint("CENTER", fill, head, 0, 0)
+    s.hot = Spot("cast_head", "ARTWORK", 5, 15, 13, "ADD")
+    s.hot:SetPoint("CENTER", fill, head, 0, 0)
+    -- the spell's name by the crest, the time left at the far end
+    s.nameFS = c:CreateFontString(nil, "OVERLAY")
+    s.nameFS:SetFontObject(NAME_FONT_SM)
+    s.nameFS:SetPoint(near, c, near, f.mirror and -4 or 4, 0)
+    s.timeFS = c:CreateFontString(nil, "OVERLAY")
+    s.timeFS:SetFontObject(NUM_FONT)
+    s.timeFS:SetPoint(far, c, far, f.mirror and 9 or -9, 0)
+    CastTint(s, SCHOOL_COLOR.physical)
+    c:SetScript("OnUpdate", function(_, dt) CastTick(s, dt) end)
+    c:Hide()
+    castStrips[f.unit] = s
+    f.castStrip = s
+    return s
+end
+
+-- What's the unit casting right now (a new target, or after a reload)?
+local function CastCheck(unit)
+    local s = castStrips[unit]
+    if not s then return end
+    CastStop(s)
+    if UnitExists(unit) and not CastBegin(s, false) then CastBegin(s, true) end
+end
+
+local castEv = CreateFrame("Frame")
+local function CastEvents()
+    for _, e in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED",
+        "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
+        "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
+        if not (castEv.RegisterUnitEvent and pcall(castEv.RegisterUnitEvent, castEv, e, "player", "target")) then
+            pcall(castEv.RegisterEvent, castEv, e)
+        end
+    end
+    pcall(castEv.RegisterEvent, castEv, "PLAYER_TARGET_CHANGED")
+end
+castEv:SetScript("OnEvent", function(_, event, unit)
+    if event == "PLAYER_TARGET_CHANGED" then CastCheck("target"); return end
+    local s = castStrips[unit]
+    if not s then return end
+    if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_DELAYED" then CastBegin(s, false)
+    elseif event == "UNIT_SPELLCAST_CHANNEL_START" or event == "UNIT_SPELLCAST_CHANNEL_UPDATE" then CastBegin(s, true)
+    elseif event == "UNIT_SPELLCAST_INTERRUPTED" then CastFinish(s, "interrupted")
+    elseif event == "UNIT_SPELLCAST_FAILED" then if s.active and not s.channel then CastFinish(s, "failed") end
+    elseif event == "UNIT_SPELLCAST_STOP" then if s.active and not s.channel then CastFinish(s, "done") end
+    elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then if s.active and s.channel then CastFinish(s, "done") end
+    end
+end)
+
+-- Blizzard's own cast bar under your character (the target's went with its frame).
+local function HideBlizzardCastBar()
+    if not db.castStrip or InCombatLockdown() then return end
+    for _, n in ipairs({ "PlayerCastingBarFrame", "CastingBarFrame" }) do
+        local b = _G[n]
+        if b and not (b.IsForbidden and b:IsForbidden()) then
+            pcall(b.UnregisterAllEvents, b)
+            pcall(b.Hide, b)
+            pcall(b.SetParent, b, hiddenParent)
+        end
+    end
+end
+Cast.Make, Cast.Events, Cast.Check, Cast.HideBlizzard = MakeCastStrip, CastEvents, CastCheck, HideBlizzardCastBar
+end
+
+-- ==========================================
 -- MOVING (unlock)
 -- ==========================================
 local movers = {}
@@ -2175,6 +2501,8 @@ local function CreateAll()
                  { kind = "power", h = 13, gap = 3, text = true } },
     })
 
+    if db.castStrip then Cast.Make(frames.player); Cast.Make(frames.target); Cast.Events() end
+
     -- Blizzard's target of target lives inside its (hidden) target frame, so
     -- it's gone too; this one takes its place.
     if db.tot then
@@ -2254,8 +2582,9 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         if not db.enabled then return end
         RememberBlizzardSpots()
         CreateAll()
-        HideBlizzard(); AttachTotems()
+        HideBlizzard(); Cast.HideBlizzard(); AttachTotems()
         PlaceFrames()
+        Cast.Check("player"); Cast.Check("target")
         -- Once: center the frames and line them up (1.7.0). After that they
         -- stay wherever you put them; /af center does it again.
         if not db.centered then
@@ -2277,7 +2606,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     end
     if not db or not db.enabled or not frames.player then return end
     if event == "PLAYER_ENTERING_WORLD" then
-        HideBlizzard(); AttachTotems()
+        HideBlizzard(); Cast.HideBlizzard(); AttachTotems()
         for _, f in pairs(frames) do UpdateAll(f) end
         UpdateBuffs(); UpdateHappiness()
     elseif event == "UNIT_COMBAT" then
@@ -2300,7 +2629,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         inCombat = true
     elseif event == "PLAYER_REGEN_ENABLED" then
         inCombat = false
-        HideBlizzard(); AttachTotems()
+        HideBlizzard(); Cast.HideBlizzard(); AttachTotems()
         PlaceFrames()
     elseif event == "UNIT_AURA" then
         if arg1 == "player" then UpdateBuffs() elseif arg1 == "target" then UpdateTargetAuras() end
@@ -2533,6 +2862,10 @@ SlashCmdList["AETHERFRAMES"] = function(input)
     elseif cmd == "hits" then
         db.hitGlow = (val ~= "off")
         Print("Red flash when you, your pet or the party take a hit: " .. OnOff(db.hitGlow))
+    elseif cmd == "cast" then
+        db.castStrip = (val ~= "off")
+        Print("Flame cast bar over your frame and your target's: " .. OnOff(db.castStrip) .. " (/reload to apply"
+            .. (db.castStrip and ")" or "; Blizzard's cast bar comes back)"))
     elseif cmd == "hitnumbers" then
         db.hitNumbers = (val == "on")
         Print("Damage numbers over the portraits: " .. OnOff(db.hitNumbers))
@@ -2613,6 +2946,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af levelglow on|off an enemy target's portrait glow takes its level color at the rim (now " .. OnOff(db.levelGlow ~= false) .. ")")
         print("  /af classglow on|off players and friendly NPCs get their class color behind the portrait (now " .. OnOff(db.classGlow ~= false) .. ")")
         print("  /af hits on|off      red flash around a crest when that unit is hit (now " .. OnOff(db.hitGlow ~= false) .. ")")
+        print("  /af cast on|off  a flame over your frame and your target's while casting, in the spell's color (now " .. OnOff(db.castStrip ~= false) .. "; reload)")
         print("  /af hitnumbers on|off  the damage floating over the portrait (now " .. OnOff(db.hitNumbers) .. ")")
         print("  /af threat on|off    glow around the portrait when you have threat (now " .. OnOff(db.threat) .. ")")
         print("  /af pvp on|off       the flame swords by your frame while PvP flagged, with the time left (now " .. OnOff(db.pvp) .. ")")
