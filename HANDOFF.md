@@ -242,10 +242,45 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 14 11:50, Ledger 1.27.2)
+## Where things stand (Dec 14 18:25, Ledger 1.27.6)
 
-Installed = main: Ledger 1.27.2 (Claude, Dec 14 11:50), Hub 1.44.0,
-Pathfinder 1.20.3, Pack 1.12.3. Tests: 140/140 pass.
+Installed = main: Ledger 1.27.6 (Claude, Dec 14 18:25), Hub 1.44.0,
+Pathfinder 1.20.4, Coords 1.9.2, Pack 1.12.3. Tests: 144/144 pass.
+
+RELEASED Dec 14 18:24 (user "gooo"): Ledger 1.27.6, from branch
+claude/forever-dungeons (its release commit replayed on main; the branch
+is stale). First release with AetherAddons.zip rebuilt in the repo. User 16:42 screenshot
+(Roast 30 in the Barrens, plan Wetlands): Songblade Search (Dungeon) and
+The Thandol Span (Elite) sat on the tracker. Read his WTF (read-only,
+Account/54619117#1/SavedVariables/AetherLedger.lua):
+1. Songblade 95772 was in manualWatch["Roast-"].keep; user 17:27: he
+   never tracked it. YouChanged took ANY game-made watch as his while the
+   map/log was open (e.g. the game tracks a quest when you click its map
+   pin). Now only shift (or QUESTWATCHTOGGLE) or a GLOBAL_MOUSE_DOWN on a
+   CheckButton / a row's .Checkbox within 1 s counts; no mouse event in
+   the client -> old LogOpen rule. Once per character
+   (manual.groupPinsCleared) elite/dungeon pins are dropped.
+2. Forever's dungeons weren't dungeons to us: QuestieDB's dungeons.lua
+   lacks them, so extract_ledger kept their quests as normal ones, and
+   extract_dungeon_quests knew only classic area IDs. It now takes
+   Forever's instance areas (zones enum, "Forever: instance areas") and
+   any quest whose zoneOrSort is a dungeon, over Data AND Zones quests:
+   AetherLedger_DungeonQuests 88 -> 745 (classic ones from Zones too).
+   DonData is optional now (levels/entrances kept word for word).
+   DUNGEON_ZONE (AetherLedger.lua) has the 9 Forever headings (zone =
+   its entrance's zone where known, else its own name).
+3. Thandol Span 631: the game tags it Elite (ClassicDB comment agrees)
+   but our data has elite only for elite kill targets, and the tracker
+   never read the tag table's isElite (Learn did). IsElite,
+   DungeonOrElite and AetherLedger.lua QuestTag now read isElite.
+   UNVERIFIED that Forever sends isElite: /ledger tracker now prints
+   "tag id/name/isElite" and "group N" per quest; ask for it if 631
+   still shows after the build.
+Test: tracker_autopin_test.py (new, the screenshot's log with the real
+data); tracker_mapclear_test's shift-click now holds shift. Reference:
+tracker paragraphs. Data gap seen, NOT changed: QuestieDB files The Lost
+Ingots 324 under Duskwood (zoneOrSort 10); the game's objective area
+overrides it on the tracker.
 
 RELEASED Dec 14 14:13 (user "go"): Ledger 1.27.5, from branch
 claude/class-pin-color (merged; stale). INSTALLED 14:16: 4 files

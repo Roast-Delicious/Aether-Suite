@@ -35,6 +35,21 @@ DUNGEON_AREAS = {
     1977: "Zul'Gurub", 2677: "Blackwing Lair", 3429: "Ruins of Ahn'Qiraj", 3428: "Temple of Ahn'Qiraj",
     3456: "Naxxramas",
 }
+# Forever's own dungeons (Dec 14, user's tracker showed Songblade Search 95772, an Excavation Site
+# quest): QuestieDB's zones enum, "Forever: instance areas" (src/corrections/enum/zones.lua), with
+# their subareas. Names match AetherLedger_DungeonLevels. Not the outdoor areas of the same name
+# (KROL_DOK_STRONGHOLD 17780, THE_SHAPERS_TERRACE_FOREVER 16985, the Excavation Site exterior 17732).
+FOREVER_DUNGEON_AREAS = {
+    16544: "City of Dalaran", 16558: "City of Dalaran", 16559: "City of Dalaran", 16560: "City of Dalaran",
+    16562: "City of Dalaran", 16550: "The Drowned City", 16554: "Blackmaw Hold",
+    16611: "Ruins of Lordaeron", 16612: "Ruins of Lordaeron", 16614: "Ruins of Lordaeron",
+    16615: "Ruins of Lordaeron", 16617: "Ruins of Lordaeron", 16620: "Alcaz Prison",
+    16667: "The Shaper's Terrace", 16732: "Excavation Site: Wetlands", 16877: "Excavation Site: Wetlands",
+    16878: "Excavation Site: Wetlands", 16879: "Excavation Site: Wetlands", 16880: "Excavation Site: Wetlands",
+    16842: "Krol'dok Stronghold", 16919: "Hall of Thanes",
+    17803: "Blackrock Depths", 17804: "Blackrock Spire",
+}
+DUNGEON_AREAS.update(FOREVER_DUNGEON_AREAS)
 def areas(spawns):
     out = []
     if spawns is None: return out
@@ -48,10 +63,20 @@ def obj(oid):
 
 lua.execute(open(REPO + '/AetherLedger/AetherLedger_Data.lua', encoding='utf-8').read())
 DATA = {int(k) for k in lua.globals().AetherLedger_Data.keys()}
+# Quests with only a tracker zone (AetherLedger_Zones) can sit on the tracker too (Dec 14).
+DATA |= {int(k) for k in lua.globals().AetherLedger_Zones.keys()}
 found = {}
 for qid in sorted(DATA):
     q = Q[qid]
-    if q is None or q[10] is None: continue
+    if q is None: continue
+    # The quest log files it under a dungeon (zoneOrSort): a dungeon quest, whatever its objectives.
+    # Classic ones were already left out of the data; Forever's weren't (extract_ledger reads
+    # QuestieDB's dungeons.lua, which lacks them).
+    zos = q[17]
+    if zos is not None and int(zos) in DUNGEON_AREAS:
+        found[qid] = DUNGEON_AREAS[int(zos)]
+        continue
+    if q[10] is None: continue
     ob, pts = q[10], []
     for e in lst(ob[1]): pts += npc(int(e[1]))                        # creatures
     for e in lst(ob[2]): pts += obj(int(e[1]))                        # objects
@@ -71,7 +96,8 @@ for qid in sorted(DATA):
 plan = REPO + '/AetherLedger/AetherLedger_Plan.lua'
 s = open(plan, encoding='utf-8').read()
 s = s[:s.index('\n-- Dungeon quests')] + '\n' if '\n-- Dungeon quests' in s else s
-s += ('-- Dungeon quests (Dec 8): at least half the objectives inside a dungeon or raid.\n'
+s += ('-- Dungeon quests (Dec 8): at least half the objectives inside a dungeon or raid, or filed\n'
+      '-- under one in the quest log (Forever\'s dungeons, Dec 14).\n'
       '-- Left out of quest stops, plans and their speed. tools/extract_dungeon_quests.py.\n'
       'AetherLedger_DungeonQuests = {\n' + ''.join('[%d]=true,\n' % q for q in sorted(found)) + '}\n')
 # Soloable dungeons (Ledger 1.26.0, Dec 13): each dungeon quest's dungeon, and every dungeon's
@@ -79,29 +105,43 @@ s += ('-- Dungeon quests (Dec 8): at least half the objectives inside a dungeon 
 # DON = the unzipped DonData folder). A dungeon counts as soloable at its top level + a margin.
 import os
 DON = os.environ.get('DON', '/tmp/dl/dondata/x/DonData')
-lv = {}
-for m in re.finditer(r'^\s*\[\d+\]\s*=\s*\{\s*(\d+),\s*(\d+)\s*\},?\s*--\s*([^(\n]+?)\s*(?:\(|$)', open(DON + '/Data/Dungeon_Levels.lua', encoding='utf-8').read(), re.M):
-    lv[m.group(3).strip()] = (int(m.group(1)), int(m.group(2)))
-assert len(lv) > 25, lv
 def q(t): return '"' + t.replace('\\', '\\\\').replace('"', '\\"') + '"'
-s += ('-- Each dungeon quest\'s dungeon (the dungeon most of its objectives are in).\n'
-      'AetherLedger_QuestDungeon = {\n' + ''.join('[%d]=%s,\n' % (k, q(found[k])) for k in sorted(found)) + '}\n'
-      '-- Dungeon level ranges { lowest, top } (DonData, checked against the game\'s Group Finder).\n'
-      'AetherLedger_DungeonLevels = {\n' + ''.join('[%s]={%d,%d},\n' % (q(n), a, b) for n, (a, b) in sorted(lv.items())) + '}\n')
-# Main entrance of each dungeon (DonData's Data/Dungeon_Entrances.lua, checked by hand in the game):
-# where Show on Map puts its waypoint.
-ent = {}
-for m in re.finditer(r'^\s*\[\d+\]\s*=\s*\{\s*\{\s*(\d+),\s*([\d.]+),\s*([\d.]+)\s*\}.*?--\s*(.*)$', open(DON + '/Data/Dungeon_Entrances.lua', encoding='utf-8').read(), re.M):
-    note = m.group(4).strip()
-    # the dungeon's name starts the comment ("The Deadmines: the mine in Moonbrook"); names can hold
-    # a colon themselves ("Excavation Site: Wetlands"), so match the longest known name first
-    names = sorted((n for n in lv if note.startswith(n)), key=len, reverse=True)
-    name = names[0] if names else re.split(r'[:(]', note)[0].strip()
-    ent.setdefault(name, (int(m.group(1)), float(m.group(2)), float(m.group(3))))
-s += ('-- Each dungeon\'s main entrance { uiMapID, x, y } (DonData, checked in the game).\n'
-      'AetherLedger_DungeonEntrances = {\n' + ''.join('[%s]={%d,%g,%g},\n' % (q(n), a, b, c) for n, (a, b, c) in sorted(ent.items())) + '}\n')
-print('entrances', len(ent), 'levels without an entrance:', sorted(set(lv) - set(ent)))
+s += ('-- Each dungeon quest\'s dungeon (the dungeon most of its objectives are in, or the one\n'
+      '-- the quest log files it under).\n'
+      'AetherLedger_QuestDungeon = {\n' + ''.join('[%d]=%s,\n' % (k, q(found[k])) for k in sorted(found)) + '}\n')
+LEVELS_HEAD = '-- Dungeon level ranges { lowest, top } (DonData, checked against the game\'s Group Finder).\n'
+if not os.path.isdir(DON):
+    # Without DonData (Dec 14: only the quest lists changed): keep the level and entrance tables
+    # already in the file, word for word.
+    old = open(plan, encoding='utf-8').read()
+    s += old[old.index(LEVELS_HEAD):]
+    lv = dict((m.group(1), 1) for m in re.finditer(r'^\["([^"]+)"\]=\{\d+,\d+\}', old, re.M))
+    print('no DonData at', DON, '- kept the level and entrance tables')
+else:
+    lv = {}
+    for m in re.finditer(r'^\s*\[\d+\]\s*=\s*\{\s*(\d+),\s*(\d+)\s*\},?\s*--\s*([^(\n]+?)\s*(?:\(|$)', open(DON + '/Data/Dungeon_Levels.lua', encoding='utf-8').read(), re.M):
+        lv[m.group(3).strip()] = (int(m.group(1)), int(m.group(2)))
+    assert len(lv) > 25, lv
+    s += (LEVELS_HEAD + 'AetherLedger_DungeonLevels = {\n'
+          + ''.join('[%s]={%d,%d},\n' % (q(n), a, b) for n, (a, b) in sorted(lv.items())) + '}\n')
+    # Main entrance of each dungeon (DonData's Data/Dungeon_Entrances.lua, checked by hand in the
+    # game): where Show on Map puts its waypoint.
+    ent = {}
+    for m in re.finditer(r'^\s*\[\d+\]\s*=\s*\{\s*\{\s*(\d+),\s*([\d.]+),\s*([\d.]+)\s*\}.*?--\s*(.*)$', open(DON + '/Data/Dungeon_Entrances.lua', encoding='utf-8').read(), re.M):
+        note = m.group(4).strip()
+        # the dungeon's name starts the comment ("The Deadmines: the mine in Moonbrook"); names can
+        # hold a colon themselves ("Excavation Site: Wetlands"), so match the longest known name first
+        names = sorted((n for n in lv if note.startswith(n)), key=len, reverse=True)
+        name = names[0] if names else re.split(r'[:(]', note)[0].strip()
+        ent.setdefault(name, (int(m.group(1)), float(m.group(2)), float(m.group(3))))
+    s += ('-- Each dungeon\'s main entrance { uiMapID, x, y } (DonData, checked in the game).\n'
+          'AetherLedger_DungeonEntrances = {\n' + ''.join('[%s]={%d,%g,%g},\n' % (q(n), a, b, c) for n, (a, b, c) in sorted(ent.items())) + '}\n')
+    print('entrances', len(ent), 'levels without an entrance:', sorted(set(lv) - set(ent)))
+# (Classic names DonData lacks, e.g. Sunken Temple, Molten Core, are older and handled by the tracker's
+# DUNGEON_ALIAS or have no solo rule; Forever's own must all have a range.)
+missing = sorted(set(FOREVER_DUNGEON_AREAS.values()) - set(lv))
+assert not missing, ('dungeons with no level range', missing)
 open(plan, 'w', encoding='utf-8').write(s)
 by = {}
-for q, d in found.items(): by[d] = by.get(d, 0) + 1
+for k, d in found.items(): by[d] = by.get(d, 0) + 1
 print(len(found), 'dungeon quests', sorted(by.items(), key=lambda x: -x[1]))

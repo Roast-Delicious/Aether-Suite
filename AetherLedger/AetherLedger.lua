@@ -371,6 +371,14 @@ local DUNGEON_ZONE = {
     ["Blackrock Depths"] = "Searing Gorge", ["Blackrock Spire"] = "Burning Steppes", ["Dire Maul"] = "Feralas",
     ["Scholomance"] = "Western Plaguelands", ["Stratholme"] = "Eastern Plaguelands",
     ["Onyxia's Lair"] = "Dustwallow Marsh", ["Molten Core"] = "Burning Steppes", ["Zul'Gurub"] = "Stranglethorn Vale",
+    -- Forever's own (Dec 14: Songblade Search, filed under Excavation Site: Wetlands, sat on the
+    -- tracker). The zone is the one its entrance is in (AetherLedger_DungeonEntrances); where we
+    -- don't know it yet, the dungeon's own name, which places the quest as before.
+    ["Excavation Site: Wetlands"] = "Wetlands", ["City of Dalaran"] = "Alterac Mountains",
+    ["Hall of Thanes"] = "Ironforge", ["Ruins of Lordaeron"] = "Tirisfal Glades",
+    ["The Drowned City"] = "The Drowned City", ["Alcaz Prison"] = "Alcaz Prison",
+    ["Blackmaw Hold"] = "Blackmaw Hold", ["Krol'dok Stronghold"] = "Krol'dok Stronghold",
+    ["The Shaper's Terrace"] = "The Shaper's Terrace",
 }
 AetherLedger_DungeonZone = DUNGEON_ZONE
 
@@ -397,6 +405,7 @@ local function QuestTag(id)
     local tagID, name = a, b
     if type(a) == "table" then tagID, name = a.tagID, a.tagName end
     if tagID == 81 or name == "Dungeon" then return "dungeon" end
+    if type(a) == "table" and a.isElite == true then return "elite" end   -- the modern tag table (Dec 14)
     if tagID == 1 or name == "Elite" or name == "Group" then return "elite" end
     return nil
 end
