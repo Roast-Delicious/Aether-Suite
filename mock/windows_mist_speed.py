@@ -11,17 +11,17 @@ def frame(t, speed):
     globals()['SPEED'] = speed
     globals()['mist'] = make_mist(t)
     return window('mist')
-SPEEDS = [(1.0, "Now"), (1.25, "25% faster"), (2.0, "2x"), (3.0, "3x")]
+SPEEDS = [(1.0, "Now"), (3.0, "3x"), (5.0, "5x")]
 for i in range(FPS * SECS):
     t = i / FPS
     fr = [frame(t, sp) for sp, _ in SPEEDS]
     w, h = fr[0].width, fr[0].height
-    out = Image.new('RGB', (w * 2 + 30, (h + 50) * 2 + 10), (10, 11, 14)); dr = ImageDraw.Draw(out)
+    out = Image.new('RGB', (w * 3 + 40, h + 60), (10, 11, 14)); dr = ImageDraw.Draw(out)
     for k, (im, (sp, lab)) in enumerate(zip(fr, SPEEDS)):
-        x = 10 + (k % 2) * (w + 10); y = (k // 2) * (h + 60)
+        x = 10 + k * (w + 10); y = 0
         out.paste(im.convert('RGB'), (x, y + 50))
         dr.text((x + 10, y + 12), lab, font=F(24, 'SemiBold'), fill=GOLD)
     out.save('%s/f%03d.png' % (d, i))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', d + '/f%03d.png', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
-                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '/home/claude/mk/mist_speeds.mp4'], check=True)
+                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '/home/claude/mk/mist_speed_x5.mp4'], check=True)
 print('ok')
