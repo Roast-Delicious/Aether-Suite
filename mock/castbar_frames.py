@@ -65,7 +65,7 @@ def shadow(key, ux, head, t):
     a = np.clip(1 - ahead / reach, 0, 1) ** 1.2
     return np.where(ahead <= 0, 1.0, a).astype(np.float32)
 YEL, YEL_HI, RED, GREEN_FLASH = (255, 190, 30), (255, 236, 150), (215, 40, 30), (255, 245, 200)
-def bar(img, key, prog, state, a, name, remain, t):
+def bar(img, key, prog, state, a, name, remain, t, school='fire'):
     """prog 0..1; state 'cast' | 'done' | 'interrupted'"""
     if a <= 0: return img
     fr = FRAMES[key]; m, ux = M[key]; mi = MI[key]
@@ -82,11 +82,11 @@ def bar(img, key, prog, state, a, name, remain, t):
     img = comp(img, (m - mi) * np.clip(sh * 1.4 - 0.4, 0, 1), (60, 52, 20), a)
     if STYLE == 'flame':
         if state == 'interrupted':
-            img = flame(img, key, head, a * 0.9, t, dying=0.75)
+            img = flame(img, key, head, a * 0.9, t, dying=0.75, school=school)
             img = comp(img, fill, RED, 0.45 * a)
         else:
-            img = flame(img, key, head, a, t)
-            if state == 'done': img = comp(img, mi, (255, 230, 160), 0.45 * a)
+            img = flame(img, key, head, a, t, school=school)
+            if state == 'done': img = comp(img, mi, SCHOOLS[school][4], 0.45 * a)
         img = text(img, fr, name, False, (255, 255, 255), a)
         if remain:
             ta = float(np.clip((head + REACH - (END - 18)) / 10, 0, 1))
@@ -114,11 +114,21 @@ def bar(img, key, prog, state, a, name, remain, t):
         img = text(img, fr, remain, True, (255, 255, 255), a * ta)
     return img
 FIRE_N = 0.6 * octave(128, 3.0) + 0.4 * octave(128, 1.4)
-def ramp(v):                             # 0 dark red .. 1 white-yellow
+# Flame colors by spell school (user 15:38 "colored by type"), dark to bright.
+SCHOOLS = {
+    'fire':     [(90, 10, 0), (200, 50, 5), (250, 130, 15), (255, 205, 60), (255, 245, 200)],
+    'physical': [(80, 50, 5), (190, 120, 10), (255, 176, 0), (255, 215, 90), (255, 245, 210)],
+    'arcane':   [(70, 10, 60), (180, 40, 150), (245, 100, 210), (255, 170, 235), (255, 235, 250)],
+    'nature':   [(10, 50, 5), (40, 140, 20), (110, 210, 40), (190, 250, 110), (240, 255, 220)],
+    'frost':    [(5, 30, 80), (20, 90, 190), (70, 170, 255), (160, 220, 255), (235, 250, 255)],
+    'shadow':   [(20, 0, 40), (60, 10, 110), (110, 40, 190), (160, 100, 240), (225, 200, 255)],
+    'holy':     [(90, 70, 20), (210, 170, 60), (255, 225, 120), (255, 245, 190), (255, 255, 245)],
+}
+def ramp(v, school='fire'):
     pts = np.array([0, 0.35, 0.6, 0.85, 1.0], np.float32)
-    cols = np.array([(90, 10, 0), (200, 50, 5), (250, 130, 15), (255, 205, 60), (255, 245, 200)], np.float32)
+    cols = np.array(SCHOOLS[school], np.float32)
     return np.stack([np.interp(v, pts, cols[:, i]) for i in range(3)], -1)
-def flame(img, key, head, a, t, dying=0.0):
+def flame(img, key, head, a, t, dying=0.0, school='fire'):
     fr = FRAMES[key]; m, ux = M[key]; mi = MI[key]
     ys = np.arange(H, dtype=np.float32)[:, None] - fr['cy']; uy = ys / U
     top = CAP_TOP - LIFT - BH
@@ -136,9 +146,9 @@ def flame(img, key, head, a, t, dying=0.0):
     tong *= np.clip((uy - (top - h_t)) / np.maximum(h_t, 0.01), 0, 1) ** 0.8 * (1 - dying)
     tong = cv2.GaussianBlur(tong, (0, 0), 0.6 * U)
     al = np.clip(fill + tong * (1 - fill), 0, 1) * a
-    col = ramp(np.clip(np.maximum(heat, tong * (0.45 + 0.5 * n)), 0, 1))
+    col = ramp(np.clip(np.maximum(heat, tong * (0.45 + 0.5 * n)), 0, 1), school)
     glow = cv2.GaussianBlur(al, (0, 0), 3.0 * U) * (0.9 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3))
-    img = img + np.array((255, 120, 20), np.float32) * (glow * 0.9)[..., None]
+    img = img + np.array(SCHOOLS[school][2], np.float32) * (glow * 0.9)[..., None]
     return np.clip(img * (1 - al[..., None]) + col * al[..., None], 0, 255)
 STYLE = os.environ.get('STYLE', 'glow')
 FPS, DUR = 30, 7.0
