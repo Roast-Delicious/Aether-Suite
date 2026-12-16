@@ -254,11 +254,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~17:20, Hub 1.50.1, Frames 1.19.3)
+## Where things stand (Dec 15 ~17:45, Hub 1.50.2, Frames 1.19.4)
 
-Installed = main: Hub 1.50.1, Frames 1.19.3, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.2, Frames 1.19.4, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~17:45 (user 17:39 "I dig B. Go ahead"): Hub 1.50.2 (art),
+Frames 1.19.4, branch claude/cast-origin (merged; stale). User 17:36 clip: the
+strip's crest end was a hard vertical edge ("pretty jarring"). New mask
+cast_mask_start(m) over the whole strip +-24 units: alpha ramps in over the
+first 30 units (t^1.3) and the allowed half height grows 1.5 -> 20 units
+(t^0.8), a comet tail. On smoke, glow, body, trail, flares; NOT on lead,
+halo, hot (the head spark shows at full strength from the start). Art in
+gen_cast_art.py assumes a 184.4-unit strip (capW 224); a different capW would
+stretch the tail a little. Mock: mock/castbar_origin.py.
 
 RELEASED Dec 15 ~17:20 (user 17:07 "Go ahead with the button fix", look A of
 mock/choice_glow.py): Hub 1.50.1, Macros 1.1.4, branch claude/choice-glow
@@ -6049,3 +6059,4 @@ changes).
 - Frames 1.19.2 (Dec 15 ~16:55, Claude, user "yep!"): a cast or channel that stops with time left (a tame broken by damage) shows as Interrupted instead of finished. 148/148. Installed.
 - Hub 1.50.0 + 8 addons (Dec 15 ~17:10, Claude, user "yes ... text on buttons should be gold"): gold lettering on every button (Aether windows and Blizzard's); Reload at the foot of the Hub sidebar, grayed stand-in in combat. 149/149. Installed.
 - Hub 1.50.1, Macros 1.1.4 (Dec 15 ~17:20, Claude, user "Go ahead with the button fix"): a chosen button stays lit and its lettering glows. 149/149. Installed.
+- Hub 1.50.2, Frames 1.19.4 (Dec 15 ~17:45, Claude, user "I dig B. Go ahead"): the cast strip starts from a thin, fading point instead of a hard edge. 149/149. Installed.

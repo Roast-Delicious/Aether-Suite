@@ -58,6 +58,10 @@ check(L.eval('CEV') is not None, "listens for casts")
 P = S + '.player'
 pts = L.eval(P + '.frame.pts[1]')
 check(abs(-pts[5] - (L.eval('AetherFramesPlayer.capTop') - 3 - 13)) < 0.01, "rides 3 units above the capsule (top %.1f)" % -pts[5])
+def masks(k): return [L.eval(P + '.%s.masks[%d].tex' % (k, i)) for i in range(1, 4) if L.eval(P + '.%s.masks[%d]' % (k, i)) is not None]
+check(all(any('cast_mask_start' in str(m) for m in masks(k)) for k in ('smoke', 'glow', 'body', 'trail', 'flares'))
+      and not L.eval(P + '.hot.masks'), "the crest end fades in and narrows (tail mask on the flame layers; the head spark unmasked)")
+check(any('cast_mask_startm' in str(m) for m in [L.eval(S + '.target.body.masks[%d].tex' % i) for i in (1, 2)]), "the target's tail mask is mirrored")
 check(L.eval('PlayerCastingBarFrame.unreg') and not L.eval('PlayerCastingBarFrame.shown'), "Blizzard's own cast bar is hidden")
 def fire(e, u='player'): L.execute('CEV.scripts.OnEvent(CEV, "%s", "%s")' % (e, u))
 def tick(dt=0.05, n=1):

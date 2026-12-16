@@ -2202,6 +2202,12 @@ local function MakeCastStrip(f)
     nearHead:SetPoint("TOP" .. head, fill, "TOP" .. head, 0, 24)
     nearHead:SetPoint("BOTTOM" .. head, fill, "BOTTOM" .. head, 0, -24)
     nearHead:SetWidth(50)
+    -- the crest end fades in and narrows to a point, like a comet's tail, so
+    -- the strip never starts on a hard edge (user Dec 15 17:36 "the line on
+    -- the left side of the cast bar is pretty jarring"; B of mock/castbar_origin.py)
+    local tail = Mask(f.mirror and "cast_mask_startm" or "cast_mask_start")
+    tail:SetPoint("TOPLEFT", c, "TOPLEFT", 0, 24)
+    tail:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 0, -24)
 
     local function Tile(file, layer, sub, h, blend, masks)
         local t = c:CreateTexture(nil, layer, nil, sub)
@@ -2224,7 +2230,7 @@ local function MakeCastStrip(f)
     end
     local s = { f = f, frame = c, bar = bar, fill = fill, w = w }
     -- the dark smoky strip, and its wisps running on ahead of the head
-    s.smoke = Tile("cast_smoke", "BACKGROUND", 0, 18, nil, { upTo })
+    s.smoke = Tile("cast_smoke", "BACKGROUND", 0, 18, nil, { upTo, tail })
     s.smoke:SetVertexColor(0.02, 0.027, 0.05, 0.95)
     if s.smoke.SetGradient and CreateColor then                 -- thinner by the crest
         local a, z = CreateColor(0.02, 0.027, 0.05, 0.5), CreateColor(0.02, 0.027, 0.05, 0.95)
@@ -2235,11 +2241,11 @@ local function MakeCastStrip(f)
     s.lead:SetPoint(near, fill, head, 0, 0)
     s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.95)
     -- the flame: a soft glow, the wisps, a hot trail into the head, flares, the head
-    s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo })
-    s.body = Tile("cast_flame", "ARTWORK", 1, 16, nil, { upTo })
-    s.trail = Spot("cast_trail", "ARTWORK", 2, 50, 12, "ADD", { upTo })
+    s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo, tail })
+    s.body = Tile("cast_flame", "ARTWORK", 1, 16, nil, { upTo, tail })
+    s.trail = Spot("cast_trail", "ARTWORK", 2, 50, 12, "ADD", { upTo, tail })
     s.trail:SetPoint(head, fill, head, 0, 0)
-    s.flares = Tile("cast_flares", "ARTWORK", 3, 32, nil, { upTo, nearHead })
+    s.flares = Tile("cast_flares", "ARTWORK", 3, 32, nil, { upTo, nearHead, tail })
     s.halo = Spot("cast_head", "ARTWORK", 4, 34, 26, "ADD")
     s.halo:SetPoint("CENTER", fill, head, 0, 0)
     s.hot = Spot("cast_head", "ARTWORK", 5, 15, 13, "ADD")

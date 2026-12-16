@@ -13,6 +13,11 @@
 #   cast_glow.tga    128 x 64  a soft blurred band (the glow around the flame)
 #   cast_mask_ramp.tga 64 x 8  mask: alpha ramp left 0 -> right 1 (flares near the head)
 #   cast_mask_rampm.tga 64 x 8 the same ramp mirrored (the target's strip)
+#   cast_mask_start.tga 256 x 64 mask over the whole strip (and 24 units above and
+#                              below): the crest end fades in and narrows to a point
+#                              over its first 30 units, like a comet's tail (user Dec
+#                              15 17:39, B of mock/castbar_origin.py); solid after
+#   cast_mask_startm.tga       the same, mirrored (the target's strip)
 #   cast_mask_solid.tga 8 x 8  mask: solid white
 # 1 texel ~ 0.25 UI units across (the strip is ~185 units long, 13 tall).
 import sys, os, struct
@@ -99,4 +104,14 @@ write('cast_glow', np.exp(-(rows(64) / 0.5) ** 2) * np.ones((1, 128)))
 write('cast_mask_ramp', np.tile((np.arange(64) + 0.5)[None, :] / 64, (8, 1)))
 write('cast_mask_rampm', np.tile((np.arange(64)[::-1] + 0.5)[None, :] / 64, (8, 1)))   # mirrored (target)
 write('cast_mask_solid', np.ones((8, 8)))
+# start mask: the strip is ~184.4 units long (capW 224 - 12 - 27.6), the mask
+# 13 + 48 = 61 units tall, centered on the strip
+SW, SH, LEN, TALL = 184.4, 61.0, 30.0, 61.0
+xu = (np.arange(256) + 0.5) / 256 * SW
+yu = ((np.arange(64) + 0.5) / 64 - 0.5) * TALL
+t = np.clip(xu / LEN, 0, 1)[None, :]
+half = 1.5 + (20 - 1.5) * t ** 0.8
+start = (t ** 1.3) * np.clip((half - np.abs(yu)[:, None]) / 2.0, 0, 1)
+write('cast_mask_start', start)
+write('cast_mask_startm', start[:, ::-1])
 print('ok')
