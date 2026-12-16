@@ -232,6 +232,9 @@ local function Fill()
             row.go:SetText(api.CanDirect() and "Directions" or "Waypoint")
         end
     end
+    -- as tall as what it found (user Dec 16 09:23: five found, half of it empty)
+    local shown = math.min(ROWS, #results)
+    win:SetHeight(-(win.rowsTop - shown * (ROW_H + 4)) + 8 + (shown == 0 and 4 or 0))
     local q = Lower(query):gsub("%s", "")
     if q == "" and not chip then
         win.count:SetText("Type a name or a job, or pick one above.")
@@ -264,6 +267,28 @@ local function TripTick()
     Fill()
 end
 
+-- Where it opens (until you drag it): its top level with the world map's
+-- top when the map is open (user Dec 16 09:28), else where the full-height
+-- window used to sit. By its top, so it grows and shrinks downward.
+local function Find_Place(w)
+    local cx = (UIParent:GetWidth() or 0) / 2
+    local top
+    local map = WorldMapFrame
+    local sc = map and map:IsShown() and (map.ScrollContainer or map)
+    if sc and sc.GetTop then
+        local ok, t = pcall(sc.GetTop, sc)
+        local es = sc.GetEffectiveScale and sc:GetEffectiveScale()
+        local us = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()
+        if ok and t and es and us and us > 0 then top = t * es / us end
+    end
+    w:ClearAllPoints()
+    if top then
+        w:SetPoint("TOP", UIParent, "BOTTOMLEFT", cx, top)
+    else
+        w:SetPoint("TOP", UIParent, "CENTER", 0, 60 + (w.fullH or 0) / 2)
+    end
+end
+
 local function Build()
     local api = API()
     win = CreateFrame("Frame", "AetherPathfinderFind", UIParent, "BackdropTemplate")
@@ -276,7 +301,16 @@ local function Build()
     win:EnableMouse(true)
     win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving)
-    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    win:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        -- kept by its top, so it grows and shrinks downward
+        local l, t = self:GetLeft(), self:GetTop()
+        if l and t then
+            self:ClearAllPoints()
+            self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
+        end
+        self.moved = true
+    end)
     if win.SetBackdrop then
         win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
         win:SetBackdropColor(0.05, 0.06, 0.09, 0.95)
@@ -353,6 +387,7 @@ local function Build()
     y = y - 18
 
     -- the results
+    win.rowsTop = y
     win.rows = {}
     for i = 1, ROWS do
         local row = CreateFrame("Frame", nil, win, "BackdropTemplate")
@@ -405,6 +440,7 @@ local function Build()
         win.rows[i] = row
     end
     win:SetHeight(-(y - ROWS * (ROW_H + 4)) + 8)
+    win.fullH = win:GetHeight()
 
     win:SetScript("OnUpdate", function(self, dt)
         if self.dirty then
@@ -414,7 +450,10 @@ local function Build()
             TripTick()
         end
     end)
-    win:SetScript("OnShow", function() Refresh() end)
+    win:SetScript("OnShow", function(self)
+        if not self.moved then Find_Place(self) end
+        Refresh()
+    end)
     win:Hide()
 end
 
@@ -444,3 +483,114 @@ AetherPathfinder_FindTest = {      -- for tests
     Window = function() return win end,
     Refresh = function() Refresh() end,
 }
+
+-- ---------- from the quest log's search ----------
+-- (user Dec 16 09:23: typed "fishing trainer" into the map's Search Quest Log
+-- box and got "No results found"; that box only knows quests.) When it finds
+-- nothing, a button under its "No results found": Find an NPC with the same
+-- words. The game's frames are looked up, not assumed; none, no button.
+do
+    local qbtn, noText, hooked
+    local function Words(box)
+        local t = box and box.GetText and box:GetText() or ""
+        t = t:gsub("^%s+", ""):gsub("%s+$", "")
+        return t
+    end
+    local function SearchBox()
+        local q = _G.QuestScrollFrame
+        return (q and q.SearchBox) or (_G.QuestMapFrame and _G.QuestMapFrame.SearchBox) or nil
+    end
+    -- the "No results found" line: by name, else by its words
+    local function IsNoResults(fs)
+        local t = fs and fs.GetText and fs:GetText()
+        return type(t) == "string" and not (issecretvalue and issecretvalue(t)) and t:lower():find("no results") ~= nil
+    end
+    local function Scan(frame, depth)
+        if not frame or depth > 3 then return nil end
+        if frame.GetRegions then
+            for _, r in ipairs({ frame:GetRegions() }) do
+                if r.GetObjectType and r:GetObjectType() == "FontString" and IsNoResults(r) then return r end
+            end
+        end
+        if frame.GetChildren then
+            for _, c in ipairs({ frame:GetChildren() }) do
+                local f = Scan(c, depth + 1)
+                if f then return f end
+            end
+        end
+    end
+    local function NoResults()
+        local q = _G.QuestScrollFrame
+        if not q then return nil end
+        if noText and IsNoResults(noText) then return noText end
+        noText = q.NoSearchResultsText or (q.EmptyText and IsNoResults(q.EmptyText) and q.EmptyText) or Scan(q, 0)
+        return noText
+    end
+    local function Button(parent)
+        local b = CreateFrame("Button", "AetherPathfinderQuestSearchFind", parent, "BackdropTemplate")
+        b:SetSize(330, 46)
+        if b.SetBackdrop then
+            b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+            b:SetBackdropColor(0.055, 0.1, 0.19, 0.95)
+            b:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)
+        end
+        b.mag = b:CreateTexture(nil, "ARTWORK")
+        b.mag:SetSize(14, 14)
+        b.mag:SetPoint("TOPLEFT", b, "TOPLEFT", 10, -8)
+        b.mag:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
+        b.mag:SetVertexColor(1, 0.77, 0.16)
+        b.text = b:CreateFontString(nil, "OVERLAY")
+        Font(b.text, "AetherFontNormal", "GameFontNormal")
+        b.text:SetPoint("TOPLEFT", b, "TOPLEFT", 30, -7)
+        b.text:SetPoint("RIGHT", b, "RIGHT", -8, 0)
+        b.text:SetJustifyH("LEFT")
+        b.text:SetWordWrap(false)
+        b.text:SetTextColor(1, 0.77, 0.16)
+        b.sub = b:CreateFontString(nil, "OVERLAY")
+        Font(b.sub, "AetherFontHighlightSmall", "GameFontHighlightSmall")
+        b.sub:SetPoint("TOPLEFT", b.text, "BOTTOMLEFT", 0, -3)
+        b.sub:SetTextColor(0.63, 0.65, 0.7)
+        b.sub:SetText("trainers, vendors, flight masters...")
+        b:SetScript("OnClick", function(self) AetherPathfinder_Find(self.words) end)
+        b:SetScript("OnEnter", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.55, 0.8, 1, 1) end end)
+        b:SetScript("OnLeave", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.3, 0.65, 1, 0.9) end end)
+        b:Hide()
+        return b
+    end
+    local function Check()
+        local box = SearchBox()
+        local words = Words(box)
+        local fs = (#words >= 2) and NoResults() or nil
+        if not (fs and fs:IsVisible() and API()) then
+            if qbtn then qbtn:Hide() end
+            return
+        end
+        if not qbtn then qbtn = Button(_G.QuestScrollFrame) end
+        qbtn.words = words
+        qbtn.text:SetText("Find an NPC: \226\128\156" .. words .. "\226\128\157")
+        qbtn:ClearAllPoints()
+        qbtn:SetPoint("TOP", fs, "BOTTOM", 0, -14)
+        qbtn:SetFrameLevel((_G.QuestScrollFrame:GetFrameLevel() or 1) + 20)
+        qbtn:Show()
+    end
+    local function Soon()
+        -- after the quest list has redrawn for the new words
+        if C_Timer and C_Timer.After then C_Timer.After(0.05, Check) else Check() end
+    end
+    local function Hook()
+        if hooked then return true end
+        local box = SearchBox()
+        if not (box and box.HookScript and _G.QuestScrollFrame) then return false end
+        box:HookScript("OnTextChanged", Soon)
+        if _G.QuestScrollFrame.HookScript then _G.QuestScrollFrame:HookScript("OnShow", Soon) end
+        hooked = true
+        return true
+    end
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("PLAYER_LOGIN")
+    ev:RegisterEvent("ADDON_LOADED")
+    ev:SetScript("OnEvent", function(self)
+        if Hook() then self:UnregisterAllEvents() end
+    end)
+    AetherPathfinder_FindTest.QuestSearch = { Check = Check, Button = function() return qbtn end, Hook = Hook }
+end

@@ -988,7 +988,12 @@ end
 function NPCGo.Go(npc, mapID)
     if not (npc and mapID and npc.x) then return false end
     if NPCGo.CanDirect() then
-        AetherLedger_Travel.Start({ name = NPCGo.Note(npc), map = mapID, x = npc.x, y = npc.y })
+        -- a star on the NPC too (user Dec 16 09:23: nothing on the map showed
+        -- where Arnold Leland was): Ledger's own, so it goes when you get there
+        -- or close the directions. The title is the name, then the job (09:28).
+        if AetherLedger_PlaceWaypoint then AetherLedger_PlaceWaypoint(mapID, npc.x, npc.y, NPCGo.Note(npc), npc.name) end
+        local sub = (npc.sub and npc.sub ~= "") and npc.sub or nil
+        AetherLedger_Travel.Start({ name = npc.name or "?", sub = sub, map = mapID, x = npc.x, y = npc.y })
         return true
     end
     if NPCGo.Mark(npc, mapID) then

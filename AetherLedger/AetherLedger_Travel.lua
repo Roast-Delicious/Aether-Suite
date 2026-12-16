@@ -1061,8 +1061,12 @@ end
 local function Render(extra)
     if not trip then return end
     -- Title: destination and zone; if that's too long, the destination alone
-    -- (and if even that is too long, the game trims it with "...").
-    local full = "To " .. trip.dest.name .. " (" .. MapName(trip.dest.map) .. (trip.dest.route and ", on the move)" or ")")
+    -- (and if even that is too long, the game trims it with "..."). An NPC's
+    -- job goes after the name in grey instead of the zone (user Dec 16 09:28:
+    -- "To Arnold Leland (Fishing Trainer) (Stormwind City)"); the step says
+    -- the zone.
+    local full = trip.dest.sub and ("To " .. trip.dest.name .. "  |cffa0a6b2\194\183  " .. trip.dest.sub .. "|r")
+        or ("To " .. trip.dest.name .. " (" .. MapName(trip.dest.map) .. (trip.dest.route and ", on the move)" or ")"))
     local titleText = full
     if OneLineWidth(win.title, full) + PADX + 40 > MAX_W then titleText = "To " .. trip.dest.name end
     local want = OneLineWidth(win.title, titleText) + PADX + 40
@@ -1341,7 +1345,7 @@ function DirKeep.Save(dest)
     if type(AetherLedgerDB) ~= "table" then return end
     AetherLedgerDB.lastDir = AetherLedgerDB.lastDir or {}
     local wp = DirKeep.WpFor(dest)
-    AetherLedgerDB.lastDir[DirKeep.Key()] = dest and { name = dest.name, map = dest.map, x = dest.x, y = dest.y,
+    AetherLedgerDB.lastDir[DirKeep.Key()] = dest and { name = dest.name, sub = dest.sub, map = dest.map, x = dest.x, y = dest.y,
         qid = dest.qid, choice = dest.choice, wp = wp and { wp[1], wp[2], wp[3], wp[4], wp[5] } or nil } or nil
 end
 function DirKeep.Load()
@@ -1349,7 +1353,7 @@ function DirKeep.Load()
     local all = type(AetherLedgerDB) == "table" and AetherLedgerDB.lastDir
     local d = all and all[DirKeep.Key()]
     if type(d) ~= "table" or not (d.map and d.x and d.y) then return nil end
-    lastDest = { name = d.name, map = d.map, x = d.x, y = d.y, qid = d.qid, choice = d.choice }
+    lastDest = { name = d.name, sub = d.sub, map = d.map, x = d.x, y = d.y, qid = d.qid, choice = d.choice }
     if d.wp and not AetherLedger_LastWaypoint then AetherLedger_LastWaypoint = d.wp end
     return lastDest
 end
