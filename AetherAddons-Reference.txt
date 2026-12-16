@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (07:10)
+Last updated: December 16, 2026 (07:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -360,8 +360,9 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     remove one: right-click its star, or /way remove 2. /way list
     shows them all and /way clear removes them all. A waypoint also
     clears itself when you're within 30 yards of it, or when you talk
-    to the NPC it leads to. Stars are faded so town and NPC icons show
-    through them; point at one and it turns solid, with its details.
+    to the NPC it leads to. Stars are nearly solid so they stand out
+    (a little fainter on the minimap's edge); point at one for its
+    details.
   - Quest shields on the continent map: each zone with quests for you
     shows a small navy shield, crossed swords behind it, at its
     middle:

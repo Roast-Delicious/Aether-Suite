@@ -74,7 +74,7 @@ for _,f in ipairs(FRAMES) do if f.scripts.OnEvent then EV = f end end
 EV.scripts.OnEvent(EV, "ADDON_LOADED", "AetherCoords"); EV.scripts.OnEvent(EV, "PLAYER_LOGIN")
 function Tick() for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 1) end end end
 function Pins(parent) local o = {} for _,p in ipairs(parent.kids) do if rawget(p,"isAetherPin") and p.shown then
-  o[#o+1] = string.format("%s @ %.0f,%.0f%s", p.wp.note ~= "" and p.wp.note or "(no note)", p.point[4], p.point[5], p.alpha < 1 and " (on rim, faded)" or "") end end
+  o[#o+1] = string.format("%s @ %.0f,%.0f%s", p.wp.note ~= "" and p.wp.note or "(no note)", p.point[4], p.point[5], p.alpha < 0.9 and " (on rim, faded)" or "") end end
   table.sort(o) return table.concat(o, " | ") end
 function Out() local s = table.concat(OUT, "\\n"); OUT = {}; return s end
 ''')
