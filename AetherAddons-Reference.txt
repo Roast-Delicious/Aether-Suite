@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (04:40)
+Last updated: December 16, 2026 (06:25)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -482,8 +482,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     they are and the trip AetherLedger would plan ("Walk ~1 min", "Fly
     to Astranaar ~8 min"); others on another continent come last.
     Directions starts the trip and closes the window; Show on map opens
-    their map. Open it with /pfm find (or /pfm find stable), Find an
-    NPC... at the top of the NPCs menu on the world map, the Find an
+    their map. Open it with the Find button beside NPCs on the world
+    map, /pfm find (or /pfm find stable), the top of the NPCs menu, the Find an
     NPC... button in AetherHub (Map & Waypoints), or the Aether minimap
     button's right-click shortcuts. Esc closes it.
   - Flight masters you haven't discovered yet have a red ring and

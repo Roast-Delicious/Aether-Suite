@@ -280,11 +280,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~04:40, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.0)
+## Where things stand (Dec 16 ~06:25, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.1)
 
-Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.0,
+Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.1,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+
+RELEASED Dec 16 ~06:25 (user 06:15 "yep. go"): Pathfinder 1.21.1, branch
+claude/find-button (merged; stale). A Find button (AetherPathfinderFindButton,
+64x20, magnifier Interface\\Common\\UI-Searchbox-Icon tinted gold) beside the
+world map's NPCs button opens Find an NPC (user 06:14 "no button on the map,
+or something?": it was only in the NPCs menu). mock/npc_find_button.py.
 
 RELEASED Dec 16 ~04:40 (user 04:01 "A and B. go ahead"): Pathfinder 1.21.0,
 Hub 1.50.9, branch claude/npc-directions (merged; stale). Directions to an
@@ -6210,3 +6216,4 @@ changes).
 - Hub 1.50.7 (Dec 15 ~18:45, Claude, user "remove leftovers but let's keep the quality"): 6 unused images removed, 1 moved to tools; armor flame art kept at full quality. 149/149. Installed.
 - Hub 1.50.8, Frames 1.19.9 (Dec 16 ~03:35, Claude, user "go"): cast smoke runs past the end and rolls off as puffs when a cast finishes; no line behind the fireball; drag Hub pages to scroll. 150/150. Installed.
 - Pathfinder 1.21.0, Hub 1.50.9 (Dec 16 ~04:40, Claude, user "A and B. go ahead"): directions to an NPC: click its icon on the world map, or Find an NPC (/pfm find). 151/151. Installed.
+- Pathfinder 1.21.1 (Dec 16 ~06:25, Claude, user "yep. go"): a Find button beside NPCs on the world map. 151/151. Installed.
