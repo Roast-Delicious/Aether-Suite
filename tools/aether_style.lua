@@ -25,8 +25,8 @@ local function AetherButton(parent, name, small)
     local hl = AetherFill(b, 0.3, 0.65, 1, 0.3)
     hl:SetBlendMode("ADD")
     b:SetHighlightTexture(hl)
-    b:SetNormalFontObject(small and "GameFontHighlightSmall" or "GameFontHighlight")
-    b:SetHighlightFontObject(small and "GameFontHighlightSmall" or "GameFontHighlight")
+    b:SetNormalFontObject(small and "GameFontNormalSmall" or "GameFontNormal")      -- gold button text
+    b:SetHighlightFontObject(small and "GameFontNormalSmall" or "GameFontNormal")
     b:SetDisabledFontObject(small and "GameFontDisableSmall" or "GameFontDisable")
     b:SetText(" ")
     return b

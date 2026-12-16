@@ -302,9 +302,9 @@ end
 local function Font(parent, obj)
     return parent:CreateFontString(nil, "OVERLAY", obj)
 end
-local function Choose(b, on)       -- a choice: gold lettering when chosen (the Hub's way)
-    local f = (on and "AetherFontNormal" or "AetherFontHighlight") .. "Small"
-    b:SetNormalFontObject(f); b:SetHighlightFontObject(f)
+local function Choose(b, on)       -- a choice: lit when chosen (the Hub's way); lettering gold like every button
+    b:SetNormalFontObject("AetherFontNormalSmall"); b:SetHighlightFontObject("AetherFontNormalSmall")
+    if b.LockHighlight then if on then b:LockHighlight() else b:UnlockHighlight() end end
 end
 
 local function BuildPicker(mf)
@@ -622,7 +622,7 @@ local function Setup()
     button:SetText("From Spell...")
     local fs = button.GetFontString and button:GetFontString()
     if fs and fs.GetStringWidth and fs:GetStringWidth() > 76 then
-        button:SetNormalFontObject("AetherFontHighlightSmall"); button:SetHighlightFontObject("AetherFontHighlightSmall")
+        button:SetNormalFontObject("AetherFontNormalSmall"); button:SetHighlightFontObject("AetherFontNormalSmall")
     end
     button:SetScript("OnClick", function()
         picker = picker or BuildPicker(mf)

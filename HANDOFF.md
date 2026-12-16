@@ -254,11 +254,27 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~16:55, Hub 1.49.0, Frames 1.19.2)
+## Where things stand (Dec 15 ~17:10, Hub 1.50.0, Frames 1.19.3)
 
-Installed = main: Hub 1.49.0, Frames 1.19.2, Skins 1.24.4, ItemID 1.3.2, Chat 1.1.5,
-Pack 1.12.4, Ledger 1.27.10, Macros 1.1.2, Coords 1.9.3, Bars 1.18.0, Pathfinder
-1.20.4. Tests: 148/148.
+Installed = main: Hub 1.50.0, Frames 1.19.3, Skins 1.24.5, Pathfinder 1.20.5,
+Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.3, ItemID
+1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~17:10 (user "yes. also, check all windows, hub included.
+text on buttons should be gold" 16:59): branch claude/gold-buttons (merged;
+stale). (1) Every AetherButton copy (Hub, Frames, Pathfinder, Pack, Ledger x3,
+Coords, Meter; tools/aether_style.lua template) letters in AetherFontNormal(Small)
+= Aether gold (was AetherFontHighlight white); disabled unchanged. Skins'
+AetherSkinsFontButton (Blizzard panel buttons) TEXT -> GOLD. Choice buttons
+(Hub SetSelected, Macros Choose) now mark the chosen one by LockHighlight
+only (all gold). Macros' From Spell small-text swap -> gold small. (2) Hub
+Reload button: user couldn't find it (16:56; in his 16:50 clip he was in
+combat, where the secure button hides, and it sat bottom right). Now at the
+sidebar's foot: AetherHub_ShowReload(hub, "BOTTOMLEFT", 14, 42), 132x22
+(SIDE_RELOAD_W), over Move Frames & Meter; a disabled non-secure stand-in
+"Reload" (hub.reloadStandIn) shows during combat with a /reload tooltip.
+Note text "Type /reload or click Reload to apply." stays bottom right.
+Test: gold_buttons_test.py (static).
 
 RELEASED Dec 15 ~16:55 (user "yep!" 16:48): Frames 1.19.2, branch
 claude/cast-early-stop (merged; stale). User 16:42 video: a Tame Beast
@@ -6023,3 +6039,4 @@ changes).
 - Hub 1.49.0, Frames 1.19.0 (Dec 15 ~16:45, Claude, user "boogie"): flame cast bar over your frame and your target's, in the game's spell-type colors (physical gold, Drain Life green), dark smoky strip, flares; Blizzard's cast bar hidden; brighter gold close/max/min buttons. 148/148. Installed.
 - Frames 1.19.1 (Dec 15 ~16:50, Claude, user "B. Go"): cast bar text above the flame in soft gold; taming spells green; darker smoky strip. 148/148. Installed.
 - Frames 1.19.2 (Dec 15 ~16:55, Claude, user "yep!"): a cast or channel that stops with time left (a tame broken by damage) shows as Interrupted instead of finished. 148/148. Installed.
+- Hub 1.50.0 + 8 addons (Dec 15 ~17:10, Claude, user "yes ... text on buttons should be gold"): gold lettering on every button (Aether windows and Blizzard's); Reload at the foot of the Hub sidebar, grayed stand-in in combat. 149/149. Installed.

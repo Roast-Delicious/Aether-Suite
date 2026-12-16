@@ -111,7 +111,7 @@ local function Fonts()
         return f
     end
     fonts = {
-        button  = Make("AetherSkinsFontButton", "SemiBold", 12, TEXT),
+        button  = Make("AetherSkinsFontButton", "SemiBold", 12, GOLD),   -- gold, like every Aether button (user, Dec 15 16:59)
         disable = Make("AetherSkinsFontDisable", "SemiBold", 12, { 0.5, 0.52, 0.56 }),
         title   = Make("AetherSkinsFontTitle", "SemiBold", 12, GOLD),
     }
@@ -323,7 +323,7 @@ local function NavyBox(owner, l, r, t, b)   -- navy fill + blue edge on owner, i
     return RoundBox(owner, l, r, t, b, { NAVY[1], NAVY[2], NAVY[3], 1 }, { BLUE[1], BLUE[2], BLUE[3], 0.9 })
 end
 
--- Red/gold panel buttons (Left/Middle/Right art) -> navy, blue edge, white text.
+-- Red/gold panel buttons (Left/Middle/Right art) -> navy, blue edge, gold text.
 local function Button(b)
     W.done[b] = "button"
     Fade(T(b, "Left")); Fade(T(b, "Middle")); Fade(T(b, "Right")); Fade(T(b, "Center"))

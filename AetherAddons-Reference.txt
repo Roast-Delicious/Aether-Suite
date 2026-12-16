@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (16:55)
+Last updated: December 15, 2026 (17:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -171,12 +171,12 @@ AETHERHUB, TAB BY TAB
   settings tab ends with Restore Defaults..., which puts that tab's
   settings back (it asks first; waypoints and learned data are kept).
   WoW Forever doesn't let addons reload the interface themselves: when a
-  change needs a reload, a gold "Type /reload or click to apply." shows
-  beside the Reload button at the bottom right (the button is always
-  there while the Hub is open). The button works
-  like your own /reload macro (you click it, so it is you reloading). It
-  can't be shown or moved in combat, so it hides while you fight and
-  comes back after. Restore and Copy Settings still ask you to type
+  change needs a reload, a gold "Type /reload or click Reload to apply."
+  shows at the bottom right, and the Reload button is always at the foot
+  of the sidebar, over Move Frames & Meter, while the Hub is open. The
+  button works like your own /reload macro (you click it, so it is you
+  reloading). The game won't let it show in a fight, so a grayed Reload
+  stands in its place then (type /reload, or wait for the fight to end). Restore and Copy Settings still ask you to type
   /reload.
 
 

@@ -321,8 +321,9 @@ local function AetherButton(parent, name, small, template)
     local hl = AetherFill(b, 0.3, 0.65, 1, 0.3)
     hl:SetBlendMode("ADD")
     b:SetHighlightTexture(hl)
-    b:SetNormalFontObject(small and "AetherFontHighlightSmall" or "AetherFontHighlight")
-    b:SetHighlightFontObject(small and "AetherFontHighlightSmall" or "AetherFontHighlight")
+    -- button text in Aether gold, in every window (user, Dec 15 16:59)
+    b:SetNormalFontObject(small and "AetherFontNormalSmall" or "AetherFontNormal")
+    b:SetHighlightFontObject(small and "AetherFontNormalSmall" or "AetherFontNormal")
     b:SetDisabledFontObject(small and "AetherFontDisableSmall" or "AetherFontDisable")
     b:SetText(" ")
     b.aetherSmall = small
@@ -331,12 +332,11 @@ local function AetherButton(parent, name, small, template)
     return b
 end
 
--- Mark a choice button as selected: highlighted, lettering in Aether yellow.
--- Swaps font objects (AetherFontNormal is that gold) instead of SetTextColor,
--- because LockHighlight and mouse-over switch to the highlight font and wipe
--- a plain color change back to white.
+-- Mark a choice button as selected: it stays lit. Every button's lettering is
+-- Aether gold now (user, Dec 15 16:59), so the light marks the choice; the
+-- font is set on both states so mouse-over never wipes it.
 local function SetSelected(b, on)
-    local font = (on and "AetherFontNormal" or "AetherFontHighlight") .. (b.aetherSmall and "Small" or "")
+    local font = "AetherFontNormal" .. (b.aetherSmall and "Small" or "")
     b:SetNormalFontObject(font)
     b:SetHighlightFontObject(font)
     if on then b:LockHighlight() else b:UnlockHighlight() end
@@ -814,6 +814,7 @@ end
 -- AetherHub_HideReload(owner) takes it away (only if owner still has it).
 -- ==========================================
 local reloadBtn, reloadOwner, reloadPoint, reloadX, reloadY
+local SIDE_RELOAD_W = 132
 
 local function ReloadPos()
     local o = reloadOwner
@@ -849,7 +850,7 @@ end
 local function MakeReloadButton()
     if reloadBtn then return reloadBtn end
     local b = AetherButton(UIParent, "AetherHubReloadButton", true, "SecureActionButtonTemplate,BackdropTemplate")
-    b:SetSize(70, 20)
+    b:SetSize(SIDE_RELOAD_W, 22)    -- the sidebar's width (it sits at the sidebar's foot)
     b:SetText("Reload")
     b:SetFrameStrata("FULLSCREEN_DIALOG")
     b:SetToplevel(true)
@@ -3167,22 +3168,40 @@ local function BuildWindow()
     -- Footer
     local note = hub:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
     note:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24, 17)
-    note:SetText("|cffffb000Type /reload or click to apply.|r")
+    note:SetText("|cffffb000Type /reload or click Reload to apply.|r")
     note:Hide()
     hub.reloadNote = note
-    -- The Reload button sits just right of the note (first place it ships,
-    -- user, Dec 3: try it here before it goes anywhere else).
-    note:ClearAllPoints()
-    note:SetPoint("BOTTOMRIGHT", hub, "BOTTOMRIGHT", -24 - 78, 17)
+    -- The Reload button: always there while the Hub is open (user, Dec 3
+    -- 04:18), at the foot of the sidebar, over Move Frames & Meter (user, Dec
+    -- 15 16:56-16:59: "I couldn't find the reload button" at the bottom right).
+    -- In a fight the game won't let it show (it runs /reload as you), so a
+    -- grayed stand-in takes its place and says to type /reload.
+    local RX, RY = 14, 12 + 22 + 8
     function hub.ShowReloadButton()
-        AetherHub_ShowReload(hub, "BOTTOMRIGHT", -24, 13)
+        AetherHub_ShowReload(hub, "BOTTOMLEFT", RX, RY)
     end
-    -- Always there while the Hub is open (user, Dec 3 04:18: he couldn't
-    -- find it when it only came with a change that needs a reload).
     hub:HookScript("OnShow", hub.ShowReloadButton)
     hub:HookScript("OnHide", function() AetherHub_HideReload(hub) end)
     if needsReload then note:Show() end
     if hub:IsShown() then hub.ShowReloadButton() end
+    local stand = AetherButton(hub)
+    stand:SetSize(SIDE_RELOAD_W, 22)
+    stand:SetText("Reload")
+    stand:SetPoint("BOTTOMLEFT", hub, "BOTTOMLEFT", RX, RY)
+    stand:Disable()
+    stand:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Reload")
+        GameTooltip:AddLine("The game blocks this button during a fight. Type /reload, or wait until the fight is over.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    stand:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    stand:Hide()
+    hub.reloadStandIn = stand
+    stand:RegisterEvent("PLAYER_REGEN_DISABLED")
+    stand:RegisterEvent("PLAYER_REGEN_ENABLED")
+    stand:SetScript("OnEvent", function(self, event) self:SetShown(event == "PLAYER_REGEN_DISABLED") end)
+    if InCombatLockdown() then stand:Show() end
 
     -- Always at hand, on every page: move things, and put them back.
     local unlock = AetherButton(hub)
