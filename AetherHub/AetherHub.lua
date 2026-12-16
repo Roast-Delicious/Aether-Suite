@@ -332,14 +332,46 @@ local function AetherButton(parent, name, small, template)
     return b
 end
 
--- Mark a choice button as selected: it stays lit. Every button's lettering is
--- Aether gold now (user, Dec 15 16:59), so the light marks the choice; the
--- font is set on both states so mouse-over never wipes it.
-local function SetSelected(b, on)
-    local font = "AetherFontNormal" .. (b.aetherSmall and "Small" or "")
+-- Mark a choice button as selected: it stays lit, and its lettering glows
+-- (user, Dec 15 17:07, look A of mock/choice_glow.py): a brighter gold over a
+-- soft gold glow. Every button's lettering is gold now (Dec 15 16:59), so the
+-- light and the glow mark the choice. Fonts are set on both states so
+-- mouse-over never wipes them.
+local function ChosenFont(small)
+    local name = small and "AetherFontChosenSmall" or "AetherFontChosen"
+    if not _G[name] and CreateFont then
+        local f = CreateFont(name)
+        local src = _G[small and "AetherFontNormalSmall" or "AetherFontNormal"]
+        if src then f:CopyFontObject(src) end
+        f:SetTextColor(1, 0.89, 0.55)
+    end
+    return _G[name] and name or (small and "AetherFontNormalSmall" or "AetherFontNormal")
+end
+function AetherHub_ChoiceGlow(b, on, small)
+    if small == nil then small = b.aetherSmall end
+    local font = on and ChosenFont(small) or ("AetherFontNormal" .. (small and "Small" or ""))
     b:SetNormalFontObject(font)
     b:SetHighlightFontObject(font)
-    if on then b:LockHighlight() else b:UnlockHighlight() end
+    if on and not b.aetherGlow then
+        local g = b:CreateTexture(nil, "ARTWORK", nil, 7)
+        g:SetTexture("Interface\\AddOns\\AetherHub\\Media\\cast_head")
+        g:SetBlendMode("ADD")
+        g:SetVertexColor(1, 0.74, 0.2, 1)
+        b.aetherGlow = g
+    end
+    if b.aetherGlow then
+        local fs = b.GetFontString and b:GetFontString()
+        local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 40
+        if type(w) ~= "number" or w <= 0 then w = 40 end
+        b.aetherGlow:ClearAllPoints()
+        b.aetherGlow:SetPoint("CENTER", b, "CENTER", 0, 0)
+        b.aetherGlow:SetSize(math.min(w + 26, (b:GetWidth() or w) + 6), (b:GetHeight() or 22) + 4)
+        b.aetherGlow:SetShown(on and true or false)
+    end
+    if b.LockHighlight then if on then b:LockHighlight() else b:UnlockHighlight() end end
+end
+local function SetSelected(b, on)
+    AetherHub_ChoiceGlow(b, on)
 end
 
 -- ==========================================

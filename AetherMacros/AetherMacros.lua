@@ -302,7 +302,8 @@ end
 local function Font(parent, obj)
     return parent:CreateFontString(nil, "OVERLAY", obj)
 end
-local function Choose(b, on)       -- a choice: lit when chosen (the Hub's way); lettering gold like every button
+local function Choose(b, on)       -- a choice: lit, its lettering glowing, when chosen (the Hub's way)
+    if AetherHub_ChoiceGlow then AetherHub_ChoiceGlow(b, on, true); return end
     b:SetNormalFontObject("AetherFontNormalSmall"); b:SetHighlightFontObject("AetherFontNormalSmall")
     if b.LockHighlight then if on then b:LockHighlight() else b:UnlockHighlight() end end
 end

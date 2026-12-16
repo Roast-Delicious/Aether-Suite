@@ -254,11 +254,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~17:10, Hub 1.50.0, Frames 1.19.3)
+## Where things stand (Dec 15 ~17:20, Hub 1.50.1, Frames 1.19.3)
 
-Installed = main: Hub 1.50.0, Frames 1.19.3, Skins 1.24.5, Pathfinder 1.20.5,
-Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.3, ItemID
+Installed = main: Hub 1.50.1, Frames 1.19.3, Skins 1.24.5, Pathfinder 1.20.5,
+Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~17:20 (user 17:07 "Go ahead with the button fix", look A of
+mock/choice_glow.py): Hub 1.50.1, Macros 1.1.4, branch claude/choice-glow
+(merged; stale). AetherHub_ChoiceGlow(b, on, small) (global; Hub SetSelected
+and Macros Choose use it): chosen = LockHighlight + font AetherFontChosen(Small)
+(made lazily from AetherFontNormal, color 1,.89,.55) + b.aetherGlow (cast_head,
+ADD, 1,.74,.2 alpha 1, text width +26 x button height +4) behind the text.
+Preview: mock/choice_glow_ingame.py.
 
 RELEASED Dec 15 ~17:10 (user "yes. also, check all windows, hub included.
 text on buttons should be gold" 16:59): branch claude/gold-buttons (merged;
@@ -6040,3 +6048,4 @@ changes).
 - Frames 1.19.1 (Dec 15 ~16:50, Claude, user "B. Go"): cast bar text above the flame in soft gold; taming spells green; darker smoky strip. 148/148. Installed.
 - Frames 1.19.2 (Dec 15 ~16:55, Claude, user "yep!"): a cast or channel that stops with time left (a tame broken by damage) shows as Interrupted instead of finished. 148/148. Installed.
 - Hub 1.50.0 + 8 addons (Dec 15 ~17:10, Claude, user "yes ... text on buttons should be gold"): gold lettering on every button (Aether windows and Blizzard's); Reload at the foot of the Hub sidebar, grayed stand-in in combat. 149/149. Installed.
+- Hub 1.50.1, Macros 1.1.4 (Dec 15 ~17:20, Claude, user "Go ahead with the button fix"): a chosen button stays lit and its lettering glows. 149/149. Installed.
