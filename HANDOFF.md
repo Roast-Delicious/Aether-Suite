@@ -280,11 +280,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~06:25, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.1)
+## Where things stand (Dec 16 ~06:35, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.2)
 
-Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.1,
+Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.2,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+
+RELEASED Dec 16 ~06:35 (user 06:17 screenshot, Ironforge: "blizz button
+overlaps ours"): Pathfinder 1.21.2, branch claude/map-buttons-clear (merged;
+stale). Some maps (cities) show a small round Blizzard button in the map's
+top-left corner. ClearOfBlizzard (in SetupMap; on map change and every
+0.25 s) looks at WorldMapFrame.overlayFrames and the map's and scroll's
+children: anything visible, at most 70x70, in the strip our two buttons use,
+pushes NPCs (and Find, anchored to it) to just right of it; they go back
+when it's gone. Exposed as API._ClearCorner for tests. Which Blizzard frame
+it is wasn't identified; if it isn't one of those children, it won't work.
 
 RELEASED Dec 16 ~06:25 (user 06:15 "yep. go"): Pathfinder 1.21.1, branch
 claude/find-button (merged; stale). A Find button (AetherPathfinderFindButton,
@@ -6217,3 +6227,4 @@ changes).
 - Hub 1.50.8, Frames 1.19.9 (Dec 16 ~03:35, Claude, user "go"): cast smoke runs past the end and rolls off as puffs when a cast finishes; no line behind the fireball; drag Hub pages to scroll. 150/150. Installed.
 - Pathfinder 1.21.0, Hub 1.50.9 (Dec 16 ~04:40, Claude, user "A and B. go ahead"): directions to an NPC: click its icon on the world map, or Find an NPC (/pfm find). 151/151. Installed.
 - Pathfinder 1.21.1 (Dec 16 ~06:25, Claude, user "yep. go"): a Find button beside NPCs on the world map. 151/151. Installed.
+- Pathfinder 1.21.2 (Dec 16 ~06:35, Claude, user screenshot): NPCs and Find step aside for a Blizzard button in the map's corner. 151/151. Installed.

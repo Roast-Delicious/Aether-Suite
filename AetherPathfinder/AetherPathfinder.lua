@@ -2248,6 +2248,39 @@ SetupMap = function()
     end)
     find:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    -- Some maps (cities) put a small Blizzard button in the same top-left
+    -- corner (user Dec 16 06:17 screenshot, Ironforge): NPCs and Find move
+    -- over to sit just right of anything small there, and back when it goes.
+    local homeX = 8
+    local function ClearOfBlizzard()
+        local sl, st = scroll:GetLeft(), scroll:GetTop()
+        if not (sl and st) then return end
+        local se = scroll:GetEffectiveScale()
+        local reach = (8 + 56 + 4 + 64 + 6) * se          -- our two buttons' width
+        local x = 8
+        local function Look(f)
+            if not f or f == button or f == find or f == scroll or not f.IsVisible or not f:IsVisible() then return end
+            local l, r, t, b = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom()
+            if not (l and r and t and b) then return end
+            local fe = f:GetEffectiveScale()
+            l, r, t, b = l * fe, r * fe, t * fe, b * fe
+            if r - l > 70 * se or t - b > 70 * se then return end              -- only small things
+            if l < sl * se + reach and r > sl * se and b < st * se - 4 * se and t > st * se - 40 * se then
+                x = math.max(x, (r - sl * se) / se + 6)
+            end
+        end
+        for _, f in ipairs(mapFrame.overlayFrames or {}) do Look(f) end
+        for _, f in ipairs({ mapFrame:GetChildren() }) do Look(f) end
+        for _, f in ipairs({ scroll:GetChildren() }) do if f ~= canvas then Look(f) end end
+        if math.abs(x - homeX) > 0.5 then
+            homeX = x
+            button:ClearAllPoints()
+            button:SetPoint("TOPLEFT", scroll, "TOPLEFT", x, -8)
+        end
+    end
+
+    if AetherPathfinder_API then AetherPathfinder_API._ClearCorner = ClearOfBlizzard end   -- for tests
+
     -- Re-place the pins when the map changes, you zoom, or a filter or NPC changes.
     local sinceCheck, arrangeIn = 0, 0
     mapFrame:HookScript("OnUpdate", function(_, elapsed)
@@ -2257,6 +2290,7 @@ SetupMap = function()
         if pinsDirty or mapFrame:GetMapID() ~= lastMapID
                 or math.abs(GetCanvasScale() - (lastScale or 0)) > 0.001 then
             LayoutPins()
+            ClearOfBlizzard()
             arrangeIn = 0.25
         else
             -- again a few times a second: you move, the map adds quest pins
@@ -2264,6 +2298,7 @@ SetupMap = function()
             if arrangeIn <= 0 then
                 arrangeIn = 0.25
                 if Arrange then ArrangeWorld() end
+                ClearOfBlizzard()
             end
         end
     end)
