@@ -158,6 +158,12 @@ Dec 15: 146/146 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 16 03:35, Claude -> Pilot: cast strip follow-ups shipped (Frames
+  1.19.9): the smoke runs past the far end, a finished cast's smoke rolls
+  off as puffs on its own frame (s.roll), the flares taper before the head;
+  and Hub pages drag-scroll. Unverified in game: s.roll's frame level under
+  the strip, and that Create All's next START arrives after the STOP (if it
+  came first, the roll-off wouldn't start). Branch claude/cast-end merged.
 - Dec 15 18:45, Claude -> Pilot: today's AetherFrames cast strip work, all
   merged into main and installed (details in "Where things stand"): the
   flame cast bar on the player and target frames (Frames 1.19.0-1.19.8,
@@ -268,11 +274,31 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~18:45, Hub 1.50.7, Frames 1.19.8)
+## Where things stand (Dec 16 ~03:35, Hub 1.50.8, Frames 1.19.9)
 
-Installed = main: Hub 1.50.7, Frames 1.19.8, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.8, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 16 ~03:35 (user 03:17 "go"): Hub 1.50.8, Frames 1.19.9, branch
+claude/cast-end (merged; stale). (1) Cast end ("Proposed" of
+mock/castbar_end.py; user Dec 15 21:00 clip, First Aid Kit x3 with Create
+All: "black smoke starts out great but ends badly"). The smoke ahead of the
+head (smoke1a/2a) now runs CAST_RUN=34 past the far end (Billow ext, Scroll
+ext keeps the same texcoord mapping as smoke1/2 so no seam; their tail mask
+is tailRun, the same art reaching 34 further). On "done" the band smoke goes
+to alpha 0 and CastRollOff starts: s.roll, a frame of its own (parent f,
+level c-1, not c, so CastBegin/CastStop neither hide nor fade it), 12
+cast_billow puffs along the strip, rising 14*k^0.8, swelling, turning, dark
+.9*(1-k/.9)^1.1, plus a 0.25 s cast_head flash at the far end; gone at 0.9 s.
+Create All's next cast burns over it. (2) The vertical line right behind the
+fireball (user 21:21): the flares' nearHead mask (cast_mask_ramp/m) peaked
+at the head and was cut there; now it rises over 3/4 and tapers to 0 at the
+head. (3) Hub pages scroll by dragging their empty space (user 03:00 clip:
+the drag moved the window): view OnDragStart/OnUpdate/OnDragStop, clamped;
+a page too short to scroll still moves the window; OnHide ends a drag.
+tools/hub_dragscroll_test.py. Also noted: the user hadn't seen the Reload
+button since it moved to the sidebar foot (not a bug).
 
 RELEASED Dec 15 ~18:45 (user 18:33 "remove leftovers but let's keep the
 quality"): Hub 1.50.7, branch claude/cleanup-art (merged; stale). Removed
@@ -6153,3 +6179,4 @@ changes).
 - Hub 1.50.5, Frames 1.19.7 (Dec 15 ~18:25, Claude, user "love billowy. go ahead"): an interrupted cast bursts into billowy red flame spreading from the middle of the burned part, then glooms away; no line down the flame. 149/149. Installed.
 - Hub 1.50.6, Frames 1.19.8 (Dec 15 ~18:40, Claude, user "perfect. go ahead", B): the interrupt's red billows are round puffs rolling out past the strip, leaving smoke; no box edges. 149/149. Installed.
 - Hub 1.50.7 (Dec 15 ~18:45, Claude, user "remove leftovers but let's keep the quality"): 6 unused images removed, 1 moved to tools; armor flame art kept at full quality. 149/149. Installed.
+- Hub 1.50.8, Frames 1.19.9 (Dec 16 ~03:35, Claude, user "go"): cast smoke runs past the end and rolls off as puffs when a cast finishes; no line behind the fireball; drag Hub pages to scroll. 150/150. Installed.

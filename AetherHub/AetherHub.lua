@@ -2762,7 +2762,33 @@ local function BuildPage(name)
         self:SetVerticalScroll(math.max(0, math.min(range, self:GetVerticalScroll() - delta * 40)))
         UpdateScroll(self)
     end)
-    view:SetScript("OnHide", function(self) self.bar:Hide() end)
+    view:SetScript("OnHide", function(self)
+        self.bar:Hide()
+        self:SetScript("OnUpdate", nil)               -- a drag ends with its page
+        if self.movingHub then self.movingHub = nil; hub:StopMovingOrSizing() end
+    end)
+    -- Drag a page's empty space to scroll it, like a phone (user Dec 16
+    -- 03:00-03:17); the window moves by its title bar and border. A page too
+    -- short to scroll still moves the window when dragged.
+    view:EnableMouse(true)
+    view:RegisterForDrag("LeftButton")
+    view:SetScript("OnDragStart", function(self)
+        local range = math.max(0, page:GetHeight() - self:GetHeight())
+        if range <= 0 then self.movingHub = true; hub:StartMoving(); return end
+        local _, y = GetCursorPosition()
+        self.dragY, self.dragFrom = y, self:GetVerticalScroll()
+        self:SetScript("OnUpdate", function(v)
+            local _, cy = GetCursorPosition()
+            local r = math.max(0, page:GetHeight() - v:GetHeight())
+            local to = v.dragFrom + (cy - v.dragY) / (v:GetEffectiveScale() or 1)
+            v:SetVerticalScroll(math.max(0, math.min(r, to)))
+            UpdateScroll(v)
+        end)
+    end)
+    view:SetScript("OnDragStop", function(self)
+        if self.movingHub then self.movingHub = nil; hub:StopMovingOrSizing() end
+        self:SetScript("OnUpdate", nil)
+    end)
 
     local info = PAGE_BY_KEY[name]
     local title = page:CreateFontString(nil, "OVERLAY", "AetherFontNormalLarge")
