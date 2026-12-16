@@ -82,6 +82,18 @@ L.execute('PLAYER.map = 103; PLAYER.x = 0.5; PLAYER.y = 0.05; AetherLedger_Trave
 expect("in Zone C: no step waypoint on the last walk", L.eval('AetherLedger_Travel_StepWaypoint()'), None)
 expect("...and none left on the map", L.eval('#WPS'), 0)
 # 4) overshoot: from A straight into C ticks both exits
+# directions TO the step's waypoint (user Dec 16 07:43: the clicked "Exit to"
+# star vanished): it stays, as the destination's waypoint, and isn't Ledger's
+L.execute("""AetherLedger_Travel.Stop(); WPS = {}
+PLAYER.map = 101; PLAYER.x = 0.10; PLAYER.y = 0.50
+AetherLedger_Travel.Start({ name = "Gus", map = 103, x = 0.5, y = 0.5 })
+local w = AetherLedger_Travel_StepWaypoint()
+AetherLedger_Travel.Start({ name = w.note, map = w.map, x = w.x, y = w.y })""")
+expect("star click on the exit: its waypoint stays", (L.eval('#WPS'), L.eval('WPS[1] and WPS[1].note')), (1, "Exit to Zone B"))
+expect("...it isn't a step waypoint any more", L.eval('AetherLedger_Travel_StepWaypoint()'), None)
+L.execute('AetherLedger_Travel.Stop()')
+expect("...and closing the directions leaves it", L.eval('#WPS'), 1)
+L.execute('WPS = {}')
 L.execute('PLAYER.map = 101; PLAYER.x = 0.10; PLAYER.y = 0.50; AetherLedger_Travel.Start({ name = "Gus", map = 103, x = 0.5, y = 0.5 })')
 L.execute('PLAYER.map = 103; PLAYER.x = 0.5; PLAYER.y = 0.1; AetherLedger_Travel.Update()')
 expect("A then straight into C: both exits ticked", L.eval('AetherLedger_Travel_StepWaypoint()'), None)

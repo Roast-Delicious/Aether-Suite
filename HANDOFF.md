@@ -280,11 +280,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~07:45, Frames 1.20.0, Hub 1.50.10)
+## Where things stand (Dec 16 ~07:55, Ledger 1.27.13)
 
 Installed = main: Hub 1.50.10, Frames 1.20.0, Skins 1.24.5, Pathfinder 1.21.4,
-Pack 1.12.5, Ledger 1.27.12, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
+Pack 1.12.5, Ledger 1.27.13, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 152/152.
+
+RELEASED Dec 16 ~07:55 (user 07:43 "exit marker is missing"): Ledger
+1.27.13, branch claude/keep-exit-marker (merged; stale). The user clicked the
+"Exit to Loch Modan" star (Ledger's step waypoint) for directions to it; Start
+re-planned, the new plan's last walk has no step waypoint, so SyncStepWaypoint
+removed stepWp, which was the new destination. Now Start hands a stepWp at
+the destination's spot over (owner cleared, stepWp = nil): it stays, as a
+waypoint the user placed. travel_exits_test.py covers it.
 
 RELEASED Dec 16 ~07:45 (user 07:28 "go with B"): Frames 1.20.0, Hub
 1.50.10, branch claude/pose-window (merged; stale). The user picked
@@ -6304,3 +6312,4 @@ changes).
 - Coords 1.9.6 (Dec 16 ~07:20, Claude, user screenshot): waypoint stars nearly solid. 151/151. Installed.
 - Frames 1.19.10 (Dec 16 ~07:25, Claude, user "create the command"): /af portraits pose next|prev|<id>|off. 152/152. Installed.
 - Frames 1.20.0, Hub 1.50.10 (Dec 16 ~07:45, Claude, user "go with B"): Pet Portrait Pose window, poses kept per pet. 152/152. Installed.
+- Ledger 1.27.13 (Dec 16 ~07:55, Claude, user "exit marker is missing"): a step waypoint you ask directions to stays. 152/152. Installed.
