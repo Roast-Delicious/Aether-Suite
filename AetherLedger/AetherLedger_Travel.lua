@@ -1275,9 +1275,40 @@ end
 AetherLedger_Travel_StepWaypoint = function() return stepWp end     -- for tests
 
 local lastDest          -- the last directions asked for (Dec 8: recall)
+-- Kept through a reload, per character (user Dec 16 06:28: after a reload
+-- the Directions button was gone, the waypoint still on the map). Saved in
+-- AetherLedgerDB.lastDir["Name-Realm"]: the destination, and the waypoint
+-- Ledger placed for it, if any.
+local DirKeep = {}
+function DirKeep.Key() return (UnitName and UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "") end
+-- AetherLedger_LastWaypoint, when it's this destination's own
+function DirKeep.WpFor(dest)
+    local wp = AetherLedger_LastWaypoint
+    if wp and dest and wp[1] == dest.map and math.abs((wp[2] or -1) - (dest.x or -2)) < 0.002
+            and math.abs((wp[3] or -1) - (dest.y or -2)) < 0.002 then
+        return wp
+    end
+end
+function DirKeep.Save(dest)
+    if type(AetherLedgerDB) ~= "table" then return end
+    AetherLedgerDB.lastDir = AetherLedgerDB.lastDir or {}
+    local wp = DirKeep.WpFor(dest)
+    AetherLedgerDB.lastDir[DirKeep.Key()] = dest and { name = dest.name, map = dest.map, x = dest.x, y = dest.y,
+        qid = dest.qid, choice = dest.choice, wp = wp and { wp[1], wp[2], wp[3], wp[4], wp[5] } or nil } or nil
+end
+function DirKeep.Load()
+    if lastDest then return lastDest end
+    local all = type(AetherLedgerDB) == "table" and AetherLedgerDB.lastDir
+    local d = all and all[DirKeep.Key()]
+    if type(d) ~= "table" or not (d.map and d.x and d.y) then return nil end
+    lastDest = { name = d.name, map = d.map, x = d.x, y = d.y, qid = d.qid, choice = d.choice }
+    if d.wp and not AetherLedger_LastWaypoint then AetherLedger_LastWaypoint = d.wp end
+    return lastDest
+end
 function AetherLedger_Travel.Start(dest)
     if not win then BuildWindow() end
     lastDest = dest
+    DirKeep.Save(dest)
     dest.route = RouteOf(dest)
     local steps, why, target = Plan(dest)
     -- Dec 7: the Hearthstone route, when it makes sense (and when there's
@@ -1358,16 +1389,17 @@ function AetherLedger_Travel.Reopen()
         win:Show(); win:Raise()
         return true
     end
-    if not lastDest then
-        print(PREFIX .. "no directions yet. Ask for some first (a quest's icon in the tracker, a stop's Go).")
+    if not DirKeep.Load() then
+        print(PREFIX .. "no directions yet. Ask for some first (a quest's icon in the tracker, a stop's Go, a waypoint's star).")
         return false
     end
-    local wp = AetherLedger_LastWaypoint
+    -- the waypoint Ledger placed for these directions (not one from older ones)
+    local wp = DirKeep.WpFor(lastDest)
     if wp and AetherLedger_PlaceWaypoint then AetherLedger_PlaceWaypoint(wp[1], wp[2], wp[3], wp[4], wp[5]) end
     AetherLedger_Travel.Start(lastDest)
     return true
 end
-AetherLedger_Travel.HasDirections = function() return lastDest ~= nil end
+AetherLedger_Travel.HasDirections = function() return DirKeep.Load() ~= nil end
 AetherLedger_Travel.IsOpen = function() return win ~= nil and win:IsShown() and true or false end
 
 function AetherLedger_Travel.Close()

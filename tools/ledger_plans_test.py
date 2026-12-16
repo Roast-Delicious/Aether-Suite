@@ -74,6 +74,18 @@ expect("Directions brings it back, planned again", L.eval('AetherLedger_Travel.I
 expect("with its waypoint", len(list(L.eval('WPS').values())), 1)
 L.execute('SlashCmdList.AETHERLEDGER("dir")')
 expect("/ledger dir works too", L.eval('AetherLedger_Travel.IsOpen()'), True)
+# through a reload (user Dec 16 06:28): the directions are saved per character
+expect("saved for this character, with its waypoint", (L.eval('(function() local k,v = next(AetherLedgerDB.lastDir); return v.map, v.wp ~= nil end)()')), (103, True))
+L.execute('AetherLedger_Travel.Close(); AetherLedger_LastWaypoint = nil; WPS = {}')
+L.globals().TRAVEL_SRC = open(os.path.join(HERE, '..', 'AetherLedger', 'AetherLedger_Travel.lua')).read()
+L.execute('local f = assert(loadstring(TRAVEL_SRC, "AetherLedger_Travel.lua")); f("AetherLedger", {})')
+expect("after a reload: there are directions to bring back", L.eval('AetherLedger_Travel.HasDirections()'), True)
+L.execute('AetherLedger_Travel.Reopen()')
+expect("and they come back, with their waypoint", (L.eval('AetherLedger_Travel.IsOpen()'), len(list(L.eval('WPS').values()))), (True, 1))
+# a waypoint's own directions don't bring back an old quest waypoint
+L.execute('AetherLedger_Travel.Start({ name = "your waypoint", map = 101, x = 0.7, y = 0.7 }); AetherLedger_Travel.Close(); WPS = {}')
+L.execute('AetherLedger_Travel.Reopen()')
+expect("directions to your own waypoint: no stale quest waypoint re-added", len(list(L.eval('WPS').values())), 0)
 # the plan runs out: cleared, and plans are offered again
 L.execute('for i=1,5 do COMPLETED[200+i]=true end; for _,f in ipairs(FR) do if f.ev.QUEST_TURNED_IN then for i=1,5 do f.OnEvent(f,"QUEST_TURNED_IN",200+i) end end end; TIMERS={}; PLAYER.map=201; PLAYER.x, PLAYER.y = 0.5, 0.5; AetherLedgerNotice:Hide(); AetherLedger_Travel.Close(); AetherLedger_Suggest(false)')
 expect("plan used up: cleared", L.eval('AetherLedger_API.Plan()'), None)
