@@ -280,11 +280,28 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~08:20, Ledger 1.27.14)
+## Where things stand (Dec 16 ~09:45, Pathfinder 1.21.5, Ledger 1.27.15)
 
-Installed = main: Hub 1.50.10, Frames 1.20.0, Skins 1.24.5, Pathfinder 1.21.4,
-Pack 1.12.5, Ledger 1.27.14, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
+Installed = main: Hub 1.50.10, Frames 1.20.0, Skins 1.24.5, Pathfinder 1.21.5,
+Pack 1.12.5, Ledger 1.27.15, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 152/152.
+
+RELEASED Dec 16 ~09:45 (user 09:23 video "few issues here", 09:28 "go" on
+mock find_fix_1/2/4): Pathfinder 1.21.5, Ledger 1.27.15, branch
+claude/find-fixes (merged; stale). (1) AetherPathfinder_Find.lua, last
+do-block: the map's Search Quest Log box (QuestScrollFrame.SearchBox, hooked
+OnTextChanged; the "No results found" line is QuestScrollFrame.
+NoSearchResultsText or found by its words) finding nothing shows a button
+under it, "Find an NPC: "words"", opening Find with them. Unverified in game:
+the frame names (looked up, not assumed; none, no button). (2) The Find window
+is as tall as its rows (Fill) and opens by its TOP level with WorldMapFrame.
+ScrollContainer's top (Find_Place) until dragged; dragging re-anchors by
+TOPLEFT. (3) NPCGo.Go also calls AetherLedger_PlaceWaypoint (Ledger-owned
+star, gone on arrival/close, kept for recall). (4) Directions to an NPC pass
+name = the NPC's name, sub = its job: the title is "To Arnold Leland  · Fishing
+Trainer" (job in grey), the step line names the zone. dest.sub is kept in
+lastDir. Bonus: IsDestination (target/gossip arrival) now matches, since name
+is the bare NPC name.
 
 RELEASED Dec 16 ~08:20 (user 07:58 "I get near it and don't see a path
 forward", 08:08 screenshot "actual exit vs. marked"): Ledger 1.27.14, branch
@@ -6332,3 +6349,4 @@ changes).
 - Ledger 1.27.13 (Dec 16 ~07:55, Claude, user "exit marker is missing"): a step waypoint you ask directions to stays. 152/152. Installed.
 - Docs (Dec 16 ~08:10, Claude): the pose window's Hub button is on Your Character (Your pet), not Unit Frames. Installed.
 - Ledger 1.27.14 (Dec 16 ~08:20, Claude, user "actual exit vs. marked"): Dun Algaz exit fixed; one-off learned crossings far from a road not used; straight-back steps not recorded. 152/152. Installed.
+- Pathfinder 1.21.5, Ledger 1.27.15 (Dec 16 ~09:45, Claude, user "few issues here"): Find from the quest search, Find window fits, star on the NPC, NPC title. 152/152. Installed.

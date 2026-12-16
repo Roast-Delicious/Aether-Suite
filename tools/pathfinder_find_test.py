@@ -32,6 +32,7 @@ TT = {}
 GameTooltip = setmetatable({ AddLine = function(_, t) TT[#TT + 1] = t end, AddDoubleLine = function(_, t) TT[#TT + 1] = t end,
   SetOwner = function() TT = {} end, Show = function() end, Hide = function() end }, { __index = function() return function() end end })
 STARTS = {}
+AetherLedger_PlaceWaypoint = function(...) PLACED = { ... } end
 AetherLedger_Travel = {
   Start = function(dest) STARTS[#STARTS + 1] = dest end,
   -- trip time: walking 5 yd/s on the same land; "Fly to X" past 1000 yards
@@ -132,9 +133,17 @@ check("Dolanaar, Teldrassil" in E(W + '.rows[1].where.text'), "where: %s" % E(W 
 check(E(W + '.rows[1].trip.text').startswith("Walk  ~"), "trip: %s" % E(W + '.rows[1].trip.text'))
 check(E(W + '.rows[4].shown') and not E(W + '.rows[5].shown'), "four found, four rows")
 check(E(W + '.count.text') == "4 found", "count: %s" % E(W + '.count.text'))
+# as tall as what it found (user Dec 16 09:23)
+H4 = E(W + ':GetHeight()'); TOP = E(W + '.rowsTop')
+check(abs(H4 - (-(TOP - 4 * 56) + 8)) < 0.01 and H4 < E(W + '.fullH'), "four found: the window fits four rows (%s, full %s)" % (H4, E(W + '.fullH')))
+L.execute('AetherPathfinder_FindTest.SetQuery("jeen"); AetherPathfinder_FindTest.Refresh(); AetherPathfinder_FindTest.Trips()')
+check(E(W + ':GetHeight()') < H4, "one found: shorter still")
+L.execute('AetherPathfinder_FindTest.SetQuery("stable"); AetherPathfinder_FindTest.Refresh(); AetherPathfinder_FindTest.Trips()')
 L.execute(W + '.rows[2].go.OnClick(' + W + '.rows[2].go)')
-check(E('#STARTS') == 1 and E('STARTS[1].name') == "Alassin (Stable Master)" and E('STARTS[1].map') == 1457
-      and abs(E('STARTS[1].x') - 0.3927) < 1e-9, "Directions: AetherLedger plans the trip to Alassin")
+check(E('#STARTS') == 1 and E('STARTS[1].name') == "Alassin" and E('STARTS[1].sub') == "Stable Master" and E('STARTS[1].map') == 1457
+      and abs(E('STARTS[1].x') - 0.3927) < 1e-9, "Directions: AetherLedger plans the trip to Alassin (the job apart, for the title)")
+check(E('PLACED and PLACED[1]') == 1457 and abs(E('PLACED[2]') - 0.3927) < 1e-9 and E('PLACED[4]') == "Alassin (Stable Master)" and E('PLACED[5]') == "Alassin",
+      "...and a star on Alassin (Ledger's: it goes when you arrive or close them)")
 check(not E(W + '.shown'), "and the window closes")
 # without AetherLedger: a waypoint
 L.execute('SAVED_T = AetherLedger_Travel; AetherLedger_Travel = nil; WAYPOINTS = {}; AetherPathfinder_Find("stable"); AetherPathfinder_FindTest.Refresh()')
@@ -157,7 +166,7 @@ MINI = { npc = seri, members = { { npc = seri } } }
 """)
 API_ = 'AetherPathfinder_API'
 L.execute(API_ + '._PinClick(ONE, "LeftButton")')
-check(E('#STARTS') == 1 and E('STARTS[1].name') == "Seriadne (Stable Master)" and E('STARTS[1].map') == 1438,
+check(E('#STARTS') == 1 and E('STARTS[1].name') == "Seriadne" and E('STARTS[1].sub') == "Stable Master" and E('STARTS[1].map') == 1438,
       "click an NPC's icon: directions there (on the map you're looking at)")
 L.execute(API_ + '._PinClick(ONE, "RightButton")')
 check(E('#WAYPOINTS') == 1 and E('WAYPOINTS[1].map') == 1438 and E('#STARTS') == 1, "right-click: a waypoint, no directions")
@@ -165,7 +174,7 @@ L.execute(API_ + '._PinClick(PILE, "LeftButton")')
 check(E('#MENUS') == 1 and E('MENUS[1].title') == "Directions to..." and E('#MENUS[1].items') == 2
       and "Innkeeper Keldamyr" in E('MENUS[1].items[2].text'), "click a pile: a list of who's in it")
 L.execute('MENUS[1].items[2].fn()')
-check(E('#STARTS') == 2 and E('STARTS[2].name') == "Innkeeper Keldamyr (Innkeeper)", "pick one: directions to them")
+check(E('#STARTS') == 2 and E('STARTS[2].name') == "Innkeeper Keldamyr" and E('STARTS[2].sub') == "Innkeeper", "pick one: directions to them")
 L.execute(API_ + '._PinClick(PILE, "RightButton")')
 check(E('MENUS[2].title') == "Add a waypoint at...", "right-click a pile: pick where to put a waypoint")
 L.execute('MAPID = 1440; ' + API_ + '._PinClick(ONE, "LeftButton")')
@@ -226,6 +235,37 @@ check(abs(E('NPCB.pt[3]') - 8) < 0.01 and E('FB.pt[1]') == "LEFT" and E('FB.pt[2
 L.execute('SlashCmdList.AETHERPATHFINDER("find innkeeper"); AetherPathfinder_FindTest.Refresh()')
 check(E(W + '.box.text') == "innkeeper" and E(W + '.rows[1].name.text') == "Innkeeper Keldamyr", "/pfm find innkeeper")
 check(E('AetherPathfinder_API.MainCategory({ cats = { bank = true } }).key') == "bank", "a type that isn't shown on the map still counts in the finder")
+# opens with its top level with the world map's (user Dec 16 09:28)
+L.execute("""local w = AetherPathfinder_FindTest.Window(); w:Hide(); w.moved = nil
+WorldMapFrame.IsShown = function() return true end
+WorldMapFrame.ScrollContainer.GetTop = function() return 760 end
+WorldMapFrame.ScrollContainer.GetEffectiveScale = function() return 1 end
+UIParent.GetEffectiveScale = function() return 1 end
+local h = rawget(w, "OnShow"); w:Show(); if h then h(w) end""")
+check(E(W + '.pt[1]') == "TOP" and E(W + '.pt[2]') == "BOTTOMLEFT" and E(W + '.pt[4]') == 760, "opens level with the map's top (%s)" % E(W + '.pt[4]'))
+# the quest log's search finds nothing: a button to Find an NPC with the words
+L.execute("""
+QuestScrollFrame = CreateFrame("Frame")
+QuestScrollFrame.SearchBox = CreateFrame("EditBox")
+QuestScrollFrame.SearchBox.GetText = function(s) return s.qtext or "" end
+QuestScrollFrame.NoSearchResultsText = QuestScrollFrame:CreateFontString()
+QuestScrollFrame.NoSearchResultsText:SetText("No results found")
+QuestScrollFrame.NoSearchResultsText.IsVisible = function(s) return s.vis end
+AetherPathfinder_FindTest.QuestSearch.Hook()
+QS = AetherPathfinder_FindTest.QuestSearch
+SB = QuestScrollFrame.SearchBox
+SB.qtext = "fishing trainer"; QuestScrollFrame.NoSearchResultsText.vis = true
+SB.OnTextChanged(SB); for _, fn in ipairs(TIMERS) do fn() end; TIMERS = {}
+""")
+check(E('QS.Button() ~= nil and QS.Button().shown'), "quest search found nothing: the Find button shows")
+check(E('QS.Button().text.text') == "Find an NPC: \u201cfishing trainer\u201d", "with your words: %s" % E('QS.Button().text.text'))
+check(E('QS.Button().pt[1]') == "TOP" and E('QS.Button().anchor == QuestScrollFrame.NoSearchResultsText'), "under \"No results found\"")
+L.execute('AetherPathfinder_FindTest.Window():Hide(); QS.Button().OnClick(QS.Button())')
+check(E(W + '.shown') and E(W + '.box.text') == "fishing trainer", "click: Find an NPC opens with \"fishing trainer\"")
+L.execute('QuestScrollFrame.NoSearchResultsText.vis = false; SB.OnTextChanged(SB); for _, fn in ipairs(TIMERS) do fn() end; TIMERS = {}')
+check(not E('QS.Button().shown'), "quests found: no button")
+L.execute('SB.qtext = ""; QuestScrollFrame.NoSearchResultsText.vis = true; QS.Check()')
+check(not E('QS.Button().shown'), "nothing typed: no button")
 ok_all = ok
 print("ALL OK" if ok else "FAILED")
 sys.exit(0 if ok else 1)
