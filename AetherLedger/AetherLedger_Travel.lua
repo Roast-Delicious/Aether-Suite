@@ -338,7 +338,38 @@ local function Crossings()
         crossings[#crossings + 1] = { id = id .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
                                       on = bx and zb or za, open = open, learned = learned, mobs = mobs }
     end
-    for i, c in ipairs(Learned()) do Add("L" .. i, c[1], c[2], c[3], c[4], c[5], c[6], true) end
+    -- A crossing you walked between two zones that have a built-in one, far
+    -- from it, needs walking twice (user Dec 16 07:58: one step on the
+    -- Stonewrought Dam put you in the Wetlands; directions then sent you to
+    -- the cliff over the dam, "don't see a path forward"). Near a built-in
+    -- one, or with none between those zones, once is enough.
+    local built = {}
+    local function PairKey(a, b) if a > b then a, b = b, a end return a .. ":" .. b end
+    for _, c in ipairs(AetherLedger_Exits or {}) do
+        local za, zb = ZoneID(c[1]), ZoneID(c[4])
+        if za and zb and not (c[2] == 0 and c[3] == 0) then
+            local w = World(za, c[2] / 100, c[3] / 100)
+            if w then
+                local k = PairKey(za, zb)
+                built[k] = built[k] or {}
+                built[k][#built[k] + 1] = w
+            end
+        end
+    end
+    local function Trusted(c)
+        if (c[7] or 1) >= 2 then return true end
+        local za, zb = ZoneID(c[1]), ZoneID(c[4])
+        local list = za and zb and built[PairKey(za, zb)]
+        if not list then return true end           -- no road known: yours is the one
+        local wa, wb = World(za, c[2] / 100, c[3] / 100), World(zb, c[5] / 100, c[6] / 100)
+        for _, w in ipairs(list) do
+            if (wa and Dist(wa, w) <= LEARNED_REPLACES) or (wb and Dist(wb, w) <= LEARNED_REPLACES) then return true end
+        end
+        return false
+    end
+    for i, c in ipairs(Learned()) do
+        if Trusted(c) then Add("L" .. i, c[1], c[2], c[3], c[4], c[5], c[6], true) end
+    end
     local learnedN = #crossings
     for i, c in ipairs(AetherLedger_Exits or {}) do
         local before = #crossings
@@ -370,6 +401,7 @@ AetherLedger_Travel_ForgetCrossings = function() crossings = nil end   -- after 
 -- nearby, it's averaged in. These replace the built-in crossings near them.
 -- ==========================================
 local RECORD_GAP, RECORD_STEP, RECORD_MERGE, RECORD_MAX = 1.5, 40, 60, 400
+local TURN_BACK = 90        -- seconds: back over the same border this soon undoes the crossing
 -- The zone-level map you're in (not a town or cave map inside it).
 local zoneLevel = {}
 local function ZoneLevel(map)
@@ -429,7 +461,23 @@ local function RecordTick()
     if not w then rec = nil; return end
     local now = GetTime()
     if rec and rec.zone ~= zone and now - rec.t <= RECORD_GAP and Dist(rec.w, w) <= RECORD_STEP then
+        local back = AetherLedger_Travel.lastCross
+        if back and back.c[1] and back.to == rec.zone and back.from == zone and now - back.t <= TURN_BACK
+                and Dist(back.w, w) <= RECORD_MERGE then
+            -- straight back where you came from: a step over the border, not a way through
+            local db = AetherLedgerDB
+            local c = back.c
+            c[7] = (c[7] or 1) - 1
+            if c[7] <= 0 and db and db.crossings then
+                for i, d in ipairs(db.crossings) do if d == c then table.remove(db.crossings, i) break end end
+            end
+            crossings = nil
+            AetherLedger_Travel.lastCross = nil
+            rec = { zone = zone, x = x, y = y, w = w, t = now }
+            return
+        end
         local c, new = Learn(rec.zone, rec.x, rec.y, zone, x, y)
+        AetherLedger_Travel.lastCross = c and { c = c, from = rec.zone, to = zone, t = now, w = w } or nil
         if AetherLedger_Travel.debug and c then
             AetherLedger_Travel.debug(string.format("crossing %s: %s %.1f, %.1f -> %s %.1f, %.1f", new and "new" or "seen again",
                 MapName(c[1]), c[2], c[3], MapName(c[4]), c[5], c[6]))

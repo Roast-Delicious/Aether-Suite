@@ -18,7 +18,7 @@
 --        expcarry.com (all agree)
 --   [R]  wowforeveratlas.com Riverglades guide
 --   [U]  the user's own checks in game (Hillsbrad, Dec 4 13:50-13:57;
---        Scalding Ridge mobs 40+, Dec 14 12:06)
+--        Scalding Ridge mobs 40+, Dec 14 12:06; Dun Algaz, Dec 16 08:08)
 --   [F]  ForeverDB's walking map of the world (ForeverDB_Nav, GPL-3.0) and area
 --        table (Dec 14: Scalding Ridge)
 --   [C]  Carbonite Classic Data/ZoneConnections.lua (GPLv3, DATA_NOTICE):
@@ -29,7 +29,8 @@
 --        is nowhere near Ashenvale).
 AetherLedger_Exits = {
     -- Eastern Kingdoms
-    { 1437, 53.97, 70.33, 1432, 25.57, 10.47 },     -- Dun Algaz: Wetlands <-> Loch Modan [C][Q: 53.7, 70.3]
+    { 1437, 55.8, 91.3, 1432, 25.5, 9.7 },          -- Dun Algaz: Wetlands <-> Loch Modan [U: Dec 16 08:08, at the
+                                                     -- border; was 53.97, 70.33 from [Q], a quest objective, not the border]
     { 1437, 51.5, 8.0, 1417, 45.9, 93.1 },          -- Thandol Span: Wetlands <-> Arathi [H][W: 44, 91]
     { 1424, 82.6, 56.2, 1417, 19.8, 29.1 },         -- Thoradin's Wall: Hillsbrad <-> Arathi [U][H]
     { 1424, 5.1, 38.8, 1421 },                      -- Hillsbrad -> Silverpine, north fork [U]
