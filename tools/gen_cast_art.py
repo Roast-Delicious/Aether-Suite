@@ -69,7 +69,8 @@ w = 0.62 * (0.6 + 0.8 * n2)
 prof = np.exp(-np.abs(y / w) ** 4) * (0.55 + 0.45 * n2)
 wisps = prof * np.clip(0.25 + n * 2.0 - 0.5, 0, 1) * 1.2       # broken up into wisps
 core = np.exp(-np.abs(rows(H) / 0.5) ** 3) * 0.55                # a soft solid core, so no dark seam or bright stripe runs along the middle
-write('cast_flame', np.clip(np.maximum(wisps, core * (0.75 + 0.25 * n2)), 0, 1))   # (user Dec 15 18:08: "the line running through the center")
+write('cast_flame', np.clip(np.maximum(wisps, core * (0.75 + 0.25 * n2)), 0, 1)
+      * np.clip((1 - np.abs(rows(H))) / 0.22, 0, 1))   # nothing at the top or bottom row: no edge   # (user Dec 15 18:08: "the line running through the center")
 
 # smoke backdrop: torn edges
 n3 = noise(H, W, 4, 0.06, 0.02); n4 = noise(H, W, 5, 0.03, 0.012)

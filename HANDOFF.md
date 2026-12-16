@@ -254,11 +254,30 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~18:25, Hub 1.50.5, Frames 1.19.7)
+## Where things stand (Dec 15 ~18:40, Hub 1.50.6, Frames 1.19.8)
 
-Installed = main: Hub 1.50.5, Frames 1.19.7, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.6, Frames 1.19.8, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~18:40 (user 18:27 "perfect. go ahead", picked B): Hub 1.50.6
+(art), Frames 1.19.8, branch claude/cast-puffs (merged; stale). User 18:23
+clip: "you can clearly see rectangular lines around the interrupt flames. we
+need the billowing to go past the frame". The red billows were tiles
+(cast_puffs1/2, 26 tall) whose art reaches the texture's top and bottom rows,
+so they were cut flat, and the spread mask squared the end. Now (B of
+mock/castbar_interrupt4.py): rBill1/rBill2/rSmoke are gone; 8 puffs, each a
+dark smoke sprite (BORDER), a red puff (OVERLAY -7) and a hot core (-6), art
+cast_billow1/2 (64x64 round lumps, zero at every edge). Anchors: the fill is
+halved 3 times with plain Frames (TOPLEFT..BOTTOM / TOP..BOTTOMRIGHT), the 8
+leaves' CENTERs are 1/16..15/16 of the burned part. Puff i catches at
+ti = 0.3*(|p-0.5|*2)^(1/0.7) (when the front reaches it), size 30*sc*(grow)*
+(1+0.6*min(1,age)), rolls out d*11*(1-e^(-2.5 age)) (alternate up/down, the
+middle two less), rotates; smoke after 0.25 s, drifting up. sc: 0.5/0.8 for
+the two nearest the crest. rGlow and rBody (spread-masked) stay. cast_flame's
+top/bottom rows now fade to 0 too (were up to 54/255: a faint edge line).
+Unverified in game: Frames anchored to a texture's TOP/BOTTOM points (the
+halving), Texture:SetRotation on these.
 
 RELEASED Dec 15 ~18:25 (user 18:10 "love billowy. go ahead"): Hub 1.50.5
 (art), Frames 1.19.7, branch claude/cast-interrupt (merged; stale).
@@ -6105,3 +6124,4 @@ changes).
 - Hub 1.50.3, Frames 1.19.5 (Dec 15 ~17:58, Claude, user "yep, B"): billowing two-layer smoke behind the cast flame, taller and uneven. 149/149. Installed.
 - Hub 1.50.4, Frames 1.19.6 (Dec 15 ~18:08, Claude, user "see the line?"): the cast smoke runs on past the flame's head and fades in wisps; no seam. 149/149. Installed.
 - Hub 1.50.5, Frames 1.19.7 (Dec 15 ~18:25, Claude, user "love billowy. go ahead"): an interrupted cast bursts into billowy red flame spreading from the middle of the burned part, then glooms away; no line down the flame. 149/149. Installed.
+- Hub 1.50.6, Frames 1.19.8 (Dec 15 ~18:40, Claude, user "perfect. go ahead", B): the interrupt's red billows are round puffs rolling out past the strip, leaving smoke; no box edges. 149/149. Installed.
