@@ -7,7 +7,11 @@
 -- the Hub (Map & Waypoints), or the Aether minimap button's shortcuts.
 
 local ROWS = 8            -- results shown
-local TRIP_CHECK = 12     -- the nearest this many get the Ledger's trip time
+-- A trip from AetherLedger is a whole route plan (flights, zone exits, every
+-- boat): the shown rows get theirs one a frame after the list is up, and
+-- keep them until you move (user Dec 16 06:22: "significant lag when
+-- searching"; 12 plans at once on every pause in typing).
+local TRIP_STALE_YARDS = 30
 local WIN_W = 470
 local ROW_H = 52
 
@@ -102,12 +106,48 @@ local function Minutes(sec) return math.max(1, math.floor(sec / 60 + 0.5)) end
 -- the trip, in a few words: "Walk ~1 min", "Fly to Astranaar ~8 min"
 local function TripText(r)
     if r.trip then return r.words .. "  ~" .. Minutes(r.trip) .. " min", r.words == "Walk" end
+    if not r.tried and AetherLedger_Travel and AetherLedger_Travel.Trip then
+        return r.dist and string.format("~%d yards away...", math.floor(r.dist + 0.5)) or "Working out the trip...", true
+    end
     if r.dist then return string.format("~%d yards away", math.floor(r.dist + 0.5)), true end
     return "Another continent", false
 end
 
 -- ---------- the search ----------
 local results, total = {}, 0
+local tripCache = setmetatable({}, { __mode = "k" })     -- npc -> { sec, words, x, y, inst }
+local pending = {}                                        -- shown results still waiting for a trip
+local flights                                             -- known flights, fetched once a search
+local here                                                -- where you were for this search
+
+local function CachedTrip(r)
+    local c = tripCache[r.npc]
+    if c and here and c.inst == here.inst and math.abs(c.x - here.x) + math.abs(c.y - here.y) < TRIP_STALE_YARDS then
+        r.trip, r.words, r.tried = c.sec, c.words, true
+        return true
+    end
+end
+
+-- One result's trip, from AetherLedger (nil when it can't plan one).
+local function WorkOutTrip(r)
+    r.tried = true
+    local T = AetherLedger_Travel
+    if not (T and T.Trip) then return end
+    local ok, sec, words = pcall(T.Trip, nil, { map = r.map, x = r.npc.x, y = r.npc.y }, r.npc.name, flights)
+    if ok and sec then
+        r.trip, r.words = sec, words
+        if here then tripCache[r.npc] = { sec = sec, words = words, x = here.x, y = here.y, inst = here.inst } end
+    end
+end
+
+-- nearest first: by the trip where there is one, else straight-line yards
+local function ByTrip(a, b)
+    if (a.trip ~= nil) ~= (b.trip ~= nil) then return a.trip ~= nil end
+    if a.trip and a.trip ~= b.trip then return a.trip < b.trip end
+    if (a.dist ~= nil) ~= (b.dist ~= nil) then return a.dist ~= nil end
+    if a.dist and a.dist ~= b.dist then return a.dist < b.dist end
+    return Lower(a.npc.name) < Lower(b.npc.name)
+end
 
 local function Search()
     for i = #results, 1, -1 do results[i] = nil end
@@ -116,7 +156,13 @@ local function Search()
     if not api or not api.ForEachFindable then return end
     local q = Lower(query):gsub("^%s+", ""):gsub("%s+$", "")
     if q == "" and not chip then return end
-    local here = PlayerWorld()
+    here = PlayerWorld()
+    local T = AetherLedger_Travel
+    flights = nil
+    if T and T.Flights then
+        local ok, fl = pcall(T.Flights)
+        if ok then flights = fl end
+    end
     local best = {}                       -- one entry per NPC: its nearest copy
     api.ForEachFindable(function(npc, mapID)
         local keys = api.KeysOf(npc)
@@ -141,23 +187,14 @@ local function Search()
         if a.dist and a.dist ~= b.dist then return a.dist < b.dist end
         return Lower(a.npc.name) < Lower(b.npc.name)
     end)
-    -- the nearest few: the trip AetherLedger would plan, and nearest by that
-    local T = AetherLedger_Travel
-    for i = 1, math.min(TRIP_CHECK, #list) do
+    -- the nearest few show at once; their trips come one a frame (TripTick)
+    for i = #pending, 1, -1 do pending[i] = nil end
+    for i = 1, math.min(ROWS, #list) do
         local r = list[i]
-        if T and T.Trip then
-            local ok, sec, words = pcall(T.Trip, nil, { map = r.map, x = r.npc.x, y = r.npc.y }, r.npc.name)
-            if ok and sec then r.trip, r.words = sec, words end
-        end
         results[i] = r
+        if not CachedTrip(r) then pending[#pending + 1] = r end
     end
-    table.sort(results, function(a, b)
-        if (a.trip ~= nil) ~= (b.trip ~= nil) then return a.trip ~= nil end
-        if a.trip and a.trip ~= b.trip then return a.trip < b.trip end
-        if (a.dist ~= nil) ~= (b.dist ~= nil) then return a.dist ~= nil end
-        return (a.dist or 0) < (b.dist or 0)
-    end)
-    for i = ROWS + 1, #results do results[i] = nil end
+    table.sort(results, ByTrip)
 end
 
 -- ---------- the window ----------
@@ -173,9 +210,8 @@ local function ShowOnMap(r)
     end
 end
 
-local function Refresh()
+local function Fill()
     if not win then return end
-    Search()
     local api = API()
     for i, row in ipairs(win.rows) do
         local r = results[i]
@@ -211,6 +247,21 @@ local function Refresh()
         if AetherHub_ChoiceGlow then AetherHub_ChoiceGlow(b, on, true)
         elseif on then b:LockHighlight() else b:UnlockHighlight() end
     end
+end
+
+local function Refresh()
+    if not win then return end
+    Search()
+    Fill()
+end
+
+-- One waiting trip a frame; when the last comes in, nearest-by-trip order.
+local function TripTick()
+    local r = table.remove(pending, 1)
+    if not r then return end
+    WorkOutTrip(r)
+    if #pending == 0 then table.sort(results, ByTrip) end
+    Fill()
 end
 
 local function Build()
@@ -269,7 +320,7 @@ local function Build()
     box:SetScript("OnTextChanged", function(self)
         query = self:GetText() or ""
         hint:SetShown(query == "")
-        win.dirty = 0.15                      -- search when you pause typing
+        win.dirty = 0.25                      -- search when you pause typing
     end)
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -359,6 +410,8 @@ local function Build()
         if self.dirty then
             self.dirty = self.dirty - dt
             if self.dirty <= 0 then self.dirty = nil; Refresh() end
+        elseif #pending > 0 then
+            TripTick()
         end
     end)
     win:SetScript("OnShow", function() Refresh() end)
@@ -381,6 +434,8 @@ end
 
 AetherPathfinder_FindTest = {      -- for tests
     Search = function() Search(); return results, total end,
+    Trips = function() while #pending > 0 do TripTick() end return results end,
+    Pending = function() return #pending end,
     SetQuery = function(q) query = q or "" end,
     SetChip = function(label)
         chip = nil

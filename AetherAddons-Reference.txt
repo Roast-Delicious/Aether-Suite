@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (06:40)
+Last updated: December 16, 2026 (06:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -480,7 +480,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     Stable master, Flight master, Innkeeper, Mailbox, Repair, Bank,
     Auction house, Ammo, General goods. The 8 nearest show, with where
     they are and the trip AetherLedger would plan ("Walk ~1 min", "Fly
-    to Astranaar ~8 min"); others on another continent come last.
+    to Astranaar ~8 min"); others on another continent come last. The
+    list shows at once by distance; the trips fill in a moment later.
     Directions starts the trip and closes the window; Show on map opens
     their map. Open it with the Find button beside NPCs on the world
     map, /pfm find (or /pfm find stable), the top of the NPCs menu, the Find an
