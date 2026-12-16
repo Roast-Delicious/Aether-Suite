@@ -307,7 +307,7 @@ PlayerModel previews a page (FitCamera "pet", then SetAnimation; again on
 OnModelLoaded), < > pages (the mock showed a scrolling grid: pages keep it
 to 9 live models). Click: Pose.Set + the pet frame plays it. UNIT_PET
 reloads it. Opens from /af portraits pose (no other words) and the Hub's
-Unit Frames page, Your pet band (hunters, warlocks). Unverified in game:
+Your Character page, Your pet band (hunters, warlocks). Unverified in game:
 how 9 PlayerModels of the pet look and perform; the gold ring (cast_head)
 behind the pick.
 
@@ -6313,3 +6313,4 @@ changes).
 - Frames 1.19.10 (Dec 16 ~07:25, Claude, user "create the command"): /af portraits pose next|prev|<id>|off. 152/152. Installed.
 - Frames 1.20.0, Hub 1.50.10 (Dec 16 ~07:45, Claude, user "go with B"): Pet Portrait Pose window, poses kept per pet. 152/152. Installed.
 - Ledger 1.27.13 (Dec 16 ~07:55, Claude, user "exit marker is missing"): a step waypoint you ask directions to stays. 152/152. Installed.
+- Docs (Dec 16 ~08:10, Claude): the pose window's Hub button is on Your Character (Your pet), not Unit Frames. Installed.
