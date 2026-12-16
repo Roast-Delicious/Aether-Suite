@@ -158,6 +158,12 @@ Dec 15: 146/146 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 16 04:40, Claude -> Pilot: Pathfinder 1.21.0 adds directions to an
+  NPC (map clicks, Find an NPC window; see "Where things stand"). Its new
+  file AetherPathfinder_Find.lua only uses AetherPathfinder_API, which grew
+  ForEachFindable, MainCategory, KeysOf, CategoryWords, MakeIcon, PaintIcon,
+  GoTo, MarkAt, CanDirect, Button (and _PinClick/_PinTooltip for tests).
+  Branch claude/npc-directions merged.
 - Dec 16 03:35, Claude -> Pilot: cast strip follow-ups shipped (Frames
   1.19.9): the smoke runs past the far end, a finished cast's smoke rolls
   off as puffs on its own frame (s.roll), the flares taper before the head;
@@ -274,11 +280,34 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~03:35, Hub 1.50.8, Frames 1.19.9)
+## Where things stand (Dec 16 ~04:40, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.0)
 
-Installed = main: Hub 1.50.8, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.0,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
-1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+
+RELEASED Dec 16 ~04:40 (user 04:01 "A and B. go ahead"): Pathfinder 1.21.0,
+Hub 1.50.9, branch claude/npc-directions (merged; stale). Directions to an
+NPC, A and B of mock/npc_directions.py. (A) World map pins (GetPin: pin.world,
+RegisterForClicks left+right, OnClick -> NPCGo.PinClick): left = NPCGo.Go ->
+AetherLedger_Travel.Start({ name = "Name (Title)", map = mapFrame:GetMapID(),
+x, y }) (npc.x/y are already on the shown map, moved copies included); right =
+NPCGo.Mark -> AetherCoords_API.AddWaypoint; a pile (members > 1) opens a
+MenuUtil list to pick from. No Ledger: a click adds the waypoint. Tooltips end
+with NPCGo.Hint (world pins only, not the minimap). NPCGo is declared before
+ShowPinTooltip (it was below it once: every hover errored; the test caught
+it). (B) AetherPathfinder_Find.lua (new file, in the toc): the Find an NPC
+window, AetherPathfinder_Find(words). API.ForEachFindable walks AllMapIDs +
+mailbox maps with ForEachNPC(map, fn, { find = true }) (no fishing spots,
+mailboxes even when not shown). Matching: name, title, type label, type
+words both ways ("arrows" finds bowyers). Chips = type sets (CHIPS). Sort:
+straight-line yards on the same continent, then AetherLedger_Travel.Trip for
+the nearest 12 and re-sort by trip time; 8 rows. MainCategory(npc, any) so
+types hidden on the map still count. Entry points: /pfm find [words], top of
+the NPCs menu, Hub Map & Waypoints button, minimap button shortcuts.
+tools/pathfinder_find_test.py loads the whole addon on the mock world (load
+it with its name: f("AetherPathfinder", {})). Unverified in game: the menu
+from a pile click (MenuUtil on a map pin), OpenWorldMap(map) for Show on map.
 
 RELEASED Dec 16 ~03:35 (user 03:17 "go"): Hub 1.50.8, Frames 1.19.9, branch
 claude/cast-end (merged; stale). (1) Cast end ("Proposed" of
@@ -6180,3 +6209,4 @@ changes).
 - Hub 1.50.6, Frames 1.19.8 (Dec 15 ~18:40, Claude, user "perfect. go ahead", B): the interrupt's red billows are round puffs rolling out past the strip, leaving smoke; no box edges. 149/149. Installed.
 - Hub 1.50.7 (Dec 15 ~18:45, Claude, user "remove leftovers but let's keep the quality"): 6 unused images removed, 1 moved to tools; armor flame art kept at full quality. 149/149. Installed.
 - Hub 1.50.8, Frames 1.19.9 (Dec 16 ~03:35, Claude, user "go"): cast smoke runs past the end and rolls off as puffs when a cast finishes; no line behind the fireball; drag Hub pages to scroll. 150/150. Installed.
+- Pathfinder 1.21.0, Hub 1.50.9 (Dec 16 ~04:40, Claude, user "A and B. go ahead"): directions to an NPC: click its icon on the world map, or Find an NPC (/pfm find). 151/151. Installed.

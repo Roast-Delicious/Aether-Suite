@@ -804,6 +804,11 @@ BUILDERS.Map = function(p)
     AddBand(p, "NPCs on your maps", "AetherPathfinder")
     if Need(p, "AetherPathfinder") then
         local api = AetherPathfinder_API
+        -- Find an NPC (Dec 16): search by name or job, nearest first, with directions
+        AddButtons(p, {
+            { "Find an NPC...", function() if AetherPathfinder_Find then AetherPathfinder_Find() end end,
+              "Search every NPC on your maps by name or job (\"stable\", \"Jen'shan\", \"arrows\"), nearest first, and get directions there. Also: /pfm find, or click an NPC's icon on the world map." },
+        })
         local function get(key) return api and api.Shown and api.Shown(key) end
         local function set(key, v) if api and api.SetShown then api.SetShown(key, v); api.Refresh() end end
         local items = {}

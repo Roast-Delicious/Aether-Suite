@@ -916,12 +916,13 @@ local function ResolveKey(npc, key)
     return key
 end
 
-local function MainCategory(npc)
+-- any: whether or not that type is shown on the map (Find an NPC)
+local function MainCategory(npc, any)
     local best
     for stored in pairs(npc.cats) do
         local key = ResolveKey(npc, stored)
         local cat = key and CATEGORY_BY_KEY[key]
-        if cat and Shown(key) and (not best or cat.order < best.order) then
+        if cat and (any or Shown(key)) and (not best or cat.order < best.order) then
             best = cat
         end
     end
@@ -929,6 +930,7 @@ local function MainCategory(npc)
 end
 
 local ShowPileTooltip   -- set below (MOVE ASIDE): a pile lists the NPCs in it
+local NPCGo = {}        -- DIRECTIONS TO AN NPC, below (the tooltips use it)
 
 local function ShowPinTooltip(pin)
     if pin.members and #pin.members > 1 and ShowPileTooltip then return ShowPileTooltip(pin) end
@@ -964,7 +966,73 @@ local function ShowPinTooltip(pin)
     elseif npc.seed then
         GameTooltip:AddLine("Built-in location (QuestieDB)", 0.45, 0.6, 0.75)
     end
+    if pin.world then NPCGo.Hint(false) end
     GameTooltip:Show()
+end
+
+-- ==========================================
+-- DIRECTIONS TO AN NPC (user Dec 16 03:54, A and B of mock/npc_directions.py)
+-- ==========================================
+-- Click an NPC's icon on the world map (or Directions in Find an NPC) and
+-- AetherLedger plans the trip there, boats and flights included; right-click
+-- adds an AetherCoords waypoint. Without AetherLedger, a click adds the
+-- waypoint. mapID: the map npc.x / npc.y are on.
+function NPCGo.CanDirect() return AetherLedger_Travel and AetherLedger_Travel.Start and true or false end
+function NPCGo.CanMark() return AetherCoords_API and AetherCoords_API.AddWaypoint and true or false end
+function NPCGo.Note(npc) return (npc.name or "?") .. ((npc.sub and npc.sub ~= "") and (" (" .. npc.sub .. ")") or "") end
+function NPCGo.Mark(npc, mapID)
+    if not (npc and mapID and npc.x and NPCGo.CanMark()) then return false end
+    AetherCoords_API.AddWaypoint(mapID, npc.x, npc.y, NPCGo.Note(npc), npc.name)
+    return true
+end
+function NPCGo.Go(npc, mapID)
+    if not (npc and mapID and npc.x) then return false end
+    if NPCGo.CanDirect() then
+        AetherLedger_Travel.Start({ name = NPCGo.Note(npc), map = mapID, x = npc.x, y = npc.y })
+        return true
+    end
+    if NPCGo.Mark(npc, mapID) then
+        print("|cff4da6ffAetherPathfinder:|r waypoint added at " .. (npc.name or "?") .. " (directions need AetherLedger).")
+        return true
+    end
+    return false
+end
+-- the tooltip's last lines on a world map icon
+function NPCGo.Hint(pile)
+    if not (NPCGo.CanDirect() or NPCGo.CanMark()) then return end
+    if pile then
+        GameTooltip:AddLine(NPCGo.CanDirect() and "Click: pick who to go to" or "Click: pick a waypoint", 0.47, 0.86, 0.47)
+        return
+    end
+    if NPCGo.CanDirect() then GameTooltip:AddLine("Click: directions here", 0.47, 0.86, 0.47) end
+    if NPCGo.CanMark() then GameTooltip:AddLine((NPCGo.CanDirect() and "Right-click" or "Click") .. ": add a waypoint", 0.47, 0.75, 1) end
+end
+
+-- A click on a world map icon. One NPC: directions (left) or a waypoint
+-- (right). A pile: a list of who's in it, to pick from.
+function NPCGo.PinClick(pin, button)
+    local mapID = mapFrame and mapFrame.GetMapID and mapFrame:GetMapID()
+    if not mapID then return end
+    local waypoint = (button == "RightButton") or not NPCGo.CanDirect()
+    local act = waypoint and NPCGo.Mark or NPCGo.Go
+    local list = pin.members
+    if list and #list > 1 then
+        if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+        GameTooltip:Hide()
+        MenuUtil.CreateContextMenu(pin, function(_, root)
+            root:CreateTitle(waypoint and "Add a waypoint at..." or "Directions to...")
+            for _, it in ipairs(list) do
+                local npc = it.npc
+                local label = (npc.name or "?") .. ((npc.sub and npc.sub ~= "") and ("  |cff999999" .. npc.sub .. "|r") or "")
+                root:CreateButton(label, function() act(npc, mapID) end)
+            end
+        end)
+        return
+    end
+    if pin.npc then
+        GameTooltip:Hide()
+        act(pin.npc, mapID)
+    end
 end
 
 -- Makes a texture round by masking it with a circle the same size.
@@ -1298,6 +1366,9 @@ local function GetPin(i)
     local pin = pins[i]
     if pin then return pin end
     pin = MakePin(canvas)
+    pin.world = true
+    pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    pin:SetScript("OnClick", function(self, button) NPCGo.PinClick(self, button) end)
     pins[i] = pin
     return pin
 end
@@ -1570,7 +1641,9 @@ end
 -- Calls fn(npc) for every NPC to show on a map: learned ones, then built-in
 -- ones you haven't met yet (a learned NPC replaces its built-in copy).
 -- Both only for your faction (or both factions), unless the other faction is on.
-local function ForEachNPC(mapID, fn)
+-- opts.find (Find an NPC): no fishing spots, and mailboxes whether or not
+-- they're shown on the map.
+local function ForEachNPC(mapID, fn, opts)
     local learned = db and mapID and db.npcs[mapID]
     if learned then
         local mine = MyFactionCode()
@@ -1593,7 +1666,7 @@ local function ForEachNPC(mapID, fn)
             end
         end
     end
-    ForEachFishingSpot(mapID, fn)
+    if not (opts and opts.find) then ForEachFishingSpot(mapID, fn) end
     local extra = db and db.useSeed and mapID and EXTRA_NPCS[mapID]
     if extra then
         local mine = MyFactionCode()
@@ -1614,7 +1687,7 @@ local function ForEachNPC(mapID, fn)
         end
     end
     -- Mailboxes: built-in ones (your faction's unless the other faction is on), then learned ones.
-    if db and mapID and Shown("mail") then
+    if db and mapID and (Shown("mail") or (opts and opts.find)) then
         local builtIn = db.useSeed and AetherPathfinder_Mailboxes and AetherPathfinder_Mailboxes[mapID]
         if builtIn then
             local mine = MyFactionCode()
@@ -2040,6 +2113,7 @@ ShowPileTooltip = function(pin)
         local c = list[1].cat.text or list[1].cat.color
         GameTooltip:AddLine(LabelFor(list[1].cat) .. " (" .. #list .. ")", c[1], c[2], c[3])
         for _, it in ipairs(list) do GameTooltip:AddLine(it.npc.name or "?", 1, 1, 1) end
+        if pin.world then NPCGo.Hint(true) end
         GameTooltip:Show()
         return
     end
@@ -2050,6 +2124,7 @@ ShowPileTooltip = function(pin)
         local c = it.cat.text or it.cat.color
         GameTooltip:AddDoubleLine(name, LabelFor(it.cat), 1, 1, 1, c[1], c[2], c[3])
     end
+    if pin.world then NPCGo.Hint(true) end
     GameTooltip:Show()
 end
 
@@ -2080,6 +2155,10 @@ end
 local function OpenFilterMenu(owner)
     if not db then return end
     MenuUtil.CreateContextMenu(owner, function(_, root)
+        if AetherPathfinder_Find then
+            root:CreateButton("|cffffb000Find an NPC...|r", function() AetherPathfinder_Find() end)
+            root:CreateDivider()
+        end
         root:CreateTitle("Show on Map")
         local classMenu = root:CreateButton("Class: " .. ClassChoiceText())
         classMenu:CreateRadio("Auto (your character's class)",
@@ -2550,7 +2629,11 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
     local prefix = "|cff4da6ffAetherPathfinder:|r "
     if not db then return end
 
-    if command == "stats" then
+    if command == "find" then
+        -- /pfm find [words]: the Find an NPC window (AetherPathfinder_Find.lua)
+        if AetherPathfinder_Find then AetherPathfinder_Find(msg:match("^%S+%s+(.+)$")) end
+        return
+    elseif command == "stats" then
         local maps, total = 0, 0
         for _, list in pairs(db.npcs) do
             maps = maps + 1
@@ -2701,6 +2784,44 @@ AetherPathfinder_API = {
     Refresh        = function() pinsDirty = true; rebuildIn = 0 end,
     -- Every NPC shown on a map, including ones learned on its village/zone level.
     ForEachOnMap   = function(mapID, fn) if db then ForEachOnMap(mapID, fn) end end,
+    -- For Find an NPC (AetherPathfinder_Find.lua): every NPC you could go
+    -- to, map by map (your faction; mailboxes too, no fishing spots).
+    ForEachFindable = function(fn)
+        if not db then return end
+        local maps = AllMapIDs()
+        for mapID in pairs(AetherPathfinder_Mailboxes or {}) do maps[mapID] = true end
+        for mapID in pairs(db.mailboxes or {}) do maps[mapID] = true end
+        for mapID in pairs(maps) do
+            ForEachNPC(mapID, function(npc) if npc.x then fn(npc, mapID) end end, { find = true })
+        end
+    end,
+    -- Its main type (a CATEGORIES entry, with the key your class resolves it
+    -- to), every type it has, an icon pin like the map's, and how to go there.
+    MainCategory   = function(npc) return MainCategory(npc, true) end,
+    KeysOf         = function(npc)
+        local keys = {}
+        for stored in pairs(npc.cats or {}) do
+            local k = ResolveKey(npc, stored)
+            if k then keys[k] = true end
+        end
+        return keys
+    end,
+    CategoryWords  = function(key) local c = CATEGORY_BY_KEY[key]; return c and c.words, c and LabelFor(c) end,
+    MakeIcon       = function(parent, npc)
+        local pin = MakePin(parent)
+        pin:SetScript("OnEnter", nil); pin:SetScript("OnLeave", nil)
+        if pin.EnableMouse then pin:EnableMouse(false) end
+        local cat = npc and MainCategory(npc, true)
+        if cat then Paint(pin, cat, npc) end
+        return pin
+    end,
+    PaintIcon      = function(pin, npc) local cat = npc and MainCategory(npc, true); if cat then Paint(pin, cat, npc) end end,
+    GoTo           = function(npc, mapID) return NPCGo.Go(npc, mapID) end,
+    MarkAt         = function(npc, mapID) return NPCGo.Mark(npc, mapID) end,
+    CanDirect      = function() return NPCGo.CanDirect() end,
+    Button         = function(parent, name, small) return AetherButton(parent, name, small) end,
+    _PinClick      = function(pin, button) NPCGo.PinClick(pin, button) end,     -- for tests
+    _PinTooltip    = function(pin) ShowPinTooltip(pin) end,                     -- for tests
 
     -- For AetherLedger's travel directions. Positions are 0 to 1 on mapID.
     -- Flight masters your faction can use, with known = true for paths this character has.
