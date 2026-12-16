@@ -22,6 +22,12 @@
 #                              over its first 30 units, like a comet's tail (user Dec
 #                              15 17:39, B of mock/castbar_origin.py); solid after
 #   cast_mask_startm.tga       the same, mirrored (the target's strip)
+#   cast_mask_fade.tga 128 x 64 mask laid from the head 34 units forward, on a twin
+#                              of each smoke layer: the billowing smoke runs on past the head and
+#                              thins out in wisps of different lengths (user Dec 15
+#                              17:56: the seam where the smoke stopped and a separate
+#                              smaller puff took over)
+#   cast_mask_fadem.tga        the same, mirrored
 #   cast_mask_solid.tga 8 x 8  mask: solid white
 # 1 texel ~ 0.25 UI units across (the strip is ~185 units long, 13 tall).
 import sys, os, struct
@@ -118,6 +124,13 @@ write('cast_glow', np.exp(-(rows(64) / 0.5) ** 2) * np.ones((1, 128)))
 write('cast_mask_ramp', np.tile((np.arange(64) + 0.5)[None, :] / 64, (8, 1)))
 write('cast_mask_rampm', np.tile((np.arange(64)[::-1] + 0.5)[None, :] / 64, (8, 1)))   # mirrored (target)
 write('cast_mask_solid', np.ones((8, 8)))
+n7 = noise(64, 128, 13, 0.06, 0.02)
+tt = (np.arange(128) + 0.5)[None, :] / 128
+reach = 0.45 + 0.55 * n7                                       # each row's wisp ends at its own length
+fade = np.clip(1 - tt / reach, 0, 1) ** 1.3
+fade[:, :2] = 1.0                                              # full at the head, where it meets the smoke behind
+write('cast_mask_fade', fade)
+write('cast_mask_fadem', fade[:, ::-1])
 # start mask: the strip is ~184.4 units long (capW 224 - 12 - 27.6), the mask
 # 13 + 48 = 61 units tall, centered on the strip
 SW, SH, LEN, TALL = 184.4, 61.0, 30.0, 61.0

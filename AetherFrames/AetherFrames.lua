@@ -2147,15 +2147,17 @@ local function CastTick(s, dt)
     Scroll(s.body, t * 0.55, 0, 1)                       -- wisps stream back toward the crest
     -- billowing smoke: two layers drifting apart, rolling up and down out of
     -- step and swelling (user Dec 15 17:52, B of mock/castbar_smoke.py)
-    Scroll(s.smoke1, -t * 0.10, 0, 1)
-    Scroll(s.smoke2, t * 0.06, 0, 1)
+    Scroll(s.smoke1, -t * 0.10, 0, 1); Scroll(s.smoke1a, -t * 0.10, 0, 1)
+    Scroll(s.smoke2, t * 0.06, 0, 1); Scroll(s.smoke2a, t * 0.06, 0, 1)
     local function Billow(tex, bob, swell)
         tex:ClearAllPoints()
         tex:SetPoint("LEFT", s.frame, "LEFT", 0, bob); tex:SetPoint("RIGHT", s.frame, "RIGHT", 0, bob)
         tex:SetHeight(CAST_SMOKE_H * swell)
     end
-    Billow(s.smoke1, 2.2 * math.sin(t * 1.3), 1 + 0.12 * math.sin(t * 0.9))
-    Billow(s.smoke2, 2.2 * math.sin(t * 1.0 + 2.1), 1 + 0.12 * math.sin(t * 1.1 + 1.0))
+    local b1, w1 = 2.2 * math.sin(t * 1.3), 1 + 0.12 * math.sin(t * 0.9)
+    local b2, w2 = 2.2 * math.sin(t * 1.0 + 2.1), 1 + 0.12 * math.sin(t * 1.1 + 1.0)
+    Billow(s.smoke1, b1, w1); Billow(s.smoke1a, b1, w1)
+    Billow(s.smoke2, b2, w2); Billow(s.smoke2a, b2, w2)
     Scroll(s.flares, t * 0.07, 0, 1)
     Scroll(s.glow, 0, 0, 1)
     local flick = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3)
@@ -2216,6 +2218,15 @@ local function MakeCastStrip(f)
     -- the crest end fades in and narrows to a point, like a comet's tail, so
     -- the strip never starts on a hard edge (user Dec 15 17:36 "the line on
     -- the left side of the cast bar is pretty jarring"; B of mock/castbar_origin.py)
+    -- the smoke runs on past the head and thins out in wisps (user Dec 15
+    -- 17:56: a seam where the smoke stopped at the head and a smaller puff took
+    -- over). Each smoke layer has a twin with the same art and scroll, shown
+    -- only in the 34 units ahead of the head and fading out there, so the two
+    -- meet at the head with nothing to see.
+    local ahead = Mask(f.mirror and "cast_mask_fadem" or "cast_mask_fade")
+    ahead:SetPoint("TOP" .. near, fill, "TOP" .. head, 0, 24)
+    ahead:SetPoint("BOTTOM" .. near, fill, "BOTTOM" .. head, 0, -24)
+    ahead:SetWidth(34)
     local tail = Mask(f.mirror and "cast_mask_startm" or "cast_mask_start")
     tail:SetPoint("TOPLEFT", c, "TOPLEFT", 0, 24)
     tail:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 0, -24)
@@ -2246,9 +2257,10 @@ local function MakeCastStrip(f)
     s.smoke1:SetVertexColor(0.02, 0.027, 0.05, 0.85)
     s.smoke2 = Tile("cast_puffs2", "BACKGROUND", 1, CAST_SMOKE_H, nil, { upTo, tail })
     s.smoke2:SetVertexColor(0.02, 0.027, 0.05, 0.7)
-    s.lead = Spot("cast_lead", "BACKGROUND", 2, 34, 30)
-    s.lead:SetPoint(near, fill, head, 0, 0)
-    s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.85)
+    s.smoke1a = Tile("cast_puffs1", "BACKGROUND", 0, CAST_SMOKE_H, nil, { ahead, tail })
+    s.smoke1a:SetVertexColor(0.02, 0.027, 0.05, 0.85)
+    s.smoke2a = Tile("cast_puffs2", "BACKGROUND", 1, CAST_SMOKE_H, nil, { ahead, tail })
+    s.smoke2a:SetVertexColor(0.02, 0.027, 0.05, 0.7)
     -- the flame: a soft glow, the wisps, a hot trail into the head, flares, the head
     s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo, tail })
     s.body = Tile("cast_flame", "ARTWORK", 1, 16, nil, { upTo, tail })

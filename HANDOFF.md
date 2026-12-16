@@ -254,11 +254,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~17:58, Hub 1.50.3, Frames 1.19.5)
+## Where things stand (Dec 15 ~18:08, Hub 1.50.4, Frames 1.19.6)
 
-Installed = main: Hub 1.50.3, Frames 1.19.5, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.4, Frames 1.19.6, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~18:08 (user 17:56 clip, Small Silk Pack: "it's not looking
+right. see the line?"): Hub 1.50.4 (art), Frames 1.19.6, branch
+claude/cast-smoke-seam (merged; stale). The seam: the billowing smoke was cut
+at the head (upTo mask) and a separate smaller cast_lead puff took over in
+front. Now each smoke layer has a twin (smoke1a/smoke2a: same art, scroll,
+bob, swell) masked by cast_mask_fade(m), a 34-unit window from the head
+forward (full at the head, wisps fading out); the lead puff is gone. (A
+single CLAMP-wrapped mask would do it with no twins, but whether Forever's
+masks clamp to the edge outside their rect is unverified, so twins it is.)
 
 RELEASED Dec 15 ~17:58 (user 17:52 "yep, B. Go ahead with build"): Hub 1.50.3
 (art), Frames 1.19.5, branch claude/cast-smoke (merged; stale). User 17:43:
@@ -6072,3 +6082,4 @@ changes).
 - Hub 1.50.1, Macros 1.1.4 (Dec 15 ~17:20, Claude, user "Go ahead with the button fix"): a chosen button stays lit and its lettering glows. 149/149. Installed.
 - Hub 1.50.2, Frames 1.19.4 (Dec 15 ~17:45, Claude, user "I dig B. Go ahead"): the cast strip starts from a thin, fading point instead of a hard edge. 149/149. Installed.
 - Hub 1.50.3, Frames 1.19.5 (Dec 15 ~17:58, Claude, user "yep, B"): billowing two-layer smoke behind the cast flame, taller and uneven. 149/149. Installed.
+- Hub 1.50.4, Frames 1.19.6 (Dec 15 ~18:08, Claude, user "see the line?"): the cast smoke runs on past the flame's head and fades in wisps; no seam. 149/149. Installed.
