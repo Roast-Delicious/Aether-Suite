@@ -254,11 +254,32 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~18:08, Hub 1.50.4, Frames 1.19.6)
+## Where things stand (Dec 15 ~18:25, Hub 1.50.5, Frames 1.19.7)
 
-Installed = main: Hub 1.50.4, Frames 1.19.6, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.5, Frames 1.19.7, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~18:25 (user 18:10 "love billowy. go ahead"): Hub 1.50.5
+(art), Frames 1.19.7, branch claude/cast-interrupt (merged; stale).
+(1) The line down the flame's middle (user 18:05 "do you see the line running
+through the center of the flame"): cast_trail was a narrow gaussian streak
+peaking on the center rows, and cast_flame's wisps dipped in the middle rows.
+Now cast_trail is broad and flat (rows ~136-164) and cast_flame has a soft
+solid core (no dip). (2) Interrupt/failed is "B, billowy" of
+mock/castbar_interrupt2.py: no more plain red fade. Two helper StatusBars
+(s.halfL reverse-filled over fill TOPLEFT..BOTTOM, s.halfR over fill
+TOP..BOTTOMRIGHT) grow 0->1 as (k/0.3)^0.7, so the fronts run out from the
+middle of the burned part without reading the (maybe hidden) progress; mask
+cast_mask_spread (soft ends) is laid between their ends (+-8). Red layers on
+{spread, tail}: rSmoke (BORDER, dark puffs), rGlow (ADD), rBill1/rBill2
+(cast_puffs1/2, 26 tall, bob 2*sin(t*5+ph), swell 1+.15*sin(t*6+ph), scroll
++.35/-.25; deep red and hot orange), rBody (cast_flame), tips rTipL/rTipR
+(cast_head ADD at the fronts, gone by 0.4 s). The casting layers (s.old) fade
+out over 0.25 s. After 0.3 s it glooms over 0.9 s: red -> ember (.25,.03,.02)
+65%, alpha 1-g^1.4; the text fades too. CastBegin puts it all back. Unverified
+in game: anchoring the helper bars to the fill's TOP/BOTTOM (center) points,
+and what the fill does after ClearTimerDuration on a sealed (timer) cast.
 
 RELEASED Dec 15 ~18:08 (user 17:56 clip, Small Silk Pack: "it's not looking
 right. see the line?"): Hub 1.50.4 (art), Frames 1.19.6, branch
@@ -6083,3 +6104,4 @@ changes).
 - Hub 1.50.2, Frames 1.19.4 (Dec 15 ~17:45, Claude, user "I dig B. Go ahead"): the cast strip starts from a thin, fading point instead of a hard edge. 149/149. Installed.
 - Hub 1.50.3, Frames 1.19.5 (Dec 15 ~17:58, Claude, user "yep, B"): billowing two-layer smoke behind the cast flame, taller and uneven. 149/149. Installed.
 - Hub 1.50.4, Frames 1.19.6 (Dec 15 ~18:08, Claude, user "see the line?"): the cast smoke runs on past the flame's head and fades in wisps; no seam. 149/149. Installed.
+- Hub 1.50.5, Frames 1.19.7 (Dec 15 ~18:25, Claude, user "love billowy. go ahead"): an interrupted cast bursts into billowy red flame spreading from the middle of the burned part, then glooms away; no line down the flame. 149/149. Installed.

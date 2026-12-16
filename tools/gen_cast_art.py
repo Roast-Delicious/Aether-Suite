@@ -29,6 +29,8 @@
 #                              smaller puff took over)
 #   cast_mask_fadem.tga        the same, mirrored
 #   cast_mask_solid.tga 8 x 8  mask: solid white
+#   cast_mask_spread.tga 128 x 8 mask: solid with soft ends, laid between the two fronts
+#                              of an interrupt's red flame as it spreads
 # 1 texel ~ 0.25 UI units across (the strip is ~185 units long, 13 tall).
 import sys, os, struct
 import numpy as np
@@ -127,6 +129,9 @@ write('cast_glow', np.exp(-(rows(64) / 0.5) ** 2) * np.ones((1, 128)))
 write('cast_mask_ramp', np.tile((np.arange(64) + 0.5)[None, :] / 64, (8, 1)))
 write('cast_mask_rampm', np.tile((np.arange(64)[::-1] + 0.5)[None, :] / 64, (8, 1)))   # mirrored (target)
 write('cast_mask_solid', np.ones((8, 8)))
+_sx = (np.arange(128) + 0.5) / 128
+_se = np.clip(np.minimum(_sx, 1 - _sx) / 0.12, 0, 1)
+write('cast_mask_spread', np.tile((_se * _se * (3 - 2 * _se))[None, :], (8, 1)))
 n7 = noise(64, 128, 13, 0.06, 0.02)
 tt = (np.arange(128) + 0.5)[None, :] / 128
 reach = 0.45 + 0.55 * n7                                       # each row's wisp ends at its own length
