@@ -2034,6 +2034,7 @@ local CAST_FONT = BadgeFont("AetherFramesCastFont", 10)
 local CAST_TEXT = { 1.00, 0.84, 0.47 }                      -- soft gold
 local castStrips = {}
 AetherFrames_CastStrips = castStrips   -- (tests)
+local CastRedShow
 
 local function CastTint(s, c)
     s.color = c
@@ -2053,6 +2054,19 @@ local function CastTint(s, c)
     else
         s.body:SetVertexColor(r, g, b, 0.85)
     end
+end
+
+-- An interrupt: a red flame spreads both ways from the middle of the burned
+-- part, only as far as the cast got, billowing, then glooms to embers and
+-- smoke (user Dec 15 18:10, "B, billowy" of mock/castbar_interrupt2.py).
+-- CR: spread time, gloom time, and the red going dark.
+local CR = { spread = 0.3, gloom = 0.9, red = CAST_RED, ember = { 0.25, 0.03, 0.02 }, hot = { 1, 0.55, 0.15 } }
+CastRedShow = function(s, on)
+    s.redT = on and 0 or nil
+    if s.halfL then s.halfL:SetValue(0); s.halfR:SetValue(0) end
+    for _, t in ipairs(s.red) do t:SetShown(on) end
+    if not on then for _, t in ipairs(s.old) do t:SetAlpha(1) end end
+    s.oldA = 1
 end
 
 local function CastStop(s)
@@ -2078,6 +2092,7 @@ local function CastBegin(s, channel)
     s.timeFS:SetText("")
     CastTint(s, CastColor(name))
     s.frame:SetAlpha(1)
+    CastRedShow(s, false)
     local bar = s.bar
     CastClearTimer(s)
     if Readable(startMS) and Readable(endMS) and endMS > startMS then
@@ -2112,7 +2127,7 @@ local function CastFinish(s, kind)
         s.timeFS:SetText("")
     else
         if s.mode ~= "times" and s.mode ~= "none" then CastClearTimer(s) end
-        CastTint(s, CAST_RED)
+        CastRedShow(s, true)
         s.nameFS:SetText(kind == "failed" and "Failed" or "Interrupted")
         s.nameFS:SetTextColor(1, 0.35, 0.3)
         s.timeFS:SetText("")
@@ -2163,7 +2178,44 @@ local function CastTick(s, dt)
     local flick = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3)
     local pulse = 0.85 + 0.15 * math.sin(t * 10)
     local flash = 0
-    if s.ending then
+    if s.ending and s.redT then
+        s.endT = s.endT + dt
+        local k = s.endT
+        if k >= CR.spread + CR.gloom then CastStop(s); return end
+        -- the casting flame and smoke fade out fast under the red
+        s.oldA = math.max(0, 1 - k / 0.25)
+        for _, tex in ipairs(s.old) do tex:SetAlpha(s.oldA) end
+        -- the two fronts run out from the middle
+        local frac = math.min(1, (k / CR.spread) ^ 0.7)
+        s.halfL:SetValue(frac); s.halfR:SetValue(frac)
+        -- then it dims toward a dark ember and fades into smoke
+        local g = math.max(0, (k - CR.spread) / CR.gloom)
+        local a = 1 - g ^ 1.4
+        local r1, r2 = CR.red, CR.ember
+        local cr, cg, cb = r1[1] * (1 - 0.65 * g) + r2[1] * 0.65 * g, r1[2] * (1 - 0.65 * g) + r2[2] * 0.65 * g,
+            r1[3] * (1 - 0.65 * g) + r2[3] * 0.65 * g
+        local hk = (1 - g) * 0.7
+        s.rSmoke:SetAlpha(math.min(1, k / 0.2) * (1 - g * g))
+        s.rGlow:SetVertexColor(cr, cg, cb, 0.55 * a)
+        s.rBill1:SetVertexColor(cr, cg, cb, 0.8 * a)
+        s.rBill2:SetVertexColor(cr + (CR.hot[1] - cr) * hk, cg + (CR.hot[2] - cg) * hk, cb + (CR.hot[3] - cb) * hk, 0.7 * a)
+        local lk = 0.3 * (1 - g)
+        s.rBody:SetVertexColor(cr + (1 - cr) * lk, cg + (1 - cg) * lk, cb + (1 - cb) * lk, a)
+        local tip = math.max(0, 1 - math.max(0, k - CR.spread) / 0.1)
+        s.rTipL:SetAlpha(1.1 * tip > 1 and 1 or 1.1 * tip); s.rTipR:SetAlpha(1.1 * tip > 1 and 1 or 1.1 * tip)
+        s.nameFS:SetAlpha(math.max(0, 1 - g ^ 2))
+        -- the billows roll and swell
+        Scroll(s.rSmoke, -t * 0.10, 0, 1); Scroll(s.rBody, t * 0.55, 0, 1); Scroll(s.rGlow, 0, 0, 1)
+        Scroll(s.rBill1, t * 0.35, 0, 1); Scroll(s.rBill2, -t * 0.25, 0, 1)
+        local function Roll(tex, ph)
+            tex:ClearAllPoints()
+            local bob = 2 * math.sin(t * 5 + ph)
+            tex:SetPoint("LEFT", s.frame, "LEFT", 0, bob); tex:SetPoint("RIGHT", s.frame, "RIGHT", 0, bob)
+            tex:SetHeight(26 * (1 + 0.15 * math.sin(t * 6 + ph)))
+        end
+        Roll(s.rBill1, 0); Roll(s.rBill2, 1.7)
+        return
+    elseif s.ending then
         s.endT = s.endT + dt
         local len = s.ending == "done" and 0.45 or 0.8
         if s.ending == "done" then flash = math.max(0, 1 - s.endT / 0.25) end
@@ -2179,6 +2231,7 @@ local function CastTick(s, dt)
         -- the time left may be hidden; a hidden number can still be shown
         if not pcall(function() s.timeFS:SetFormattedText("%.1f", s.dur:GetRemainingDuration()) end) then s.timeFS:SetText("") end
     end
+    s.nameFS:SetAlpha(1)
     s.flares:SetAlpha(flick)
     s.glow:SetAlpha(math.min(1, 0.45 * pulse + 0.5 * flash))
     s.halo:SetAlpha(math.min(1, 0.55 * pulse + 0.45 * flash))
@@ -2271,6 +2324,40 @@ local function MakeCastStrip(f)
     s.halo:SetPoint("CENTER", fill, head, 0, 0)
     s.hot = Spot("cast_head", "ARTWORK", 5, 15, 13, "ADD")
     s.hot:SetPoint("CENTER", fill, head, 0, 0)
+    s.old = { s.smoke1, s.smoke2, s.smoke1a, s.smoke2a, s.glow, s.body, s.trail, s.flares, s.halo, s.hot }
+    -- the interrupt's red flame. Two helper bars grow out from the middle of
+    -- the burned part (one each way), so the fronts follow the cast's real
+    -- progress without reading it (the time can be hidden in combat); a soft
+    -- mask laid between their ends shows the red only inside the spread.
+    local function Half(a1, p1, a2, p2, rev)
+        local hb = CreateFrame("StatusBar", nil, c)
+        hb:SetPoint(a1, fill, p1, 0, 0); hb:SetPoint(a2, fill, p2, 0, 0)
+        hb:SetStatusBarTexture(ART .. "cast_mask_solid")
+        hb:SetMinMaxValues(0, 1); hb:SetValue(0)
+        if rev and hb.SetReverseFill then hb:SetReverseFill(true) end
+        if hb.EnableMouse then hb:EnableMouse(false) end
+        local ft = hb:GetStatusBarTexture(); ft:SetAlpha(0)
+        return hb, ft
+    end
+    local fL, fR
+    s.halfL, fL = Half("TOPLEFT", "TOPLEFT", "BOTTOMRIGHT", "BOTTOM", true)    -- middle -> crest end
+    s.halfR, fR = Half("TOPLEFT", "TOP", "BOTTOMRIGHT", "BOTTOMRIGHT")         -- middle -> head
+    local spread = Mask("cast_mask_spread")
+    spread:SetPoint("TOPLEFT", fL, "TOPLEFT", -8, 24)
+    spread:SetPoint("BOTTOMRIGHT", fR, "BOTTOMRIGHT", 8, -24)
+    s.rSmoke = Tile("cast_puffs1", "BORDER", 0, CAST_SMOKE_H, nil, { spread, tail })
+    s.rSmoke:SetVertexColor(0.02, 0.02, 0.03, 0.85)
+    s.rGlow = Tile("cast_glow", "OVERLAY", -8, 26, "ADD", { spread, tail })
+    s.rBill1 = Tile("cast_puffs1", "OVERLAY", -7, 26, nil, { spread, tail })
+    s.rBill2 = Tile("cast_puffs2", "OVERLAY", -6, 26, nil, { spread, tail })
+    s.rBody = Tile("cast_flame", "OVERLAY", -5, 16, nil, { spread, tail })
+    s.rTipL = Spot("cast_head", "OVERLAY", -4, 18, 14, "ADD")
+    s.rTipL:SetPoint("CENTER", fL, "LEFT", 0, 0)
+    s.rTipR = Spot("cast_head", "OVERLAY", -4, 18, 14, "ADD")
+    s.rTipR:SetPoint("CENTER", fR, "RIGHT", 0, 0)
+    s.rTipL:SetVertexColor(1, 0.5, 0.3); s.rTipR:SetVertexColor(1, 0.5, 0.3)
+    s.red = { s.rSmoke, s.rGlow, s.rBill1, s.rBill2, s.rBody, s.rTipL, s.rTipR }
+    s.oldA = 1
     -- the spell's name over the crest end and the time left over the far end,
     -- in a thin line just above the flame, so the letters never cover it
     -- (user Dec 15 16:32 "with the white letters, the cast bar is hard to
@@ -2282,6 +2369,7 @@ local function MakeCastStrip(f)
     s.timeFS:SetFontObject(CAST_FONT)
     s.timeFS:SetPoint("BOTTOM" .. far, c, "TOP" .. far, f.mirror and 4 or -4, 1.5)
     CastTint(s, SCHOOL_COLOR.physical)
+    CastRedShow(s, false)
     c:SetScript("OnUpdate", function(_, dt) CastTick(s, dt) end)
     c:Hide()
     castStrips[f.unit] = s

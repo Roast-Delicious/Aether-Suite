@@ -29,6 +29,8 @@
 #                              smaller puff took over)
 #   cast_mask_fadem.tga        the same, mirrored
 #   cast_mask_solid.tga 8 x 8  mask: solid white
+#   cast_mask_spread.tga 128 x 8 mask: solid with soft ends, laid between the two fronts
+#                              of an interrupt's red flame as it spreads
 # 1 texel ~ 0.25 UI units across (the strip is ~185 units long, 13 tall).
 import sys, os, struct
 import numpy as np
@@ -63,7 +65,9 @@ wav = 0.10 * np.sin(x * 2) + 0.06 * np.sin(x * 5 + 1.3)       # wraps: whole cyc
 y = rows(H) - wav
 w = 0.62 * (0.6 + 0.8 * n2)
 prof = np.exp(-np.abs(y / w) ** 4) * (0.55 + 0.45 * n2)
-write('cast_flame', prof * np.clip(0.25 + n * 2.0 - 0.5, 0, 1) * 1.2)   # broken up into wisps
+wisps = prof * np.clip(0.25 + n * 2.0 - 0.5, 0, 1) * 1.2       # broken up into wisps
+core = np.exp(-np.abs(rows(H) / 0.5) ** 3) * 0.55                # a soft solid core, so no dark seam or bright stripe runs along the middle
+write('cast_flame', np.clip(np.maximum(wisps, core * (0.75 + 0.25 * n2)), 0, 1))   # (user Dec 15 18:08: "the line running through the center")
 
 # smoke backdrop: torn edges
 n3 = noise(H, W, 4, 0.06, 0.02); n4 = noise(H, W, 5, 0.03, 0.012)
@@ -115,7 +119,8 @@ write('cast_head', np.exp(-(r / 0.45) ** 2) * (r < 1))
 
 # trail: soft band, ramping up to the right
 t = (np.arange(128) + 0.5)[None, :] / 128
-write('cast_trail', (t ** 1.6) * np.exp(-(rows(32) / 0.55) ** 2))
+nt = noise(32, 128, 17, 0.12, 0.05)
+write('cast_trail', (t ** 1.6) * np.exp(-np.abs(rows(32) / 0.8) ** 4) * (0.45 + 0.35 * nt))   # broad and soft: no bright line down the middle
 
 # glow: blurred band
 write('cast_glow', np.exp(-(rows(64) / 0.5) ** 2) * np.ones((1, 128)))
@@ -124,6 +129,9 @@ write('cast_glow', np.exp(-(rows(64) / 0.5) ** 2) * np.ones((1, 128)))
 write('cast_mask_ramp', np.tile((np.arange(64) + 0.5)[None, :] / 64, (8, 1)))
 write('cast_mask_rampm', np.tile((np.arange(64)[::-1] + 0.5)[None, :] / 64, (8, 1)))   # mirrored (target)
 write('cast_mask_solid', np.ones((8, 8)))
+_sx = (np.arange(128) + 0.5) / 128
+_se = np.clip(np.minimum(_sx, 1 - _sx) / 0.12, 0, 1)
+write('cast_mask_spread', np.tile((_se * _se * (3 - 2 * _se))[None, :], (8, 1)))
 n7 = noise(64, 128, 13, 0.06, 0.02)
 tt = (np.arange(128) + 0.5)[None, :] / 128
 reach = 0.45 + 0.55 * n7                                       # each row's wisp ends at its own length
