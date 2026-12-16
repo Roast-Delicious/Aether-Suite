@@ -86,7 +86,7 @@ check(E('AetherPathfinder_API ~= nil and AetherPathfinder_API.ForEachFindable ~=
 # ---------- B: Find an NPC ----------
 def search(q, chip=None):
     L.execute('AetherPathfinder_FindTest.SetQuery(%r); AetherPathfinder_FindTest.SetChip(%s)' % (q, repr(chip) if chip else 'nil'))
-    L.execute('RES, TOT = AetherPathfinder_FindTest.Search()')
+    L.execute('RES, TOT = AetherPathfinder_FindTest.Search(); AetherPathfinder_FindTest.Trips()')
     n = E('#RES')
     return [E('RES[%d].npc.name' % (i + 1)) for i in range(n)], E('TOT')
 names, tot = search("stable")
@@ -110,7 +110,21 @@ names, tot = search("")
 check(names == [] and tot == 0, "nothing typed, no type picked: no list")
 
 # the window
-L.execute('AetherPathfinder_Find("stable"); AetherPathfinder_FindTest.Refresh()')   # (the mock's Show doesn't run OnShow)
+# the lag (user Dec 16 06:22): no trip plans while searching; one a frame after
+L.execute('NT = 0; NF = 0; T0 = AetherLedger_Travel.Trip; AetherLedger_Travel.Trip = function(...) NT = NT + 1; return T0(...) end')
+L.execute('AetherLedger_Travel.Flights = function() NF = NF + 1; return { "known" } end')
+L.execute('PLAYER.x = PLAYER.x + 0.05; AetherPathfinder_FindTest.SetQuery("hunter"); AetherPathfinder_FindTest.SetChip(nil); RES = AetherPathfinder_FindTest.Search()')
+check(E('NT') == 0 and E('NF') == 1, "searching plans no trips (and looks up your flights once)")
+check(E('AetherPathfinder_FindTest.Pending()') == 2, "the shown results wait for theirs")
+L.execute('TICK = AetherPathfinder_FindTest.Window and nil')
+L.execute('AetherPathfinder_FindTest.Trips()')
+check(E('NT') == 2 and E('RES[1].words') == "Walk", "then each gets its trip (%d plans)" % E('NT'))
+L.execute('RES = AetherPathfinder_FindTest.Search()')
+check(E('AetherPathfinder_FindTest.Pending()') == 0 and E('RES[1].words') == "Walk", "searching again: trips remembered, none planned again")
+L.execute('PLAYER.x = PLAYER.x + 0.03; RES = AetherPathfinder_FindTest.Search(); PLAYER.x = PLAYER.x - 0.03')
+check(E('AetherPathfinder_FindTest.Pending()') == 2, "after you move, they're worked out again")
+L.execute('AetherLedger_Travel.Trip = T0; AetherLedger_Travel.Flights = nil; PLAYER.x = PLAYER.x - 0.05')
+L.execute('AetherPathfinder_Find("stable"); AetherPathfinder_FindTest.Refresh(); AetherPathfinder_FindTest.Trips()')   # (the mock's Show doesn't run OnShow)
 W = 'AetherPathfinder_FindTest.Window()'
 check(E(W + '.shown') and E(W + '.box.text') == "stable", "/pfm find stable opens the window with the search in it")
 check(E(W + '.rows[1].shown') and E(W + '.rows[1].name.text') == "Seriadne", "first row: Seriadne")
