@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (03:35)
+Last updated: December 16, 2026 (04:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -467,6 +467,25 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     is the Pet Trainer for hunters, Demon Trainer for warlocks and
     Portal Trainer for mages.
   - Hover a marker for the NPC's name, title and coordinates.
+  - Click an NPC's icon on the world map for directions there:
+    AetherLedger plans the trip (flights, boats and zeppelins included,
+    even from another continent) in its directions window. Right-click
+    the icon to add a waypoint instead. Click a pile for a list of who's
+    in it, then pick who to go to (right-click: pick a waypoint). The
+    tooltip says what a click does. Without AetherLedger, a click adds a
+    waypoint.
+  - Find an NPC: a window to search every NPC Pathfinder knows (built in
+    and learned, your faction, and mailboxes) by name or job: "stable",
+    "Jen'shan", "arrows" (finds bowyers). Or pick a type: Your trainers,
+    Stable master, Flight master, Innkeeper, Mailbox, Repair, Bank,
+    Auction house, Ammo, General goods. The 8 nearest show, with where
+    they are and the trip AetherLedger would plan ("Walk ~1 min", "Fly
+    to Astranaar ~8 min"); others on another continent come last.
+    Directions starts the trip and closes the window; Show on map opens
+    their map. Open it with /pfm find (or /pfm find stable), Find an
+    NPC... at the top of the NPCs menu on the world map, the Find an
+    NPC... button in AetherHub (Map & Waypoints), or the Aether minimap
+    button's right-click shortcuts. Esc closes it.
   - Flight masters you haven't discovered yet have a red ring and
     blink. Open the flight map at any flight master once on each
     continent, on each character, and the ones you already know stop
@@ -488,7 +507,7 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     trainers titled just "Profession Trainer".
   - Tip: the minimap markers follow you as you move, so you can walk
     straight to the nearest innkeeper or mailbox.
-  - Commands: /pfm stats, /pfm flights (what the last flight map
+  - Commands: /pfm find [words], /pfm stats, /pfm flights (what the last flight map
     reported), /pfm debug, /pfm clearzone, /pfm reset, /pfm defaults
     (settings and NPC types back to their defaults, learned NPCs kept).
 

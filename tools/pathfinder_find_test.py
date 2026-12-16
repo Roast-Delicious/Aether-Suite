@@ -1,0 +1,184 @@
+# AetherPathfinder 1.21.0 (user Dec 16 03:54, A and B of mock/npc_directions.py):
+# directions to an NPC. A: click an NPC's icon on the world map (left:
+# AetherLedger's directions, right: an AetherCoords waypoint; a pile: pick from
+# a list). B: the Find an NPC window: search by name or job, or pick a type;
+# nearest first, with the trip time. Loads the whole addon on a mock world.
+import re, sys, lupa.lua51 as l
+src = open('ledger_full_test.py').read()
+mock = src.split("L.execute(r'''", 1)[1].split("''')", 1)[0]
+L = l.LuaRuntime(unpack_returned_tuples=True)
+L.execute(mock)
+L.execute(r'''
+UnitFactionGroup = function() return "Alliance" end
+UnitClass = function() return "Hunter", "HUNTER", 3 end
+UnitGUID = function() return "Player-1-1" end
+-- a small world on Kalimdor (instance 1): Teldrassil, Darnassus, Ashenvale; Elwynn on 0
+WORLD = { [1438] = {1, 0, 0, 3000}, [1457] = {1, 2000, -400, 800}, [1440] = {1, -6000, 1000, 5000}, [1429] = {0, -9000, 0, 4000} }
+NAMES = { [1438] = "Teldrassil", [1457] = "Darnassus", [1440] = "Ashenvale", [1429] = "Elwynn Forest" }
+PLAYER = { map = 1438, x = 0.56, y = 0.58 }
+unpack = unpack or table.unpack
+tinsert = table.insert
+UISpecialFrames = {}
+issecretvalue = function() return false end
+GetNumSkillLines = function() return 0 end
+MENUS = {}
+MenuUtil = { CreateContextMenu = function(owner, gen)
+  local m = { items = {} }
+  local root = { CreateTitle = function(_, t) m.title = t end, CreateDivider = function() end,
+    CreateButton = function(_, t, fn) m.items[#m.items + 1] = { text = t, fn = fn }; return {} end,
+    CreateCheckbox = function() end, CreateRadio = function() end }
+  gen(owner, root); MENUS[#MENUS + 1] = m end }
+TT = {}
+GameTooltip = setmetatable({ AddLine = function(_, t) TT[#TT + 1] = t end, AddDoubleLine = function(_, t) TT[#TT + 1] = t end,
+  SetOwner = function() TT = {} end, Show = function() end, Hide = function() end }, { __index = function() return function() end end })
+STARTS = {}
+AetherLedger_Travel = {
+  Start = function(dest) STARTS[#STARTS + 1] = dest end,
+  -- trip time: walking 5 yd/s on the same land; "Fly to X" past 1000 yards
+  Trip = function(_, to)
+    local here = { C_Map.GetWorldPosFromMapPos(PLAYER.map, CreateVector2D(PLAYER.x, PLAYER.y)) }
+    local there = { C_Map.GetWorldPosFromMapPos(to.map, CreateVector2D(to.x, to.y)) }
+    if not there[1] or here[1] ~= there[1] then return nil end
+    local dx, dy = here[2].x - there[2].x, here[2].y - there[2].y
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d > 1000 then return 60 + d / 30, "Fly to " .. NAMES[to.map] end
+    return d / 5, "Walk" end,
+  PlaceName = function(map, x, y, fb) if map == 1438 and x > 0.5 and x < 0.6 then return "Dolanaar" end return fb end }
+''')
+for f in ['AetherPathfinder/AetherPathfinder_Data.lua', 'AetherPathfinder/AetherPathfinder_Mail.lua',
+          'AetherPathfinder/AetherPathfinder_Fish.lua', 'AetherPathfinder/AetherPathfinder_Arrange.lua']:
+    L.execute(open('/home/claude/brand/' + f).read())
+L.execute(r'''
+AetherPathfinder_Seed = {
+  [1438] = { {10051,"Seriadne","Stable Master",8193,1,0.5663,0.5962}, {3601,"Dazalar","Hunter Trainer",19,1,0.5668,0.5949},
+             {3610,"Jeena Featherbow","Bowyer",16388,1,0.5589,0.5921}, {6736,"Innkeeper Keldamyr","Innkeeper",135,1,0.5562,0.5979},
+             {3838,"Vesprystus","Hippogryph Master",11,1,0.584,0.9402}, {9999,"Gorgut","Stable Master",8193,2,0.5,0.5} },
+  [1457] = { {10056,"Alassin","Stable Master",8193,1,0.3927,0.1005}, {4205,"Dorion","Hunter Trainer",19,1,0.4221,0.0727} },
+  [1440] = { {10052,"Maluressian","Stable Master",8193,1,0.3651,0.5036} },
+  [1429] = { {9999001,"Erma","Stable Master",8193,1,0.4285,0.6595} },
+}
+AetherPathfinder_Mailboxes = { [1438] = { {1,1,0.553,0.598} }, [1457] = { {2,1,0.4,0.4} } }
+''')
+# loaded the way WoW does: (addon name, addon table)
+load = L.eval('function(src, name) local f = assert(loadstring(src, name)); f("AetherPathfinder", {}) end')
+load(open('/home/claude/brand/AetherPathfinder/AetherPathfinder.lua').read(), "AetherPathfinder.lua")
+load(open('/home/claude/brand/AetherPathfinder/AetherPathfinder_Find.lua').read(), "AetherPathfinder_Find.lua")
+L.execute(r'''
+-- a world map for SetupMap to hook (showing Teldrassil)
+MAPID = 1438
+WorldMapFrame = CreateFrame("Frame")
+WorldMapFrame.GetMapID = function() return MAPID end
+WorldMapFrame.ScrollContainer = CreateFrame("Frame")
+WorldMapFrame.ScrollContainer.Child = CreateFrame("Frame")
+WorldMapFrame.ScrollContainer.Child.GetFrameLevel = function() return 10 end
+WorldMapFrame.ScrollContainer.Child.GetChildren = function() end
+for _, f in ipairs(FR) do local h = rawget(f, "OnEvent"); if h and f.ev and f.ev.ADDON_LOADED then h(f, "ADDON_LOADED", "AetherPathfinder") end end
+for _, f in ipairs(FR) do local h = rawget(f, "OnEvent"); if h and f.ev and f.ev.PLAYER_LOGIN then h(f, "PLAYER_LOGIN") end end
+Fire()
+''')
+ok = True
+def check(c, m):
+    global ok
+    print(("ok   " if c else "FAIL ") + m); ok = ok and c
+E = L.eval
+check(E('AetherPathfinder_API ~= nil and AetherPathfinder_API.ForEachFindable ~= nil'), "the addon loads, with the finder's API")
+
+# ---------- B: Find an NPC ----------
+def search(q, chip=None):
+    L.execute('AetherPathfinder_FindTest.SetQuery(%r); AetherPathfinder_FindTest.SetChip(%s)' % (q, repr(chip) if chip else 'nil'))
+    L.execute('RES, TOT = AetherPathfinder_FindTest.Search()')
+    n = E('#RES')
+    return [E('RES[%d].npc.name' % (i + 1)) for i in range(n)], E('TOT')
+names, tot = search("stable")
+check(names[:3] == ["Seriadne", "Alassin", "Maluressian"], "\"stable\": nearest first, by the trip: %s" % names)
+check("Gorgut" not in names, "the other faction's stable master isn't listed")
+check("Erma" in names and names[-1] == "Erma", "another continent's comes last")
+check(E('RES[1].words') == "Walk" and E('RES[3].words') == "Fly to Ashenvale", "each with the trip AetherLedger would plan")
+names2, _ = search("", "Stable master")
+check(names2 == names, "the Stable master type finds the same")
+names, _ = search("arrows")
+check(names == ["Jeena Featherbow"], "\"arrows\" finds the bowyer (one of the ammo words): %s" % names)
+names, _ = search("jeen")
+check(names == ["Jeena Featherbow"], "a part of a name")
+names, _ = search("flight")
+check(names == ["Vesprystus"], "\"flight\" finds the hippogryph master (its type's name)")
+names, _ = search("", "Mailbox")
+check(names == ["Mailbox", "Mailbox"], "mailboxes, though they aren't shown on the map (%s)" % names)
+names, _ = search("", "Your trainers")
+check(names[:2] == ["Dazalar", "Dorion"], "Your trainers: the hunter trainers, nearest first")
+names, tot = search("")
+check(names == [] and tot == 0, "nothing typed, no type picked: no list")
+
+# the window
+L.execute('AetherPathfinder_Find("stable"); AetherPathfinder_FindTest.Refresh()')   # (the mock's Show doesn't run OnShow)
+W = 'AetherPathfinder_FindTest.Window()'
+check(E(W + '.shown') and E(W + '.box.text') == "stable", "/pfm find stable opens the window with the search in it")
+check(E(W + '.rows[1].shown') and E(W + '.rows[1].name.text') == "Seriadne", "first row: Seriadne")
+check("Dolanaar, Teldrassil" in E(W + '.rows[1].where.text'), "where: %s" % E(W + '.rows[1].where.text'))
+check(E(W + '.rows[1].trip.text').startswith("Walk  ~"), "trip: %s" % E(W + '.rows[1].trip.text'))
+check(E(W + '.rows[4].shown') and not E(W + '.rows[5].shown'), "four found, four rows")
+check(E(W + '.count.text') == "4 found", "count: %s" % E(W + '.count.text'))
+L.execute(W + '.rows[2].go.OnClick(' + W + '.rows[2].go)')
+check(E('#STARTS') == 1 and E('STARTS[1].name') == "Alassin (Stable Master)" and E('STARTS[1].map') == 1457
+      and abs(E('STARTS[1].x') - 0.3927) < 1e-9, "Directions: AetherLedger plans the trip to Alassin")
+check(not E(W + '.shown'), "and the window closes")
+# without AetherLedger: a waypoint
+L.execute('SAVED_T = AetherLedger_Travel; AetherLedger_Travel = nil; WAYPOINTS = {}; AetherPathfinder_Find("stable"); AetherPathfinder_FindTest.Refresh()')
+check(E(W + '.rows[1].go.text') == "Waypoint", "without AetherLedger the button says Waypoint")
+L.execute(W + '.rows[1].go.OnClick(' + W + '.rows[1].go)')
+check(E('#WAYPOINTS') == 1 and E('WAYPOINTS[1].note') == "Seriadne (Stable Master)", "and adds a waypoint there")
+L.execute('AetherLedger_Travel = SAVED_T')
+
+# ---------- A: on the world map ----------
+src = open('/home/claude/brand/AetherPathfinder/AetherPathfinder.lua').read()
+check('pin.world = true' in src and 'pin:SetScript("OnClick", function(self, button) NPCGo.PinClick(self, button) end)' in src
+      and 'pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")' in src, "world map pins take left and right clicks")
+L.execute(r"""
+STARTS, WAYPOINTS, MENUS = {}, {}, {}
+local seri = { id = 10051, name = "Seriadne", sub = "Stable Master", cats = { stable = true }, x = 0.5663, y = 0.5962 }
+local inn = { id = 6736, name = "Innkeeper Keldamyr", sub = "Innkeeper", cats = { inn = true }, x = 0.5562, y = 0.5979 }
+ONE = { world = true, npc = seri, members = { { npc = seri } } }
+PILE = { world = true, npc = seri, members = { { npc = seri, cat = { label = "Stable Master", color = { 0.85, 0.6, 0.3 } } }, { npc = inn, cat = { label = "Innkeeper", color = { 0.9, 0.45, 0.85 } } } } }
+MINI = { npc = seri, members = { { npc = seri } } }
+""")
+API_ = 'AetherPathfinder_API'
+L.execute(API_ + '._PinClick(ONE, "LeftButton")')
+check(E('#STARTS') == 1 and E('STARTS[1].name') == "Seriadne (Stable Master)" and E('STARTS[1].map') == 1438,
+      "click an NPC's icon: directions there (on the map you're looking at)")
+L.execute(API_ + '._PinClick(ONE, "RightButton")')
+check(E('#WAYPOINTS') == 1 and E('WAYPOINTS[1].map') == 1438 and E('#STARTS') == 1, "right-click: a waypoint, no directions")
+L.execute(API_ + '._PinClick(PILE, "LeftButton")')
+check(E('#MENUS') == 1 and E('MENUS[1].title') == "Directions to..." and E('#MENUS[1].items') == 2
+      and "Innkeeper Keldamyr" in E('MENUS[1].items[2].text'), "click a pile: a list of who's in it")
+L.execute('MENUS[1].items[2].fn()')
+check(E('#STARTS') == 2 and E('STARTS[2].name') == "Innkeeper Keldamyr (Innkeeper)", "pick one: directions to them")
+L.execute(API_ + '._PinClick(PILE, "RightButton")')
+check(E('MENUS[2].title') == "Add a waypoint at...", "right-click a pile: pick where to put a waypoint")
+L.execute('MAPID = 1440; ' + API_ + '._PinClick(ONE, "LeftButton")')
+check(E('STARTS[3].map') == 1440, "the map open now is the one the spot is on")
+L.execute('MAPID = 1438')
+# tooltips
+L.execute(API_ + '._PinTooltip(ONE)')
+tt = [E('TT[%d]' % (i + 1)) for i in range(E('#TT'))]
+check("Click: directions here" in tt and "Right-click: add a waypoint" in tt, "the icon's tooltip says what a click does")
+L.execute(API_ + '._PinTooltip(PILE)')
+tt = [E('TT[%d]' % (i + 1)) for i in range(E('#TT'))]
+check("Click: pick who to go to" in tt, "a pile's tooltip too")
+L.execute(API_ + '._PinTooltip(MINI)')
+tt = [E('TT[%d]' % (i + 1)) for i in range(E('#TT'))]
+check(not any(t and "Click" in t for t in tt), "minimap icons don't offer clicks")
+# without AetherLedger: a click adds a waypoint, and says so
+L.execute('SAVED_T = AetherLedger_Travel; AetherLedger_Travel = nil; WAYPOINTS = {}; ' + API_ + '._PinTooltip(ONE)')
+tt = [E('TT[%d]' % (i + 1)) for i in range(E('#TT'))]
+check("Click: add a waypoint" in tt and "Click: directions here" not in tt, "without AetherLedger: click adds a waypoint")
+L.execute(API_ + '._PinClick(ONE, "LeftButton"); AetherLedger_Travel = SAVED_T')
+check(E('#WAYPOINTS') == 1, "and does")
+# the NPCs button's menu offers the finder
+menu_src = src[src.index('local function OpenFilterMenu'):src.index('root:CreateTitle("Show on Map")')]
+check('Find an NPC...' in menu_src, "the NPCs menu on the world map opens Find an NPC")
+L.execute('SlashCmdList.AETHERPATHFINDER("find innkeeper"); AetherPathfinder_FindTest.Refresh()')
+check(E(W + '.box.text') == "innkeeper" and E(W + '.rows[1].name.text') == "Innkeeper Keldamyr", "/pfm find innkeeper")
+check(E('AetherPathfinder_API.MainCategory({ cats = { bank = true } }).key') == "bank", "a type that isn't shown on the map still counts in the finder")
+ok_all = ok
+print("ALL OK" if ok else "FAILED")
+sys.exit(0 if ok else 1)

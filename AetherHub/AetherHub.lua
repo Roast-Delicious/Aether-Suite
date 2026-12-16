@@ -2440,6 +2440,9 @@ local function ShortcutMenu(owner)
             root:CreateButton("Go to Next Quest Hub", function() Run("AETHERLEDGER", "go") end)
             root:CreateButton("Clean Up Quest Log", function() ledger.Cleanup() end)
         end
+        if AetherPathfinder_Find then
+            root:CreateButton("Find an NPC...", function() AetherPathfinder_Find() end)
+        end
         if SlashCmdList["AETHERMETER"] then
             root:CreateButton("Show or Hide Meter", function()
                 Run("AETHERMETER", (AetherMeterFrame and AetherMeterFrame:IsShown()) and "hide" or "show")
