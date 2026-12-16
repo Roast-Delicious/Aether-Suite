@@ -181,6 +181,31 @@ check(E('FB ~= nil'), "a Find button on the world map")
 check(E('FB.pt[1]') == "LEFT" and E('FB.pt[2]') == "RIGHT" and E('rawget(FB.anchor, "text")') == "NPCs", "right beside NPCs")
 L.execute('AetherPathfinder_FindTest.Window():Hide(); FB.OnClick(FB)')
 check(E('AetherPathfinder_FindTest.Window().shown'), "one click opens Find an NPC")
+# a small Blizzard button in the corner (cities): NPCs and Find move right of it
+L.execute(r"""
+local sc = WorldMapFrame.ScrollContainer
+sc.GetLeft = function() return 100 end; sc.GetTop = function() return 800 end
+sc.GetEffectiveScale = function() return 1 end; sc.GetChildren = function() return sc.Child end
+BLZ = CreateFrame("Button")
+BLZ.IsVisible = function() return BLZ.vis end
+BLZ.GetLeft = function() return 102 end; BLZ.GetRight = function() return 134 end
+BLZ.GetTop = function() return 798 end; BLZ.GetBottom = function() return 766 end
+BLZ.GetEffectiveScale = function() return 1 end
+BIG = CreateFrame("Frame")          -- the map's border: big, ignored
+BIG.IsVisible = function() return true end
+BIG.GetLeft = function() return 90 end; BIG.GetRight = function() return 900 end
+BIG.GetTop = function() return 830 end; BIG.GetBottom = function() return 100 end
+BIG.GetEffectiveScale = function() return 1 end
+WorldMapFrame.GetChildren = function() return BLZ, BIG end
+BLZ.vis = false
+AetherPathfinder_API._ClearCorner()
+NPCB = FB.anchor
+""")
+check(E('NPCB.pt[3]') == 8 or E('NPCB.pt') is None, "nothing in the corner: NPCs stays at the corner")
+L.execute('BLZ.vis = true; AetherPathfinder_API._ClearCorner()')
+check(E('NPCB.pt[1]') == "TOPLEFT" and abs(E('NPCB.pt[3]') - 40) < 0.01, "a small Blizzard button there: NPCs and Find move just right of it (x %s)" % E('NPCB.pt[3]'))
+L.execute('BLZ.vis = false; AetherPathfinder_API._ClearCorner()')
+check(abs(E('NPCB.pt[3]') - 8) < 0.01, "and back when it's gone")
 L.execute('SlashCmdList.AETHERPATHFINDER("find innkeeper"); AetherPathfinder_FindTest.Refresh()')
 check(E(W + '.box.text') == "innkeeper" and E(W + '.rows[1].name.text') == "Innkeeper Keldamyr", "/pfm find innkeeper")
 check(E('AetherPathfinder_API.MainCategory({ cats = { bank = true } }).key') == "bank", "a type that isn't shown on the map still counts in the finder")
