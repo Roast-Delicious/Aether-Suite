@@ -15,7 +15,7 @@
 #   cast_head.tga     64 x 64  the bright head: a soft round glow
 #   cast_trail.tga   128 x 32  a soft band, alpha 0 at the left to 1 at the right
 #   cast_glow.tga    128 x 64  a soft blurred band (the glow around the flame)
-#   cast_mask_ramp.tga 64 x 8  mask: alpha ramp left 0 -> right 1 (flares near the head)
+#   cast_mask_ramp.tga 64 x 8  mask: ramps up over 3/4, then tapers to 0 at the head (flares)
 #   cast_mask_rampm.tga 64 x 8 the same ramp mirrored (the target's strip)
 #   cast_mask_start.tga 256 x 64 mask over the whole strip (and 24 units above and
 #                              below): the crest end fades in and narrows to a point
@@ -129,8 +129,14 @@ write('cast_trail', (t ** 1.6) * np.exp(-np.abs(rows(32) / 0.8) ** 4) * (0.45 + 
 write('cast_glow', np.exp(-(rows(64) / 0.5) ** 2) * np.ones((1, 128)))
 
 # masks
-write('cast_mask_ramp', np.tile((np.arange(64) + 0.5)[None, :] / 64, (8, 1)))
-write('cast_mask_rampm', np.tile((np.arange(64)[::-1] + 0.5)[None, :] / 64, (8, 1)))   # mirrored (target)
+# rises toward the head, then tapers to nothing in the last quarter, so the
+# flares never end in a hard edge at the head (user Dec 15 21:21: "the
+# vertical line, clearly visible right behind the fireball")
+_rx = (np.arange(64) + 0.5) / 64
+_rd = np.clip((1 - _rx) / 0.25, 0, 1)
+_ramp = np.minimum(_rx / 0.75, 1) * _rd * _rd * (3 - 2 * _rd)
+write('cast_mask_ramp', np.tile(_ramp[None, :], (8, 1)))
+write('cast_mask_rampm', np.tile(_ramp[::-1][None, :], (8, 1)))   # mirrored (target)
 write('cast_mask_solid', np.ones((8, 8)))
 _sx = (np.arange(128) + 0.5) / 128
 _se = np.clip(np.minimum(_sx, 1 - _sx) / 0.12, 0, 1)

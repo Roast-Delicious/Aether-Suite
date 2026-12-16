@@ -9,6 +9,11 @@
 #             over the next cast if it starts at once
 src = open('/home/claude/aether-suite/mock/castbar_smoke.py').read().split("ROWS = [")[0]
 src = src.replace("reach = (xs <= head + 34)[None, :] * run", "reach = (xs <= head + 34)[None, :] * run * (1 if not CUTEND[0] else (xs <= X0 + W0)[None, :])")
+src = src.replace("ramp = np.clip((xs - (head - 50)) / 50, 0, 1)[None, :] * (xs <= head)[None, :]",
+    "ramp = RAMP(xs, head) if not CUTEND[0] else np.clip((xs - (head - 50)) / 50, 0, 1)[None, :] * (xs <= head)[None, :]")
+def RAMP(xs, head):                     # the new flare mask: up over 3/4, tapering to 0 at the head
+    rx = np.clip((xs - (head - 50)) / 50, 0, 1); rd = np.clip((1 - rx) / 0.25, 0, 1)
+    return (np.minimum(rx / 0.75, 1) * rd * rd * (3 - 2 * rd) * (xs > head - 50) * (xs <= head))[None, :]
 CUTEND = [False]
 exec(src)
 import os, sys, subprocess
