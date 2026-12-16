@@ -176,6 +176,11 @@ check(E('#WAYPOINTS') == 1, "and does")
 # the NPCs button's menu offers the finder
 menu_src = src[src.index('local function OpenFilterMenu'):src.index('root:CreateTitle("Show on Map")')]
 check('Find an NPC...' in menu_src, "the NPCs menu on the world map opens Find an NPC")
+L.execute('FB = nil; for _, f in ipairs(FR) do if rawget(f, "text") == "Find" and rawget(f, "OnClick") then FB = f end end')
+check(E('FB ~= nil'), "a Find button on the world map")
+check(E('FB.pt[1]') == "LEFT" and E('FB.pt[2]') == "RIGHT" and E('rawget(FB.anchor, "text")') == "NPCs", "right beside NPCs")
+L.execute('AetherPathfinder_FindTest.Window():Hide(); FB.OnClick(FB)')
+check(E('AetherPathfinder_FindTest.Window().shown'), "one click opens Find an NPC")
 L.execute('SlashCmdList.AETHERPATHFINDER("find innkeeper"); AetherPathfinder_FindTest.Refresh()')
 check(E(W + '.box.text') == "innkeeper" and E(W + '.rows[1].name.text') == "Innkeeper Keldamyr", "/pfm find innkeeper")
 check(E('AetherPathfinder_API.MainCategory({ cats = { bank = true } }).key') == "bank", "a type that isn't shown on the map still counts in the finder")

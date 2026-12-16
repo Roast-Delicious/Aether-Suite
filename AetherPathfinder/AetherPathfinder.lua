@@ -2225,6 +2225,29 @@ SetupMap = function()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    -- Find, beside NPCs: the Find an NPC window in one click (user Dec 16
+    -- 06:14, mock/npc_find_button.py)
+    local find = AetherButton(mapFrame, "AetherPathfinderFindButton", true)
+    find:SetSize(64, 20)
+    find:SetText("Find")
+    local fs = find:GetFontString()
+    if fs then fs:ClearAllPoints(); fs:SetPoint("CENTER", find, "CENTER", 7, 0) end
+    local mag = find:CreateTexture(nil, "OVERLAY")
+    mag:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
+    mag:SetSize(12, 12)
+    mag:SetVertexColor(1, 0.69, 0)
+    if fs then mag:SetPoint("RIGHT", fs, "LEFT", -3, -1) else mag:SetPoint("LEFT", find, "LEFT", 8, 0) end
+    find:SetPoint("LEFT", button, "RIGHT", 4, 0)
+    find:SetFrameLevel(button:GetFrameLevel())
+    find:SetScript("OnClick", function() if AetherPathfinder_Find then AetherPathfinder_Find() end end)
+    find:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:AddLine("Find an NPC", 1, 1, 1)
+        GameTooltip:AddLine("Search by name or job, nearest first, and get directions there.", 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end)
+    find:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
     -- Re-place the pins when the map changes, you zoom, or a filter or NPC changes.
     local sinceCheck, arrangeIn = 0, 0
     mapFrame:HookScript("OnUpdate", function(_, elapsed)
