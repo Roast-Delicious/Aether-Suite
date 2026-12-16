@@ -5,6 +5,10 @@
 #   cast_flame.tga   256 x 64  soft wisps of flame along the middle, flat-topped
 #                              profile (no bright center line), wraps
 #   cast_smoke.tga   256 x 64  the dark smoky backdrop, torn top and bottom, wraps
+#   cast_puffs1.tga  256 x 64  billowing smoke (user Dec 15 17:52, B of
+#   cast_puffs2.tga            mock/castbar_smoke.py): round puffs of different
+#                              heights, thick and thin spots, never bare; two
+#                              tiles, drifted apart and rolled out of step in game
 #   cast_lead.tga    128 x 64  the smoke that runs ahead of the head: solid at
 #                              the left, wisps fading out to the right
 #   cast_flares.tga  256 x 128 licks that leave the middle up and down, wraps
@@ -61,6 +65,16 @@ half = 0.82 * (0.75 + 0.5 * n3)
 prof = np.clip((half - np.abs(rows(H))) / 0.28, 0, 1)
 write('cast_smoke', prof * (0.7 + 0.3 * n4))
 
+# puffs: billowing smoke (two tiles)
+def puffs(seed):
+    n = 0.65 * noise(64, 256, seed, 0.045, 0.03) + 0.35 * noise(64, 256, seed + 1, 0.1, 0.07)
+    edge = noise(64, 256, seed + 2, 0.04, 0.025)
+    half = 0.55 + 0.45 * edge
+    prof = np.clip((half - np.abs(rows(64))) / 0.35, 0, 1)
+    return prof * np.clip(0.35 + (n - 0.3) / 0.35, 0, 1)
+write('cast_puffs1', puffs(11))
+write('cast_puffs2', puffs(21))
+
 # lead: the smoke, fading out to the right in wisps of different lengths
 LW = 128
 n5 = noise(H, LW, 6, 0.08, 0.02); n6 = noise(H, LW, 7, 0.05, 0.03)
@@ -110,7 +124,7 @@ SW, SH, LEN, TALL = 184.4, 61.0, 30.0, 61.0
 xu = (np.arange(256) + 0.5) / 256 * SW
 yu = ((np.arange(64) + 0.5) / 64 - 0.5) * TALL
 t = np.clip(xu / LEN, 0, 1)[None, :]
-half = 1.5 + (20 - 1.5) * t ** 0.8
+half = 1.5 + (23 - 1.5) * t ** 0.8          # to 23: room for the billowing smoke
 start = (t ** 1.3) * np.clip((half - np.abs(yu)[:, None]) / 2.0, 0, 1)
 write('cast_mask_start', start)
 write('cast_mask_startm', start[:, ::-1])

@@ -254,11 +254,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~17:45, Hub 1.50.2, Frames 1.19.4)
+## Where things stand (Dec 15 ~17:58, Hub 1.50.3, Frames 1.19.5)
 
-Installed = main: Hub 1.50.2, Frames 1.19.4, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.3, Frames 1.19.5, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~17:58 (user 17:52 "yep, B. Go ahead with build"): Hub 1.50.3
+(art), Frames 1.19.5, branch claude/cast-smoke (merged; stale). User 17:43:
+"the black background doesn't look great ... larger, less uniform, and maybe
+billowing". The single cast_smoke band (18 units) is replaced by two layers,
+cast_puffs1 (alpha .85) and cast_puffs2 (.7), CAST_SMOKE_H 34 units, scrolled
+-0.10 / +0.06 tiles a second, each re-anchored every frame with a bob of
+2.2*sin(t*1.3) / 2.2*sin(t*1.0+2.1) and swelling 1+0.12*sin(t*0.9 / t*1.1+1).
+Lead (smoke ahead of the head) 34x30. cast_mask_start's wedge now opens to
+23 units (was 20) so the puffs aren't clipped. cast_smoke.tga is unused now.
+Mock: mock/castbar_smoke.py (on the user's red-roof scene).
 
 RELEASED Dec 15 ~17:45 (user 17:39 "I dig B. Go ahead"): Hub 1.50.2 (art),
 Frames 1.19.4, branch claude/cast-origin (merged; stale). User 17:36 clip: the
@@ -6060,3 +6071,4 @@ changes).
 - Hub 1.50.0 + 8 addons (Dec 15 ~17:10, Claude, user "yes ... text on buttons should be gold"): gold lettering on every button (Aether windows and Blizzard's); Reload at the foot of the Hub sidebar, grayed stand-in in combat. 149/149. Installed.
 - Hub 1.50.1, Macros 1.1.4 (Dec 15 ~17:20, Claude, user "Go ahead with the button fix"): a chosen button stays lit and its lettering glows. 149/149. Installed.
 - Hub 1.50.2, Frames 1.19.4 (Dec 15 ~17:45, Claude, user "I dig B. Go ahead"): the cast strip starts from a thin, fading point instead of a hard edge. 149/149. Installed.
+- Hub 1.50.3, Frames 1.19.5 (Dec 15 ~17:58, Claude, user "yep, B"): billowing two-layer smoke behind the cast flame, taller and uneven. 149/149. Installed.

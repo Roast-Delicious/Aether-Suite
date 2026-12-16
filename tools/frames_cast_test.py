@@ -59,9 +59,11 @@ P = S + '.player'
 pts = L.eval(P + '.frame.pts[1]')
 check(abs(-pts[5] - (L.eval('AetherFramesPlayer.capTop') - 3 - 13)) < 0.01, "rides 3 units above the capsule (top %.1f)" % -pts[5])
 def masks(k): return [L.eval(P + '.%s.masks[%d].tex' % (k, i)) for i in range(1, 4) if L.eval(P + '.%s.masks[%d]' % (k, i)) is not None]
-check(all(any('cast_mask_start' in str(m) for m in masks(k)) for k in ('smoke', 'glow', 'body', 'trail', 'flares'))
+check(all(any('cast_mask_start' in str(m) for m in masks(k)) for k in ('smoke1', 'smoke2', 'glow', 'body', 'trail', 'flares'))
       and not L.eval(P + '.hot.masks'), "the crest end fades in and narrows (tail mask on the flame layers; the head spark unmasked)")
 check(any('cast_mask_startm' in str(m) for m in [L.eval(S + '.target.body.masks[%d].tex' % i) for i in (1, 2)]), "the target's tail mask is mirrored")
+h0 = L.eval(P + '.smoke1.h')
+check(L.eval(P + '.smoke1.tex').endswith('cast_puffs1') and L.eval(P + '.smoke2.tex').endswith('cast_puffs2'), "two layers of billowing smoke behind the flame")
 check(L.eval('PlayerCastingBarFrame.unreg') and not L.eval('PlayerCastingBarFrame.shown'), "Blizzard's own cast bar is hidden")
 def fire(e, u='player'): L.execute('CEV.scripts.OnEvent(CEV, "%s", "%s")' % (e, u))
 def tick(dt=0.05, n=1):
@@ -76,6 +78,8 @@ check(abs(vc[1] - 0.5) < 1e-6 and vc[2] == 1 and vc[3] == 1, "Frostbolt burns in
 tick(0.05, 20)
 check(abs(L.eval(P + '.bar.value') - 101000) < 1, "the strip fills with the cast (1 s in)")
 check(L.eval(P + '.timeFS.text') == "1.5", "time left at the far end (%s)" % L.eval(P + '.timeFS.text'))
+check(abs(L.eval(P + '.smoke1.h') - L.eval(P + '.smoke2.h')) > 0.01 and 34 * 0.88 <= L.eval(P + '.smoke1.h') <= 34 * 1.12,
+      "the smoke billows: the layers swell out of step (%.1f, %.1f)" % (L.eval(P + '.smoke1.h'), L.eval(P + '.smoke2.h')))
 tc = L.eval(P + '.body.tc')
 check(tc[1] < tc[2], "the flame's art scrolls (u %.2f..%.2f)" % (tc[1], tc[2]))
 # interrupted

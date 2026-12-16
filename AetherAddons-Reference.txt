@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 15, 2026 (17:45)
+Last updated: December 15, 2026 (17:58)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1292,7 +1292,7 @@ AetherFrames - player, pet, target and party frames            /af
     /af pvptest shows them with a 5:00 countdown without flagging you
     (again to stop); /af pvp off turns them off.
   - Cast bar: while you or your target cast, a wispy flame burns along
-    the top of the frame, over a dark smoky strip, from the portrait
+    the top of the frame, over dark billowing smoke, from the portrait
     outward, starting from a thin point like a comet's tail (channels burn back toward it), with flames flaring up and
     down near the front. The spell's name and the time left sit in a thin
     gold line just above the flame, so they never cover it. The flame takes the spell's type in the

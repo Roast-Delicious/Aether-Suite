@@ -1975,6 +1975,7 @@ local Cast = {}   -- (in its own block: the file is near Lua's 200-local limit)
 do
 local CAST_X0, CAST_PAD, CAST_H = 27.6, 12, 13   -- start from the crest's center; gap at the far end; height
 local CAST_TILE = 64                              -- UI units one tile of the wrapping art covers
+local CAST_SMOKE_H = 34                           -- the billowing smoke's height (it swells 12% either way)
 -- The game's own spell-type colors (COMBATLOG_DEFAULT_COLORS.schoolColoring,
 -- read in the user's WoW Forever client Dec 15 16:02), physical in Aether gold.
 local SCHOOL_COLOR = {
@@ -2144,7 +2145,17 @@ local function CastTick(s, dt)
         if s.f.mirror then tex:SetTexCoord(u0 + span, u0, v0, v1) else tex:SetTexCoord(u0, u0 + span, v0, v1) end
     end
     Scroll(s.body, t * 0.55, 0, 1)                       -- wisps stream back toward the crest
-    Scroll(s.smoke, -t * 0.12, 0, 1)                     -- the smoke drifts outward
+    -- billowing smoke: two layers drifting apart, rolling up and down out of
+    -- step and swelling (user Dec 15 17:52, B of mock/castbar_smoke.py)
+    Scroll(s.smoke1, -t * 0.10, 0, 1)
+    Scroll(s.smoke2, t * 0.06, 0, 1)
+    local function Billow(tex, bob, swell)
+        tex:ClearAllPoints()
+        tex:SetPoint("LEFT", s.frame, "LEFT", 0, bob); tex:SetPoint("RIGHT", s.frame, "RIGHT", 0, bob)
+        tex:SetHeight(CAST_SMOKE_H * swell)
+    end
+    Billow(s.smoke1, 2.2 * math.sin(t * 1.3), 1 + 0.12 * math.sin(t * 0.9))
+    Billow(s.smoke2, 2.2 * math.sin(t * 1.0 + 2.1), 1 + 0.12 * math.sin(t * 1.1 + 1.0))
     Scroll(s.flares, t * 0.07, 0, 1)
     Scroll(s.glow, 0, 0, 1)
     local flick = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3)
@@ -2230,16 +2241,14 @@ local function MakeCastStrip(f)
     end
     local s = { f = f, frame = c, bar = bar, fill = fill, w = w }
     -- the dark smoky strip, and its wisps running on ahead of the head
-    s.smoke = Tile("cast_smoke", "BACKGROUND", 0, 18, nil, { upTo, tail })
-    s.smoke:SetVertexColor(0.02, 0.027, 0.05, 0.95)
-    if s.smoke.SetGradient and CreateColor then                 -- thinner by the crest
-        local a, z = CreateColor(0.02, 0.027, 0.05, 0.5), CreateColor(0.02, 0.027, 0.05, 0.95)
-        if f.mirror then a, z = z, a end
-        s.smoke:SetGradient("HORIZONTAL", a, z)
-    end
-    s.lead = Spot("cast_lead", "BACKGROUND", 1, 32, 18)
+    -- (two layers of billowing puffs, the crest end narrowing with the flame)
+    s.smoke1 = Tile("cast_puffs1", "BACKGROUND", 0, CAST_SMOKE_H, nil, { upTo, tail })
+    s.smoke1:SetVertexColor(0.02, 0.027, 0.05, 0.85)
+    s.smoke2 = Tile("cast_puffs2", "BACKGROUND", 1, CAST_SMOKE_H, nil, { upTo, tail })
+    s.smoke2:SetVertexColor(0.02, 0.027, 0.05, 0.7)
+    s.lead = Spot("cast_lead", "BACKGROUND", 2, 34, 30)
     s.lead:SetPoint(near, fill, head, 0, 0)
-    s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.95)
+    s.lead:SetVertexColor(0.02, 0.027, 0.05, 0.85)
     -- the flame: a soft glow, the wisps, a hot trail into the head, flares, the head
     s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo, tail })
     s.body = Tile("cast_flame", "ARTWORK", 1, 16, nil, { upTo, tail })
