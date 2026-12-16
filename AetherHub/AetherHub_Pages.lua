@@ -361,6 +361,12 @@ BUILDERS.Character = function(p)
             function() return pp.IsAuto() end,
             function() pp.Set(nil); NeedReload() end, nil,
             "Makes the pet's mana or focus bar taller with its number on it. Auto: on for warlocks.")
+        if AetherFrames_PoseWindow then
+            AddButtons(p, {
+                { "Pet Portrait Pose...", function() AetherFrames_PoseWindow() end,
+                  "See every animation your pet's portrait can play, side by side, and pick the one it shows. Each pet keeps its own (/af portraits pose)." },
+            })
+        end
     end
 end
 

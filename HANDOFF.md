@@ -280,11 +280,28 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~07:25, Frames 1.19.10, Ledger 1.27.12, Coords 1.9.6)
+## Where things stand (Dec 16 ~07:45, Frames 1.20.0, Hub 1.50.10)
 
-Installed = main: Hub 1.50.9, Frames 1.19.10, Skins 1.24.5, Pathfinder 1.21.4,
+Installed = main: Hub 1.50.10, Frames 1.20.0, Skins 1.24.5, Pathfinder 1.21.4,
 Pack 1.12.5, Ledger 1.27.12, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 152/152.
+
+RELEASED Dec 16 ~07:45 (user 07:28 "go with B"): Frames 1.20.0, Hub
+1.50.10, branch claude/pose-window (merged; stale). The user picked
+animation 4 (Walk) for Johnson with /af portraits pose next, then asked for
+"a window where a pet class could choose a pet animation"; B of
+mock/pet_pose_window.py (a grid). (1) Poses are per pet now: portraitPose.
+pets[UnitName("pet")] (Pose.Of / Pose.Set); an old portraitPose.pet moves to
+the pet out the first time it's read (Johnson keeps Walk). (2) The window
+(AetherFrames_PoseWindow, a do-block before the slash commands): "Usual" (0)
+then every animation Pose.List finds on the pet frame's model, 9 live
+PlayerModel previews a page (FitCamera "pet", then SetAnimation; again on
+OnModelLoaded), < > pages (the mock showed a scrolling grid: pages keep it
+to 9 live models). Click: Pose.Set + the pet frame plays it. UNIT_PET
+reloads it. Opens from /af portraits pose (no other words) and the Hub's
+Unit Frames page, Your pet band (hunters, warlocks). Unverified in game:
+how 9 PlayerModels of the pet look and perform; the gold ring (cast_head)
+behind the pick.
 
 RELEASED Dec 16 ~07:25 (user 07:02 "Go ahead and create the command"):
 Frames 1.19.10, branch claude/pet-pose (merged; stale). Johnson (the user's
@@ -6286,3 +6303,4 @@ changes).
 - Ledger 1.27.12, Coords 1.9.5 (Dec 16 ~07:10, Claude, user "yes. go ahead"): directions survive a reload; click a waypoint star for directions. 151/151. Installed.
 - Coords 1.9.6 (Dec 16 ~07:20, Claude, user screenshot): waypoint stars nearly solid. 151/151. Installed.
 - Frames 1.19.10 (Dec 16 ~07:25, Claude, user "create the command"): /af portraits pose next|prev|<id>|off. 152/152. Installed.
+- Frames 1.20.0, Hub 1.50.10 (Dec 16 ~07:45, Claude, user "go with B"): Pet Portrait Pose window, poses kept per pet. 152/152. Installed.
