@@ -1307,6 +1307,15 @@ function DirKeep.Load()
 end
 function AetherLedger_Travel.Start(dest)
     if not win then BuildWindow() end
+    -- Directions TO the step's own waypoint (user Dec 16 07:43: clicked the
+    -- "Exit to Loch Modan" star, and the marker vanished: the new plan's
+    -- clean-up took the step waypoint, now the destination). It's this
+    -- trip's destination now, so it stays, as if you'd placed it.
+    if stepWp and dest and stepWp.map == dest.map and math.abs((stepWp.x or -1) - (dest.x or -2)) < 0.002
+            and math.abs((stepWp.y or -1) - (dest.y or -2)) < 0.002 then
+        stepWp.owner = nil
+        stepWp = nil
+    end
     lastDest = dest
     DirKeep.Save(dest)
     dest.route = RouteOf(dest)
