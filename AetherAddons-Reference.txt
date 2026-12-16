@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (07:55)
+Last updated: December 16, 2026 (08:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1362,7 +1362,7 @@ AetherFrames - player, pet, target and party frames            /af
     frame shows it (a flying pet that swoops out of the circle can
     walk, sit or sleep instead). Usual is its own animation. Each pet
     keeps its own pick, by name. Open it with /af portraits pose, or
-    Pet Portrait Pose... on AetherHub's Unit Frames page (Your pet).
+    Pet Portrait Pose... on AetherHub's Your Character page (Your pet).
     In chat instead: /af portraits pose next (or prev) steps through
     them and names each; pose 71 picks one by number; pose off puts
     the usual back. Put player, target, tot or party after pose for
