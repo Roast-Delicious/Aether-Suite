@@ -107,5 +107,5 @@ check(any("reached" in str(x) for x in L.eval('OUT').values()), "chat says you'v
 L.execute('NPCNAME = "Dorn"; for _,f in ipairs(FRAMES) do if f.scripts.OnEvent and f ~= EV then f.scripts.OnEvent(f, "QUEST_DETAIL") end end')
 check("Quests: Camp Z" not in notes() and "Far spot" in notes(), "talked to Dorn: his waypoint removed, the other stays: %s" % notes())
 L.execute('local wps = AetherCoordsDB.waypoints; local p; for _,q in ipairs(Minimap.kids) do if rawget(q,"wp") and q.shown then p = q end end; if p then p.scripts.OnEnter(p); A1 = p.alpha; Tick(); A2 = p.alpha; p.scripts.OnLeave(p); A3 = p.alpha end')
-check(L.eval('A1') == 1 and L.eval('A2') == 1 and L.eval('A3') is not None and 0.39 < L.eval('A3') < 0.51, "waypoint star: solid under the mouse, faded after, also on the minimap (%s, %s, %s)" % (L.eval('A1'), L.eval('A2'), L.eval('A3')))
+check(L.eval('A1') == 1 and L.eval('A2') == 1 and L.eval('A3') is not None and L.eval('A3') in (0.7, 0.95), "waypoint star: solid under the mouse, near full strength after (Dec 16), also on the minimap (%s, %s, %s)" % (L.eval('A1'), L.eval('A2'), L.eval('A3')))
 print("ALL OK" if ok else "FAILED")

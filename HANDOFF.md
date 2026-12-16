@@ -280,11 +280,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~07:10, Ledger 1.27.12, Coords 1.9.5, Pathfinder 1.21.4)
+## Where things stand (Dec 16 ~07:20, Ledger 1.27.12, Coords 1.9.6, Pathfinder 1.21.4)
 
 Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.4,
-Pack 1.12.5, Ledger 1.27.12, Coords 1.9.5, Meter 1.13.16, Macros 1.1.4, ItemID
+Pack 1.12.5, Ledger 1.27.12, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+
+RELEASED Dec 16 ~07:20 (user 06:31 screenshot: "waypoints should be brighter
+as well. you can barely see the one by the gate"): Coords 1.9.6, branch
+claude/wp-brighter (merged; stale). Waypoint stars: WP_ALPHA 0.95 (world map
+and minimap), WP_ALPHA_EDGE 0.7 on the minimap's rim; were FADED 0.5 /
+FADED_LOW 0.4, which still apply to the numbered route markers only.
 
 RELEASED Dec 16 ~07:10 (user 06:28 "yes. go ahead"): Ledger 1.27.12, Coords
 1.9.5, branch claude/dir-keep (merged; stale). (1) Directions are kept
@@ -6263,3 +6269,4 @@ changes).
 - Pathfinder 1.21.3 (Dec 16 ~06:40, Claude, user screenshot): NPCs and Find stack under the Blizzard corner button. 151/151. Installed.
 - Pathfinder 1.21.4 (Dec 16 ~06:55, Claude, user "lag when searching"): Find an NPC no longer plans 12 trips per keystroke pause; trips fill in one a frame, cached. 151/151. Installed.
 - Ledger 1.27.12, Coords 1.9.5 (Dec 16 ~07:10, Claude, user "yes. go ahead"): directions survive a reload; click a waypoint star for directions. 151/151. Installed.
+- Coords 1.9.6 (Dec 16 ~07:20, Claude, user screenshot): waypoint stars nearly solid. 151/151. Installed.

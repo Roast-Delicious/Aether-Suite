@@ -394,8 +394,13 @@ end
 -- 02:49 see-through-on-hover). Only the middle of a marker takes the mouse,
 -- so the icons around it can still be pointed at.
 local HOVER_ALPHA = 1
-local FADED = 0.5          -- waypoint stars and route marker 1 on the world map
+local FADED = 0.5          -- route marker 1 on the world map
 local FADED_LOW = 0.4      -- route markers 2-3, and the minimap
+-- Waypoint stars are near full strength (user Dec 16 06:31 screenshot:
+-- "waypoints should be brighter as well. you can barely see the one by
+-- the gate"; at 0.5 the gold all but vanished on a gold map). On the
+-- minimap's rim (further away) a little fainter.
+local WP_ALPHA, WP_ALPHA_EDGE = 0.95, 0.7
 local function HitMiddle(pin, size)
     if pin.SetHitRectInsets then local i = size * 0.22; pin:SetHitRectInsets(i, i, i, i) end
 end
@@ -463,9 +468,10 @@ local function MakeWaypointPin(parent, size)
         else WaypointDirections(self.wp) end
     end)
     pin:SetScript("OnEnter", function(self) self.hover = true; self:SetAlpha(HOVER_ALPHA); PinTooltip(self) end)
-    pin:SetScript("OnLeave", function(self) self.hover = nil; self:SetAlpha(self.baseAlpha or FADED); GameTooltip:Hide() end)
+    pin:SetScript("OnLeave", function(self) self.hover = nil; self:SetAlpha(self.baseAlpha or WP_ALPHA); GameTooltip:Hide() end)
     HitMiddle(pin, size)
-    pin:SetAlpha(FADED)
+    pin.baseAlpha = WP_ALPHA
+    pin:SetAlpha(WP_ALPHA)
     return pin
 end
 
@@ -1031,15 +1037,15 @@ local function LayoutMiniPins()
                 -- World x points north and world y points west.
                 local east, north = (py - wy) * perYard, (wx - px) * perYard
                 if sin then east, north = east * cos - north * sin, east * sin + north * cos end
-                local alpha = FADED
+                local alpha = WP_ALPHA
                 if round then
                     local dist = math.sqrt(east * east + north * north)
                     if dist > limit then
-                        east, north, alpha = east / dist * limit, north / dist * limit, FADED_LOW
+                        east, north, alpha = east / dist * limit, north / dist * limit, WP_ALPHA_EDGE
                     end
                 else
                     local big = math.max(math.abs(east), math.abs(north))
-                    if big > limit then east, north, alpha = east / big * limit, north / big * limit, FADED_LOW end
+                    if big > limit then east, north, alpha = east / big * limit, north / big * limit, WP_ALPHA_EDGE end
                 end
                 used = used + 1
                 local pin = miniPins[used]
