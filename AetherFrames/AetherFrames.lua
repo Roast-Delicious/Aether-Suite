@@ -243,6 +243,44 @@ local function CameraGroup(unit)
     end
     return unit
 end
+-- A portrait's pose (user Dec 16 06:46-07:02: Johnson's flying idle loop
+-- takes him out of the circle). /af portraits pose [who] next|prev|<id>|off
+-- tries the animations the model has; the pick is kept in
+-- AetherFramesDB.portraitPose[group] and played whenever the model loads.
+local Pose = {}
+function Pose.Of(unit)
+    local t = AetherFramesDB and AetherFramesDB.portraitPose
+    return t and t[TuneGroup(unit)]
+end
+function Pose.Apply(m, unit)
+    local id = Pose.Of(unit)
+    if not (id and m.SetAnimation) then return end
+    if m.HasAnimation then
+        local ok, has = pcall(m.HasAnimation, m, id)
+        if ok and has == false then return end
+    end
+    pcall(m.SetAnimation, m, id)
+end
+-- the animations this model has (ids 0-1500)
+function Pose.List(m)
+    local list = {}
+    if not (m and m.HasAnimation) then return list end
+    for id = 0, 1500 do
+        local ok, has = pcall(m.HasAnimation, m, id)
+        if ok and has then list[#list + 1] = id end
+    end
+    return list
+end
+-- names for the common ones (the game's animation list)
+Pose.NAMES = { [0] = "Stand", [1] = "Death", [2] = "Spell", [3] = "Stop", [4] = "Walk", [5] = "Run", [6] = "Dead",
+    [7] = "Rise", [8] = "Stand (wounded)", [9] = "Combat (wounded)", [10] = "Combat (critical)", [11] = "Shuffle left",
+    [12] = "Shuffle right", [13] = "Walk backwards", [14] = "Stunned", [16] = "Attack", [17] = "Attack", [20] = "Parry",
+    [25] = "Ready (battle stance)", [26] = "Ready", [30] = "Dodge", [31] = "Spell (precast)", [32] = "Spell (cast)",
+    [37] = "Jump (start)", [38] = "Jump", [39] = "Jump (end)", [40] = "Fall", [41] = "Swim (idle)", [42] = "Swim",
+    [50] = "Loot", [55] = "Battle roar", [60] = "Talk", [61] = "Eat", [64] = "Talk (exclaim)", [66] = "Bow",
+    [67] = "Wave", [68] = "Cheer", [69] = "Dance", [70] = "Laugh", [71] = "Sleep", [72] = "Sit", [73] = "Rude",
+    [74] = "Roar", [75] = "Kneel" }
+
 local function FitCamera(m, unit)
     local u = CameraGroup(unit)
     local isCharacter = (u == "player")
@@ -252,6 +290,7 @@ local function FitCamera(m, unit)
     if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale, m, zoom) end
     local x, y = Tune(u, "x") or 0, (Tune(u, "y") or 0) + (isCharacter and PLAYER_RAISE or 0)
     if m.SetViewTranslation then pcall(m.SetViewTranslation, m, x, y) end
+    Pose.Apply(m, unit)
 end
 
 -- ==========================================
@@ -3123,6 +3162,52 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         Refade()
         Print("In combat: " .. (db.aggroFade and "only your target, the target of target and whoever has aggro go solid"
             or "every frame goes solid"))
+    elseif cmd == "portraits" and val and val:match("^pose") then
+        -- /af portraits pose [who] next|prev|<id>|off: try the model's animations
+        local words = {}
+        for w in val:gmatch("%S+") do words[#words + 1] = w end
+        table.remove(words, 1)
+        local GROUPS = { player = "player", pet = "pet", target = "target", tot = "targettarget", party = "party1" }
+        local who = "pet"
+        if words[1] and GROUPS[words[1]] then who = table.remove(words, 1) end
+        local f = frames[GROUPS[who]]
+        local m = f and f.model
+        if not (m and m:IsShown()) then
+            Print("No 3D portrait showing for " .. who .. " right now.")
+            return
+        end
+        local list = Pose.List(m)
+        if #list == 0 then Print("The game won't say which animations this model has.") return end
+        db.portraitPose = db.portraitPose or {}
+        local key = (who == "tot") and "tot" or (who == "party") and "party" or who
+        local cur = db.portraitPose[key] or 0
+        local at = 1
+        for i, id in ipairs(list) do if id == cur then at = i end end
+        local arg = (words[1] or "next"):lower()
+        local pick
+        if arg == "off" or arg == "reset" then pick = nil
+        elseif arg == "next" then pick = list[at % #list + 1]
+        elseif arg == "prev" then pick = list[(at - 2) % #list + 1]
+        elseif tonumber(arg) then
+            pick = tonumber(arg)
+            local ok = false
+            for _, id in ipairs(list) do if id == pick then ok = true end end
+            if not ok then Print("This model has no animation " .. pick .. ".") return end
+        else
+            Print("Try: /af portraits pose next, /af portraits pose prev, /af portraits pose 71, /af portraits pose off "
+                .. "(add player, target, tot or party after pose for those portraits).")
+            return
+        end
+        db.portraitPose[key] = (pick and pick ~= 0) and pick or nil
+        if m.SetAnimation then pcall(m.SetAnimation, m, pick or 0) end
+        if pick then
+            local n = 1
+            for i, id in ipairs(list) do if id == pick then n = i end end
+            Print(string.format("%s portrait: animation %d (%s), %d of %d. /af portraits pose next for another, "
+                .. "pose off for the usual.", who, pick, Pose.NAMES[pick] or "no name", n, #list))
+        else
+            Print(who .. " portrait: back to its usual animation.")
+        end
     elseif cmd == "portraits" and val and (val:match("^zoom") or val:match("^shift") or val:match("^tune")) then
         -- Live tuning: /af portraits zoom [who] 1.3, shift [who] x y, tune, tune reset
         local words = {}

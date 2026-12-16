@@ -280,11 +280,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~07:20, Ledger 1.27.12, Coords 1.9.6, Pathfinder 1.21.4)
+## Where things stand (Dec 16 ~07:25, Frames 1.19.10, Ledger 1.27.12, Coords 1.9.6)
 
-Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.4,
+Installed = main: Hub 1.50.9, Frames 1.19.10, Skins 1.24.5, Pathfinder 1.21.4,
 Pack 1.12.5, Ledger 1.27.12, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
-1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 152/152.
+
+RELEASED Dec 16 ~07:25 (user 07:02 "Go ahead and create the command"):
+Frames 1.19.10, branch claude/pet-pose (merged; stale). Johnson (the user's
+carrion bird pet) has a flying idle loop that swoops out of the portrait
+circle; zoom (/af portraits zoom pet 2, tried by the user) wasn't enough.
+/af portraits pose [who] next|prev|<id>|off: Pose.List asks the model
+HasAnimation(0..1500), steps through, SetAnimation, names common ids
+(Pose.NAMES, from the game's animation list: 71 Sleep, 72 Sit, 74 Roar...);
+the pick is saved in AetherFramesDB.portraitPose[group] and Pose.Apply runs
+at the end of FitCamera (every model load). Not yet known: which animations
+the carrion bird model has; offered "hold still" (FreezeAnimation) if none
+works. Also Dec 16 07:02: the user asked to confirm the Dun Morogh -> Loch
+Modan exit for directions to the Wetlands: the north gate (88.3, 41.2) is
+North Gate Pass (warcraft.wiki.gg: the pass closest to the descent to the
+Wetlands); the south gate (89.3, 51.8) also exists in AetherLedger_Exits.
 
 RELEASED Dec 16 ~07:20 (user 06:31 screenshot: "waypoints should be brighter
 as well. you can barely see the one by the gate"): Coords 1.9.6, branch
@@ -6270,3 +6285,4 @@ changes).
 - Pathfinder 1.21.4 (Dec 16 ~06:55, Claude, user "lag when searching"): Find an NPC no longer plans 12 trips per keystroke pause; trips fill in one a frame, cached. 151/151. Installed.
 - Ledger 1.27.12, Coords 1.9.5 (Dec 16 ~07:10, Claude, user "yes. go ahead"): directions survive a reload; click a waypoint star for directions. 151/151. Installed.
 - Coords 1.9.6 (Dec 16 ~07:20, Claude, user screenshot): waypoint stars nearly solid. 151/151. Installed.
+- Frames 1.19.10 (Dec 16 ~07:25, Claude, user "create the command"): /af portraits pose next|prev|<id>|off. 152/152. Installed.
