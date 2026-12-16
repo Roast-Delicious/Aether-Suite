@@ -2063,6 +2063,35 @@ end
 -- 18:23 clip, "rectangular lines around the interrupt flames. we need the
 -- billowing to go past the frame"); B of mock/castbar_interrupt4.py.
 -- CR: spread time, gloom time, and the red going dark.
+local CAST_RUN = 34                     -- the smoke ahead of the head reaches this far
+-- A finished cast's smoke breaks into dark puffs that rise and drift off over
+-- 0.9 s, on a frame of their own so a cast starting at once (Create All)
+-- burns over them (user Dec 15 21:00 "black smoke starts out great but ends
+-- badly"; "Proposed" of mock/castbar_end.py, go Dec 16 03:17).
+local ROLL = { n = 12, len = 0.9, size = 38, dark = { 0.02, 0.027, 0.05 } }
+local function CastRollOff(s)
+    s.rollT = 0
+    s.roll:Show()
+end
+local function CastRollTick(s, dt)
+    local k = (s.rollT or 0) + dt
+    s.rollT = k
+    if k >= ROLL.len then s.roll:Hide(); s.rollT = nil; return end
+    s.rollClock = (s.rollClock or 0) + dt
+    local fade = (1 - k / ROLL.len) ^ 1.1
+    local w = s.w
+    for i, tex in ipairs(s.rollP) do
+        local p = (2 * i - 1) / (2 * ROLL.n)                      -- from the crest end
+        local d = (i % 2 == 1) and 1 or -1
+        local sz = ROLL.size * (0.9 + 0.6 * k) * math.min(1, 0.45 + p * 1.2)
+        local x = (s.f.mirror and (1 - p) or p) * w + d * 4 * k
+        local y = 14 * k ^ 0.8 + d * 3 * k + 1.2 * math.sin(s.rollClock * 4 + i)
+        tex:ClearAllPoints(); tex:SetPoint("CENTER", s.roll, "LEFT", x, y)
+        tex:SetSize(sz, sz); tex:SetRotation(math.rad(i * 47 + k * 60 * d))
+        tex:SetVertexColor(ROLL.dark[1], ROLL.dark[2], ROLL.dark[3], 0.9 * fade)
+    end
+    s.rollFlash:SetAlpha(math.max(0, 0.9 * (1 - k / 0.25)))
+end
 local CR = { spread = 0.3, gloom = 0.9, red = CAST_RED, ember = { 0.25, 0.03, 0.02 }, hot = { 1, 0.55, 0.15 },
     size = 30, drift = 11 }
 CastRedShow = function(s, on)
@@ -2129,6 +2158,8 @@ local function CastFinish(s, kind)
     if kind == "done" then
         if s.mode == "times" then s.bar:SetValue(s.channel and s.startMS or s.endMS) end
         s.timeFS:SetText("")
+        for _, tex in ipairs({ s.smoke1, s.smoke2, s.smoke1a, s.smoke2a }) do tex:SetAlpha(0) end
+        CastRollOff(s)
     else
         if s.mode ~= "times" and s.mode ~= "none" then CastClearTimer(s) end
         CastRedShow(s, true)
@@ -2160,23 +2191,29 @@ local function CastTick(s, dt)
     s.t = (s.t or 0) + dt
     local t = s.t
     local span = s.w / CAST_TILE
-    local function Scroll(tex, u0, v0, v1)
-        if s.f.mirror then tex:SetTexCoord(u0 + span, u0, v0, v1) else tex:SetTexCoord(u0, u0 + span, v0, v1) end
+    -- ext: units the layer runs on past the far end (the smoke ahead of the
+    -- head, so it isn't cut flat there; user Dec 15 21:00); the texture keeps
+    -- the same mapping as its twin, so no seam where they meet
+    local function Scroll(tex, u0, v0, v1, ext)
+        local e = (ext or 0) / CAST_TILE
+        if s.f.mirror then tex:SetTexCoord(u0 + span + e, u0, v0, v1) else tex:SetTexCoord(u0, u0 + span + e, v0, v1) end
     end
     Scroll(s.body, t * 0.55, 0, 1)                       -- wisps stream back toward the crest
     -- billowing smoke: two layers drifting apart, rolling up and down out of
     -- step and swelling (user Dec 15 17:52, B of mock/castbar_smoke.py)
-    Scroll(s.smoke1, -t * 0.10, 0, 1); Scroll(s.smoke1a, -t * 0.10, 0, 1)
-    Scroll(s.smoke2, t * 0.06, 0, 1); Scroll(s.smoke2a, t * 0.06, 0, 1)
-    local function Billow(tex, bob, swell)
+    Scroll(s.smoke1, -t * 0.10, 0, 1); Scroll(s.smoke1a, -t * 0.10, 0, 1, CAST_RUN)
+    Scroll(s.smoke2, t * 0.06, 0, 1); Scroll(s.smoke2a, t * 0.06, 0, 1, CAST_RUN)
+    local function Billow(tex, bob, swell, ext)
         tex:ClearAllPoints()
-        tex:SetPoint("LEFT", s.frame, "LEFT", 0, bob); tex:SetPoint("RIGHT", s.frame, "RIGHT", 0, bob)
+        local l, r = 0, 0
+        if ext then if s.f.mirror then l = -ext else r = ext end end
+        tex:SetPoint("LEFT", s.frame, "LEFT", l, bob); tex:SetPoint("RIGHT", s.frame, "RIGHT", r, bob)
         tex:SetHeight(CAST_SMOKE_H * swell)
     end
     local b1, w1 = 2.2 * math.sin(t * 1.3), 1 + 0.12 * math.sin(t * 0.9)
     local b2, w2 = 2.2 * math.sin(t * 1.0 + 2.1), 1 + 0.12 * math.sin(t * 1.1 + 1.0)
-    Billow(s.smoke1, b1, w1); Billow(s.smoke1a, b1, w1)
-    Billow(s.smoke2, b2, w2); Billow(s.smoke2a, b2, w2)
+    Billow(s.smoke1, b1, w1); Billow(s.smoke1a, b1, w1, CAST_RUN)
+    Billow(s.smoke2, b2, w2); Billow(s.smoke2a, b2, w2, CAST_RUN)
     Scroll(s.flares, t * 0.07, 0, 1)
     Scroll(s.glow, 0, 0, 1)
     local flick = 0.75 + 0.25 * math.sin(t * 13) * math.sin(t * 7.3)
@@ -2304,6 +2341,10 @@ local function MakeCastStrip(f)
     local tail = Mask(f.mirror and "cast_mask_startm" or "cast_mask_start")
     tail:SetPoint("TOPLEFT", c, "TOPLEFT", 0, 24)
     tail:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 0, -24)
+    -- the same, reaching CAST_RUN past the far end, for the smoke ahead
+    local tailRun = Mask(f.mirror and "cast_mask_startm" or "cast_mask_start")
+    tailRun:SetPoint("TOPLEFT", c, "TOPLEFT", f.mirror and -CAST_RUN or 0, 24)
+    tailRun:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", f.mirror and 0 or CAST_RUN, -24)
 
     local function Tile(file, layer, sub, h, blend, masks)
         local t = c:CreateTexture(nil, layer, nil, sub)
@@ -2331,9 +2372,9 @@ local function MakeCastStrip(f)
     s.smoke1:SetVertexColor(0.02, 0.027, 0.05, 0.85)
     s.smoke2 = Tile("cast_puffs2", "BACKGROUND", 1, CAST_SMOKE_H, nil, { upTo, tail })
     s.smoke2:SetVertexColor(0.02, 0.027, 0.05, 0.7)
-    s.smoke1a = Tile("cast_puffs1", "BACKGROUND", 0, CAST_SMOKE_H, nil, { ahead, tail })
+    s.smoke1a = Tile("cast_puffs1", "BACKGROUND", 0, CAST_SMOKE_H, nil, { ahead, tailRun })
     s.smoke1a:SetVertexColor(0.02, 0.027, 0.05, 0.85)
-    s.smoke2a = Tile("cast_puffs2", "BACKGROUND", 1, CAST_SMOKE_H, nil, { ahead, tail })
+    s.smoke2a = Tile("cast_puffs2", "BACKGROUND", 1, CAST_SMOKE_H, nil, { ahead, tailRun })
     s.smoke2a:SetVertexColor(0.02, 0.027, 0.05, 0.7)
     -- the flame: a soft glow, the wisps, a hot trail into the head, flares, the head
     s.glow = Tile("cast_glow", "ARTWORK", 0, 26, "ADD", { upTo, tail })
@@ -2346,6 +2387,25 @@ local function MakeCastStrip(f)
     s.hot = Spot("cast_head", "ARTWORK", 5, 15, 13, "ADD")
     s.hot:SetPoint("CENTER", fill, head, 0, 0)
     s.old = { s.smoke1, s.smoke2, s.smoke1a, s.smoke2a, s.glow, s.body, s.trail, s.flares, s.halo, s.hot }
+    -- a finished cast's smoke rolling off (CastRollOff): its own frame, just
+    -- under the strip, so a new cast neither hides nor fades it
+    local roll = CreateFrame("Frame", nil, f)
+    roll:SetAllPoints(c)
+    roll:SetFrameLevel(math.max(0, c:GetFrameLevel() - 1))
+    roll:Hide()
+    s.roll, s.rollP = roll, {}
+    for i = 1, ROLL.n do
+        local tex = roll:CreateTexture(nil, "BACKGROUND")
+        tex:SetTexture(ART .. ((i % 2 == 0) and "cast_billow1" or "cast_billow2"))
+        tex:SetSize(ROLL.size, ROLL.size)
+        tex:SetPoint("CENTER", roll, "LEFT", 0, 0)
+        s.rollP[i] = tex
+    end
+    s.rollFlash = roll:CreateTexture(nil, "ARTWORK")
+    s.rollFlash:SetTexture(ART .. "cast_head"); s.rollFlash:SetBlendMode("ADD")
+    s.rollFlash:SetSize(34, 26); s.rollFlash:SetVertexColor(1, 0.85, 0.5)
+    s.rollFlash:SetPoint("CENTER", roll, f.mirror and "LEFT" or "RIGHT", 0, 0)
+    roll:SetScript("OnUpdate", function(_, dt) CastRollTick(s, dt) end)
     -- the interrupt's red flame. Two helper bars grow out from the middle of
     -- the burned part (one each way), so the fronts follow the cast's real
     -- progress without reading it (the time can be hidden in combat); a soft

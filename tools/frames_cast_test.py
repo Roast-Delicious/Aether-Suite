@@ -81,7 +81,9 @@ check(abs(vc[1] - 0.5) < 1e-6 and vc[2] == 1 and vc[3] == 1, "Frostbolt burns in
 tick(0.05, 20)
 check(abs(L.eval(P + '.bar.value') - 101000) < 1, "the strip fills with the cast (1 s in)")
 check(L.eval(P + '.timeFS.text') == "1.5", "time left at the far end (%s)" % L.eval(P + '.timeFS.text'))
-check(list(L.eval(P + '.smoke1a.tc').values()) == list(L.eval(P + '.smoke1.tc').values()) and L.eval(P + '.smoke1a.h') == L.eval(P + '.smoke1.h'), "the twins scroll and billow with their layers")
+tc1, tc2 = list(L.eval(P + '.smoke1.tc').values()), list(L.eval(P + '.smoke1a.tc').values())
+check(abs(tc2[0] - tc1[0]) < 1e-9 and abs(tc2[1] - tc1[1] - 34 / 64) < 1e-9 and L.eval(P + '.smoke1a.h') == L.eval(P + '.smoke1.h'), "the twins scroll and billow with their layers, 34 units longer")
+check(L.eval(P + '.smoke1a.pts[2][4]') == 34 and L.eval(P + '.smoke1.pts[2][4]') == 0, "the smoke ahead runs past the far end (no flat cut there)")
 check(abs(L.eval(P + '.smoke1.h') - L.eval(P + '.smoke2.h')) > 0.01 and 34 * 0.88 <= L.eval(P + '.smoke1.h') <= 34 * 1.12,
       "the smoke billows: the layers swell out of step (%.1f, %.1f)" % (L.eval(P + '.smoke1.h'), L.eval(P + '.smoke2.h')))
 tc = L.eval(P + '.body.tc')
@@ -134,7 +136,22 @@ L.execute('NOWT = 280; CASTS.player = { name = "Aimed Shot", s = 280000, e = 283
 fire('UNIT_SPELLCAST_START'); tick(0.05, 59)
 fire('UNIT_SPELLCAST_STOP')
 check(L.eval(P + '.ending') == "done" and L.eval(P + '.nameFS.text') == "Aimed Shot", "a stop at the end is done, not interrupted")
-tick(0.05, 12)
+check(L.eval(P + '.roll.shown') and L.eval(P + '.smoke1.alpha') == 0 and L.eval(P + '.smoke2a.alpha') == 0, "done: the band of smoke gives way to puffs rolling off")
+def rtick(dt=0.05, n=1):
+    for _ in range(n): L.execute('%s.roll.scripts.OnUpdate(%s.roll, %f)' % (P, P, dt))
+rtick(0.05, 1)
+y0 = L.eval(P + '.rollP[6].pts[1][5]'); s0 = L.eval(P + '.rollP[6].w')
+# Create All: the next cast starts at once
+L.execute('NOWT = NOWT + 0.05; CASTS.player = { name = "Aimed Shot", s = NOWT * 1000, e = NOWT * 1000 + 3000 }')
+fire('UNIT_SPELLCAST_START')
+check(L.eval(P + '.roll.shown') and L.eval(P + '.smoke1.alpha') == 1, "a cast starting at once burns over the rolling smoke")
+rtick(0.05, 8)
+check(L.eval(P + '.rollP[6].pts[1][5]') > y0 + 4 and L.eval(P + '.rollP[6].w') > s0, "the puffs rise and swell")
+check(L.eval(P + '.rollP[1].w') < L.eval(P + '.rollP[12].w'), "small at the crest end")
+check(L.eval(P + '.rollFlash.alpha') == 0, "the finish flash is brief")
+rtick(0.05, 10)
+check(not L.eval(P + '.roll.shown'), "and they're gone in under a second")
+fire('UNIT_SPELLCAST_STOP'); tick(0.05, 12)
 # unknown spell: gold; a teleport: arcane
 for name, exp, what in (("Hearthstone", (1, 0.69, 0), "a spell not on the list burns gold"), ("Teleport: Darnassus", (1, 0.5, 1), "teleports burn arcane")):
     L.execute('NOWT = 300; CASTS.player = { name = "%s", s = 300000, e = 310000 }' % name)
