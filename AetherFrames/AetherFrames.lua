@@ -2059,8 +2059,12 @@ end
 -- An interrupt: a red flame spreads both ways from the middle of the burned
 -- part, only as far as the cast got, billowing, then glooms to embers and
 -- smoke (user Dec 15 18:10, "B, billowy" of mock/castbar_interrupt2.py).
+-- The billows are 8 round puffs, not a band: a band was cut to a box (user
+-- 18:23 clip, "rectangular lines around the interrupt flames. we need the
+-- billowing to go past the frame"); B of mock/castbar_interrupt4.py.
 -- CR: spread time, gloom time, and the red going dark.
-local CR = { spread = 0.3, gloom = 0.9, red = CAST_RED, ember = { 0.25, 0.03, 0.02 }, hot = { 1, 0.55, 0.15 } }
+local CR = { spread = 0.3, gloom = 0.9, red = CAST_RED, ember = { 0.25, 0.03, 0.02 }, hot = { 1, 0.55, 0.15 },
+    size = 30, drift = 11 }
 CastRedShow = function(s, on)
     s.redT = on and 0 or nil
     if s.halfL then s.halfL:SetValue(0); s.halfR:SetValue(0) end
@@ -2195,25 +2199,42 @@ local function CastTick(s, dt)
         local cr, cg, cb = r1[1] * (1 - 0.65 * g) + r2[1] * 0.65 * g, r1[2] * (1 - 0.65 * g) + r2[2] * 0.65 * g,
             r1[3] * (1 - 0.65 * g) + r2[3] * 0.65 * g
         local hk = (1 - g) * 0.7
-        s.rSmoke:SetAlpha(math.min(1, k / 0.2) * (1 - g * g))
-        s.rGlow:SetVertexColor(cr, cg, cb, 0.55 * a)
-        s.rBill1:SetVertexColor(cr, cg, cb, 0.8 * a)
-        s.rBill2:SetVertexColor(cr + (CR.hot[1] - cr) * hk, cg + (CR.hot[2] - cg) * hk, cb + (CR.hot[3] - cb) * hk, 0.7 * a)
+        local hr, hg, hb = cr + (CR.hot[1] - cr) * hk, cg + (CR.hot[2] - cg) * hk, cb + (CR.hot[3] - cb) * hk
+        s.rGlow:SetVertexColor(cr, cg, cb, 0.45 * a)
+        -- each puff catches as the front reaches it, swells and rolls out past
+        -- the strip, turning; behind it dark smoke drifts off
+        for i, pf in ipairs(s.puffs) do
+            local age = k - pf.ti
+            if age < 0 then
+                pf.red:SetVertexColor(1, 1, 1, 0); pf.core:SetVertexColor(1, 1, 1, 0); pf.smoke:SetVertexColor(1, 1, 1, 0)
+            else
+                local sz = CR.size * pf.sc * (0.45 + 0.55 * math.min(1, age / 0.15)) * (1 + 0.6 * math.min(1, age))
+                local y = pf.d * CR.drift * (1 - math.exp(-age * 2.5)) + 1.5 * math.sin(t * 5 + i)
+                local rot = math.rad(i * 47 + age * 70 * pf.spin)
+                pf.red:ClearAllPoints(); pf.red:SetPoint("CENTER", pf.at, "CENTER", 0, y)
+                pf.red:SetSize(sz, sz); pf.red:SetRotation(rot)
+                pf.red:SetVertexColor(cr, cg, cb, 0.85 * a)
+                pf.core:ClearAllPoints(); pf.core:SetPoint("CENTER", pf.at, "CENTER", 0.1 * sz, y + 0.05 * sz)
+                pf.core:SetSize(sz * 0.6, sz * 0.6); pf.core:SetRotation(-rot)
+                pf.core:SetVertexColor(hr, hg, hb, 0.8 * a)
+                if age > 0.25 then
+                    local sa = math.min(1, (age - 0.25) / 0.3) * (1 - g * g)
+                    pf.smoke:ClearAllPoints()
+                    pf.smoke:SetPoint("CENTER", pf.at, "CENTER", 0, y + pf.d * 6 * math.min(1, age - 0.25) + 4 * (age - 0.25))
+                    pf.smoke:SetSize(sz * 1.3, sz * 1.3); pf.smoke:SetRotation(rot + 0.5)
+                    pf.smoke:SetVertexColor(0.03, 0.02, 0.02, 0.8 * sa)
+                else
+                    pf.smoke:SetVertexColor(0.03, 0.02, 0.02, 0)
+                end
+            end
+        end
         local lk = 0.3 * (1 - g)
         s.rBody:SetVertexColor(cr + (1 - cr) * lk, cg + (1 - cg) * lk, cb + (1 - cb) * lk, a)
         local tip = math.max(0, 1 - math.max(0, k - CR.spread) / 0.1)
         s.rTipL:SetAlpha(1.1 * tip > 1 and 1 or 1.1 * tip); s.rTipR:SetAlpha(1.1 * tip > 1 and 1 or 1.1 * tip)
         s.nameFS:SetAlpha(math.max(0, 1 - g ^ 2))
         -- the billows roll and swell
-        Scroll(s.rSmoke, -t * 0.10, 0, 1); Scroll(s.rBody, t * 0.55, 0, 1); Scroll(s.rGlow, 0, 0, 1)
-        Scroll(s.rBill1, t * 0.35, 0, 1); Scroll(s.rBill2, -t * 0.25, 0, 1)
-        local function Roll(tex, ph)
-            tex:ClearAllPoints()
-            local bob = 2 * math.sin(t * 5 + ph)
-            tex:SetPoint("LEFT", s.frame, "LEFT", 0, bob); tex:SetPoint("RIGHT", s.frame, "RIGHT", 0, bob)
-            tex:SetHeight(26 * (1 + 0.15 * math.sin(t * 6 + ph)))
-        end
-        Roll(s.rBill1, 0); Roll(s.rBill2, 1.7)
+        Scroll(s.rBody, t * 0.55, 0, 1); Scroll(s.rGlow, 0, 0, 1)
         return
     elseif s.ending then
         s.endT = s.endT + dt
@@ -2345,18 +2366,43 @@ local function MakeCastStrip(f)
     local spread = Mask("cast_mask_spread")
     spread:SetPoint("TOPLEFT", fL, "TOPLEFT", -8, 24)
     spread:SetPoint("BOTTOMRIGHT", fR, "BOTTOMRIGHT", 8, -24)
-    s.rSmoke = Tile("cast_puffs1", "BORDER", 0, CAST_SMOKE_H, nil, { spread, tail })
-    s.rSmoke:SetVertexColor(0.02, 0.02, 0.03, 0.85)
     s.rGlow = Tile("cast_glow", "OVERLAY", -8, 26, "ADD", { spread, tail })
-    s.rBill1 = Tile("cast_puffs1", "OVERLAY", -7, 26, nil, { spread, tail })
-    s.rBill2 = Tile("cast_puffs2", "OVERLAY", -6, 26, nil, { spread, tail })
     s.rBody = Tile("cast_flame", "OVERLAY", -5, 16, nil, { spread, tail })
+    -- 8 points along the burned part, at 1/16, 3/16 .. 15/16, by halving it
+    -- three times (anchors only: its length may be hidden in combat)
+    local function Halves(r)
+        local a = CreateFrame("Frame", nil, c); a:SetPoint("TOPLEFT", r, "TOPLEFT"); a:SetPoint("BOTTOMRIGHT", r, "BOTTOM")
+        local b = CreateFrame("Frame", nil, c); b:SetPoint("TOPLEFT", r, "TOP"); b:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT")
+        return a, b
+    end
+    local pts = { fill }
+    for _ = 1, 3 do
+        local nxt = {}
+        for _, r in ipairs(pts) do local a, b = Halves(r); nxt[#nxt + 1] = a; nxt[#nxt + 1] = b end
+        pts = nxt
+    end
+    s.puffs = {}
+    s.red = { s.rGlow, s.rBody }
+    for i, at in ipairs(pts) do
+        local p = (2 * i - 1) / 16
+        local crest = f.mirror and (9 - i) or i             -- 1 = nearest the crest
+        local pf = { at = at, ti = CR.spread * (math.abs(p - 0.5) * 2) ^ (1 / 0.7),
+            d = (i % 2 == 1) and 1 or -1, spin = (i % 2 == 0) and 1 or -1,
+            sc = crest == 1 and 0.5 or crest == 2 and 0.8 or 1 }
+        if i == 4 or i == 5 then pf.d = -pf.d * 0.4 end     -- the middle ones stay nearer
+        local art1, art2 = (i % 2 == 0) and "cast_billow1" or "cast_billow2", (i % 2 == 0) and "cast_billow2" or "cast_billow1"
+        pf.smoke = Spot(art1, "BORDER", 0, CR.size, CR.size)
+        pf.red = Spot(art1, "OVERLAY", -7, CR.size, CR.size)
+        pf.core = Spot(art2, "OVERLAY", -6, CR.size, CR.size)
+        for _, tex in ipairs({ pf.smoke, pf.red, pf.core }) do tex:SetPoint("CENTER", at, "CENTER"); s.red[#s.red + 1] = tex end
+        s.puffs[i] = pf
+    end
     s.rTipL = Spot("cast_head", "OVERLAY", -4, 18, 14, "ADD")
     s.rTipL:SetPoint("CENTER", fL, "LEFT", 0, 0)
     s.rTipR = Spot("cast_head", "OVERLAY", -4, 18, 14, "ADD")
     s.rTipR:SetPoint("CENTER", fR, "RIGHT", 0, 0)
     s.rTipL:SetVertexColor(1, 0.5, 0.3); s.rTipR:SetVertexColor(1, 0.5, 0.3)
-    s.red = { s.rSmoke, s.rGlow, s.rBill1, s.rBill2, s.rBody, s.rTipL, s.rTipR }
+    s.red[#s.red + 1] = s.rTipL; s.red[#s.red + 1] = s.rTipR
     s.oldA = 1
     -- the spell's name over the crest end and the time left over the far end,
     -- in a thin line just above the flame, so the letters never cover it

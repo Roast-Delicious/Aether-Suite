@@ -29,6 +29,8 @@
 #                              smaller puff took over)
 #   cast_mask_fadem.tga        the same, mirrored
 #   cast_mask_solid.tga 8 x 8  mask: solid white
+#   cast_billow1/2.tga 64 x 64 a round, lumpy puff (soft all round, nothing at its edges):
+#                              the interrupt's red billows, one sprite each
 #   cast_mask_spread.tga 128 x 8 mask: solid with soft ends, laid between the two fronts
 #                              of an interrupt's red flame as it spreads
 # 1 texel ~ 0.25 UI units across (the strip is ~185 units long, 13 tall).
@@ -67,7 +69,8 @@ w = 0.62 * (0.6 + 0.8 * n2)
 prof = np.exp(-np.abs(y / w) ** 4) * (0.55 + 0.45 * n2)
 wisps = prof * np.clip(0.25 + n * 2.0 - 0.5, 0, 1) * 1.2       # broken up into wisps
 core = np.exp(-np.abs(rows(H) / 0.5) ** 3) * 0.55                # a soft solid core, so no dark seam or bright stripe runs along the middle
-write('cast_flame', np.clip(np.maximum(wisps, core * (0.75 + 0.25 * n2)), 0, 1))   # (user Dec 15 18:08: "the line running through the center")
+write('cast_flame', np.clip(np.maximum(wisps, core * (0.75 + 0.25 * n2)), 0, 1)
+      * np.clip((1 - np.abs(rows(H))) / 0.22, 0, 1))   # nothing at the top or bottom row: no edge   # (user Dec 15 18:08: "the line running through the center")
 
 # smoke backdrop: torn edges
 n3 = noise(H, W, 4, 0.06, 0.02); n4 = noise(H, W, 5, 0.03, 0.012)
@@ -150,3 +153,20 @@ start = (t ** 1.3) * np.clip((half - np.abs(yu)[:, None]) / 2.0, 0, 1)
 write('cast_mask_start', start)
 write('cast_mask_startm', start[:, ::-1])
 print('ok')
+
+# round billows for the interrupt: a few overlapping lumps, torn a little by
+# noise, falling to nothing well inside the square so no edge ever shows
+def billow(seed):
+    r = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:64, 0:64]
+    u, v = (xx + 0.5) / 32 - 1, (yy + 0.5) / 32 - 1
+    a = np.zeros((64, 64))
+    for _ in range(7):
+        ang, dist = r.uniform(0, 2 * np.pi), r.uniform(0, 0.38)
+        cx, cy, rad = dist * np.cos(ang), dist * np.sin(ang), r.uniform(0.2, 0.32)
+        a = np.maximum(a, np.exp(-((u - cx) ** 2 + (v - cy) ** 2) / (2 * rad * rad)))
+    a = a * (0.7 + 0.3 * noise(64, 64, seed + 1, 0.12, 0.12))
+    fall = np.clip((0.95 - np.hypot(u, v)) / 0.35, 0, 1)
+    return np.clip(a * fall * fall * (3 - 2 * fall) * 1.15, 0, 1)
+write('cast_billow1', billow(41))
+write('cast_billow2', billow(57))
