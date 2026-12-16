@@ -280,11 +280,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~06:35, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.2)
+## Where things stand (Dec 16 ~06:40, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.3)
 
-Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.2,
+Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.3,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+
+RELEASED Dec 16 ~06:40 (user 06:21 screenshot: "now the find overlaps the
+map. Can we stack both under the blizz button?"): Pathfinder 1.21.3, branch
+claude/map-buttons-stack (merged; stale). ClearOfBlizzard now finds the
+Blizzard corner button (in the user's Ironforge shot it IS one of the
+frames it scans: the 1.21.2 shift worked) and Place() stacks NPCs (64 wide)
+at its left edge, 4 below it, and Find under NPCs; with nothing there, the
+side-by-side row in the corner as before.
 
 RELEASED Dec 16 ~06:35 (user 06:17 screenshot, Ironforge: "blizz button
 overlaps ours"): Pathfinder 1.21.2, branch claude/map-buttons-clear (merged;
@@ -6228,3 +6236,4 @@ changes).
 - Pathfinder 1.21.0, Hub 1.50.9 (Dec 16 ~04:40, Claude, user "A and B. go ahead"): directions to an NPC: click its icon on the world map, or Find an NPC (/pfm find). 151/151. Installed.
 - Pathfinder 1.21.1 (Dec 16 ~06:25, Claude, user "yep. go"): a Find button beside NPCs on the world map. 151/151. Installed.
 - Pathfinder 1.21.2 (Dec 16 ~06:35, Claude, user screenshot): NPCs and Find step aside for a Blizzard button in the map's corner. 151/151. Installed.
+- Pathfinder 1.21.3 (Dec 16 ~06:40, Claude, user screenshot): NPCs and Find stack under the Blizzard corner button. 151/151. Installed.

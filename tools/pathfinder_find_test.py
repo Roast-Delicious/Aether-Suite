@@ -203,9 +203,12 @@ NPCB = FB.anchor
 """)
 check(E('NPCB.pt[3]') == 8 or E('NPCB.pt') is None, "nothing in the corner: NPCs stays at the corner")
 L.execute('BLZ.vis = true; AetherPathfinder_API._ClearCorner()')
-check(E('NPCB.pt[1]') == "TOPLEFT" and abs(E('NPCB.pt[3]') - 40) < 0.01, "a small Blizzard button there: NPCs and Find move just right of it (x %s)" % E('NPCB.pt[3]'))
+check(E('NPCB.pt[1]') == "TOPLEFT" and abs(E('NPCB.pt[3]') - 4) < 0.01 and abs(E('NPCB.pt[4]') - (-38)) < 0.01,
+      "a small Blizzard button there: NPCs goes under it (%s, %s)" % (E('NPCB.pt[3]'), E('NPCB.pt[4]')))
+check(E('FB.pt[1]') == "TOPLEFT" and E('FB.pt[2]') == "BOTTOMLEFT" and E('FB.anchor == NPCB') and E('FB.pt[4]') == -4,
+      "and Find under NPCs")
 L.execute('BLZ.vis = false; AetherPathfinder_API._ClearCorner()')
-check(abs(E('NPCB.pt[3]') - 8) < 0.01, "and back when it's gone")
+check(abs(E('NPCB.pt[3]') - 8) < 0.01 and E('FB.pt[1]') == "LEFT" and E('FB.pt[2]') == "RIGHT", "and side by side again when it's gone")
 L.execute('SlashCmdList.AETHERPATHFINDER("find innkeeper"); AetherPathfinder_FindTest.Refresh()')
 check(E(W + '.box.text') == "innkeeper" and E(W + '.rows[1].name.text') == "Innkeeper Keldamyr", "/pfm find innkeeper")
 check(E('AetherPathfinder_API.MainCategory({ cats = { bank = true } }).key') == "bank", "a type that isn't shown on the map still counts in the finder")
