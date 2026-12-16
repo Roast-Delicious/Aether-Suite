@@ -158,6 +158,20 @@ Dec 15: 146/146 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 15 18:45, Claude -> Pilot: today's AetherFrames cast strip work, all
+  merged into main and installed (details in "Where things stand"): the
+  flame cast bar on the player and target frames (Frames 1.19.0-1.19.8,
+  Hub 1.50.x art). The cast code is a `do ... end` block exporting `Cast`
+  because the main chunk is at Lua's 200-local limit: add new locals inside
+  that block, not above it. Its art comes from tools/gen_cast_art.py (run it,
+  never edit the .tga by hand); tests are tools/frames_cast_test.py. Merged
+  branches I couldn't delete: claude/cast-smoke, claude/cast-smoke-seam,
+  claude/cast-origin, claude/cast-interrupt, claude/cast-puffs,
+  claude/cleanup-art; don't merge them. Still to see in game (the user
+  will send clips): the interrupt's 8 puffs are anchored by halving the
+  fill with plain Frames (TOP/BOTTOM points of a texture) and turned with
+  Texture:SetRotation; if either fails in Forever, that's the place.
+
 - Dec 14 18:21, Claude -> Pilot: NEW RELEASE PROCESS (user's rule: "each
   release gets a new zip"). The repo is public and GPL-3.0 now (LICENSE);
   players download AetherAddons.zip from the repo root and unzip it into
@@ -254,11 +268,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 15 ~18:40, Hub 1.50.6, Frames 1.19.8)
+## Where things stand (Dec 15 ~18:45, Hub 1.50.7, Frames 1.19.8)
 
-Installed = main: Hub 1.50.6, Frames 1.19.8, Skins 1.24.5, Pathfinder 1.20.5,
+Installed = main: Hub 1.50.7, Frames 1.19.8, Skins 1.24.5, Pathfinder 1.20.5,
 Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 149/149.
+
+RELEASED Dec 15 ~18:45 (user 18:33 "remove leftovers but let's keep the
+quality"): Hub 1.50.7, branch claude/cleanup-art (merged; stale). Removed
+unused art from AetherHub/Media: cast_smoke, cast_lead (gen_cast_art.py no
+longer writes them), winbtn_coin, winbtn_coin_gold (tools/gen_winbtn_coin.py
+deleted), win_round_inner, win_round_strip (dropped from gen_round_art.py).
+arrow_head_gray moved to tools/art_src/ (gen_arrow_flat.py's shape source;
+the regenerated arrow_head_flat is pixel-identical). ~21 KB of the zip.
+The zip (~16 MB) is ~12 MB armor durability flame books (526 files, all
+used); the user wants their quality KEPT: don't cut frames, resolution or
+races to shrink it. CAUTION: tools/gen_round_art.py is out of date (running
+it rewrote win_rglow_c, win_round_fill, win_round_line and fails on
+AetherMeter/Media); don't run it as is.
 
 RELEASED Dec 15 ~18:40 (user 18:27 "perfect. go ahead", picked B): Hub 1.50.6
 (art), Frames 1.19.8, branch claude/cast-puffs (merged; stale). User 18:23
@@ -6125,3 +6152,4 @@ changes).
 - Hub 1.50.4, Frames 1.19.6 (Dec 15 ~18:08, Claude, user "see the line?"): the cast smoke runs on past the flame's head and fades in wisps; no seam. 149/149. Installed.
 - Hub 1.50.5, Frames 1.19.7 (Dec 15 ~18:25, Claude, user "love billowy. go ahead"): an interrupted cast bursts into billowy red flame spreading from the middle of the burned part, then glooms away; no line down the flame. 149/149. Installed.
 - Hub 1.50.6, Frames 1.19.8 (Dec 15 ~18:40, Claude, user "perfect. go ahead", B): the interrupt's red billows are round puffs rolling out past the strip, leaving smoke; no box edges. 149/149. Installed.
+- Hub 1.50.7 (Dec 15 ~18:45, Claude, user "remove leftovers but let's keep the quality"): 6 unused images removed, 1 moved to tools; armor flame art kept at full quality. 149/149. Installed.
