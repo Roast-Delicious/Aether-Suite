@@ -408,8 +408,19 @@ local function PinTooltip(pin)
     GameTooltip:AddLine(ZoneName(wp.map) .. "  " .. Format(wp.x, wp.y), 1, 1, 1)
     local yards = YardsTo(wp)
     if yards then GameTooltip:AddLine(format("%d yards away", yards), 0.7, 0.7, 0.7) end
+    if AetherLedger_Travel and AetherLedger_Travel.Start then
+        GameTooltip:AddLine("Click: directions here", 0.47, 0.86, 0.47)
+    end
     GameTooltip:AddLine("Right-click to remove", 0.5, 0.5, 0.5)
     GameTooltip:Show()
+end
+
+-- Left-click a star: AetherLedger's directions there (user Dec 16 06:28).
+local function WaypointDirections(wp)
+    if not (wp and AetherLedger_Travel and AetherLedger_Travel.Start) then return end
+    GameTooltip:Hide()
+    AetherLedger_Travel.Start({ name = (wp.note and wp.note ~= "") and wp.note or "your waypoint",
+        map = wp.map, x = wp.x, y = wp.y })
 end
 
 -- The Aether star (gold star in a gold ring on navy), with a soft gold glow that slowly pulses, so it
@@ -446,9 +457,10 @@ local function MakeWaypointPin(parent, size)
         if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
         pulse:Play()
     end
-    pin:RegisterForClicks("RightButtonUp")
+    pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     pin:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then RemoveWaypoint(self.wp) end
+        if button == "RightButton" then RemoveWaypoint(self.wp)
+        else WaypointDirections(self.wp) end
     end)
     pin:SetScript("OnEnter", function(self) self.hover = true; self:SetAlpha(HOVER_ALPHA); PinTooltip(self) end)
     pin:SetScript("OnLeave", function(self) self.hover = nil; self:SetAlpha(self.baseAlpha or FADED); GameTooltip:Hide() end)

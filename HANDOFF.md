@@ -280,11 +280,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~06:55, Hub 1.50.9, Frames 1.19.9, Pathfinder 1.21.4)
+## Where things stand (Dec 16 ~07:10, Ledger 1.27.12, Coords 1.9.5, Pathfinder 1.21.4)
 
 Installed = main: Hub 1.50.9, Frames 1.19.9, Skins 1.24.5, Pathfinder 1.21.4,
-Pack 1.12.5, Ledger 1.27.11, Coords 1.9.4, Meter 1.13.16, Macros 1.1.4, ItemID
+Pack 1.12.5, Ledger 1.27.12, Coords 1.9.5, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 151/151.
+
+RELEASED Dec 16 ~07:10 (user 06:28 "yes. go ahead"): Ledger 1.27.12, Coords
+1.9.5, branch claude/dir-keep (merged; stale). (1) Directions are kept
+through a reload: Travel.Start saves the destination (name, map, x, y, qid,
+choice) and, if it's this destination's own, AetherLedger_LastWaypoint, in
+AetherLedgerDB.lastDir["Name-Realm"] (DirKeep); HasDirections/Reopen load it
+when lastDest is empty. Reopen now re-places AetherLedger_LastWaypoint only
+when it matches lastDest (DirKeep.WpFor): before, directions to your own
+waypoint re-added the older quest's waypoint on recall. (2) Coords: left-
+click a waypoint star (world map and minimap) -> AetherLedger_Travel.Start to
+it (named by its note); right-click still removes; tooltip says so. Not
+built (offered, not picked): the standout destination marker
+(mock/npc_dest_marker.py).
 
 RELEASED Dec 16 ~06:55 (user 06:22 "there's significant lag when
 searching. why"): Pathfinder 1.21.4, branch claude/find-fast (merged;
@@ -6249,3 +6262,4 @@ changes).
 - Pathfinder 1.21.2 (Dec 16 ~06:35, Claude, user screenshot): NPCs and Find step aside for a Blizzard button in the map's corner. 151/151. Installed.
 - Pathfinder 1.21.3 (Dec 16 ~06:40, Claude, user screenshot): NPCs and Find stack under the Blizzard corner button. 151/151. Installed.
 - Pathfinder 1.21.4 (Dec 16 ~06:55, Claude, user "lag when searching"): Find an NPC no longer plans 12 trips per keystroke pause; trips fill in one a frame, cached. 151/151. Installed.
+- Ledger 1.27.12, Coords 1.9.5 (Dec 16 ~07:10, Claude, user "yes. go ahead"): directions survive a reload; click a waypoint star for directions. 151/151. Installed.

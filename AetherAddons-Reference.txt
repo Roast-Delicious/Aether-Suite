@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (06:55)
+Last updated: December 16, 2026 (07:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -356,7 +356,8 @@ AetherCoords - coordinates and waypoints                  /mc and /way
         another continent), or
       - type /way 26 42 Rok'Alim (uses the map you have open, or your
         zone), or /way Thousand Needles 26 42 Rok'Alim.
-    To remove one: right-click its star, or /way remove 2. /way list
+    Click a star on the map for directions there (AetherLedger). To
+    remove one: right-click its star, or /way remove 2. /way list
     shows them all and /way clear removes them all. A waypoint also
     clears itself when you're within 30 yards of it, or when you talk
     to the NPC it leads to. Stars are faded so town and NPC icons show
@@ -699,7 +700,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     tracker's Quests header (shown when there are directions to bring
     back), Directions on the Hub's Quests & Mobs page, or /ledger dir
     brings it back; closed directions are planned again from where you
-    are, with their waypoint. Like AetherMeter, it fades to the meter's
+    are, with their waypoint. Your last directions are kept through a
+    reload or a log out, so Directions still brings them back after one. Like AetherMeter, it fades to the meter's
     transparency when you're not using it, and turns solid while your
     mouse is over it, and for a few seconds when you click it or a step is
     done. When you click the quest giver (or come within 40 yards),
