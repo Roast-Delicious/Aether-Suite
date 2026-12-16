@@ -76,7 +76,7 @@ write('cast_flame', np.clip(np.maximum(wisps, core * (0.75 + 0.25 * n2)), 0, 1)
 n3 = noise(H, W, 4, 0.06, 0.02); n4 = noise(H, W, 5, 0.03, 0.012)
 half = 0.82 * (0.75 + 0.5 * n3)
 prof = np.clip((half - np.abs(rows(H))) / 0.28, 0, 1)
-write('cast_smoke', prof * (0.7 + 0.3 * n4))
+# (cast_smoke retired Dec 15: the billowing cast_puffs1/2 replaced it)
 
 # puffs: billowing smoke (two tiles)
 def puffs(seed):
@@ -96,7 +96,7 @@ reach = 0.55 + 0.9 * n5
 fade = np.clip(1 - t / (reach * 0.75), 0, 1) ** 1.2
 half = 0.82 * (0.75 + 0.5 * n6)
 prof = np.clip((half - np.abs(rows(H))) / 0.28, 0, 1)
-write('cast_lead', prof * fade)
+# (cast_lead retired Dec 15: smoke twins under cast_mask_fade replaced it)
 
 # flares: separate narrow licks from the middle, some up, some down, tapering
 # to a point (wrapped in x)

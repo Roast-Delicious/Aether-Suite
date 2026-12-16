@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 15, 2026 (18:40)
+Last updated: December 15, 2026 (18:45)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -19,7 +19,7 @@ every color and mark the addons use.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.50.6    The settings window. The other addons
+  AetherHub          1.50.7    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.16   Damage and healing meter
   AetherBars         1.18.0    Clean action bars, a cooldown glow,

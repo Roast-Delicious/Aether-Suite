@@ -22,8 +22,6 @@ ring = lambda r0, r1: (lambda X, Y: ((dist(X, Y, R, R) >= r0) & (dist(X, Y, R, R
 art = {
     "win_round_fill":  raster(R, lambda X, Y: (dist(X, Y, R, R) <= R).astype(float)),
     "win_round_line":  raster(R, ring(R - 1, R)),
-    "win_round_inner": raster(R, ring(R - IN - 1, R - IN)),
-    "win_round_strip": raster(R, lambda X, Y: (dist(X, Y, R, R) <= R - IN - 1).astype(float)),
     # glow around the rounded corner: the box reaches G past the window's corner
     "win_rglow_c":     raster(G + R, lambda X, Y: np.where(dist(X, Y, G + R, G + R) > R,
                                np.clip(1 - (dist(X, Y, G + R, G + R) - R) / G, 0, 1) ** 2, 0)),
