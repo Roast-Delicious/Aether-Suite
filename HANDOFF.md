@@ -280,11 +280,28 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~07:55, Ledger 1.27.13)
+## Where things stand (Dec 16 ~08:20, Ledger 1.27.14)
 
 Installed = main: Hub 1.50.10, Frames 1.20.0, Skins 1.24.5, Pathfinder 1.21.4,
-Pack 1.12.5, Ledger 1.27.13, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
+Pack 1.12.5, Ledger 1.27.14, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 152/152.
+
+RELEASED Dec 16 ~08:20 (user 07:58 "I get near it and don't see a path
+forward", 08:08 screenshot "actual exit vs. marked"): Ledger 1.27.14, branch
+claude/dun-algaz-exit (merged; stale). Directions from the Wetlands (67.5,
+72.1) to Loch Modan sent the user to (71, 92), the cliff over the Stonewrought
+Dam: a crossing Ledger had learned from one step there (LM 48.6, 10.1 <->
+Wetlands 71.2, 91.5, seen once; read from their SavedVariables). And the
+built-in Dun Algaz entry's Wetlands side was 53.97, 70.33 (from [Q], a quest
+objective, not the border). (1) Exits: Dun Algaz is now the user's own reading
+at the border, Wetlands 55.8, 91.3 <-> Loch Modan 25.5, 9.7 [U]. (2) A learned
+crossing between zones that have a built-in one, farther than LEARNED_REPLACES
+(250 yd) from it, is used only once walked twice (Crossings(): Trusted).
+(3) Over a border and straight back the same way within TURN_BACK (90 s)
+undoes that crossing (RecordTick, AetherLedger_Travel.lastCross).
+travel_exits_test.py: the user's case with real-ish maps (positions fitted
+from their crossings, section 12); its clock now moves (NOW). Note for
+Pilot: other [Q]/[C] entries may also be quest spots, not borders.
 
 RELEASED Dec 16 ~07:55 (user 07:43 "exit marker is missing"): Ledger
 1.27.13, branch claude/keep-exit-marker (merged; stale). The user clicked the
@@ -6314,3 +6331,4 @@ changes).
 - Frames 1.20.0, Hub 1.50.10 (Dec 16 ~07:45, Claude, user "go with B"): Pet Portrait Pose window, poses kept per pet. 152/152. Installed.
 - Ledger 1.27.13 (Dec 16 ~07:55, Claude, user "exit marker is missing"): a step waypoint you ask directions to stays. 152/152. Installed.
 - Docs (Dec 16 ~08:10, Claude): the pose window's Hub button is on Your Character (Your pet), not Unit Frames. Installed.
+- Ledger 1.27.14 (Dec 16 ~08:20, Claude, user "actual exit vs. marked"): Dun Algaz exit fixed; one-off learned crossings far from a road not used; straight-back steps not recorded. 152/152. Installed.

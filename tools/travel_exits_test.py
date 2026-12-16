@@ -19,7 +19,7 @@ local function Obj() return setmetatable({shown=false}, {__index=function(t,k)
 CreateFrame=function(_, name) local o=Obj(); if name then _G[name]=o end; o.RegisterEvent=function() end; o.SetScript=function(s,n,fn) s[n]=fn end; return o end
 UIParent=Obj(); UISpecialFrames={}; tinsert=table.insert
 C_Timer={After=function(t,fn) end, NewTicker=function() return {} end}
-GetTime=function() return 0 end
+GetTime=function() return NOW or 0 end
 UnitFactionGroup=function() return "Horde" end
 UnitLevel=function() return 30 end
 UnitOnTaxi=function() return false end
@@ -142,7 +142,7 @@ expect("a zone given by name is found in the game", t[:1], ["Zone A: head northe
 L.execute('AetherLedger_Travel.Stop(); AetherLedgerDB = {}; AetherLedger_Exits = { { 101, 99, 20, 102, 1, 20 } }; AetherLedger_Travel_ForgetCrossings()')
 L.execute('PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.5; AetherLedger_Travel_RecordTick(); PLAYER.map = 102; PLAYER.x = 0.002; AetherLedger_Travel_RecordTick()')
 expect("walked from A into B: recorded, on A's map and on B's", (L.eval('#AetherLedgerDB.crossings'), L.eval('AetherLedgerDB.crossings[1][1]'), round(L.eval('AetherLedgerDB.crossings[1][2]'), 1), L.eval('AetherLedgerDB.crossings[1][4]'), round(L.eval('AetherLedgerDB.crossings[1][5]'), 1)), (1, 101, 99.8, 102, 0.2))
-L.execute('PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.505; AetherLedger_Travel_RecordTick()')
+L.execute('NOW = 200; AetherLedger_Travel_RecordTick(); PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.505; AetherLedger_Travel_RecordTick()')   # later (not straight back)
 expect("walked back nearby: the same one, seen twice (averaged)", (L.eval('#AetherLedgerDB.crossings'), L.eval('AetherLedgerDB.crossings[1][7]'), round(L.eval('AetherLedgerDB.crossings[1][3]'), 1)), (1, 2, round(50.25, 1)))
 L.execute('PLAYER.map = 102; PLAYER.x = 0.5; PLAYER.y = 0.5; AetherLedger_Travel_RecordTick(); PLAYER.map = 101; PLAYER.x = 0.5; AetherLedger_Travel_RecordTick()')
 expect("a jump (flight, portal): not a crossing", L.eval('#AetherLedgerDB.crossings'), 1)
@@ -230,4 +230,64 @@ AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0
 t = list(L.eval('TEXTS()').values())
 expect("walked the ridge, level 30: still the way round", any("to The Barrens" in s for s in t) and not any("(67, 68)" in s for s in t), True)
 L.execute("AetherLedgerDB.crossings = nil; AetherLedger_Travel_ForgetCrossings()")
+# a crossing you walked once, far from the built-in road between the same
+# zones, isn't used (user Dec 16 07:58-08:08: one step onto the cliff over
+# the Stonewrought Dam put you in the Wetlands; directions sent you there)
+L.execute("""AetherLedger_Exits = { { 101, 99, 20, 102, 1, 20 } }
+AetherLedgerDB = AetherLedgerDB or {}
+AetherLedgerDB.crossings = { { 102, 1, 80, 101, 99, 80, 1 } }    -- far down the same border
+AetherLedger_Travel_ForgetCrossings()
+AetherLedger_Travel.Stop(); WPS = {}
+PLAYER.map = 101; PLAYER.x = 0.5; PLAYER.y = 0.8
+AetherLedger_Travel.Start({ name = "Gus", map = 102, x = 0.5, y = 0.8 })""")
+t = list(L.eval('TEXTS()').values())
+expect("a dead end you walked once: the built-in road instead", t[0] if t else None, "Zone A: head northeast to Zone B (99, 20)")
+L.execute("""AetherLedgerDB.crossings = { { 102, 1, 23, 101, 99, 23, 1 } }
+AetherLedger_Travel_ForgetCrossings(); AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Gus", map = 102, x = 0.5, y = 0.8 })""")
+t = list(L.eval('TEXTS()').values())
+expect("once, near the road: yours corrects it", (t[0] if t else "").endswith("(99, 23)"), True)
+L.execute("""AetherLedgerDB.crossings = { { 102, 1, 80, 101, 99, 80, 2 } }
+AetherLedger_Travel_ForgetCrossings(); AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Gus", map = 102, x = 0.5, y = 0.8 })""")
+t = list(L.eval('TEXTS()').values())
+expect("twice, far from the road: another way", (t[0] if t else "").endswith("(99, 80)"), True)
+L.execute("""AetherLedger_Exits = { { 102, 50, 99, 103, 50, 1 } }
+AetherLedgerDB.crossings = { { 102, 1, 80, 101, 99, 80, 1 } }
+AetherLedger_Travel_ForgetCrossings(); AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "Gus", map = 102, x = 0.5, y = 0.8 })""")
+t = list(L.eval('TEXTS()').values())
+expect("no built-in road between those zones: yours, once is enough", (t[0] if t else "").endswith("(99, 80)"), True)
+# a step over the border and straight back: not recorded
+L.execute("""AetherLedger_Exits = { { 101, 99, 20, 102, 1, 20 } }
+AetherLedger_Travel.Stop(); AetherLedgerDB.crossings = {}; AetherLedger_Travel.lastCross = nil; AetherLedger_Travel_ForgetCrossings()
+NOW = 1000; PLAYER.map = 101; PLAYER.x = 0.998; PLAYER.y = 0.8; AetherLedger_Travel_RecordTick()
+PLAYER.map = 102; PLAYER.x = 0.002; AetherLedger_Travel_RecordTick()""")
+expect("over the border: recorded", L.eval('#AetherLedgerDB.crossings'), 1)
+L.execute('NOW = 1001; PLAYER.map = 101; PLAYER.x = 0.998; AetherLedger_Travel_RecordTick()')
+expect("...and straight back: undone (a dead end, not a way through)", L.eval('#AetherLedgerDB.crossings'), 0)
+L.execute("AetherLedgerDB.crossings = nil; AetherLedger_Travel_ForgetCrossings()")
+# 12) the user's case (Dec 16 07:43-08:08): in the Wetlands (67.5, 72.1),
+# directions to Loch Modan (48, 18). Their saved crossings: the cliff over the
+# Stonewrought Dam (once) and the Dun Algaz road. World positions fitted from
+# those crossings (the same spot on both maps; the two scales agree, 0.67).
+L.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Exits.lua').read())
+L.execute("""
+FIT[1437] = { -27.56, 0, -41.35, 0 }                -- Wetlands
+FIT[1432] = { -18.39, -2337.8, -27.58, -1604.0 }    -- Loch Modan
+NAMES[1437] = "Wetlands"; NAMES[1432] = "Loch Modan"
+CHILDREN = { { name = "Wetlands", mapID = 1437 }, { name = "Loch Modan", mapID = 1432 } }
+AetherLedgerDB = { crossings = {
+  { 1432, 48.62194657325745, 10.06366014480591, 1437, 71.20966911315918, 91.54671430587769, 1 },
+  { 1432, 25.29258131980896, 0.1582503318786621, 1437, 55.65332174301148, 84.85751152038574, 1 } } }
+AetherLedger_Travel_ForgetCrossings()
+FMS = {}; WPS = {}
+PLAYER = { map = 1437, x = 0.675, y = 0.721 }
+AetherLedger_Travel.Stop()
+AetherLedger_Travel.Start({ name = "1", map = 1432, x = 0.48, y = 0.18 })
+""")
+t = list(L.eval('TEXTS()').values())
+print("   Wetlands -> Loch Modan:", t)
+expect("Wetlands to Loch Modan: by Dun Algaz, not the cliff over the dam (71, 92)",
+       bool(t) and "Loch Modan (56, " in t[0] and "(71, 92)" not in t[0], True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
