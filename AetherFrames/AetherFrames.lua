@@ -247,10 +247,44 @@ end
 -- takes him out of the circle). /af portraits pose [who] next|prev|<id>|off
 -- tries the animations the model has; the pick is kept in
 -- AetherFramesDB.portraitPose[group] and played whenever the model loads.
+-- Pets' poses are kept per pet, by name (user Dec 16 07:10: "Not sure how
+-- it will look with other pets"): portraitPose.pets[name]. A pose saved for
+-- "pet" before that goes to the pet out the first time it's read.
 local Pose = {}
+function Pose.PetName()
+    local n = UnitName and UnitName("pet")
+    if n == nil or (issecretvalue and issecretvalue(n)) or n == "" then return nil end
+    return n
+end
 function Pose.Of(unit)
     local t = AetherFramesDB and AetherFramesDB.portraitPose
-    return t and t[TuneGroup(unit)]
+    if not t then return nil end
+    local g = TuneGroup(unit)
+    if g ~= "pet" then return t[g] end
+    local name = Pose.PetName()
+    if not name then return nil end
+    t.pets = t.pets or {}
+    if t.pet then                                   -- the old one-for-all-pets pick
+        if t.pets[name] == nil then t.pets[name] = t.pet end
+        t.pet = nil
+    end
+    return t.pets[name]
+end
+function Pose.Set(unit, id)
+    AetherFramesDB = AetherFramesDB or {}
+    local t = AetherFramesDB.portraitPose or {}
+    AetherFramesDB.portraitPose = t
+    if id == 0 then id = nil end
+    local g = TuneGroup(unit)
+    if g == "pet" then
+        local name = Pose.PetName()
+        if not name then return end
+        t.pets = t.pets or {}
+        t.pets[name] = id
+        t.pet = nil
+    else
+        t[g] = id
+    end
 end
 function Pose.Apply(m, unit)
     local id = Pose.Of(unit)
@@ -3004,6 +3038,162 @@ end)
 local function OnOff(v) return v and "on" or "off" end
 local function Refade() for _, f in pairs(frames) do f.curAlpha = nil end end
 
+-- ==========================================
+-- PET PORTRAIT POSE WINDOW (user Dec 16 07:28, B of mock/pet_pose_window.py)
+-- ==========================================
+-- Every animation your pet's model has, 9 live previews a page (each a
+-- small portrait, same camera as the pet frame); click one to use it for
+-- this pet. "Usual" is its own animation. /af portraits pose, or the Hub.
+do
+    local PER, COLS, CELL_W, CELL_H, MODEL = 9, 3, 150, 156, 112
+    local win, list, page, cells = nil, {}, 1, {}
+    local function Title()
+        local name = Pose.PetName()
+        return (name and (name .. "'s") or "Your pet's") .. " portrait pose"
+    end
+    local function ApplyToPortrait(id)
+        local f = frames.pet
+        if f and f.model and f.model.SetAnimation then pcall(f.model.SetAnimation, f.model, id or 0) end
+    end
+    local function Show(cell, id)
+        cell.id = id
+        cell.label:SetText(id == 0 and "Usual" or (Pose.NAMES[id] or ("#" .. id)))
+        local m = cell.model
+        m.wantAnim = id
+        pcall(m.SetUnit, m, "pet")
+        FitCamera(m, "pet")
+        if m.SetAnimation then pcall(m.SetAnimation, m, id) end
+        cell:Show()
+    end
+    local function Refresh()
+        if not win then return end
+        win.title:SetText(Title())
+        local cur = Pose.Of("pet") or 0
+        local pages = math.max(1, math.ceil(#list / PER))
+        page = math.max(1, math.min(page, pages))
+        for i, cell in ipairs(cells) do
+            local id = list[(page - 1) * PER + i]
+            if id then
+                if cell.id ~= id or not cell:IsShown() then Show(cell, id) end
+                local on = (id == cur)
+                cell.sel:SetShown(on)
+                if on then cell.label:SetTextColor(1, 0.84, 0.47) else cell.label:SetTextColor(0.92, 0.92, 0.92) end
+            else
+                cell.id = nil
+                cell:Hide()
+            end
+        end
+        win.pageText:SetText(pages > 1 and string.format("Page %d of %d", page, pages) or "")
+        win.prev:SetShown(pages > 1); win.next:SetShown(pages > 1)
+        win.prev:SetEnabled(page > 1); win.next:SetEnabled(page < pages)
+    end
+    -- the pet's animations: "Usual" (0) first, then the rest
+    local function Load()
+        list = {}
+        local f = frames.pet
+        local m = f and f.model
+        local found = (m and m:IsShown()) and Pose.List(m) or {}
+        list[1] = 0
+        for _, id in ipairs(found) do if id ~= 0 then list[#list + 1] = id end end
+        for _, cell in ipairs(cells) do cell.id = nil end
+        win.empty:SetShown(#found == 0)
+        if #found == 0 then
+            win.empty:SetText(UnitExists("pet") and "Your pet needs a 3D portrait to try poses (Hub: Portraits, 3D)."
+                or "Call your pet first.")
+        end
+    end
+    local function Build()
+        win = CreateFrame("Frame", "AetherFramesPose", UIParent, "BackdropTemplate")
+        win:SetSize(COLS * CELL_W + 40, 3 * CELL_H + 120)
+        win:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
+        win:SetFrameStrata("DIALOG"); win:SetToplevel(true)
+        win:SetMovable(true); win:SetClampedToScreen(true); win:EnableMouse(true)
+        win:RegisterForDrag("LeftButton")
+        win:SetScript("OnDragStart", win.StartMoving); win:SetScript("OnDragStop", win.StopMovingOrSizing)
+        if win.SetBackdrop then
+            win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+            win:SetBackdropColor(0.05, 0.06, 0.09, 0.96); win:SetBackdropBorderColor(0.3, 0.65, 1, 0.8)
+        end
+        if AetherHub_Decorate then AetherHub_Decorate(win, 26) end
+        if AetherHub_CloseButton then AetherHub_CloseButton(win) else
+            local x = CreateFrame("Button", nil, win, "UIPanelCloseButton"); x:SetPoint("TOPRIGHT", -2, -2)
+        end
+        tinsert(UISpecialFrames, "AetherFramesPose")
+        win.title = win:CreateFontString(nil, "OVERLAY", _G.AetherFontNormal and "AetherFontNormal" or "GameFontNormal")
+        win.title:SetPoint("TOPLEFT", 12, -8)
+        win.empty = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        win.empty:SetPoint("CENTER")
+        for i = 1, PER do
+            local cell = CreateFrame("Button", nil, win)
+            cell:SetSize(CELL_W - 10, CELL_H - 8)
+            local col, row = (i - 1) % COLS, math.floor((i - 1) / COLS)
+            cell:SetPoint("TOPLEFT", win, "TOPLEFT", 20 + col * CELL_W, -44 - row * CELL_H)
+            local back = cell:CreateTexture(nil, "BACKGROUND")
+            back:SetSize(MODEL, MODEL); back:SetPoint("TOP", 0, -4)
+            back:SetTexture(ART .. "portrait_glow")
+            back:SetVertexColor(0.3, 0.62, 0.95, 0.9)
+            cell.sel = cell:CreateTexture(nil, "BORDER")
+            cell.sel:SetSize(MODEL + 26, MODEL + 26); cell.sel:SetPoint("CENTER", back, "CENTER")
+            cell.sel:SetTexture(ART .. "cast_head"); cell.sel:SetBlendMode("ADD")
+            cell.sel:SetVertexColor(1, 0.69, 0)
+            local okM, m = pcall(CreateFrame, "PlayerModel", nil, cell)
+            if okM and m then
+                m:SetSize(MODEL - 8, MODEL - 8); m:SetPoint("CENTER", back, "CENTER")
+                if m.HasScript and m:HasScript("OnModelLoaded") then
+                    m:SetScript("OnModelLoaded", function(self)
+                        FitCamera(self, "pet")
+                        if self.wantAnim and self.SetAnimation then pcall(self.SetAnimation, self, self.wantAnim) end
+                    end)
+                end
+                if m.EnableMouse then m:EnableMouse(false) end
+            end
+            cell.model = m or CreateFrame("Frame", nil, cell)
+            cell.label = cell:CreateFontString(nil, "OVERLAY", _G.AetherFontHighlight and "AetherFontHighlight" or "GameFontHighlight")
+            cell.label:SetPoint("TOP", back, "BOTTOM", 0, -6)
+            cell:SetScript("OnClick", function(self)
+                if not self.id then return end
+                Pose.Set("pet", self.id)
+                ApplyToPortrait(self.id)
+                Refresh()
+            end)
+            cell:SetScript("OnEnter", function(self) self.label:SetTextColor(1, 1, 1) end)
+            cell:SetScript("OnLeave", function() Refresh() end)
+            cells[i] = cell
+        end
+        local function Arrow(text, point, x, delta)
+            local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+            b:SetSize(34, 22); b:SetText(text)
+            b:SetPoint(point, win, point, x, 12)
+            b:SetScript("OnClick", function() page = page + delta; Refresh() end)
+            return b
+        end
+        win.prev = Arrow("<", "BOTTOMLEFT", 16, -1)
+        win.next = Arrow(">", "BOTTOMRIGHT", -16, 1)
+        win.pageText = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        win.pageText:SetPoint("BOTTOM", win, "BOTTOM", 0, 16)
+        local hint = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        hint:SetPoint("BOTTOM", win, "BOTTOM", 0, 40)
+        hint:SetTextColor(0.6, 0.62, 0.68)
+        hint:SetText("Click one to use it for this pet. Each pet keeps its own.")
+        win:RegisterEvent("UNIT_PET")
+        win:SetScript("OnEvent", function(_, _, unit)
+            if unit == "player" and win:IsShown() then page = 1; Load(); Refresh() end
+        end)
+        win:Hide()
+    end
+    -- open (or close) the window
+    function AetherFrames_PoseWindow()
+        if not win then Build() end
+        if win:IsShown() then win:Hide() return end
+        page = 1
+        win:Show()
+        Load()
+        Refresh()
+    end
+    AetherFrames_PoseTest = { Cells = function() return cells end, Window = function() return win end,
+        List = function() return list end, Page = function() return page end }
+end
+
 SLASH_AETHERFRAMES1, SLASH_AETHERFRAMES2 = "/aetherframes", "/af"
 SlashCmdList["AETHERFRAMES"] = function(input)
     if not db then return end
@@ -3176,11 +3366,10 @@ SlashCmdList["AETHERFRAMES"] = function(input)
             Print("No 3D portrait showing for " .. who .. " right now.")
             return
         end
+        if #words == 0 and who == "pet" and AetherFrames_PoseWindow then AetherFrames_PoseWindow() return end
         local list = Pose.List(m)
         if #list == 0 then Print("The game won't say which animations this model has.") return end
-        db.portraitPose = db.portraitPose or {}
-        local key = (who == "tot") and "tot" or (who == "party") and "party" or who
-        local cur = db.portraitPose[key] or 0
+        local cur = Pose.Of(GROUPS[who]) or 0
         local at = 1
         for i, id in ipairs(list) do if id == cur then at = i end end
         local arg = (words[1] or "next"):lower()
@@ -3198,7 +3387,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
                 .. "(add player, target, tot or party after pose for those portraits).")
             return
         end
-        db.portraitPose[key] = (pick and pick ~= 0) and pick or nil
+        Pose.Set(GROUPS[who], pick)
         if m.SetAnimation then pcall(m.SetAnimation, m, pick or 0) end
         if pick then
             local n = 1

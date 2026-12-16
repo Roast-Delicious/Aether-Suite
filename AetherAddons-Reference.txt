@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 16, 2026 (07:25)
+Last updated: December 16, 2026 (07:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1357,12 +1357,15 @@ AetherFrames - player, pet, target and party frames            /af
     size everywhere; mobs and NPCs use the others. /af portraits tune
     shows the settings; /af portraits tune reset puts the starting
     ones back.
-  - Portrait poses: /af portraits pose next plays the pet portrait's
-    next animation (the ones its model has), and names it in chat:
-    keep going (or pose prev) until one you like, and it stays (a
-    flying pet that swoops out of the circle can sit, sleep or stand
-    instead). /af portraits pose 71 picks one by number; pose off puts
-    the usual one back. Put player, target, tot or party after pose for
+  - Pet portrait pose: a window with every animation your pet's
+    portrait can play, 9 live previews a page; click one and the pet
+    frame shows it (a flying pet that swoops out of the circle can
+    walk, sit or sleep instead). Usual is its own animation. Each pet
+    keeps its own pick, by name. Open it with /af portraits pose, or
+    Pet Portrait Pose... on AetherHub's Unit Frames page (Your pet).
+    In chat instead: /af portraits pose next (or prev) steps through
+    them and names each; pose 71 picks one by number; pose off puts
+    the usual back. Put player, target, tot or party after pose for
     those portraits.
   - Portrait colors: the glow behind a portrait is shaded, the color
     itself in the middle and darker at the rim. An enemy mob as your
