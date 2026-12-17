@@ -289,6 +289,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~13:55, Frames 1.22.0, Hub 1.52.0)
 
+- PROPOSED Dec 17 ~14:10, NOT BUILT (user 14:04, clip 14-03-30: "love
+  the glow but I think we may need a dark mist or something similar
+  behind it to help it stand out against a bright background"; on gold
+  Westfall grass Aimed Shot/Skinning glow is near invisible). Mock
+  mock/castbar_smoke_backing.py (a bright frame of that clip; smoke drawn
+  on black and on white to get its light and cover, a backing slid under
+  it): A Shadow (dark haze the smoke's shape, blur 3, 60%), B Mist (wider
+  drifting patchy dark mist, 62%), C Rim (dark outline only). My pick A:
+  in game one more normal-blend pair per smoke layer in near-black, same
+  textures and masks, a little wider. Waiting for the user's pick + go.
 - RELEASED Dec 17 ~13:55 (user 13:35 "ggggggoooooo"): Frames 1.22.0, Hub
   1.52.0, branch claude/smoke-glow (merged; stale; it carries
   claude/smoke-shimmer, merged too). The decided look (13:32): the GLOW
