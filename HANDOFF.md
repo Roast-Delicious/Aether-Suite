@@ -296,6 +296,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~15:10, Frames 1.23.0, Hub 1.53.0, Ledger 1.27.17)
 
+- FIX READY Dec 17 ~16:55, NOT MERGED: branch claude/smoke-soft-edges.
+  User 16:40-16:43 (clip 16-40-12, Fishing, 30 s channel): "beginning of
+  the animation is too slow. the fly-in is supposed to be quick, the rest
+  slow", "rectangle and vertical lines", "check to ensure spells/skills
+  don't have the same problem". Seen: the sweep took ~2.5 s (BURST = .3S,
+  S = 10); hard vertical cuts at the burning edge (upTo and the channel
+  tear on cast_mask_solid), at the sweep's front (sweepM solid) and at the
+  bar's far end (leavings cut by the frame's edge); the mist a dark slab
+  (broad billows + core line; a seam where its halves met).
+  Fix: SM.chanSweep .35 caps a channel's BURST (the rest still scales).
+  upTo / channel tearM -> cast_mask_upto(m) (fades over its last 10%,
+  anchored 6 past the head); sweepM -> cast_mask_sweep(m) (last 15%;
+  channel width s.w*sweep so the full bar's far end fades; casts s.w+80);
+  leavings run 60 past the far end (Scroll gained a width). Mist: smaller
+  billows with gaps (threshold .5), no core (cast_mist_core retired), a
+  .75, halves reach 4 units over the middle with their own masks
+  cast_mask_mistt/b cross-fading (cast_mask_mist retired). Casts share
+  upTo and the mist, so they get the same fixes; their zip was already
+  quick. frames_cast_test: Fishing checks, no solid masks. 152/152.
 - RELEASED Dec 17 ~15:10 as Ledger 1.27.17 (user 15:05 "yep"; branch
   claude/ledger-plan-turnins merged, stale; installed, md5-checked):
   User 15:02 (clip 14-58-41: Redridge gone from the plans): "We
