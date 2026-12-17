@@ -295,12 +295,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mock/castbar_smoke_cast5.py ("B, take 3"): the cloud's back half is drawn
   again stretched behind it (CHURN frame x STREAK texture, grows over 0.5 s),
   in the cloud's colors; many wisps only within ~70 units of the cloud, three
-  strands (FEW) beyond, one at the start. Built on _cast4: strand textures
+  strands (FEW) beyond, one at the start. 11:42: "the cloud should not
+  shrink after the initial explosion. middle should turn into strands, top
+  and bottom should dissipate as it's blown to the right" -> current mock
+  mock/castbar_smoke_cast6.py ("B, take 4"): the burst grows to 1.3x and
+  stays; over 0.8 s a band mask (half-height to 38%) keeps the middle as the
+  head while the outside drifts up/down 8 units and fades. Built on _cast5,
+  _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
   strand at the start, the opening bursts in 0.3 s (flash, overshoot, 7
   flung bits, shake). Art made in the script: OPEN (12-frame puff), CHURN
   (16-frame loop), strands (512x64). Superseded: castbar_cast_billow.py,
-  castbar_smoke_cast.py, _cast2, _cast3, _cast4. Not approved, nothing built.
+  castbar_smoke_cast.py, _cast2, _cast3, _cast4, _cast5. Not approved, nothing built.
 
 - OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
   Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
