@@ -299,6 +299,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   drifting patchy dark mist, 62%), C Rim (dark outline only). My pick A:
   in game one more normal-blend pair per smoke layer in near-black, same
   textures and masks, a little wider. Waiting for the user's pick + go.
+  USER 14:11: "no. separate layer, dark mist billowing from the middle".
+  Mock mock/castbar_smoke_darkmist.py: its own billow art (tileable
+  noise, scrolled outward from the middle line, top and bottom apart),
+  near-black at up to 80%, under the glow: 1 Roll (all along the filled
+  bar, narrowing left like the trail), 2 Cloud (out of the cloud's middle,
+  trailing back ~45 units), 3 Plume (born at the cloud, widening and
+  thinning with age). My pick 1. Waiting for the user's pick + go.
 - RELEASED Dec 17 ~13:55 (user 13:35 "ggggggoooooo"): Frames 1.22.0, Hub
   1.52.0, branch claude/smoke-glow (merged; stale; it carries
   claude/smoke-shimmer, merged too). The decided look (13:32): the GLOW

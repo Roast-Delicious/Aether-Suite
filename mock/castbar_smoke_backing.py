@@ -1,3 +1,5 @@
+# (Dec 17 14:11 the user turned these down: "no. separate layer, dark mist
+# billowing from the middle"; see mock/castbar_smoke_darkmist.py.)
 # A dark backing behind the Glow smoke, so it stands out on bright ground
 # (user Dec 17 14:04: "love the glow but I think we may need a dark mist or
 # something similar behind it to help it stand out against a bright
