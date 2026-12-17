@@ -306,6 +306,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   bar, narrowing left like the trail), 2 Cloud (out of the cloud's middle,
   trailing back ~45 units), 3 Plume (born at the cloud, widening and
   thinning with age). My pick 1. Waiting for the user's pick + go.
+  USER 14:30 (clip 14-19-03, 17 s Expert Fishing/Cook casts): "the mist
+  should not move with the cloud. it should stay in place, billowing
+  behind the cast bar" + the opening is wrong: "A. it starts with a
+  rectangle B. ... strands zip in from the right resulting in the puff,
+  which then starts moving to the right". In 1.22.0 the puff came first
+  and the rush (.16S+.2S, ~2 s on a 17 s cast) filled front..far end: a
+  band. Mock mock/castbar_smoke_zipmist.py: 4 thin wispy strands zip in
+  from the far end in a fixed .16-.26 s (speeding up), fanned out at the
+  far end and meeting at the puff's spot, tails a little behind; the
+  puff's clock starts as they arrive; trail held back till then. Mist
+  options, all stationary, billowing out from the middle line, ragged
+  top/bottom, long soft ends, 60%: M1 Bed (whole bar from the start), M2
+  Wake (only where the bar has filled, then stays), M3 Churn (whole bar,
+  puffs turning in place). My pick M1. Waiting for pick + go.
 - RELEASED Dec 17 ~13:55 (user 13:35 "ggggggoooooo"): Frames 1.22.0, Hub
   1.52.0, branch claude/smoke-glow (merged; stale; it carries
   claude/smoke-shimmer, merged too). The decided look (13:32): the GLOW
