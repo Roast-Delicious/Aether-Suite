@@ -149,4 +149,28 @@ expect("three quests at the same camp pay for one round trip",
 expect("spreading the same objectives out takes longer", L.globals().SPLIT > L.globals().SHARED, True)
 expect("actual journal XP replaces the estimate", round(L.globals().PROGRESS.levels, 2), 0.28)
 expect("90 percent objective progress saves work time", round(L.globals().UNFINISHED.work - L.globals().PROGRESS.work), 162)
+# A zone whose quests are all in your log already (user clip Dec 17 14:32:
+# Pick on Redridge gave "Your plan: Ashenvale"): no plan option, and
+# picking it anyway says so instead of claiming your zone is the plan.
+L.execute('''
+for k in pairs(AetherLedger_Data) do AetherLedger_Data[k]=nil end
+for k in pairs(AetherLedger_Plan) do AetherLedger_Plan[k]=nil end
+LOG={{"Other Continent",nil,nil,true}}
+for i=1,5 do AetherLedger_Data[600+i]={"Held "..i,20,25,201,50,50,"Sea","A",0,0,30,1}; LOG[#LOG+1]={"Held "..i,25,nil,false,nil,nil,nil,600+i} end
+for i=1,5 do AetherLedger_Data[700+i]={"New "..i,20,25,103,50,50,"Far","A",0,0,30,1} end
+GetQuestLogRewardXP=nil; AetherLedger_Tracker=nil
+OPS=AetherLedger_Planner.Route().options
+SAID={}; local p=print; print=function(...) SAID[#SAID+1]=table.concat({...}," ") end
+AetherLedger_API.PickPlan(201)
+print=p
+''')
+ops = L.globals().OPS
+names = [ops[i].name for i in range(1, len(ops) + 1)]
+expect("a zone with only quests you hold is no plan", "Other Continent" in names, False)
+expect("a zone with new quests still is", names, ["Far Zone"])
+expect("picking it anyway: no plan kept", L.eval('AetherLedger_API.Plan()'), None)
+said = L.globals().SAID
+expect("and it says why", any("no new quests to pick up" in said[i] for i in range(1, len(said) + 1)), True)
+expect("the window doesn't call your zone the plan", "Your plan:" in (L.eval('AetherLedgerNotice.text.text') or ""), False)
+L.execute('LOG={}')
 print("ALL OK" if ok else "FAILED")

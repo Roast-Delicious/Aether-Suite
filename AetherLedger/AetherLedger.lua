@@ -1622,8 +1622,10 @@ local function Suggest(force, level, picked)
         local last = db.shown[key]
         local planName = MapName(route.planZone or route.zone)
         if force then
-            routeHeader = picked and ("Your plan: " .. planName .. ". Quest stops:")
-                or (route.planned and ("Your plan: " .. planName .. ". Quest stops:") or "Your quest stops:")
+            -- "Your plan" only when the planner took it (Dec 17: a pick it
+            -- dropped still said "Your plan: Ashenvale", your own zone)
+            picked = picked and route.planned
+            routeHeader = route.planned and ("Your plan: " .. planName .. ". Quest stops:") or "Your quest stops:"
             if not picked and route.options and #route.options > 1 then
                 AddOptions(route.planned and "Switch to another plan:" or "Plans you can pick:")
             end
@@ -2136,6 +2138,9 @@ AetherLedger_API = {
         SetPlan(map)
         replanAsked = true; markersHiddenIn = nil; markersOff = false
         Suggest(true, nil, true)
+        if ChosenPlan() ~= map then         -- the planner dropped it: say so
+            print(PREFIX .. MapName(map) .. " has no new quests to pick up, so it can't be your plan.")
+        end
         return lastRoute
     end,
     Plan = function() return ChosenPlan() end,

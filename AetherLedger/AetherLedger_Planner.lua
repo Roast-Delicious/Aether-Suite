@@ -481,6 +481,7 @@ local function Options(byZone, sim, flights, here)
     local list = {}
     for map, hubs in pairs(byZone) do
         local levels, work, quests, group, groupLevels, groupWork, unlocks = 0, 0, 0, 0, 0, 0, 0
+        local picks = 0                     -- new quests to pick up: a plan needs some (P.Route)
         local pending, credited, at = {}, {}, nil
         for _, h in ipairs(hubs) do pending[#pending + 1] = h end
         while #pending > 0 do
@@ -496,12 +497,16 @@ local function Options(byZone, sim, flights, here)
                 local between = at and math.min(Yards(at, h.spot) / Speed(sim.level), OBJECTIVE_CAP) or 0
                 levels, work = levels + r.levels, work + r.work + between
                 quests, unlocks = quests + #r.solo, unlocks + r.unlocks
+                for _, it in ipairs(r.solo) do if it.kind == "pick" then picks = picks + 1 end end
                 at = r.lastSpot
             end
             group = group + r.elite
             groupLevels, groupWork = groupLevels + (r.groupLevels or 0), groupWork + (r.groupWork or 0)
         end
-        if quests >= OPTION_MIN_QUESTS and levels >= OPTION_MIN_LEVELS and work > 0 then
+        -- Only zones with something to pick up (user clip Dec 17 14:32: Pick on
+        -- Redridge, 6 quests, all already in the log, gave "Your plan:
+        -- Ashenvale": P.Route drops a plan with nothing to pick up).
+        if picks > 0 and quests >= OPTION_MIN_QUESTS and levels >= OPTION_MIN_LEVELS and work > 0 then
             local contID, contName = ContinentOf(map)
             list[#list + 1] = { map = map, name = In.MapName(map), levels = levels, work = work,
                 perHour = levels / work * 3600, quests = quests, hubs = #hubs, here = (map == here),
