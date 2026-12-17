@@ -282,16 +282,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 16 ~09:45, Pathfinder 1.21.5, Ledger 1.27.15)
 
-- DESIGN IN PROGRESS (Dec 17 11:21, Claude): the cast as a cloud of smoke
-  (user 11:17: "at the start of the cast a cloud of smoke starts billowing
-  from the left and starts getting blown towards the right, with smoke
-  trailing behind it, representing the cast bar"; 11:18: "smoke replaces
-  the flame"). Mock: mock/castbar_smoke_cast.py (A smoke lit from inside /
-  B lit cloud, smoke trail / C dark smoke, burning front). Cloud = 12
-  cast_billow puffs cycling front-to-back over 0.8 s, shed puffs + the tiled
-  smoke band (P1/P2, scrolled right) as the trail. The first try
-  (mock/castbar_cast_billow.py, puffs on top of the flame) was rejected.
-  Claude's pick: B. Not approved, nothing built.
+- DESIGN IN PROGRESS (Dec 17 11:30, Claude): the cast as smoke (no flame).
+  User 11:17-11:28: a cloud billows from the left, is blown right, smoke
+  trailing behind = the bar; smoke replaces the flame; spell colors
+  (SCHOOL_COLOR); the opening puff like makeagif 98Y0aS (small dense puff
+  blooming into a soft turbulent cloud in ~0.5 s) but puffing left to right;
+  wispy strands of the same color behind; plus their clip (luminous ink-like
+  smoke: bright bulbous glowing head, filaments, darker trail). Current mock:
+  mock/castbar_smoke_cast3.py (A glow + deep smoke trail / B glow + bright
+  strands), with new art made in the script: OPEN (12-frame puff flipbook),
+  CHURN (16-frame cloud loop), strand textures (512x64, one tile = 192
+  units). Superseded: castbar_cast_billow.py, castbar_smoke_cast.py,
+  castbar_smoke_cast2.py. Claude's pick: A. Not approved, nothing built.
 
 - OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
   Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
