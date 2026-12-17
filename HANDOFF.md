@@ -287,10 +287,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~12:50, Frames 1.21.1, Hub 1.51.1)
+## Where things stand (Dec 17 ~13:55, Frames 1.22.0, Hub 1.52.0)
 
-- READY FOR THE NEXT BUILD (Dec 17 12:55, Claude), branch claude/smoke-shimmer
-  (pushed, not merged), from the user's 12:45/12:46 clips: (1) shimmer:
+- RELEASED Dec 17 ~13:55 (user 13:35 "ggggggoooooo"): Frames 1.22.0, Hub
+  1.52.0, branch claude/smoke-glow (merged; stale; it carries
+  claude/smoke-shimmer, merged too). The decided look (13:32): the GLOW
+  cloud (cast_cloud/cast_puff regenerated in gen_cast_art.py's last
+  section: 11 soft puffs circling, padded, blurred; drawn SM.W 124.9 x
+  SM.H 60.5, lit normal SM.glowN .24 (col*.85) + ADD SM.glowA .55
+  (Lighter .32); tint lists s.N/s.A by kind: trail, cloud, rush, leave).
+  Casts open with strands rushing in (s.rush, cast_rush under
+  cast_mask_rush moved each frame + cast_mask_farfade; gone by .36 S).
+  Channels = option B: s.sweepM fills the bar over the burst, no puff or
+  flash, debris off the sweep front, the cloud at head+2 with a fixed
+  middle band (dd .45), s.edgeT glow, the tear layer becomes the full
+  remaining band (tearM switched to cast_mask_solid, crest..head), the
+  wind reversed (ws -1), s.leave wisps rising past the edge under
+  cast_mask_leave(m). 152/152. UNVERIFIED IN GAME: the rush mask moving
+  (TOP-near anchors at a moving x), tearM re-anchored to both the strip and
+  the fill on channels, MaskTexture:SetTexture swapping, and the look.
+  Earlier, from claude/smoke-shimmer, from the user's 12:45/12:46 clips: (1) shimmer:
   two cross-fading flipbook frames stacked cover 1-(1-a1)(1-a2), dipping
   mid-fade (~8% at ~15 Hz in the clip); XFade() makes the lower frame up
   so the stack keeps its strength (the ADD light just splits). (2) A
@@ -6517,3 +6533,4 @@ changes).
 - Pathfinder 1.21.5, Ledger 1.27.15 (Dec 16 ~09:45, Claude, user "few issues here"): Find from the quest search, Find window fits, star on the NPC, NPC title. 152/152. Installed.
 - Frames 1.21.0, Hub 1.51.0 (Dec 17 ~12:45, Claude, user "Go ahead with the build"): the smoke cast bar replaces the flame (a cloud in the spell's color blown along, stretching into strands; timings scale with the cast). 152/152. Installed.
 - Frames 1.21.1, Hub 1.51.1 (Dec 17 ~12:50, Claude, user "add it. go"): smoother smoke (the puff cross-fades into the cloud, eased drift, the cloud stretches into strands at its own height); Hearthstone smokes arcane. 152/152. Installed.
+- Frames 1.22.0, Hub 1.52.0 (Dec 17 ~13:55, Claude, user "ggggggoooooo"): the aethereal Glow cloud; casts open with strands rushing in; channels fill and burn back (option B); steady cross-fade; channel burst/finish fixes. 152/152. Installed.
