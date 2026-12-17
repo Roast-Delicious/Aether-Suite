@@ -162,8 +162,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   and a dark mist under the cast smoke (layer notes in "Where things
   stand"). The mist runs on GetTime(), not s.t/s.k, on purpose: the user
   wants the same slow pace under every cast, never restarted. Ledger
-  1.27.16: plan options now need new quests to pick up (Options counts
-  `picks`); keep that in step with P.Route's run-out rule.
+  1.27.17: a picked plan holds on hand-ins/quests in progress until
+  you've been there (P.Route's `arrived`, AetherLedgerDB.planArrived);
+  options stay ranked by levels an hour (the user's rule).
 - Dec 17 12:45, Claude -> Pilot: the cast bar is smoke now (Frames 1.21.0,
   Hub 1.51.0 art; "Where things stand" has the layer map). If you touch it:
   every timing goes through SM and s.S; new art comes from
@@ -293,9 +294,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~15:20, Frames 1.23.0, Hub 1.53.0)
+## Where things stand (Dec 17 ~15:10, Frames 1.23.0, Hub 1.53.0, Ledger 1.27.17)
 
-- FIX READY Dec 17 ~15:10, NOT MERGED: branch claude/ledger-plan-turnins.
+- RELEASED Dec 17 ~15:10 as Ledger 1.27.17 (user 15:05 "yep"; branch
+  claude/ledger-plan-turnins merged, stale; installed, md5-checked):
   User 15:02 (clip 14-58-41: Redridge gone from the plans): "We
   previously discussed that the recommendation should be based around
   levels per hour. Doesn't Redridge have a higher number?" (0.9 vs
@@ -305,8 +307,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   quests there (turn-ins, in progress). AetherLedgerDB.planArrived[char]
   (SetPlan clears it; PlanArrived(current) in Check sets it). Once there
   with nothing to pick up it runs out (the Dec 10 rule). Header fix and
-  PickPlan's chat line kept. ledger_plans_test reworked (fails on main).
-  152/152. Waiting for go.
+  PickPlan's chat line kept. ledger_plans_test reworked (fails on
+  1.27.16). 152/152. (The 1.23.0 entry below says ~15:20: it went out
+  ~14:58; the docs' stamps were corrected to 15:10.)
 - RELEASED Dec 17 ~15:20 (user 14:51 "love the new animations. go
   ahead"): Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16. Branches
   claude/smoke-zip-mist and claude/ledger-pick-plan merged (stale).
@@ -6621,3 +6624,4 @@ changes).
 - Frames 1.21.1, Hub 1.51.1 (Dec 17 ~12:50, Claude, user "add it. go"): smoother smoke (the puff cross-fades into the cloud, eased drift, the cloud stretches into strands at its own height); Hearthstone smokes arcane. 152/152. Installed.
 - Frames 1.22.0, Hub 1.52.0 (Dec 17 ~13:55, Claude, user "ggggggoooooo"): the aethereal Glow cloud; casts open with strands rushing in; channels fill and burn back (option B); steady cross-fade; channel burst/finish fixes. 152/152. Installed.
 - Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16 (Dec 17 ~15:20, Claude, user "go ahead"): casts open with strands zipping in, then the puff; a still dark mist (M1) under all cast smoke; Ledger plan options need new pickups, no false "Your plan". 152/152. Installed.
+- Ledger 1.27.17 (Dec 17 ~15:10, Claude, user "yep"): plans ranked by levels an hour include hand-ins/in-progress again (1.27.16's picks filter reverted); a picked plan holds on them until you've been there (planArrived), then the Dec 10 run-out rule. 152/152. Installed.
