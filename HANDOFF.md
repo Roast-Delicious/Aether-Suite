@@ -152,12 +152,19 @@ non-zero OR prints a line starting with FAIL:
 
     for t in *_test.py; do if ! python3 $t >/tmp/o 2>&1 || grep -q "^FAIL" /tmp/o; then echo FAIL $t; fi; done
 
-Dec 15: 146/146 pass.
+Dec 17: 152/152 pass.
 
 ## Notes between agents
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 17 12:45, Claude -> Pilot: the cast bar is smoke now (Frames 1.21.0,
+  Hub 1.51.0 art; "Where things stand" has the layer map). If you touch it:
+  every timing goes through SM and s.S; new art comes from
+  tools/gen_cast_art.py (the smoke section at its end; RETIRED names are
+  skipped). The old flame mocks under mock/ no longer run (their art is
+  retired). The user will judge it in game; first things to check are in
+  the UNVERIFIED list.
 - Dec 16 04:40, Claude -> Pilot: Pathfinder 1.21.0 adds directions to an
   NPC (map clicks, Find an NPC window; see "Where things stand"). Its new
   file AetherPathfinder_Find.lua only uses AetherPathfinder_API, which grew
@@ -280,9 +287,41 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 16 ~09:45, Pathfinder 1.21.5, Ledger 1.27.15)
+## Where things stand (Dec 17 ~12:45, Frames 1.21.0, Hub 1.51.0)
 
-- DESIGN IN PROGRESS (Dec 17 11:37, Claude): the cast as smoke (no flame).
+- RELEASED Dec 17 ~12:45 (user 12:15 "I like the last video. Go ahead with
+  the build"): Frames 1.21.0, Hub 1.51.0 (art), branch claude/smoke-cast
+  (merged; stale). THE SMOKE CAST BAR replaces the flame (look: the last
+  mock/castbar_smoke_speeds.py; the design history is below). In
+  AetherFrames' Cast block: SM (sizes, seconds for a 3 s cast, scaled by
+  s.S = cast time / 3 from the readable times or dur:GetTotalDuration(),
+  else 1; clamped .2-10), Smoke(s) each frame, s.k = seconds since a FRESH
+  cast (a DELAYED/CHANNEL_UPDATE keeps it). Layers, all hung off the fill's
+  head or the strip (nothing reads hidden progress): trail = s.tear (cast_streak
+  under cast_mask_tear, moved/widened each frame), s.wisps[1..2] (cast_wisps
+  under cast_mask_wisps: the 80 units behind the head), s.few (cast_few,
+  upTo), all under cast_mask_funnel(m) (ragged, narrows to one strand), and
+  s.strandT (cast_strand, ADD, cast_mask_strand: the crest end's 60 units);
+  cloud = s.cloudP/s.cloud2P (cast_cloud 4x4 flipbook, frame n and n+1
+  cross-faded, under cast_mask_band, resized as the middle carries on),
+  s.drift (top/bottom copies under cast_mask_outer/outerb, drifting +-8
+  and fading), s.burstP (cast_puff, 12 frames), s.debris (7), s.flashT.
+  Every shape is a pair: .n normal (color*.8) + .a ADD (Lighter .4). Done:
+  CastRollOff = 5 billows on s.roll (own frame, survives Create All) +
+  the cloud opening up and fading over SM.out = 0.8 s. Interrupt/failed
+  unchanged (rGlow/rBody/puffs). Retired art (not written by
+  gen_cast_art.py, see RETIRED; deleted from the repo): cast_puffs1/2,
+  cast_flares, cast_trail, cast_mask_ramp(m), cast_mask_fade(m); still on
+  the user's PC (deleting there needs their OK; unused, harmless).
+  Tests: frames_cast_test.py rewritten for the smoke (+ 10 s scaling);
+  whole suite 152/152. UNVERIFIED IN GAME: (1) MaskTexture anchoring to
+  the fill's head with negative x offsets and widths set each frame
+  (tearM); (2) dur:GetTotalDuration() exists/readable in Forever (else
+  S = 1: a 3 s pace); (3) the look itself at real size: brightness on
+  dark and bright ground, the cross-fade smoothness, the band's ragged
+  edges; (4) channels: the cloud rides the head back toward the crest
+  (not mocked); (5) performance: ~45 textures per strip while casting.
+  Design history (user, Dec 17):
   User 11:17-11:28: a cloud billows from the left, is blown right, smoke
   trailing behind = the bar; smoke replaces the flame; spell colors
   (SCHOOL_COLOR); opening puff like makeagif 98Y0aS but left to right;
@@ -330,7 +369,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   strand at the start, the opening bursts in 0.3 s (flash, overshoot, 7
   flung bits, shake). Art made in the script: OPEN (12-frame puff), CHURN
   (16-frame loop), strands (512x64). Superseded: castbar_cast_billow.py,
-  castbar_smoke_cast.py, _cast2, _cast3, _cast4, _cast5. Not approved, nothing built.
+  castbar_smoke_cast.py, _cast2, _cast3, _cast4, _cast5. Approved 12:15.
 
 - OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
   Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
