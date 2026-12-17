@@ -287,10 +287,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~12:45, Frames 1.21.0, Hub 1.51.0)
+## Where things stand (Dec 17 ~12:50, Frames 1.21.1, Hub 1.51.1)
 
-- READY FOR THE NEXT BUILD (Dec 17 12:40, Claude), branch claude/smoke-smooth
-  (pushed, not merged): user 12:36 after in-game clips ("the animation
+- RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
+  1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the
   transition from cloud to strands should be seamless"). Cause: at the
   burst's end the puff was swapped for the cloud in one frame (different
@@ -302,8 +302,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   cloud uses its own funnel (cast_mask_funnelt(m), up to 29 units) and is
   2.1x the band's half-height, as bright as the cloud where they meet.
   152/152. The user said they'll test on darker ground (no shadow layer).
-  Hearthstone isn't on the school list, so it smokes gold (the mock used
-  arcane pink).
+  Also: Hearthstone added to the arcane list (user 12:43, "add it").
+  Unverified in game: the burst-to-cloud cross-fade at 60 fps, and the
+  seam where the stretched cloud leaves the cloud.
 - RELEASED Dec 17 ~12:45 (user 12:15 "I like the last video. Go ahead with
   the build"): Frames 1.21.0, Hub 1.51.0 (art), branch claude/smoke-cast
   (merged; stale). THE SMOKE CAST BAR replaces the flame (look: the last
@@ -6470,3 +6471,4 @@ changes).
 - Ledger 1.27.14 (Dec 16 ~08:20, Claude, user "actual exit vs. marked"): Dun Algaz exit fixed; one-off learned crossings far from a road not used; straight-back steps not recorded. 152/152. Installed.
 - Pathfinder 1.21.5, Ledger 1.27.15 (Dec 16 ~09:45, Claude, user "few issues here"): Find from the quest search, Find window fits, star on the NPC, NPC title. 152/152. Installed.
 - Frames 1.21.0, Hub 1.51.0 (Dec 17 ~12:45, Claude, user "Go ahead with the build"): the smoke cast bar replaces the flame (a cloud in the spell's color blown along, stretching into strands; timings scale with the cast). 152/152. Installed.
+- Frames 1.21.1, Hub 1.51.1 (Dec 17 ~12:50, Claude, user "add it. go"): smoother smoke (the puff cross-fades into the cloud, eased drift, the cloud stretches into strands at its own height); Hearthstone smokes arcane. 152/152. Installed.
