@@ -296,6 +296,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~16:50, Frames 1.23.1, Hub 1.53.1, Ledger 1.27.17)
 
+- FIX READY Dec 17 ~16:55, NOT MERGED: branch claude/smoke-leave-end.
+  Clip 16-48-30 (Fishing in Redridge, 1.23.1 live, no comment): sweep now
+  quick, edges soft, but at the start a dim speckled block sat past the
+  bar's far end with a straight left edge: 1.23.1 ran the leavings 60
+  past the far end. Now they stay in the bar under leaveM + sweepM (the
+  sweep's soft far end fades them), and cast_mask_leave(m) starts from 0
+  at the burning edge (smoothstep over 10 units, was 0.5 there).
 - RELEASED Dec 17 ~16:50 as Frames 1.23.1 / Hub 1.53.1 (user 16:45
   "yep"; branch claude/smoke-soft-edges merged, stale; installed,
   13 files md5-checked; cast_mist_core/cast_mask_mist still on the PC):
