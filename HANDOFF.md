@@ -307,6 +307,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   0.5S, top/bottom fade 0.8S); the churn keeps its own pace. 11:50: "let's
   make the initial cloud less bright": burst glow 0.45-0.6 (was 1.6-1.0),
   rising to the head's 0.8 after; flash 0.5 at tint .7 (was 1.4 at .9).
+  11:54: trail brightness "on the money"; the cloud "looks more like a
+  fireball than a cloud" -> the cloud is lit like the trail (over col*.8 at
+  .8, + tint(col,.4)*dens*.4), a faint front lift (.2), no white heart.
   Built on _cast5,
   _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin

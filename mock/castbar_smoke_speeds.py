@@ -1,3 +1,6 @@
+# (11:54, "the cloud is still too bright. it looks more like a fireball than a
+# cloud": the cloud is lit like the trail, slightly brighter at its front,
+# no near-white heart.)
 # (11:50, "let's make the initial cloud less bright": the burst's glow 0.45-0.6
 # instead of 1.6-1.0, rising to the head's 0.8 after it; the flash much softer.)
 # The cast as a cloud of smoke, take 6 at three cast speeds (user 11:44:
@@ -213,11 +216,11 @@ def strip(kind, col, t):
         img = img + tint(col, 0.3) * (mv * 0.25)[..., None]
     dens = np.clip(dens * 1.25, 0, 1) ** 0.75 * fade
     img = over(img, dens, SHADOW, 0.25)
-    img = over(img, dens, np.asarray(col) * 0.8, 0.85)
+    # smoke, not a fireball (user 11:54): lit like the trail, a little brighter at its front, no white heart
+    img = over(img, dens, np.asarray(col) * 0.8, 0.8)
+    img = img + tint(col, 0.4) * (dens * 0.4)[..., None]
     lead = np.clip((xs - (cx - w * 0.15)) / (w * 0.4), 0, 1)[None, :] ** 1.5
-    img = img + tint(col, 0.55) * (dens * lead * 0.9 * hot)[..., None]
-    core = place(art('cast_head'), cx - W_ * 0.05, MID - H_ * 0.28, W_ * 0.5, H_ * 0.56) * fade
-    img = img + tint(col, 0.85) * (core * dens * 1.1 * hot)[..., None]
+    img = img + tint(col, 0.4) * (dens * lead * 0.2 * hot)[..., None]
     if k < 0.2 * S:                                      # the flash as it bursts
         fl = place(art('cast_head'), X0 - 14, MID - 18, 44, 36) * (1 - k / (0.2 * S)) ** 1.5
         img = img + tint(col, 0.7) * (fl * 0.5)[..., None]
