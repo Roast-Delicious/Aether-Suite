@@ -289,6 +289,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~12:50, Frames 1.21.1, Hub 1.51.1)
 
+- READY FOR THE NEXT BUILD (Dec 17 12:55, Claude), branch claude/smoke-shimmer
+  (pushed, not merged), from the user's 12:45/12:46 clips: (1) shimmer:
+  two cross-fading flipbook frames stacked cover 1-(1-a1)(1-a2), dipping
+  mid-fade (~8% at ~15 Hz in the clip); XFade() makes the lower frame up
+  so the stack keeps its strength (the ADD light just splits). (2) A
+  channel's burst (debris, flash) now comes from the far end, where its
+  cloud starts, flung back; (3) its finish billows roll off by the crest
+  (s.rollBack). 152/152. OPEN DESIGN QUESTION asked: how a channel should
+  look (now the cloud drifts back toward the portrait over its own trail).
 - RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
   1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the
