@@ -2514,11 +2514,12 @@ local function Smoke(s)
     for j, p in ipairs(s.leave) do
         local u = t * (0.2 + 0.1 * (j - 1))
         for _, tex in ipairs({ p.n, p.a }) do
-            Scroll(tex, u, SM.tile.wisps, s.w + 60)
+            Scroll(tex, u, SM.tile.wisps)
             tex:ClearAllPoints()
             local yy = -1 + 6 * (j - 1) + 2 * math.sin(t + j - 1)
-            -- on past the bar's far end, so its own mask fades them (no cut there)
-            tex:SetPoint(near, s.frame, near, 0, yy); tex:SetPoint(head, s.frame, head, dir * 60, yy)
+            -- within the bar; the sweep's soft far end fades them there (1.23.1
+            -- ran them 60 past it: a speckled block beyond the bar, Dec 17 16:48)
+            tex:SetPoint("LEFT", s.frame, "LEFT", 0, yy); tex:SetPoint("RIGHT", s.frame, "RIGHT", 0, yy)
         end
         Pair(p, 0.75 * (0.85 - 0.25 * (j - 1)) * lv, 0.3 * (0.85 - 0.25 * (j - 1)) * lv)
     end
@@ -2784,7 +2785,7 @@ local function MakeCastStrip(f)
     -- a channel's leavings, rising off behind its burning edge
     s.leave = {}
     for j = 1, 3 do
-        s.leave[j] = Two(function(bl) return Tile((j % 2 == 1) and "cast_wisps1" or "cast_wisps2", "BORDER", (bl and -1 or -2) + 2 * (j - 1), 30, bl, { leaveM }) end, "leave")
+        s.leave[j] = Two(function(bl) return Tile((j % 2 == 1) and "cast_wisps1" or "cast_wisps2", "BORDER", (bl and -1 or -2) + 2 * (j - 1), 30, bl, { leaveM, sweepM }) end, "leave")
     end
     -- the cloud (ARTWORK): its drifting top and bottom, a second lump behind
     -- it, the cloud, and the burst; each flipbook frame cross-faded into the next

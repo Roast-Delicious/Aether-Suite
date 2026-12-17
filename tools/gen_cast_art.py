@@ -416,7 +416,8 @@ write('cast_mask_farfade', np.tile(fe[None, :], (8, 1)))
 write('cast_mask_farfadem', np.tile(fe[::-1][None, :], (8, 1)))
 # a channel's leavings behind its burning edge: 1 at the edge, gone 60 units on (power 1.5)
 xl = (np.arange(128) + 0.5) / 128 * 60
-lv = np.clip(1 - xl / 60, 0, 1) ** 1.5 * np.clip((xl + 4) / 8, 0, 1)
+def sm(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+lv = np.clip(1 - xl / 60, 0, 1) ** 1.5 * sm(xl / 10)              # from nothing at the edge: no line there
 write('cast_mask_leave', np.tile(lv[None, :], (64, 1)))
 write('cast_mask_leavem', np.tile(lv[::-1][None, :], (64, 1)))
 # ZIP-IN OPENING (Dec 17 14:51): a fan of four strands over the strip, from the

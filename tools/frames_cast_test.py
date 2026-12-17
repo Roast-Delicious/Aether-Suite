@@ -206,7 +206,8 @@ tick(0.05, 4)
 check(abs(L.eval(P + '.sweepM.w') - L.eval(P + '.w')) < 0.5 and L.eval(P + '.sweepM.tex').endswith('cast_mask_sweep'),
       "and full by 0.4 s, its soft far end fading the bar's last stretch")
 lp = L.eval(P + '.leave[1].n.pts')
-check(lp[2][1] == 'RIGHT' and lp[2][4] == 60, "the leavings run on past the far end, so their own mask fades them")
+check(lp[2][1] == 'RIGHT' and lp[2][4] == 0 and any('cast_mask_sweep' in m for m in mtex(P + '.leave[1].n')),
+      "the leavings stay within the bar, fading at its far end (16:48: a speckled block past it)")
 fire('UNIT_SPELLCAST_CHANNEL_STOP'); tick(0.05, 40)
 # a channel that stops with time left (a tame broken by damage): interrupted, and it stays where it stopped
 L.execute('NOWT = 250; CASTS.player = { name = "Tame Beast", s = 250000, e = 270000, channel = true }')
