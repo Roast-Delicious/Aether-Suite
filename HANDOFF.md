@@ -282,6 +282,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 16 ~09:45, Pathfinder 1.21.5, Ledger 1.27.15)
 
+- OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
+  Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
+  14:40, Hub 1.50.10 / Ledger 1.27.15. Same call as Dec 14's x138, but the
+  Dec 14 guards (ExpandAllHeaders, JournalZones, Rewards Selected, quest
+  text select, Tracker Apply) are all still in place, so it's a new path.
+  SetPassThroughButtons is what Blizzard calls on quest POI buttons when the
+  tracker/quest log redraws (quest progress mid-fight). Suspects, all in
+  AetherLedger_TrackerLook.lua: StyleIcon (hooks + SetAlpha on poiButton
+  regions/children, overlay frames), Paint (SetText on block lines),
+  HookBlock (hooksecurefunc on pooled block UpdateHighlight); also
+  PaintJournal on QuestLogQuests_Update. Not pinned down from the code:
+  taint.log was off (last written Dec 2). Asked the user for
+  /console taintLog 1, then read _forever_\Logs\taint.log after the next
+  one. No fix on a branch yet.
+
 Installed = main: Hub 1.50.10, Frames 1.20.0, Skins 1.24.5, Pathfinder 1.21.5,
 Pack 1.12.5, Ledger 1.27.15, Coords 1.9.6, Meter 1.13.16, Macros 1.1.4, ItemID
 1.3.2, Chat 1.1.5, Bars 1.18.0. Tests: 152/152.
