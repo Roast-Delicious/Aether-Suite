@@ -1,3 +1,7 @@
+# (11:58: rectangles again (the band and funnel masks had straight edges:
+# both now ragged, top and bottom wandering apart along x); the end of a
+# cast, as Frostbolt ends, billows more: the band opens back up and five
+# billows roll up and down off the cloud as it fades.)
 # (11:54, "the cloud is still too bright. it looks more like a fireball than a
 # cloud": the cloud is lit like the trail, slightly brighter at its front,
 # no near-white heart.)
@@ -126,6 +130,16 @@ for _k in ST:
         _tear = np.clip((noise(64, 512, 50 + 7 * _j + len(_k), 0.2, 0.06) - 0.3) / 0.3, 0, 1)
         ST[_k][_j] = ST[_k][_j] * _rows * (_tear if _k == 'B' else 1)
 
+EDGE = noise(1, 4096, 77, 1, 0.004)[0]                 # 1-D noise for ragged smoke edges (no straight lines)
+def edge(xu, t, seed):
+    idx = ((np.asarray(xu) * 9 + t * 25 + seed) % 4096).astype(int)
+    return EDGE[idx]
+def ragged(half, soft, xu, t, seed):
+    """a soft band around MID whose top and bottom edges wander independently along x"""
+    top = half * (0.55 + 0.9 * edge(xu, t, seed))[None, :]
+    bot = half * (0.55 + 0.9 * edge(xu, t, seed + 1700))[None, :]
+    d = ys - MID
+    return np.clip((np.where(d < 0, top, bot) - np.abs(d)) / soft, 0, 1)
 def front(k): return X0 + W0 * min(1, max(0, k) / DUR)
 def over(img, a, col, k=1.0): return img * (1 - (a * k)[..., None]) + np.asarray(col) * (a * k)[..., None]
 def tint(col, lift): return np.asarray(col) + (1 - np.asarray(col)) * lift
@@ -142,7 +156,7 @@ def strip(kind, col, t):
     # the trail narrows to the left (no box): full height near the cloud, one strand at the start
     tx = np.clip((xs - X0) / 60, 0, 1)[None, :]
     half = 0.9 + 13 * tx ** 0.7
-    funnel = np.clip((half - np.abs(ys - MID)) / (1.0 + 4 * tx), 0, 1) * np.clip((xs - X0) / 3, 0, 1)[None, :]
+    funnel = ragged(half, 1.5 + 5 * tx, xs, t, 0) * np.clip((xs - X0) / 3, 0, 1)[None, :]
     reach = np.clip((F - 4 - xs) / 22, 0, 1)[None, :] * funnel     # reaches into the cloud
     age = np.clip(0.5 + 0.5 * (xs - X0) / max(8, F - X0), 0.5, 1)[None, :]
     near = np.clip(1 - (F - 10 - xs) / 70, 0, 1)[None, :] ** 1.3      # just behind the cloud
@@ -169,6 +183,7 @@ def strip(kind, col, t):
     W_, H_ = 62, 46
     S = DUR / 3.0                                       # the cloud keeps pace with the bar
     BURST = 0.3 * S
+    endpuffs = []
     moved = None
     if k < BURST:                                       # it bursts out: flash, overshoot, flung smoke, shake
         q = k / BURST; ix = min(11, int(q ** 0.6 * 12))
@@ -203,13 +218,24 @@ def strip(kind, col, t):
         dens = np.maximum(dens, np.clip(tear, 0, 1))
         # top and bottom drift apart and fade; the middle band carries on
         dd = min(1, (k - BURST) / (0.8 * S))
-        hh = h * 0.5 * (1 - 0.62 * dd); soft = 2 + 7 * dd
-        band = np.clip((hh - np.abs(ys - MID)) / soft, 0, 1) * np.ones((1, W))
+        e = min(1, out / 0.8)                               # after the cast: it billows open again as it fades
+        hh = h * 0.5 * (1 - 0.62 * dd) * (1 + 1.3 * e); soft = 3 + 8 * dd + 6 * e
+        band = ragged(hh, soft, xs, t, 600)
         outer = dens * (1 - band)
         sh = int(round(8 * dd * U))
         moved = (np.roll(outer * (ys < MID), -sh, 0) + np.roll(outer * (ys >= MID), sh, 0)) * (1 - dd) ** 1.4
         dens = dens * band
         hot = 0.8 - 0.2 * max(0, 1 - (k - BURST) / (0.3 * S))   # brightens into the head's glow
+        if out > 0:                                          # billows rolling up and down off it as it goes
+            for j in range(5):
+                d_ = 1 if j % 2 else -1
+                px = cx - w * 0.1 - j * w * 0.2 + 4 * e; py = MID + d_ * (3 + 12 * e) - 3 * e
+                ss = 16 + 20 * e
+                pb = place(CHURN[(i + 3 * j) % 16], px - ss / 2, py - ss / 2, ss, ss) * 0.75 * (1 - e) ** 1.2 * min(1, out / 0.15)
+                endpuffs.append(pb)
+    for pb in endpuffs:
+        img = over(img, pb, np.asarray(col) * 0.75, 0.75)
+        img = img + tint(col, 0.4) * (pb * 0.3)[..., None]
     if moved is not None:
         mv = np.clip(moved * 1.2, 0, 1) ** 0.8 * fade
         img = over(img, mv, np.asarray(col) * 0.7, 0.7)

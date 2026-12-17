@@ -310,6 +310,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   11:54: trail brightness "on the money"; the cloud "looks more like a
   fireball than a cloud" -> the cloud is lit like the trail (over col*.8 at
   .8, + tint(col,.4)*dens*.4), a faint front lift (.2), no white heart.
+  11:58: likes how Frostbolt ends ("a bit more billowy"); "I can once
+  again see a rectangle" -> the head band and the trail funnel had straight
+  top/bottom edges; both now use ragged() (top and bottom edges wander
+  apart along x by 1-D noise, EDGE). After the cast the band reopens
+  (x2.3) and 5 billows roll up/down off the cloud as it fades (0.8 s).
   Built on _cast5,
   _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
