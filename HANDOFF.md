@@ -298,6 +298,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   cloud starts, flung back; (3) its finish billows roll off by the crest
   (s.rollBack). 152/152. OPEN DESIGN QUESTION asked: how a channel should
   look (now the cloud drifts back toward the portrait over its own trail).
+  Mock (12:52): mock/castbar_smoke_channel.py, A as built / B the smoke
+  burns away (the bar fills at once, a burning edge eats back, wisps rise
+  off behind it) / C the cloud stays by the portrait, its strands drawn in.
+  Claude's pick: B. Not approved.
 - RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
   1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the
