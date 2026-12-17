@@ -295,6 +295,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~15:20, Frames 1.23.0, Hub 1.53.0)
 
+- FIX READY Dec 17 ~15:10, NOT MERGED: branch claude/ledger-plan-turnins.
+  User 15:02 (clip 14-58-41: Redridge gone from the plans): "We
+  previously discussed that the recommendation should be based around
+  levels per hour. Doesn't Redridge have a higher number?" (0.9 vs
+  Ashenvale 0.4, Wetlands 0.6). 1.27.16's Options `picks` filter was
+  wrong: reverted. Instead P.Route(chosen, arrived): a picked plan holds
+  while it has new pickups, or, until you've been in it, any of your
+  quests there (turn-ins, in progress). AetherLedgerDB.planArrived[char]
+  (SetPlan clears it; PlanArrived(current) in Check sets it). Once there
+  with nothing to pick up it runs out (the Dec 10 rule). Header fix and
+  PickPlan's chat line kept. ledger_plans_test reworked (fails on main).
+  152/152. Waiting for go.
 - RELEASED Dec 17 ~15:20 (user 14:51 "love the new animations. go
   ahead"): Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16. Branches
   claude/smoke-zip-mist and claude/ledger-pick-plan merged (stale).
