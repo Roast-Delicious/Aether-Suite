@@ -76,9 +76,10 @@
 #   cast_mist1/2    512 x 128  the dark mist (Dec 17 14:51, M1 of mock/castbar_
 #                              smoke_zipmist.py): soft round billows, wrapping both
 #                              ways (256 x 64 units), scrolled out from the middle
-#   cast_mist_core  8 x 64     its denser middle: a soft line along the strip
-#   cast_mask_mist  256 x 64   where the mist lies: the strip plus 6 each end, 36
-#                              tall; long soft ends, ragged top and bottom
+#   cast_mask_mistt/b 256 x 64 where the mist lies: the strip plus 6 each end,
+#                              36 tall; long soft ends, ragged top and bottom;
+#                              t for the billows above the middle, b below, the
+#                              two cross-fading over 8 units at the middle
 #   cast_mask_band  128 x 64   a soft band with ragged top and bottom edges: the
 #                              cloud's middle, which carries on as the head
 #   cast_mask_outer 128 x 64   what's outside that band, top side (outerb: the
@@ -94,7 +95,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherHub/Media'
 RETIRED = {'cast_puffs1', 'cast_puffs2', 'cast_flares', 'cast_trail', 'cast_mask_ramp', 'cast_mask_rampm',
            'cast_mask_fade', 'cast_mask_fadem',
            # Dec 17 ~15:00: the zip-in opening replaced the rush
-           'cast_rush', 'cast_mask_rush', 'cast_mask_rushm', 'cast_mask_farfade', 'cast_mask_farfadem'}
+           'cast_rush', 'cast_mask_rush', 'cast_mask_rushm', 'cast_mask_farfade', 'cast_mask_farfadem',
+           # Dec 17 ~16:50: the mist's halves cross-fade; no dense middle line
+           'cast_mist_core', 'cast_mask_mist'}
 def write(name, alpha):
     if name in RETIRED: return
     a = np.clip(np.round(alpha * 255), 0, 255).astype(np.uint8)
@@ -440,19 +443,34 @@ write('cast_mask_zip', zm[None, :] * br)
 write('cast_mask_zipm', (zm[None, :] * br)[:, ::-1])
 # THE DARK MIST (M1): billows 256 x 64 units at 2 texels a unit, wrapping
 def mist(seed):
-    n = 0.7 * noise(128, 512, seed, 0.03, 0.014) + 0.3 * noise(128, 512, seed + 1, 0.07, 0.035)
+    # small round billows with gaps between (Dec 17 16:41: the first, broad
+    # ones read as a dark rectangle in game)
+    n = 0.7 * noise(128, 512, seed, 0.06, 0.03) + 0.3 * noise(128, 512, seed + 1, 0.12, 0.06)
     n = (n - n.min()) / (n.max() - n.min())
-    b = np.clip((n - 0.38) / 0.22, 0, 1); b = b * b * (3 - 2 * b)
+    b = np.clip((n - 0.5) / 0.18, 0, 1); b = b * b * (3 - 2 * b)
     big = np.pad(b, 8, mode='wrap')                           # blurred around the wrap: no seam
-    return blur(big, 3.2)[8:-8, 8:-8]
+    return blur(big, 2.0)[8:-8, 8:-8]
 write('cast_mist1', mist(601))
 write('cast_mist2', mist(603))
-yc_ = ((np.arange(64) + 0.5) / 64 - 0.5) * 36
-write('cast_mist_core', np.tile(np.exp(-(yc_ / 6.0) ** 2)[:, None], (1, 8)))
+yc_ = ((np.arange(64) + 0.5) / 64 - 0.5) * 36                 # units, + down (row 0 = top)
 xmw = (np.arange(256) + 0.5) / 256 * (SW + 12)
 ex = np.clip(xmw / 30, 0, 1) ** 1.3 * np.clip((SW + 12 - xmw) / 30, 0, 1) ** 1.3
-hn = noise(1, 256, 880, 0.5, 0.04)[0]; hn = (hn - hn.min()) / (hn.max() - hn.min())
-half = 8 + 9 * hn
-ad_ = np.abs(yc_)[:, None]
-write('cast_mask_mist', ex[None, :] * np.clip(1 - ad_ / half[None, :], 0, 1) ** 0.6)
+hn = noise(1, 256, 880, 0.5, 0.03)[0]; hn = (hn - hn.min()) / (hn.max() - hn.min())
+half = 6 + 11 * hn
+env = ex[None, :] * np.clip(1 - np.abs(yc_)[:, None] / half[None, :], 0, 1) ** 0.6
+def sm(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+# the halves cross-fade over 8 units at the middle line: no seam where they meet
+write('cast_mask_mistt', env * sm((4 - yc_[:, None]) / 8))
+write('cast_mask_mistb', env * sm((yc_[:, None] + 4) / 8))
+# SOFT EDGES (Dec 17 16:41: "rectangle and vertical lines" on a channel): the
+# masks that used to be solid now fade at their far side. upTo runs from the
+# crest to 6 units past the head, the last 10% fading; the sweep's front (and,
+# once the bar is full, its far end) fades over its last 15%
+xs_ = (np.arange(256) + 0.5) / 256
+upto = sm((1 - xs_) / 0.10)
+sweep = sm((1 - xs_) / 0.15)
+write('cast_mask_upto', np.tile(upto[None, :], (8, 1)))
+write('cast_mask_uptom', np.tile(upto[::-1][None, :], (8, 1)))
+write('cast_mask_sweep', np.tile(sweep[None, :], (8, 1)))
+write('cast_mask_sweepm', np.tile(sweep[::-1][None, :], (8, 1)))
 print('smoke art ok')

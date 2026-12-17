@@ -63,8 +63,10 @@ TRAIL = [P + '.tear.n', P + '.wisps[1].n', P + '.wisps[2].a', P + '.few.n']
 check(all(any('cast_mask_funnel' in m for m in mtex(x)) for x in TRAIL),
       "the smoke's trail narrows toward the crest end (the ragged funnel mask on every trail layer)")
 check(any('cast_mask_funnelm' in m for m in mtex(S + '.target.few.n')), "the target's funnel is mirrored")
-check(any('cast_mask_wisps' in m for m in mtex(P + '.wisps[1].n')) and any('cast_mask_solid' in m for m in mtex(P + '.few.n')),
+check(any('cast_mask_wisps' in m for m in mtex(P + '.wisps[1].n')) and any('cast_mask_upto' in m for m in mtex(P + '.few.n')),
       "the many wisps only just behind the head; three strands the whole way back")
+check(not any('cast_mask_solid' in m for x in TRAIL + [P + '.strandT'] for m in mtex(x)),
+      "no hard-edged masks on the smoke (they showed as vertical lines, Dec 17 16:41)")
 check(any('cast_mask_strand' in m for m in mtex(P + '.strandT')) and L.eval(P + '.strandT.blend') == "ADD",
       "the trail ends in a single strand at the crest end")
 check(all('cast_mask_band' in mtex(P + '.cloudP[%d].n' % i)[0] for i in (1, 2)) and not L.eval(P + '.burstP[1].n.masks'),
@@ -98,8 +100,10 @@ check(tip0 > 100, "they come from the far end (tip at %.0f)" % tip0)
 check(L.eval(P + '.zip.n.tex').endswith('cast_zip') and any('cast_mask_zip' in m for m in mtex(P + '.zip.n')),
       "a fixed fan of strands, shown from tip to tail by a moving mask")
 m0 = a(P + '.mist[1]')
-check(0 < m0 < 0.5 and L.eval(P + '.mist[1].vc')[4] == 0.6 and L.eval(P + '.mist[1].vc')[1] < 0.05,
-      "the dark mist rises (%.2f) under it all: near-black, 60%%" % m0)
+check(0 < m0 < 0.5 and L.eval(P + '.mist[1].vc')[4] == 0.75 and L.eval(P + '.mist[1].vc')[1] < 0.05,
+      "the dark mist rises (%.2f) under it all: near-black, 75%%" % m0)
+check(any('cast_mask_mistt' in m for m in mtex(P + '.mist[1]')) and any('cast_mask_mistb' in m for m in mtex(P + '.mist[2]')),
+      "its halves have their own masks, cross-fading at the middle (no seam)")
 tick(0.05, 3)
 tip1 = L.eval(P + '.zipM.pts[1][4]')
 check(tip1 < tip0 - 40 and a(P + '.burstP[1].n') == 0, "the strands speed in toward the puff's spot (%.0f -> %.0f)" % (tip0, tip1))
@@ -110,7 +114,7 @@ check(a(P + '.burstP[1].n') > 0 and a(P + '.cloudP[1].n') == 0, "it opens with a
 check(a(P + '.debris[1]') > 0 and a(P + '.flashT') > 0, "bits of smoke flung out, and a soft flash")
 fl0 = a(P + '.flashT')
 check(fl0 <= 0.5, "the flash is soft (%.2f)" % fl0)
-check(a(P + '.mist[1]') == 1 and a(P + '.mistCore') == 1, "the mist is up")
+check(a(P + '.mist[1]') == 1 and a(P + '.mist[4]') == 1, "the mist is up")
 tick(0.05, 3)
 check(L.eval(P + '.burstP[1].n.w') > w0, "the burst grows (%.1f -> %.1f)" % (w0, L.eval(P + '.burstP[1].n.w')))
 ws = []
@@ -192,6 +196,18 @@ check(L.eval(P + '.rollP[1].n.pts[1][4]') < 40, "its billows roll off by the cre
 tick(0.05, 12)
 tick(0.05, 6)
 check(not L.eval(P + '.frame.shown'), "a finished channel's smoke fades away")
+# a long channel (Fishing, 30 s; user Dec 17 16:40 "the fly-in is supposed
+# to be quick, the rest slow"): the sweep is as quick as on a short one, the
+# bar's far end fades instead of stopping in a straight edge
+L.execute('NOWT = 240; CASTS.player = { name = "Fishing", s = 240000, e = 270000, channel = true }')
+fire('UNIT_SPELLCAST_CHANNEL_START'); tick(0.05, 4)
+check(L.eval(P + '.sweepM.w') > 100, "a 30 s channel's sweep is over half way in 0.2 s (%.0f)" % L.eval(P + '.sweepM.w'))
+tick(0.05, 4)
+check(abs(L.eval(P + '.sweepM.w') - L.eval(P + '.w')) < 0.5 and L.eval(P + '.sweepM.tex').endswith('cast_mask_sweep'),
+      "and full by 0.4 s, its soft far end fading the bar's last stretch")
+lp = L.eval(P + '.leave[1].n.pts')
+check(lp[2][1] == 'RIGHT' and lp[2][4] == 60, "the leavings run on past the far end, so their own mask fades them")
+fire('UNIT_SPELLCAST_CHANNEL_STOP'); tick(0.05, 40)
 # a channel that stops with time left (a tame broken by damage): interrupted, and it stays where it stopped
 L.execute('NOWT = 250; CASTS.player = { name = "Tame Beast", s = 250000, e = 270000, channel = true }')
 fire('UNIT_SPELLCAST_CHANNEL_START'); tick(0.05, 20)
