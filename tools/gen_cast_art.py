@@ -55,6 +55,8 @@
 #                              below: the trail narrows toward the crest end to
 #                              one strand, its top and bottom edges ragged (no
 #                              straight edge anywhere), dimmer at the old end
+#   cast_mask_funnelt(m) 256 x 64 the same, opening wider (29 units) over 90: the
+#                              stretched cloud, which leaves the cloud at its height
 #   cast_mask_wisps(m) 128 x 64 laid over the 80 units behind the head: the
 #                              many wisps live there, 0 at the head and far end
 #   cast_mask_tear(m) 128 x 64 behind the head: the stretched cloud fading off
@@ -302,6 +304,14 @@ half = 0.9 + 13 * tx ** 0.7
 fun = ragged(half, 1.5 + 5 * tx, xu, yu, 0) * np.clip(xu / 3, 0, 1)[None, :] * np.clip(xu / 25, 0.3, 1)[None, :]
 write('cast_mask_funnel', fun)
 write('cast_mask_funnelm', fun[:, ::-1])
+# the same for the stretched cloud: it leaves the cloud at the cloud's own height, so its
+# funnel opens wider (to 29 units) and over 90 units (user Dec 17 12:36: "the transition
+# from cloud to strands should be seamless")
+tx2 = np.clip(xu / 90, 0, 1)[None, :]
+half2 = 1.2 + 28 * tx2 ** 0.7
+funt = ragged(half2, 2 + 6 * tx2, xu, yu, 300) * np.clip(xu / 3, 0, 1)[None, :] * np.clip(xu / 25, 0.3, 1)[None, :]
+write('cast_mask_funnelt', funt)
+write('cast_mask_funneltm', funt[:, ::-1])
 # wisps: over the 80 units behind the head (left = 80 back, right = the head)
 r = (1 - (np.arange(128) + 0.5) / 128) * 80                       # units behind the head
 wis = np.clip((r - 4) / 22, 0, 1) * np.clip(1 - (r - 10) / 70, 0, 1) ** 1.3

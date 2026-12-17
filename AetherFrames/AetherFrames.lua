@@ -2128,7 +2128,6 @@ local function CastTint(s, c)
     -- the color, and a soft added light in a paler one (mock: over col*.8, + tint .4)
     for _, t in ipairs(s.smokeN) do t:SetVertexColor(r * 0.8, g * 0.8, b * 0.8, 1) end
     for _, t in ipairs(s.smokeA) do t:SetVertexColor(lr, lg, lb, 1) end
-    for _, t in ipairs(s.drift) do t:SetVertexColor(r * 0.7, g * 0.7, b * 0.7, 1) end
     for _, t in ipairs(s.debris) do t:SetVertexColor(Lighter(c, 0.3)) end
     s.flashT:SetVertexColor(Lighter(c, 0.7))
     s.strandT:SetVertexColor(Lighter(c, 0.35))
@@ -2312,7 +2311,8 @@ local function Smoke(s)
     local BURST = SM.burst * S
     -- the cloud's center from the head: a little ahead as it bursts out, then
     -- just behind (the wind has it); a finished one drifts on a little
-    local off = SM.lead + (SM.behind - SM.lead) * math.min(1, k / (SM.settle * S)) + 6 * out
+    local function Ease(x) x = math.max(0, math.min(1, x)); return x * x * (3 - 2 * x) end
+    local off = SM.lead + (SM.behind - SM.lead) * Ease(k / (SM.settle * S)) + 6 * out   -- eased: no kink when it settles
     local function At(tex, x, y, w, h)
         tex:ClearAllPoints(); tex:SetPoint("CENTER", fill, head, dir * x, y); tex:SetSize(w, h)
     end
@@ -2340,87 +2340,98 @@ local function Smoke(s)
     Pair(s.few, 0.5 * fade, 0.55 * fade)
     Scroll(s.strandT, -t * 0.398, SM.tile.strand)
     s.strandT:SetAlpha(0.45 * fade)
-    -- the burst, then the cloud
+    -- the burst, then the cloud: one smoke throughout. The puff cross-fades
+    -- into the cloud over the burst's last third, at the same spot and size,
+    -- and the cloud's second lump fades in after (user Dec 17 12:36: "the
+    -- animation stutters between the initial puff and the movement to the
+    -- right. it should be smoother")
     local pull = math.max(0, math.min(1, (k - 0.5 * BURST) / (SM.pull * S)))
-    local dd = math.max(0, math.min(1, (k - BURST) / (SM.thin * S)))
-    local w, h
-    if k < BURST then
-        local q = k / BURST
-        local sc = (0.35 + 0.95 * (1 - math.exp(-q * 6)) / (1 - math.exp(-6))) / 1.3   -- grows to full size, never shrinks back
-        w, h = SM.W * sc, SM.H * sc
-        local sh = 1.6 * (1 - q) * math.sin(k * 140)                                   -- a shake
+    local dd = Ease((k - BURST) / (SM.thin * S))
+    local X = 0.35 * BURST
+    local cw = Ease((k - (BURST - X)) / X)                 -- the cloud's share (0 in the burst, 1 after)
+    local q = math.min(1, k / BURST)
+    local sc = (0.35 + 0.95 * (1 - math.exp(-q * 6)) / (1 - math.exp(-6))) / 1.3   -- grows to full size, never shrinks back
+    local grow = 1 + 0.5 * e
+    local w, h = SM.W * sc * grow, SM.H * sc * grow
+    local sh = 1.6 * (1 - q) * math.sin(k * 140)             -- a shake, dying away
+    local cx, y0 = off + sh, sh * 0.6 + 1.2 * math.sin(t * 3) * cw
+    -- the opening puff
+    if cw < 1 then
         local ph = q ^ 0.6 * 11
         local n = math.min(10, math.floor(ph))
         local nf = math.min(1, ph - n)
         SheetFrame(s.burstP[1].n, n, mirror); SheetFrame(s.burstP[1].a, n, mirror)
         SheetFrame(s.burstP[2].n, n + 1, mirror); SheetFrame(s.burstP[2].a, n + 1, mirror)
         for i, p in ipairs(s.burstP) do
-            local wt = (i == 1) and (1 - nf) or nf
-            At(p.n, off + sh, sh * 0.6, w, h); At(p.a, off + sh, sh * 0.6, w, h)
+            local wt = ((i == 1) and (1 - nf) or nf) * (1 - cw)
+            At(p.n, cx, y0, w, h); At(p.a, cx, y0, w, h)
             Pair(p, 0.8 * wt, 0.4 * wt)
         end
-        for _, p in ipairs(s.cloudP) do Pair(p, 0, 0) end
-        for _, p in ipairs(s.cloud2P) do Pair(p, 0, 0) end
-        for _, tex in ipairs(s.drift) do tex:SetAlpha(0) end
-        -- bits of smoke flung out, from the crest end
-        for i, tex in ipairs(s.debris) do
+    else
+        for _, p in ipairs(s.burstP) do Pair(p, 0, 0) end
+    end
+    -- bits of smoke flung out, from the crest end
+    for i, tex in ipairs(s.debris) do
+        if q < 1 then
             local deg, v = DEBRIS[i][1], DEBRIS[i][2]
             local r = 150 * v * (1 - math.exp(-k / S * 9)) / 9
             local ss = 7 + 9 * q
             tex:ClearAllPoints()
             tex:SetPoint("CENTER", s.frame, near, dir * (8 + r * math.cos(math.rad(deg))), r * math.sin(math.rad(deg)) * 0.55)
             tex:SetSize(ss, ss); tex:SetAlpha(0.9 * (1 - q) ^ 0.7)
+        else
+            tex:SetAlpha(0)
         end
-    else
-        for _, p in ipairs(s.burstP) do Pair(p, 0, 0) end
-        for _, tex in ipairs(s.debris) do tex:SetAlpha(0) end
-        local grow = 1 + 0.5 * e
-        w, h = SM.W * grow, SM.H * grow
-        local y0 = 1.2 * math.sin(t * 3)
-        -- its churning: a 16-frame loop, each frame cross-faded into the next
-        local ph = (t / SM.churn) * 16
-        local n = math.floor(ph) % 16
-        local nf = ph - math.floor(ph)
-        for i, p in ipairs(s.cloudP) do
-            local fr, wt = (i == 1) and n or (n + 1) % 16, (i == 1) and (1 - nf) or nf
-            SheetFrame(p.n, fr, mirror); SheetFrame(p.a, fr, mirror)
-            At(p.n, off, y0, w, h); At(p.a, off, y0, w, h)
-            Pair(p, 0.8 * wt * fade, 0.4 * wt * fade)
-        end
-        -- a second lump just behind it
-        local y2 = -1.5 * math.sin(t * 2.3 + 1)
-        for i, p in ipairs(s.cloud2P) do
-            local fr, wt = (i == 1) and (n + 8) % 16 or (n + 9) % 16, (i == 1) and (1 - nf) or nf
-            SheetFrame(p.n, fr, mirror); SheetFrame(p.a, fr, mirror)
-            At(p.n, off - 0.235 * w, y2, 0.85 * w, 0.9 * h); At(p.a, off - 0.235 * w, y2, 0.85 * w, 0.9 * h)
-            Pair(p, 0.56 * wt * fade, 0.28 * wt * fade)
-        end
-        -- its top and bottom drift apart and fade; its middle carries on (user
-        -- 11:42), and a finished one opens up again as it fades (11:58)
-        local hh = h * 0.5 * (1 - 0.62 * dd) * (1 + 1.3 * e)
-        local mh = hh * 50 / 15                          -- the band art: half 15 of 50 units
-        s.bandM:ClearAllPoints(); s.bandM:SetPoint("CENTER", fill, head, dir * off, y0); s.bandM:SetSize(w * 1.25, mh)
-        local da = 0.7 * (1 - dd) ^ 1.4 * fade
-        for i, tex in ipairs(s.drift) do
-            local yd = y0 + ((i == 1) and 8 or -8) * dd
-            SheetFrame(tex, n, mirror); At(tex, off, yd, w, h); tex:SetAlpha(da)
-            local m = (i == 1) and s.outerT or s.outerB
-            m:ClearAllPoints(); m:SetPoint("CENTER", tex, "CENTER", 0, (i == 1) and -8 * dd or 8 * dd); m:SetSize(w * 1.25, mh)
-        end
+    end
+    -- the cloud: its churning is a 16-frame loop, each frame cross-faded into the next
+    local ph = (t / SM.churn) * 16
+    local n = math.floor(ph) % 16
+    local nf = ph - math.floor(ph)
+    local ca = cw * fade
+    for i, p in ipairs(s.cloudP) do
+        local fr, wt = (i == 1) and n or (n + 1) % 16, (i == 1) and (1 - nf) or nf
+        SheetFrame(p.n, fr, mirror); SheetFrame(p.a, fr, mirror)
+        At(p.n, cx, y0, w, h); At(p.a, cx, y0, w, h)
+        Pair(p, 0.8 * wt * ca, 0.4 * wt * ca)
+    end
+    -- a second lump just behind it, fading in after the burst
+    local c2 = Ease((k - (BURST - X)) / (X + 0.3 * S)) * fade
+    local y2 = -1.5 * math.sin(t * 2.3 + 1)
+    for i, p in ipairs(s.cloud2P) do
+        local fr, wt = (i == 1) and (n + 8) % 16 or (n + 9) % 16, (i == 1) and (1 - nf) or nf
+        SheetFrame(p.n, fr, mirror); SheetFrame(p.a, fr, mirror)
+        At(p.n, cx - 0.235 * w, y2, 0.85 * w, 0.9 * h); At(p.a, cx - 0.235 * w, y2, 0.85 * w, 0.9 * h)
+        Pair(p, 0.56 * wt * c2, 0.28 * wt * c2)
+    end
+    -- its top and bottom drift apart and fade; its middle carries on (user
+    -- 11:42), and a finished one opens up again as it fades (11:58). The
+    -- drifting parts are the rest of the same cloud, so before they move the
+    -- band and they add up to the whole cloud: nothing dims when it starts
+    local hh = h * 0.5 * (1 - 0.62 * dd) * (1 + 1.3 * e)
+    local mh = hh * 50 / 15                              -- the band art: half 15 of 50 units
+    s.bandM:ClearAllPoints(); s.bandM:SetPoint("CENTER", fill, head, dir * cx, y0); s.bandM:SetSize(w * 1.25, mh)
+    local da = (1 - dd) ^ 1.4 * ca
+    for i, p in ipairs(s.driftP) do
+        local yd = y0 + ((i == 1) and 8 or -8) * dd
+        SheetFrame(p.n, n, mirror); SheetFrame(p.a, n, mirror)
+        At(p.n, cx, yd, w, h); At(p.a, cx, yd, w, h)
+        Pair(p, 0.8 * da, 0.4 * da)
+        local m = (i == 1) and s.outerT or s.outerB
+        m:ClearAllPoints(); m:SetPoint("CENTER", p.n, "CENTER", 0, (i == 1) and -8 * dd or 8 * dd); m:SetSize(w * 1.25, mh)
     end
     -- the cloud stretched out behind it into streaks, as tall as the cloud where
     -- it leaves it, fading back into the strands (user 11:38, 12:04)
-    local th = h * 0.84 * (1 - 0.45 * dd)
+    local th = math.max(8, 2.1 * hh)                    -- as tall as the cloud's middle, where it leaves it
     for _, tex in ipairs({ s.tear.n, s.tear.a }) do
         Scroll(tex, -t * 0.3, SM.tile.streak)
         tex:SetHeight(th)
     end
     local tw = 209 * (28 + 18 * dd) / 37
     s.tearM:ClearAllPoints()
-    s.tearM:SetPoint("TOP" .. head, fill, "TOP" .. head, dir * (off + 0.1 * w), 24)
-    s.tearM:SetPoint("BOTTOM" .. head, fill, "BOTTOM" .. head, dir * (off + 0.1 * w), -24)
+    s.tearM:SetPoint("TOP" .. head, fill, "TOP" .. head, dir * (cx + 0.1 * w), 24)
+    s.tearM:SetPoint("BOTTOM" .. head, fill, "BOTTOM" .. head, dir * (cx + 0.1 * w), -24)
     s.tearM:SetWidth(tw)
-    local ta = 0.8 * (0.4 + 0.6 * pull) * fade
+    local ta = (0.4 + 0.6 * pull) * fade                -- as bright as the cloud where they meet
     Pair(s.tear, 0.8 * ta, 0.4 * ta)
     -- the soft flash as it bursts
     local fk = k / (SM.flash * S)
@@ -2542,6 +2553,11 @@ local function MakeCastStrip(f)
     local funnel = Mask(f.mirror and "cast_mask_funnelm" or "cast_mask_funnel")
     funnel:SetPoint("TOPLEFT", c, "TOPLEFT", 0, 24)
     funnel:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 0, -24)
+    -- the stretched cloud's own funnel: wider, so it leaves the cloud at the
+    -- cloud's height (user Dec 17 12:36, "seamless")
+    local funnelT = Mask(f.mirror and "cast_mask_funneltm" or "cast_mask_funnelt")
+    funnelT:SetPoint("TOPLEFT", c, "TOPLEFT", 0, 24)
+    funnelT:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 0, -24)
     -- the many wisps: the 80 units just behind the head
     local wispsM = Mask(f.mirror and "cast_mask_wispsm" or "cast_mask_wisps")
     wispsM:SetPoint("TOP" .. head, fill, "TOP" .. head, 0, 24)
@@ -2586,7 +2602,7 @@ local function MakeCastStrip(f)
         return p
     end
     -- the trail (BACKGROUND): the stretched cloud, the wisps, three strands, one strand
-    s.tear = Two(function(bl) return Tile("cast_streak", "BACKGROUND", bl and 1 or 0, 40, bl, { tearM, funnel }) end)
+    s.tear = Two(function(bl) return Tile("cast_streak", "BACKGROUND", bl and 1 or 0, 40, bl, { tearM, funnelT }) end)
     s.wisps = {}
     for j, file in ipairs({ "cast_wisps1", "cast_wisps2" }) do
         local p = Two(function(bl) return Tile(file, "BACKGROUND", (bl and 3 or 2) + 2 * (j - 1), 24 + 6 * (j - 1), bl, { wispsM, funnel }) end)
@@ -2597,11 +2613,11 @@ local function MakeCastStrip(f)
     s.strandT = Tile("cast_strand", "BORDER", -8, 6.5, "ADD", { upTo, strandM })
     -- the cloud (ARTWORK): its drifting top and bottom, a second lump behind
     -- it, the cloud, and the burst; each flipbook frame cross-faded into the next
-    s.drift = {}
+    s.driftP, s.drift = {}, {}
     for i, m in ipairs({ outerT, outerB }) do
-        local t = Spot("cast_cloud", "ARTWORK", 0, SM.W, SM.H, nil, { m })
-        t:SetPoint("CENTER", fill, head, 0, 0)
-        s.drift[i] = t
+        local p = Two(function(bl) local t = Spot("cast_cloud", "ARTWORK", bl and -1 or -2, SM.W, SM.H, bl, { m })
+            t:SetPoint("CENTER", fill, head, 0, 0); return t end)
+        s.driftP[i], s.drift[i] = p, p.n
     end
     local function Flip(file, sub, masks)
         local ps = {}
@@ -2627,7 +2643,6 @@ local function MakeCastStrip(f)
     s.old = {}
     for _, t in ipairs(s.smokeN) do s.old[#s.old + 1] = t end
     for _, t in ipairs(s.smokeA) do s.old[#s.old + 1] = t end
-    for _, t in ipairs(s.drift) do s.old[#s.old + 1] = t end
     for _, t in ipairs(s.debris) do s.old[#s.old + 1] = t end
     s.old[#s.old + 1] = s.strandT; s.old[#s.old + 1] = s.flashT
     -- a finished cast's billows (CastRollOff): their own frame, just under the
