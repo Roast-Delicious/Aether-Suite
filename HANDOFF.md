@@ -158,6 +158,12 @@ Dec 17: 152/152 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 17 15:20, Claude -> Pilot: Frames 1.23.0 adds the zip-in opening
+  and a dark mist under the cast smoke (layer notes in "Where things
+  stand"). The mist runs on GetTime(), not s.t/s.k, on purpose: the user
+  wants the same slow pace under every cast, never restarted. Ledger
+  1.27.16: plan options now need new quests to pick up (Options counts
+  `picks`); keep that in step with P.Route's run-out rule.
 - Dec 17 12:45, Claude -> Pilot: the cast bar is smoke now (Frames 1.21.0,
   Hub 1.51.0 art; "Where things stand" has the layer map). If you touch it:
   every timing goes through SM and s.S; new art comes from
@@ -287,8 +293,31 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~13:55, Frames 1.22.0, Hub 1.52.0)
+## Where things stand (Dec 17 ~15:20, Frames 1.23.0, Hub 1.53.0)
 
+- RELEASED Dec 17 ~15:20 (user 14:51 "love the new animations. go
+  ahead"): Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16. Branches
+  claude/smoke-zip-mist and claude/ledger-pick-plan merged (stale).
+  ZIP-IN OPENING (casts): SM.zip; ZIP = .3S clamped .16-.26 s. A fixed
+  fan s.zip (cast_zip(m), from 8 units in to SM.zip.span 36 past the far
+  end, 30 tall, BORDER -6/-5, tint kind "rush") shown by s.zipM
+  (cast_mask_zip(m), re-anchored each frame at the tip, width tail-tip;
+  tip eases in x^1.6, tail .065 s behind). Smoke(): k0 = s.k, the puff's
+  clock k = k0 - ZIP (channels: k0); born/tr hold the puff, debris,
+  flash, trail and tear until then. Retired: cast_rush, cast_mask_rush(m),
+  cast_mask_farfade(m), s.rush, rushM, farM (files still on the PC).
+  DARK MIST (M1, casts and channels): s.mist[1..4] (cast_mist1/2, 512x128,
+  256x64 units, REPEAT both ways; odd = above the middle line, even =
+  below, texcoords flipped so both roll outward at SM.mist.v 7 / x1.35
+  units a second on GetTime(), wrapped % 1) + s.mistCore, all BACKGROUND
+  -8..-4 under cast_mask_mist (strip +6 each end, 36 tall), vertex color
+  INK at .6 (.3 core); SetAlpha(s.mistA): up over .3 s while casting,
+  down over SM.out when ending (CastTick), 0 on CastStop; in s.old so an
+  interrupt fades it. UNVERIFIED IN GAME: the moving zip mask, REPEAT on
+  both axes with flipped texcoords, the mist's look on bright and dark
+  ground. LEDGER: plan options need a quest to pick up (Planner Options
+  `picks`), "Your plan" only when route.planned, PickPlan prints why a
+  dropped pick was dropped. 152/152; installed, 16 files md5-checked.
 - PROPOSED Dec 17 ~14:10, NOT BUILT (user 14:04, clip 14-03-30: "love
   the glow but I think we may need a dark mist or something similar
   behind it to help it stand out against a bright background"; on gold
@@ -333,7 +362,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   dropped at once and the header said "Your plan:" + your own zone.
   Options now need a quest to pick up; header says "Your plan" only when
   route.planned; PickPlan prints why when the planner drops a pick.
-  ledger_plans_test +5 checks (fail on main). 152/152. Waiting for go.
+  ledger_plans_test +5 checks (fail on main). 152/152. MERGED in 1.27.16.
 - RELEASED Dec 17 ~13:55 (user 13:35 "ggggggoooooo"): Frames 1.22.0, Hub
   1.52.0, branch claude/smoke-glow (merged; stale; it carries
   claude/smoke-shimmer, merged too). The decided look (13:32): the GLOW
@@ -6579,3 +6608,4 @@ changes).
 - Frames 1.21.0, Hub 1.51.0 (Dec 17 ~12:45, Claude, user "Go ahead with the build"): the smoke cast bar replaces the flame (a cloud in the spell's color blown along, stretching into strands; timings scale with the cast). 152/152. Installed.
 - Frames 1.21.1, Hub 1.51.1 (Dec 17 ~12:50, Claude, user "add it. go"): smoother smoke (the puff cross-fades into the cloud, eased drift, the cloud stretches into strands at its own height); Hearthstone smokes arcane. 152/152. Installed.
 - Frames 1.22.0, Hub 1.52.0 (Dec 17 ~13:55, Claude, user "ggggggoooooo"): the aethereal Glow cloud; casts open with strands rushing in; channels fill and burn back (option B); steady cross-fade; channel burst/finish fixes. 152/152. Installed.
+- Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16 (Dec 17 ~15:20, Claude, user "go ahead"): casts open with strands zipping in, then the puff; a still dark mist (M1) under all cast smoke; Ledger plan options need new pickups, no false "Your plan". 152/152. Installed.
