@@ -289,6 +289,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~12:45, Frames 1.21.0, Hub 1.51.0)
 
+- READY FOR THE NEXT BUILD (Dec 17 12:40, Claude), branch claude/smoke-smooth
+  (pushed, not merged): user 12:36 after in-game clips ("the animation
+  stutters between the initial puff and the movement to the right ... the
+  transition from cloud to strands should be seamless"). Cause: at the
+  burst's end the puff was swapped for the cloud in one frame (different
+  art, its second lump and band mask switching on), and the drift's linear
+  ramp ended on a kink. Fix: the puff cross-fades into the cloud over the
+  burst's last third (same spot/size), the second lump fades in, the
+  drifting top/bottom are pairs (normal + ADD) that add up to the whole
+  cloud before they move, Ease() on the drift and the band; the stretched
+  cloud uses its own funnel (cast_mask_funnelt(m), up to 29 units) and is
+  2.1x the band's half-height, as bright as the cloud where they meet.
+  152/152. The user said they'll test on darker ground (no shadow layer).
+  Hearthstone isn't on the school list, so it smokes gold (the mock used
+  arcane pink).
 - RELEASED Dec 17 ~12:45 (user 12:15 "I like the last video. Go ahead with
   the build"): Frames 1.21.0, Hub 1.51.0 (art), branch claude/smoke-cast
   (merged; stale). THE SMOKE CAST BAR replaces the flame (look: the last
