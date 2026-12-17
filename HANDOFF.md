@@ -6454,3 +6454,4 @@ changes).
 - Docs (Dec 16 ~08:10, Claude): the pose window's Hub button is on Your Character (Your pet), not Unit Frames. Installed.
 - Ledger 1.27.14 (Dec 16 ~08:20, Claude, user "actual exit vs. marked"): Dun Algaz exit fixed; one-off learned crossings far from a road not used; straight-back steps not recorded. 152/152. Installed.
 - Pathfinder 1.21.5, Ledger 1.27.15 (Dec 16 ~09:45, Claude, user "few issues here"): Find from the quest search, Find window fits, star on the NPC, NPC title. 152/152. Installed.
+- Frames 1.21.0, Hub 1.51.0 (Dec 17 ~12:45, Claude, user "Go ahead with the build"): the smoke cast bar replaces the flame (a cloud in the spell's color blown along, stretching into strands; timings scale with the cast). 152/152. Installed.
