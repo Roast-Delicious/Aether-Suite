@@ -66,6 +66,19 @@
 #                              many wisps live there, 0 at the head and far end
 #   cast_mask_tear(m) 128 x 64 behind the head: the stretched cloud fading off
 #   cast_mask_strand(m) 64 x 16 the crest end's 60 units: the single strand
+#   cast_zip(m)     512 x 64   the opening's strands (Dec 17 14:51, mock/castbar_
+#                              smoke_zipmist.py): four thin wispy strands fanned
+#                              out at the far end and meeting at the puff's spot,
+#                              laid from 8 units in to 36 past the far end, 30 tall
+#   cast_mask_zip(m) 256 x 64  the stretch of them showing, laid from their tip
+#                              (left) to their tail: a sharp tip, fading behind,
+#                              broken up so they're wispy (moved each frame)
+#   cast_mist1/2    512 x 128  the dark mist (Dec 17 14:51, M1 of mock/castbar_
+#                              smoke_zipmist.py): soft round billows, wrapping both
+#                              ways (256 x 64 units), scrolled out from the middle
+#   cast_mist_core  8 x 64     its denser middle: a soft line along the strip
+#   cast_mask_mist  256 x 64   where the mist lies: the strip plus 6 each end, 36
+#                              tall; long soft ends, ragged top and bottom
 #   cast_mask_band  128 x 64   a soft band with ragged top and bottom edges: the
 #                              cloud's middle, which carries on as the head
 #   cast_mask_outer 128 x 64   what's outside that band, top side (outerb: the
@@ -79,7 +92,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherHub/Media'
 
 # Retired Dec 17 with the flame (smoke replaced it; nothing uses them): not written.
 RETIRED = {'cast_puffs1', 'cast_puffs2', 'cast_flares', 'cast_trail', 'cast_mask_ramp', 'cast_mask_rampm',
-           'cast_mask_fade', 'cast_mask_fadem'}
+           'cast_mask_fade', 'cast_mask_fadem',
+           # Dec 17 ~15:00: the zip-in opening replaced the rush
+           'cast_rush', 'cast_mask_rush', 'cast_mask_rushm', 'cast_mask_farfade', 'cast_mask_farfadem'}
 def write(name, alpha):
     if name in RETIRED: return
     a = np.clip(np.round(alpha * 255), 0, 255).astype(np.uint8)
@@ -401,4 +416,43 @@ xl = (np.arange(128) + 0.5) / 128 * 60
 lv = np.clip(1 - xl / 60, 0, 1) ** 1.5 * np.clip((xl + 4) / 8, 0, 1)
 write('cast_mask_leave', np.tile(lv[None, :], (64, 1)))
 write('cast_mask_leavem', np.tile(lv[::-1][None, :], (64, 1)))
+# ZIP-IN OPENING (Dec 17 14:51): a fan of four strands over the strip, from the
+# puff's spot (8 units in) to 36 units past the far end, 30 units tall. Their
+# paths are fixed; a moving mask shows the stretch from tip to tail.
+ZSPAN, ZTALL = SW - 8 + 36, 30.0
+xz = (np.arange(512) + 0.5) / 512 * ZSPAN                     # units from the puff's spot
+yz = ((np.arange(64) + 0.5) / 64 - 0.5) * ZTALL                # units from the middle (+ up)
+spz = np.clip(xz / (SW * 0.7), 0, 1) ** 0.55
+fan = np.zeros((64, 512))
+for j, (off, wd) in enumerate([(11, 0.8), (4, 1.0), (-3.5, 0.9), (-10, 0.75)]):
+    wv = noise(1, 512, 770 + j, 0.5, 0.02)[0]
+    wv = 0.55 + 0.45 * (wv - wv.min()) / (wv.max() - wv.min())
+    yc = off * spz + 1.2 * np.sin(xz * 0.11 + j * 2.1) * spz
+    th = wd * (0.8 + 0.5 * wv)
+    fan = np.maximum(fan, np.exp(-((yz[:, None] - yc[None, :]) / th[None, :]) ** 2) * wv[None, :])
+fan = fan[::-1]                                               # row 0 = top
+write('cast_zip', fan)
+write('cast_zipm', fan[:, ::-1])
+xm = (np.arange(256) + 0.5) / 256
+zm = np.clip(xm / 0.03, 0, 1) * np.clip(1 - xm, 0, 1) ** 1.6
+br = noise(64, 256, 790, 0.05, 0.03); br = 0.35 + 0.65 * br
+write('cast_mask_zip', zm[None, :] * br)
+write('cast_mask_zipm', (zm[None, :] * br)[:, ::-1])
+# THE DARK MIST (M1): billows 256 x 64 units at 2 texels a unit, wrapping
+def mist(seed):
+    n = 0.7 * noise(128, 512, seed, 0.03, 0.014) + 0.3 * noise(128, 512, seed + 1, 0.07, 0.035)
+    n = (n - n.min()) / (n.max() - n.min())
+    b = np.clip((n - 0.38) / 0.22, 0, 1); b = b * b * (3 - 2 * b)
+    big = np.pad(b, 8, mode='wrap')                           # blurred around the wrap: no seam
+    return blur(big, 3.2)[8:-8, 8:-8]
+write('cast_mist1', mist(601))
+write('cast_mist2', mist(603))
+yc_ = ((np.arange(64) + 0.5) / 64 - 0.5) * 36
+write('cast_mist_core', np.tile(np.exp(-(yc_ / 6.0) ** 2)[:, None], (1, 8)))
+xmw = (np.arange(256) + 0.5) / 256 * (SW + 12)
+ex = np.clip(xmw / 30, 0, 1) ** 1.3 * np.clip((SW + 12 - xmw) / 30, 0, 1) ** 1.3
+hn = noise(1, 256, 880, 0.5, 0.04)[0]; hn = (hn - hn.min()) / (hn.max() - hn.min())
+half = 8 + 9 * hn
+ad_ = np.abs(yc_)[:, None]
+write('cast_mask_mist', ex[None, :] * np.clip(1 - ad_ / half[None, :], 0, 1) ** 0.6)
 print('smoke art ok')
