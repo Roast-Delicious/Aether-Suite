@@ -309,6 +309,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   rows Drain Life / Arcane Missiles / Mind Flay (channels) and Frostbolt /
   Fireball / Smite (casts); the burning edge's glow kept soft (no white
   spot, per 11:54). Not approved yet.
+  User 13:00: "this is not what I meant": for a CAST, "the strands should
+  zoom in from the right where the cloud puffs into existence. those
+  strands should disappear quickly. the cloud should then move to the
+  right leaving strands behind as before"; and "not crazy about the look
+  of the cloud. It should be more aethereal". Mock 13:06:
+  mock/castbar_smoke_aether.py: the approved cast look + an opening (strands
+  rush in from the far end, converging on the puff, gone by ~0.36 S) and
+  three cloud looks: Mist (blurred, translucent), Veils (soft flowing bands
+  of light), Glow (mostly light). Frames are padded before blurring (no
+  cut-off sides) and their outline rounded first; drawn at 1.55x. Channel
+  look still open (B shown at 12:58 was for channels). Not approved yet.
 - RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
   1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the
