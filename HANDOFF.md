@@ -282,18 +282,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 16 ~09:45, Pathfinder 1.21.5, Ledger 1.27.15)
 
-- DESIGN IN PROGRESS (Dec 17 11:30, Claude): the cast as smoke (no flame).
+- DESIGN IN PROGRESS (Dec 17 11:37, Claude): the cast as smoke (no flame).
   User 11:17-11:28: a cloud billows from the left, is blown right, smoke
   trailing behind = the bar; smoke replaces the flame; spell colors
-  (SCHOOL_COLOR); the opening puff like makeagif 98Y0aS (small dense puff
-  blooming into a soft turbulent cloud in ~0.5 s) but puffing left to right;
-  wispy strands of the same color behind; plus their clip (luminous ink-like
-  smoke: bright bulbous glowing head, filaments, darker trail). Current mock:
-  mock/castbar_smoke_cast3.py (A glow + deep smoke trail / B glow + bright
-  strands), with new art made in the script: OPEN (12-frame puff flipbook),
-  CHURN (16-frame cloud loop), strand textures (512x64, one tile = 192
-  units). Superseded: castbar_cast_billow.py, castbar_smoke_cast.py,
-  castbar_smoke_cast2.py. Claude's pick: A. Not approved, nothing built.
+  (SCHOOL_COLOR); opening puff like makeagif 98Y0aS but left to right;
+  wispy same-color strands behind; their clip: bright glowing head. 11:34:
+  liked take 3's B; asked for wispier strands, a more violent opening, NO
+  visible box (left edge / above / below), the left end as a single strand.
+  Current mock: mock/castbar_smoke_cast4.py ("B, take 2"): strand textures
+  fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
+  strand at the start, the opening bursts in 0.3 s (flash, overshoot, 7
+  flung bits, shake). Art made in the script: OPEN (12-frame puff), CHURN
+  (16-frame loop), strands (512x64). Superseded: castbar_cast_billow.py,
+  castbar_smoke_cast.py, _cast2, _cast3. Not approved, nothing built.
 
 - OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
   Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
