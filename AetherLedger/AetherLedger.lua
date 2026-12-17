@@ -700,6 +700,16 @@ local function SetPlan(map)
     local db = Settings()
     db.plan = db.plan or {}
     db.plan[CharKey()] = map
+    db.planArrived = db.planArrived or {}
+    db.planArrived[CharKey()] = nil      -- not there yet
+end
+-- You've reached your plan's zone (since you picked it).
+local function PlanArrived(current)
+    local db = Settings()
+    local plan = ChosenPlan()
+    db.planArrived = db.planArrived or {}
+    if plan and current == plan then db.planArrived[CharKey()] = true end
+    return db.planArrived[CharKey()] == true
 end
 
 local function Check(level)
@@ -775,7 +785,7 @@ local function Check(level)
     end
     lastReport = report
     if AetherLedger_Planner then
-        local ok, route = pcall(AetherLedger_Planner.Route, ChosenPlan())
+        local ok, route = pcall(AetherLedger_Planner.Route, ChosenPlan(), PlanArrived(current))
         if ok and route and route.chosenGone then SetPlan(nil) end         -- your plan ran out
         local fresh = ok and route or nil
         routeError = (not ok) and route or nil
@@ -2139,7 +2149,7 @@ AetherLedger_API = {
         replanAsked = true; markersHiddenIn = nil; markersOff = false
         Suggest(true, nil, true)
         if ChosenPlan() ~= map then         -- the planner dropped it: say so
-            print(PREFIX .. MapName(map) .. " has no new quests to pick up, so it can't be your plan.")
+            print(PREFIX .. MapName(map) .. " has no quests for you right now, so it can't be your plan.")
         end
         return lastRoute
     end,
