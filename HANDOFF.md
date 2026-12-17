@@ -282,6 +282,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 16 ~09:45, Pathfinder 1.21.5, Ledger 1.27.15)
 
+- DESIGN IN PROGRESS (Dec 17 11:15, Claude): billows on a normal cast
+  (user 11:08: "I love the way the interrupt bar billows. We should have
+  something similar on skill/spell cast, the billowing moving in the
+  direction of the cast"). Mock: mock/castbar_cast_billow.py on the user's
+  Dec 16 Stormwind shot (Screenshots/WoWScrnShot_121626_120917.jpg, same
+  layout as the old cast mocks). A bow wave / B wake / C rolling crest;
+  puffs are cast_billow1/2 born at the head every 0.09 s (~11 alive),
+  ember orange cooling to smoke, gold cores. Claude's pick: A. Not approved,
+  nothing built.
+
 - OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
   Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
   14:40, Hub 1.50.10 / Ledger 1.27.15. Same call as Dec 14's x138, but the
