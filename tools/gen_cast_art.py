@@ -40,6 +40,11 @@
 # The smoke cast strip (user Dec 17 11:17-12:15, go 12:15; look: the last
 # mock/castbar_smoke_speeds.py): the flame and its smoke are replaced by a
 # cloud in the spell's color, blown along the strip, stretching into strands.
+#   (Dec 17 13:35: cast_puff and cast_cloud are now the Glow cloud, see the end)
+#   cast_rush.tga   512 x 64   smooth streaks that rush in at a cast's start
+#   cast_mask_rush(m) 256 x 64 their mask from their front: converging on the puff
+#   cast_mask_farfade(m) 256 x 8 the strip, its far end fading (where they come from)
+#   cast_mask_leave(m) 128 x 64 a channel's leavings behind its burning edge
 #   cast_puff.tga   512 x 512  the opening puff: 12 frames (4 x 4 sheet, last 4
 #                              empty), a small dense puff blooming into a soft
 #                              torn cloud, growing to the right (after the
@@ -254,8 +259,9 @@ def sheet(frames):
         r_, c_ = divmod(i, 4); out[r_ * N:(r_ + 1) * N, c_ * N:(c_ + 1) * N] = fr
     return out
 import math
-write('cast_puff', sheet([smoke_frame(i / 11, i * 0.35, True) for i in range(12)]))
-write('cast_cloud', sheet([smoke_frame(1, i / 16 * 2 * math.pi, False) for i in range(16)]))
+# (Dec 17 13:32: replaced by the Glow cloud below; the lumpy frames are kept as code only)
+# write('cast_puff', sheet([smoke_frame(i / 11, i * 0.35, True) for i in range(12)]))
+# write('cast_cloud', sheet([smoke_frame(1, i / 16 * 2 * math.pi, False) for i in range(16)]))
 
 # strands (the mock's strands(): soft, thick and thin along their length, torn, blurred)
 HS, WS = 64, 512
@@ -338,4 +344,61 @@ write('cast_mask_band', band)
 outer = (1 - band) * np.clip((-by[:, None] + 3) / 6, 0, 1)         # the top side (screen up)
 write('cast_mask_outer', outer)
 write('cast_mask_outerb', outer[::-1])                              # the bottom side
+
+# ==========================================
+# THE GLOW CLOUD (Dec 17 13:32: "I think I love it"; mock/castbar_smoke_glow_all.py)
+# ==========================================
+# An aethereal cloud: a cluster of 11 soft round puffs slowly circling each
+# other (no flat sides), padded so its blur never reaches the frame's edge,
+# blurred, and a little noise for life. Replaces cast_cloud (16-frame loop)
+# and cast_puff (12-frame opening, growing from a small puff).
+_rng = np.random.default_rng(7)
+PUFFS = []
+for _i in range(11):
+    _ang, _d = _rng.uniform(0, 2 * np.pi), _rng.uniform(0.05, 0.25)
+    _bx = 1.35 if np.cos(_ang) < 0 else 0.95                  # more of it trailing behind (left)
+    PUFFS.append((0.52 + _bx * _d * np.cos(_ang), 0.5 + 0.75 * _d * np.sin(_ang), _rng.uniform(0.05, 0.09),
+                  _rng.uniform(0, 6.3), _rng.uniform(0.55, 1.0)))
+NN = noise(N, N, 91, 0.12 * K, 0.12 * K)
+_g = (np.arange(N) + 0.5) / N; GX, GY = np.meshgrid(_g, _g)
+def blobs(age, th, opening):
+    grow = (0.35 + 0.65 * age ** 0.6) if opening else 1.0
+    shift = (-0.08 * (1 - age)) if opening else 0.0
+    out = np.zeros((N, N))
+    for (px, py, r, ph, wt) in PUFFS:
+        cx_ = 0.5 + (px - 0.5) * grow + shift + 0.035 * math.cos(th + ph)
+        cy_ = 0.5 + (py - 0.5) * grow + 0.03 * math.sin(th * 1.3 + ph)
+        rr = r * grow * (1 + 0.15 * math.sin(th + 2 * ph))
+        out = out + wt * np.exp(-((GX - cx_) ** 2 + (GY - cy_) ** 2) / (2 * rr * rr))
+    out = out / out.max() * (0.8 + 0.2 * roll(NN, 5 * math.cos(th), 5 * math.sin(th)))
+    return np.clip(out * 1.15, 0, 1)
+def glow(age, th, opening):
+    a = blobs(age, th, opening)
+    a = a * np.clip((0.5 - np.hypot((GX - 0.5) / 1.1, GY - 0.5)) / 0.1, 0, 1)
+    p = N // 6
+    big = blur(np.pad(a, p), 3.5) ** 0.9
+    small = np.array(Image.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8)).resize((N, N), Image.LANCZOS)).astype(np.float32) / 255
+    return small
+write('cast_puff', sheet([glow(i / 11, i * 0.35, True) for i in range(12)]))
+write('cast_cloud', sheet([glow(1, i / 16 * 2 * math.pi, False) for i in range(16)]))
+# the strands that rush in at a cast's start: smooth streaks (no grit), wrap left-right
+write('cast_rush', strands(13, 7, 1.4, 0.6) ** 1.3)
+# their mask, laid from their front (left) 240 units on: narrow at the front, widening
+# over the first 50 units (they converge on the puff)
+xr = (np.arange(256) + 0.5) / 256 * 240
+yr = ((np.arange(64) + 0.5) / 64 - 0.5) * TALL
+conv = np.clip(xr / 50, 0, 1)
+rush = ragged(0.9 + 12 * conv ** 0.7, 1.5 + 4 * conv, xr, yr, 2200) * np.clip(xr / 3, 0, 1)[None, :]
+write('cast_mask_rush', rush)
+write('cast_mask_rushm', rush[:, ::-1])
+# the strip with its far end fading over the last 30 units (the rush comes in from there)
+xe = (np.arange(256) + 0.5) / 256 * SW
+fe = np.clip((SW + 10 - xe) / 30, 0, 1)
+write('cast_mask_farfade', np.tile(fe[None, :], (8, 1)))
+write('cast_mask_farfadem', np.tile(fe[::-1][None, :], (8, 1)))
+# a channel's leavings behind its burning edge: 1 at the edge, gone 60 units on (power 1.5)
+xl = (np.arange(128) + 0.5) / 128 * 60
+lv = np.clip(1 - xl / 60, 0, 1) ** 1.5 * np.clip((xl + 4) / 8, 0, 1)
+write('cast_mask_leave', np.tile(lv[None, :], (64, 1)))
+write('cast_mask_leavem', np.tile(lv[::-1][None, :], (64, 1)))
 print('smoke art ok')

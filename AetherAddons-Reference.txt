@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 17, 2026 (12:50)
+Last updated: December 17, 2026 (13:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1320,23 +1320,26 @@ AetherFrames - player, pet, target and party frames            /af
     the swords too, without a time (the game only tells you your own).
     /af pvptest shows them with a 5:00 countdown without flagging you
     (again to stop); /af pvp off turns them off.
-  - Cast bar: while you or your target cast, smoke in the spell's color
-    shows the cast's progress along the top of the frame. A puff bursts
-    out by the portrait, then the wind blows it outward as a cloud: its
-    top and bottom drift off while its middle carries on at the front,
-    stretching into wispy strands behind it, down to a single strand by
-    the portrait (channels run back toward it). A slow cast's cloud
-    blooms and stretches slowly, in step with the bar. The spell's name
-    and the time left sit in a thin line just above the smoke, so they
-    never cover it. The smoke takes the spell's type in the game's own
-    colors (fire orange, frost cyan, nature green, shadow blue-violet,
-    arcane pink, holy cream), physical in Aether gold; Drain Life and
-    taming are green, Hearthstone pink. Spells the addon doesn't know are
-    gold. A finished cast's cloud opens up and fades, billows rolling off
-    it; an interrupted one turns red, says so, and fades, and so does a
-    channel that breaks early (a tame broken by damage). Blizzard's own
-    cast bar is hidden. /af cast off turns it off (reload; Blizzard's bar
-    comes back).
+  - Cast bar: while you or your target cast, an aethereal cloud of smoke
+    in the spell's color shows the cast's progress along the top of the
+    frame. Strands rush in from the far end and a cloud puffs into being
+    by the portrait; then the wind blows it outward: its top and bottom
+    drift off while its middle carries on at the front, stretching into
+    wispy strands behind it, down to a single strand by the portrait. A
+    slow cast's cloud blooms and stretches slowly, in step with the bar.
+    A channel fills the bar with smoke at once, then a glowing edge eats
+    it back toward the portrait, its strands blowing that way and thin
+    wisps rising off where it has burned. The spell's name and the time
+    left sit in a thin line just above the smoke, so they never cover it.
+    The smoke takes the spell's type in the game's own colors (fire
+    orange, frost cyan, nature green, shadow blue-violet, arcane pink,
+    holy cream), physical in Aether gold; Drain Life and taming are
+    green, Hearthstone pink. Spells the addon doesn't know are gold. A
+    finished cast's cloud opens up and fades, billows rolling off it; an
+    interrupted one turns red, says so, and fades, and so does a channel
+    that breaks early (a tame broken by damage). Blizzard's own cast bar
+    is hidden. /af cast off turns it off (reload; Blizzard's bar comes
+    back).
   - Threat glow: a wide, soft Aether-blue halo around the portrait. How it
     moves says how urgent it is; steady means fine, moving means act.
     On your frame and the target's: nothing while your threat is low,

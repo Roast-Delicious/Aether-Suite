@@ -85,7 +85,7 @@ check(L.eval(P + '.frame.shown') and L.eval(P + '.mode') == "times", "a cast wit
 check(abs(L.eval(P + '.S') - 2.5 / 3) < 1e-9, "the cloud's timings scale with the cast (S %.2f)" % L.eval(P + '.S'))
 check(L.eval(P + '.nameFS.text') == "Frostbolt", "its name by the crest")
 vc = L.eval(P + '.cloudP[1].n.vc'); va = L.eval(P + '.cloudP[1].a.vc')
-check(abs(vc[1] - 0.4) < 1e-6 and abs(vc[2] - 0.8) < 1e-6 and abs(va[1] - 0.7) < 1e-6 and va[2] == 1,
+check(abs(vc[1] - 0.425) < 1e-6 and abs(vc[2] - 0.85) < 1e-6 and abs(va[1] - 0.66) < 1e-6 and va[2] == 1,
       "Frostbolt's smoke in the game's frost color (a deeper shade, a paler light)")
 tick(0.05, 1)
 w0 = L.eval(P + '.burstP[1].n.w')
@@ -93,6 +93,8 @@ check(a(P + '.burstP[1].n') > 0 and a(P + '.cloudP[1].n') == 0, "it opens with a
 check(a(P + '.debris[1]') > 0 and a(P + '.flashT') > 0, "bits of smoke flung out, and a soft flash")
 fl0 = a(P + '.flashT')
 check(fl0 <= 0.5, "the flash is soft (%.2f)" % fl0)
+check(a(P + '.rush[1].n') > 0.3 and L.eval(P + '.rushM.pts[1][4]') > 20,
+      "a cast opens with strands rushing in from the far end (front at %.0f)" % L.eval(P + '.rushM.pts[1][4]'))
 tick(0.05, 3)
 check(L.eval(P + '.burstP[1].n.w') > w0, "the burst grows (%.1f -> %.1f)" % (w0, L.eval(P + '.burstP[1].n.w')))
 ws = []
@@ -100,11 +102,12 @@ for _ in range(6):
     tick(0.02, 1); ws.append(max(L.eval(P + '.burstP[1].n.w'), L.eval(P + '.cloudP[1].n.w') if a(P + '.cloudP[1].n') > 0 else 0))
 check(all(ws[i + 1] >= ws[i] - 1e-6 for i in range(len(ws) - 1)), "and never shrinks back as it becomes the cloud (%s)" % ', '.join('%.0f' % x for x in ws))
 tick(0.05, 2)                                     # 0.6 s in: past the burst (0.25 s)
-check(a(P + '.burstP[1].n') == 0 and a(P + '.cloudP[1].n') + a(P + '.cloudP[2].n') > 0.7 and a(P + '.debris[1]') == 0,
+check(a(P + '.rush[1].n') == 0, "the rushing strands are gone quickly")
+check(a(P + '.burstP[1].n') == 0 and a(P + '.cloudP[1].n') + a(P + '.cloudP[2].n') > 0.2 and a(P + '.debris[1]') == 0,
       "then the cloud carries on")
 a1, a2 = a(P + '.cloudP[1].n'), a(P + '.cloudP[2].n')
-check(abs(1 - (1 - a1) * (1 - a2) - 0.8) < 1e-6 and abs(a(P + '.cloudP[1].a') + a(P + '.cloudP[2].a') - 0.4) < 1e-6,
-      "its frames cross-fade at a steady strength (stacked: %.2f, %.2f -> 0.80)" % (a1, a2))
+check(abs(1 - (1 - a1) * (1 - a2) - 0.24) < 1e-6 and abs(a(P + '.cloudP[1].a') + a(P + '.cloudP[2].a') - 0.55) < 1e-6,
+      "its frames cross-fade at a steady strength (stacked: %.2f, %.2f -> 0.24: the aethereal Glow cloud)" % (a1, a2))
 cov = []
 for _ in range(4):                                # 0.04 s (given back below)
     tick(0.01, 1); b1, b2 = a(P + '.cloudP[1].n'), a(P + '.cloudP[2].n'); cov.append(1 - (1 - b1) * (1 - b2))
@@ -117,7 +120,8 @@ h0 = L.eval(P + '.bandM.h'); tick(0.05, 8); h1 = L.eval(P + '.bandM.h')
 check(h1 < h0, "its middle carries on: the band narrows (%.0f -> %.0f)" % (h0, h1))
 y1 = L.eval(P + '.drift[1].pts[1][5]'); y2 = L.eval(P + '.drift[2].pts[1][5]')
 check(y1 > y2 + 4 and a(P + '.drift[1]') < 0.7, "its top and bottom drift apart and fade")
-check(a(P + '.tear.n') > 0.3 and L.eval(P + '.tearM.pts[1][4]') < 0, "the cloud stretches out behind itself")
+check(a(P + '.tear.n') > 0.15 and L.eval(P + '.tearM.pts[1][4]') < L.eval(P + '.cloudP[1].n.pts[1][4]') + L.eval(P + '.cloudP[1].n.w') / 2,
+      "the cloud stretches out behind itself (its streaks start inside the cloud)")
 tick(0.08, 1)                                     # 1 s in
 check(abs(L.eval(P + '.bar.value') - 101000) < 1, "the strip fills with the cast (1 s in)")
 check(L.eval(P + '.timeFS.text') == "1.5", "time left at the far end (%s)" % L.eval(P + '.timeFS.text'))
@@ -153,10 +157,17 @@ fire('UNIT_SPELLCAST_CHANNEL_START')
 tick(0.05, 20)
 check(abs(L.eval(P + '.bar.value') - 204000) < 1, "a channel burns back toward the crest")
 L.execute('NOWT = 200.02; %s.k = 0' % P); tick(0.01, 1)
-check(L.eval(P + '.debris[1].pts[1][3]') == "RIGHT" and L.eval(P + '.flashT.pts[1][3]') == "RIGHT",
-      "a channel's burst (bits, flash) comes from the far end, where its cloud starts")
+check(L.eval(P + '.sweepM.w') < 60 and a(P + '.burstP[1].n') == 0 and a(P + '.flashT') == 0 and a(P + '.debris[1]') > 0,
+      "a channel (option B) fills the bar with smoke in a quick sweep: no puff, no flash, bits flung off its front (sweep %.0f)" % L.eval(P + '.sweepM.w'))
+tc = L.eval(P + '.few.n.tc'); tick(0.05, 1); tc2 = L.eval(P + '.few.n.tc')
+check(tc2[1] > tc[1], "its strands blow back toward the crest (u %.3f -> %.3f)" % (tc[1], tc2[1]))
+tick(0.05, 30)
+check(L.eval(P + '.sweepM.w') > 180 and a(P + '.edgeT') > 0.1 and a(P + '.cloudP[1].n') + a(P + '.cloudP[2].n') > 0.15,
+      "then the bar is full and a glowing edge with the cloud eats it back")
+check(a(P + '.leave[1].n') > 0.3 and a(P + '.tear.n') > 0.3, "a full band of smoke ahead of it; thinning wisps rise off behind it")
+check(a(P + '.rush[1].n') == 0, "(no rushing strands on a channel)")
 L.execute('NOWT = 201.0')                         # (back to where the channel was)
-vc = L.eval(P + '.cloudP[1].a.vc'); check(abs(vc[1] - 0.58) < 1e-6 and vc[2] == 1, "Drain Life's smoke is green")
+vc = L.eval(P + '.cloudP[1].a.vc'); check(abs(vc[1] - 0.524) < 1e-6 and vc[2] == 1, "Drain Life's smoke is green")
 tick(0.05, 79)                                    # to the end of the channel
 fire('UNIT_SPELLCAST_CHANNEL_STOP')
 check(L.eval(P + '.ending') == "done", "a channel that runs out is done")
@@ -204,21 +215,21 @@ for name, exp, what in (("Smelt Copper", (1, 0.69, 0), "a spell not on the list 
     L.execute('NOWT = 300; CASTS.player = { name = "%s", s = 300000, e = 310000 }' % name)
     fire('UNIT_SPELLCAST_START')
     vc = L.eval(P + '.cloudP[1].n.vc')
-    check(all(abs(vc[i + 1] - exp[i] * 0.8) < 1e-6 for i in range(3)), what)
+    check(all(abs(vc[i + 1] - exp[i] * 0.85) < 1e-6 for i in range(3)), what)
     fire('UNIT_SPELLCAST_STOP'); tick(0.05, 12)
 # a slow cast's cloud keeps pace with its bar (user Dec 17 11:44)
 L.execute('NOWT = 320; CASTS.player = { name = "Hearthstone", s = 320000, e = 330000 }')
 fire('UNIT_SPELLCAST_START'); tick(0.05, 12)          # 0.6 s of a 10 s cast
-check(L.eval(P + '.burstP[1].n.alpha') + L.eval(P + '.burstP[2].n.alpha') > 0.5 and L.eval(P + '.cloudP[1].n.alpha') == 0,
+check(L.eval(P + '.burstP[1].n.alpha') + L.eval(P + '.burstP[2].n.alpha') > 0.15 and L.eval(P + '.cloudP[1].n.alpha') == 0,
       "10 s cast: still bursting out at 0.6 s (a 2.5 s cast is a cloud by then)")
 tick(0.1, 10)                                       # 1.6 s
-check(L.eval(P + '.burstP[1].n.alpha') == 0 and L.eval(P + '.cloudP[1].n.alpha') + L.eval(P + '.cloudP[2].n.alpha') > 0.7,
+check(L.eval(P + '.burstP[1].n.alpha') == 0 and L.eval(P + '.cloudP[1].n.alpha') + L.eval(P + '.cloudP[2].n.alpha') > 0.2,
       "and a cloud after its slower burst (1 s)")
 fire('UNIT_SPELLCAST_STOP'); tick(0.05, 20)
 # quest taming spells burn nature green; the text sits above the flame
 L.execute('NOWT = 350; CASTS.player = { name = "Tame Strigid Screecher", s = 350000, e = 370000, channel = true }')
 fire('UNIT_SPELLCAST_CHANNEL_START')
-vc = L.eval(P + '.cloudP[1].n.vc'); check(abs(vc[1] - 0.24) < 1e-6 and abs(vc[2] - 0.8) < 1e-6, "quest taming (Tame ...) smokes nature green")
+vc = L.eval(P + '.cloudP[1].n.vc'); check(abs(vc[1] - 0.255) < 1e-6 and abs(vc[2] - 0.85) < 1e-6, "quest taming (Tame ...) smokes nature green")
 np_ = L.eval(P + '.nameFS.pts[1]'); tp = L.eval(P + '.timeFS.pts[1]')
 check(np_[1] == "BOTTOMLEFT" and np_[3] == "TOPLEFT" and tp[1] == "BOTTOMRIGHT" and tp[3] == "TOPRIGHT", "name and time sit just above the strip, not on it")
 fire('UNIT_SPELLCAST_CHANNEL_STOP'); tick(0.05, 12)
@@ -228,7 +239,7 @@ fire('UNIT_SPELLCAST_START')
 check(L.eval(P + '.mode') == "timer" and L.eval(P + '.bar.timer') is not None, "hidden times: the game's own timer drives the strip")
 tick()
 check(L.eval(P + '.timeFS.text') == "1.2", "hidden time left still shown (%s)" % L.eval(P + '.timeFS.text'))
-vc = L.eval(P + '.cloudP[1].n.vc'); check(abs(vc[2] - 0.69 * 0.8) < 1e-6, "a hidden name smokes gold")
+vc = L.eval(P + '.cloudP[1].n.vc'); check(abs(vc[2] - 0.69 * 0.85) < 1e-6, "a hidden name smokes gold")
 check(L.eval(P + '.S') == 1, "hidden times: the cloud keeps a 3 s cast's pace")
 fire('UNIT_SPELLCAST_STOP'); tick(0.05, 12)
 # the target: mirrored
@@ -240,7 +251,7 @@ L.execute('%s.frame.scripts.OnUpdate(%s.frame, 0.05)' % (T, T))
 for _ in range(12): L.execute('%s.frame.scripts.OnUpdate(%s.frame, 0.05)' % (T, T))
 tc = L.eval(T + '.few.n.tc'); tcc = L.eval(T + '.cloudP[1].n.tc'); check(tc[1] > tc[2] and tcc[1] > tcc[2], "its art is flipped")
 pt = L.eval(T + '.cloudP[1].n.pts[1]'); check(pt[3] == "LEFT" and pt[4] > 0, "its cloud rides its head the other way (%.1f)" % pt[4])
-vc = L.eval(T + '.cloudP[1].n.vc'); check(abs(vc[1] - 0.4) < 1e-6 and abs(vc[3] - 0.8) < 1e-6, "Shadow Bolt in the game's shadow color")
+vc = L.eval(T + '.cloudP[1].n.vc'); check(abs(vc[1] - 0.425) < 1e-6 and abs(vc[3] - 0.85) < 1e-6, "Shadow Bolt in the game's shadow color")
 # a new target that isn't casting: gone
 L.execute('CASTS.target = nil')
 L.execute('CEV.scripts.OnEvent(CEV, "PLAYER_TARGET_CHANGED")')
