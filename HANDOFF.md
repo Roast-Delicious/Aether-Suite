@@ -327,6 +327,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   frames padded before blurring, drawn 62x30 units x1.55 (a 46-tall cloud
   showed only its straight-sided middle in the band: a "cut" front), and
   toned down (it blew out to white on bright colors: another straight edge).
+  DECIDED 13:32 (design, not a go): casts = the Glow look of
+  castbar_smoke_glow_all.py (user "I think I love it") with the opening
+  (strands rush in from the right, gone fast); channels = "Option B with
+  the glow cloud" (castbar_smoke_channel.py burn(): the bar fills with
+  smoke, a burning edge eats back toward the portrait, strands/wisps blow
+  left). Claude to fix before building: the gritty speckled strands on the
+  slow trail (smoother strand art). Ships with claude/smoke-shimmer.
 - RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
   1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the
