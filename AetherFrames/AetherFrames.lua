@@ -2166,6 +2166,7 @@ end
 -- cut them off.
 local function CastRollOff(s)
     s.rollT = 0
+    s.rollBack = s.channel and true or false          -- a channel's cloud ends by the crest, moving back
     local c = s.color or { 1, 0.69, 0 }
     for _, p in ipairs(s.rollP) do
         p.n:SetVertexColor(c[1] * 0.75, c[2] * 0.75, c[3] * 0.75, 1); p.a:SetVertexColor(Lighter(c, 0.4))
@@ -2180,6 +2181,7 @@ local function CastRollTick(s, dt)
     local e = k / SM.out
     local dir = s.f.mirror and -1 or 1
     local farX = s.f.mirror and 0 or s.w                  -- the cloud finished at the far end
+    if s.rollBack then farX, dir = s.w - farX, -dir end   -- (a channel's, at the crest end)
     local w = SM.W * (1 + 0.5 * e)
     local cx = SM.behind + 6 * k
     local a = 0.75 * (1 - e) ^ 1.2 * math.min(1, k / 0.15)
@@ -2377,14 +2379,18 @@ local function Smoke(s)
     else
         for _, p in ipairs(s.burstP) do Pair(p, 0, 0) end
     end
-    -- bits of smoke flung out, from the crest end
+    -- bits of smoke flung out, from where the cloud starts: the crest end, or
+    -- for a channel (it starts full and runs back) the far end, flung back
+    -- the way it will go (user Dec 17 12:46 clip, Wool Bandage)
+    local startAt, sdir = near, dir
+    if s.channel then startAt, sdir = head, -dir end
     for i, tex in ipairs(s.debris) do
         if q < 1 then
             local deg, v = DEBRIS[i][1], DEBRIS[i][2]
             local r = 150 * v * (1 - math.exp(-k / S * 9)) / 9
             local ss = 7 + 9 * q
             tex:ClearAllPoints()
-            tex:SetPoint("CENTER", s.frame, near, dir * (8 + r * math.cos(math.rad(deg))), r * math.sin(math.rad(deg)) * 0.55)
+            tex:SetPoint("CENTER", s.frame, startAt, sdir * (8 + r * math.cos(math.rad(deg))), r * math.sin(math.rad(deg)) * 0.55)
             tex:SetSize(ss, ss); tex:SetAlpha(0.9 * (1 - q) ^ 0.7)
         else
             tex:SetAlpha(0)
@@ -2441,6 +2447,7 @@ local function Smoke(s)
     local ta = (0.4 + 0.6 * pull) * fade                -- as bright as the cloud where they meet
     Pair(s.tear, 0.8 * ta, 0.4 * ta)
     -- the soft flash as it bursts
+    s.flashT:ClearAllPoints(); s.flashT:SetPoint("CENTER", s.frame, startAt, sdir * 8, 0)
     local fk = k / (SM.flash * S)
     s.flashT:SetAlpha(fk < 1 and 0.5 * (1 - fk) ^ 1.5 or 0)
 end

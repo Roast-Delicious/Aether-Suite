@@ -152,10 +152,16 @@ L.execute('NOWT = 200; CASTS.player = { name = "Drain Life", s = 200000, e = 205
 fire('UNIT_SPELLCAST_CHANNEL_START')
 tick(0.05, 20)
 check(abs(L.eval(P + '.bar.value') - 204000) < 1, "a channel burns back toward the crest")
+L.execute('NOWT = 200.02; %s.k = 0' % P); tick(0.01, 1)
+check(L.eval(P + '.debris[1].pts[1][3]') == "RIGHT" and L.eval(P + '.flashT.pts[1][3]') == "RIGHT",
+      "a channel's burst (bits, flash) comes from the far end, where its cloud starts")
+L.execute('NOWT = 201.0')                         # (back to where the channel was)
 vc = L.eval(P + '.cloudP[1].a.vc'); check(abs(vc[1] - 0.58) < 1e-6 and vc[2] == 1, "Drain Life's smoke is green")
 tick(0.05, 79)                                    # to the end of the channel
 fire('UNIT_SPELLCAST_CHANNEL_STOP')
 check(L.eval(P + '.ending') == "done", "a channel that runs out is done")
+L.execute('%s.roll.scripts.OnUpdate(%s.roll, 0.1)' % (P, P))
+check(L.eval(P + '.rollP[1].n.pts[1][4]') < 40, "its billows roll off by the crest, where its cloud ended (x %.0f)" % L.eval(P + '.rollP[1].n.pts[1][4]'))
 tick(0.05, 12)
 tick(0.05, 6)
 check(not L.eval(P + '.frame.shown'), "a finished channel's smoke fades away")
