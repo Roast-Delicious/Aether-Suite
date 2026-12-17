@@ -304,7 +304,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   cloud's timing must match the cast's speed; show fast and slow ->
   mock/castbar_smoke_speeds.py (take 6 at 1.5 / 3 / 10 s): every cloud
   timing scales by S = cast time / 3 s (burst 0.3S, flash 0.2S, stretch
-  0.5S, top/bottom fade 0.8S); the churn keeps its own pace. Built on _cast5,
+  0.5S, top/bottom fade 0.8S); the churn keeps its own pace. 11:50: "let's
+  make the initial cloud less bright": burst glow 0.45-0.6 (was 1.6-1.0),
+  rising to the head's 0.8 after; flash 0.5 at tint .7 (was 1.4 at .9).
+  Built on _cast5,
   _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
   strand at the start, the opening bursts in 0.3 s (flash, overshoot, 7

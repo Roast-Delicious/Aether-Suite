@@ -1,3 +1,5 @@
+# (11:50, "let's make the initial cloud less bright": the burst's glow 0.45-0.6
+# instead of 1.6-1.0, rising to the head's 0.8 after it; the flash much softer.)
 # The cast as a cloud of smoke, take 6 at three cast speeds (user 11:44:
 # "the speed of the cloud appearing on a slower cast should match the speed
 # of the cast bar. show mockups both for fast and slow animations"). Every
@@ -172,7 +174,7 @@ def strip(kind, col, t):
         cx = X0 + 6 + 12 * q ** 0.5 + sh
         w, h = W_ * 1.3 * sc / 1.3, H_ * 1.3 * sc / 1.3
         dens = place(OPEN[ix], cx - w / 2, MID - h / 2 + sh * 0.6, w, h)
-        hot = 1.0 + 0.6 * (1 - q)
+        hot = 0.45 + 0.15 * q                              # the new cloud is dimmer (user 11:50)
         for n, (deg, v) in enumerate(DEBRIS):
             r = 150 * v * (1 - math.exp(-k / S * 9)) / 9
             px = X0 + 8 + r * math.cos(math.radians(deg)); py = MID - r * math.sin(math.radians(deg)) * 0.55
@@ -204,7 +206,7 @@ def strip(kind, col, t):
         sh = int(round(8 * dd * U))
         moved = (np.roll(outer * (ys < MID), -sh, 0) + np.roll(outer * (ys >= MID), sh, 0)) * (1 - dd) ** 1.4
         dens = dens * band
-        hot = 0.8 + 0.4 * max(0, 1 - (k - BURST) / (0.3 * S))
+        hot = 0.8 - 0.2 * max(0, 1 - (k - BURST) / (0.3 * S))   # brightens into the head's glow
     if moved is not None:
         mv = np.clip(moved * 1.2, 0, 1) ** 0.8 * fade
         img = over(img, mv, np.asarray(col) * 0.7, 0.7)
@@ -218,7 +220,7 @@ def strip(kind, col, t):
     img = img + tint(col, 0.85) * (core * dens * 1.1 * hot)[..., None]
     if k < 0.2 * S:                                      # the flash as it bursts
         fl = place(art('cast_head'), X0 - 14, MID - 18, 44, 36) * (1 - k / (0.2 * S)) ** 1.5
-        img = img + tint(col, 0.9) * (fl * 1.4)[..., None]
+        img = img + tint(col, 0.7) * (fl * 0.5)[..., None]
     return np.clip(img, 0, 1)
 
 def strip_now(col, t):
