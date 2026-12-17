@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 17, 2026 (13:55)
+Last updated: December 17, 2026 (15:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -629,6 +629,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     tracker and directions there, but doesn't make it your plan.
   - Plans: when your zone is used up, a small window offers the three
     zones that would level you fastest, on any continent: "Pick a plan".
+    Only zones with new quests to pick up are offered (if a pick can't
+    be your plan, Ledger says why in chat).
     Each line names the zone (and its continent when it isn't yours),
     its quests, about how many levels an hour, and how far away it is.
     The rate counts the quest loop: pickups, objectives, hand-ins,
@@ -1322,8 +1324,10 @@ AetherFrames - player, pet, target and party frames            /af
     (again to stop); /af pvp off turns them off.
   - Cast bar: while you or your target cast, an aethereal cloud of smoke
     in the spell's color shows the cast's progress along the top of the
-    frame. Strands rush in from the far end and a cloud puffs into being
-    by the portrait; then the wind blows it outward: its top and bottom
+    frame, over a still, dark mist that billows slowly behind the whole
+    bar (so it shows on bright ground too). Thin strands zip in from the
+    far end and meet by the portrait, where the cloud puffs into being;
+    then the wind blows it outward: its top and bottom
     drift off while its middle carries on at the front, stretching into
     wispy strands behind it, down to a single strand by the portrait. A
     slow cast's cloud blooms and stretches slowly, in step with the bar.
