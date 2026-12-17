@@ -618,8 +618,8 @@ BUILDERS.Frames = function(p)
     AddCheck(p, "Show your target's target (needs a reload)", g, s, nil, nil, nil,
         "Who your target is targeting, in a small crest under its frame.")
     g, s = onoff("castStrip", "cast", true)
-    AddCheck(p, "Flame cast bar over your frame and your target's (needs a reload)", g, s, nil, nil, nil,
-        "While you or your target cast, a flame in the spell's color burns along the top of the frame. Blizzard's own cast bar is hidden.")
+    AddCheck(p, "Smoke cast bar over your frame and your target's (needs a reload)", g, s, nil, nil, nil,
+        "While you or your target cast, smoke in the spell's color is blown along the top of the frame, showing how far the cast has got. Blizzard's own cast bar is hidden.")
     g, s = onoff("buffs", "buffs")
     AddCheck(p, "Show your target's buffs and debuffs", g, s, nil, nil, nil,
         "Under its frame: its debuffs (yours included) and buffs, each with its time left.")
