@@ -301,7 +301,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Mock (12:52): mock/castbar_smoke_channel.py, A as built / B the smoke
   burns away (the bar fills at once, a burning edge eats back, wisps rise
   off behind it) / C the cloud stays by the portrait, its strands drawn in.
-  Claude's pick: B. Not approved.
+  User 12:55 picked B: "the strands should blow/burn to the left as well"
+  (confirmed: on a channel the strands, streaks and wisps blow the way it
+  burns), and asked to see B "for skills in different colors ... the same
+  animation left to right" (confirmed: B for normal casts too, burning out
+  from the portrait). Mock 12:58: burn() in mock/castbar_smoke_channel.py,
+  rows Drain Life / Arcane Missiles / Mind Flay (channels) and Frostbolt /
+  Fireball / Smite (casts); the burning edge's glow kept soft (no white
+  spot, per 11:54). Not approved yet.
 - RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
   1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the
