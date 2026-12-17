@@ -2077,7 +2077,7 @@ for school, names in pairs({
     fire = { "Fireball", "Pyroblast", "Flamestrike", "Scorch", "Immolate", "Searing Pain", "Soul Fire",
         "Rain of Fire", "Hellfire", "Incinerate", "Inferno" },
     frost = { "Frostbolt", "Blizzard", "Frostfire Bolt" },
-    arcane = { "Arcane Missiles", "Polymorph", "Evocation", "Conjure Water", "Conjure Food", "Conjure Mana Agate",
+    arcane = { "Hearthstone", "Arcane Missiles", "Polymorph", "Evocation", "Conjure Water", "Conjure Food", "Conjure Mana Agate",
         "Conjure Mana Jade", "Conjure Mana Citrine", "Conjure Mana Ruby", "Ritual of Refreshment", "Starfire",
         "Volley", "Mana Burn", "Arcane Blast" },
     shadow = { "Shadow Bolt", "Drain Life", "Drain Soul", "Drain Mana", "Health Funnel", "Fear", "Howl of Terror",
