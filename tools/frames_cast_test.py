@@ -187,7 +187,8 @@ rtick(0.05, 10)
 check(not L.eval(P + '.roll.shown'), "and they're gone in under a second")
 fire('UNIT_SPELLCAST_STOP'); tick(0.05, 12)
 # unknown spell: gold; a teleport: arcane
-for name, exp, what in (("Hearthstone", (1, 0.69, 0), "a spell not on the list burns gold"), ("Teleport: Darnassus", (1, 0.5, 1), "teleports burn arcane")):
+for name, exp, what in (("Smelt Copper", (1, 0.69, 0), "a spell not on the list burns gold"), ("Teleport: Darnassus", (1, 0.5, 1), "teleports burn arcane"),
+                        ("Hearthstone", (1, 0.5, 1), "Hearthstone smokes arcane (user Dec 17 12:43)")):
     L.execute('NOWT = 300; CASTS.player = { name = "%s", s = 300000, e = 310000 }' % name)
     fire('UNIT_SPELLCAST_START')
     vc = L.eval(P + '.cloudP[1].n.vc')

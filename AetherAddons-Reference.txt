@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 17, 2026 (12:40)
+Last updated: December 17, 2026 (12:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1331,12 +1331,12 @@ AetherFrames - player, pet, target and party frames            /af
     never cover it. The smoke takes the spell's type in the game's own
     colors (fire orange, frost cyan, nature green, shadow blue-violet,
     arcane pink, holy cream), physical in Aether gold; Drain Life and
-    taming are green. Spells the addon doesn't know are gold. A finished
-    cast's cloud opens up and fades, billows rolling off it; an
-    interrupted one turns red, says so, and fades, and so does a channel
-    that breaks early (a tame broken by damage). Blizzard's own cast bar
-    is hidden. /af cast off turns it off (reload; Blizzard's bar comes
-    back).
+    taming are green, Hearthstone pink. Spells the addon doesn't know are
+    gold. A finished cast's cloud opens up and fades, billows rolling off
+    it; an interrupted one turns red, says so, and fades, and so does a
+    channel that breaks early (a tame broken by damage). Blizzard's own
+    cast bar is hidden. /af cast off turns it off (reload; Blizzard's bar
+    comes back).
   - Threat glow: a wide, soft Aether-blue halo around the portrait. How it
     moves says how urgent it is; steady means fine, moving means act.
     On your frame and the target's: nothing while your threat is low,
