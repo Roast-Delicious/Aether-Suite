@@ -2166,6 +2166,7 @@ end
 -- cut them off.
 local function CastRollOff(s)
     s.rollT = 0
+    s.rollBack = s.channel and true or false          -- a channel's cloud ends by the crest, moving back
     local c = s.color or { 1, 0.69, 0 }
     for _, p in ipairs(s.rollP) do
         p.n:SetVertexColor(c[1] * 0.75, c[2] * 0.75, c[3] * 0.75, 1); p.a:SetVertexColor(Lighter(c, 0.4))
@@ -2180,6 +2181,7 @@ local function CastRollTick(s, dt)
     local e = k / SM.out
     local dir = s.f.mirror and -1 or 1
     local farX = s.f.mirror and 0 or s.w                  -- the cloud finished at the far end
+    if s.rollBack then farX, dir = s.w - farX, -dir end   -- (a channel's, at the crest end)
     local w = SM.W * (1 + 0.5 * e)
     local cx = SM.behind + 6 * k
     local a = 0.75 * (1 - e) ^ 1.2 * math.min(1, k / 0.15)
@@ -2317,6 +2319,16 @@ local function Smoke(s)
         tex:ClearAllPoints(); tex:SetPoint("CENTER", fill, head, dir * x, y); tex:SetSize(w, h)
     end
     local function Pair(p, an, aa) p.n:SetAlpha(an); p.a:SetAlpha(aa) end
+    -- Two flipbook frames cross-fading: the added light just splits (a(1-f) +
+    -- a f = a), but stacked smoke covers 1 - (1-a1)(1-a2), which dips halfway
+    -- through each fade (a shimmer, ~15 times a second in the user's Dec 17
+    -- 12:45 clip). So the frame underneath is made up to keep the total at a.
+    local function XFade(ps, a, f, la)
+        local a2 = a * f
+        local a1 = a2 < 1 and (a - a2) / (1 - a2) or 0
+        ps[1].n:SetAlpha(a1); ps[2].n:SetAlpha(a2)
+        ps[1].a:SetAlpha(la * (1 - f)); ps[2].a:SetAlpha(la * f)
+    end
     local function Scroll(tex, u0, tileU)
         local span = s.w / tileU
         if mirror then tex:SetTexCoord(u0 + span, u0, 0, 1) else tex:SetTexCoord(u0, u0 + span, 0, 1) end
@@ -2362,22 +2374,23 @@ local function Smoke(s)
         local nf = math.min(1, ph - n)
         SheetFrame(s.burstP[1].n, n, mirror); SheetFrame(s.burstP[1].a, n, mirror)
         SheetFrame(s.burstP[2].n, n + 1, mirror); SheetFrame(s.burstP[2].a, n + 1, mirror)
-        for i, p in ipairs(s.burstP) do
-            local wt = ((i == 1) and (1 - nf) or nf) * (1 - cw)
-            At(p.n, cx, y0, w, h); At(p.a, cx, y0, w, h)
-            Pair(p, 0.8 * wt, 0.4 * wt)
-        end
+        for _, p in ipairs(s.burstP) do At(p.n, cx, y0, w, h); At(p.a, cx, y0, w, h) end
+        XFade(s.burstP, 0.8 * (1 - cw), nf, 0.4 * (1 - cw))
     else
         for _, p in ipairs(s.burstP) do Pair(p, 0, 0) end
     end
-    -- bits of smoke flung out, from the crest end
+    -- bits of smoke flung out, from where the cloud starts: the crest end, or
+    -- for a channel (it starts full and runs back) the far end, flung back
+    -- the way it will go (user Dec 17 12:46 clip, Wool Bandage)
+    local startAt, sdir = near, dir
+    if s.channel then startAt, sdir = head, -dir end
     for i, tex in ipairs(s.debris) do
         if q < 1 then
             local deg, v = DEBRIS[i][1], DEBRIS[i][2]
             local r = 150 * v * (1 - math.exp(-k / S * 9)) / 9
             local ss = 7 + 9 * q
             tex:ClearAllPoints()
-            tex:SetPoint("CENTER", s.frame, near, dir * (8 + r * math.cos(math.rad(deg))), r * math.sin(math.rad(deg)) * 0.55)
+            tex:SetPoint("CENTER", s.frame, startAt, sdir * (8 + r * math.cos(math.rad(deg))), r * math.sin(math.rad(deg)) * 0.55)
             tex:SetSize(ss, ss); tex:SetAlpha(0.9 * (1 - q) ^ 0.7)
         else
             tex:SetAlpha(0)
@@ -2389,20 +2402,20 @@ local function Smoke(s)
     local nf = ph - math.floor(ph)
     local ca = cw * fade
     for i, p in ipairs(s.cloudP) do
-        local fr, wt = (i == 1) and n or (n + 1) % 16, (i == 1) and (1 - nf) or nf
+        local fr = (i == 1) and n or (n + 1) % 16
         SheetFrame(p.n, fr, mirror); SheetFrame(p.a, fr, mirror)
         At(p.n, cx, y0, w, h); At(p.a, cx, y0, w, h)
-        Pair(p, 0.8 * wt * ca, 0.4 * wt * ca)
     end
+    XFade(s.cloudP, 0.8 * ca, nf, 0.4 * ca)
     -- a second lump just behind it, fading in after the burst
     local c2 = Ease((k - (BURST - X)) / (X + 0.3 * S)) * fade
     local y2 = -1.5 * math.sin(t * 2.3 + 1)
     for i, p in ipairs(s.cloud2P) do
-        local fr, wt = (i == 1) and (n + 8) % 16 or (n + 9) % 16, (i == 1) and (1 - nf) or nf
+        local fr = (i == 1) and (n + 8) % 16 or (n + 9) % 16
         SheetFrame(p.n, fr, mirror); SheetFrame(p.a, fr, mirror)
         At(p.n, cx - 0.235 * w, y2, 0.85 * w, 0.9 * h); At(p.a, cx - 0.235 * w, y2, 0.85 * w, 0.9 * h)
-        Pair(p, 0.56 * wt * c2, 0.28 * wt * c2)
     end
+    XFade(s.cloud2P, 0.56 * c2, nf, 0.28 * c2)
     -- its top and bottom drift apart and fade; its middle carries on (user
     -- 11:42), and a finished one opens up again as it fades (11:58). The
     -- drifting parts are the rest of the same cloud, so before they move the
@@ -2434,6 +2447,7 @@ local function Smoke(s)
     local ta = (0.4 + 0.6 * pull) * fade                -- as bright as the cloud where they meet
     Pair(s.tear, 0.8 * ta, 0.4 * ta)
     -- the soft flash as it bursts
+    s.flashT:ClearAllPoints(); s.flashT:SetPoint("CENTER", s.frame, startAt, sdir * 8, 0)
     local fk = k / (SM.flash * S)
     s.flashT:SetAlpha(fk < 1 and 0.5 * (1 - fk) ^ 1.5 or 0)
 end
