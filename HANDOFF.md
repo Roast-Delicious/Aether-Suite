@@ -320,6 +320,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   top/bottom, long soft ends, 60%: M1 Bed (whole bar from the start), M2
   Wake (only where the bar has filled, then stays), M3 Churn (whole bar,
   puffs turning in place). My pick M1. Waiting for pick + go.
+  USER 14:41: "M1, but the mist should use the speed of Expert Cooking
+  for all animations". (Its rate was the same in every column; the short
+  casts restarted it from the same frame each loop, so it looked fast.)
+  Mock mock/castbar_smoke_m1.py: M1 on its own steady clock (GetTime in
+  the build), never restarting with a cast; only its fade follows the
+  cast. 1.5 s and 3 s casts. Waiting for go.
+- FIX READY Dec 17 ~14:55, NOT MERGED: branch claude/ledger-pick-plan
+  (user clip 14-32-09: Pick on "Redridge Mountains: 6 quests" gave "Your
+  plan: Ashenvale"). Options counted quests already in the log, P.Route
+  drops a plan with nothing to pick up (Dec 10 rule), so the pick was
+  dropped at once and the header said "Your plan:" + your own zone.
+  Options now need a quest to pick up; header says "Your plan" only when
+  route.planned; PickPlan prints why when the planner drops a pick.
+  ledger_plans_test +5 checks (fail on main). 152/152. Waiting for go.
 - RELEASED Dec 17 ~13:55 (user 13:35 "ggggggoooooo"): Frames 1.22.0, Hub
   1.52.0, branch claude/smoke-glow (merged; stale; it carries
   claude/smoke-shimmer, merged too). The decided look (13:32): the GLOW
