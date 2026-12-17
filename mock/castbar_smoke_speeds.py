@@ -1,3 +1,9 @@
+# (12:04: the cloud looked disconnected from the trail on the slow cast: the
+# stretched smoke now runs from the cloud all the way back, cloud-tall where
+# it leaves the cloud and fading into the strands.)
+# (12:03: a line through the middle of Fireball: ragged() switched from the
+# top edge to the bottom edge at MID in one row; now blended over 6 units,
+# and the top/bottom split of the drifting parts is soft too.)
 # (11:58: rectangles again (the band and funnel masks had straight edges:
 # both now ragged, top and bottom wandering apart along x); the end of a
 # cast, as Frostbolt ends, billows more: the band opens back up and five
@@ -139,7 +145,8 @@ def ragged(half, soft, xu, t, seed):
     top = half * (0.55 + 0.9 * edge(xu, t, seed))[None, :]
     bot = half * (0.55 + 0.9 * edge(xu, t, seed + 1700))[None, :]
     d = ys - MID
-    return np.clip((np.where(d < 0, top, bot) - np.abs(d)) / soft, 0, 1)
+    sb = np.clip((d + 3) / 6, 0, 1); sb = sb * sb * (3 - 2 * sb)     # blend the two edges across the middle (no seam)
+    return np.clip((top * (1 - sb) + bot * sb - np.abs(d)) / soft, 0, 1)
 def front(k): return X0 + W0 * min(1, max(0, k) / DUR)
 def over(img, a, col, k=1.0): return img * (1 - (a * k)[..., None]) + np.asarray(col) * (a * k)[..., None]
 def tint(col, lift): return np.asarray(col) + (1 - np.asarray(col)) * lift
@@ -210,11 +217,15 @@ def strip(kind, col, t):
         dens = np.maximum(dens, dens2 * 0.7)
         # the cloud's back, pulled out behind it and torn into streaks (it grows out as the wind takes it)
         pull = min(1, (k - BURST) / (0.5 * S))
-        sw = w * (1 + 1.6 * pull)
-        st = place(CHURN[(i + 4) % 16], cx - sw * 0.85, y0 + h * 0.12, sw, h * 0.76)
-        streak = place(ST['STREAK'][0], cx - sw * 0.85, y0 + h * 0.1, sw, h * 0.8, -t * 0.3, -t * 0.3 + sw / 150, True)
-        back = np.clip((cx - w * 0.05 - xs) / (w * 0.25), 0, 1)[None, :] * np.clip(1 - (cx - xs) / (sw * 0.8), 0, 1)[None, :]
-        tear = st * (0.25 + 0.95 * streak) * back * pull
+        # (12:04) the stretched smoke runs from the cloud all the way back, as tall as the
+        # cloud where it leaves it, thinning and narrowing into the strands: no gap, no step
+        dd0 = min(1, (k - BURST) / (0.8 * S))
+        L0 = X0 - 4; Lw = (cx + w * 0.3) - L0
+        streak = place(ST['STREAK'][0], L0, MID - h * 0.42, Lw, h * 0.84, -t * 0.3, -t * 0.3 + Lw / 150, True)
+        vprof = ragged(h * 0.36 * (1 - 0.45 * dd0), 5 + 4 * dd0, xs, t, 900)
+        dist = np.maximum(0, cx - w * 0.15 - xs)
+        back = np.clip((cx + w * 0.1 - xs) / (w * 0.3), 0, 1)[None, :] * np.exp(-dist / (28 + 18 * dd0))[None, :]
+        tear = (0.05 + 0.85 * streak ** 1.5) * vprof * back * (0.4 + 0.6 * pull) * funnel * 0.8
         dens = np.maximum(dens, np.clip(tear, 0, 1))
         # top and bottom drift apart and fade; the middle band carries on
         dd = min(1, (k - BURST) / (0.8 * S))
@@ -223,7 +234,8 @@ def strip(kind, col, t):
         band = ragged(hh, soft, xs, t, 600)
         outer = dens * (1 - band)
         sh = int(round(8 * dd * U))
-        moved = (np.roll(outer * (ys < MID), -sh, 0) + np.roll(outer * (ys >= MID), sh, 0)) * (1 - dd) ** 1.4
+        lo = np.clip((ys - MID + 3) / 6, 0, 1); lo = lo * lo * (3 - 2 * lo)   # soft split, no seam
+        moved = (np.roll(outer * (1 - lo), -sh, 0) + np.roll(outer * lo, sh, 0)) * (1 - dd) ** 1.4
         dens = dens * band
         hot = 0.8 - 0.2 * max(0, 1 - (k - BURST) / (0.3 * S))   # brightens into the head's glow
         if out > 0:                                          # billows rolling up and down off it as it goes

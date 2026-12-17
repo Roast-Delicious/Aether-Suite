@@ -315,6 +315,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   top/bottom edges; both now use ragged() (top and bottom edges wander
   apart along x by 1-D noise, EDGE). After the cast the band reopens
   (x2.3) and 5 billows roll up/down off the cloud as it fades (0.8 s).
+  12:03: a line through the middle of every cast: ragged() switched from
+  the top edge to the bottom edge at MID in one row (and the drifting
+  parts split at MID); both now blend over 6 units. 12:04: on the 10 s
+  cast the cloud looked disconnected from the trail: the stretched smoke
+  now runs from the cloud all the way back (STREAK texture under a ragged
+  cloud-tall profile, fading exp(-dist/(28..46)) units, into the funnel).
   Built on _cast5,
   _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
