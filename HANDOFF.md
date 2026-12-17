@@ -294,9 +294,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~15:10, Frames 1.23.0, Hub 1.53.0, Ledger 1.27.17)
+## Where things stand (Dec 17 ~16:50, Frames 1.23.1, Hub 1.53.1, Ledger 1.27.17)
 
-- FIX READY Dec 17 ~16:55, NOT MERGED: branch claude/smoke-soft-edges.
+- RELEASED Dec 17 ~16:50 as Frames 1.23.1 / Hub 1.53.1 (user 16:45
+  "yep"; branch claude/smoke-soft-edges merged, stale; installed,
+  13 files md5-checked; cast_mist_core/cast_mask_mist still on the PC):
   User 16:40-16:43 (clip 16-40-12, Fishing, 30 s channel): "beginning of
   the animation is too slow. the fly-in is supposed to be quick, the rest
   slow", "rectangle and vertical lines", "check to ensure spells/skills
@@ -6644,3 +6646,4 @@ changes).
 - Frames 1.22.0, Hub 1.52.0 (Dec 17 ~13:55, Claude, user "ggggggoooooo"): the aethereal Glow cloud; casts open with strands rushing in; channels fill and burn back (option B); steady cross-fade; channel burst/finish fixes. 152/152. Installed.
 - Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16 (Dec 17 ~15:20, Claude, user "go ahead"): casts open with strands zipping in, then the puff; a still dark mist (M1) under all cast smoke; Ledger plan options need new pickups, no false "Your plan". 152/152. Installed.
 - Ledger 1.27.17 (Dec 17 ~15:10, Claude, user "yep"): plans ranked by levels an hour include hand-ins/in-progress again (1.27.16's picks filter reverted); a picked plan holds on them until you've been there (planArrived), then the Dec 10 run-out rule. 152/152. Installed.
+- Frames 1.23.1, Hub 1.53.1 (Dec 17 ~16:50, Claude, user "yep"): channel sweep capped at .35 s (SM.chanSweep); soft upTo/sweep/channel-tear masks (no vertical lines); leavings run past the far end; mist in small gappy billows, halves cross-faded, no core. 152/152. Installed.
