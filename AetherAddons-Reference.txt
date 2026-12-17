@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 17, 2026 (15:20)
+Last updated: December 17, 2026 (15:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -629,8 +629,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     tracker and directions there, but doesn't make it your plan.
   - Plans: when your zone is used up, a small window offers the three
     zones that would level you fastest, on any continent: "Pick a plan".
-    Only zones with new quests to pick up are offered (if a pick can't
-    be your plan, Ledger says why in chat).
+    The rate counts quests you already have there too (hand-ins and
+    quests in progress); a plan you pick holds on those until you get
+    there (if a pick can't be your plan, Ledger says why in chat).
     Each line names the zone (and its continent when it isn't yours),
     its quests, about how many levels an hour, and how far away it is.
     The rate counts the quest loop: pickups, objectives, hand-ins,
