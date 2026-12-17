@@ -289,12 +289,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   wispy same-color strands behind; their clip: bright glowing head. 11:34:
   liked take 3's B; asked for wispier strands, a more violent opening, NO
   visible box (left edge / above / below), the left end as a single strand.
-  Current mock: mock/castbar_smoke_cast4.py ("B, take 2"): strand textures
+  11:38: still too many strands on the left; the cloud looked separate from
+  the strands: "the cloud should appear then be blown to the right,
+  stretching into strands as it moves". Current mock:
+  mock/castbar_smoke_cast5.py ("B, take 3"): the cloud's back half is drawn
+  again stretched behind it (CHURN frame x STREAK texture, grows over 0.5 s),
+  in the cloud's colors; many wisps only within ~70 units of the cloud, three
+  strands (FEW) beyond, one at the start. Built on _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
   strand at the start, the opening bursts in 0.3 s (flash, overshoot, 7
   flung bits, shake). Art made in the script: OPEN (12-frame puff), CHURN
   (16-frame loop), strands (512x64). Superseded: castbar_cast_billow.py,
-  castbar_smoke_cast.py, _cast2, _cast3. Not approved, nothing built.
+  castbar_smoke_cast.py, _cast2, _cast3, _cast4. Not approved, nothing built.
 
 - OPEN BUG (Dec 17, Claude): "Blocked action x6 ... AetherLedger:
   Button:SetPassThroughButtons()", Sauce in Westfall, IN COMBAT, Dec 16
