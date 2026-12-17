@@ -320,6 +320,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   of light), Glow (mostly light). Frames are padded before blurring (no
   cut-off sides) and their outline rounded first; drawn at 1.55x. Channel
   look still open (B shown at 12:58 was for channels). Not approved yet.
+  13:18 "show glow for all skills. hearthstone speed and fast cast":
+  mock/castbar_smoke_glow_all.py (7 school colors x 1.5 s / 10 s). Glow
+  reworked on the way: its cloud is now a cluster of 11 soft round puffs
+  circling each other (blobs(); blurring the old lumpy cloud made a box),
+  frames padded before blurring, drawn 62x30 units x1.55 (a 46-tall cloud
+  showed only its straight-sided middle in the band: a "cut" front), and
+  toned down (it blew out to white on bright colors: another straight edge).
 - RELEASED Dec 17 ~12:50 (user 12:43 "add it. go"): Frames 1.21.1, Hub
   1.51.1, branch claude/smoke-smooth (merged; stale). User 12:36 after in-game clips ("the animation
   stutters between the initial puff and the movement to the right ... the

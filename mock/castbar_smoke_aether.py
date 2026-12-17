@@ -30,7 +30,7 @@ def roomy(a, r, f=None):
     n = a.shape[0]; p = n // 6
     g_ = (np.arange(n) + 0.5) / n; gx, gy = np.meshgrid(g_, g_)
     rr = np.hypot((gx - 0.5) / 1.1, gy - 0.5)                     # round its outline first (its sides were flat)
-    a = a * np.clip((0.44 - rr) / 0.14, 0, 1)
+    a = a * np.clip((0.5 - rr) / 0.1, 0, 1)
     big = np.pad(a, p); big = blur(big, r)
     if f: big = f(big)
     return np.array(_I.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8)).resize((n, n), _I.LANCZOS)).astype(np.float32) / 255
@@ -38,8 +38,29 @@ def blur(a, r): return np.array(_I.fromarray((np.clip(a, 0, 1) * 255).astype(np.
 N = 96
 yy, xx = (np.mgrid[0:N, 0:N] + 0.5) / N
 W1 = noise(N, N, 81, 0.06, 0.06); W2 = noise(N, N, 82, 0.1, 0.1)
+# The aethereal cloud's shape: a cluster of soft round puffs slowly circling
+# each other (blurring the old lumpy cloud made a box with flat sides)
+_rng = np.random.default_rng(7)
+PUFFS = []
+for _i in range(11):
+    _ang, _d = _rng.uniform(0, 2 * np.pi), _rng.uniform(0.05, 0.25)
+    _bx = 1.35 if np.cos(_ang) < 0 else 0.95                  # more of it trailing behind (left)
+    PUFFS.append((0.52 + _bx * _d * np.cos(_ang), 0.5 + 0.75 * _d * np.sin(_ang), _rng.uniform(0.05, 0.09), _rng.uniform(0, 6.3), _rng.uniform(0.55, 1.0)))
+NN = noise(N, N, 91, 0.12, 0.12)
+def blobs(age, th, opening):
+    g_ = (np.arange(N) + 0.5) / N; gx, gy = np.meshgrid(g_, g_)
+    grow = (0.35 + 0.65 * age ** 0.6) if opening else 1.0
+    shift = (-0.08 * (1 - age)) if opening else 0.0
+    out = np.zeros((N, N))
+    for (px, py, r, ph, wt) in PUFFS:
+        cx_ = 0.5 + (px - 0.5) * grow + shift + 0.035 * math.cos(th + ph)
+        cy_ = 0.5 + (py - 0.5) * grow + 0.03 * math.sin(th * 1.3 + ph)
+        rr = r * grow * (1 + 0.15 * math.sin(th + 2 * ph))
+        out = out + wt * np.exp(-((gx - cx_) ** 2 + (gy - cy_) ** 2) / (2 * rr * rr))
+    out = out / out.max() * (0.8 + 0.2 * roll(NN, 4 * math.cos(th), 4 * math.sin(th)))
+    return np.clip(out * 1.15, 0, 1)
 def veil_frame(age, th, opening):
-    base = smoke_frame(age, th, opening)                       # the cloud's shape
+    base = blobs(age, th, opening)                             # the cloud's shape
     blob = blur(base, 4) ** 0.8
     ox, oy = 6 * math.cos(th), 6 * math.sin(th)
     w1 = roll(W1, ox, oy) - 0.5; w2 = roll(W2, -oy, ox) - 0.5
@@ -51,22 +72,22 @@ def veil_frame(age, th, opening):
     ridges = np.maximum(ridges, 0.6 * (0.5 + 0.5 * np.cos(ph2)) ** 4)
     return roomy(np.clip(blob * (0.22 + 0.9 * blur(ridges, 1.0)), 0, 1), 0.8)
 def mist_frame(age, th, opening):
-    return roomy(smoke_frame(age, th, opening), 4.2, lambda b: np.clip(b ** 1.25 * 0.9, 0, 1))
+    return roomy(blobs(age, th, opening), 1.4, lambda b: np.clip(b ** 1.1 * 0.9, 0, 1))
 FR = {
     'mist': ([mist_frame(i / 11, i * 0.35, True) for i in range(12)], [mist_frame(1, i / 16 * 2 * math.pi, False) for i in range(16)]),
     'veils': ([veil_frame(i / 11, i * 0.35, True) for i in range(12)], [veil_frame(1, i / 16 * 2 * math.pi, False) for i in range(16)]),
 }
 def glow_frame(age, th, opening):
-    return roomy(smoke_frame(age, th, opening), 7.0, lambda b: np.clip(b ** 0.9, 0, 1))
+    return roomy(blobs(age, th, opening), 2.6, lambda b: np.clip(b ** 0.9, 0, 1))
 FR['glow'] = ([glow_frame(i / 11, i * 0.35, True) for i in range(12)], [glow_frame(1, i / 16 * 2 * math.pi, False) for i in range(16)])
 # how each look is lit: smoke (over) strength, its added light, how pale that light is, the shadow
 LOOK = {'mist': dict(a=0.5, add=0.5, lift=0.45, sh=0.08),
         'veils': dict(a=0.42, add=0.6, lift=0.45, sh=0.05),
-        'glow': dict(a=0.22, add=0.85, lift=0.45, sh=0.0)}
+        'glow': dict(a=0.24, add=0.55, lift=0.32, sh=0.0)}
 
 src = _sp[_sp.index("def strip(kind, col, t):"):_sp.index("def strip_now(col, t):")]
 src = src.replace("def strip(kind, col, t):", "def strip(kind, col, t, look='mist'):\n    OPEN, CHURN = FR[look]; LK = LOOK[look]")
-src = src.replace("    W_, H_ = 62, 46", "    W_, H_ = 62 * 1.55, 46 * 1.55")
+src = src.replace("    W_, H_ = 62, 46", "    W_, H_ = 62 * 1.55, 30 * 1.55")   # shorter: only its middle band shows, and a tall cloud's middle has straight sides
 src = src.replace("""    img = over(img, dens, SHADOW, 0.25)
     # smoke, not a fireball (user 11:54): lit like the trail, a little brighter at its front, no white heart
     img = over(img, dens, np.asarray(col) * 0.8, 0.8)
