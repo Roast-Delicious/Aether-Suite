@@ -102,8 +102,14 @@ check(all(ws[i + 1] >= ws[i] - 1e-6 for i in range(len(ws) - 1)), "and never shr
 tick(0.05, 2)                                     # 0.6 s in: past the burst (0.25 s)
 check(a(P + '.burstP[1].n') == 0 and a(P + '.cloudP[1].n') + a(P + '.cloudP[2].n') > 0.7 and a(P + '.debris[1]') == 0,
       "then the cloud carries on")
-check(abs(a(P + '.cloudP[1].n') + a(P + '.cloudP[2].n') - 0.8) < 1e-6, "its frames cross-fade (the pair adds up to one cloud)")
-tc1 = list(L.eval(P + '.cloudP[1].n.tc').values()); tick(0.05, 2); tc2 = list(L.eval(P + '.cloudP[1].n.tc').values())
+a1, a2 = a(P + '.cloudP[1].n'), a(P + '.cloudP[2].n')
+check(abs(1 - (1 - a1) * (1 - a2) - 0.8) < 1e-6 and abs(a(P + '.cloudP[1].a') + a(P + '.cloudP[2].a') - 0.4) < 1e-6,
+      "its frames cross-fade at a steady strength (stacked: %.2f, %.2f -> 0.80)" % (a1, a2))
+cov = []
+for _ in range(4):                                # 0.04 s (given back below)
+    tick(0.01, 1); b1, b2 = a(P + '.cloudP[1].n'), a(P + '.cloudP[2].n'); cov.append(1 - (1 - b1) * (1 - b2))
+check(max(cov) - min(cov) < 1e-6, "no shimmer: the stacked cloud stays at the same strength through a fade")
+tc1 = list(L.eval(P + '.cloudP[1].n.tc').values()); tick(0.03, 2); tc2 = list(L.eval(P + '.cloudP[1].n.tc').values())
 check(tc1 != tc2, "it churns (a new flipbook frame)")
 pt = L.eval(P + '.cloudP[1].n.pts[1]')
 check(pt[1] == "CENTER" and pt[3] == "RIGHT" and pt[4] < 0, "it rides with the head, just behind it (%.1f)" % pt[4])
@@ -169,7 +175,7 @@ fire('UNIT_SPELLCAST_STOP')
 check(L.eval(P + '.ending') == "done" and L.eval(P + '.nameFS.text') == "Aimed Shot", "a stop at the end is done, not interrupted")
 check(L.eval(P + '.roll.shown'), "done: billows roll up and down off the cloud")
 tick(0.05, 4)
-check(L.eval(P + '.frame.shown') and 0 < a(P + '.cloudP[1].n') + a(P + '.cloudP[2].n') < 0.8, "the cloud opens up and fades")
+check(L.eval(P + '.frame.shown') and 0 < 1 - (1 - a(P + '.cloudP[1].n')) * (1 - a(P + '.cloudP[2].n')) < 0.8, "the cloud opens up and fades")
 def rtick(dt=0.05, n=1):
     for _ in range(n): L.execute('%s.roll.scripts.OnUpdate(%s.roll, %f)' % (P, P, dt))
 rtick(0.05, 2)
