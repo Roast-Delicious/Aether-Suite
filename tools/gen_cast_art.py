@@ -1,4 +1,7 @@
-# Art for the flame cast strip on the unit frames (user Dec 15 16:09 "boogie";
+# Art for the cast strip on the unit frames (the flame until Dec 17; the
+# interrupt still uses cast_flame, cast_glow, cast_head, cast_billow1/2,
+# cast_mask_start, cast_mask_spread; the rest of the flame's art is retired,
+# see RETIRED). Originally: art for the flame cast strip (user Dec 15 16:09 "boogie";
 # look: mock/castbar_wispy.py comet_flare, "B + dark wisps + flares"). All
 # white with alpha (tinted in game) unless noted. Tileable ones wrap left-right
 # so the game can scroll them with texture coordinates.
@@ -33,13 +36,45 @@
 #                              the interrupt's red billows, one sprite each
 #   cast_mask_spread.tga 128 x 8 mask: solid with soft ends, laid between the two fronts
 #                              of an interrupt's red flame as it spreads
+#
+# The smoke cast strip (user Dec 17 11:17-12:15, go 12:15; look: the last
+# mock/castbar_smoke_speeds.py): the flame and its smoke are replaced by a
+# cloud in the spell's color, blown along the strip, stretching into strands.
+#   cast_puff.tga   512 x 512  the opening puff: 12 frames (4 x 4 sheet, last 4
+#                              empty), a small dense puff blooming into a soft
+#                              torn cloud, growing to the right (after the
+#                              user's makeagif 98Y0aS reference)
+#   cast_cloud.tga  512 x 512  the cloud: a seamless 16-frame churning loop,
+#                              its back dragging out to the left
+#   cast_wisps1/2   512 x 64   many fine torn curling strands (just behind the
+#                              cloud), wrap left-right, fade to 0 top and bottom
+#   cast_few.tga    512 x 64   three soft strands (the rest of the way back)
+#   cast_streak.tga 512 x 64   thick streaks (the cloud stretched out behind it)
+#   cast_strand.tga 256 x 32   one wavy strand (the end of the trail), wraps
+#   cast_mask_funnel(m) 256 x 64 over the whole strip and 24 units above and
+#                              below: the trail narrows toward the crest end to
+#                              one strand, its top and bottom edges ragged (no
+#                              straight edge anywhere), dimmer at the old end
+#   cast_mask_wisps(m) 128 x 64 laid over the 80 units behind the head: the
+#                              many wisps live there, 0 at the head and far end
+#   cast_mask_tear(m) 128 x 64 behind the head: the stretched cloud fading off
+#   cast_mask_strand(m) 64 x 16 the crest end's 60 units: the single strand
+#   cast_mask_band  128 x 64   a soft band with ragged top and bottom edges: the
+#                              cloud's middle, which carries on as the head
+#   cast_mask_outer 128 x 64   what's outside that band, top side (outerb: the
+#                              bottom side): the parts that drift off and fade
+#
 # 1 texel ~ 0.25 UI units across (the strip is ~185 units long, 13 tall).
 import sys, os, struct
 import numpy as np
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/brand/AetherHub/Media'
 
+# Retired Dec 17 with the flame (smoke replaced it; nothing uses them): not written.
+RETIRED = {'cast_puffs1', 'cast_puffs2', 'cast_flares', 'cast_trail', 'cast_mask_ramp', 'cast_mask_rampm',
+           'cast_mask_fade', 'cast_mask_fadem'}
 def write(name, alpha):
+    if name in RETIRED: return
     a = np.clip(np.round(alpha * 255), 0, 255).astype(np.uint8)
     h, w = a.shape
     rgba = np.zeros((h, w, 4), np.uint8); rgba[..., :3] = 255; rgba[..., 3] = a
@@ -176,3 +211,121 @@ def billow(seed):
     return np.clip(a * fall * fall * (3 - 2 * fall) * 1.15, 0, 1)
 write('cast_billow1', billow(41))
 write('cast_billow2', billow(57))
+
+
+# ==========================================
+# THE SMOKE CAST STRIP (Dec 17)
+# ==========================================
+from PIL import Image, ImageFilter
+
+def blur(a, r):
+    return np.array(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+
+# the puff and the cloud: 128 x 128 frames (the mock's were 96: same look, the
+# noise cutoffs scaled to keep the same size of detail)
+N = 128; K = 96 / 128
+yy, xx = (np.mgrid[0:N, 0:N] + 0.5) / N
+F1 = noise(N, N, 31, 0.08 * K, 0.08 * K); F2 = noise(N, N, 32, 0.18 * K, 0.18 * K); F3 = noise(N, N, 33, 0.35 * K, 0.35 * K)
+E1 = noise(N, N, 34, 0.05 * K, 0.05 * K)
+def roll(a, dx, dy): return np.roll(np.roll(a, int(round(dy)), 0), int(round(dx)), 1)
+def smoke_frame(age, th, opening):
+    ox, oy = 8 * math.cos(th), 8 * math.sin(th)
+    fb = 0.5 * roll(F1, ox, oy) + 0.3 * roll(F2, -oy * 1.5, ox * 1.5) + 0.2 * roll(F3, ox * 2.5, -oy * 2.5)
+    edge = roll(E1, -ox, oy)
+    if opening:
+        cx = 0.32 + 0.16 * age ** 0.6; R = 0.12 + 0.30 * age ** 0.55
+        r = np.hypot((xx - cx) / 1.1, yy - 0.5); soft = 0.06 + 0.16 * age; detail = 0.55 + 0.45 * age
+    else:
+        cx = 0.55; R = 0.36
+        r = np.hypot((xx - cx) / np.where(xx < cx, 1.45, 1.0), yy - 0.5); soft = 0.2; detail = 1.0
+    rr = R * (0.8 + 0.45 * (edge - 0.5) * 2 * detail + 0.25 * (fb - 0.5) * detail)
+    body = np.clip((rr - r) / soft, 0, 1)
+    dens = body * np.clip(0.35 + 0.9 * (fb - 0.25) * (0.5 + 0.5 * detail), 0, 1) ** 0.9
+    if opening: dens = dens * (1.0 - 0.15 * age) + np.clip((0.1 - r) / 0.1, 0, 1) * (1 - age) * 0.6
+    # a little brighter where it's dense (the game draws it at 1.25x, ^0.75 in the mock)
+    dens = np.clip(dens * 1.25, 0, 1) ** 0.75
+    edge0 = np.clip(np.minimum.reduce([xx, 1 - xx, yy, 1 - yy]) / 0.04, 0, 1)   # nothing on the frame's border
+    return dens * edge0
+def sheet(frames):
+    out = np.zeros((4 * N, 4 * N))
+    for i, fr in enumerate(frames):
+        r_, c_ = divmod(i, 4); out[r_ * N:(r_ + 1) * N, c_ * N:(c_ + 1) * N] = fr
+    return out
+import math
+write('cast_puff', sheet([smoke_frame(i / 11, i * 0.35, True) for i in range(12)]))
+write('cast_cloud', sheet([smoke_frame(1, i / 16 * 2 * math.pi, False) for i in range(16)]))
+
+# strands (the mock's strands(): soft, thick and thin along their length, torn, blurred)
+HS, WS = 64, 512
+_X = np.arange(WS)[None, :]; _Y = np.arange(HS)[:, None]
+_win = np.sin(np.pi * (np.arange(HS) + 0.5) / HS)[:, None] ** 2        # nothing at the top and bottom rows
+def strands(seed, n, thick, curl, tear=None):
+    out = np.zeros((HS, WS)); rng = np.random.default_rng(seed)
+    warp = noise(HS, WS, seed + 3, 0.05, 0.012) - 0.5
+    torn = noise(HS, WS, seed + 4, 0.12, 0.03)
+    for i in range(n):
+        y0 = rng.uniform(22, 42); ph = rng.uniform(0, 6.3)
+        f = 2 * math.pi * rng.integers(1, 3) / WS
+        yc = y0 + 5 * curl * np.sin(_X * f + ph) + 14 * curl * warp
+        w = thick * (0.4 + 1.6 * noise(1, WS, seed * 10 + i, 1, 0.012)[0][None, :])
+        out = np.maximum(out, np.exp(-((_Y - yc) / w) ** 2) * rng.uniform(0.55, 1))
+    out = out * np.clip((torn - 0.2) / 0.45, 0, 1)
+    haze = noise(HS, WS, seed + 7, 0.07, 0.02) * np.exp(-((_Y - 32) / 11.0) ** 2)
+    out = blur(np.clip(out + 0.3 * haze, 0, 1), 1.6) * _win
+    if tear is not None:
+        out = out * np.clip((noise(HS, WS, tear, 0.2, 0.06) - 0.3) / 0.3, 0, 1)
+    return np.clip(out, 0, 1)
+write('cast_wisps1', strands(9, 10, 1.3, 1.5, 57) ** 1.6)          # the game shows them squared-ish: the strands more than their haze
+write('cast_wisps2', strands(10, 9, 1.1, 1.7, 64) ** 1.6)
+write('cast_few', strands(11, 3, 1.2, 1.2) ** 1.4)
+write('cast_streak', 0.05 * _win + 0.85 * strands(12, 8, 3.0, 0.5) ** 1.5)     # a faint haze under the streaks
+# one wavy strand: y = 1.3 units * sin(0.12 x), one tile = 2 pi / 0.12 = 52.4 units (4.9 texels a unit)
+_xs = (np.arange(256) + 0.5)[None, :] / 256 * 2 * math.pi
+_ys = (np.arange(32) + 0.5)[:, None]                                # 32 texels = 6.5 units tall
+write("cast_strand",
+      np.exp(-((_ys - 16 - 6.4 * np.sin(_xs)) / 4.4) ** 2) * np.sin(np.pi * (np.arange(32) + 0.5) / 32)[:, None] ** 0.5)
+
+# masks
+EDGE = noise(1, 4096, 77, 1, 0.004)[0]
+def edgef(xu, seed):
+    return EDGE[((np.asarray(xu) * 9 + seed) % 4096).astype(int)]
+def ragged(half, soft, xu, yu, seed):
+    top = half * (0.55 + 0.9 * edgef(xu, seed))[None, :]
+    bot = half * (0.55 + 0.9 * edgef(xu, seed + 1700))[None, :]
+    sb = np.clip((yu[:, None] + 3) / 6, 0, 1); sb = sb * sb * (3 - 2 * sb)
+    return np.clip((top * (1 - sb) + bot * sb - np.abs(yu[:, None])) / soft, 0, 1)
+# funnel: the strip (184.4 units) and 24 above and below (61 units tall), like cast_mask_start
+xu = (np.arange(256) + 0.5) / 256 * SW
+yu = ((np.arange(64) + 0.5) / 64 - 0.5) * TALL
+tx = np.clip(xu / 60, 0, 1)[None, :]
+half = 0.9 + 13 * tx ** 0.7
+fun = ragged(half, 1.5 + 5 * tx, xu, yu, 0) * np.clip(xu / 3, 0, 1)[None, :] * np.clip(xu / 25, 0.3, 1)[None, :]
+write('cast_mask_funnel', fun)
+write('cast_mask_funnelm', fun[:, ::-1])
+# wisps: over the 80 units behind the head (left = 80 back, right = the head)
+r = (1 - (np.arange(128) + 0.5) / 128) * 80                       # units behind the head
+wis = np.clip((r - 4) / 22, 0, 1) * np.clip(1 - (r - 10) / 70, 0, 1) ** 1.3
+write('cast_mask_wisps', np.tile(wis[None, :], (64, 1)))
+write('cast_mask_wispsm', np.tile(wis[::-1][None, :], (64, 1)))
+# tear: laid behind the cloud, its right end at the cloud's center + 0.1 of its width:
+# rising over the first 24 units back (the cloud's back), then falling off with L = 37
+# units (the game widens the mask as L grows, 28 -> 46); 209 units at L = 37
+d = (1 - (np.arange(128) + 0.5) / 128) * 209                       # units back from its right end
+tear = np.clip(d / 24, 0, 1) * np.exp(-np.maximum(0, d - 4) / 37)
+write('cast_mask_tear', np.tile(tear[None, :], (64, 1)))
+write('cast_mask_tearm', np.tile(tear[::-1][None, :], (64, 1)))
+# the single strand at the crest end: over 60 units
+x60 = (np.arange(64) + 0.5) / 64 * 60
+se = np.clip(x60 / 14, 0, 1) ** 1.5 * np.clip(1 - x60 / 60, 0, 1)
+write('cast_mask_strand', np.tile(se[None, :], (16, 1)))
+write('cast_mask_strandm', np.tile(se[::-1][None, :], (16, 1)))
+# the cloud's band (its middle) and what's outside it (the top half; flipped for the bottom).
+# Laid over the cloud's own rectangle; the band's half-height is set by resizing the mask,
+# so the art is drawn for a band filling the middle 60% of the mask (the rest soft edge).
+bx = (np.arange(128) + 0.5) / 128 * 100; by = ((np.arange(64) + 0.5) / 64 - 0.5) * 50
+band = ragged(np.full(1, 15.0), 9.0, bx, by, 600)
+write('cast_mask_band', band)
+outer = (1 - band) * np.clip((-by[:, None] + 3) / 6, 0, 1)         # the top side (screen up)
+write('cast_mask_outer', outer)
+write('cast_mask_outerb', outer[::-1])                              # the bottom side
+print('smoke art ok')
