@@ -1,3 +1,6 @@
+# (12:10, "try shortening the time between the cloud appearing and the
+# trail": the stretch starts halfway through the burst and takes 0.25S
+# (was after it, 0.5S); top/bottom fade 0.45S (was 0.8S).)
 # (12:04: the cloud looked disconnected from the trail on the slow cast: the
 # stretched smoke now runs from the cloud all the way back, cloud-tall where
 # it leaves the cloud and fading into the strands.)
@@ -216,10 +219,10 @@ def strip(kind, col, t):
         dens2 = place(CHURN[(i + 8) % 16], cx - w * 0.66, MID - h * 0.45 + 1.5 * math.sin(t * 2.3 + 1), w * 0.85, h * 0.9)
         dens = np.maximum(dens, dens2 * 0.7)
         # the cloud's back, pulled out behind it and torn into streaks (it grows out as the wind takes it)
-        pull = min(1, (k - BURST) / (0.5 * S))
+        pull = min(1, (k - BURST * 0.5) / (0.25 * S))      # (12:10) starts mid-burst, quicker
         # (12:04) the stretched smoke runs from the cloud all the way back, as tall as the
         # cloud where it leaves it, thinning and narrowing into the strands: no gap, no step
-        dd0 = min(1, (k - BURST) / (0.8 * S))
+        dd0 = min(1, (k - BURST) / (0.45 * S))
         L0 = X0 - 4; Lw = (cx + w * 0.3) - L0
         streak = place(ST['STREAK'][0], L0, MID - h * 0.42, Lw, h * 0.84, -t * 0.3, -t * 0.3 + Lw / 150, True)
         vprof = ragged(h * 0.36 * (1 - 0.45 * dd0), 5 + 4 * dd0, xs, t, 900)
@@ -228,7 +231,7 @@ def strip(kind, col, t):
         tear = (0.05 + 0.85 * streak ** 1.5) * vprof * back * (0.4 + 0.6 * pull) * funnel * 0.8
         dens = np.maximum(dens, np.clip(tear, 0, 1))
         # top and bottom drift apart and fade; the middle band carries on
-        dd = min(1, (k - BURST) / (0.8 * S))
+        dd = min(1, (k - BURST) / (0.45 * S))
         e = min(1, out / 0.8)                               # after the cast: it billows open again as it fades
         hh = h * 0.5 * (1 - 0.62 * dd) * (1 + 1.3 * e); soft = 3 + 8 * dd + 6 * e
         band = ragged(hh, soft, xs, t, 600)

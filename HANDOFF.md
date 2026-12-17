@@ -321,6 +321,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   cast the cloud looked disconnected from the trail: the stretched smoke
   now runs from the cloud all the way back (STREAK texture under a ragged
   cloud-tall profile, fading exp(-dist/(28..46)) units, into the funnel).
+  12:10: "try shortening the time between the cloud appearing and the
+  trail": stretch starts mid-burst (0.5*BURST) over 0.25S (was after the
+  burst, 0.5S); top/bottom fade 0.45S (was 0.8S).
   Built on _cast5,
   _cast4: strand textures
   fade to 0 at top/bottom rows, a funnel mask narrows the trail to one thin
