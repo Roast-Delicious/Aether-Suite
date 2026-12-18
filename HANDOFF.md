@@ -336,6 +336,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   06:31: "I think it's fine over a bright surface ... I'd expect sun on
   sun to cause one to almost disappear". No backing for the sun.
   USER 06:33: "quest selection works!" (map pick verified in game).
+- READY, NOT BUILT Dec 18 ~07:40: branch claude/turnin-from-data (Ledger
+  bump at release). User 07:28, clip 07-27-01 (Menethil, Wetlands):
+  "check our sources" - clicking ready quests (In Search of the
+  Excavation Team 306, Ormer's Revenge 294-296, Reclaiming Goods 281)
+  printed "no exact turn-in spot known; this quest is handed in in
+  Wetlands", though the map showed their "?" markers. Our data had all
+  three (AetherLedger_Plan turn-in: 306 Tarrel 11.5,52.17; 294-296 Ormer
+  38.18,50.89; 281 Damaged Crate 13.52,41.38) and they match classicdb,
+  wowclassicdb, Warcraft Wiki and outof.games' Forever database.
+  TurnInSpot never read Plan's turn-in fields (only the game's waypoint
+  and GetQuestsOnMap markers, which Forever apparently doesn't report for
+  these). Fix: PlanTurnIn(qid) after the game's spots on your maps,
+  before the hand-in zone search. 3956 of 3977 Plan quests have a
+  turn-in. ledger_goto_test +2; 154/154. UNVERIFIED: why the game's
+  GetQuestsOnMap misses the "?" it draws.
 - RELEASED Dec 18 ~07:05 as Coords 1.9.7 / Ledger 1.28.0 / Pathfinder
   1.21.6 (user 06:42 "perfect. go"; branch claude/waypoint-ends-directions
   merged, stale; installed, 8 files md5-checked, Raw.lua untouched). User
