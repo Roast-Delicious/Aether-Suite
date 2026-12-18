@@ -321,6 +321,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   .45/.55/.65, Aether gold. My picks M2 + S2. In game: the ring texture
   (ring_white, tinted) hidden or replaced by a glow-ring art in ADD at
   those alphas; KG 1.75 -> 2.2. Dawn/dusk tint must carry to it.
+  USER 04:30: "I like M2 and S3. Show animated mockups". Made
+  mock/minimap_corona_anim.py -> out_minimap_corona_anim.mp4 (12 s; night:
+  breath, band, slow shimmer; day: flicker + heat, as AetherSkins moves
+  them). Waiting for a go. (The anim's day tile still shows the moon icon.)
+- READY, NOT BUILT Dec 18 ~04:45: branch claude/map-quest-directions
+  (user 04:30, clip 04-28-20: "selecting the quest in the world map
+  should have the same effect as selecting it in the tracker
+  (directions)"; the map pick moved the follow glow but directions stayed
+  on the old quest). AetherLedger_FollowQuest(qid) = the tracker icon's
+  old click (ready -> GoToTurnIn, else GoToQuest), once per pick (0.5 s);
+  the tracker click calls it, and a hooksecurefunc on
+  C_SuperTrack.SetSuperTrackedQuestID calls it while WorldMapFrame is
+  shown (the game's own auto-follow on accept happens with the map shut).
+  New tools/ledger_map_pick_test.py; 153/153. Needs a Ledger version bump
+  at release. UNVERIFIED IN GAME: that Forever's map pins and map quest
+  list go through C_SuperTrack.SetSuperTrackedQuestID from Lua.
 - RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
   think it looks great" on 1.23.1, then 17:06 "go"; branch
   claude/smoke-leave-end merged, stale; installed, md5-checked):
