@@ -21,22 +21,26 @@ exec(code)
 M2 = ring_light(0.50, 2.4, 0.14, 46, 1.5, 2.2)      # core +10%, steady corona half
 S3 = ring_light(0.95, 3.0, 0.33, 42, 2.0, 2.2)
 ang = np.arctan2(-(yy - CY), xx - CX)
-def ray_pattern(seed):
+def ray_pattern(seed, kmax=40, sharp=2.2):
     rng = np.random.default_rng(seed)
     v = np.zeros_like(ang)
-    for k in range(5, 40):
+    for k in range(5, kmax):
         v += rng.standard_normal() / k ** 0.6 * np.cos(k * ang + rng.uniform(0, 6.283))
     v = (v - v.mean()) / v.std()
-    return np.clip(0.5 + 0.45 * v, 0, 1) ** 2.2
+    return np.clip(0.5 + 0.45 * v, 0, 1) ** sharp
 RAYS = [ray_pattern(s) for s in range(12)]
+# Dec 18 05:05 (user): "softer rays on the moon": broader, gentler rays
+# (no fine streaks, a softer edge), same overall light
+SOFT = [ray_pattern(s, 18, 1.3) for s in range(12)]
 d_out = np.clip(rpx - RC, 0, None)
 edge = np.clip((512 * 2.2 / 1.2821 / TPX - 10 - rpx) / 47, 0, 1); edge = edge * edge * (3 - 2 * edge)
-def rays(t, period, strength, cw, ck):
+def rays(t, period, strength, cw, ck, pats=None):
+    pats = pats or RAYS
     out = np.zeros_like(rpx)
     for i in range(3):
         u = t / period + i / 3
         cyc, p = int(u), u % 1
-        pat = RAYS[(cyc * 3 + i) % len(RAYS)]
+        pat = pats[(cyc * 3 + i) % len(pats)]
         L = cw * PX / TPX * (0.4 + 0.75 * p)             # the rays grow outward (Dec 18 05:04: "slightly shorter", was 0.5 + 1.0p)
         a = math.sin(math.pi * p) ** 1.5                 # in, then fade away
         out += a * pat * np.exp(-ck * (d_out / L) ** 1.3)
@@ -54,7 +58,10 @@ def heat(u0, span, v):
     return cv2.remap(noise, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
 ang = np.arctan2(-(yy - CY), xx - CX)
 COLDv = np.array([0.84, 0.91, 1]); WHITE = np.ones(3)
-GOLD = np.array([1, 0.69, 0]); HOTv = np.array([1, 0.86, 0.55])
+# Dec 18 05:05 (user): "make the shade of the sun more gold": the heat's pale
+# HOT layer is gold too, and the sun's light is capped at full Aether gold so
+# adding it up never washes out to yellow-white.
+GOLD = np.array([1, 0.69, 0]); HOTv = GOLD
 # the static mock showed the mean of these; scale so the average look matches
 NIGHT_MEAN = (0.75 * 0.86 + 0.6 * 0.86 * 0.3125 + 0.8 * NM)
 DAY_MEAN = (0.82 + 0.9 * NM)
@@ -66,13 +73,15 @@ def night(t):
     col = ((0.75 * breath) * COLDv[None, None] + (0.6 * breath * band)[..., None] * WHITE
            + (0.5 * n1)[..., None] * WHITE + (0.3 * n2)[..., None] * COLDv) / NIGHT_MEAN
     img = nor * (1 - HALO[..., None]) + NAVY * HALO[..., None]
-    return np.clip(img + 255 * col * ((M2 + rays(t, 6.0, 0.34, 46, 1.5)) * vis)[..., None], 0, 255)
+    return np.clip(img + 255 * col * ((M2 + rays(t, 6.0, 0.26, 46, 1.5, SOFT)) * vis)[..., None], 0, 255)
 
 def day(t):
     fl = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
     n1 = heat(0, 3, t * 0.16); n2 = heat(0.37, 5, t * 0.29)
     col = (fl * GOLD[None, None] + (0.55 * n1)[..., None] * HOTv + (0.35 * n2)[..., None] * GOLD) / DAY_MEAN
-    return np.clip(nor + 255 * col * ((S3 + rays(t, 4.0, 0.75, 42, 2.0)) * vis)[..., None], 0, 255)
+    lit = np.clip((S3 + rays(t, 4.0, 0.75, 42, 2.0)) * vis, 0, 1.0)[..., None] * col
+    lit = np.minimum(lit, GOLD[None, None] * 1.0)
+    return np.clip(nor + 255 * lit, 0, 255)
 
 FPS, SECS = 24, 12
 W, H = 370 * 2 + 6, 330 * 2 + 6

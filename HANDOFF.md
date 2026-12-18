@@ -335,6 +335,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   textures resized each frame (SetSize) with SetRotation per cycle.
   USER 05:04: "slightly shorter rays": length now x0.4 -> x1.15 of the
   corona width (was x0.5 -> x1.5), about a quarter shorter.
+  USER 05:05: "make the shade of the sun more gold" + "softer rays on the
+  moon". Sun: the heat's pale HOT layer (1,.86,.55) is gold now, and the
+  sun's added light is capped at Aether gold (so it never adds up to
+  yellow-white; in game: lower alphas / keep the sum under 1). Moon rays:
+  broader, gentler pattern (no streaks finer than 18 per turn, edge
+  exponent 1.3 vs 2.2), strength .34 -> .26.
 - READY, NOT BUILT Dec 18 ~04:45: branch claude/map-quest-directions
   (user 04:30, clip 04-28-20: "selecting the quest in the world map
   should have the same effect as selecting it in the tracker
