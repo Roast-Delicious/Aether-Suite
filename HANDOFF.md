@@ -336,6 +336,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   06:31: "I think it's fine over a bright surface ... I'd expect sun on
   sun to cause one to almost disappear". No backing for the sun.
   USER 06:33: "quest selection works!" (map pick verified in game).
+- PROPOSED Dec 18 ~10:30, NOT BUILT. User 10:15 (Redridge, rain,
+  screenshot): "circle during rain is much too bright". The sun's ring
+  of light, corona and rays are ADD and only tinted toward the rain's
+  steel blue (W()), so they stay at full sunshine strength and read
+  near white (plus the rain streaks along the ring). Mock
+  mock/minimap_rain.py -> out_minimap_rain.png (built art redrawn over
+  the shot; redraw within ~10% of the shot's brightness): W1 overcast
+  (ring, corona, rays x0.5), W2 sun behind clouds (ring x0.4, corona
+  x0.3, rays x0.15), W3 no rays in rain (ring x0.45, corona x0.4). My
+  pick W2. Waiting for a pick + go. Snow and sandstorms should get the
+  same treatment (ask).
 - RELEASED Dec 18 ~07:35 as Ledger 1.28.1 (user 07:30 "go"; branch
   claude/turnin-from-data merged, stale; installed, 4 files md5-checked).
   User 07:28, clip 07-27-01 (Menethil, Wetlands):
