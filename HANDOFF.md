@@ -335,6 +335,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   light nearly vanishes (added light, nothing left to brighten); user
   06:31: "I think it's fine over a bright surface ... I'd expect sun on
   sun to cause one to almost disappear". No backing for the sun.
+  USER 06:33: "quest selection works!" (map pick verified in game).
+- READY, NOT BUILT Dec 18 ~07:00: branch claude/waypoint-ends-directions
+  (user 06:33: "right clicking the waypoint to remove it does not turn
+  off the direction. Termination of any waypoint should terminate
+  directions"). AetherCoords UserRemoved(wp) after a removal you made
+  (star right-click, /way remove; /way clear passes nil) calls
+  AetherLedger_Travel.WaypointRemoved(wp): the destination's star (or
+  nil) -> Close() (Ledger's stars go too); the current step's star ->
+  Stop() (the destination's star stays); any other star -> nothing.
+  Arrival clears (ClearArrived, talking to the NPC) don't call it.
+  Asked the user whether removing an unrelated star should end them too.
+  New tools/ledger_waypoint_removed_test.py, coords_directions_test +3;
+  154/154. Needs Coords + Ledger version bumps at release.
 - RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
   think it looks great" on 1.23.1, then 17:06 "go"; branch
   claude/smoke-leave-end merged, stale; installed, md5-checked):
