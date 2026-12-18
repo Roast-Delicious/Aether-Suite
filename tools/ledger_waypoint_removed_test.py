@@ -1,5 +1,5 @@
-# Taking a waypoint off yourself ends directions that lead there (user Dec 18
-# 06:33: "Termination of any waypoint should terminate directions").
+# Taking a waypoint off yourself (user Dec 18 06:33-06:36): the destination's
+# star ends the directions; a step's star moves them on to the next step.
 import lupa.lua51 as l, sys
 L = l.LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
@@ -36,11 +36,19 @@ expect("a star of yours the directions don't lead to: nothing", (L.eval('AetherL
 expect("the destination's star: directions end, Ledger's stars cleared",
        (L.eval('AetherLedger_Travel.WaypointRemoved({map=56,x=0.4001,y=0.5999})'), L.eval('TEST_Trip()'), L.eval('CLEARED'), L.eval('ENDED')), (True, None, 1, 1))
 expect("it says so in chat", "directions stopped" in L.eval('OUT[#OUT]'), True)
-L.execute(SET)
-expect("the step's star (flight master): directions end, the destination's star stays",
-       (L.eval('AetherLedger_Travel.WaypointRemoved(STEP)'), L.eval('TEST_Trip()'), L.eval('CLEARED'), L.eval('#REMOVED')), (True, None, 0, 0))
+# Dec 18 06:36: a step's star doesn't end them: on to the next step
+L.execute(SET + '; TEST_Trip().steps = {{kind="walk"},{kind="fly"},{kind="walk"}}; AetherLedger_Travel.Update = function() UPD = true end')
+expect("the step's star (flight master): directions go on to the next step",
+       (L.eval('AetherLedger_Travel.WaypointRemoved(STEP)'), L.eval('TEST_Trip() ~= nil'), L.eval('TEST_Trip().at'), L.eval('CLEARED'), L.eval('UPD')), (True, True, 2, 0, True))
 L.execute(SET)
 expect("/way clear (all): directions end", (L.eval('AetherLedger_Travel.WaypointRemoved(nil)'), L.eval('TEST_Trip()')), (True, None))
+# Dec 18 06:38: a waypoint you place yourself ends directions to somewhere else
+L.execute(SET)
+expect("you place a waypoint where the directions lead: they go on", (L.eval('AetherLedger_Travel.WaypointPlaced({map=56,x=0.40,y=0.60})'), L.eval('TEST_Trip() ~= nil')), (False, True))
+expect("you place one somewhere else: the directions end, Ledger's stars go", (L.eval('AetherLedger_Travel.WaypointPlaced(MINE)'), L.eval('TEST_Trip()'), L.eval('CLEARED')), (True, None, 1))
+expect("...and it says so", "ended" in L.eval('OUT[#OUT]'), True)
+pf = open('/home/claude/brand/AetherPathfinder/AetherPathfinder.lua').read()
+expect("Pathfinder's NPC waypoint (right-click an NPC) tells AetherLedger too", "pcall(AetherLedger_Travel.WaypointPlaced, wp)" in pf, True)
 L.execute('TEST_Set(nil, nil)')
 expect("no directions running: nothing", L.eval('AetherLedger_Travel.WaypointRemoved(nil)'), False)
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

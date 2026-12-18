@@ -894,6 +894,12 @@ local function AetherClose(parent) return AetherCloseButton(parent) end
 
 local win, trip
 local tick = 0
+-- You closed the window (user Dec 18 06:36: "Directions should be hidden
+-- when the window is closed and should be brought back when the directions
+-- text is clicked in the tracker"): the trip keeps going, its waypoints
+-- stay; re-plans for the same place keep it hidden; asking for directions
+-- somewhere else, or the tracker's "Directions", shows it again.
+local userHid = false
 
 -- Fades like AetherMeter (and uses its opacity settings when it's installed):
 -- solid for 10 seconds after you click or drag it, or a step is done,
@@ -1015,17 +1021,43 @@ local function BuildWindow()
     win.extra = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     win.extra:SetJustifyH("LEFT")
     local close = AetherClose(win)
-    close:SetScript("OnClick", function() AetherLedger_Travel.Close() end)
-    win.tabWalk, win.tabHearth = RouteTab("walk"), RouteTab("hearth")
-    win:SetScript("OnUpdate", function(_, elapsed)
-        tick = tick + elapsed
-        if tick < 0.5 then return end
-        tick = 0
-        AetherLedger_Travel.Update()
-        ApplyAlpha()
+    close:SetScript("OnClick", function() AetherLedger_Travel.Hide() end)
+    -- End Trip (user Dec 18 06:36: "add a button to the directions window
+    -- to end the trip"): the directions and their waypoints end, and the
+    -- tracker's "Directions" goes away. Faint red edge, like Clear buttons.
+    win.endTrip = AetherButton(win, nil, true)
+    win.endTrip:SetText("End Trip")
+    win.endTrip:SetSize(84, 20)
+    if win.endTrip.SetBackdropBorderColor then win.endTrip:SetBackdropBorderColor(0.85, 0.35, 0.35, 0.7) end
+    win.endTrip:SetScript("OnClick", function() AetherLedger_Travel.End() end)
+    win.endTrip:SetScript("OnEnter", function(self)
+        hovered = true; ApplyAlpha()
+        if GameTooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:AddLine("End Trip", 1, 0.69, 0)
+            GameTooltip:AddLine("Stops these directions and takes their waypoints off the map. Directions in the quest tracker plans them again. Closing the window (X) only hides them.", 0.85, 0.87, 0.9, true)
+            GameTooltip:Show()
+        end
     end)
+    win.endTrip:SetScript("OnLeave", function()
+        hovered = false
+        awakeUntil = math.max(awakeUntil, GetTime() + HOVER_LINGER)
+        ApplyAlpha()
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+    win.tabWalk, win.tabHearth = RouteTab("walk"), RouteTab("hearth")
     win:Hide()
 end
+-- The directions run twice a second, window shown or hidden.
+local pulse = CreateFrame("Frame")
+pulse:SetScript("OnUpdate", function(_, elapsed)
+    tick = tick + (elapsed or 0)
+    if tick < 0.5 then return end
+    tick = 0
+    if not trip then return end
+    AetherLedger_Travel.Update()
+    ApplyAlpha()
+end)
 
 -- Width of a text on one line (wrapping ignored).
 local function OneLineWidth(fs, text)
@@ -1126,6 +1158,12 @@ local function Render(extra)
         y = y - (win.extra:GetStringHeight() or 12)
     else
         win.extra:SetText(""); win.extra:Hide()
+    end
+    if win.endTrip then
+        y = y - 10
+        win.endTrip:ClearAllPoints(); win.endTrip:SetPoint("TOPRIGHT", win, "TOPRIGHT", -PADX, y)
+        win.endTrip:SetShown(not trip.doneAt)
+        if not trip.doneAt then y = y - 20 end
     end
     win:SetHeight(math.floor(-y + 10 + 0.5))
 end
@@ -1368,6 +1406,8 @@ function AetherLedger_Travel.Start(dest)
         stepWp.owner = nil
         stepWp = nil
     end
+    local sameDest = trip and trip.dest and trip.dest.map == dest.map
+        and math.abs((trip.dest.x or -1) - (dest.x or -2)) < 0.002 and math.abs((trip.dest.y or -1) - (dest.y or -2)) < 0.002
     lastDest = dest
     DirKeep.Save(dest)
     dest.route = RouteOf(dest)
@@ -1398,7 +1438,10 @@ function AetherLedger_Travel.Start(dest)
              inst = here and here.inst, started = GetTime(), choice = choice,
              alt = (hSteps and steps) and { walk = normalT, hearth = hearthT } or nil }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
-    win:Show(); win:Raise()
+    if userHid and not sameDest then
+        userHid = false
+    end
+    if not userHid then win:Show(); win:Raise() end
     Wake()
     if AetherLedger_Tracker and AetherLedger_Tracker.Apply then AetherLedger_Tracker.Apply() end
     AetherLedger_Travel.Update()
@@ -1422,6 +1465,7 @@ function AetherLedger_Travel.DestMap()
 end
 
 function AetherLedger_Travel.Stop()
+    userHid = false
     ClearStepWaypoint()
     local had = trip ~= nil
     trip = nil
@@ -1447,9 +1491,11 @@ end
 -- (Quests & Mobs), /ledger dir.
 function AetherLedger_Travel.Reopen()
     if trip and win then
-        win:Show(); win:Raise()
+        userHid = false
+        win:Show(); win:Raise(); Wake()
         return true
     end
+    userHid = false
     if not DirKeep.Load() then
         print(PREFIX .. "no directions yet. Ask for some first (a quest's icon in the tracker, a stop's Go, a waypoint's star).")
         return false
@@ -1467,14 +1513,40 @@ function AetherLedger_Travel.Close()
     ClearLedgerWaypoints()
     AetherLedger_Travel.Stop()
 end
+-- The window's X: hide the directions, keep the trip.
+function AetherLedger_Travel.Hide()
+    if not trip then AetherLedger_Travel.Close(); return end
+    userHid = true
+    if win then win:Hide() end
+    if AetherLedger_Tracker and AetherLedger_Tracker.Apply then AetherLedger_Tracker.Apply() end
+end
+AetherLedger_Travel.IsHidden = function() return userHid end
+-- End Trip: the directions and their waypoints end. The last directions
+-- you asked for are still remembered (user Dec 18 06:38: "the directions
+-- window should remember the last set of requested directions"): the
+-- tracker's "Directions" plans them again from where you are.
+function AetherLedger_Travel.End()
+    AetherLedger_Travel.Close()
+    if AetherLedger_Tracker and AetherLedger_Tracker.Apply then AetherLedger_Tracker.Apply() end
+end
+-- You placed a waypoint yourself (AetherCoords, Pathfinder's NPC mark):
+-- directions to somewhere else end (user Dec 18 06:38).
+function AetherLedger_Travel.WaypointPlaced(wp)
+    if not trip or trip.doneAt or not wp then return false end
+    local d = trip.dest
+    if d and wp.map == d.map and math.abs((wp.x or -1) - (d.x or -2)) < 0.002 and math.abs((wp.y or -1) - (d.y or -2)) < 0.002 then
+        return false        -- the same place the directions lead to
+    end
+    print(PREFIX .. "new waypoint: the directions to " .. (d and d.name or "your last stop") .. " ended.")
+    AetherLedger_Travel.End()
+    return true
+end
 
 -- You took a waypoint off the map yourself (AetherCoords: right-click,
--- /way remove, /way clear; wp nil = all). User Dec 18 06:33: "Termination
--- of any waypoint should terminate directions". The destination's star:
--- the directions end, like closing them. The current step's star (exit,
--- flight master, dock): the directions end, the destination's star stays
--- (click it for directions again). A star of yours they don't lead to:
--- nothing changes.
+-- /way remove, /way clear; wp nil = all). User Dec 18 06:33-06:36: the
+-- destination's star (the last one) ends the directions; the current
+-- step's star (exit, flight master, dock) doesn't: they point on to the
+-- next step's waypoint. A star of yours they don't lead to: nothing.
 function AetherLedger_Travel.WaypointRemoved(wp)
     if not trip or trip.doneAt then return false end
     local d = trip.dest
@@ -1489,8 +1561,13 @@ function AetherLedger_Travel.WaypointRemoved(wp)
     end
     if stepWp and wp == stepWp then
         stepWp = nil                    -- already off the map
-        print(PREFIX .. "waypoint removed: directions stopped.")
-        AetherLedger_Travel.Stop()
+        if trip.at < #trip.steps then
+            trip.at = trip.at + 1
+            trip.wpStep = nil
+            Wake()
+            print(PREFIX .. "waypoint removed: on to the next step.")
+            AetherLedger_Travel.Update()
+        end
         return true
     end
     return false

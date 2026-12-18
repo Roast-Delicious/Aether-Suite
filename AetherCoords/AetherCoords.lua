@@ -374,6 +374,7 @@ local function AddWaypoint(mapID, x, y, note, npc)
     table.insert(Waypoints(), wp)
     waypointsDirty = true
     Print("Waypoint added: " .. Describe(wp))
+    return wp
 end
 
 local function RemoveWaypoint(wp, quiet)
@@ -399,6 +400,15 @@ local function UserRemoved(wp)
     end
 end
 AetherCoords_UserRemoved = UserRemoved      -- for tests
+-- You placed a waypoint yourself (the map's note box, /way): directions
+-- somewhere else end (user Dec 18 06:38: "If there's a quest waypoint but a
+-- manually placed waypoint is placed, the latter should end the directions
+-- of the former"). "Add + Directions" then starts new ones.
+local function UserPlaced(wp)
+    if wp and AetherLedger_Travel and AetherLedger_Travel.WaypointPlaced then
+        pcall(AetherLedger_Travel.WaypointPlaced, wp)
+    end
+end
 
 -- Markers (waypoints and route hubs) are faded so town and NPC icons show
 -- through them, and go solid when you point at one, with its tooltip (user,
@@ -641,7 +651,7 @@ local function GetNoteBox()
     local function Accept()
         local d = f.data
         f:Hide()
-        if d then AddWaypoint(d.map, d.x, d.y, box:GetText() or "") end
+        if d then UserPlaced(AddWaypoint(d.map, d.x, d.y, box:GetText() or "")) end
     end
     box:SetScript("OnEnterPressed", Accept)
     box:SetScript("OnEscapePressed", function() f:Hide() end)
@@ -1263,7 +1273,7 @@ SlashCmdList.AETHERWAY = function(input)
             mapID = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
         end
         if not mapID then Print("Couldn't tell which zone you're in.") return end
-        AddWaypoint(mapID, x / 100, y / 100, note)
+        UserPlaced(AddWaypoint(mapID, x / 100, y / 100, note))
         return
     end
     Print("Waypoints:")

@@ -982,7 +982,9 @@ function NPCGo.CanMark() return AetherCoords_API and AetherCoords_API.AddWaypoin
 function NPCGo.Note(npc) return (npc.name or "?") .. ((npc.sub and npc.sub ~= "") and (" (" .. npc.sub .. ")") or "") end
 function NPCGo.Mark(npc, mapID)
     if not (npc and mapID and npc.x and NPCGo.CanMark()) then return false end
-    AetherCoords_API.AddWaypoint(mapID, npc.x, npc.y, NPCGo.Note(npc), npc.name)
+    local wp = AetherCoords_API.AddWaypoint(mapID, npc.x, npc.y, NPCGo.Note(npc), npc.name)
+    -- a waypoint you placed: directions somewhere else end (user Dec 18 06:38)
+    if wp and AetherLedger_Travel and AetherLedger_Travel.WaypointPlaced then pcall(AetherLedger_Travel.WaypointPlaced, wp) end
     return true
 end
 function NPCGo.Go(npc, mapID)
