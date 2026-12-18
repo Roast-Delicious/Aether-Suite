@@ -309,6 +309,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   in AetherSkins.lua and gen_minimap_gold.py so the tails fade before the
   art's edge. My picks N2 + D2. Waiting for the user's picks + go; the
   user will send a daytime screenshot to check the sun.
+  USER 02:31 on that mock: "moon is still too bright. it appears the ring
+  itself got bright. I'm saying the ring itself should be made of glow
+  and should be more transparent. same with the sun, but the transparency
+  should not be at the same level as the moon, because it should be
+  brighter". Mock redone (same script/png): the solid ring taken out
+  (inpainted; buttons stay), the ring drawn as light, ADD: a soft core on
+  the ring's line, a little bleed inward, the corona outward (exp(-k*o^1.3),
+  width 46 night / 42 day); night keeps the navy halo. Moon M1/M2/M3 core
+  .32/.45/.60, corona .20/.26/.32; sun S1/S2/S3 core .60/.78/.95, corona
+  .45/.55/.65, Aether gold. My picks M2 + S2. In game: the ring texture
+  (ring_white, tinted) hidden or replaced by a glow-ring art in ADD at
+  those alphas; KG 1.75 -> 2.2. Dawn/dusk tint must carry to it.
 - RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
   think it looks great" on 1.23.1, then 17:06 "go"; branch
   claude/smoke-leave-end merged, stale; installed, md5-checked):

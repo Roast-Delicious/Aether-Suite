@@ -75,18 +75,48 @@ def comp_day(g):
     add = day_layers(g) * outside[..., None]
     return np.clip(day_base + add, 0, 255)
 
+# --- Dec 18 02:31 (user): "the ring itself should be made of glow and
+# should be more transparent. same with the sun, but ... brighter".
+# Take the solid ring out (inpaint the band; buttons on it stay), then draw
+# the ring as light: a soft core on the ring's line, a little bleed inward,
+# and the corona outward, all added (no solid band).
+btn = np.zeros((Hc, Wc), np.float32)   # the buttons' own discs, tighter than keep
+for bx, by, br in ((253, 92, 17.5), (443, 94, 17.5), (240, 275, 17.5)):
+    btn[np.hypot(xx - bx, yy - by) < br] = 1
+btn[:48, 320:378] = 1; btn[330:, :] = 1
+band = ((rpx > ROPX - 9.5) & (rpx < ROPX + 2.5) & (btn < 0.5)).astype(np.uint8)
+nor = cv2.inpaint(base.astype(np.uint8), band, 5, cv2.INPAINT_TELEA).astype(np.float32)
+RC = ROPX - 2.0                       # the ring's middle line
+def ring_light(core, rim_w, corona, cw, ck, kg):
+    d = rpx - RC
+    a = core * np.exp(-(d / rim_w) ** 2)                      # the ring itself, as light
+    a += 0.35 * core * np.exp(-np.clip(-d, 0, None) / 4) * (d < 0)   # a little light inward
+    o = np.clip(d / (cw * PX / TPX), 0, None)
+    tail = corona * np.exp(-ck * o ** 1.3) * (d >= 0)
+    redge = 512 * kg / 1.2821 / TPX
+    w = np.clip((redge - 10 - rpx) / 47, 0, 1)
+    return np.clip(a + tail * w * w * (3 - 2 * w), 0, 1.5)
+vis = 1 - cv2.GaussianBlur(btn, (0, 0), 0.8)                       # buttons above everything
+def night2(a, halo):
+    h = halo * (rpx > RC) * vis
+    img = nor * (1 - h[..., None]) + NAVY * h[..., None]
+    add = (np.array([0.84, 0.91, 1]) * 255)[None, None] * (a * vis)[..., None]
+    return np.clip(img + add, 0, 255)
+def day2(a):
+    add = (np.array([1, 0.69, 0]) * 255)[None, None] * (a * vis)[..., None]
+    return np.clip(nor + add, 0, 255)
+halo = 0.5 * glow(24, 1.0, 0.0, 2.2)
 NIGHT = [
     ('Now', comp_night(glow(18, 2.0, 0.0), 0.55 * glow(13, 1.0, 0.0))),
-    ('N1 Wider, half', comp_night(0.6 * glow(28, 1.8, 0.0, 2.0), 0.55 * glow(18, 1.0, 0.0, 2.0))),
-    ('N2 Moonlight', comp_night(0.35 * glow(10, 2.0, 0.0, 2.2) + 0.36 * glow(46, 1.5, 0.0, 2.2),
-                                0.5 * glow(24, 1.0, 0.0, 2.2))),
-    ('N3 Faint wide', comp_night(0.48 * glow(50, 1.5, 0.0, 2.3), 0.5 * glow(26, 1.0, 0.0, 2.3))),
+    ('M1 Faint', night2(ring_light(0.32, 2.2, 0.20, 46, 1.5, 2.2), halo)),
+    ('M2 Moonlight', night2(ring_light(0.45, 2.4, 0.26, 46, 1.5, 2.2), halo)),
+    ('M3 Brighter', night2(ring_light(0.6, 2.6, 0.32, 46, 1.5, 2.2), halo)),
 ]
 DAY = [
     ('Now', comp_day(glow(22, 3.2, 1.0))),
-    ('D1 Larger', comp_day(0.95 * glow(32, 3.0, 1.0, 2.0, 1.15))),
-    ('D2 Larger, soft rim', comp_day(0.9 * glow(42, 2.8, 1.0, 2.2, 1.3))),
-    ('D3 Largest', comp_day(0.88 * glow(52, 2.8, 1.0, 2.3, 1.4))),
+    ('S1 Soft', day2(ring_light(0.6, 2.6, 0.45, 42, 2.0, 2.2))),
+    ('S2 Sunlight', day2(ring_light(0.78, 2.8, 0.55, 42, 2.0, 2.2))),
+    ('S3 Bright', day2(ring_light(0.95, 3.0, 0.65, 42, 2.0, 2.2))),
 ]
 
 font = ImageFont.truetype(FB, 22)
