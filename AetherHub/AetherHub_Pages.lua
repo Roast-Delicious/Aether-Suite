@@ -1394,12 +1394,12 @@ BUILDERS.Look = function(p)
         AddCheck(p, "Restyle the minimap (needs a reload)",
             function() return db().minimap ~= false end,
             function(v) Run("AETHERSKINS", "minimap " .. (v and "on" or "off")); NeedReload() end, nil, nil, nil,
-            "A thin gold ring with gold chevrons just off it, the sun or moon and the tracking button on the ring, and the zone and clock in a pill underneath.")
+            "A ring of light (a thin gold ring when the glow is off), the sun or moon and the tracking button on the ring, and the zone and clock in a pill underneath.")
         AddCheck(p, "Glow around the minimap",
             function() return db().minimapGlow ~= false end,
             function(v) Run("AETHERSKINS", "glow " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
-            "A soft glow around the map: gold and shimmering like heat by day, silver and slow by night, and warming and cooling at dawn and dusk.")
+            "Makes the ring out of light, with a wide, see-through glow and rays streaming out of it: sunlight yellow and shimmering like heat by day, soft moonlight by night, warming and cooling at dawn and dusk. Off: a thin solid gold ring.")
         -- weather on the minimap (user, Dec 2 08:38)
         AddCheck(p, "Weather on the minimap",
             function() return db().minimapWeather ~= false end,

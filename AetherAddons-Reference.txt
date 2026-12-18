@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 17, 2026 (17:10)
+Last updated: December 18, 2026 (06:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -906,7 +906,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     AetherLedger points you to the turn-in NPC: a waypoint plus
     directions, like a zone suggestion. Click a quest still in
     progress and you get a waypoint to its area on your map (or the
-    zone it's in, when no area is marked).
+    zone it's in, when no area is marked). Picking a quest on the world
+    map (its marker, or its line in the map's quest list) does the
+    same.
   - /ledger tracker lists every quest in your log with its color, zone
     and why it is or isn't on the tracker, and the elite or dungeon tag
     the game gives it.
@@ -1514,7 +1516,10 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /skins debug so it can be added for good.
 
   The minimap:
-  - A thin solid gold ring. Above it at 12, two swords made of fire, one
+  - A ring made of light: a soft line of sunlight yellow by day and
+    moonlight by night, see-through, spilling a little light onto the
+    map's edge. With the glow switched off it's a thin solid gold ring
+    instead. Above it at 12, two swords made of fire, one
     gold and one silver, cross as they point down at the map, with the
     same rising heat as the glow. Behind them sits a navy shield with a
     gold rim, about as tall as the sun button, and soft white smoke
@@ -1522,13 +1527,15 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     The sun or moon button (navy, gold rim) shows the game
     time and opens the calendar; the gold tracking magnifier sits
     across from it.
-  - A soft glow around the map that follows the game's day and night:
-    by day gold, shimmering like heat rising off the ring; by night the
-    ring turns silver, over a soft night-sky shadow, with a slow silver
-    shimmer and a pale band of light drifting round. Dawn (5:00-6:00)
-    warms the silver through rose-gold into gold; dusk (20:30-21:30)
-    cools the gold through amber and violet into silver, and the sun and
-    moon cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
+  - A wide, see-through glow around the map with rays streaming out of
+    the ring, following the game's day and night. By day, sunlight
+    yellow, shimmering like heat rising off the ring, with crisp rays
+    that grow outward, fade, and twinkle. By night, moonlight over a
+    soft night-sky shadow, with a slow shimmer, a pale band of light
+    drifting round, and soft rays. Dawn (5:00-6:00) warms the moonlight
+    through rose into sunlight; dusk (20:30-21:30) cools the sunlight
+    through amber and violet into moonlight, and the sun and moon
+    cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
   - Weather: in rain the ring turns steel blue, drops run down it and
     drip off underneath the minimap; in snow it turns frosty white with
     flakes drifting through the glow; in a sandstorm it turns dusty

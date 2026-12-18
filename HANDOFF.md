@@ -120,6 +120,9 @@ opening the next session. Never with a build.
   the minimap ring is flat (no bevel).
 - Aether gold (1, 0.69, 0) is the ONLY yellow anywhere in the suite,
   except WoW class colors (Rogue's yellow is fine), user Dec 12.
+  One more exception (user Dec 18 06:03, picked "Y3"): the minimap's sun
+  light (ring, corona, rays by day) is sunlight yellow (1, 0.88, 0.48).
+  The sun icon itself stays gold.
   Aether blue (0.3, 0.65, 1), navy panels. Quest markers in the tracker
   are a gold ring on navy, so don't reuse that look for anything that
   isn't a quest (Dec 9: a gold-ring count badge read as "3 quests").
