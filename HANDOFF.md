@@ -155,7 +155,7 @@ non-zero OR prints a line starting with FAIL:
 
     for t in *_test.py; do if ! python3 $t >/tmp/o 2>&1 || grep -q "^FAIL" /tmp/o; then echo FAIL $t; fi; done
 
-Dec 17: 152/152 pass.
+Dec 18: 153/153 pass.
 
 ## Notes between agents
 
@@ -297,74 +297,39 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~17:10, Frames 1.23.2, Hub 1.53.2, Ledger 1.27.17)
+## Where things stand (Dec 18 ~06:45, Skins 1.25.0, Hub 1.54.0, Ledger 1.27.18)
 
-- PROPOSED Dec 18 ~02:35, NOT BUILT (user 02:23: "the moon glow is a bit
-  too intense. The corona should be a bit wider but more transparent,
-  similar to moonlight"; "sun corona should be larger, and just slightly
-  more transparent on the edges"; clip 02-23-54, Stormwind at night).
-  Mock mock/minimap_corona.py -> out_minimap_corona.png (the clip's glow
-  blended back out, options drawn as AetherSkins composites them; the
-  re-drawn "Now" matches the clip within 2.4/255). Night: N1 wider, half
-  (glow 28 at .6), N2 Moonlight (thin rim glow 10 at .35 + wide bloom 46
-  at .36, halo 24), N3 faint wide (50 at .48). Day: D1 32, D2 42 with a
-  softer tail (exp(-k*o^1.3)), D3 52. Wider ones need KG 1.75 -> 2.2-2.3
-  in AetherSkins.lua and gen_minimap_gold.py so the tails fade before the
-  art's edge. My picks N2 + D2. Waiting for the user's picks + go; the
-  user will send a daytime screenshot to check the sun.
-  USER 02:31 on that mock: "moon is still too bright. it appears the ring
-  itself got bright. I'm saying the ring itself should be made of glow
-  and should be more transparent. same with the sun, but the transparency
-  should not be at the same level as the moon, because it should be
-  brighter". Mock redone (same script/png): the solid ring taken out
-  (inpainted; buttons stay), the ring drawn as light, ADD: a soft core on
-  the ring's line, a little bleed inward, the corona outward (exp(-k*o^1.3),
-  width 46 night / 42 day); night keeps the navy halo. Moon M1/M2/M3 core
-  .32/.45/.60, corona .20/.26/.32; sun S1/S2/S3 core .60/.78/.95, corona
-  .45/.55/.65, Aether gold. My picks M2 + S2. In game: the ring texture
-  (ring_white, tinted) hidden or replaced by a glow-ring art in ADD at
-  those alphas; KG 1.75 -> 2.2. Dawn/dusk tint must carry to it.
-  USER 04:30: "I like M2 and S3. Show animated mockups". Made
-  mock/minimap_corona_anim.py -> out_minimap_corona_anim.mp4 (12 s; night:
-  breath, band, slow shimmer; day: flicker + heat, as AetherSkins moves
-  them). Waiting for a go. (The anim's day tile still shows the moon icon.)
-  USER 04:35: "I like both but the corona should emanate from the center
-  out, like rays of the sun/moon. Also, very slightly brighter on the moon
-  glow". Anim redone: moon core .45 -> .50; the corona is half steady
-  (moon .14, sun .33) and half rays: 3 staggered layers of soft rays (a
-  sunburst art in game), each growing outward from the ring (length x0.5
-  -> x1.5) while fading in and out (sin^1.5), each cycle turned a new
-  way; moon cycle 6 s at .34, sun 4 s at .75. In game: ray layers are
-  textures resized each frame (SetSize) with SetRotation per cycle.
-  USER 05:04: "slightly shorter rays": length now x0.4 -> x1.15 of the
-  corona width (was x0.5 -> x1.5), about a quarter shorter.
-  USER 05:05: "make the shade of the sun more gold" + "softer rays on the
-  moon". Sun: the heat's pale HOT layer (1,.86,.55) is gold now, and the
-  sun's added light is capped at Aether gold (so it never adds up to
-  yellow-white; in game: lower alphas / keep the sum under 1). Moon rays:
-  broader, gentler pattern (no streaks finer than 18 per turn, edge
-  exponent 1.3 vs 2.2), strength .34 -> .26.
-  USER 05:49: "I like the moon" (moon FINAL as in the anim: core .50,
-  soft rays .26). "For the sun, try a lighter yellow instead? give me a
-  few options ... can the sun rays shimmer". mock/minimap_sun_colors.py ->
-  out_minimap_sun_colors.mp4/.png: Y1 bright gold (1,.76,.12), Y2 light
-  gold (1,.82,.32), Y3 sunlight yellow (1,.88,.48), Y4 pale yellow
-  (1,.93,.62); rays shimmer (the rising heat noise through them + each
-  ray twinkling: sin(23a+7t)*sin(9a-4.3t)). Flagged to the user: Y3/Y4
-  are outside the "Aether gold is the only yellow" rule; if picked, write
-  the exception into the Look rules.
-- READY, NOT BUILT Dec 18 ~04:45: branch claude/map-quest-directions
-  (user 04:30, clip 04-28-20: "selecting the quest in the world map
-  should have the same effect as selecting it in the tracker
-  (directions)"; the map pick moved the follow glow but directions stayed
-  on the old quest). AetherLedger_FollowQuest(qid) = the tracker icon's
-  old click (ready -> GoToTurnIn, else GoToQuest), once per pick (0.5 s);
-  the tracker click calls it, and a hooksecurefunc on
-  C_SuperTrack.SetSuperTrackedQuestID calls it while WorldMapFrame is
-  shown (the game's own auto-follow on accept happens with the map shut).
-  New tools/ledger_map_pick_test.py; 153/153. Needs a Ledger version bump
-  at release. UNVERIFIED IN GAME: that Forever's map pins and map quest
-  list go through C_SuperTrack.SetSuperTrackedQuestID from Lua.
+- RELEASED Dec 18 ~06:45 as Skins 1.25.0 / Hub 1.54.0 / Ledger 1.27.18
+  (user 06:03 "I like Y3. Go ahead with the changes"; branches
+  claude/minimap-corona and claude/map-quest-directions merged, stale;
+  installed, 17 files md5-checked; NEW ART FILES -> full game restart).
+  MINIMAP CORONA (user 02:23-06:03; mocks mock/minimap_corona.py,
+  minimap_corona_anim.py, minimap_sun_colors.py; check of the built art
+  mock/minimap_corona_ingame.py): the ring is light while the glow is on
+  (ring.lit = mm_ring_light, ADD, vertex alpha RING_LIGHT day .7 / night
+  .5, ring.plain alpha 0); glow off = the old solid ring_white + plain.
+  Sun light = SUN_LIGHT (1,.88,.48) for ring, corona, heat, rays (user's
+  exception to the gold rule, in Look rules); the sun icon stays gold.
+  Twilight paths end at "day" (TW_COLORS metatable: SUN_LIGHT with the
+  glow on, GOLD off). KG 1.75 -> 2.2. Corona arts regenerated
+  (tools/gen_minimap_gold.py corona(cw, ck): day 42/2.0, night 46/1.5)
+  at low alphas (day .35*flicker, heat .154/.102; night .095*breath,
+  band .076, cool .063/.038). Rays: AetherSkins_Rays, 3 layers growing
+  1 -> 1.19 (RAY_GROW) while fading in/out (sin^1.5), each cycle turned
+  by 2.4 rad, seen through mask mm_ring_outside; sun mm_rays every 4 s at
+  .5, each layer a pair .07 rad apart trading light (shimmer) + flicker;
+  moon mm_rays_soft every 6 s at .26. The day core was .95 in the mock;
+  .7 in game because ADD can't cap and near 1 it washed out to white.
+  MAP PICK (user 04:30, clip 04-28-20): AetherLedger_FollowQuest(qid)
+  (ready -> GoToTurnIn, else GoToQuest; once per pick within 0.5 s),
+  called by the tracker icon click and by a hooksecurefunc on
+  C_SuperTrack.SetSuperTrackedQuestID while WorldMapFrame is shown.
+  Tests: skins_minimap_test (mask stubs added: the test had none, so the
+  heat layers were never made in it), new ledger_map_pick_test; 153/153.
+  UNVERIFIED IN GAME: masks + SetRotation + SetSize every frame on the
+  ray textures; the look at real size on bright ground (sun may need its
+  levels nudged); Forever's map pins/quest list going through
+  C_SuperTrack.SetSuperTrackedQuestID from Lua.
 - RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
   think it looks great" on 1.23.1, then 17:06 "go"; branch
   claude/smoke-leave-end merged, stale; installed, md5-checked):
@@ -6726,3 +6691,4 @@ changes).
 - Ledger 1.27.17 (Dec 17 ~15:10, Claude, user "yep"): plans ranked by levels an hour include hand-ins/in-progress again (1.27.16's picks filter reverted); a picked plan holds on them until you've been there (planArrived), then the Dec 10 run-out rule. 152/152. Installed.
 - Frames 1.23.1, Hub 1.53.1 (Dec 17 ~16:50, Claude, user "yep"): channel sweep capped at .35 s (SM.chanSweep); soft upTo/sweep/channel-tear masks (no vertical lines); leavings run past the far end; mist in small gappy billows, halves cross-faded, no core. 152/152. Installed.
 - Frames 1.23.2, Hub 1.53.2 (Dec 17 ~17:10, Claude, user "go"): a channel's leavings stay in the bar under sweepM (no speckled block past its end); cast_mask_leave(m) starts from 0 at the edge. 152/152. Installed.
+- Skins 1.25.0, Hub 1.54.0, Ledger 1.27.18 (Dec 18 ~06:45, Claude, user "Go ahead with the changes"): minimap ring made of light with a wide see-through corona and rays (soft moonlight; shimmering sunlight yellow, the gold rule's one exception); picking a quest on the world map gives directions like the tracker. 153/153. Installed (new art: restart the game).
