@@ -325,6 +325,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mock/minimap_corona_anim.py -> out_minimap_corona_anim.mp4 (12 s; night:
   breath, band, slow shimmer; day: flicker + heat, as AetherSkins moves
   them). Waiting for a go. (The anim's day tile still shows the moon icon.)
+  USER 04:35: "I like both but the corona should emanate from the center
+  out, like rays of the sun/moon. Also, very slightly brighter on the moon
+  glow". Anim redone: moon core .45 -> .50; the corona is half steady
+  (moon .14, sun .33) and half rays: 3 staggered layers of soft rays (a
+  sunburst art in game), each growing outward from the ring (length x0.5
+  -> x1.5) while fading in and out (sin^1.5), each cycle turned a new
+  way; moon cycle 6 s at .34, sun 4 s at .75. In game: ray layers are
+  textures resized each frame (SetSize) with SetRotation per cycle.
 - READY, NOT BUILT Dec 18 ~04:45: branch claude/map-quest-directions
   (user 04:30, clip 04-28-20: "selecting the quest in the world map
   should have the same effect as selecting it in the tracker

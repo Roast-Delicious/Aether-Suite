@@ -13,8 +13,34 @@ code = code[:code.index('NIGHT = [')]
 sys.argv = ['x', SRC, '/dev/null']
 exec(code)
 
-M2 = ring_light(0.45, 2.4, 0.26, 46, 1.5, 2.2)
-S3 = ring_light(0.95, 3.0, 0.65, 42, 2.0, 2.2)
+# Dec 18 04:35 (user): "the corona should emanate from the center out, like
+# rays of the sun/moon. Also, very slightly brighter on the moon glow".
+# The ring core stays; the corona is half a steady glow and half rays:
+# three layers of soft rays (a sunburst texture in game), each growing
+# outward from the ring and fading, staggered, each turned a new way.
+M2 = ring_light(0.50, 2.4, 0.14, 46, 1.5, 2.2)      # core +10%, steady corona half
+S3 = ring_light(0.95, 3.0, 0.33, 42, 2.0, 2.2)
+ang = np.arctan2(-(yy - CY), xx - CX)
+def ray_pattern(seed):
+    rng = np.random.default_rng(seed)
+    v = np.zeros_like(ang)
+    for k in range(5, 40):
+        v += rng.standard_normal() / k ** 0.6 * np.cos(k * ang + rng.uniform(0, 6.283))
+    v = (v - v.mean()) / v.std()
+    return np.clip(0.5 + 0.45 * v, 0, 1) ** 2.2
+RAYS = [ray_pattern(s) for s in range(12)]
+d_out = np.clip(rpx - RC, 0, None)
+edge = np.clip((512 * 2.2 / 1.2821 / TPX - 10 - rpx) / 47, 0, 1); edge = edge * edge * (3 - 2 * edge)
+def rays(t, period, strength, cw, ck):
+    out = np.zeros_like(rpx)
+    for i in range(3):
+        u = t / period + i / 3
+        cyc, p = int(u), u % 1
+        pat = RAYS[(cyc * 3 + i) % len(RAYS)]
+        L = cw * PX / TPX * (0.5 + 1.0 * p)              # the rays grow outward
+        a = math.sin(math.pi * p) ** 1.5                 # in, then fade away
+        out += a * pat * np.exp(-ck * (d_out / L) ** 1.3)
+    return strength * out * (rpx > RC) * edge
 HALO = 0.5 * glow(24, 1.0, 0.0, 2.2) * (rpx > RC) * vis
 noise = np.asarray(Image.open(R + 'AetherHub/Media/mm_heat.tga'))[..., 3].astype(np.float32) / 255
 NM = noise.mean()
@@ -40,13 +66,13 @@ def night(t):
     col = ((0.75 * breath) * COLDv[None, None] + (0.6 * breath * band)[..., None] * WHITE
            + (0.5 * n1)[..., None] * WHITE + (0.3 * n2)[..., None] * COLDv) / NIGHT_MEAN
     img = nor * (1 - HALO[..., None]) + NAVY * HALO[..., None]
-    return np.clip(img + 255 * col * (M2 * vis)[..., None], 0, 255)
+    return np.clip(img + 255 * col * ((M2 + rays(t, 6.0, 0.34, 46, 1.5)) * vis)[..., None], 0, 255)
 
 def day(t):
     fl = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
     n1 = heat(0, 3, t * 0.16); n2 = heat(0.37, 5, t * 0.29)
     col = (fl * GOLD[None, None] + (0.55 * n1)[..., None] * HOTv + (0.35 * n2)[..., None] * GOLD) / DAY_MEAN
-    return np.clip(nor + 255 * col * (S3 * vis)[..., None], 0, 255)
+    return np.clip(nor + 255 * col * ((S3 + rays(t, 4.0, 0.75, 42, 2.0)) * vis)[..., None], 0, 255)
 
 FPS, SECS = 24, 12
 W, H = 370 * 2 + 6, 330 * 2 + 6
