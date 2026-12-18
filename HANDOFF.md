@@ -341,6 +341,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   yellow-white; in game: lower alphas / keep the sum under 1). Moon rays:
   broader, gentler pattern (no streaks finer than 18 per turn, edge
   exponent 1.3 vs 2.2), strength .34 -> .26.
+  USER 05:49: "I like the moon" (moon FINAL as in the anim: core .50,
+  soft rays .26). "For the sun, try a lighter yellow instead? give me a
+  few options ... can the sun rays shimmer". mock/minimap_sun_colors.py ->
+  out_minimap_sun_colors.mp4/.png: Y1 bright gold (1,.76,.12), Y2 light
+  gold (1,.82,.32), Y3 sunlight yellow (1,.88,.48), Y4 pale yellow
+  (1,.93,.62); rays shimmer (the rising heat noise through them + each
+  ray twinkling: sin(23a+7t)*sin(9a-4.3t)). Flagged to the user: Y3/Y4
+  are outside the "Aether gold is the only yellow" rule; if picked, write
+  the exception into the Look rules.
 - READY, NOT BUILT Dec 18 ~04:45: branch claude/map-quest-directions
   (user 04:30, clip 04-28-20: "selecting the quest in the world map
   should have the same effect as selecting it in the tracker
