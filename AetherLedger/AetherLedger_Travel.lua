@@ -1468,6 +1468,34 @@ function AetherLedger_Travel.Close()
     AetherLedger_Travel.Stop()
 end
 
+-- You took a waypoint off the map yourself (AetherCoords: right-click,
+-- /way remove, /way clear; wp nil = all). User Dec 18 06:33: "Termination
+-- of any waypoint should terminate directions". The destination's star:
+-- the directions end, like closing them. The current step's star (exit,
+-- flight master, dock): the directions end, the destination's star stays
+-- (click it for directions again). A star of yours they don't lead to:
+-- nothing changes.
+function AetherLedger_Travel.WaypointRemoved(wp)
+    if not trip or trip.doneAt then return false end
+    local d = trip.dest
+    local function Near(w)
+        return w and d and w.map == d.map and math.abs((w.x or -1) - (d.x or -2)) < 0.002
+            and math.abs((w.y or -1) - (d.y or -2)) < 0.002
+    end
+    if wp == nil or Near(wp) then
+        print(PREFIX .. "waypoint removed: directions stopped.")
+        AetherLedger_Travel.Close()
+        return true
+    end
+    if stepWp and wp == stepWp then
+        stepWp = nil                    -- already off the map
+        print(PREFIX .. "waypoint removed: directions stopped.")
+        AetherLedger_Travel.Stop()
+        return true
+    end
+    return false
+end
+
 -- ==========================================
 -- ARRIVAL FLASH
 -- ==========================================

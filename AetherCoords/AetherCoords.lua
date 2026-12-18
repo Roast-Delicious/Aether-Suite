@@ -388,6 +388,18 @@ local function RemoveWaypoint(wp, quiet)
     end
 end
 
+-- You took a waypoint off yourself (right-click, /way remove, /way clear):
+-- if AetherLedger's directions lead there, they end too (user Dec 18 06:33:
+-- "Termination of any waypoint should terminate directions"). nil = all of
+-- them. Not when you arrive (that's AetherLedger's own arrival) or when an
+-- addon moves its own.
+local function UserRemoved(wp)
+    if AetherLedger_Travel and AetherLedger_Travel.WaypointRemoved then
+        pcall(AetherLedger_Travel.WaypointRemoved, wp)
+    end
+end
+AetherCoords_UserRemoved = UserRemoved      -- for tests
+
 -- Markers (waypoints and route hubs) are faded so town and NPC icons show
 -- through them, and go solid when you point at one, with its tooltip (user,
 -- Dec 1 04:41, mockup mock/route_markers_fade.py; this replaces the Dec 1
@@ -464,7 +476,9 @@ local function MakeWaypointPin(parent, size)
     end
     pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     pin:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then RemoveWaypoint(self.wp)
+        if button == "RightButton" then
+            local wp = self.wp
+            RemoveWaypoint(wp); UserRemoved(wp)
         else WaypointDirections(self.wp) end
     end)
     pin:SetScript("OnEnter", function(self) self.hover = true; self:SetAlpha(HOVER_ALPHA); PinTooltip(self) end)
@@ -1228,10 +1242,11 @@ SlashCmdList.AETHERWAY = function(input)
     elseif lower == "clear" then
         wipe(list); waypointsDirty = true
         Print("All waypoints removed.")
+        UserRemoved(nil)
         return
     elseif lower:match("^remove %d+$") then
         local wp = list[tonumber(lower:match("%d+"))]
-        if wp then RemoveWaypoint(wp) else Print("No waypoint with that number. /way list shows them.") end
+        if wp then RemoveWaypoint(wp); UserRemoved(wp) else Print("No waypoint with that number. /way list shows them.") end
         return
     end
     -- [zone] x y [note]
