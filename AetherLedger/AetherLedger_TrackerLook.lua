@@ -501,13 +501,9 @@ local function StyleIcon(block)
         button:HookScript("OnLeave", function(self) if GameTooltip and GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
         button:HookScript("OnClick", function(self)
             local qid = self.questID or (self.GetQuestID and self:GetQuestID())
-            local Q = C_QuestLog
-            local ready = qid and Q and ((Q.ReadyForTurnIn and Q.ReadyForTurnIn(qid)) or (Q.IsComplete and Q.IsComplete(qid)))
-            if ready then
-                if AetherLedger_GoToTurnIn then pcall(AetherLedger_GoToTurnIn, qid) end
-            elseif qid and AetherLedger_GoToQuest then
-                pcall(AetherLedger_GoToQuest, qid)          -- unfinished: to the quest's area (Nov 27)
-            end
+            -- ready: to its turn-in; unfinished: to its area (Nov 27). The
+            -- world map's picks go the same way (AetherLedger_FollowQuest).
+            if qid and AetherLedger_FollowQuest then pcall(AetherLedger_FollowQuest, qid) end
         end)
     end
     if not o then

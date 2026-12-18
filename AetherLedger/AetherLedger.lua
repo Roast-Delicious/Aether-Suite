@@ -1432,6 +1432,38 @@ function AetherLedger_GoToTurnIn(qid)
     return true
 end
 
+-- Picking a quest does the same wherever you pick it (user Dec 18 04:30:
+-- "selecting the quest in the world map should have the same effect as
+-- selecting it in the tracker (directions)"): ready to hand in, directions
+-- to the turn-in; otherwise to the quest's area. Once per pick: the
+-- tracker's click and the follow hook below can both fire for one click.
+local lastPick = {}
+function AetherLedger_FollowQuest(qid)
+    qid = tonumber(qid)
+    if not qid or qid <= 0 then return false end
+    local now = GetTime and GetTime() or 0
+    if lastPick.id == qid and now - (lastPick.t or -9) < 0.5 then return false end
+    lastPick.id, lastPick.t = qid, now
+    local Q = C_QuestLog
+    local ready = Q and ((Q.ReadyForTurnIn and Q.ReadyForTurnIn(qid)) or (Q.IsComplete and Q.IsComplete(qid)))
+    if ready then return AetherLedger_GoToTurnIn(qid) end
+    return AetherLedger_GoToQuest(qid)
+end
+-- The world map (its pins and its quest list) makes the quest you pick the
+-- one you follow. Follow that too, but only while the map is open: the
+-- game also picks a quest to follow on its own (when you accept one), and
+-- that mustn't start directions.
+local function MapPick(qid)
+    local map = _G.WorldMapFrame
+    if not (map and map.IsShown and map:IsShown()) then return end
+    if type(qid) ~= "number" or (issecretvalue and issecretvalue(qid)) then return end
+    pcall(AetherLedger_FollowQuest, qid)
+end
+AetherLedger_MapPick = MapPick     -- for tests
+if hooksecurefunc and C_SuperTrack and C_SuperTrack.SetSuperTrackedQuestID then
+    pcall(hooksecurefunc, C_SuperTrack, "SetSuperTrackedQuestID", MapPick)
+end
+
 -- Ledger's windows remember where you drag them (top-left corner, per window).
 function AetherLedger_SavePos(frame, key)
     local db = Settings()
