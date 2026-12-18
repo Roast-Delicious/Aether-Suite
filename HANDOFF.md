@@ -296,6 +296,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 17 ~17:10, Frames 1.23.2, Hub 1.53.2, Ledger 1.27.17)
 
+- PROPOSED Dec 18 ~02:35, NOT BUILT (user 02:23: "the moon glow is a bit
+  too intense. The corona should be a bit wider but more transparent,
+  similar to moonlight"; "sun corona should be larger, and just slightly
+  more transparent on the edges"; clip 02-23-54, Stormwind at night).
+  Mock mock/minimap_corona.py -> out_minimap_corona.png (the clip's glow
+  blended back out, options drawn as AetherSkins composites them; the
+  re-drawn "Now" matches the clip within 2.4/255). Night: N1 wider, half
+  (glow 28 at .6), N2 Moonlight (thin rim glow 10 at .35 + wide bloom 46
+  at .36, halo 24), N3 faint wide (50 at .48). Day: D1 32, D2 42 with a
+  softer tail (exp(-k*o^1.3)), D3 52. Wider ones need KG 1.75 -> 2.2-2.3
+  in AetherSkins.lua and gen_minimap_gold.py so the tails fade before the
+  art's edge. My picks N2 + D2. Waiting for the user's picks + go; the
+  user will send a daytime screenshot to check the sun.
 - RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
   think it looks great" on 1.23.1, then 17:06 "go"; branch
   claude/smoke-leave-end merged, stale; installed, md5-checked):
