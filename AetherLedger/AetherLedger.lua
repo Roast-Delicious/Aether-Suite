@@ -1262,6 +1262,11 @@ local function PlanObjective(qid)
     local p = AetherLedger_Plan and AetherLedger_Plan[qid]
     if p and p[2] and p[2] ~= 0 then return p[2], p[3] / 100, p[4] / 100 end
 end
+-- Where our data (QuestieDB, Forever) says a quest is handed in.
+local function PlanTurnIn(qid)
+    local p = AetherLedger_Plan and AetherLedger_Plan[qid]
+    if p and p[5] and p[5] ~= 0 and p[6] and p[7] then return p[5], p[6] / 100, p[7] / 100 end
+end
 -- Objectives in different places (AetherLedger_ObjectiveSpots): the spot of
 -- one you haven't finished, once you've finished another (Ledger 1.27.2, user
 -- Dec 14: with the Moldy Tome done in Hillsbrad, Tome of the Cabal's
@@ -1325,6 +1330,15 @@ local function TurnInSpot(qid, homeFirst)
         local info = here and C_Map.GetMapInfo(here)
         here = info and info.parentMapID
         if not here or (info.mapType and info.mapType <= 2) then break end
+    end
+    if not homeFirst then
+        -- the game gave no spot (user Dec 18 07:27, clip 07-27-01, in
+        -- Menethil: "no exact turn-in spot known" for In Search of the
+        -- Excavation Team, Ormer's Revenge and Reclaiming Goods, though our
+        -- data has all three, matching classicdb, wowclassicdb, Warcraft
+        -- Wiki and outof.games' Forever database): our own turn-in spot
+        local m, x, y = PlanTurnIn(qid)
+        if m then return m, x, y end
     end
     if homeFirst then
         -- not on your map: our own objective spot beats the game's quest
