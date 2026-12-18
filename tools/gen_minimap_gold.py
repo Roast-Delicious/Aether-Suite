@@ -48,7 +48,7 @@ write('ring_white', ringW)
 # round the halo on dark ground): the glow art spans KG = 1.75 map radii, not
 # the ring's K, so the tails have room to fade right out before the edge.
 M = 512
-K_RING, KG = 1.2821, 1.75
+K_RING, KG = 1.2821, 2.2     # Dec 18: 1.75 -> 2.2, room for the wider corona and its rays
 y, x = np.mgrid[0:M, 0:M] + 0.5
 r = np.hypot(x - M / 2, y - M / 2) * (1024 / M) * (KG / K_RING)   # in ring texels
 R_EDGE = 512 * KG / K_RING
@@ -60,15 +60,51 @@ def glow(width_px, k, top):
     w = np.clip((R_EDGE - 30 - r) / 140, 0, 1); a = a * w * w * (3 - 2 * w)   # a long, smooth fade to nothing well before the edge
     a *= (1 - top) + top * (0.75 + 0.35 * up) / 1.1
     return a
-write('mm_glow_day', white(glow(22, 3.2, 1.0)))
-# night (Dec 1 20:12): wider and softer than before (falloff ~9 px, was ~4),
-# and a soft navy "night sky" halo under it (tinted navy, normal blend in
-# game) so the silver has something dark to shine against on bright ground
-write('mm_glow_night', white(glow(18, 2.0, 0.0)))
-write('mm_night_halo', white(0.55 * glow(13, 1.0, 0.0)))
+# Dec 18 (user 02:23-05:49, mocks mock/minimap_corona*.py, picked M2 + S3,
+# then Y3 sunlight yellow; "go" 06:03): the ring is made of light (no solid
+# band while the glow is on), with a wide, see-through corona; rays stream
+# outward from it. Sizes in the mock's units (its clip: 2.964 ring texels a
+# pixel), converted to ring texels here.
+MPX = 2.964                      # ring texels per mock pixel
+RC = 409.5                       # the ring's middle line (RI..RO), ring texels
+def corona(cw, ck):
+    d = (r - RC) / MPX           # mock pixels outside the ring's line
+    o = np.clip(d / (cw * PX / MPX), 0, None)
+    a = np.where(d >= 0, np.exp(-ck * o ** 1.3), 0.0)
+    w = np.clip((R_EDGE - 30 - r) / 140, 0, 1); return a * w * w * (3 - 2 * w)
+write('mm_glow_day', white(corona(42, 2.0)))       # sun: the steady half of the corona
+write('mm_glow_night', white(corona(46, 1.5)))     # moon
+write('mm_night_halo', white(0.5 * glow(24, 1.0, 0.0) * (r >= RC)))
 ang = np.arctan2(-(y - M / 2), x - M / 2)
 band = (np.cos(ang) * 0.5 + 0.5) ** 3                    # bright on the right, fading round
-write('mm_night_band', white(glow(18, 2.0, 0.0) * band))
+write('mm_night_band', white(corona(46, 1.5) * band))
+# the mask the rays are seen through: only outside the ring's line
+dd = (r - RC) / MPX
+write('mm_ring_outside', white(np.clip(dd / 2.0, 0, 1) ** 1.0 * (r < R_EDGE - 4)))
+
+# rays (glow-sized art; the game scales each layer 1.0 -> 1.19 as it fades
+# in and out, so the rays grow outward from the ring): soft streaks round the
+# ring, full brightness inside the ring's line (hidden by mm_ring_outside),
+# fading out over L mock pixels past it.
+def rays(kmax, sharp, L, ck, seed):
+    g = np.random.default_rng(seed)
+    v = np.zeros_like(ang)
+    for k in range(5, kmax):
+        v += g.standard_normal() / k ** 0.6 * np.cos(k * ang + g.uniform(0, 6.283))
+    v = (v - v.mean()) / v.std()
+    pat = np.clip(0.5 + 0.45 * v, 0, 1) ** sharp
+    o = np.clip(dd, 0, None) / L
+    w = np.clip((R_EDGE - 30 - r) / 140, 0, 1)
+    return pat * np.exp(-ck * o ** 1.3) * w * w * (3 - 2 * w)
+write('mm_rays', white(rays(40, 2.2, 42 * PX / MPX * 0.4, 2.0, 5)))        # sun: crisp
+write('mm_rays_soft', white(rays(18, 1.3, 46 * PX / MPX * 0.4, 1.5, 6)))   # moon: soft
+
+# the ring itself as light (ring-sized art, 1:1 ring texels): a soft core on
+# its line and a little light spilling inward over the map's edge
+yr, xr = np.mgrid[0:1024, 0:1024] + 0.5
+d1 = (np.hypot(xr - 512, yr - 512) - RC) / MPX
+core = np.exp(-(d1 / 2.7) ** 2) + 0.35 * np.exp(-np.clip(-d1, 0, None) / 4) * (d1 < 0)
+write('mm_ring_light', white(np.clip(core, 0, 1) * (d1 > -40)))
 
 # --- heat noise: tileable (made periodic in frequency space)
 T = 256

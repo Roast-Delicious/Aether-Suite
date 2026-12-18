@@ -15,6 +15,9 @@ local function new(kind, name)
 end
 NEW = new
 function M.CreateTexture(s, n, layer, tmpl, sub) local t = new("Texture"); t.parent = s; t.layer = layer; t.sub = sub; s.regs[#s.regs+1] = t; return t end
+-- Dec 18: mask textures (the heat and the rays are seen through them in game)
+function M.CreateMaskTexture(s) local t = new("MaskTexture"); t.parent = s; return t end
+function M.AddMaskTexture(s, m) s.masks = s.masks or {}; s.masks[#s.masks+1] = m end
 function M.CreateFontString(s) local t = new("FontString"); t.parent = s; s.regs[#s.regs+1] = t; return t end
 function M.GetObjectType(s) return s.kind end
 function M.GetRegions(s) return unpack(s.regs) end
@@ -149,7 +152,8 @@ def near(a, b, e=0.02): return abs(a - b) <= e
 expect("no errors at login", L.eval('OUT'), "")
 expect("Blizzard ring hidden", (L.eval('MinimapCompassTexture.alpha'), L.eval('MinimapBackdrop.regs[1].alpha')), (0, 0))
 expect("ring made, 2K wide", near(L.eval('AetherSkinsMinimapRing.w'), 2 * 1.2821 * 70, 0.1), True)
-expect("ring texture (day): the white ring tinted gold", (L.eval('AetherSkinsMinimapRing.lit.texture'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), ("Interface\\AddOns\\AetherHub\\Media\\ring_white", [1, 0.69, 0]))
+# Dec 18: with the glow on the ring is light (mm_ring_light, added), sunlight yellow by day
+expect("ring (day): a ring of light, sunlight yellow, .7", (L.eval('AetherSkinsMinimapRing.lit.texture'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())]), ("Interface\\AddOns\\AetherHub\\Media\\mm_ring_light", [1, 0.88, 0.48, 0.7]))
 expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
 # Dec 1 21:34: the swords crossed (B): both squares on one spot, 0.3987 R, centered 1.188 R above
@@ -234,7 +238,7 @@ L.execute('DAY = false; TIMERS[1]()')
 upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip and x ~= AetherSkinsTwilight and x ~= AetherSkinsWeather then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
-expect("fading out: still day (gold) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.69, 0.5))
+expect("fading out: still day (sunlight) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.88, 0.5))
 L.execute('FADER.scripts.OnUpdate(FADER, 0.6)')
 expect("swapped to night: silver ring, moon", ([round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], L.eval('AetherSkinsDayNight.icon.texture')[-8:]), ([0.81, 0.86, 0.94], "ico_moon"))
 L.execute('FADER.scripts.OnUpdate(FADER, 1.0)')
@@ -247,12 +251,12 @@ L.execute('GAME = {20, 45}; ' + TW)       # dusk, halfway through: amber -> viol
 k = L.eval('(AetherSkins_Twilight())'); f = L.eval('select(2, AetherSkins_Twilight())')
 expect("20:45 is dusk, a quarter through", (k, round(f, 2)), ("dusk", 0.25))
 expect("dusk: day and night looks both showing, weighted", (L.eval(GL + '.day.shown'), L.eval(GL + '.night.shown'), round(L.eval(GL + '.sunW'), 2)), (True, True, 0.75))
-expect("dusk: ring tinted on the gold-amber-violet-silver path (nearly amber)", [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], [1, 0.53, 0.1])
+expect("dusk: ring tinted on the sunlight-amber-violet-silver path (nearly amber)", [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], [1, 0.56, 0.18])
 expect("dusk: sun and moon both on the button", (round(L.eval('AetherSkinsDayNight.icon.alpha'), 2), round(L.eval('AetherSkinsDayNight.alt.alpha'), 2), L.eval('AetherSkinsDayNight.alt.shown')), (0.75, 0.25, True))
 L.execute('GAME = {5, 0}; ' + TW)
 expect("5:00: dawn starts at silver, all night", (L.eval('(AetherSkins_Twilight())'), round(L.eval(GL + '.sunW'), 2), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), ("dawn", 0, [0.81, 0.86, 0.94]))
 L.execute('GAME = {6, 0}; DAY = true; ' + TW)
-expect("6:00: plain day again (no blend, alt icon hidden, gold ring)", (L.eval('(AetherSkins_Twilight())'), L.eval(GL + '.sunW'), L.eval('AetherSkinsDayNight.alt.shown'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), (None, None, False, [1, 0.69, 0]))
+expect("6:00: plain day again (no blend, alt icon hidden, sunlight ring)", (L.eval('(AetherSkins_Twilight())'), L.eval(GL + '.sunW'), L.eval('AetherSkinsDayNight.alt.shown'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), (None, None, False, [1, 0.88, 0.48]))
 L.execute('GAME = {12, 0}; DAY = false; TIMERS[1](); FADER.scripts.OnUpdate(FADER, 3)')
 # Dec 2 08:38: weather. Rain 0.92 at night: the silver leans steel blue, drops, a cloud badge
 def mixc(a, b, m): return [round(a[i] + (b[i] - a[i]) * m, 2) for i in range(3)]
@@ -313,17 +317,33 @@ expect("night: deep navy halo shown, normal blend, under the glow", (L.eval(G + 
 L.execute('AetherSkins_GlowState(true)')
 expect("day: no halo", L.eval(G + '.halo.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
+# Dec 18: rays stream out of the ring: 3 sun layers (pairs, shimmering), 3 soft moon layers,
+# all seen through the outside-the-ring mask, growing as they fade in and out
+expect("rays made: 3 sun pairs, 3 moon", (L.eval('#' + G + '.dayRays'), L.eval('#' + G + '.nightRays'),
+       L.eval(G + '.dayRays[1].b.texture').split('\\')[-1], L.eval(G + '.nightRays[1].a.texture').split('\\')[-1]),
+       (3, 3, "mm_rays", "mm_rays_soft"))
+L.execute('AetherSkins_GlowState(false)')
+expect("night: moon rays shown, sun rays hidden", (L.eval(G + '.nightRays[2].a.shown'), L.eval(G + '.dayRays[2].a.shown')), (True, False))
+L.execute(G + '.scripts.OnUpdate(' + G + ', 1.5)')
+W = L.eval(G + '.w')
+sizes = [L.eval(G + '.nightRays[%d].a.w' % i) / W for i in (1, 2, 3)]
+expect("moon rays: each layer grown 1..1.19, staggered", all(1 - 1e-9 <= x <= 1.19 + 1e-9 for x in sizes) and len(set(round(x, 3) for x in sizes)) == 3, True)
+expect("moon rays: soft, at most .26", max(L.eval(G + '.nightRays[%d].a.alpha' % i) for i in (1, 2, 3)) <= 0.26 + 1e-9, True)
+L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
+expect("day: sun rays shown, the pair trading light", (L.eval(G + '.dayRays[1].a.shown'), L.eval(G + '.dayRays[1].a.rot') != L.eval(G + '.dayRays[1].b.rot')), (True, True))
 L.execute('AetherSkins_MinimapGlow(false)')
 expect("/skins glow off: hidden, saved", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (False, False))
+expect("glow off: the solid ring again (ring_white, plain ring under it)", (L.eval('AetherSkinsMinimapRing.lit.texture').split('\\')[-1], L.eval('AetherSkinsMinimapRing.plain.alpha')), ("ring_white", 1))
 L.execute('AetherSkins_MinimapGlow(true)')
 expect("back on (nil = on)", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (True, None))
+expect("glow on: the ring is light, no solid ring under it", (L.eval('AetherSkinsMinimapRing.lit.texture').split('\\')[-1], L.eval('AetherSkinsMinimapRing.plain.alpha')), ("mm_ring_light", 0))
 
 # Dec 3 (user video 02:32: the halo blinked out for a frame every 2 s): the glow,
 # the weather and the ring each have their own level, none tied with the minimap
 lv = L.eval('Minimap.level')
 expect("glow above the map, ring above the glow", (L.eval(G + '.level') - lv, L.eval('AetherSkinsMinimapRing.level') - lv), (1, 3))
 # its art spans 1.75 map radii, so its tails fade out before the edge
-expect("glow art spans 1.75 radii", round(L.eval(G + '.w') / L.eval('Minimap.w'), 2), 1.75)
+expect("glow art spans 2.2 radii (Dec 18: room for the corona)", round(L.eval(G + '.w') / L.eval('Minimap.w'), 2), 2.2)
 # the once-a-second check leaves the ring and glow alone unless something changed
 L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight(); AetherSkinsMinimapRing.lit.vc = nil; ' + G + '.night.vc = nil; AetherSkins_UpdateTwilight()')
 expect("nothing changed: nothing re-applied", (L.eval('AetherSkinsMinimapRing.lit.vc'), L.eval(G + '.night.vc')), (None, None))

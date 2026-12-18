@@ -1,8 +1,10 @@
 -- ==========================================
 -- AetherSkins: Blizzard's windows in the Aether look
 -- First part: the minimap.
---  * Blizzard's ring art is hidden; a thin solid Aether-gold ring takes its
---    place (user, Dec 1 07:08, mockup mock/minimap_glow.py "C"). No
+--  * Blizzard's ring art is hidden; a ring of light takes its place (Dec 18,
+--    mocks mock/minimap_corona*.py): sunlight yellow by day, moonlight by
+--    night, with rays streaming out of it. With the glow off, a thin solid
+--    Aether-gold ring instead (Dec 1 07:08, mock/minimap_glow.py "C"). No
 --    chevrons (Dec 1 18:29). At 12, two swords made of fire, one gold and
 --    one silver, crossed and pointing down at the ring, with the same rising
 --    heat as the glow (user, Dec 1 16:17-21:34, mockups mock/flame_sword*.py
@@ -31,7 +33,7 @@ local MOON  = { 0.88, 0.91, 0.96 }
 local SILVER_RING = { 206 / 255, 220 / 255, 240 / 255 }
 local PREFIX = "|cff4da6ffAetherSkins:|r "
 local K = 1.2821            -- ring art spans +-K map radii (tools/gen_skins_art.py)
-local KG = 1.75             -- the glow art spans +-KG (tools/gen_minimap_gold.py; Dec 3: room for its tails)
+local KG = 2.2              -- the glow art spans +-KG (tools/gen_minimap_gold.py; Dec 3: room for its tails; Dec 18: 1.75 -> 2.2 for the corona)
 local SUN_AT = { 0.718, 0.735 }   -- the day/night button, in map radii from the center (right, up)
 local SUN_SIZE = 0.29             -- button diameter, in map diameters' halves (radii)
 local FADE = 0.8                  -- seconds for each half of a day/night change
@@ -174,6 +176,31 @@ local ring, sunButton, state, topBar, zoneText, found = nil, nil, {}, nil, nil, 
 local PlaceTracking      -- defined with the top bar below; Layout calls it
 
 local function Radius() return (Minimap:GetWidth() or 140) / 2 end
+local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~= false end
+
+-- The ring (user Dec 18 02:31: "the ring itself should be made of glow and
+-- should be more transparent. same with the sun, but ... brighter"): with
+-- the glow on, ring.lit is light (mm_ring_light, added), the sun's ring
+-- brighter than the moon's; the solid rings (ring_plain, ring_white) only
+-- when the glow is off. sw: how much of the day look (1 day, 0 night).
+-- The sun's light is sunlight yellow (user 05:49-06:03 picked Y3): the
+-- one yellow besides Aether gold, for the sun only.
+local SUN_LIGHT = { 1, 0.88, 0.48 }
+local RING_LIGHT = { day = 0.7, night = 0.5 }      -- added light: the sun near 1 would wash out to white (checked with mock/minimap_corona_ingame.py)
+AetherSkins_SUN_LIGHT = SUN_LIGHT
+local function DayRing() return GlowOn() and SUN_LIGHT or GOLD end
+local function RingLook(c, sw)
+    if not ring then return end
+    if GlowOn() then
+        ring.lit:SetTexture(MEDIA .. "mm_ring_light"); ring.lit:SetBlendMode("ADD")
+        ring.lit:SetVertexColor(c[1], c[2], c[3], RING_LIGHT.night + (RING_LIGHT.day - RING_LIGHT.night) * (sw or 1))
+        ring.plain:SetAlpha(0)
+    else
+        ring.lit:SetTexture(MEDIA .. "ring_white"); ring.lit:SetBlendMode("BLEND")
+        ring.lit:SetVertexColor(c[1], c[2], c[3], 1)
+        ring.plain:SetAlpha(1)
+    end
+end
 
 local function Layout()
     if not ring then return end
@@ -224,9 +251,7 @@ local fader = CreateFrame("Frame")
 local function ShowState(day, instant)
     if not ring then return end
     local function Apply(d)
-        ring.lit:SetTexture(MEDIA .. "ring_white")
-        local rc = d and GOLD or SILVER_RING
-        ring.lit:SetVertexColor(rc[1], rc[2], rc[3], 1)
+        RingLook(d and DayRing() or SILVER_RING, d and 1 or 0)
         if AetherSkins_TwilightDirty then AetherSkins_TwilightDirty() end   -- the plain colors just went on: re-tint
         if AetherSkins_UpdateTwilight and not (AetherSkins_TwilightActive and AetherSkins_TwilightActive()) then AetherSkins_UpdateTwilight() end
         if AetherSkins_GlowState then AetherSkins_GlowState(d) end
@@ -269,12 +294,21 @@ end
 -- every 12 s.
 -- AetherSkinsDB.minimapGlow (nil = on), /skins glow, Hub > Window Look.
 -- ==========================================
-local HEAT = { 1, 0.69, 0 }
-local HOT = { 1, 0.86, 0.55 }
+-- Dec 18: the sun's glow and heat are sunlight yellow (was gold + a pale
+-- gold), so the light never adds up to a washed-out white-yellow.
+local HEAT = SUN_LIGHT
+local HOT = SUN_LIGHT
 local COLD = { 0.84, 0.91, 1 }
 local NIGHT_SKY = { 0.012, 0.025, 0.055 }   -- deep: on dark ground it must not lighten (Dec 3)
 local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
-local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~= false end
+-- Dec 18 (user 02:23-06:03, mocks mock/minimap_corona*.py, mock/minimap_sun_colors.py):
+-- the corona is wider and see-through, half a steady glow and half rays
+-- streaming out of the ring: three layers, each growing outward (scaled
+-- 1 -> RAY_GROW) while it fades in and out, staggered, each cycle turned a
+-- new way. Sun: crisp rays every 4 s that shimmer (each layer a pair a few
+-- degrees apart, trading light, plus a flicker); moon: soft rays every 6 s.
+local RAY_GROW = 0.19
+local RAYS = { day = { period = 4, alpha = 0.5 }, night = { period = 6, alpha = 0.26 } }
 function AetherSkins_MakeGlow(r)
     local g = CreateFrame("Frame", "AetherSkinsMinimapGlow", Minimap)
     g:SetPoint("CENTER")
@@ -319,6 +353,25 @@ function AetherSkins_MakeGlow(r)
         end)
         if not ok then g.cool1, g.cool2 = nil, nil end
     end
+    -- the rays, seen only outside the ring's line
+    g.dayRays, g.nightRays = {}, {}
+    if g.CreateMaskTexture then
+        pcall(function()
+            local m = g:CreateMaskTexture()
+            m:SetTexture(MEDIA .. "mm_ring_outside", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            m:SetAllPoints()
+            local function Ray(file, sub, color)
+                local t = T(file, sub, color)
+                t:ClearAllPoints(); t:SetPoint("CENTER", g, "CENTER")
+                t:AddMaskTexture(m)
+                return t
+            end
+            for i = 1, 3 do
+                g.dayRays[i] = { a = Ray("mm_rays", 3, HEAT), b = Ray("mm_rays", 3, HEAT) }
+                g.nightRays[i] = { a = Ray("mm_rays_soft", 3, COLD) }
+            end
+        end)
+    end
     g.t, g.fade = 0, 1
     g:SetScript("OnUpdate", function(self, e)
         self.t = self.t + e
@@ -329,25 +382,52 @@ function AetherSkins_MakeGlow(r)
             -- heat: two noise layers rising, the faster one finer
             local v1, v2 = t * 0.16, t * 0.29
             local fd = f * sw
-            if self.heat1 then self.heat1:SetTexCoord(0, 3, v1, v1 + 3); self.heat1:SetAlpha(0.55 * fd) end
-            if self.heat2 then self.heat2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.heat2:SetAlpha(0.35 * fd) end
+            if self.heat1 then self.heat1:SetTexCoord(0, 3, v1, v1 + 3); self.heat1:SetAlpha(0.154 * fd) end
+            if self.heat2 then self.heat2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.heat2:SetAlpha(0.102 * fd) end
             local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
-            self.day:SetAlpha(flicker * fd)
+            self.day:SetAlpha(0.35 * flicker * fd)
+            AetherSkins_Rays(self, t, self.dayRays, RAYS.day, fd)
         end
         if sw < 1 then
             local fn = f * (1 - sw)
             local breath = 0.72 + 0.28 * math.sin(t * 2 * math.pi / 4)
             local v1, v2 = t * 0.16 * NIGHT_SLOW, t * 0.29 * NIGHT_SLOW
-            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.5 * fn) end
-            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.3 * fn) end
+            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.063 * fn) end
+            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.038 * fn) end
             self.halo:SetAlpha(fn)
-            self.night:SetAlpha(0.75 * breath * fn)
+            self.night:SetAlpha(0.095 * breath * fn)
             if self.band.SetRotation then self.band:SetRotation(-t * 2 * math.pi / 12) end
-            self.band:SetAlpha(0.6 * breath * fn)
+            self.band:SetAlpha(0.076 * breath * fn)
+            AetherSkins_Rays(self, t, self.nightRays, RAYS.night, fn)
         end
     end)
     r.glow = g
     AetherSkins_GlowState(true)
+end
+-- one frame of the rays: each layer grows outward and fades in and out;
+-- a pair (the sun's) trades light between its two angles, so rays shimmer
+function AetherSkins_Rays(g, t, list, spec, fade)
+    local W = g:GetWidth() or 0
+    for i, L in ipairs(list or {}) do
+        local u = t / spec.period + (i - 1) / 3
+        local cyc = math.floor(u)
+        local p = u - cyc
+        local s = W * (1 + RAY_GROW * p)
+        local a = (math.sin(math.pi * p) ^ 1.5) * spec.alpha * (fade or 1)
+        local rot = ((cyc * 3 + i) * 2.39996) % (2 * math.pi)
+        L.a:SetSize(s, s)
+        if L.a.SetRotation then L.a:SetRotation(rot) end
+        if L.b then
+            local w = 0.5 + 0.5 * math.sin(t * 7 + i * 2.1)
+            local fl = 0.85 + 0.15 * math.sin(t * 5.3 + i * 1.7)
+            L.a:SetAlpha(a * fl * (0.25 + 0.75 * w))
+            L.b:SetSize(s, s)
+            if L.b.SetRotation then L.b:SetRotation(rot + 0.07) end
+            L.b:SetAlpha(a * fl * (0.25 + 0.75 * (1 - w)))
+        else
+            L.a:SetAlpha(a)
+        end
+    end
 end
 function AetherSkins_GlowState(day)
     local g = ring and ring.glow
@@ -363,6 +443,8 @@ function AetherSkins_GlowState(day)
     g.halo:SetShown(n)
     if g.cool1 then g.cool1:SetShown(n) end
     if g.cool2 then g.cool2:SetShown(n) end
+    for _, L in ipairs(g.dayRays or {}) do L.a:SetShown(d); L.b:SetShown(d) end
+    for _, L in ipairs(g.nightRays or {}) do L.a:SetShown(n) end
 end
 
 -- ==========================================
@@ -380,8 +462,10 @@ local TW_COLORS = {
     silver = { 206 / 255, 220 / 255, 240 / 255 }, rose = { 245 / 255, 168 / 255, 170 / 255 },
     gold = { 1, 0.69, 0 }, amber = { 1, 0.5, 0.12 }, violet = { 0.65, 0.49, 0.92 },
 }
-local DAWN_PATH = { "silver", "rose", "gold" }
-local DUSK_PATH = { "gold", "amber", "violet", "silver" }
+-- "day": sunlight yellow while the ring is light (Dec 18), gold when solid
+setmetatable(TW_COLORS, { __index = function(_, k) if k == "day" then return DayRing() end end })
+local DAWN_PATH = { "silver", "rose", "day" }
+local DUSK_PATH = { "day", "amber", "violet", "silver" }
 local function PathColor(path, f)
     local n = #path - 1
     local k = math.min(math.floor(f * n), n - 1)
@@ -460,12 +544,12 @@ local function UpdateTwilight()
         main, pale = ringC, Pale(ringC)
         cols = { day = main, heat1 = pale, heat2 = main, night = main, cool1 = pale, cool2 = main, band = pale }
     else
-        ringC = (state.day == false) and SILVER_RING or GOLD
+        ringC = (state.day == false) and SILVER_RING or DayRing()
         cols = { day = HEAT, heat1 = HOT, heat2 = HEAT, night = COLD, cool1 = WHITE, cool2 = COLD, band = WHITE }
     end
     local rc = W(ringC)
-    ring.lit:SetTexture(MEDIA .. "ring_white")
-    ring.lit:SetVertexColor(rc[1], rc[2], rc[3], 1)
+    local sw = kind and ((kind == "dawn") and f or (1 - f)) or ((state.day == false) and 0 or 1)
+    RingLook(rc, sw)
     if g then
         for k, c in pairs(cols) do
             local t = g[k]
@@ -474,6 +558,9 @@ local function UpdateTwilight()
                 t:SetVertexColor(v[1], v[2], v[3], 1)
             end
         end
+        local dc, nc = W(cols.day), W(cols.night)
+        for _, L in ipairs(g.dayRays or {}) do L.a:SetVertexColor(dc[1], dc[2], dc[3], 1); L.b:SetVertexColor(dc[1], dc[2], dc[3], 1) end
+        for _, L in ipairs(g.nightRays or {}) do L.a:SetVertexColor(nc[1], nc[2], nc[3], 1) end
     end
     if kind then
         local sw = (kind == "dawn") and f or (1 - f)
@@ -635,6 +722,9 @@ function AetherSkins_MinimapGlow(on)
         if on then AetherSkinsDB.minimapGlow = nil else AetherSkinsDB.minimapGlow = false end
     end
     AetherSkins_GlowState(nil)
+    -- the ring is light only with the glow on: re-dress it
+    if AetherSkins_TwilightDirty then AetherSkins_TwilightDirty() end
+    if AetherSkins_UpdateTwilight then AetherSkins_UpdateTwilight() end
     return GlowOn()
 end
 
