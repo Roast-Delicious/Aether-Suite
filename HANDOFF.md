@@ -336,6 +336,68 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   06:31: "I think it's fine over a bright surface ... I'd expect sun on
   sun to cause one to almost disappear". No backing for the sun.
   USER 06:33: "quest selection works!" (map pick verified in game).
+- READY, NOT BUILT Dec 18 ~07:15: branch claude/waypoint-ends-directions
+  (needs Coords, Ledger, Pathfinder version bumps at release). User
+  06:33-06:38: removing a waypoint must act on directions; "Removing a
+  step's waypoint - it should not stop the directions. It should point to
+  the next waypoint. however, if the last waypoint is removed, directions
+  should stop. Directions should be hidden when the window is closed and
+  should be brought back when the directions text is clicked in the
+  tracker. Lastly, ... a button to the directions window to end the
+  trip"; "the directions window should remember the last set of
+  requested directions. If there's a quest waypoint but a manually placed
+  waypoint is placed, the latter should end the directions of the former".
+  Built: AetherCoords UserRemoved(wp) (star right-click, /way remove;
+  /way clear = nil) -> Travel.WaypointRemoved: destination star or nil ->
+  Close(); current step's star -> trip.at + 1, Update (next step's star).
+  UserPlaced(wp) (note box Add, /way x y; Pathfinder NPCGo.Mark) ->
+  Travel.WaypointPlaced: elsewhere -> End(); same spot -> nothing.
+  Window X -> Travel.Hide(): window hidden (userHid), trip runs on a
+  separate pulse frame (the window's OnUpdate moved there), re-plans to
+  the same place stay hidden, Reopen (tracker "Directions") shows it,
+  directions somewhere else show it, Stop resets. End Trip button (small,
+  bottom right, faint red edge, tooltip) -> End() = Close() + tracker
+  refresh; DirKeep kept, so "Directions" re-plans the last request.
+  Mock mock/travel_end_trip.py -> out_travel_end_trip.png (window at game
+  size with the button). Tests: ledger_waypoint_removed_test (new),
+  coords_directions_test +5, travel_replan_test +8; 154/154.
+- RELEASED Dec 18 ~06:45 as Skins 1.25.0 / Hub 1.54.0 / Ledger 1.27.18
+  (user 06:03 "I like Y3. Go ahead with the changes"; branches
+  claude/minimap-corona and claude/map-quest-directions merged, stale;
+  installed, 17 files md5-checked; NEW ART FILES -> full game restart).
+  MINIMAP CORONA (user 02:23-06:03; mocks mock/minimap_corona.py,
+  minimap_corona_anim.py, minimap_sun_colors.py; check of the built art
+  mock/minimap_corona_ingame.py): the ring is light while the glow is on
+  (ring.lit = mm_ring_light, ADD, vertex alpha RING_LIGHT day .7 / night
+  .5, ring.plain alpha 0); glow off = the old solid ring_white + plain.
+  Sun light = SUN_LIGHT (1,.88,.48) for ring, corona, heat, rays (user's
+  exception to the gold rule, in Look rules); the sun icon stays gold.
+  Twilight paths end at "day" (TW_COLORS metatable: SUN_LIGHT with the
+  glow on, GOLD off). KG 1.75 -> 2.2. Corona arts regenerated
+  (tools/gen_minimap_gold.py corona(cw, ck): day 42/2.0, night 46/1.5)
+  at low alphas (day .35*flicker, heat .154/.102; night .095*breath,
+  band .076, cool .063/.038). Rays: AetherSkins_Rays, 3 layers growing
+  1 -> 1.19 (RAY_GROW) while fading in/out (sin^1.5), each cycle turned
+  by 2.4 rad, seen through mask mm_ring_outside; sun mm_rays every 4 s at
+  .5, each layer a pair .07 rad apart trading light (shimmer) + flicker;
+  moon mm_rays_soft every 6 s at .26. The day core was .95 in the mock;
+  .7 in game because ADD can't cap and near 1 it washed out to white.
+  MAP PICK (user 04:30, clip 04-28-20): AetherLedger_FollowQuest(qid)
+  (ready -> GoToTurnIn, else GoToQuest; once per pick within 0.5 s),
+  called by the tracker icon click and by a hooksecurefunc on
+  C_SuperTrack.SetSuperTrackedQuestID while WorldMapFrame is shown.
+  Tests: skins_minimap_test (mask stubs added: the test had none, so the
+  heat layers were never made in it), new ledger_map_pick_test; 153/153.
+  UNVERIFIED IN GAME: masks + SetRotation + SetSize every frame on the
+  ray textures; the look at real size on bright ground (sun may need its
+  levels nudged); Forever's map pins/quest list going through
+  C_SuperTrack.SetSuperTrackedQuestID from Lua.
+  IN GAME Dec 18 06:26-06:31 (clip 06-26-07, Ironforge sunrise shot):
+  rays and ring of light working by day. Over a bright sky the sun's
+  light nearly vanishes (added light, nothing left to brighten); user
+  06:31: "I think it's fine over a bright surface ... I'd expect sun on
+  sun to cause one to almost disappear". No backing for the sun.
+  USER 06:33: "quest selection works!" (map pick verified in game).
 - READY, NOT BUILT Dec 18 ~07:00: branch claude/waypoint-ends-directions
   (user 06:33: "right clicking the waypoint to remove it does not turn
   off the direction. Termination of any waypoint should terminate
