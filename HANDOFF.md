@@ -330,6 +330,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   ray textures; the look at real size on bright ground (sun may need its
   levels nudged); Forever's map pins/quest list going through
   C_SuperTrack.SetSuperTrackedQuestID from Lua.
+  IN GAME Dec 18 06:26-06:31 (clip 06-26-07, Ironforge sunrise shot):
+  rays and ring of light working by day. Over a bright sky the sun's
+  light nearly vanishes (added light, nothing left to brighten); user
+  06:31: "I think it's fine over a bright surface ... I'd expect sun on
+  sun to cause one to almost disappear". No backing for the sun.
 - RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
   think it looks great" on 1.23.1, then 17:06 "go"; branch
   claude/smoke-leave-end merged, stale; installed, md5-checked):
