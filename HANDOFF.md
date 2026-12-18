@@ -333,6 +333,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   -> x1.5) while fading in and out (sin^1.5), each cycle turned a new
   way; moon cycle 6 s at .34, sun 4 s at .75. In game: ray layers are
   textures resized each frame (SetSize) with SetRotation per cycle.
+  USER 05:04: "slightly shorter rays": length now x0.4 -> x1.15 of the
+  corona width (was x0.5 -> x1.5), about a quarter shorter.
 - READY, NOT BUILT Dec 18 ~04:45: branch claude/map-quest-directions
   (user 04:30, clip 04-28-20: "selecting the quest in the world map
   should have the same effect as selecting it in the tracker

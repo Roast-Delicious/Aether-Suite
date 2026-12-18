@@ -37,7 +37,7 @@ def rays(t, period, strength, cw, ck):
         u = t / period + i / 3
         cyc, p = int(u), u % 1
         pat = RAYS[(cyc * 3 + i) % len(RAYS)]
-        L = cw * PX / TPX * (0.5 + 1.0 * p)              # the rays grow outward
+        L = cw * PX / TPX * (0.4 + 0.75 * p)             # the rays grow outward (Dec 18 05:04: "slightly shorter", was 0.5 + 1.0p)
         a = math.sin(math.pi * p) ** 1.5                 # in, then fade away
         out += a * pat * np.exp(-ck * (d_out / L) ** 1.3)
     return strength * out * (rpx > RC) * edge
