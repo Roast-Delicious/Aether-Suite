@@ -294,9 +294,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 17 ~16:50, Frames 1.23.1, Hub 1.53.1, Ledger 1.27.17)
+## Where things stand (Dec 17 ~17:10, Frames 1.23.2, Hub 1.53.2, Ledger 1.27.17)
 
-- FIX READY Dec 17 ~16:55, NOT MERGED: branch claude/smoke-leave-end.
+- RELEASED Dec 17 ~17:10 as Frames 1.23.2 / Hub 1.53.2 (user 16:59 "i
+  think it looks great" on 1.23.1, then 17:06 "go"; branch
+  claude/smoke-leave-end merged, stale; installed, md5-checked):
   Clip 16-48-30 (Fishing in Redridge, 1.23.1 live, no comment): sweep now
   quick, edges soft, but at the start a dim speckled block sat past the
   bar's far end with a straight left edge: 1.23.1 ran the leavings 60
@@ -6654,3 +6656,4 @@ changes).
 - Frames 1.23.0, Hub 1.53.0, Ledger 1.27.16 (Dec 17 ~15:20, Claude, user "go ahead"): casts open with strands zipping in, then the puff; a still dark mist (M1) under all cast smoke; Ledger plan options need new pickups, no false "Your plan". 152/152. Installed.
 - Ledger 1.27.17 (Dec 17 ~15:10, Claude, user "yep"): plans ranked by levels an hour include hand-ins/in-progress again (1.27.16's picks filter reverted); a picked plan holds on them until you've been there (planArrived), then the Dec 10 run-out rule. 152/152. Installed.
 - Frames 1.23.1, Hub 1.53.1 (Dec 17 ~16:50, Claude, user "yep"): channel sweep capped at .35 s (SM.chanSweep); soft upTo/sweep/channel-tear masks (no vertical lines); leavings run past the far end; mist in small gappy billows, halves cross-faded, no core. 152/152. Installed.
+- Frames 1.23.2, Hub 1.53.2 (Dec 17 ~17:10, Claude, user "go"): a channel's leavings stay in the bar under sweepM (no speckled block past its end); cast_mask_leave(m) starts from 0 at the edge. 152/152. Installed.
