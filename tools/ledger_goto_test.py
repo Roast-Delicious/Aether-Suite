@@ -96,4 +96,12 @@ L.execute('AetherLedger_Plan[1069] = nil; PLAYER = { map = 1439, x = 0.38, y = 0
 expect("no objective in our data: the game's waypoint, as before", L.eval('STARTED and STARTED.map == 1413 and STARTED.x == 0.27'), True)
 L.execute('AetherLedger_GoToTurnIn = AetherLedger_GoToTurnIn; C_QuestLog.GetNextWaypoint = function() return 1413, 0.62, 0.37 end; STARTED = nil; AetherLedger_GoToTurnIn(1069)')
 expect("turn-ins unchanged: the game's waypoint first", L.eval('STARTED and STARTED.map == 1413 and STARTED.x == 0.62'), True)
+# Dec 18 07:27: the game gives no turn-in spot (no waypoint, no marker it reports): our data's
+L.execute("""C_QuestLog.GetNextWaypoint = function() return nil end; C_QuestLog.GetNextWaypointForMap = nil
+C_QuestLog.GetQuestsOnMap = function() return {} end; AetherLedger_Zones[306] = { 1437, 1437 }
+AetherLedger_Plan[306] = { 0, 0, 0, 0, 1437, 11.5, 52.17 }; PLAYER = { map = 1437, x = 0.10, y = 0.57 }; STARTED = nil""")
+expect("ready, no spot from the game: directions to our turn-in (Tarrel, 11.5, 52.2)",
+       L.eval('AetherLedger_GoToTurnIn(306) and STARTED ~= nil and STARTED.map == 1437 and math.abs(STARTED.x - 0.115) < 1e-6 and math.abs(STARTED.y - 0.5217) < 1e-6'), True)
+L.execute('AetherLedger_Plan[306] = nil; STARTED = nil; OUT = {}')
+expect("not in our data either: still says so", (L.eval('AetherLedger_GoToTurnIn(306)'), "no exact turn-in spot" in L.eval('table.concat(OUT, " ")')), (False, True))
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)
