@@ -11,6 +11,7 @@ local function Obj() return setmetatable({shown=false}, {__index=function(t,k)
   if k=="Show" then return function(s) s.shown=true end end
   if k=="Hide" then return function(s) s.shown=false end end
   if k=="IsShown" then return function(s) return s.shown end end
+  if k=="SetShown" then return function(s,v) s.shown=v and true or false end end
   if k=="SetText" then return function(s,x) s.text=x end end
   if k=="GetText" then return function(s) return s.text end end
   if k=="GetStringHeight" or k=="GetStringWidth" or k=="GetWidth" or k=="GetHeight" then return function() return 14 end end
@@ -111,6 +112,22 @@ expect("...and the window closes", L.eval(W + '.shown'), False)
 L.execute('REMOVED = nil; AetherLedgerDB.waypoint = nil; AetherLedger_Travel.Close()')
 expect("no waypoint of ours: nothing removed", L.eval('REMOVED'), None)
 src = open('/home/claude/brand/AetherLedger/AetherLedger_Travel.lua').read()
-expect("the window's x calls Close", 'close:SetScript("OnClick", function() AetherLedger_Travel.Close() end)' in src, True)
+# Dec 18 06:36: the X only hides the directions (the trip keeps going); End Trip ends them
+expect("the window's x hides", 'close:SetScript("OnClick", function() AetherLedger_Travel.Hide() end)' in src, True)
+expect("End Trip ends", 'win.endTrip:SetScript("OnClick", function() AetherLedger_Travel.End() end)' in src, True)
+L.execute('REMOVED = nil; AetherLedgerDB.waypoint = "wp2"; NOW = 400; PLAYER.x = 0.12; AetherLedger_Travel.Start(%s)' % DEST)
+expect("End Trip button shown while on the way", L.eval(W + '.endTrip.shown'), True)
+L.execute('AetherLedger_Travel.Hide()')
+expect("x: window hidden, trip still on, its waypoint stays", (L.eval(W + '.shown'), L.eval('AetherLedger_Travel.Current() ~= nil'), L.eval('REMOVED')), (False, True, None))
+L.execute('REPLANS = {}; AetherLedger_Travel.Replan("test")')
+expect("a re-plan to the same place stays hidden", (L.eval(W + '.shown'), L.eval('AetherLedger_Travel.IsHidden()')), (False, True))
+expect("hidden: the tracker can offer Directions", (L.eval('AetherLedger_Travel.HasDirections()'), L.eval('AetherLedger_Travel.IsOpen()')), (True, False))
+L.execute('AetherLedger_Travel.Reopen()')
+expect("Directions (tracker): shown again, same trip", (L.eval(W + '.shown'), L.eval('AetherLedger_Travel.Current() ~= nil')), (True, True))
+L.execute('AetherLedger_Travel.Hide(); AetherLedger_Travel.Start({ name = "Elsewhere", map = 102, x = 0.80, y = 0.50 })')
+expect("hidden, then directions somewhere else: shown", L.eval(W + '.shown'), True)
+L.execute('AetherLedger_Travel.End()')
+# 06:38: "the directions window should remember the last set of requested directions"
+expect("End Trip: trip over, waypoint removed, still remembered for Directions", (L.eval('AetherLedger_Travel.Current()'), L.eval('REMOVED'), L.eval('AetherLedger_Travel.HasDirections()'), L.eval(W + '.shown')), (None, "wp2", True, False))
 expect("arrival: within 40 yards", "local ARRIVED_YARDS = 40" in src, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

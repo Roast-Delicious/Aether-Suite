@@ -374,6 +374,7 @@ local function AddWaypoint(mapID, x, y, note, npc)
     table.insert(Waypoints(), wp)
     waypointsDirty = true
     Print("Waypoint added: " .. Describe(wp))
+    return wp
 end
 
 local function RemoveWaypoint(wp, quiet)
@@ -385,6 +386,27 @@ local function RemoveWaypoint(wp, quiet)
             if not quiet then Print("Waypoint removed: " .. Describe(wp)) end
             return
         end
+    end
+end
+
+-- You took a waypoint off yourself (right-click, /way remove, /way clear):
+-- if AetherLedger's directions lead there, they end too (user Dec 18 06:33:
+-- "Termination of any waypoint should terminate directions"). nil = all of
+-- them. Not when you arrive (that's AetherLedger's own arrival) or when an
+-- addon moves its own.
+local function UserRemoved(wp)
+    if AetherLedger_Travel and AetherLedger_Travel.WaypointRemoved then
+        pcall(AetherLedger_Travel.WaypointRemoved, wp)
+    end
+end
+AetherCoords_UserRemoved = UserRemoved      -- for tests
+-- You placed a waypoint yourself (the map's note box, /way): directions
+-- somewhere else end (user Dec 18 06:38: "If there's a quest waypoint but a
+-- manually placed waypoint is placed, the latter should end the directions
+-- of the former"). "Add + Directions" then starts new ones.
+local function UserPlaced(wp)
+    if wp and AetherLedger_Travel and AetherLedger_Travel.WaypointPlaced then
+        pcall(AetherLedger_Travel.WaypointPlaced, wp)
     end
 end
 
@@ -464,7 +486,9 @@ local function MakeWaypointPin(parent, size)
     end
     pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     pin:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then RemoveWaypoint(self.wp)
+        if button == "RightButton" then
+            local wp = self.wp
+            RemoveWaypoint(wp); UserRemoved(wp)
         else WaypointDirections(self.wp) end
     end)
     pin:SetScript("OnEnter", function(self) self.hover = true; self:SetAlpha(HOVER_ALPHA); PinTooltip(self) end)
@@ -627,7 +651,7 @@ local function GetNoteBox()
     local function Accept()
         local d = f.data
         f:Hide()
-        if d then AddWaypoint(d.map, d.x, d.y, box:GetText() or "") end
+        if d then UserPlaced(AddWaypoint(d.map, d.x, d.y, box:GetText() or "")) end
     end
     box:SetScript("OnEnterPressed", Accept)
     box:SetScript("OnEscapePressed", function() f:Hide() end)
@@ -1228,10 +1252,11 @@ SlashCmdList.AETHERWAY = function(input)
     elseif lower == "clear" then
         wipe(list); waypointsDirty = true
         Print("All waypoints removed.")
+        UserRemoved(nil)
         return
     elseif lower:match("^remove %d+$") then
         local wp = list[tonumber(lower:match("%d+"))]
-        if wp then RemoveWaypoint(wp) else Print("No waypoint with that number. /way list shows them.") end
+        if wp then RemoveWaypoint(wp); UserRemoved(wp) else Print("No waypoint with that number. /way list shows them.") end
         return
     end
     -- [zone] x y [note]
@@ -1248,7 +1273,7 @@ SlashCmdList.AETHERWAY = function(input)
             mapID = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
         end
         if not mapID then Print("Couldn't tell which zone you're in.") return end
-        AddWaypoint(mapID, x / 100, y / 100, note)
+        UserPlaced(AddWaypoint(mapID, x / 100, y / 100, note))
         return
     end
     Print("Waypoints:")
