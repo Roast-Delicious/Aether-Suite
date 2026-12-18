@@ -60,11 +60,50 @@ def comp(k_ring, k_corona, k_rays, col=COL):
     light = ring * 0.7 * k_ring + corona * k_corona + rays * k_rays
     img = plate + 255 * (light * vis)[..., None] * col
     return np.clip(img * (1 - btn[..., None]) + frame * btn[..., None], 0, 255)
+# Dec 18 10:20 (user on W1-W3): "no, try again. think misty, wet, dark".
+# The sun's light mostly goes; instead: a dark, wet shadow round the map
+# (blended, not added), mist drifting through it (the heat noise, softened,
+# in gray), the ring a faint cool line with a wet sheen catching the light
+# up top, and (M3) water beading on the ring.
+heat = np.asarray(Image.open(MED + 'mm_heat.tga'))[..., 3].astype(np.float32) / 255
+def noise(span, u0, v0, blur):
+    big = np.tile(heat, (3, 3)); n = cv2.GaussianBlur(big, (0, 0), blur)[256:512, 256:512]
+    size = 2 * 2.2 * MAPR
+    mx = ((u0 + ((xx - CX) / size + 0.5) * span) % 1) * 256
+    my = ((v0 + ((yy - CY) / size + 0.5) * span) % 1) * 256
+    return cv2.remap(n, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+halo = place(art('mm_night_halo'), 2.2)               # 0.5 at the ring, soft falloff
+wide = place(art('mm_glow_night'), 2.2)              # the moon's wide corona shape
+n1, n2 = noise(2, 0.1, 0.3, 6), noise(3.5, 0.6, 0.1, 4)
+mistA = np.clip((0.6 * n1 + 0.4 * n2 - 0.25) * 1.9, 0, 1) * wide
+angc = np.arctan2(-(yy - CY), xx - CX)
+sheen = np.clip(np.cos(angc - math.radians(125)), 0, 1) ** 3          # light catching the wet ring, upper left
+SLATE = np.array([0.05, 0.07, 0.10]); MIST = np.array([0.58, 0.63, 0.69]); STEEL = np.array([0.62, 0.72, 0.84])
+def wet(dark, mist, ring_a, sheen_a, beads=False):
+    img = plate.copy()
+    h = np.clip(halo * 2 * dark, 0, 1) * vis * (rpx > MAPR - 1)
+    img = img * (1 - h[..., None]) + SLATE * 255 * h[..., None]
+    m = np.clip(mistA * mist, 0, 1) * vis * (rpx > MAPR - 1)
+    img = img * (1 - m[..., None]) + MIST * 255 * m[..., None]
+    lit = ring * (ring_a + sheen_a * sheen) * vis
+    img = img + 255 * lit[..., None] * STEEL
+    if beads:
+        rng = np.random.default_rng(7)
+        RC = MAPR * 409.5 / 399.3
+        for _ in range(26):
+            a = rng.uniform(0, 2 * math.pi); r = RC + rng.uniform(-1.5, 2.5); sz = rng.uniform(1.2, 2.4)
+            bx, by = CX + r * math.cos(a), CY - r * math.sin(a)
+            d = np.hypot(xx - bx, yy - by)
+            body = np.clip(1 - d / sz, 0, 1) * 0.55 * vis
+            img = img * (1 - body[..., None]) + np.array([0.10, 0.14, 0.2]) * 255 * body[..., None]
+            spec = np.exp(-(np.hypot(xx - (bx - sz * 0.35), yy - (by - sz * 0.35)) / (sz * 0.35)) ** 2) * 0.9 * vis
+            img = img + 255 * spec[..., None] * np.array([0.85, 0.9, 1])
+    return np.clip(img * (1 - btn[..., None]) + frame * btn[..., None], 0, 255)
 OPTS = [
     ('Now', frame),
-    ('W1 Overcast (half)', comp(0.5, 0.5, 0.5)),
-    ('W2 Sun behind clouds', comp(0.4, 0.3, 0.15)),
-    ('W3 No rays in rain', comp(0.45, 0.4, 0.0)),
+    ('M1 Wet slate', wet(0.85, 0.35, 0.16, 0.35)),
+    ('M2 Mist (my pick)', wet(0.7, 0.75, 0.12, 0.28)),
+    ('M3 Dark, beading', wet(1.0, 0.45, 0.10, 0.3, beads=True)),
 ]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 20)
 tiles = []
