@@ -297,7 +297,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 18 ~07:05, Coords 1.9.7, Ledger 1.28.0, Pathfinder 1.21.6)
+## Where things stand (Dec 18 ~07:35, Ledger 1.28.1)
 
 - RELEASED Dec 18 ~06:45 as Skins 1.25.0 / Hub 1.54.0 / Ledger 1.27.18
   (user 06:03 "I like Y3. Go ahead with the changes"; branches
@@ -336,8 +336,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   06:31: "I think it's fine over a bright surface ... I'd expect sun on
   sun to cause one to almost disappear". No backing for the sun.
   USER 06:33: "quest selection works!" (map pick verified in game).
-- READY, NOT BUILT Dec 18 ~07:40: branch claude/turnin-from-data (Ledger
-  bump at release). User 07:28, clip 07-27-01 (Menethil, Wetlands):
+- RELEASED Dec 18 ~07:35 as Ledger 1.28.1 (user 07:30 "go"; branch
+  claude/turnin-from-data merged, stale; installed, 4 files md5-checked).
+  User 07:28, clip 07-27-01 (Menethil, Wetlands):
   "check our sources" - clicking ready quests (In Search of the
   Excavation Team 306, Ormer's Revenge 294-296, Reclaiming Goods 281)
   printed "no exact turn-in spot known; this quest is handed in in
@@ -6791,3 +6792,4 @@ changes).
 - Frames 1.23.2, Hub 1.53.2 (Dec 17 ~17:10, Claude, user "go"): a channel's leavings stay in the bar under sweepM (no speckled block past its end); cast_mask_leave(m) starts from 0 at the edge. 152/152. Installed.
 - Skins 1.25.0, Hub 1.54.0, Ledger 1.27.18 (Dec 18 ~06:45, Claude, user "Go ahead with the changes"): minimap ring made of light with a wide see-through corona and rays (soft moonlight; shimmering sunlight yellow, the gold rule's one exception); picking a quest on the world map gives directions like the tracker. 153/153. Installed (new art: restart the game).
 - Coords 1.9.7, Ledger 1.28.0, Pathfinder 1.21.6 (Dec 18 ~07:05, Claude, user "go"): the directions window's X only hides it (Directions in the tracker brings it back), an End Trip button, removing a step's waypoint moves on to the next step (the destination's ends them), placing your own waypoint ends directions elsewhere; the last directions stay remembered. 154/154. Installed.
+- Ledger 1.28.1 (Dec 18 ~07:35, Claude, user "go"): turn-in directions fall back to our data's turn-in spot when the game gives none (Menethil: Excavation Team, Ormer's Revenge, Reclaiming Goods). 154/154. Installed.
