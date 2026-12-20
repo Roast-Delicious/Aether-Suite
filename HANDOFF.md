@@ -387,7 +387,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   -> out_minimap_rain_clouds_c5.png: C5 = C4 with the map and ring in
   front: nothing over the map, the clouds start just outside the ring's
   outer edge (in game: masked by mm_ring_outside, under the ring frame).
-  Waiting.
+  USER 12:08: "over the map but not the outer ring?" -> C6 (over the map,
+  under the ring) -> then "sorry! I meant the other way: clouds pass
+  behind the minimap, but not its outer ring" -> C7: the clouds hide
+  behind the map's face but drift in front of the ring, covering its
+  line as they pass (2nd arg "c7"). USER 12:10: "let's make sure the
+  clouds are high def" -> 2nd arg "c7hd" ->
+  out_minimap_rain_clouds_c7hd.png: a 1024x512 cloud field, six octaves
+  down to fine billows (the fine ones less stretched, so edges curl), a
+  crisper edge (.50-.66), thin silver rims (1.6 px offset), and volume:
+  billows facing the ring's light lighter gray-blue (.34,.39,.50), far
+  sides dark (.06,.08,.15) by self-shadow, thicker toward the middle.
+  In game: the field as a 1024x512 texture (or lit/shadow arts baked
+  from it), masked by mm_ring_outside at the map's edge, drawn above the
+  ring. Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,
