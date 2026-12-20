@@ -68,11 +68,21 @@ def clouds(b, t, when):
     # and a higher cut-off (.58 -> .61), so fewer puffs, each bigger
     span_x = 0.6; span_y = span_x * PUFF.shape[1] / PUFF.shape[0]
     sp = (2 * b.mapr / 60) / (FD / span_x)               # field widths per second: the map's width in 60 s
-    def fld(dx=0.0, dy=0.0):
-        mx = ((t * sp + (gx + dx) * span_x) % 1) * PUFF.shape[1]; my = ((0.4 + (gy + dy) * span_y) % 1) * PUFF.shape[0]
+    # Dec 20 12:42 (user: "fewer clouds, up to 5 times larger in some places. Coloring and shading
+    # look great. keep high def"): two sizes in one field: the small puffs, and big clouds (the
+    # same texture shown 4.5x larger, elsewhere in it) with the small field's fine billows laid on
+    # them so they stay sharp; the cloud is wherever either is. Fewer: higher cut-offs.
+    def samp(dx, dy, k, u0, v0):
+        mx = ((u0 + t * sp / k + (gx + dx) * span_x / k) % 1) * PUFF.shape[1]
+        my = ((v0 + (gy + dy) * span_y / k) % 1) * PUFF.shape[0]
         return cv2.remap(PUFF, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
+    def fld(dx=0.0, dy=0.0):
+        small = samp(dx, dy, 1.0, 0.0, 0.4)
+        big = samp(dx, dy, 4.5, 0.37, 0.71)
+        big_hd = 0.8 * big + 0.2 * small + 0.02           # big shapes, small billows on their edges
+        return np.maximum(small - 0.035, big_hd)
     f0 = fld()
-    lo, hi = 0.61, 0.78                                   # sparse: lots of sky between the puffs; soft edges
+    lo, hi = 0.62, 0.78                                   # sparse: lots of sky between the clouds; soft edges
     c = smooth(f0, lo, hi)
     toward = np.sign(b.rpx - b.rc)
     fl = fld(b.ux * 2.2 / FD * toward, b.uy * 2.2 / FD * toward)

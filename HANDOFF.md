@@ -424,7 +424,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   approved are rounder banks; build C7 to look like the approved mock
   (halve the horizontal stretch in the art rather than fixing the span).
   USER 12:37: "fewer clouds, slightly larger in size" -> field shown
-  larger (span .9 -> .6), cut-off .58 -> .61. Waiting.
+  larger (span .9 -> .6), cut-off .58 -> .61. USER 12:42: "fewer
+  clouds, up to 5 times larger in some places. Coloring and shading look
+  great. keep high def" -> two sizes in one field: small puffs, and big
+  clouds (the same texture 4.5x larger, offset) with the small field's
+  billows laid on them (.8 big + .2 small) so they stay sharp; cloud =
+  max(small - .035, big_hd); cut-off .62-.78. In game: two texture
+  layers (small, big) at different SetTexCoord scales, or the max baked
+  into one larger art. Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,
