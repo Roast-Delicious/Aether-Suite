@@ -329,7 +329,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (same script, 2nd arg "fix" -> out_minimap_sun_r2b.png): each strand
   runs on under the ring from .8 of its radius (hidden by the ring mask),
   so the growing sheet (1 -> 1.22, 4 s, fading) slides rays out of the
-  ring, attached. In game: new streamer art drawn from .8 R. Waiting.
+  ring, attached. In game: new streamer art drawn from .8 R.   USER 05:05: "I like R2b, but I think the rays are still too long" ->
+  mock/minimap_sun_r2b_len.py -> out_minimap_sun_r2b_len.png: strand
+  length AND growth x1, .7, .5 (my pick), .35 (most of R2b's length is
+  how far the strands slide out, so both shrink). Waiting for a length.
 - RELEASED Dec 19 ~22:25 as Skins 1.27.0 / Hub 1.56.0 (user 22:18 "Go";
   branch claude/moon-eclipse merged; installed, 11 files md5-checked; NEW
   ART -> full game restart). Tests 154/154.
