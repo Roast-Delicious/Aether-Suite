@@ -14,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 R = '/home/claude/aether-suite/'
 OUT_SM = sys.argv[1]
 src = open(R + 'mock/minimap_sun_heat.py').read()
-sys.argv = ['x', '/dev/null']
+FIX = len(sys.argv) > 2 and sys.argv[2] == 'fix'
+sys.argv = ['x', '/dev/null'] + (['fix'] if FIX else [])
 exec(src.split("font = ImageFont")[0])
 for s in STREAM: s['L'] *= 0.55
 PERS = [(6, 0.0), (12, 0.37), (12, 0.71)]
@@ -22,6 +23,15 @@ def strand(s, rr, rot):
     dd = np.clip(rr - RC, 0, None)
     da = dang(ang, s['a'] + rot + s['c'] * dd)
     return np.exp(-(da / (s['w'] * (1 + dd / 60))) ** 2) * np.exp(-(dd / s['L']) ** 1.3 * 2.0) * (rr > RC - 1)
+# Dec 20 04:50 (user on R2: "is that how you intended R2 to look?" - no: growing
+# the sheet pulled the strands' bases off the ring, so they floated away as
+# short dashes). R2b: each strand runs on under the ring (from .8 of the
+# ring's radius, hidden by the ring mask), so as the sheet grows it slides
+# out of the ring and stays attached, lengthening while it fades.
+def strand_in(s, rr, rot):
+    dd = np.clip(rr - RC, 0, None)
+    da = dang(ang, s['a'] + rot + s['c'] * dd)
+    return np.exp(-(da / (s['w'] * (1 + dd / 60))) ** 2) * np.exp(-(dd / s['L']) ** 1.3 * 2.0) * (rr > 0.8 * RC)
 def sheets(t, mode):
     out = np.zeros_like(rpx)
     for k in range(3):
@@ -41,6 +51,12 @@ def sheets(t, mode):
             rot = (cyc * 3 + k + 1) * 2.39996
             e = 0.75 * math.sin(math.pi * p) ** 1.2
             out += e * sum(strand(s, rpx / sc, rot) for s in group)
+        elif mode == 'stream2':
+            u = t / 4 + k / 3; cyc = math.floor(u); p = u - cyc
+            sc = 1 + 0.22 * p
+            rot = (cyc * 3 + k + 1) * 2.39996
+            e = 0.75 * math.sin(math.pi * p) ** 1.2
+            out += e * sum(strand_in(s, rpx / sc, rot) for s in group)
         elif mode == 'run':
             dd = np.clip(rpx - RC, 0, None)
             wave = 0.35 + 0.65 * (0.5 + 0.5 * np.cos(2 * math.pi * (dd / 22 - t / 1.6 + k / 3))) ** 2
@@ -52,8 +68,10 @@ def frame_mode(t, mode):
     img = plate + 255 * lit
     return np.clip(img * (1 - btn[..., None]) + frame * btn[..., None], 0, 255)
 OPTS_SM = [('Now (as built)', 'now'), ('R1 Slow turn', 'turn'), ('R2 Streaming out (my pick)', 'stream'), ('R3 Light runs out', 'run')]
+if FIX: OPTS_SM = [('R2 as sent (detaches)', 'stream'), ('R2b Streaming out, attached', 'stream2')]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 T = 380; W, H = T * 2 + 6, T * 2 + 6
+if len(OPTS_SM) == 2: W, H = T * 2 + 6, T
 FPS, SECS = 24, 12
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                        '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', OUT_SM], stdin=subprocess.PIPE)

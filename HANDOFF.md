@@ -323,7 +323,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   a new way each cycle: my pick; in game = SetSize + SetRotation, like
   the old rays but with the uneven strands), R3 light runs out (a
   brightness wave travels out along the strands; in game would need a
-  ripple mask). Waiting for a pick + go.
+  ripple mask). USER 04:50 (screen recording of the mock): "is that how
+  you intended R2 to look?" - no: growing the sheet pulled the strands'
+  bases off the ring; they floated away as short blunt dashes. R2b
+  (same script, 2nd arg "fix" -> out_minimap_sun_r2b.png): each strand
+  runs on under the ring from .8 of its radius (hidden by the ring mask),
+  so the growing sheet (1 -> 1.22, 4 s, fading) slides rays out of the
+  ring, attached. In game: new streamer art drawn from .8 R. Waiting.
 - RELEASED Dec 19 ~22:25 as Skins 1.27.0 / Hub 1.56.0 (user 22:18 "Go";
   branch claude/moon-eclipse merged; installed, 11 files md5-checked; NEW
   ART -> full game restart). Tests 154/154.
