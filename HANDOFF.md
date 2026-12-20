@@ -316,10 +316,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~05:55, Skins 1.28.0 / Hub 1.57.0)
+## Where things stand (Dec 20 ~08:25, Ledger 1.28.2, Skins 1.28.0 / Hub 1.57.0)
 
-- FIX READY, NOT RELEASED (branch claude/reward-card-timing, tests
-  154/154): user 07:28 (clip 07-26-59): "the tracker tooltip still shows
+- RELEASED Dec 20 ~08:23 as Ledger 1.28.2 (user 08:21 "yes"; branch
+  claude/reward-card-timing merged; installed, 4 files md5-checked; Lua
+  only -> /reload). Tests 154/154. User 07:28 (clip 07-26-59): "the tracker tooltip still shows
   up a bit too early, and it lingers too long. It should stay if the
   mouse hovers over the quest, or the user points to rewards. otherwise,
   it should disappear". The clip: opened 0.4 s after the mouse landed;
@@ -330,7 +331,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   once); leaving the quest: gone at once unless the cursor is crossing
   the gap onto the card (left of the quest, level with the card:
   HEAD_GRACE .25); off the card / Alt let go: GRACE .1 (was .5).
-  Waiting for the go (then Ledger 1.28.2).
+  UNVERIFIED IN GAME: the crossing check uses GetCursorPosition / the
+  card's scale; if the card closes before you can reach it, that's it.
 
 - RELEASED Dec 20 ~05:55 as Skins 1.28.0 / Hub 1.57.0 (user 05:50 "I like
   your pick. Go with install"; branch claude/sun-streaming merged;
