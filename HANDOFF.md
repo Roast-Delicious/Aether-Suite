@@ -414,7 +414,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   / silver; dawn lavender / rose. On real frames: Menethil (day), Wetlands
   (dusk, dawn), Darnassus outdoors with E1 (refs/minimap_night_e1_src.png).
   In game the colors would follow the twilight path like the other
-  layers. Waiting.
+  layers. USER 12:35: "the clouds seem to be flipped 90 degrees lol.
+  Also, they may be moving a bit too fast. They should be moving just
+  slightly faster than real world clouds". The mock laid the 2:1 field
+  on a square, squeezing every cloud to half its width (the tails stood
+  up); fixed (same field px per screen px both ways). Speed now: across
+  the map in ~60 s (was ~12 s). NOTE C7 (approved) has the same squeeze
+  in its mock (BANK_HD 1024x512 at span 1.1 both ways): what the user
+  approved are rounder banks; build C7 to look like the approved mock
+  (halve the horizontal stretch in the art rather than fixing the span).
+  Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,

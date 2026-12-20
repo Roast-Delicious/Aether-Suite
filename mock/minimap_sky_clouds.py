@@ -59,9 +59,15 @@ def clouds(b, t, when):
     sh_c, lit_c, rim_c, A = [np.array(c) if isinstance(c, tuple) else c for c in COL[when]]
     FD = 2 * 1.6 * b.mapr
     gx = (b.xx - b.cx) / FD + 0.5; gy = (b.yy - b.cy) / FD + 0.5
-    sp = 1 / 22
+    # Dec 20 12:35 (user: "the clouds seem to be flipped 90 degrees lol. Also, they may be moving a
+    # bit too fast. They should be moving just slightly faster than real world clouds"): the field
+    # is 2:1, so laying it on a square squeezed every cloud to half its width (the tails stood up);
+    # now the same field pixels per screen pixel both ways. Speed: across the map in about a minute
+    # (was ~12 s).
+    span_x = 0.9; span_y = span_x * PUFF.shape[1] / PUFF.shape[0]
+    sp = (2 * b.mapr / 60) / (FD / span_x)               # field widths per second: the map's width in 60 s
     def fld(dx=0.0, dy=0.0):
-        mx = ((t * sp + (gx + dx) * 0.9) % 1) * PUFF.shape[1]; my = ((0.4 + (gy + dy) * 0.9) % 1) * PUFF.shape[0]
+        mx = ((t * sp + (gx + dx) * span_x) % 1) * PUFF.shape[1]; my = ((0.4 + (gy + dy) * span_y) % 1) * PUFF.shape[0]
         return cv2.remap(PUFF, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
     f0 = fld()
     lo, hi = 0.58, 0.76                                   # sparse: lots of sky between the puffs; soft edges
@@ -80,7 +86,7 @@ def clouds(b, t, when):
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 18)
 TILES = [('Day', 'day'), ('Dusk', 'dusk'), ('Night', 'night'), ('Dawn', 'dawn')]
 W, H = T * 2 + 6, T * 2 + 6
-FPS, SECS = 24, 12
+FPS, SECS = 24, 16
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                        '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
 for i in range(FPS * SECS):
