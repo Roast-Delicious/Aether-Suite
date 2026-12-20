@@ -355,6 +355,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   map radius; sizes x6, billows x1.2); fair clouds cross the map in
   CLOUD_CROSS 120 s (was 60). Storm speed unchanged. Clip clouds_fix3.mp4.
   Still on claude/cloud-edge, not built.
+  USER 15:20: "the clouds look like white smudges, not clouds. Seems we
+  lost quality, not gained it. Compare to the video you made of the day,
+  night, dusk, dawn clouds" -> right: the mock shades each cloud (lit
+  toward the ring, blue-gray beyond); the game drew a flat shape in two
+  flat colors. Now baked like the mock: <file> = the cloud (shadow coat),
+  <file>_l1..4 = cloud x how lit (Lf = .5 + (f - f one step toward the
+  map) x gain), half size, one per quarter (sec masks); the lit coats no
+  longer nudge. Puffs .74-.86 (gain 6), big .675-.735 (gain 16, its field
+  is slow), storm .50-.66 (gain 6). Clip clouds_shaded.mp4
+  (/home/claude/work/clouds_shaded.py). 15 new art files (l1..4 x 3).
 
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of

@@ -999,11 +999,11 @@ end
 -- mm_cloud_big), crossing the map in about a minute, colored by the time of
 -- day. In rain, C7's storm banks (mm_cloud_storm), faster. None in a
 -- sandstorm. Each shape is two coats: its shadow color, then its lit color
--- nudged toward the map (four copies, one per quarter, so the light always
--- comes from the ring), which leaves the lit edge on the ring's side.
+-- with the shading baked in (<file>_l1..4: lit from the map as seen from the
+-- right, top, left and bottom quarters, each shown in its quarter), as in the
+-- approved mock: lit toward the ring, blue-gray beyond, wisps see-through.
 -- ==========================================
 local CLOUD_SPAN = 2.6           -- the layer spans +-2.6 map radii (Dec 20 13:53: was 1.6; the clouds fade out by ~2.1-2.5)
-local CLOUD_NUDGE = 3 / 147.7    -- the lit coat's nudge toward the map (radii)
 local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     day = { { 0.62, 0.67, 0.78 }, { 1.0, 0.98, 0.94 }, 0.78 },
     dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },
@@ -1082,9 +1082,11 @@ end
 local function SetDeck(slot, deck)
     if slot.deck == deck then return end
     slot.deck = deck
-    for _, t in ipairs({ slot.shade, unpack(slot.lit) }) do
-        if deck then t:SetTexture(MEDIA .. deck.file, "REPEAT", "REPEAT"); t:Show() else t:Hide() end
+    local function Set(t, file)
+        if deck then t:SetTexture(MEDIA .. file, "REPEAT", "REPEAT"); t:Show() else t:Hide() end
     end
+    Set(slot.shade, deck and deck.file)
+    for k, t in ipairs(slot.lit) do Set(t, deck and (deck.file .. "_l" .. k)) end
 end
 -- which decks show for the weather: fair (puffs + big), storm, or none
 function AetherSkins_CloudDecks(kind)
@@ -1106,20 +1108,15 @@ function AetherSkins_CloudsUpdate(c, t)
     c:SetSize(2 * CLOUD_SPAN * R, 2 * CLOUD_SPAN * R)
     local pal = c.storm and CLOUD_PAL.storm or AetherSkins_CloudPalette()
     local sh, lit, A = pal[1], pal[2], pal[3]
-    local FD = 2 * CLOUD_SPAN
     for _, slot in pairs(c.slots) do
         local d = slot.deck
         if d then
             local u0, v0 = (d.u0 or 0) + t * d.sp, d.v0
             slot.shade:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
             slot.shade:SetVertexColor(sh[1], sh[2], sh[3], 1); slot.shade:SetAlpha(A)
-            for k, L in ipairs(slot.lit) do
-                -- quarter k (right, top, left, bottom): nudged toward the map
-                local ang = (k - 1) * math.pi / 2
-                local sx, sy = -math.cos(ang) * CLOUD_NUDGE, -math.sin(ang) * CLOUD_NUDGE
-                local u, v = u0 - sx / FD * d.su, v0 + sy / FD * d.sv
-                L:SetTexCoord(u, u + d.su, v, v + d.sv)
-                L:SetVertexColor(lit[1], lit[2], lit[3], 1); L:SetAlpha(0.6 * A)
+            for _, L in ipairs(slot.lit) do
+                L:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
+                L:SetVertexColor(lit[1], lit[2], lit[3], 1); L:SetAlpha(0.95)
             end
         end
     end

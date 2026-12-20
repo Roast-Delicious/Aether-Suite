@@ -154,21 +154,40 @@ PUFF_O = ((18, 11, 1.0), (9, 6.5, 0.5), (4.5, 3.5, 0.22), (2.2, 2.0, 0.07), (36,
 LO, HI = 0.62, 0.78
 def shape(f, lo, hi, base, top):
     return smooth(f, lo, hi) * (base + (1 - base) * smooth(f, hi, hi + 0.12))
-# Dec 20 13:45 (user, in game: "the clouds are still much too numerous ... a bit
-# low def") and 15:14 ("fewer, sharper still, and slower"): only the strongest
-# of each field shows (puffs now and then, big clouds less often), with a
-# tight edge (cut-off width .06, was .16) over finer billows; the big clouds'
-# art covers less sky so it has more detail on screen (game span .36 of a
-# 2048 art: 230 texels per map radius, ~1.6 per screen pixel; it repeats
-# after ~4 map widths, ~8 minutes at the slower drift).
+# Dec 20 13:45 / 15:14 / 15:20 (user, in game: "much too numerous ... a bit low
+# def"; "fewer, sharper still, and slower"; "the clouds look like white
+# smudges, not clouds ... Compare to the video you made of the day, night,
+# dusk, dawn clouds"): the approved mock shades every cloud: lit toward the
+# ring, blue-gray on the far side, thin wisps see-through. A flat shape in two
+# flat colors is a smudge. So the shading is baked, as in the mock:
+#   <name>       the cloud (alpha): its shadow-colored coat;
+#   <name>_l1..4 its lit coat (alpha = the cloud x how lit, at half size: the
+#                light changes slowly), lit from the map's middle as seen from
+#                the right, top, left and bottom quarters (masks sec_1..4).
+# Fewer: only the strongest of each field shows. Detail: the big clouds' art
+# covers less sky (game span .36 of a 2048 art: 230 texels per map radius,
+# ~1.6 per screen pixel; it repeats after ~4 map widths, ~8 minutes).
+def bake(name, f, lo, hi, base, d, gain=6):
+    a = shape(f, lo, hi, base, 0)
+    write(name, a)
+    h, w = f.shape
+    for k in range(4):
+        ph = k * math.pi / 2
+        du, dv = -math.cos(ph) * d, math.sin(ph) * d          # a step toward the light (the map), in texels
+        yy_, xx_ = np.mgrid[0:h, 0:w].astype(np.float32)
+        fs = cv2.remap(f.astype(np.float32), xx_ + du, yy_ + dv, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        lf = np.clip(0.5 + (f - fs) * gain, 0, 1)
+        lit = cv2.resize(a * lf, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+        write('%s_l%d' % (name, k + 1), lit)
 puff = fbm(11, 1024, 512, PUFF_O + ((1.1, 1.0, 0.05),))
-write('mm_cloud_puff', shape(puff - 0.035, 0.775, 0.835, 0.82, 0))
+bake('mm_cloud_puff', puff - 0.035, 0.74, 0.86, 0.8, 6.5)
 # the big ones: the same kind of field 5x larger, with the small field's
 # billows laid on. Texels per map radius: puffs 1024 / (3.2 / .6) = 192, big
 # 2048 / (3.2 / .36) = 230, so sizes x 5 x 230/192 = x6, billows x1.2
 big = fbm(12, 2048, 1024, tuple((sx * 6.0, sy * 6.0, a) for sx, sy, a in PUFF_O))
 fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 1.2), max(0.6, sy * 1.2), a) for sx, sy, a in PUFF_O + ((1.1, 1.0, 0.05),)))
-write('mm_cloud_big', shape(0.8 * big + 0.2 * fine + 0.02, 0.70, 0.76, 0.82, 0))
+# (their field changes slowly, so a tighter edge and a stronger light gain to match the puffs)
+bake('mm_cloud_big', 0.8 * big + 0.2 * fine + 0.02, 0.675, 0.735, 0.8, 7.8, 16)
 def fbm_hd(seed, w, h):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
     for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):
@@ -177,7 +196,7 @@ def fbm_hd(seed, w, h):
         out += amp * n / (n.std() + 1e-6); amp *= 0.52
     return (out - out.min()) / np.ptp(out)
 storm = fbm_hd(3, 1024, 512)
-write('mm_cloud_storm', shape(storm, 0.50, 0.66, 0.75, 0))
+bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0)
 # masks, +-2.6 radii (Dec 20 13:53: was 1.6, the clouds now go well past the corona)
 M, MS = 1024, 2.6
 yy, xx = np.mgrid[0:M, 0:M] + 0.5
