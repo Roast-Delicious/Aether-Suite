@@ -158,6 +158,48 @@ def ringstamp(img, x, y, sz, a):
     p = img[y0:y1, x0:x1]
     p *= (1 - body)[..., None]; p += (body[..., None] * np.array([0.10, 0.14, 0.20]) + spec[..., None] * np.array([0.85, 0.9, 1])) * 255
 
+# ---- Dec 19 20:24 (user picked R3): "more water should be dripping down
+# from the bottom of the minimap". Along the bottom of the ring, water
+# gathers into hanging drops that swell, let go, stretch as they fall and
+# fade below; spots along the bottom arc, each on its own beat.
+def make_drips(n, seed):
+    r = np.random.default_rng(seed); out = []
+    for i in range(n):
+        a = -math.pi / 2 + r.uniform(-1, 1) * math.radians(62) * (abs(r.normal()) ** 0.5 if i % 3 else 0.6)
+        out.append(dict(a=a, per=SECS / r.choice([6, 8, 12]), ph=r.uniform(0, 1), sz=r.uniform(1.5, 2.4),
+                        hang=r.uniform(0.45, 0.7), g=r.uniform(500, 800)))
+    return out
+def dripstamp(img, x, y, sz, stretch, a):
+    if a <= 0.01: return
+    x0, x1 = int(max(0, x - sz * 2 - 2)), int(min(S, x + sz * 2 + 3))
+    y0, y1 = int(max(0, y - sz * 2 * stretch - 2)), int(min(S, y + sz * 2 + 3))
+    if x0 >= x1 or y0 >= y1: return
+    gx, gy = xx[y0:y1, x0:x1], yy[y0:y1, x0:x1]
+    dyv = np.where(gy < y, (gy - y) / (sz * stretch), (gy - y) / sz)      # a tail above when it falls
+    d = np.hypot((gx - x) / sz, dyv)
+    m = vis[y0:y1, x0:x1] * a
+    body = np.clip(1 - d, 0, 1) ** 0.8 * 0.6 * m
+    spec = np.exp(-((np.hypot(gx - (x - 0.35 * sz), gy - (y - 0.3 * sz))) / (0.32 * sz + 0.3)) ** 2) * 0.9 * m
+    rim = np.exp(-((d - 0.85) / 0.2) ** 2) * 0.25 * m
+    p = img[y0:y1, x0:x1]
+    p *= (1 - body - rim)[..., None]
+    p += (body[..., None] * np.array([0.52, 0.62, 0.76]) + spec[..., None] * np.array([0.9, 0.95, 1])) * 255   # falling water catches the light
+def drips(img, t, spots):
+    for d in spots:
+        u = ((t / d['per']) + d['ph']) % 1
+        bx, by = CX + (RC + 1.5) * math.cos(d['a']), CY - (RC + 1.5) * math.sin(d['a'])
+        if u < d['hang']:                                    # swelling, hanging under the ring
+            g = u / d['hang']; sz = d['sz'] * (0.35 + 0.75 * g)
+            dripstamp(img, bx, by + sz * 0.9, sz, 1 + 0.6 * g, min(1, g * 4))
+        else:                                                # let go: falls, stretches, fades
+            tau = (u - d['hang']) * d['per']
+            dy = 0.5 * d['g'] * tau * tau
+            st = 1 + min(2.2, d['g'] * tau / 120)
+            fade = max(0.0, 1 - dy / 85)
+            dripstamp(img, bx, by + d['sz'] + dy, d['sz'] * 0.85, st, fade)
+            if tau < 0.12:                                   # what's left on the ring
+                dripstamp(img, bx, by + 1.0, d['sz'] * 0.5, 1, 1 - tau / 0.12)
+
 def rain(t, o):
     img = plate.copy()
     # the dim, wet corona: a dark slate shadow and mist drifting right to left
@@ -181,6 +223,7 @@ def rain(t, o):
     img = img + 255 * (ring * (o['ring'] + o['sheen'] * sh * (0.85 + 0.15 * math.sin(t * 2 * math.pi / 3))) * vis)[..., None] * STEEL
     water(img, t, o['drops'], o['beads'])
     ring_beads(img, t, o['rbeads'], 11)
+    if o.get('drips'): drips(img, t, o['drips'])
     return np.clip(img * (1 - btn[..., None]) + frame * btn[..., None], 0, 255)
 
 OPTS = [
@@ -194,13 +237,26 @@ OPTS = [
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 20)
 def label(tile, name, col=(255, 176, 0)):
     d = ImageDraw.Draw(tile); d.rectangle((0, 0, 380, 28), fill=(8, 16, 34)); d.text((8, 3), name, font=font, fill=col)
+ROUND2 = len(sys.argv) > 3 and sys.argv[3] == '2'
+if ROUND2:
+    OPTS = [('R3 Downpour, more drips', dict(OPTS[2][1], drips=make_drips(26, 21)))]
 W, H = 380 * 2 + 6, 380 * 2 + 6
+if ROUND2: W, H = 380 * 2 + 6, 380
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                        '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', OUT],
                       stdin=subprocess.PIPE)
 now = Image.fromarray(frame.astype(np.uint8)).crop((10, 10, 390, 390)); label(now, 'Now (in game)')
 for i in range(FPS * SECS):
     t = i / FPS
+    if ROUND2:
+        img = rain(t, OPTS[0][1]).astype(np.uint8)
+        tl = Image.fromarray(img).crop((10, 10, 390, 390)); label(tl, OPTS[0][0])
+        z = Image.fromarray(img).crop((115, 240, 305, 400)).resize((380, 320), Image.BICUBIC)
+        zt = Image.new('RGB', (380, 380)); zt.paste(z, (0, 46)); label(zt, 'Bottom, 2x')
+        canvas = Image.new('RGB', (W, H)); canvas.paste(tl, (0, 0)); canvas.paste(zt, (386, 0))
+        ff.stdin.write(np.asarray(canvas).tobytes())
+        if i == FPS * 5: canvas.save(OUT.rsplit('.', 1)[0] + '.png')
+        continue
     canvas = Image.new('RGB', (W, H)); canvas.paste(now, (0, 0))
     for k, (name, o) in enumerate(OPTS, 1):
         tl = Image.fromarray(rain(t, o).astype(np.uint8)).crop((10, 10, 390, 390)); label(tl, name)

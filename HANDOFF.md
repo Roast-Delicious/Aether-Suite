@@ -330,7 +330,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   T3 same colors on one path day->amber->red->purple->silver with the top
   leading (f*1.3) and the bottom lagging (f*1.3-.3), so the purple comes
   down from the top. Dawn would mirror (horizon warms first): ask.
-  Waiting for picks + go on both.
+  USER 20:24: "I like the Downpour but more water should be dripping
+  down from the bottom of the minimap. For second clip, I'm thinking T3,
+  but the brightness should dim a bit at night". Round 2 (same scripts,
+  3rd arg "2"): R3 + drips (make_drips: 26 spots on the ring's bottom
+  arc, +-62 deg; drops swell under the ring, let go, stretch and fade
+  over ~85 px; pale steel so they show on dark ground) ->
+  out_minimap_rain_drips.png. T3 with the night dimmed: nd scales the
+  night layers and the ring's night alpha (.5 -> .5*nd), halo unchanged;
+  nd 1, .8, .65 -> out_minimap_twilight_night.png. Dimming would apply to
+  every night, not only the end of dusk. Waiting for a dimming pick + go.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 

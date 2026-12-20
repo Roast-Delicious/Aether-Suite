@@ -79,7 +79,10 @@ OPTS = [
 ]
 def tint(g, bot, top): return bot[None, None] + (top - bot)[None, None] * g   # SetGradient("VERTICAL", bottom, top)
 
-def dusk(t, f, bot, top):
+def dusk(t, f, bot, top, nd=1.0):
+    # nd: night brightness (Dec 19 20:24, user on T3: "the brightness
+    # should dim a bit at night"): scales the night layers and the ring's
+    # night alpha; the dark halo stays
     sw = 1 - f                                        # how much of the day look shows
     img = plate.copy()
     h = halo * (1 - sw) * vis * outside               # the night halo (dark, BLEND) comes back
@@ -98,22 +101,29 @@ def dusk(t, f, bot, top):
             a = math.sin(math.pi * p) ** 1.5 * alpha
             rot = ((cyc * 3 + i + 1) * 2.39996) % (2 * math.pi)
             acc += place(tex, 2.2, 1 + 0.19 * p, rot) * a * outm
-    light = (day_l + rays_d[..., None] * main) * sw + (night_l + rays_n[..., None] * main) * (1 - sw)
+    light = (day_l + rays_d[..., None] * main) * sw + (night_l + rays_n[..., None] * main) * (1 - sw) * nd
     light = light * outside[..., None]
-    ring_c = tint(G_RING, bot, top) * (ring * (0.5 + 0.2 * sw))[..., None]
+    ring_c = tint(G_RING, bot, top) * (ring * (0.5 * nd + (0.7 - 0.5 * nd) * sw))[..., None]
     img = img + 255 * (light + ring_c) * vis[..., None]
     return np.clip(img * (1 - btn[..., None]) + frame * btn[..., None], 0, 255)
 
+T3 = OPTS[3][1]
+OPTS2 = [('T3 (as before)', T3, 1.0), ('T3, night 20% dimmer', T3, 0.8), ('T3, night 35% dimmer', T3, 0.65)]
 if __name__ == '__main__':
+    ROUND2 = len(sys.argv) > 3 and sys.argv[3] == '2'
+    if ROUND2: OPTS = [(n, fn) for n, fn, _ in OPTS2]
+    ND = [nd for _, _, nd in OPTS2] if ROUND2 else [1.0] * 4
     font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
     small = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 16)
     TW = SW_; TH = SH_
     W, H = TW * 2 + 6, TH * 2 + 6
     FPS, HOLD, RUN = 24, 1.0, 14.0
+    HOLD_END = 4.0 if ROUND2 else HOLD
+    if ROUND2: W, H = TW * 3 + 12, TH
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', OUT],
                           stdin=subprocess.PIPE)
-    total = HOLD * 2 + RUN
+    total = HOLD + RUN + HOLD_END
     for i in range(int(FPS * total)):
         t = i / FPS
         f = min(max((t - HOLD) / RUN, 0), 1)
@@ -122,11 +132,11 @@ if __name__ == '__main__':
         canvas = Image.new('RGB', (W, H))
         for k, (name, fn) in enumerate(OPTS):
             bot, top = fn(f)
-            tl = Image.fromarray(dusk(t, f, bot, top).astype(np.uint8))
+            tl = Image.fromarray(dusk(t, f, bot, top, ND[k]).astype(np.uint8))
             d = ImageDraw.Draw(tl); d.rectangle((0, 0, TW, 27), fill=(8, 16, 34))
             d.text((8, 3), name, font=font, fill=(255, 176, 0))
             d.text((TW - 8, 5), clock, font=small, fill=(200, 210, 225), anchor='ra')
-            canvas.paste(tl, ((k % 2) * (TW + 6), (k // 2) * (TH + 6)))
+            canvas.paste(tl, (k * (TW + 6), 0) if ROUND2 else ((k % 2) * (TW + 6), (k // 2) * (TH + 6)))
         ff.stdin.write(np.asarray(canvas).tobytes())
-        if abs(f - 0.6) < 0.5 / (FPS * RUN): canvas.save(OUT.rsplit('.', 1)[0] + '.png')
+        if (abs(t - (total - 1)) < 0.5 / FPS) if ROUND2 else (abs(f - 0.6) < 0.5 / (FPS * RUN)): canvas.save(OUT.rsplit('.', 1)[0] + '.png')
     ff.stdin.close(); ff.wait()
