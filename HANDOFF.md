@@ -318,6 +318,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~09:22, Ledger 1.28.3, Skins 1.28.0 / Hub 1.57.0)
 
+- PROPOSED Dec 20 ~09:40, NOT BUILT. User 09:26 (in-game shot
+  refs/sun_arcs_ingame_1228.png, a "solar plasma arcs" image search
+  refs/sun_arcs_inspiration_search.png, and NASA SVS flareF-1024.jpg):
+  "two things, i think we should change the shorter rays that look stumpy
+  into solar plasma arcs/solar prominence of various sizes" (the second
+  thing not said yet). mock/minimap_sun_arcs.py ->
+  out_minimap_sun_arcs.png: the long R2b rays stay (L >= .06 R); arcs of
+  plasma loop off the ring instead of the short strands: bundles of 5-11
+  fine filaments, each its own height/lean/twist, brightness varying
+  along it (some break off), bright feet, soft glow; mostly small, a few
+  big. In game: 3 arc sheets (core + glow art) like the streamers, legs
+  running on under the ring to .8 R, each sheet growing 1 -> 1.10 and
+  fading over 6 s, staggered, turned each cycle, so the arcs rise out.
+  P1 sunlight arcs + long rays (my pick), P2 fiery orange arcs with
+  white-hot cores + long rays, P3 arcs only. Waiting.
+
 - RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
   claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua
   only -> /reload). Tests 154/154. User 08:59 (clip 08-58-45): "the tracker tooltip is fine but
