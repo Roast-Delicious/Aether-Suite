@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 R = '/home/claude/aether-suite/'
 OUT_A = sys.argv[1]
 src = open(R + 'mock/minimap_sun_r2b_len.py').read()
+P4_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p4'
 sys.argv = ['x', '/dev/null']
 exec(src.split("OPTS_L = [")[0])
 for s_, L in zip(STREAM, BASE): s_['L'] = L * 0.5
@@ -94,16 +95,20 @@ def draw(t, mode):
     if mode == 'now': return frame_len(t, 0.5)
     light = light_with(t, h1) * vis
     img = plate + 255 * np.minimum(np.clip(light, 0, 1.2)[..., None] * SUN, 1.0)
-    if mode != 'p3': img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
+    if mode not in ('p3', 'p4'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
     c, g = arcs(t)
-    cg, gg = (CORE_F, GLOW_F) if mode == 'p2' else (CORE_S, GLOW_S)
+    cg, gg = (CORE_F, GLOW_F) if mode in ('p2', 'p4') else (CORE_S, GLOW_S)
     img = img + 255 * (np.clip(g * 0.7 * vis, 0, 1))[..., None] * gg
     img = img + 255 * (np.clip(c * 0.85 * vis, 0, 1))[..., None] * cg
     img = np.clip(img, 0, 255)
     return np.clip(img * (1 - btn[..., None]) + frame * btn[..., None], 0, 255)
 OPTS_A = [('Now (as built)', 'now'), ('P1 Sunlight arcs + long rays (my pick)', 'p1'), ('P2 Fiery arcs + long rays', 'p2'), ('P3 Sunlight arcs, no rays', 'p3')]
+# Dec 20 10:07 (user: "Can you show me the last option but with the fiery arcs"): P4, fiery arcs, no rays
+P4 = P4_ARG
+if P4: OPTS_A = [('P3 Sunlight arcs, no rays', 'p3'), ('P4 Fiery arcs, no rays', 'p4')]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 T = 380; W, H = T * 2 + 6, T * 2 + 6
+if P4: W, H = T * 3 + 12, T
 FPS, SECS = 24, 12
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                        '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', OUT_A], stdin=subprocess.PIPE)
@@ -113,7 +118,11 @@ for i in range(FPS * SECS):
     for kk, (name, mode) in enumerate(OPTS_A):
         tl = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((10, 0, 390, 380))
         d = ImageDraw.Draw(tl); d.rectangle((0, 0, T, 27), fill=(8, 16, 34)); d.text((8, 3), name, font=font, fill=(255, 176, 0))
-        canvas.paste(tl, ((kk % 2) * (T + 6), (kk // 2) * (T + 6)))
+        canvas.paste(tl, ((kk * (T + 6), 0) if P4 else ((kk % 2) * (T + 6), (kk // 2) * (T + 6))))
+        if P4 and mode == 'p4':
+            z = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((200, 0, 390, 190)).resize((T, T), Image.BICUBIC)
+            dz = ImageDraw.Draw(z); dz.rectangle((0, 0, T, 27), fill=(8, 16, 34)); dz.text((8, 3), 'P4, 2x', font=font, fill=(255, 176, 0))
+            canvas.paste(z, (2 * (T + 6), 0))
     ff.stdin.write(np.asarray(canvas).tobytes())
     if i == int(FPS * 2.5): canvas.save(OUT_A.rsplit('.', 1)[0] + '.png')
 ff.stdin.close(); ff.wait()

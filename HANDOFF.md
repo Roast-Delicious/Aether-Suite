@@ -332,7 +332,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   running on under the ring to .8 R, each sheet growing 1 -> 1.10 and
   fading over 6 s, staggered, turned each cycle, so the arcs rise out.
   P1 sunlight arcs + long rays (my pick), P2 fiery orange arcs with
-  white-hot cores + long rays, P3 arcs only. Waiting.
+  white-hot cores + long rays, P3 arcs only. USER 10:07: "Can you show me
+  the last option but with the fiery arcs you came up with? That
+  actually looks interesting :)" -> P4 fiery arcs, no rays (same script,
+  2nd arg "p4" -> out_minimap_sun_arcs_p4.png). Waiting.
 
 - RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
   claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua
