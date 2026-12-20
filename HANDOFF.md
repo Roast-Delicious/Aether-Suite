@@ -155,15 +155,19 @@ non-zero OR prints a line starting with FAIL:
 
     for t in *_test.py; do if ! python3 $t >/tmp/o 2>&1 || grep -q "^FAIL" /tmp/o; then echo FAIL $t; fi; done
 
-Dec 18: 153/153 pass.
+Dec 19: 154/154 pass.
 
 ## Notes between agents
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
-- Dec 19 20:30, Claude -> Pilot: the user skipped your sun-ray mocks
-  (D-F): "skip his mockup. didn't like it." Don't build them. The rain
-  and dusk proposals are in "Where things stand" (Dec 19).
+- Dec 19 22:10, Claude -> Pilot: the user skipped your sun-ray mocks
+  ("skip his mockup. didn't like it"). Released tonight instead: Skins
+  1.26.0 / Hub 1.55.0 (sun streamers + outward heat, two-tone dusk,
+  dimmer night, uneven rays, the new rain); details and what's
+  unverified in "Where things stand". Art comes from
+  tools/gen_sky_art.py (run it, don't edit the .tga). The test mock in
+  skins_minimap_test.py now has SetGradient and CreateColor.
 
 - Dec 17 15:20, Claude -> Pilot: Frames 1.23.0 adds the zip-in opening
   and a dark mist under the cast smoke (layer notes in "Where things
@@ -301,85 +305,45 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 19 ~20:30, Ledger 1.28.1)
+## Where things stand (Dec 19 ~22:10, Skins 1.26.0 / Hub 1.55.0)
 
-- PROPOSED Dec 19 ~20:25, NOT BUILT. RAIN, second round. User 20:11:
-  "rain, there should be more water, maybe some clouds getting blown
-  across the face of the minimap, but the corona is too bright".
-  mock/minimap_rain_anim.py (base refs/minimap_rain_src.png, the Dec 18
-  Redridge shot rebuilt from the old mock's "Now" tile) ->
-  out_minimap_rain_anim.png (+ an mp4, not committed). The sun's light
-  goes: dark slate halo (BLEND) + gray mist drifting right to left
-  outside the ring; gray clouds (blurred mm_heat, two layers scrolled
-  right to left, one loop in 12 s) across the map face under the pins;
-  the face a little darker and cooler; drops bead, grow and run down the
-  face leaving wet trails; beads slide down the ring and drip off; the
-  ring a faint steel line with a wet sheen upper left. R1 Drizzle, R2
-  Steady rain (my pick), R3 Downpour (more drops, darker clouds). In
-  game: drops and clouds masked to the map circle; supersedes M1-M3.
-- PROPOSED Dec 19 ~20:30, NOT BUILT. DUSK COLORS. User 20:10 (clip
-  20-09-20, Wetlands at dusk): "the transition period uses some sort of
-  a purple color, maybe it's too deep? or could it use a two-tone mix
-  like red and purple". mock/minimap_twilight.py (base
-  refs/minimap_dusk_src.png, a frame of that clip; checked against it:
-  ring and corona within a few levels) -> out_minimap_twilight.png. Plays
-  the whole dusk. Now = violet (.65,.49,.92); T1 soft lavender (.80,.70,
-  .95); T2 two-tone: every glow layer and the ring get
-  SetGradient("VERTICAL", bottom, top), bottom day->amber->red
-  (1,.30,.20)->silver, top day->amber->purple (.70,.54,.93)->silver;
-  T3 same colors on one path day->amber->red->purple->silver with the top
-  leading (f*1.3) and the bottom lagging (f*1.3-.3), so the purple comes
-  down from the top. Dawn would mirror (horizon warms first): ask.
-  USER 20:24: "I like the Downpour but more water should be dripping
-  down from the bottom of the minimap. For second clip, I'm thinking T3,
-  but the brightness should dim a bit at night". Round 2 (same scripts,
-  3rd arg "2"): R3 + drips (make_drips: 26 spots on the ring's bottom
-  arc, +-62 deg; drops swell under the ring, let go, stretch and fade
-  over ~85 px; pale steel so they show on dark ground) ->
-  out_minimap_rain_drips.png. T3 with the night dimmed: nd scales the
-  night layers and the ring's night alpha (.5 -> .5*nd), halo unchanged;
-  nd 1, .8, .65 -> out_minimap_twilight_night.png. Dimming would apply to
-  every night, not only the end of dusk. Waiting for a dimming pick + go.
-  USER 20:56: "I think the rain looks great. We'll add it to the build
-  when ready." -> RAIN APPROVED: R3 Downpour + drips (round 2), queued
-  for the next build; not built yet (no go). Dusk T3: user reviewing.
-  USER 20:58: "I like T3" (dimming level not said yet; my pick nd .8).
-  Same message: "for all coronas and weather effects, I can see the
-  circle cutting off the animation. Propose fix. Also, I'm not crazy
-  about how the sun rays look. Open to suggestions".
-  CAUSE (clip 20-09-20, motion map): every ray layer is the same
-  sunburst art grown to the same size (1 -> 1.19) and faded at the same
-  distance, so the moving light ends on a clean circle ~0.3 map radii
-  out; the weather particles sit in a fixed band (RO + 1..26) too. The
-  art itself fades smoothly (measured), so it's the uniform reach.
-  PROPOSED FIX: rays of uneven length (each beam its own reach, beat and
-  width, the set turning very slowly), drawn as separate beam textures
-  rather than one sunburst; snow/sand spread over an uneven band with
-  alpha falling off by distance. mock/minimap_edge_fix.py ->
-  out_minimap_edge_fix.png (moon: now vs uneven soft beams).
-  SUN OPTIONS: mock/minimap_sun_rays2.py (base refs/minimap_day_shield_src
-  .png, old ring/glow mirrored out) -> out_minimap_sun_rays2.png. S1 light
-  shafts (11 broad soft beams, lengths .25-.85 R, own beats 6-12 s, turn
-  once in 240 s), S2 eclipse streamers (70 fine strands, mostly short),
-  S3 glints (motes lift off the ring, fade at 14-70 px). Waiting.
-  USER 21:14: "combine Now and S2?" -> mock/minimap_sun_combo.py ->
-  out_minimap_sun_combo.png: C1 S2 + today's rays; C2 S2 + today's rays
-  with an uneven, slowly turning reach map (my pick); C3 the streamers
-  pulse with today's shimmer. USER 21:15 on edge_fix: "not sure what you
-  are showing me. This does not look like the current or proposed
-  state" - that mock was too faint and unlike the game; C1 vs C2 shows
-  the even vs uneven edge instead. Waiting.
-  USER 21:31: "I like S2 but the heat should radiate from the center
-  out, not up". mock/minimap_sun_heat.py -> out_minimap_sun_heat.png:
-  outward = zoom: each heat layer's SetTexCoord window shrinks around the
-  center (scale 1 -> 1.6) while it fades in and out, three staggered
-  layers, new offset each cycle. H1 the same mm_heat noise swelling out;
-  H2 new ring-noise art (wavy rings, broken around) rippling out. Waiting.
-  USER 21:41: "I like it. shorten the rays" (H1, my pick) ->
-  mock/minimap_sun_short.py -> out_minimap_sun_short.png: streamer
-  lengths x1, .75, .55 (my pick), .40. Waiting for a length.
-  USER 21:47: dusk T3 with the night 35% dimmer (nd .65). DUSK APPROVED:
-  T3 + night 35% dimmer, queued for the next build (no go yet).
+- RELEASED Dec 19 ~22:05 as Skins 1.26.0 / Hub 1.55.0 (user 21:50 "Go
+  for all changes"; branch claude/sky-weather merged; installed, 20
+  files md5-checked, Pathfinder_Raw untouched; NEW ART -> full game
+  restart). Tests 154/154 (skins_minimap_test rewritten for it).
+  What the user approved, from the Dec 19 mocks:
+  * SUN = S2 eclipse streamers at 55% + H1 heat radiating outward
+    (mock/minimap_sun_short.py, _sun_heat.py). Streamers: 3 sheets
+    mm_streams_1..3 (tools/gen_sky_art.py, +-1.5 radii, the S2 draw),
+    alpha .55 x (.55 + .45 sin) on beats 6/12/12 s, a .004 rad sway.
+    Heat: g.heatZ, 6 layers (2 sets x 3), each SetTexCoord window
+    shrinking around a hashed point (scale 1 -> 1.6) while fading
+    sin^1.5; replaces heat1/heat2 (rising). Old mm_rays art unused now.
+  * CIRCLE FIX (user 20:58: "I can see the circle cutting off the
+    animation"): rays of uneven reach. Moon: mm_beams_soft_1..3 (13
+    soft beams, lengths .18-.7 R), each sheet fading sin^2 on 6/9/12 s
+    and turning a new way each cycle (+1 turn / 300 s). Snow and sand:
+    an uneven band (offset Rnd^1.6) fading with distance.
+  * DUSK = T3, two tones (user 20:58): DUSK_PATH day-amber-red-purple-
+    silver, bottom at f*1.3-.3, top at f*1.3, every layer
+    SetGradient("VERTICAL", CreateColor(bottom), CreateColor(top)) via
+    Tint() (falls back to SetVertexColor). Dawn unchanged (not asked).
+  * NIGHT 35% DIMMER (user 21:47 "35%"): NIGHT_DIM .65 on the night's
+    light (glow, shimmer, band, beams) and RING_LIGHT.night .325; the
+    halo keeps full strength. Applies to every night.
+  * RAIN = R3 Downpour + drips (user 20:56 "the rain looks great"):
+    g.wxDim = 1 - .92 x wm on all glow light; ring a faint steel line
+    (alpha -> .10); g.wet (mm_rain_shadow, BLEND slate) and g.mist (2 x
+    mm_mist in the night corona's mask, right to left); in the weather
+    frame: 2 x (mm_cloud_dark + mm_cloud_lit) masked by mm_face, a wet
+    face tint, mm_ring_sheen (ADD steel, sways), and particles: beads
+    40, running drops 18 with fx_trail, ring beads 14, drips 26 (counts
+    x .25 + .75 strength). Drops/beads/trails masked to the map circle.
+  UNVERIFIED IN GAME: SetGradient + CreateColor on these textures in
+  Forever; masks on the many small drop textures; how the clouds sit
+  over the map's pins (the weather frame is above the map); the rain's
+  cost with ~200 small textures; the streamers' strength by day on
+  bright ground. /skins dusk and /skins rain preview them.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
