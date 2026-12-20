@@ -89,9 +89,31 @@ L.execute('OVER = false; ALT = true; IsAltKeyDown = function() return ALT end')
 tick(2.0)
 check(card.shown, "Alt held: it stays open")
 L.execute('ALT = false')
-tick(0.3); check(card.shown, "... then half a second's grace")
-tick(0.6)
+tick(0.05); check(card.shown, "... then a moment's grace (0.1 s)")
+tick(0.1)
 check(not card.shown, "mouse off the quest and the card: the card hides")
+# Dec 20 07:28 (user): "it lingers too long ... otherwise, it should disappear": leaving the quest
+# away from the card closes it at once; crossing the gap onto the card gets a quarter second
+L.execute("""
+CUR = { 900, 500 }
+GetCursorPosition = function() return CUR[1], CUR[2] end
+B12.GetLeft = function() return 600 end
+B12.isHighlighted = true; B12:UpdateHighlight()
+AetherLedgerRewardCard.GetTop = function() return 520 end
+AetherLedgerRewardCard.GetBottom = function() return 400 end
+AetherLedgerRewardCard.GetEffectiveScale = function() return 1 end
+OVER = false
+""")
+check(card.shown, "(card open on quest 12)")
+L.execute('CUR = { 700, 300 }; B12.isHighlighted = false; B12:UpdateHighlight()')
+tick(0.02)
+check(not card.shown, "mouse off the quest, away from the card: gone at once")
+L.execute('NOW = NOW + 5; CUR = { 900, 500 }; B12.isHighlighted = true; B12:UpdateHighlight()')
+L.execute('CUR = { 598, 470 }; B12.isHighlighted = false; B12:UpdateHighlight()')
+tick(0.15); check(card.shown, "crossing the gap onto the card: a quarter second to reach it")
+L.execute('OVER = true'); tick(1.0); check(card.shown, "...and on the card it stays")
+L.execute('OVER = false'); tick(0.02); tick(0.12); check(not card.shown, "...off the card: gone a tenth of a second later")
+L.execute('GetCursorPosition = nil; B12.GetLeft = nil; NOW = NOW + 5')
 L.execute('B99.isHighlighted = true; B99:UpdateHighlight()')
 t = texts()
 check("Rewards" in t and "none listed" in t and not any(x.startswith("Leads to") for x in t), "no rewards, no chain: says so, no chain line")
@@ -124,16 +146,23 @@ L.execute('GetCoinTextureString = nil; AetherLedger_Rewards.Toggle(true); B12.is
 t = texts()
 check(any("45" in x and "UI-SilverIcon" in x and "20" in x and "UI-CopperIcon" in x for x in t) and "4520" not in t,
       "no coin function in the game: 45 silver 20 copper with coin icons, not 4520")
-# Dec 2 15:19: the card waits 0.4 s on a quest; a swipe past never opens it
-L.execute('AetherLedger_Rewards.Hide(); TQ = {}; C_Timer = { After = function(d, f) TQ[#TQ + 1] = { d = d, f = f } end }')
+# Dec 2 15:19: the card waits on a quest; a swipe past never opens it. Dec 20 07:28 (user: "shows up
+# a bit too early"): 0.7 s (was 0.4); just after a card, the next quest waits 0.3 s (was at once:
+# sweeping down the tracker flashed each card)
+L.execute('AetherLedger_Rewards.Hide(); NOW = NOW + 5; TQ = {}; C_Timer = { After = function(d, f) TQ[#TQ + 1] = { d = d, f = f } end }')
 L.execute('B12.isHighlighted = true; B12:UpdateHighlight()')
-check(not L.eval('AetherLedgerRewardCard and AetherLedgerRewardCard:IsShown()') and L.eval('TQ[1].d') == 0.4, "pointing at a quest: waits 0.4 s first")
+check(not L.eval('AetherLedgerRewardCard and AetherLedgerRewardCard:IsShown()') and L.eval('TQ[1].d') == 0.7, "pointing at a quest: waits 0.7 s first")
 L.execute('B12.isHighlighted = false; B12:UpdateHighlight(); TQ[1].f()')
-check(not L.eval('AetherLedgerRewardCard and AetherLedgerRewardCard:IsShown()'), "swiped past (gone before 0.4 s): never opens")
+check(not L.eval('AetherLedgerRewardCard and AetherLedgerRewardCard:IsShown()'), "swiped past (gone before 0.7 s): never opens")
 L.execute('TQ = {}; B12.isHighlighted = true; B12:UpdateHighlight(); TQ[1].f()')
-check(L.eval('AetherLedgerRewardCard:IsShown()') is True, "rested 0.4 s: opens")
+check(L.eval('AetherLedgerRewardCard:IsShown()') is True, "rested 0.7 s: opens")
 L.execute('TQ = {}; B12.isHighlighted = false; B12:UpdateHighlight(); B99.isHighlighted = true; B99:UpdateHighlight()')
-check(L.eval('AetherLedgerRewardCard:IsShown()') is True and len(L.eval('TQ')) == 0, "open (moving between quests): follows at once, no wait")
+check(len(L.eval('TQ')) == 1 and L.eval('TQ[1].d') == 0.3, "just after a card: the next quest waits 0.3 s")
+L.execute('B99.isHighlighted = false; B99:UpdateHighlight(); TQ[1].f()')
+tick(0.3)
+check(not L.eval('AetherLedgerRewardCard:IsShown()'), "passing over the next quest (gone before 0.3 s): no card, and quest 12's closed")
+L.execute('TQ = {}; B99.isHighlighted = true; B99:UpdateHighlight(); TQ[1].f()')
+check(L.eval('AetherLedgerRewardCard:IsShown()') is True, "rested on the next quest: its card opens")
 L.execute('C_Timer = nil; B99.isHighlighted = false; B99:UpdateHighlight(); AetherLedger_Rewards.Hide()')
 # Ledger 1.27.8 (Dec 14, Blocked action x138 ... Button:SetPassThroughButtons()): in combat the
 # quest log isn't touched: no SetSelectedQuest; the last rewards read are reused, and a quest
