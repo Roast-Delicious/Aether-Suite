@@ -161,6 +161,12 @@ Dec 19: 154/154 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 20 05:55, Claude -> Pilot: Skins 1.28.0 makes the sun's streamers
+  stream out (they were nearly still and the user read them as frozen).
+  If you touch the streamer art, regenerate it with tools/gen_sky_art.py:
+  the strands must start at .8 R or they detach from the ring when the
+  sheet grows (that was the user's catch on the first R2 mock).
+
 - Dec 19 22:25, Claude -> Pilot: Skins 1.27.0 replaced the moon's whole
   look (E1, an eclipse: dark starry sky + white corona, painted). The
   night halo/glow/band/cool/beams are gone from the code, so anything
@@ -310,9 +316,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 19 ~22:25, Skins 1.27.0 / Hub 1.56.0)
+## Where things stand (Dec 20 ~05:55, Skins 1.28.0 / Hub 1.57.0)
 
-- PROPOSED Dec 20 ~04:55, NOT BUILT. User 04:39 (clip 04-39-15, Stranglethorn
+- RELEASED Dec 20 ~05:55 as Skins 1.28.0 / Hub 1.57.0 (user 05:50 "I like
+  your pick. Go with install"; branch claude/sun-streaming merged;
+  installed, 8 files md5-checked; the three mm_streams art files were
+  REPLACED (same names) -> full game restart to be safe). Tests 154/154.
+  THE SUN'S RAYS STREAM OUT = R2b at 50% (user 04:39 "rays don't seem to
+  be moving at all"; 05:05 "still too long"). AetherSkins_Streams: each
+  sheet grows 1 -> 1.11 (STREAM_GROW) and fades sin^1.2 over 4 s
+  (STREAM_BEAT), the three staggered by a third, turned (cyc*3+i) x
+  2.39996 each cycle, alpha .75 (STREAM_A). Art (tools/gen_sky_art.py):
+  strands at 55% x .5 length, drawn from .8 R so they slide out of the
+  ring attached. Built art checked against the mock:
+  mock/minimap_sun_r2b_ingame.py.
+- (history) Dec 20 ~04:55-05:10: User 04:39 (clip 04-39-15, Stranglethorn
   coast, day): "rays don't seem to be moving at all"; 04:48: "the heat
   glow works. the longer rays maybe dim, but they don't seem to move".
   As built, the streamer sheets only breathe .55-1 over 6-12 s and sway
@@ -333,6 +351,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mock/minimap_sun_r2b_len.py -> out_minimap_sun_r2b_len.png: strand
   length AND growth x1, .7, .5 (my pick), .35 (most of R2b's length is
   how far the strands slide out, so both shrink). Waiting for a length.
+
+## Earlier (Dec 19 ~22:25, Skins 1.27.0 / Hub 1.56.0)
+
 - RELEASED Dec 19 ~22:25 as Skins 1.27.0 / Hub 1.56.0 (user 22:18 "Go";
   branch claude/moon-eclipse merged; installed, 11 files md5-checked; NEW
   ART -> full game restart). Tests 154/154.
