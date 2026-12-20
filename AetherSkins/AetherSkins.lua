@@ -1014,10 +1014,12 @@ local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
 -- file; periods of the art across the layer (u, v); its drift (u per second); v start.
 -- The spans were set for a +-1.6 layer: CLOUD_K keeps the clouds' size on screen.
 local CLOUD_K = CLOUD_SPAN / 1.6
+-- fair-weather clouds cross the map in CLOUD_CROSS s (Dec 20 15:14 "slower": was 60)
+local CLOUD_CROSS = 120
 local DECKS = {
-    puff = { file = "mm_cloud_puff", su = 0.6 * CLOUD_K, sv = 1.2 * CLOUD_K, sp = 0.6 * CLOUD_K / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.4 },
-    -- (Dec 20 13:45: .24 x .48, was .12 x .24: twice the detail on screen)
-    big = { file = "mm_cloud_big", su = 0.24 * CLOUD_K, sv = 0.48 * CLOUD_K, sp = 0.24 * CLOUD_K / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.71, u0 = 0.37 },
+    puff = { file = "mm_cloud_puff", su = 0.6 * CLOUD_K, sv = 1.2 * CLOUD_K, sp = 0.6 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.4 },
+    -- (Dec 20: .36 x .72, was .12 x .24: three times the detail on screen)
+    big = { file = "mm_cloud_big", su = 0.36 * CLOUD_K, sv = 0.72 * CLOUD_K, sp = 0.36 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.71, u0 = 0.37 },
     storm = { file = "mm_cloud_storm", su = 1.1 * CLOUD_K, sv = 1.1 * CLOUD_K, sp = 1 / 16, v0 = 0.3 },
 }
 AetherSkins_CLOUD_DECKS, AetherSkins_CLOUD_PAL = DECKS, CLOUD_PAL

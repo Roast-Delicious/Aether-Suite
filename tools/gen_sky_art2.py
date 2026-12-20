@@ -155,18 +155,20 @@ LO, HI = 0.62, 0.78
 def shape(f, lo, hi, base, top):
     return smooth(f, lo, hi) * (base + (1 - base) * smooth(f, hi, hi + 0.12))
 # Dec 20 13:45 (user, in game: "the clouds are still much too numerous ... a bit
-# low def"): the small puffs only now and then (cut-off .62 -> .71), so the big
-# clouds carry it; and the big ones drawn at twice the detail on screen: the
-# art covers half as much sky (game: span .12 -> .24 of a 2048 art, the pattern
-# repeats after ~6 map widths instead of 13), so 1 texel per screen pixel, not .5.
-puff = fbm(11, 1024, 512, PUFF_O)
-write('mm_cloud_puff', shape(puff - 0.035, 0.71, 0.84, 0.8, 0))
+# low def") and 15:14 ("fewer, sharper still, and slower"): only the strongest
+# of each field shows (puffs now and then, big clouds less often), with a
+# tight edge (cut-off width .06, was .16) over finer billows; the big clouds'
+# art covers less sky so it has more detail on screen (game span .36 of a
+# 2048 art: 230 texels per map radius, ~1.6 per screen pixel; it repeats
+# after ~4 map widths, ~8 minutes at the slower drift).
+puff = fbm(11, 1024, 512, PUFF_O + ((1.1, 1.0, 0.05),))
+write('mm_cloud_puff', shape(puff - 0.035, 0.775, 0.835, 0.82, 0))
 # the big ones: the same kind of field 5x larger, with the small field's
 # billows laid on. Texels per map radius: puffs 1024 / (3.2 / .6) = 192, big
-# 2048 / (3.2 / .24) = 154, so sizes x 5 x 154/192 = x4, billows x.8
-big = fbm(12, 2048, 1024, tuple((sx * 4.0, sy * 4.0, a) for sx, sy, a in PUFF_O))
-fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 0.8), max(0.6, sy * 0.8), a) for sx, sy, a in PUFF_O))
-write('mm_cloud_big', shape(0.8 * big + 0.2 * fine + 0.02, LO, HI, 0.8, 0))
+# 2048 / (3.2 / .36) = 230, so sizes x 5 x 230/192 = x6, billows x1.2
+big = fbm(12, 2048, 1024, tuple((sx * 6.0, sy * 6.0, a) for sx, sy, a in PUFF_O))
+fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 1.2), max(0.6, sy * 1.2), a) for sx, sy, a in PUFF_O + ((1.1, 1.0, 0.05),)))
+write('mm_cloud_big', shape(0.8 * big + 0.2 * fine + 0.02, 0.70, 0.76, 0.82, 0))
 def fbm_hd(seed, w, h):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
     for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):

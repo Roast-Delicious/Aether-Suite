@@ -349,6 +349,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   band (reach 2.30 + .22 noise, fade width .75), gone by 2.08-2.52 R.
   Clip clouds_fix2.mp4 (clouds_fix_anim.py). Waiting for the go and the
   answer on the circle.
+  USER 15:14: "fewer, sharper still, and slower. dissipation is fine" ->
+  puffs cut-off .775-.835, big .70-.76 (edges .06 wide, were .16), an
+  extra fine billow octave; big art for span .36 x .72 (230 texels per
+  map radius; sizes x6, billows x1.2); fair clouds cross the map in
+  CLOUD_CROSS 120 s (was 60). Storm speed unchanged. Clip clouds_fix3.mp4.
+  Still on claude/cloud-edge, not built.
 
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of

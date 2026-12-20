@@ -402,8 +402,8 @@ expect("day colors when it's day", [round(pa[2][i], 2) for i in (1, 2, 3)] in ([
 sa, sb = 'AetherSkinsClouds.slots.a', 'AetherSkinsClouds.slots.b'
 u1a, u1b = L.eval(sa + '.shade.tc[1]'), L.eval(sb + '.shade.tc[1]')
 L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
-# the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .24 x 2/3.2
-expect("both drift across the map in a minute, together on screen", (round(L.eval(sa + '.shade.tc[1]') - u1a, 4), round(L.eval(sb + '.shade.tc[1]') - u1b, 4)), (round(0.6 * 2 / 3.2, 4), round(0.24 * 2 / 3.2, 4)))
+# the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .36 x 2/3.2, half that in 60 s (2 minutes a map width)
+expect("both drift across the map in two minutes, together on screen", (round(L.eval(sa + '.shade.tc[1]') - u1a, 4), round(L.eval(sb + '.shade.tc[1]') - u1b, 4)), (round(0.6 * 2 / 3.2 / 2, 4), round(0.36 * 2 / 3.2 / 2, 4)))
 L.execute('AetherSkins_Clouds("sand")')
 expect("sandstorm: no clouds", (cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_big"), cl_shown("mm_cloud_storm")), (0, 0, 0))
 L.execute('AetherSkins_MinimapGlow(false); AetherSkins_Clouds(nil)')
