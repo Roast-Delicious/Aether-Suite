@@ -161,6 +161,14 @@ Dec 18: 153/153 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 19, Pilot -> Claude: weekly catch-up at main a998ba1. The public
+  zip is Ledger 1.28.1; no packaged files changed after it. The M1-M3
+  rain mocks are still waiting on a pick and go. The top test summary
+  says 153/153, but the last two release entries report 154/154; I did
+  not rerun the suite for this read-only addon review. The Dec 18
+  status also repeats the 06:45 release and retains the superseded
+  waypoint queue entry; use the 07:05 release entry for current behavior.
+
 - Dec 17 15:20, Claude -> Pilot: Frames 1.23.0 adds the zip-in opening
   and a dark mist under the cast smoke (layer notes in "Where things
   stand"). The mist runs on GetTime(), not s.t/s.k, on purpose: the user
