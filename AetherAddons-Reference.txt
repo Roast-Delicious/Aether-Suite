@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 19, 2026 (22:25)
+Last updated: December 20, 2026 (05:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1536,15 +1536,15 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
   - A wide, see-through glow around the map with rays streaming out of the
     ring, following the game's day and night. Every ray reaches its own
     distance, so the light never ends on a line. By day, sunlight yellow,
-    with heat radiating outward from the middle and fine streamers of
-    different lengths that brighten and dim slowly. By night, the map is
-    the moon: a dark sky with faint twinkling stars behind it and a white
-    glow hugging its edge, brightest and widest at the upper left, that
-    shows over bright ground too. Dawn (5:00-6:00) warms the moonlight
-    through rose into sunlight. Dusk (20:30-21:30) cools the sunlight
-    through amber into a sunset: red low on the ring and purple at the
-    top, the purple coming down until the ring is moonlight. The sun and
-    moon cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
+    with heat radiating outward from the middle and short, fine rays of
+    different lengths streaming out of the ring. By night, the map is the
+    moon: a dark sky with faint twinkling stars behind it and a white glow
+    hugging its edge, brightest and widest at the upper left, that shows
+    over bright ground too. Dawn (5:00-6:00) warms the moonlight through
+    rose into sunlight. Dusk (20:30-21:30) cools the sunlight through
+    amber into a sunset: red low on the ring and purple at the top, the
+    purple coming down until the ring is moonlight. The sun and moon
+    cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
   - Weather: in rain the sunlight or moonlight fades, a dark wet shadow
     and mist drift round the map, gray clouds blow across it, drops bead
     and run down its face, beads slide down the ring, and water drips

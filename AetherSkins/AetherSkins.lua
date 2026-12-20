@@ -325,8 +325,12 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 --  * Night is 35% dimmer (user 21:47, T3 "35%"): the ring's night light
 --    (RING_LIGHT.night). E1's own strengths are in MOON_A.
 local STREAM_SPAN = 1.5
-local STREAMS = { { per = 6, ph = 0.0 }, { per = 12, ph = 0.37 }, { per = 12, ph = 0.71 } }
-local STREAM_A = 0.55
+-- Dec 20 (user 04:39-05:50: "rays don't seem to be moving at all"; picked R2b
+-- at 50%, mock/minimap_sun_motion.py, _sun_r2b_len.py): the streamers stream
+-- out. Each sheet grows 1 -> 1 + STREAM_GROW and fades over STREAM_BEAT s,
+-- the three staggered, turned a new way each cycle; the strands run on under
+-- the ring (art from .8 R), so they slide out of it and stay attached.
+local STREAM_BEAT, STREAM_GROW, STREAM_A = 4, 0.11, 0.75
 -- the moon (Dec 19 22:18, E1): its colors and strengths
 local MOON_SKY, MOON_TAIL = { 0.015, 0.018, 0.03 }, { 0.80, 0.83, 0.88 }
 local MOON_A = { sky = 0.82, stars = 1.0, corona = 1.0, core = 1.0, shine = 0.18, rim = 0.55 }
@@ -457,14 +461,16 @@ function AetherSkins_Heat(g, t, fade)
         L.t:SetAlpha(H.alpha / 1.27 * (math.sin(math.pi * p) ^ 1.5) * (fade or 1))
     end
 end
--- the sun's streamers: three sheets brightening and dimming, swaying a hair
+-- the sun's streamers: three sheets streaming out of the ring, staggered
 function AetherSkins_Streams(g, t, W, fade)
     for i, L in ipairs(g.streams or {}) do
-        local S = STREAMS[i]
-        local s = W * STREAM_SPAN / KG
+        local u = t / STREAM_BEAT + (i - 1) / 3
+        local cyc = math.floor(u)
+        local p = u - cyc
+        local s = W * STREAM_SPAN / KG * (1 + STREAM_GROW * p)
         L:SetSize(s, s)
-        if L.SetRotation then L:SetRotation(0.004 * math.sin(t * 0.5 + S.ph * 6)) end
-        L:SetAlpha(STREAM_A * (0.55 + 0.45 * math.sin(2 * math.pi * (t / S.per + S.ph))) * (fade or 1))
+        if L.SetRotation then L:SetRotation(((cyc * 3 + i) * 2.39996) % (2 * math.pi)) end
+        L:SetAlpha(STREAM_A * (math.sin(math.pi * p) ^ 1.2) * (fade or 1))
     end
 end
 -- the moon (E1): sizes, the sky's slow turn (its ragged edge moves), the
