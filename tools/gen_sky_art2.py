@@ -179,6 +179,14 @@ out = np.clip((r - (1 - 0.5 / MPX)) / (1.5 / MPX), 0, 1)
 # not over the labels under the ring (the coordinates and zone pills), as in the mocks
 labels = smooth(-y, RCR + 0.02, RCR + 0.05) * (1 - smooth(np.abs(x), 0.43, 0.47))
 out = out * (1 - labels)
+# Dec 20 13:41 (user, in game: "that, my friend, is a solid square"): the clouds
+# ran to the layer's square edge and stopped there. Now they thin out well
+# inside it, over a ragged edge (its reach changes round the map, so the
+# fade is no circle either): thinning from ~1.1, gone by 1.41-1.59 radii.
+def edge_noise(th):
+    return sum(np.cos(j * th + p) * w for j, p, w in ((3, 0.7, .5), (5, 2.1, .35), (7, 4.4, .25), (11, 1.3, .15))) / 1.25
+reach = 1.50 + 0.09 * edge_noise(th)
+out = out * (1 - smooth(r, reach - 0.38, reach))
 write('mm_cloud_out', out)
 for k in range(4):
     d = np.abs((th - k * math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)

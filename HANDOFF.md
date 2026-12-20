@@ -321,6 +321,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~13:15, Ledger 1.28.3, Skins 1.29.0 / Hub 1.58.0)
 
+- PREPARED Dec 20 ~13:50 on branch claude/cloud-edge, NOT BUILT (waiting for
+  the go). User 13:41 (in-game shot): "that, my friend, is a solid square
+  lol"; 13:42: "I'd recommend allowing the clouds to dissipate instead of
+  hitting a square wall". The cloud layer is +-1.6 R and its masks ran
+  full strength to the square's edge. Fix (art only, tools/gen_sky_art2.py):
+  mm_cloud_out and mm_cloud_sec_1..4 thin out from ~1.1 R to a ragged
+  reach (1.50 + .09 x edge noise: 1.41-1.59 R), so clouds dissipate as
+  they drift away. Before/after: /home/claude/work/edge_check.py (not
+  committed). Art change -> full restart. Ship as Hub 1.58.1.
+
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of
   the shield and swords"). NEW ART: a full game restart.
