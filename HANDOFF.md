@@ -343,6 +343,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   USER 20:56: "I think the rain looks great. We'll add it to the build
   when ready." -> RAIN APPROVED: R3 Downpour + drips (round 2), queued
   for the next build; not built yet (no go). Dusk T3: user reviewing.
+  USER 20:58: "I like T3" (dimming level not said yet; my pick nd .8).
+  Same message: "for all coronas and weather effects, I can see the
+  circle cutting off the animation. Propose fix. Also, I'm not crazy
+  about how the sun rays look. Open to suggestions".
+  CAUSE (clip 20-09-20, motion map): every ray layer is the same
+  sunburst art grown to the same size (1 -> 1.19) and faded at the same
+  distance, so the moving light ends on a clean circle ~0.3 map radii
+  out; the weather particles sit in a fixed band (RO + 1..26) too. The
+  art itself fades smoothly (measured), so it's the uniform reach.
+  PROPOSED FIX: rays of uneven length (each beam its own reach, beat and
+  width, the set turning very slowly), drawn as separate beam textures
+  rather than one sunburst; snow/sand spread over an uneven band with
+  alpha falling off by distance. mock/minimap_edge_fix.py ->
+  out_minimap_edge_fix.png (moon: now vs uneven soft beams).
+  SUN OPTIONS: mock/minimap_sun_rays2.py (base refs/minimap_day_shield_src
+  .png, old ring/glow mirrored out) -> out_minimap_sun_rays2.png. S1 light
+  shafts (11 broad soft beams, lengths .25-.85 R, own beats 6-12 s, turn
+  once in 240 s), S2 eclipse streamers (70 fine strands, mostly short),
+  S3 glints (motes lift off the ring, fade at 14-70 px). Waiting.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
