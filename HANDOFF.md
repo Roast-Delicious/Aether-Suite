@@ -356,6 +356,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   fades in 2 s; in game once every 15-30 s somewhere (one moving texture
   pair, core + glow). The mock squeezes two into 12 s (picks arcs in
   view). Waiting.
+- PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
+  "Thoughts on either recoloring the swords and shield or getting rid of
+  it?" (the emblem over the minimap: flame swords + navy shield + smoke,
+  Dec 1-4). My view: it sits where the sun's rays/arcs rise at the top
+  and fights them in color; remove it (the ring is the emblem).
+  mock/minimap_emblem.py -> out_minimap_emblem.png (2x, Menethil shot):
+  E0 gone (my pick; the mock's patch is an inpaint smudge, in game it'd
+  be clean), E1 sunlit by day (swords and rim in sunlight, shield navy),
+  E2 moonlit by night (moon-white). Waiting.
 
 - RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
   claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua
