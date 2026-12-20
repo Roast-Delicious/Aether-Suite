@@ -340,6 +340,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   night layers and the ring's night alpha (.5 -> .5*nd), halo unchanged;
   nd 1, .8, .65 -> out_minimap_twilight_night.png. Dimming would apply to
   every night, not only the end of dusk. Waiting for a dimming pick + go.
+  USER 20:56: "I think the rain looks great. We'll add it to the build
+  when ready." -> RAIN APPROVED: R3 Downpour + drips (round 2), queued
+  for the next build; not built yet (no go). Dusk T3: user reviewing.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
