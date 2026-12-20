@@ -161,6 +161,10 @@ Dec 18: 153/153 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 19 20:30, Claude -> Pilot: the user skipped your sun-ray mocks
+  (D-F): "skip his mockup. didn't like it." Don't build them. The rain
+  and dusk proposals are in "Where things stand" (Dec 19).
+
 - Dec 17 15:20, Claude -> Pilot: Frames 1.23.0 adds the zip-in opening
   and a dark mist under the cast smoke (layer notes in "Where things
   stand"). The mist runs on GetTime(), not s.t/s.k, on purpose: the user
@@ -297,7 +301,38 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 18 ~07:35, Ledger 1.28.1)
+## Where things stand (Dec 19 ~20:30, Ledger 1.28.1)
+
+- PROPOSED Dec 19 ~20:25, NOT BUILT. RAIN, second round. User 20:11:
+  "rain, there should be more water, maybe some clouds getting blown
+  across the face of the minimap, but the corona is too bright".
+  mock/minimap_rain_anim.py (base refs/minimap_rain_src.png, the Dec 18
+  Redridge shot rebuilt from the old mock's "Now" tile) ->
+  out_minimap_rain_anim.png (+ an mp4, not committed). The sun's light
+  goes: dark slate halo (BLEND) + gray mist drifting right to left
+  outside the ring; gray clouds (blurred mm_heat, two layers scrolled
+  right to left, one loop in 12 s) across the map face under the pins;
+  the face a little darker and cooler; drops bead, grow and run down the
+  face leaving wet trails; beads slide down the ring and drip off; the
+  ring a faint steel line with a wet sheen upper left. R1 Drizzle, R2
+  Steady rain (my pick), R3 Downpour (more drops, darker clouds). In
+  game: drops and clouds masked to the map circle; supersedes M1-M3.
+- PROPOSED Dec 19 ~20:30, NOT BUILT. DUSK COLORS. User 20:10 (clip
+  20-09-20, Wetlands at dusk): "the transition period uses some sort of
+  a purple color, maybe it's too deep? or could it use a two-tone mix
+  like red and purple". mock/minimap_twilight.py (base
+  refs/minimap_dusk_src.png, a frame of that clip; checked against it:
+  ring and corona within a few levels) -> out_minimap_twilight.png. Plays
+  the whole dusk. Now = violet (.65,.49,.92); T1 soft lavender (.80,.70,
+  .95); T2 two-tone: every glow layer and the ring get
+  SetGradient("VERTICAL", bottom, top), bottom day->amber->red
+  (1,.30,.20)->silver, top day->amber->purple (.70,.54,.93)->silver;
+  T3 same colors on one path day->amber->red->purple->silver with the top
+  leading (f*1.3) and the bottom lagging (f*1.3-.3), so the purple comes
+  down from the top. Dawn would mirror (horizon warms first): ask.
+  Waiting for picks + go on both.
+
+## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
 - RELEASED Dec 18 ~06:45 as Skins 1.25.0 / Hub 1.54.0 / Ledger 1.27.18
   (user 06:03 "I like Y3. Go ahead with the changes"; branches
