@@ -369,7 +369,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   at the rim and fading smoothly (core w*.35, tail w = 8 + 20 x side), a
   little ADD on top, the ring line bright. E1 white, widest at the upper
   left (my pick); E2 white, even, breathing; E3 pale ivory (1,.97,.92),
-  one side. Waiting for a pick + go.
+  one side. USER 22:18: "Love your pick!" -> MOON APPROVED: E1 (white,
+  widest at the upper left, dark starry backing), replaces the moon's
+  glow, band, shimmer and beams. Queued; not built (no go yet).
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
