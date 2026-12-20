@@ -104,6 +104,7 @@ GameTooltip = {
 }
 function LAST_TIP()
     FOOTER.scripts.OnEnter(FOOTER)
+    for _, f in ipairs(TIMERS) do f() end; TIMERS = {}
     return GameTooltip.lines[#GameTooltip.lines]
 end
 ObjectiveTrackerFrame = {}
@@ -121,6 +122,11 @@ expect("All counts all local quests on a second line, grouped from gray to red",
        [txt, "|cffaab4c8All|r  |cff9d9d9d1|r |cff40bf401|r |cffffb0009|r |cffff96541|r |cffff60581|r"])
 expect("tooltip counts watched local quests and user-hidden quests, not the pinned remote quest",
        L.eval('LAST_TIP()'), "All: 13 (7 on the tracker, 1 hidden by you)")
+# Dec 20 08:59 (user: the summary tooltip "appears immediately"): it waits 0.7 s, and leaving first cancels it
+L.execute('GameTooltip.lines = nil; TIMERS = {}; DELAYS = {}; local after = C_Timer.After; C_Timer.After = function(t, f) DELAYS[#DELAYS + 1] = t; after(t, f) end; FOOTER.scripts.OnEnter(FOOTER)')
+expect("summary tooltip: not at once, after 0.7 s", (L.eval('GameTooltip.lines'), L.eval('DELAYS[1]')), (None, 0.7))
+L.execute('FOOTER.scripts.OnLeave(FOOTER); for _, f in ipairs(TIMERS) do f() end; TIMERS = {}')
+expect("summary tooltip: the mouse left before 0.7 s: never shows", L.eval('GameTooltip.lines'), None)
 L.execute('FOOTER.scripts.OnClick(FOOTER); for _, f in ipairs(TIMERS) do f() end; TIMERS = {}')
 expect("showing group quests changes the watched count, not the total",
        L.eval('LAST_TIP()'), "All: 13 (11 on the tracker, 1 hidden by you)")
