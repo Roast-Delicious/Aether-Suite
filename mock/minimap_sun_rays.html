@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aether · Sun ray studies</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b111e; color: #eef1f7; font: 16px/1.45 system-ui, sans-serif; }
+  main { max-width: 1040px; margin: auto; padding: 26px 18px 40px; }
+  h1 { font-size: clamp(25px, 5vw, 38px); margin: 3px 0 8px; }
+  h2 { font-size: 17px; margin: 0 0 3px; }
+  p { margin: 0; color: #bfcadd; }
+  .eyebrow, .pick { color: #ffb000; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 14px; }
+  button { border: 1px solid #536585; border-radius: 7px; background: #172238; color: inherit; padding: 8px 12px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #ffb000; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #79b9ff; outline-offset: 3px; }
+  input { accent-color: #ffb000; width: min(190px, 100%); }
+  output { min-width: 4ch; font-variant-numeric: tabular-nums; }
+  #studies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  article { min-width: 0; border: 1px solid #283751; border-radius: 12px; overflow: hidden; background: #111a2b; }
+  article.recommended { border-color: #896627; }
+  header { min-height: 108px; padding: 14px; }
+  canvas { display: block; width: 457px; max-width: 100%; height: auto; margin: auto; background: #1b1a14; }
+  #studies.zoom { grid-template-columns: minmax(0, 640px); justify-content: center; }
+  .zoom canvas { width: 100%; }
+  #status { margin: 0 0 12px; }
+  @media (max-width: 660px) { #studies { grid-template-columns: minmax(0, 457px); justify-content: center; } header { min-height: 0; } }
+</style>
+<main>
+  <div class="eyebrow">AetherSkins · Daylight mockups</div>
+  <h1>Sun rays without the outer circle</h1>
+  <p>Same Refuge Pointe shot. The gold rim stays; the light beyond it is rebuilt. Pause or scrub to compare the rays at the same moment.</p>
+  <div class="controls">
+    <button id="play" type="button">Pause</button>
+    <label for="time">Time</label><input id="time" type="range" min="0" max="20" step=".05" value="0">
+    <output id="stamp" for="time">0.0 s</output>
+    <button id="zoom" type="button" aria-pressed="false">Zoom view</button>
+  </div>
+  <p id="status" role="status">Loading the comparison screenshot…</p>
+  <p id="choose" hidden><label>Screenshot: <input id="capture" type="file" accept="image/png"></label></p>
+  <div id="studies">
+    <article>
+      <header><h2>Now · Reference</h2><p>Your screenshot, unchanged. The rays end at a similar distance, tracing a second circle.</p></header>
+      <canvas width="457" height="500" aria-label="Original minimap screenshot"></canvas>
+    </article>
+    <article class="recommended">
+      <header><h2>A · Uneven Sunlight <span class="pick">My pick</span></h2><p>Short flickers between longer, slower rays. Bright near the rim, soft at the tips.</p></header>
+      <canvas width="457" height="500" aria-label="Animated Uneven Sunlight mockup"></canvas>
+    </article>
+    <article>
+      <header><h2>B · Open Sunbursts</h2><p>Fewer, longer rays with darker gaps. The broad bursts linger while smaller rays flicker in between.</p></header>
+      <canvas width="457" height="500" aria-label="Animated Open Sunbursts mockup"></canvas>
+    </article>
+    <article>
+      <header><h2>C · Soft Heat Shimmer</h2><p>Low, wispy light with the occasional long tendril. The quietest option.</p></header>
+      <canvas width="457" height="500" aria-label="Animated Soft Heat Shimmer mockup"></canvas>
+    </article>
+  </div>
+</main>
+<script>
+  "use strict";
+  const W = 457, H = 500, CX = 268.5, CY = 234, R = 152.5, TAU = 2 * Math.PI;
+  const contexts = [...document.querySelectorAll("#studies canvas")].map(c => c.getContext("2d"));
+  const play = document.querySelector("#play");
+  const time = document.querySelector("#time");
+  const stamp = document.querySelector("#stamp");
+  const statusLine = document.querySelector("#status");
+  const choose = document.querySelector("#choose");
+  const duration = Number(time.max);
+  const clamp = value => Math.max(0, Math.min(1, value));
+  function ease(a, b, value) {
+    const u = clamp((value - a) / (b - a));
+    return u * u * (3 - 2 * u);
+  }
+  function surface(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c.getContext("2d");
+  }
+  const plate = surface(W, H), light = surface(W, H), hud = surface(W, H);
+  const protectedUI = [
+    [162, 126, 23, 23], [375, 125, 23, 23], [149, 330, 22, 22],
+    [266, 35, 25, 40], [255, 371, 27, 13], [268, 410, 62, 17],
+    [264, 449, 98, 19]
+  ];
+  function prepare(image) {
+    plate.drawImage(image, 0, 0);
+    const pixels = plate.getImageData(0, 0, W, H);
+    const original = pixels.data.slice();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const dx = x - CX, dy = y - CY, r = Math.hypot(dx, dy), d = r - R;
+        if (d <= 1 || d >= 75) continue;
+        const i = 4 * (y * W + x);
+        // Estimate the warm spill against nearby ground without painting over its texture.
+        let warm = 0, samples = 0;
+        for (const offset of [-.11, -.055, 0, .055, .11]) {
+          const a = Math.atan2(dy, dx) + offset;
+          const sx = Math.round(CX + (R + 78) * Math.cos(a));
+          const sy = Math.round(CY + (R + 78) * Math.sin(a));
+          if (sx < 0 || sx >= W || sy < 0 || sy >= H) continue;
+          if (protectedUI.some(([bx, by, rx, ry]) => ((sx - bx) / rx) ** 2 + ((sy - by) / ry) ** 2 < 1)) continue;
+          const j = 4 * (sy * W + sx);
+          warm += original[j + 1] - original[j + 2];
+          samples++;
+        }
+        const ground = samples ? Math.min(24, Math.max(4, warm / samples)) : 11;
+        const spill = Math.max(0, (original[i + 1] - original[i + 2] - ground - 2) / .40);
+        const strength = ease(1, 8, d) * (1 - ease(57, 75, d));
+        const lens = Math.min(spill, original[i + 2] / .48) * strength;
+        pixels.data[i] = Math.max(0, original[i] - lens);
+        pixels.data[i + 1] = Math.max(0, original[i + 1] - lens * .88);
+        pixels.data[i + 2] = Math.max(0, original[i + 2] - lens * .48);
+      }
+    }
+    plate.putImageData(pixels, 0, 0);
+    // Keep map controls above the replacement glow, including their anti-aliased edges.
+    for (const [x, y, rx, ry] of protectedUI) {
+      hud.save();
+      hud.translate(x, y);
+      hud.scale(rx, ry);
+      const edge = hud.createRadialGradient(0, 0, .78, 0, 0, 1);
+      edge.addColorStop(0, "#fff");
+      edge.addColorStop(1, "#fff0");
+      hud.fillStyle = edge;
+      hud.fillRect(-1, -1, 2, 2);
+      hud.restore();
+    }
+    hud.globalCompositeOperation = "source-in";
+    hud.drawImage(image, 0, 0);
+  }
+  function raySprite(bend, feather) {
+    const ctx = surface(128, 96);
+    const tex = ctx.createImageData(128, 96);
+    for (let x = 0; x < 128; x++) {
+      const u = x / 127;
+      const tip = (1 - ease(.12, 1, u)) ** feather;
+      for (let y = 0; y < 96; y++) {
+        const center = bend * u * u + .08 * Math.sin(u * 7) * u;
+        const v = ((y - 47.5) / 47.5 - center) / (.75 - .39 * u);
+        const alpha = ease(0, .07, u) * tip * (1 - ease(.05, .98, Math.abs(v)));
+        const i = 4 * (y * 128 + x);
+        tex.data.set([255, 224, 122, Math.round(alpha * 255)], i);
+      }
+    }
+    ctx.putImageData(tex, 0, 0);
+    return ctx.canvas;
+  }
+  function seeded(seed) {
+    return () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+  function makeRays(seed, count, short, long, wide, opacity, feather) {
+    const rand = seeded(seed);
+    const sprites = [-.39, -.18, .10, .28].map(bend => raySprite(bend, feather));
+    return Array.from({ length: count }, (_, i) => {
+      const reach = short + (long - short) * rand() ** 1.65;
+      const period = 1.1 + rand() * 2.0 + reach * .051;
+      return {
+        angle: (i + (rand() - .5) * 1.32) / count * TAU,
+        reach, cycles: Math.round(duration / period),
+        phase: TAU * rand(), drift: .018 + rand() * .048,
+        width: wide * (.57 + rand() * .78),
+        alpha: opacity * (.57 + rand() * .43),
+        sprite: sprites[i % sprites.length]
+      };
+    });
+  }
+  const studies = [
+    makeRays(23, 36, 13, 64, 20, .42, 1.23),
+    makeRays(40, 22, 18, 79, 25, .47, 1.03),
+    makeRays(98, 41, 8, 56, 25, .24, 1.88)
+  ];
+  function paint(ctx, rays, t) {
+    light.clearRect(0, 0, W, H);
+    light.globalCompositeOperation = "lighter";
+    for (const ray of rays) {
+      const phase = t * TAU * ray.cycles / duration + ray.phase;
+      const pulse = .5 + .5 * Math.sin(phase);
+      const length = ray.reach * (.76 + .36 * pulse);
+      light.save();
+      light.translate(CX, CY);
+      light.rotate(ray.angle + ray.drift * Math.sin(t * TAU * Math.round(ray.cycles / 2) / duration + ray.phase));
+      light.globalAlpha = ray.alpha * (.21 + .79 * pulse ** 1.3);
+      light.drawImage(ray.sprite, R + 1, -ray.width / 2, length, ray.width);
+      light.restore();
+    }
+    ctx.drawImage(plate.canvas, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.drawImage(light.canvas, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(hud.canvas, 0, 0);
+  }
+  let ready = false, running = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seconds = 0, prev = 0, frame = 0;
+  function render() {
+    if (!ready) return;
+    studies.forEach((rays, i) => paint(contexts[i + 1], rays, seconds));
+    time.value = seconds;
+    stamp.value = `${seconds.toFixed(1)} s`;
+  }
+  function animate(now) {
+    if (prev) seconds = (seconds + (now - prev) / 1000) % duration;
+    prev = now;
+    render();
+    frame = requestAnimationFrame(animate);
+  }
+  function playback(next) {
+    running = next;
+    play.textContent = running ? "Pause" : "Play";
+    cancelAnimationFrame(frame);
+    prev = 0;
+    if (running && ready) frame = requestAnimationFrame(animate);
+  }
+  play.addEventListener("click", () => playback(!running));
+  time.addEventListener("input", () => { playback(false); seconds = Number(time.value); render(); });
+  document.querySelector("#zoom").addEventListener("click", event => {
+    const zoom = document.querySelector("#studies").classList.toggle("zoom");
+    event.currentTarget.setAttribute("aria-pressed", String(zoom));
+    event.currentTarget.textContent = zoom ? "Actual-size view" : "Zoom view";
+  });
+  function load(url, release = () => {}) {
+    const source = new Image();
+    function unavailable() {
+      statusLine.textContent = "Choose the 457 × 500 Refuge Pointe screenshot to start the comparison.";
+      choose.hidden = false;
+      release();
+    }
+    source.onload = () => {
+      if (source.naturalWidth !== W || source.naturalHeight !== H) return unavailable();
+      contexts[0].drawImage(source, 0, 0);
+      prepare(source);
+      ready = true;
+      statusLine.hidden = choose.hidden = true;
+      play.disabled = time.disabled = false;
+      render();
+      playback(running);
+      release();
+    };
+    source.onerror = unavailable;
+    source.src = url;
+  }
+  play.disabled = time.disabled = true;
+  document.querySelector("#capture").addEventListener("change", event => {
+    const file = event.currentTarget.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    load(url, () => URL.revokeObjectURL(url));
+  });
+  load("sun_rays_base.png");
+</script>
+</html>
