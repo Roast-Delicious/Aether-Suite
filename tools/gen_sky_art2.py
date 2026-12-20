@@ -176,8 +176,8 @@ def fbm_hd(seed, w, h):
     return (out - out.min()) / np.ptp(out)
 storm = fbm_hd(3, 1024, 512)
 write('mm_cloud_storm', shape(storm, 0.50, 0.66, 0.75, 0))
-# masks, +-1.6 radii
-M, MS = 512, 1.6
+# masks, +-2.6 radii (Dec 20 13:53: was 1.6, the clouds now go well past the corona)
+M, MS = 1024, 2.6
 yy, xx = np.mgrid[0:M, 0:M] + 0.5
 x = (xx - M / 2) / (M / 2) * MS; y = (M / 2 - yy) / (M / 2) * MS
 r = np.hypot(x, y); th = np.arctan2(y, x)
@@ -191,8 +191,11 @@ out = out * (1 - labels)
 # fade is no circle either): thinning from ~1.1, gone by 1.41-1.59 radii.
 def edge_noise(th):
     return sum(np.cos(j * th + p) * w for j, p, w in ((3, 0.7, .5), (5, 2.1, .35), (7, 4.4, .25), (11, 1.3, .15))) / 1.25
-reach = 1.50 + 0.09 * edge_noise(th)
-out = out * (1 - smooth(r, reach - 0.38, reach))
+# Dec 20 13:53 (user: "Wait, so the clouds disappear just past the corona? That's
+# not good"): the layer is +-2.6 radii now; full clouds out to ~1.6, then they
+# dissipate over a wide ragged band, gone by 2.08-2.52.
+reach = 2.30 + 0.22 * edge_noise(th)
+out = out * (1 - smooth(r, reach - 0.75, reach))
 write('mm_cloud_out', out)
 for k in range(4):
     d = np.abs((th - k * math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)

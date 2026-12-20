@@ -1002,7 +1002,7 @@ end
 -- nudged toward the map (four copies, one per quarter, so the light always
 -- comes from the ring), which leaves the lit edge on the ring's side.
 -- ==========================================
-local CLOUD_SPAN = 1.6           -- the layer spans +-1.6 map radii
+local CLOUD_SPAN = 2.6           -- the layer spans +-2.6 map radii (Dec 20 13:53: was 1.6; the clouds fade out by ~2.1-2.5)
 local CLOUD_NUDGE = 3 / 147.7    -- the lit coat's nudge toward the map (radii)
 local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     day = { { 0.62, 0.67, 0.78 }, { 1.0, 0.98, 0.94 }, 0.78 },
@@ -1011,12 +1011,14 @@ local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     dawn = { { 0.46, 0.38, 0.58 }, { 1.0, 0.75, 0.74 }, 0.78 },
     storm = { { 0.06, 0.08, 0.15 }, { 0.34, 0.39, 0.50 }, 0.88 },
 }
--- file; periods of the art across the layer (u, v); its drift (u per second); v start
+-- file; periods of the art across the layer (u, v); its drift (u per second); v start.
+-- The spans were set for a +-1.6 layer: CLOUD_K keeps the clouds' size on screen.
+local CLOUD_K = CLOUD_SPAN / 1.6
 local DECKS = {
-    puff = { file = "mm_cloud_puff", su = 0.6, sv = 1.2, sp = 0.6 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.4 },
+    puff = { file = "mm_cloud_puff", su = 0.6 * CLOUD_K, sv = 1.2 * CLOUD_K, sp = 0.6 * CLOUD_K / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.4 },
     -- (Dec 20 13:45: .24 x .48, was .12 x .24: twice the detail on screen)
-    big = { file = "mm_cloud_big", su = 0.24, sv = 0.48, sp = 0.24 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.71, u0 = 0.37 },
-    storm = { file = "mm_cloud_storm", su = 1.1, sv = 1.1, sp = 1 / 16, v0 = 0.3 },
+    big = { file = "mm_cloud_big", su = 0.24 * CLOUD_K, sv = 0.48 * CLOUD_K, sp = 0.24 * CLOUD_K / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.71, u0 = 0.37 },
+    storm = { file = "mm_cloud_storm", su = 1.1 * CLOUD_K, sv = 1.1 * CLOUD_K, sp = 1 / 16, v0 = 0.3 },
 }
 AetherSkins_CLOUD_DECKS, AetherSkins_CLOUD_PAL = DECKS, CLOUD_PAL
 local clouds

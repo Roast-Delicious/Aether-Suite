@@ -341,7 +341,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   /home/claude/work/clouds_fix_anim.py (old art kept in /tmp/oldart).
   The "invisible circle": not visible in the shot (indoor black map);
   asked the user what they mean (a see-through disc, or the mouse not
-  reaching the pins?). Waiting.
+  reaching the pins?).
+  USER 13:53: "Wait, so the clouds disappear just past the corona? That's
+  not good" -> the cloud layer is +-2.6 R now (CLOUD_SPAN; the decks'
+  spans x CLOUD_K = 2.6/1.6 keep the clouds' size and speed on screen),
+  masks 1024 over +-2.6: full out to ~1.6 R, dissipating over a ragged
+  band (reach 2.30 + .22 noise, fade width .75), gone by 2.08-2.52 R.
+  Clip clouds_fix2.mp4 (clouds_fix_anim.py). Waiting for the go and the
+  answer on the circle.
 
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of
