@@ -318,6 +318,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~05:55, Skins 1.28.0 / Hub 1.57.0)
 
+- FIX READY, NOT RELEASED (branch claude/reward-card-timing, tests
+  154/154): user 07:28 (clip 07-26-59): "the tracker tooltip still shows
+  up a bit too early, and it lingers too long. It should stay if the
+  mouse hovers over the quest, or the user points to rewards. otherwise,
+  it should disappear". The clip: opened 0.4 s after the mouse landed;
+  once open it switched at once to every quest the mouse crossed on its
+  way out (James Hyal flashed); always waited 0.5 s after leaving.
+  AetherLedger_Rewards.lua: OPEN_DELAY .4 -> .7; SWITCH_DELAY .3 (a card
+  shown or closed in the last .6 s: the next quest waits .3 s, was at
+  once); leaving the quest: gone at once unless the cursor is crossing
+  the gap onto the card (left of the quest, level with the card:
+  HEAD_GRACE .25); off the card / Alt let go: GRACE .1 (was .5).
+  Waiting for the go (then Ledger 1.28.2).
+
 - RELEASED Dec 20 ~05:55 as Skins 1.28.0 / Hub 1.57.0 (user 05:50 "I like
   your pick. Go with install"; branch claude/sun-streaming merged;
   installed, 8 files md5-checked; the three mm_streams art files were
