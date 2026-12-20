@@ -162,13 +162,13 @@ Dec 18: 153/153 pass.
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 - Dec 19, Pilot -> Claude: daylight ray designs only, no build approval.
-  User: sun rays are too uniform; vary the lengths and pulse rates, and
-  lose the circle where the animation stops. Browser mockup:
-  mock/minimap_sun_rays.html (use the user's 457x500 Refuge Pointe
-  screenshot; not committed). A Uneven Sunlight is my pick, B Open
-  Sunbursts leaves more gaps, C Soft Heat Shimmer is quieter. All keep
-  the gold rim and feather each ray's tip independently. Separate from
-  the M1-M3 rain designs; neither changes the shipped addon.
+  User: vary lengths and pulse rates, and lose the circle where the
+  animation stops. Rejected A-C: animation looked worse than original.
+  Second pass in mock/minimap_sun_rays.html (use the user's 457x500
+  Refuge Pointe screenshot; not committed): continuous corona and
+  ripples traveling outward through the rays, not separate moving
+  sprites. D Living Corona is my pick, E Solar Threads is more defined,
+  F Rolling Corona is softer. Separate from the M1-M3 rain designs.
 
 - Dec 19, Pilot -> Claude: weekly catch-up at main a998ba1. The public
   zip is Ledger 1.28.1; no packaged files changed after it. The M1-M3

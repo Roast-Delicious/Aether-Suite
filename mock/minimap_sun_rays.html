@@ -28,9 +28,9 @@
   @media (max-width: 660px) { #studies { grid-template-columns: minmax(0, 457px); justify-content: center; } header { min-height: 0; } }
 </style>
 <main>
-  <div class="eyebrow">AetherSkins · Daylight mockups</div>
-  <h1>Sun rays without the outer circle</h1>
-  <p>Same Refuge Pointe shot. The gold rim stays; the light beyond it is rebuilt. Pause or scrub to compare the rays at the same moment.</p>
+  <div class="eyebrow">AetherSkins · Daylight mockups · Second pass</div>
+  <h1>A more natural solar corona</h1>
+  <p>Same Refuge Pointe shot and gold rim. This pass keeps a continuous halo and moves fine detail outward through it. Pause or scrub to see where the light tapers off.</p>
   <div class="controls">
     <button id="play" type="button">Pause</button>
     <label for="time">Time</label><input id="time" type="range" min="0" max="20" step=".05" value="0">
@@ -45,16 +45,16 @@
       <canvas width="457" height="500" aria-label="Original minimap screenshot"></canvas>
     </article>
     <article class="recommended">
-      <header><h2>A · Uneven Sunlight <span class="pick">My pick</span></h2><p>Short flickers between longer, slower rays. Bright near the rim, soft at the tips.</p></header>
-      <canvas width="457" height="500" aria-label="Animated Uneven Sunlight mockup"></canvas>
+      <header><h2>D · Living Corona <span class="pick">My pick</span></h2><p>Closest to the original. A rich, steady base with fine, uneven rays rippling outward through it.</p></header>
+      <canvas width="457" height="500" aria-label="Animated Living Corona mockup"></canvas>
     </article>
     <article>
-      <header><h2>B · Open Sunbursts</h2><p>Fewer, longer rays with darker gaps. The broad bursts linger while smaller rays flicker in between.</p></header>
-      <canvas width="457" height="500" aria-label="Animated Open Sunbursts mockup"></canvas>
+      <header><h2>E · Solar Threads</h2><p>More definition. Fine rays lean and separate as they travel; stronger strands reach farther.</p></header>
+      <canvas width="457" height="500" aria-label="Animated Solar Threads mockup"></canvas>
     </article>
     <article>
-      <header><h2>C · Soft Heat Shimmer</h2><p>Low, wispy light with the occasional long tendril. The quietest option.</p></header>
-      <canvas width="457" height="500" aria-label="Animated Soft Heat Shimmer mockup"></canvas>
+      <header><h2>F · Rolling Corona</h2><p>Softer, broader billows move through the glow, with sharper little ripples underneath.</p></header>
+      <canvas width="457" height="500" aria-label="Animated Rolling Corona mockup"></canvas>
     </article>
   </div>
 </main>
@@ -80,6 +80,22 @@
     return c.getContext("2d");
   }
   const plate = surface(W, H), light = surface(W, H), hud = surface(W, H);
+  const ANGLES = 768, DEPTH = 88, STRIDE = ANGLES + 1;
+  const atlas = new Float32Array(STRIDE * (DEPTH + 1));
+  const lightImage = light.createImageData(W, H);
+  const sample = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const dx = x + .5 - CX, dy = y + .5 - CY, d = Math.hypot(dx, dy) - R;
+      if (d <= 0 || d >= DEPTH) continue;
+      const a = (Math.atan2(dy, dx) / TAU + .5) * ANGLES;
+      const j = Math.floor(d), i = Math.floor(a);
+      const pixel = 4 * (y * W + x);
+      sample.push(pixel, j * STRIDE + i, a - i, d - j);
+      lightImage.data.set([255, 224, 126, 0], pixel);
+    }
+  }
+  const mapping = Float32Array.from(sample);
   const protectedUI = [
     [162, 126, 23, 23], [375, 125, 23, 23], [149, 330, 22, 22],
     [266, 35, 25, 40], [255, 371, 27, 13], [268, 410, 62, 17],
@@ -131,64 +147,73 @@
     hud.globalCompositeOperation = "source-in";
     hud.drawImage(image, 0, 0);
   }
-  function raySprite(bend, feather) {
-    const ctx = surface(128, 96);
-    const tex = ctx.createImageData(128, 96);
-    for (let x = 0; x < 128; x++) {
-      const u = x / 127;
-      const tip = (1 - ease(.12, 1, u)) ** feather;
-      for (let y = 0; y < 96; y++) {
-        const center = bend * u * u + .08 * Math.sin(u * 7) * u;
-        const v = ((y - 47.5) / 47.5 - center) / (.75 - .39 * u);
-        const alpha = ease(0, .07, u) * tip * (1 - ease(.05, .98, Math.abs(v)));
-        const i = 4 * (y * 128 + x);
-        tex.data.set([255, 224, 122, Math.round(alpha * 255)], i);
-      }
-    }
-    ctx.putImageData(tex, 0, 0);
-    return ctx.canvas;
-  }
   function seeded(seed) {
     return () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
   }
-  function makeRays(seed, count, short, long, wide, opacity, feather) {
+  function makeCorona(seed, count, short, long, width, veil, strength, reach) {
     const rand = seeded(seed);
-    const sprites = [-.39, -.18, .10, .28].map(bend => raySprite(bend, feather));
-    return Array.from({ length: count }, (_, i) => {
-      const reach = short + (long - short) * rand() ** 1.65;
-      const period = 1.1 + rand() * 2.0 + reach * .051;
+    const rays = Array.from({ length: count }, (_, i) => {
+      const length = short + (long - short) * rand() ** 1.4;
       return {
-        angle: (i + (rand() - .5) * 1.32) / count * TAU,
-        reach, cycles: Math.round(duration / period),
-        phase: TAU * rand(), drift: .018 + rand() * .048,
-        width: wide * (.57 + rand() * .78),
-        alpha: opacity * (.57 + rand() * .43),
-        sprite: sprites[i % sprites.length]
+        angle: (i + 1.15 * (rand() - .5)) / count * ANGLES,
+        length, cycles: Math.round(duration / (1.75 + rand() * 2.5 + length * .026)),
+        phase: TAU * rand(), bend: (rand() - .5) * 30,
+        width: width * (.50 + rand() * .85),
+        alpha: strength * (.45 + rand() * .55)
       };
     });
+    const glow = new Float32Array(STRIDE * (DEPTH + 1));
+    for (let d = 0; d <= DEPTH; d++) {
+      for (let i = 0; i < ANGLES; i++) {
+        const a = i / ANGLES * TAU;
+        const scallop = .79 + .13 * Math.cos(a * 11 + .9) + .08 * Math.sin(a * 23 + 1.6);
+        const widthHere = reach * (1 + .22 * Math.sin(a * 7) + .16 * Math.cos(a * 17 + .4));
+        const u = d / widthHere;
+        glow[d * STRIDE + i] = veil * scallop * Math.exp(-u * u) * ease(0, 4, d);
+      }
+    }
+    return { glow, rays };
   }
   const studies = [
-    makeRays(23, 36, 13, 64, 20, .42, 1.23),
-    makeRays(40, 22, 18, 79, 25, .47, 1.03),
-    makeRays(98, 41, 8, 56, 25, .24, 1.88)
+    makeCorona(23, 112, 14, 64, 4.5, .255, .165, 12.6),
+    makeCorona(40, 102, 15, 75, 3.4, .190, .230, 10.7),
+    makeCorona(98, 67, 13, 65, 7.7, .245, .190, 14.0)
   ];
-  function paint(ctx, rays, t) {
-    light.clearRect(0, 0, W, H);
-    light.globalCompositeOperation = "lighter";
+  function paint(ctx, { glow, rays }, t) {
+    atlas.set(glow);
     for (const ray of rays) {
       const phase = t * TAU * ray.cycles / duration + ray.phase;
-      const pulse = .5 + .5 * Math.sin(phase);
-      const length = ray.reach * (.76 + .36 * pulse);
-      light.save();
-      light.translate(CX, CY);
-      light.rotate(ray.angle + ray.drift * Math.sin(t * TAU * Math.round(ray.cycles / 2) / duration + ray.phase));
-      light.globalAlpha = ray.alpha * (.21 + .79 * pulse ** 1.3);
-      light.drawImage(ray.sprite, R + 1, -ray.width / 2, length, ray.width);
-      light.restore();
+      const drift = Math.sin(t * TAU * Math.round(ray.cycles / 2) / duration + ray.phase);
+      const length = ray.length * (1 + .13 * Math.sin(phase - .7));
+      for (let d = 1; d < length; d++) {
+        const u = d / length;
+        // Crest travels out through a stationary root; the entire ray doesn't blink at once.
+        const crest = .5 + .5 * Math.cos(phase - u * TAU * .77);
+        const taper = (1 - ease(.04, 1, u)) ** 1.75;
+        const base = ray.alpha * ease(0, 5, d) * taper * (.44 + .56 * crest * crest);
+        const a = ray.angle + (ray.bend * u + drift * 3) * u;
+        const width = ray.width * (1 + .66 * u);
+        const row = d * STRIDE;
+        for (let i = Math.ceil(a - width); i <= a + width; i++) {
+          const v = (i - a) / width;
+          const edge = 1 - v * v;
+          atlas[row + (i + ANGLES) % ANGLES] += base * edge * edge;
+        }
+      }
     }
+    for (let d = 0; d <= DEPTH; d++) atlas[d * STRIDE + ANGLES] = atlas[d * STRIDE];
+    const data = lightImage.data;
+    for (let j = 0; j < mapping.length; j += 4) {
+      const i = mapping[j + 1], u = mapping[j + 2], v = mapping[j + 3], k = i + STRIDE;
+      const near = atlas[i] + u * (atlas[i + 1] - atlas[i]);
+      const far = atlas[k] + u * (atlas[k + 1] - atlas[k]);
+      const energy = near + v * (far - near);
+      data[mapping[j] + 3] = 255 * energy / (1 + .65 * energy);
+    }
+    light.putImageData(lightImage, 0, 0);
     ctx.drawImage(plate.canvas, 0, 0);
     ctx.globalCompositeOperation = "lighter";
     ctx.drawImage(light.canvas, 0, 0);
