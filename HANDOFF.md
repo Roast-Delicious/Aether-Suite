@@ -360,7 +360,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   thin pale ring 24 px out, darker sky inside), M2 night sky (navy band,
   ragged edge, ~85 twinkling stars; my pick), M3 crescent (lit toward
   the moon button, shadow opposite), M4 moon mist (silver wisps drifting
-  round). Waiting.
+  round). USER 22:13: sent a lunar-eclipse photo, "glow inspiration"
+  (refs/moon_eclipse_inspiration.png), then "I think we should keep it
+  white", "or a lighter shade", "go ahead with the three versions you
+  mentioned". mock/minimap_moon_eclipse.py -> out_minimap_moon_eclipse.png
+  (+ mp4 on the gray frame): a dark night-sky backing (BLEND, soft
+  ragged edge ~40 px, faint stars), a corona painted over it, brightest
+  at the rim and fading smoothly (core w*.35, tail w = 8 + 20 x side), a
+  little ADD on top, the ring line bright. E1 white, widest at the upper
+  left (my pick); E2 white, even, breathing; E3 pale ivory (1,.97,.92),
+  one side. Waiting for a pick + go.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
