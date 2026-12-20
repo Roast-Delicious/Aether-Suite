@@ -400,7 +400,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   sides dark (.06,.08,.15) by self-shadow, thicker toward the middle.
   In game: the field as a 1024x512 texture (or lit/shadow arts baked
   from it), masked by mm_ring_outside at the map's edge, drawn above the
-  ring. Waiting.
+  ring. USER 12:31: "love C7! Let's include it in the build." -> RAIN
+  CLOUDS APPROVED: C7 high def (2nd arg "c7hd"), queued; not built.
+- PROPOSED Dec 20 ~12:45, NOT BUILT. FAIR-WEATHER CLOUDS. User 12:31:
+  "How about smaller, fluffier, wispier clouds for the night, day, and
+  transition cycles? Keep in mind, the color of the clouds will vary".
+  mock/minimap_sky_clouds.py -> out_minimap_sky_clouds.png: C7's
+  layering (behind the map, over the ring, right to left, the side facing
+  the ring's light lit), small round puffs (fbm, the finest octaves
+  turned down) with wispy tails (a stretched octave), sparse (.58-.76),
+  soft rims. Colors (shadow / lit / rim): day (.62,.67,.78) / white /
+  sunlight; dusk purple / gold-orange; night (.06,.08,.15) / (.34,.39,.50)
+  / silver; dawn lavender / rose. On real frames: Menethil (day), Wetlands
+  (dusk, dawn), Darnassus outdoors with E1 (refs/minimap_night_e1_src.png).
+  In game the colors would follow the twilight path like the other
+  layers. Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,
