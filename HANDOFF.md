@@ -365,6 +365,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   longer nudge. Puffs .74-.86 (gain 6), big .675-.735 (gain 16, its field
   is slow), storm .50-.66 (gain 6). Clip clouds_shaded.mp4
   (/home/claude/work/clouds_shaded.py). 15 new art files (l1..4 x 3).
+  USER 15:29: "get rid of spec size clouds. they're just noise" -> despeck()
+  drops any separate bit of cloud under min_area texels (puffs 1500, big
+  3000, storm 800; counted on the art tiled 3x3). The puff layer is down
+  to one medium cloud per repeat; the big clouds carry the sky. Clip
+  clouds_nospeck.mp4.
 
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of

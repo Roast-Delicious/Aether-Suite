@@ -167,8 +167,20 @@ def shape(f, lo, hi, base, top):
 # Fewer: only the strongest of each field shows. Detail: the big clouds' art
 # covers less sky (game span .36 of a 2048 art: 230 texels per map radius,
 # ~1.6 per screen pixel; it repeats after ~4 map widths, ~8 minutes).
-def bake(name, f, lo, hi, base, d, gain=6):
+# Dec 20 15:29 (user: "get rid of spec size clouds. they're just noise"): any
+# separate bit of cloud smaller than min_area texels is taken out (counted on
+# the art tiled 3 x 3, so a cloud across its seam counts whole).
+def despeck(a, min_area):
+    h, w = a.shape
+    big3 = np.tile((a > 0.06).astype(np.uint8), (3, 3))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(big3, connectivity=8)
+    keep = (st[:, cv2.CC_STAT_AREA] >= min_area); keep[0] = False
+    k = keep[lab][h:2 * h, w:2 * w].astype(np.float32)
+    k = cv2.GaussianBlur(cv2.dilate(k, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
+    return a * np.clip(k, 0, 1)
+def bake(name, f, lo, hi, base, d, gain=6, min_area=0):
     a = shape(f, lo, hi, base, 0)
+    if min_area: a = despeck(a, min_area)
     write(name, a)
     h, w = f.shape
     for k in range(4):
@@ -180,14 +192,14 @@ def bake(name, f, lo, hi, base, d, gain=6):
         lit = cv2.resize(a * lf, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
         write('%s_l%d' % (name, k + 1), lit)
 puff = fbm(11, 1024, 512, PUFF_O + ((1.1, 1.0, 0.05),))
-bake('mm_cloud_puff', puff - 0.035, 0.74, 0.86, 0.8, 6.5)
+bake('mm_cloud_puff', puff - 0.035, 0.74, 0.86, 0.8, 6.5, min_area=1500)
 # the big ones: the same kind of field 5x larger, with the small field's
 # billows laid on. Texels per map radius: puffs 1024 / (3.2 / .6) = 192, big
 # 2048 / (3.2 / .36) = 230, so sizes x 5 x 230/192 = x6, billows x1.2
 big = fbm(12, 2048, 1024, tuple((sx * 6.0, sy * 6.0, a) for sx, sy, a in PUFF_O))
 fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 1.2), max(0.6, sy * 1.2), a) for sx, sy, a in PUFF_O + ((1.1, 1.0, 0.05),)))
 # (their field changes slowly, so a tighter edge and a stronger light gain to match the puffs)
-bake('mm_cloud_big', 0.8 * big + 0.2 * fine + 0.02, 0.675, 0.735, 0.8, 7.8, 16)
+bake('mm_cloud_big', 0.8 * big + 0.2 * fine + 0.02, 0.675, 0.735, 0.8, 7.8, 16, min_area=3000)
 def fbm_hd(seed, w, h):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
     for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):
@@ -196,7 +208,7 @@ def fbm_hd(seed, w, h):
         out += amp * n / (n.std() + 1e-6); amp *= 0.52
     return (out - out.min()) / np.ptp(out)
 storm = fbm_hd(3, 1024, 512)
-bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0)
+bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0, min_area=800)
 # masks, +-2.6 radii (Dec 20 13:53: was 1.6, the clouds now go well past the corona)
 M, MS = 1024, 2.6
 yy, xx = np.mgrid[0:M, 0:M] + 0.5
