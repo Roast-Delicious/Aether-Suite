@@ -154,12 +154,18 @@ PUFF_O = ((18, 11, 1.0), (9, 6.5, 0.5), (4.5, 3.5, 0.22), (2.2, 2.0, 0.07), (36,
 LO, HI = 0.62, 0.78
 def shape(f, lo, hi, base, top):
     return smooth(f, lo, hi) * (base + (1 - base) * smooth(f, hi, hi + 0.12))
+# Dec 20 13:45 (user, in game: "the clouds are still much too numerous ... a bit
+# low def"): the small puffs only now and then (cut-off .62 -> .71), so the big
+# clouds carry it; and the big ones drawn at twice the detail on screen: the
+# art covers half as much sky (game: span .12 -> .24 of a 2048 art, the pattern
+# repeats after ~6 map widths instead of 13), so 1 texel per screen pixel, not .5.
 puff = fbm(11, 1024, 512, PUFF_O)
-write('mm_cloud_puff', shape(puff - 0.035, LO, HI, 0.8, 0))
-# the big ones: the same kind of field 5x larger (on a 2048 art: sizes x2.5),
-# with the small field's billows laid on (sizes x.4)
-big = fbm(12, 2048, 1024, tuple((sx * 2.5, sy * 2.5, a) for sx, sy, a in PUFF_O))
-fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 0.4), max(0.6, sy * 0.4), a) for sx, sy, a in PUFF_O))
+write('mm_cloud_puff', shape(puff - 0.035, 0.71, 0.84, 0.8, 0))
+# the big ones: the same kind of field 5x larger, with the small field's
+# billows laid on. Texels per map radius: puffs 1024 / (3.2 / .6) = 192, big
+# 2048 / (3.2 / .24) = 154, so sizes x 5 x 154/192 = x4, billows x.8
+big = fbm(12, 2048, 1024, tuple((sx * 4.0, sy * 4.0, a) for sx, sy, a in PUFF_O))
+fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 0.8), max(0.6, sy * 0.8), a) for sx, sy, a in PUFF_O))
 write('mm_cloud_big', shape(0.8 * big + 0.2 * fine + 0.02, LO, HI, 0.8, 0))
 def fbm_hd(seed, w, h):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1

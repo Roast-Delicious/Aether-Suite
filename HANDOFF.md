@@ -330,6 +330,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   reach (1.50 + .09 x edge noise: 1.41-1.59 R), so clouds dissipate as
   they drift away. Before/after: /home/claude/work/edge_check.py (not
   committed). Art change -> full restart. Ship as Hub 1.58.1.
+  USER 13:45 (same shot): "the clouds are still much too numerous. Ragged
+  fade looks good, but the clouds are starting to look a bit low def.
+  Also, there seems to be an invisible circle overlaying a majority of the
+  inner minimap" -> on the same branch: puff cut-off .62-.78 -> .71-.84
+  (puffs only now and then); mm_cloud_big redrawn for span .24 x .48 (was
+  .12 x .24): 154 texels per map radius instead of 77 (~1 per screen
+  pixel), sizes x4 / billows x.8 so the clouds stay 5x. Skins needs the
+  new DECKS.big span too -> Skins 1.29.1 + Hub 1.58.1. Clip
+  /home/claude/work/clouds_fix_anim.py (old art kept in /tmp/oldart).
+  The "invisible circle": not visible in the shot (indoor black map);
+  asked the user what they mean (a see-through disc, or the mouse not
+  reaching the pins?). Waiting.
 
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of

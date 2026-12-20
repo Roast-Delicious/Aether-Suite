@@ -1014,7 +1014,8 @@ local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
 -- file; periods of the art across the layer (u, v); its drift (u per second); v start
 local DECKS = {
     puff = { file = "mm_cloud_puff", su = 0.6, sv = 1.2, sp = 0.6 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.4 },
-    big = { file = "mm_cloud_big", su = 0.12, sv = 0.24, sp = 0.12 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.71, u0 = 0.37 },
+    -- (Dec 20 13:45: .24 x .48, was .12 x .24: twice the detail on screen)
+    big = { file = "mm_cloud_big", su = 0.24, sv = 0.48, sp = 0.24 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.71, u0 = 0.37 },
     storm = { file = "mm_cloud_storm", su = 1.1, sv = 1.1, sp = 1 / 16, v0 = 0.3 },
 }
 AetherSkins_CLOUD_DECKS, AetherSkins_CLOUD_PAL = DECKS, CLOUD_PAL
