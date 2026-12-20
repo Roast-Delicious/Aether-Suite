@@ -347,7 +347,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   pick, but I like the shading in P6. Can you show me P5 with P6
   shading?" -> 2nd arg "p7" -> out_minimap_sun_arcs_p7.png: P7 = P5's
   rule with the strands kept white-hot (sunlight-white low, P6's hot
-  core higher) and only the glow going orange, then red. Waiting.
+  core higher) and only the glow going orange, then red. USER 10:20: "i
+  like p7, but slightly less red. also, can we seldomly have a piece of
+  plasma break away, then disappear?" -> 2nd arg "p8" ->
+  out_minimap_sun_arcs_p8.png: P8 = P7 with the tops red-orange
+  (.98,.34,.11 for .95,.18,.06) + breakaways: a blob tears off the top of
+  a tall rising arc, drifts out ~42 px, stretches (3 -> 11 px long),
+  fades in 2 s; in game once every 15-30 s somewhere (one moving texture
+  pair, core + glow). The mock squeezes two into 12 s (picks arcs in
+  view). Waiting.
 
 - RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
   claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua

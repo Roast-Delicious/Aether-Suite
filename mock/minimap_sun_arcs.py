@@ -19,6 +19,7 @@ src = open(R + 'mock/minimap_sun_r2b_len.py').read()
 P4_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p4'
 P5_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p5'
 P7_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p7'
+P8_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p8'
 sys.argv = ['x', '/dev/null']
 exec(src.split("OPTS_L = [")[0])
 for s_, L in zip(STREAM, BASE): s_['L'] = L * 0.5
@@ -34,6 +35,7 @@ def arc_sheet(n, seed):
     r = np.random.default_rng(seed)
     core = np.zeros((S * SS, S * SS), np.float32); glow = np.zeros_like(core)
     coreT = np.zeros_like(core); glowT = np.zeros_like(core)        # the tall arcs only (size > TALL)
+    ARCS_OF.append([])
     for _ in range(n):
         a0 = r.uniform(0, 2 * math.pi)
         size = 0.2 + 0.8 * r.uniform(0, 1) ** 2.0
@@ -42,6 +44,7 @@ def arc_sheet(n, seed):
         h = 6 + 30 * size
         lean = r.uniform(-0.5, 0.5); skew = r.uniform(-0.35, 0.35)
         nf = 5 + int(6 * size)
+        ARCS_OF[-1].append((a0 + lean * span * 0.5, h, size))
         for f in range(nf):
             hf = h * r.uniform(0.7, 1.15); df = r.uniform(-0.18, 0.18) * span
             tw = r.uniform(-1, 1) * 0.12 * span; ph = r.uniform(0, 6.3)
@@ -75,6 +78,7 @@ def arc_sheet(n, seed):
         return np.clip(c, 0, 1), np.clip(g * 1.3, 0, 1)
     return fin(core, glow) + fin(coreT, glowT)
 TALL = 0.38
+ARCS_OF = []
 SHEETS = [arc_sheet(4, 100 + k) for k in range(3)]
 def warp(a, sc, rot):
     M = cv2.getRotationMatrix2D((CX, CY), math.degrees(rot), sc)
@@ -116,16 +120,73 @@ COL_P5_C = height_mix(CORE_S, CORE_F, RED_C); COL_P5_G = height_mix(GLOW_S, GLOW
 # shading?"): P7 = P5's rule (red only high up) with P6's shading: the strands stay white-hot
 # (sunlight-white low, P6's hot core higher), only the glow round them goes orange, then red
 COL_P7_C = height_mix(CORE_S, CORE_F, CORE_F); COL_P7_G = COL_P5_G
+# Dec 20 10:20 (user: "i like p7, but slightly less red. also, can we seldomly have a piece of
+# plasma break away, then disappear?"): P8 = P7 with the tops red-orange instead of deep red, and
+# now and then (in game: once every 15-30 s somewhere; here twice in 12 s) a blob of plasma tears
+# off the top of a tall rising arc, drifts out, stretches and fades in ~2 s.
+RED_G8 = np.array([0.98, 0.34, 0.11])
+COL_P8_C = COL_P7_C; COL_P8_G = height_mix(GLOW_S, GLOW_F, RED_G8)
+BREAKS = [2.2, 8.4]
+BREAK_LIFE = 2.0
+def break_origin(te):
+    best = None
+    for k in range(3):
+        u = te / 6 + k / 3; cyc = math.floor(u); p = u - cyc
+        if not (0.2 < p < 0.6): continue
+        e = math.sin(math.pi * p) ** 1.1
+        sc = 1 + 0.10 * p
+        rot = (cyc * 3 + k + 1) * 2.39996
+        # (in the mock, a tall arc that's in view: not behind the bottom labels)
+        cands = [(h, a0 + rot) for a0, h, size in ARCS_OF[k] if math.sin(a0 + rot) > -0.35 and math.cos(a0 + rot) < 0.55 and h > 12]
+        if not cands: continue
+        h, ang0 = max(cands)
+        rad = (RC + h * 0.95) * sc
+        if best is None or e * h > best[0]: best = (e * h, ang0, rad)
+    return best
+def first_origin(te0):
+    # the first moment at/after te0 with a tall arc in view
+    for d in np.arange(0, 3, 0.1):
+        o = break_origin(te0 + d)
+        if o: return te0 + d, o
+    return te0, None
+BREAKS, ORIG = [], {}
+for te0 in (1.8, 7.6):
+    te, o = first_origin(te0); BREAKS.append(te); ORIG[te] = o
+print('breakaways', [(round(te, 1), None if ORIG[te] is None else (round(math.degrees(ORIG[te][1]) % 360), round(ORIG[te][2]))) for te in BREAKS])
+def breakaway(t):
+    core = np.zeros_like(rpx); glow = np.zeros_like(rpx); at = None
+    for te in BREAKS:
+        tau = t - te
+        o = ORIG[te]
+        if o is None or not (0 <= tau <= BREAK_LIFE): continue
+        _, ang0, rad0 = o
+        q = tau / BREAK_LIFE
+        rad = rad0 + 42 * q ** 0.8
+        ang = ang0 + 0.05 * q
+        x, y = CX + rad * math.cos(ang), CY - rad * math.sin(ang)
+        L = 3 + 8 * q; Wd = 2.2 - 0.9 * q
+        e = min(1, tau / 0.25) * (1 - q) ** 1.2
+        ux, uy = math.cos(ang), -math.sin(ang)
+        dx, dy = xx - x, yy - y
+        along = dx * ux + dy * uy; across = -dx * uy + dy * ux
+        core += e * np.exp(-(along / L) ** 2 - (across / Wd) ** 2)
+        glow += e * 0.8 * np.exp(-(along / (L * 1.8)) ** 2 - (across / (Wd * 3)) ** 2)
+        at = (x, y)
+    return core, glow, at
+
 def draw(t, mode):
     if mode == 'now': return frame_len(t, 0.5)
     light = light_with(t, h1) * vis
     img = plate + 255 * np.minimum(np.clip(light, 0, 1.2)[..., None] * SUN, 1.0)
-    if mode not in ('p3', 'p4', 'p5', 'p6', 'p7'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
-    if mode in ('p5', 'p7'):
+    if mode not in ('p3', 'p4', 'p5', 'p6', 'p7', 'p8'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
+    if mode in ('p5', 'p7', 'p8'):
         c, g = arcs(t)
-        CC, GG = (COL_P7_C, COL_P7_G) if mode == 'p7' else (COL_P5_C, COL_P5_G)
+        CC, GG = {'p7': (COL_P7_C, COL_P7_G), 'p8': (COL_P8_C, COL_P8_G)}.get(mode, (COL_P5_C, COL_P5_G))
         img = img + 255 * (np.clip(g * 0.7 * vis, 0, 1))[..., None] * GG
         img = img + 255 * (np.clip(c * 0.85 * vis, 0, 1))[..., None] * CC
+        if mode == 'p8':
+            bc, bg, _ = breakaway(t)
+            img = img + 255 * (np.clip(bg * 0.8 * vis, 0, 1))[..., None] * RED_G8 + 255 * (np.clip(bc * 0.9 * vis, 0, 1))[..., None] * CORE_F
     elif mode == 'p6':
         cs_, gs_, ct_, gt_ = arcs(t, True)
         img = img + 255 * (np.clip(gs_ * 0.7 * vis, 0, 1))[..., None] * GLOW_S + 255 * (np.clip(gt_ * 0.7 * vis, 0, 1))[..., None] * GLOW_F
@@ -143,11 +204,13 @@ P4 = P4_ARG
 if P4: OPTS_A = [('P3 Sunlight arcs, no rays', 'p3'), ('P4 Fiery arcs, no rays', 'p4')]
 P5 = P5_ARG
 if P5: OPTS_A = [('P3 Sunlight arcs', 'p3'), ('P5 Red tops (my pick)', 'p5'), ('P6 Big arcs red', 'p6')]
+if P8_ARG: P5 = True; OPTS_A = [('P7', 'p7'), ('P8 Less red + breakaways', 'p8')]
 if P7_ARG: P5 = True; OPTS_A = [('P5 Red tops', 'p5'), ('P7 Red tops, P6 shading', 'p7'), ('P6 Big arcs red', 'p6')]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 T = 380; W, H = T * 2 + 6, T * 2 + 6
 if P4 or P5: W, H = T * 3 + 12, T
 FPS, SECS = 24, 12
+ZC = (CX, CY - RC)
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                        '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', OUT_A], stdin=subprocess.PIPE)
 for i in range(FPS * SECS):
@@ -157,6 +220,14 @@ for i in range(FPS * SECS):
         tl = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((10, 0, 390, 380))
         d = ImageDraw.Draw(tl); d.rectangle((0, 0, T, 27), fill=(8, 16, 34)); d.text((8, 3), name, font=font, fill=(255, 176, 0))
         canvas.paste(tl, ((kk * (T + 6), 0) if (P4 or P5) else ((kk % 2) * (T + 6), (kk // 2) * (T + 6))))
+        if P8_ARG and mode == 'p8':
+            _, _, at = breakaway(t)
+            if at is not None: ZC = at
+            zx, zy = ZC
+            x0 = int(min(max(zx - 95, 10), 390 - 190)); y0 = int(min(max(zy - 95, 0), 380 - 190))
+            z = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((x0, y0, x0 + 190, y0 + 190)).resize((T, T), Image.BICUBIC)
+            dz = ImageDraw.Draw(z); dz.rectangle((0, 0, T, 27), fill=(8, 16, 34)); dz.text((8, 3), 'P8, 2x (follows the breakaways)', font=font, fill=(255, 176, 0))
+            canvas.paste(z, (2 * (T + 6), 0))
         if P4 and mode == 'p4':
             z = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((200, 0, 390, 190)).resize((T, T), Image.BICUBIC)
             dz = ImageDraw.Draw(z); dz.rectangle((0, 0, T, 27), fill=(8, 16, 34)); dz.text((8, 3), 'P4, 2x', font=font, fill=(255, 176, 0))
