@@ -186,7 +186,7 @@ local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~=
 -- The sun's light is sunlight yellow (user 05:49-06:03 picked Y3): the
 -- one yellow besides Aether gold, for the sun only.
 local SUN_LIGHT = { 1, 0.88, 0.48 }
-local RING_LIGHT = { day = 0.7, night = 0.5 }      -- added light: the sun near 1 would wash out to white (checked with mock/minimap_corona_ingame.py)
+local RING_LIGHT = { day = 0.7, night = 0.5 * 0.65 }   -- Dec 19: night 35% dimmer (NIGHT_DIM)      -- added light: the sun near 1 would wash out to white (checked with mock/minimap_corona_ingame.py)
 AetherSkins_SUN_LIGHT = SUN_LIGHT
 local function DayRing() return GlowOn() and SUN_LIGHT or GOLD end
 local function RingLook(c, sw)
@@ -307,8 +307,32 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- 1 -> RAY_GROW) while it fades in and out, staggered, each cycle turned a
 -- new way. Sun: crisp rays every 4 s that shimmer (each layer a pair a few
 -- degrees apart, trading light, plus a flicker); moon: soft rays every 6 s.
-local RAY_GROW = 0.19
-local RAYS = { day = { period = 4, alpha = 0.5 }, night = { period = 6, alpha = 0.26 } }
+-- (Replaced Dec 19, below.)
+-- Dec 19 (user 20:58-21:50; mocks mock/minimap_sun_rays2.py, _sun_heat.py,
+-- _sun_short.py, _edge_fix.py): "I can see the circle cutting off the
+-- animation": every sunburst layer grew to the same size and faded at the
+-- same distance, so the light ended on a clean circle. Now every ray has its
+-- own reach.
+--  * Sun (picked S2 + H1, rays at 55%): eclipse streamers, 70 fine strands of
+--    uneven length on three sheets (mm_streams_1..3, +-STREAM_SPAN radii),
+--    each sheet brightening and dimming on its own beat, swaying a hair.
+--    The heat radiates out from the center instead of rising: each heat set
+--    is three layers whose SetTexCoord window shrinks around a point (the
+--    noise swells outward) while it fades in and out, staggered, a new
+--    point each cycle.
+--  * Moon: soft beams of uneven length (mm_beams_soft_1..3, +-BEAM_SPAN), each
+--    sheet fading in and out and turning a new way each cycle.
+--  * Night is 35% dimmer (user 21:47, T3 "35%"): NIGHT_DIM on the night's
+--    light (ring, glow, shimmer, band, beams); the dark halo stays.
+local STREAM_SPAN, BEAM_SPAN = 1.5, 2.0
+local STREAMS = { { per = 6, ph = 0.0 }, { per = 12, ph = 0.37 }, { per = 12, ph = 0.71 } }
+local STREAM_A = 0.55
+local BEAMS = { { per = 6, ph = 0.0 }, { per = 9, ph = 0.4 }, { per = 12, ph = 0.75 } }
+local BEAM_A = 0.45
+local HEATZ = { { span = 3, per = 3.0, grow = 0.6, alpha = 0.154, t0 = 0 }, { span = 5, per = 2.2, grow = 0.6, alpha = 0.102, t0 = 1.1 } }
+local NIGHT_DIM = 0.65
+AetherSkins_NIGHT_DIM = NIGHT_DIM
+local function Hash(i, k) local x = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - math.floor(x) end
 function AetherSkins_MakeGlow(r)
     local g = CreateFrame("Frame", "AetherSkinsMinimapGlow", Minimap)
     g:SetPoint("CENTER")
@@ -328,16 +352,22 @@ function AetherSkins_MakeGlow(r)
         return t
     end
     g.day = T("mm_glow_day", 0, HEAT)
-    -- heat: noise seen through the day glow's shape (needs mask textures)
+    -- heat: noise seen through the day glow's shape (needs mask textures);
+    -- three layers per set, swelling outward (Dec 19)
+    g.heatZ = {}
     if g.CreateMaskTexture then
         local ok = pcall(function()
             local m = g:CreateMaskTexture()
             m:SetTexture(MEDIA .. "mm_glow_day", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
             m:SetAllPoints()
-            g.heat1 = T("mm_heat", 1, HOT, true); g.heat1:AddMaskTexture(m)
-            g.heat2 = T("mm_heat", 2, HEAT, true); g.heat2:AddMaskTexture(m)
+            for s = 1, #HEATZ do
+                for i = 1, 3 do
+                    local t = T("mm_heat", s, s == 1 and HOT or HEAT, true); t:AddMaskTexture(m)
+                    g.heatZ[#g.heatZ + 1] = { t = t, set = s, i = i }
+                end
+            end
         end)
-        if not ok then g.heat1, g.heat2 = nil, nil end
+        if not ok then g.heatZ = {} end
     end
     -- night: the navy halo first (normal blend), the silver glow over it
     g.halo = T("mm_night_halo", -1, NIGHT_SKY); g.halo:SetBlendMode("BLEND")
@@ -350,11 +380,19 @@ function AetherSkins_MakeGlow(r)
             m:SetAllPoints()
             g.cool1 = T("mm_heat", 1, { 1, 1, 1 }, true); g.cool1:AddMaskTexture(m)
             g.cool2 = T("mm_heat", 2, COLD, true); g.cool2:AddMaskTexture(m)
+            -- rain (Dec 19, R3): mist drifting through the wet shadow, in the night corona's shape
+            g.mist = {}
+            for i = 1, 2 do
+                local t = T("mm_mist", 2, { 0.58, 0.63, 0.69 }, true); t:SetBlendMode("BLEND"); t:AddMaskTexture(m); t:Hide()
+                g.mist[i] = t
+            end
         end)
-        if not ok then g.cool1, g.cool2 = nil, nil end
+        if not ok then g.cool1, g.cool2, g.mist = nil, nil, nil end
     end
-    -- the rays, seen only outside the ring's line
-    g.dayRays, g.nightRays = {}, {}
+    -- rain's dark, wet shadow round the map (under the mist)
+    g.wet = T("mm_rain_shadow", -1, { 0.05, 0.07, 0.10 }); g.wet:SetBlendMode("BLEND"); g.wet:Hide()
+    -- the rays: streamers (sun) and beams (moon), seen only outside the ring's line
+    g.streams, g.beams = {}, {}
     if g.CreateMaskTexture then
         pcall(function()
             local m = g:CreateMaskTexture()
@@ -367,68 +405,79 @@ function AetherSkins_MakeGlow(r)
                 return t
             end
             for i = 1, 3 do
-                g.dayRays[i] = { a = Ray("mm_rays", 3, HEAT), b = Ray("mm_rays", 3, HEAT) }
-                g.nightRays[i] = { a = Ray("mm_rays_soft", 3, COLD) }
+                g.streams[i] = Ray("mm_streams_" .. i, 3, HEAT)
+                g.beams[i] = Ray("mm_beams_soft_" .. i, 3, COLD)
             end
         end)
     end
     g.t, g.fade = 0, 1
     g:SetScript("OnUpdate", function(self, e)
         self.t = self.t + e
-        local t, f = self.t, self.fade or 1
+        local t, f = self.t, (self.fade or 1) * (self.wxDim or 1)
+        local W = self:GetWidth() or 0
         -- sw: how much of the day look shows (1 day, 0 night; between at dawn/dusk)
         local sw = self.sunW or (self.isDay and 1 or 0)
         if sw > 0 then
-            -- heat: two noise layers rising, the faster one finer
-            local v1, v2 = t * 0.16, t * 0.29
             local fd = f * sw
-            if self.heat1 then self.heat1:SetTexCoord(0, 3, v1, v1 + 3); self.heat1:SetAlpha(0.154 * fd) end
-            if self.heat2 then self.heat2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.heat2:SetAlpha(0.102 * fd) end
+            AetherSkins_Heat(self, t, fd)
             local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
             self.day:SetAlpha(0.35 * flicker * fd)
-            AetherSkins_Rays(self, t, self.dayRays, RAYS.day, fd)
+            AetherSkins_Streams(self, t, W, fd)
         end
         if sw < 1 then
             local fn = f * (1 - sw)
+            local fl = fn * NIGHT_DIM
             local breath = 0.72 + 0.28 * math.sin(t * 2 * math.pi / 4)
             local v1, v2 = t * 0.16 * NIGHT_SLOW, t * 0.29 * NIGHT_SLOW
-            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.063 * fn) end
-            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.038 * fn) end
-            self.halo:SetAlpha(fn)
-            self.night:SetAlpha(0.095 * breath * fn)
+            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.063 * fl) end
+            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.038 * fl) end
+            self.halo:SetAlpha((self.fade or 1) * (1 - sw))
+            self.night:SetAlpha(0.095 * breath * fl)
             if self.band.SetRotation then self.band:SetRotation(-t * 2 * math.pi / 12) end
-            self.band:SetAlpha(0.076 * breath * fn)
-            AetherSkins_Rays(self, t, self.nightRays, RAYS.night, fn)
+            self.band:SetAlpha(0.076 * breath * fl)
+            AetherSkins_Beams(self, t, W, fl)
         end
     end)
     r.glow = g
     AetherSkins_GlowState(true)
 end
--- one frame of the rays: each layer grows outward and fades in and out;
--- a pair (the sun's) trades light between its two angles, so rays shimmer
-function AetherSkins_Rays(g, t, list, spec, fade)
-    local W = g:GetWidth() or 0
-    for i, L in ipairs(list or {}) do
-        local u = t / spec.period + (i - 1) / 3
+-- the sun's heat swelling outward: each layer's window shrinks around a point
+function AetherSkins_Heat(g, t, fade)
+    for _, L in ipairs(g.heatZ or {}) do
+        local H = HEATZ[L.set]
+        local u = (t + H.t0) / H.per + (L.i - 1) / 3
         local cyc = math.floor(u)
         local p = u - cyc
-        local s = W * (1 + RAY_GROW * p)
-        local a = (math.sin(math.pi * p) ^ 1.5) * spec.alpha * (fade or 1)
-        local rot = ((cyc * 3 + i) * 2.39996) % (2 * math.pi)
-        L.a:SetSize(s, s)
-        if L.a.SetRotation then L.a:SetRotation(rot) end
-        if L.b then
-            local w = 0.5 + 0.5 * math.sin(t * 7 + i * 2.1)
-            local fl = 0.85 + 0.15 * math.sin(t * 5.3 + i * 1.7)
-            L.a:SetAlpha(a * fl * (0.25 + 0.75 * w))
-            L.b:SetSize(s, s)
-            if L.b.SetRotation then L.b:SetRotation(rot + 0.07) end
-            L.b:SetAlpha(a * fl * (0.25 + 0.75 * (1 - w)))
-        else
-            L.a:SetAlpha(a)
-        end
+        local half = H.span / (2 * (1 + H.grow * p))
+        local u0, v0 = 1 + Hash(cyc * 3 + L.i, L.set), 1 + Hash(cyc * 3 + L.i, L.set + 7)
+        L.t:SetTexCoord(u0 - half, u0 + half, v0 - half, v0 + half)
+        L.t:SetAlpha(H.alpha / 1.27 * (math.sin(math.pi * p) ^ 1.5) * (fade or 1))
     end
 end
+-- the sun's streamers: three sheets brightening and dimming, swaying a hair
+function AetherSkins_Streams(g, t, W, fade)
+    for i, L in ipairs(g.streams or {}) do
+        local S = STREAMS[i]
+        local s = W * STREAM_SPAN / KG
+        L:SetSize(s, s)
+        if L.SetRotation then L:SetRotation(0.004 * math.sin(t * 0.5 + S.ph * 6)) end
+        L:SetAlpha(STREAM_A * (0.55 + 0.45 * math.sin(2 * math.pi * (t / S.per + S.ph))) * (fade or 1))
+    end
+end
+-- the moon's beams: each sheet fades in and out, turning a new way each cycle
+function AetherSkins_Beams(g, t, W, fade)
+    for i, L in ipairs(g.beams or {}) do
+        local B = BEAMS[i]
+        local u = t / B.per + B.ph
+        local cyc = math.floor(u)
+        local p = u - cyc
+        local s = W * BEAM_SPAN / KG
+        L:SetSize(s, s)
+        if L.SetRotation then L:SetRotation((cyc * 2.39996 + i * 2.1 + t * 2 * math.pi / 300) % (2 * math.pi)) end
+        L:SetAlpha(BEAM_A * math.sin(math.pi * p) ^ 2 * (fade or 1))
+    end
+end
+
 function AetherSkins_GlowState(day)
     local g = ring and ring.glow
     if not g then return end
@@ -438,13 +487,12 @@ function AetherSkins_GlowState(day)
     local sw = g.sunW or (g.isDay and 1 or 0)
     local d, n = sw > 0, sw < 1
     g.day:SetShown(d); g.night:SetShown(n); g.band:SetShown(n)
-    if g.heat1 then g.heat1:SetShown(d) end
-    if g.heat2 then g.heat2:SetShown(d) end
+    for _, L in ipairs(g.heatZ or {}) do L.t:SetShown(d) end
     g.halo:SetShown(n)
     if g.cool1 then g.cool1:SetShown(n) end
     if g.cool2 then g.cool2:SetShown(n) end
-    for _, L in ipairs(g.dayRays or {}) do L.a:SetShown(d); L.b:SetShown(d) end
-    for _, L in ipairs(g.nightRays or {}) do L.a:SetShown(n) end
+    for _, L in ipairs(g.streams or {}) do L:SetShown(d) end
+    for _, L in ipairs(g.beams or {}) do L:SetShown(n) end
 end
 
 -- ==========================================
@@ -461,11 +509,18 @@ local TWI = 30                  -- minutes either side of the switch
 local TW_COLORS = {
     silver = { 206 / 255, 220 / 255, 240 / 255 }, rose = { 245 / 255, 168 / 255, 170 / 255 },
     gold = { 1, 0.69, 0 }, amber = { 1, 0.5, 0.12 }, violet = { 0.65, 0.49, 0.92 },
+    red = { 1, 0.30, 0.20 }, purple = { 0.70, 0.54, 0.93 },
 }
 -- "day": sunlight yellow while the ring is light (Dec 18), gold when solid
 setmetatable(TW_COLORS, { __index = function(_, k) if k == "day" then return DayRing() end end })
 local DAWN_PATH = { "silver", "rose", "day" }
-local DUSK_PATH = { "day", "amber", "violet", "silver" }
+-- Dusk (user Dec 19 20:58 picked T3, mock/minimap_twilight.py): two tones,
+-- the horizon's red low on the ring and the sky's purple at the top. Every
+-- layer gets a vertical gradient (bottom, top) along one path; the top runs
+-- ahead (f * 1.3) and the bottom behind (f * 1.3 - 0.3), so the purple comes
+-- down from the top while the bottom keeps its red longer.
+local DUSK_PATH = { "day", "amber", "red", "purple", "silver" }
+local DUSK_LEAD = 0.3
 local function PathColor(path, f)
     local n = #path - 1
     local k = math.min(math.floor(f * n), n - 1)
@@ -522,6 +577,19 @@ local function Pale(c) return { 0.55 + 0.45 * c[1], 0.55 + 0.45 * c[2], 0.55 + 0
 local WHITE = { 1, 1, 1 }
 
 local twiWas, lastKey
+-- a layer's color: one color, or a vertical gradient (bottom, top) while
+-- dusk's two tones differ; alpha rides in the vertex color too
+local function Tint(t, b, top, a)
+    if not t then return end
+    a = a or 1
+    if top and t.SetGradient and CreateColor and (math.abs(b[1] - top[1]) + math.abs(b[2] - top[2]) + math.abs(b[3] - top[3])) > 0.004 then
+        t:SetGradient("VERTICAL", CreateColor(b[1], b[2], b[3], a), CreateColor(top[1], top[2], top[3], a))
+    else
+        t:SetVertexColor(b[1], b[2], b[3], a)
+    end
+end
+AetherSkins_Tint = Tint
+local STEEL = { 0.62, 0.72, 0.84 }
 local function UpdateTwilight()
     if not ring or not ring.lit then return end
     local g = ring.glow
@@ -537,30 +605,56 @@ local function UpdateTwilight()
     local wc, wm = wxKind and WX_COL[wxKind], wxKind and math.min(1, 0.35 + 0.65 * wxStr) or 0
     local function W(c) if wc then return Mix(c, wc, wm) end return c end
     local function WP(c) if wc then return Mix(c, Pale(wc), wm) end return c end
-    -- the colors before the weather: dawn/dusk's path, or plain day/night
-    local ringC, main, pale, cols
-    if kind then
-        ringC = PathColor(kind == "dawn" and DAWN_PATH or DUSK_PATH, f)
-        main, pale = ringC, Pale(ringC)
-        cols = { day = main, heat1 = pale, heat2 = main, night = main, cool1 = pale, cool2 = main, band = pale }
-    else
-        ringC = (state.day == false) and SILVER_RING or DayRing()
-        cols = { day = HEAT, heat1 = HOT, heat2 = HEAT, night = COLD, cool1 = WHITE, cool2 = COLD, band = WHITE }
+    -- the colors before the weather: dawn/dusk's path (bottom and top), or plain day/night
+    local ringB, ringT, cols
+    if kind == "dusk" then
+        ringB = PathColor(DUSK_PATH, math.max(0, math.min(1, f * (1 + DUSK_LEAD) - DUSK_LEAD)))
+        ringT = PathColor(DUSK_PATH, math.min(1, f * (1 + DUSK_LEAD)))
+    elseif kind then
+        ringB = PathColor(DAWN_PATH, f); ringT = ringB
     end
-    local rc = W(ringC)
+    if kind then
+        local pB, pT = Pale(ringB), Pale(ringT)
+        cols = { day = { ringB, ringT }, heat1 = { pB, pT }, heat2 = { ringB, ringT }, night = { ringB, ringT },
+                 cool1 = { pB, pT }, cool2 = { ringB, ringT }, band = { pB, pT } }
+    else
+        ringB = (state.day == false) and SILVER_RING or DayRing(); ringT = ringB
+        cols = { day = { HEAT, HEAT }, heat1 = { HOT, HOT }, heat2 = { HEAT, HEAT }, night = { COLD, COLD },
+                 cool1 = { WHITE, WHITE }, cool2 = { COLD, COLD }, band = { WHITE, WHITE } }
+    end
     local sw = kind and ((kind == "dawn") and f or (1 - f)) or ((state.day == false) and 0 or 1)
-    RingLook(rc, sw)
+    RingLook(W(ringB), sw)
+    local rain = wxKind == "rain"
+    if GlowOn() then
+        -- the ring's light: its alpha as RingLook set it (day .7 / night .325); in
+        -- rain (Dec 19, R3) it fades toward a faint steel line
+        local ra = RING_LIGHT.night + (RING_LIGHT.day - RING_LIGHT.night) * sw
+        if rain then
+            local st = Mix(W(ringB), STEEL, wm)
+            Tint(ring.lit, st, st, ra + (0.10 - ra) * wm)
+        else
+            Tint(ring.lit, W(ringB), W(ringT), ra)
+        end
+    end
     if g then
         for k, c in pairs(cols) do
             local t = g[k]
             if t then
-                local v = (k == "heat1" or k == "cool1" or k == "band") and WP(c) or W(c)
-                t:SetVertexColor(v[1], v[2], v[3], 1)
+                local pale = (k == "heat1" or k == "cool1" or k == "band")
+                if pale then Tint(t, WP(c[1]), WP(c[2])) else Tint(t, W(c[1]), W(c[2])) end
             end
         end
-        local dc, nc = W(cols.day), W(cols.night)
-        for _, L in ipairs(g.dayRays or {}) do L.a:SetVertexColor(dc[1], dc[2], dc[3], 1); L.b:SetVertexColor(dc[1], dc[2], dc[3], 1) end
-        for _, L in ipairs(g.nightRays or {}) do L.a:SetVertexColor(nc[1], nc[2], nc[3], 1) end
+        for _, L in ipairs(g.heatZ or {}) do
+            local c = cols[L.set == 1 and "heat1" or "heat2"]
+            if L.set == 1 then Tint(L.t, WP(c[1]), WP(c[2])) else Tint(L.t, W(c[1]), W(c[2])) end
+        end
+        for _, L in ipairs(g.streams or {}) do Tint(L, W(cols.day[1]), W(cols.day[2])) end
+        for _, L in ipairs(g.beams or {}) do Tint(L, W(cols.night[1]), W(cols.night[2])) end
+        -- rain (Dec 19, R3): the sun's and moon's light mostly goes; a dark wet
+        -- shadow and drifting mist take the corona's place
+        g.wxDim = rain and (1 - 0.92 * wm) or 1
+        if g.wet then g.wet:SetShown(rain); g.wet:SetAlpha(rain and wm or 0) end
+        for _, t in ipairs(g.mist or {}) do t:SetShown(rain) end
     end
     if kind then
         local sw = (kind == "dawn") and f or (1 - f)
@@ -618,16 +712,30 @@ twiFrame:SetScript("OnEvent", function() UpdateTwilight() end)
 -- the weather's particles, laid out as on the mockup (its numbers are pixels
 -- on the user's map, R ~148.7; K turns them into this map's size). Each
 -- particle has fixed random numbers; MAXN of each kind, fewer when it's light.
+-- Rain (user Dec 19 20:24-20:56 picked R3 Downpour + drips, mock
+-- mock/minimap_rain_anim.py): drops bead on the map's face, grow, and run
+-- down leaving wet trails; little beads glint; beads slide down the ring
+-- and drip off; water gathers under the bottom of the ring and drips away;
+-- gray clouds blow across the face right to left; the face looks wet; the
+-- ring keeps a wet sheen at the upper left. Snow and sand (Dec 19, the
+-- circle fix) spread over an uneven band and fade with distance.
 local FX_R = 148.7
-local MAXN = { side = 36, fall = 44, snow = 46, sand = 70 }
+local FX_RC = 1.0256 * FX_R      -- the ring's line
+local MAXN = { drop = 18, bead = 40, rbead = 14, drip = 26, snow = 46, sand = 70 }
 local FX_C = { rain = { 225 / 255, 240 / 255, 1 }, snow = { 250 / 255, 252 / 255, 1 }, sand = { 240 / 255, 205 / 255, 150 / 255 } }
+local DROP_DARK, DROP_LITE = { 0.03, 0.05, 0.08 }, { 0.9, 0.95, 1 }
+local TRAIL_C, DRIP_C = { 0.10, 0.13, 0.18 }, { 0.52, 0.62, 0.76 }
+local CLOUD_DK, CLOUD_LT = { 0.22, 0.25, 0.30 }, { 0.50, 0.55, 0.61 }
+local WET_FACE = { 0.12, 0.16, 0.24 }
+local RAIN_STEEL = { 0.62, 0.72, 0.84 }
 local function Rnd(i, k) local x = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - math.floor(x) end
-local fx, pool, fxKind, fxStr
-local function Tex(name, i, file)
+local fx, pool, fxKind, fxStr, faceMask
+local function Tex(name, i, file, mode, masked)
     pool[name] = pool[name] or {}
     local t = pool[name][i]
     if not t then
-        t = fx:CreateTexture(nil, "ARTWORK"); t:SetTexture(MEDIA .. file); t:SetBlendMode("BLEND")
+        t = fx:CreateTexture(nil, "ARTWORK"); t:SetTexture(MEDIA .. file); t:SetBlendMode(mode or "BLEND")
+        if masked and faceMask then t:AddMaskTexture(faceMask) end
         ours[t] = true; pool[name][i] = t
     end
     return t
@@ -642,67 +750,165 @@ local function Place(t, x, y, w, h, rot, a, c)
     if t.SetRotation then t:SetRotation(rot or 0) end
     t:SetVertexColor(c[1], c[2], c[3], 1); t:SetAlpha(math.max(0, math.min(1, a))); t:Show()
 end
+-- a water drop: its dark body and rim, then its glint (added); sz = radius
+local DROP_PX = 64 / 26
+local function Drop(name, i, x, y, sz, a, K, stretch, masked)
+    local w = sz * DROP_PX * K
+    Place(Tex(name .. "d", i, "fx_drop_dark", "BLEND", masked), x * K, y * K, w, w * (stretch or 1), 0, 0.75 * a, DROP_DARK)
+    Place(Tex(name .. "l", i, "fx_drop_lite", "ADD", masked), x * K, y * K, w, w * (stretch or 1), 0, 0.95 * a, DROP_LITE)
+end
+local function RainLayers(on, now, wm, R)
+    -- the steady layers: clouds, the wet face, the ring's sheen, the mist (in the glow)
+    local cl = pool.cloud or {}
+    if on and #cl == 0 then
+        for i = 1, 4 do
+            local t = fx:CreateTexture(nil, "ARTWORK", nil, -2)
+            t:SetTexture(MEDIA .. ((i <= 2) and "mm_cloud_dark" or "mm_cloud_lit"), "REPEAT", "REPEAT")
+            t:SetAllPoints(fx); t:SetBlendMode("BLEND")
+            if faceMask then t:AddMaskTexture(faceMask) end
+            ours[t] = true; cl[i] = t
+        end
+        pool.cloud = cl
+        local f = fx:CreateTexture(nil, "ARTWORK", nil, -3); f:SetTexture(MEDIA .. "mm_face"); f:SetAllPoints(fx); f:SetBlendMode("BLEND")
+        ours[f] = true; pool.face = { f }
+        local sh = fx:CreateTexture(nil, "ARTWORK", nil, 3); sh:SetTexture(MEDIA .. "mm_ring_sheen"); sh:SetBlendMode("ADD")
+        sh:SetPoint("CENTER", Minimap, "CENTER"); ours[sh] = true; pool.sheen = { sh }
+    end
+    for _, t in ipairs(cl) do t:SetShown(on) end
+    for _, t in ipairs(pool.face or {}) do t:SetShown(on) end
+    for _, t in ipairs(pool.sheen or {}) do t:SetShown(on) end
+    if not on then return end
+    -- clouds: two layers blown right to left (u grows), one loop in 12 s / 6 s
+    local L = { { span = 0.68, u = now / 12, v = 0.55 }, { span = 1.14, u = 2 * now / 12, v = 0.2 } }
+    for i = 1, 4 do
+        local l = L[(i - 1) % 2 + 1]
+        cl[i]:SetTexCoord(l.u, l.u + l.span, l.v, l.v + l.span)
+        if i <= 2 then cl[i]:SetVertexColor(CLOUD_DK[1], CLOUD_DK[2], CLOUD_DK[3], 1); cl[i]:SetAlpha(0.18 * wm)
+        else cl[i]:SetVertexColor(CLOUD_LT[1], CLOUD_LT[2], CLOUD_LT[3], 1); cl[i]:SetAlpha(0.38 * wm) end
+    end
+    local f = pool.face[1]; f:SetVertexColor(WET_FACE[1], WET_FACE[2], WET_FACE[3], 1); f:SetAlpha(0.22 * wm)
+    local sh = pool.sheen[1]
+    sh:SetSize(2 * K * R, 2 * K * R)
+    if sh.SetRotation then sh:SetRotation(math.rad(6) * math.sin(now * 2 * math.pi / 6)) end
+    sh:SetVertexColor(RAIN_STEEL[1], RAIN_STEEL[2], RAIN_STEEL[3], 1)
+    sh:SetAlpha(0.3 * wm * (0.85 + 0.15 * math.sin(now * 2 * math.pi / 3)))
+    local g = ring and ring.glow
+    for i, t in ipairs(g and g.mist or {}) do
+        local span, u = (i == 1) and 2 or 3.5, (i == 1) and now / 12 or 2 * now / 12
+        local v = (i == 1) and 0.3 or 0.1
+        t:SetTexCoord(u, u + span, v, v + span); t:SetAlpha(0.4 * wm)
+    end
+end
 local function FxUpdate()
     local R = (Minimap:GetWidth() or 140) / 2
     local K = R / FX_R
     local RO = 1.039 * FX_R
-    local tt = GetTime() / 2.16
+    local now = GetTime()
+    local tt = now / 2.16
     local n = function(m) return math.floor(m * (0.25 + 0.75 * (fxStr or 1)) + 0.5) end
-    local used = { side = 0, fall = 0, snow = 0, sand = 0 }
+    local used = { drop = 0, bead = 0, rbead = 0, drip = 0, snow = 0, sand = 0 }
     local col = FX_C[fxKind]
+    local wm = math.min(1, 0.35 + 0.65 * (fxStr or 1))
+    RainLayers(fxKind == "rain", now, wm, R)
     if fxKind == "rain" then
-        for i = 1, n(MAXN.side) do      -- drops running down both sides of the ring
-            local side = Rnd(i, 1) * 2 - 1; local ph, sp = Rnd(i, 2), 0.7 + 0.6 * Rnd(i, 3)
-            local sg = side > 0 and 1 or -1
-            local u = (tt * sp * 2 + ph) % 1
-            local a = -math.pi / 2 + (0.1 + 0.85 * u) * math.pi * sg
-            local r = RO + 1.5 + 2 * math.abs(side)
-            local x, y = r * math.cos(a), r * math.sin(a)
-            local tx, ty = -math.sin(a) * sg, math.cos(a) * sg
-            local ln = 9 + 6 * sp
-            Place(Tex("side", i, "fx_streak"), (x - tx * ln / 2) * K, (y - ty * ln / 2) * K, 2.6 * K, ln * K,
-                math.atan2(-tx, -ty), math.min(1, 1.6 * math.sin(math.pi * u)), col)
-            used.side = i
+        for i = 1, n(MAXN.bead) do       -- little beads on the face, glinting
+            local a, d = Rnd(i, 30) * 2 * math.pi, FX_R * math.sqrt(Rnd(i, 31) * 0.95)
+            local sz = (1.6 + 1.2 * Rnd(i, 32)) * 1.05
+            Drop("bead", i, d * math.cos(a), -d * math.sin(a), sz, 0.75 + 0.25 * math.sin(now * 1.3 + Rnd(i, 33) * 6.3), K, 1, true)
+            used.bead = i
         end
-        for i = 1, n(MAXN.fall) do      -- drops gathering under the ring and falling away
-            local a = (0.22 + 0.56 * Rnd(i, 4)) * math.pi
-            local ph, sp, depth = Rnd(i, 5), 0.8 + 0.5 * Rnd(i, 6), 60 + 60 * Rnd(i, 7)
-            local u = (tt * sp * 2 + ph) % 1
-            local x0, y0 = (RO + 1) * math.cos(a), (RO + 1) * math.sin(a)
-            local t = Tex("fall", i, "fx_streak")
-            if u < 0.18 then
-                local r = 0.8 + 6 * u
-                t:SetTexture(MEDIA .. "fx_dot")
-                Place(t, x0 * K, (y0 + r * 0.3) * K, r * 1.3 * K, r * 1.3 * K, 0, u / 0.18, col)
+        for i = 1, n(MAXN.drop) do       -- drops that bead, grow, then run down the face
+            local y0 = (Rnd(i, 20) * 1.35 - 0.85) * FX_R
+            local x0 = (Rnd(i, 21) * 2 - 1) * math.sqrt(math.max(0, (0.88 * FX_R) ^ 2 - y0 * y0))
+            local sz = (2.6 + 1.6 * Rnd(i, 22)) * 1.1
+            local per = 12 / (1 + math.floor(Rnd(i, 23) * 3))
+            local ph, hold = Rnd(i, 24), 0.35 + 0.25 * Rnd(i, 25)
+            local speed, wob = 60 + 60 * Rnd(i, 26), Rnd(i, 27) * 2 - 1
+            local u = (now / per + ph) % 1
+            local tr = Tex("trail", i, "fx_trail", "BLEND", true)
+            if u < hold then
+                local g = u / hold
+                Drop("drop", i, x0, y0, sz * (0.45 + 0.55 * g), math.min(1, g * 3), K, 1, true)
+                tr:Hide()
             else
-                local v = (u - 0.18) / 0.82
-                local y, ln = y0 + depth * v * v * 1.6 + 6 * v, 6 + 10 * v
-                t:SetTexture(MEDIA .. "fx_streak")
-                Place(t, x0 * K, (y - ln / 2) * K, 2.4 * K, ln * K, 0, 0.94 * (1 - v) ^ 0.7, col)
+                local tau = (u - hold) * per
+                local dy = 0.5 * speed * tau * tau + 6 * tau
+                local x, y = x0 + wob * 2 * math.sin(dy / 9), y0 + dy
+                local fade = math.max(0, math.min(1, (FX_R - 2 - math.sqrt(x * x + y * y)) / 8))
+                local top, bot = y0, y - sz * 0.6
+                if bot > top + 1 then
+                    Place(tr, (x0 + wob) * K, (top + bot) / 2 * K, sz * 1.8 * K, (bot - top) * K, 0, 0.24, TRAIL_C)
+                else tr:Hide() end
+                Drop("drop", i, x, y, sz * 0.9, fade, K, 1, true)
             end
-            used.fall = i
+            used.drop = i
+        end
+        for i = 1, n(MAXN.rbead) do      -- beads sliding down the ring, dripping off the bottom
+            local side = (Rnd(i, 40) < 0.5) and -1 or 1
+            local per = 12 / (1 + math.floor(Rnd(i, 41) * 4))
+            local u = (now / per + Rnd(i, 42)) % 1
+            local sz = 1.4 + 0.8 * Rnd(i, 43)
+            local a0 = math.rad(20 + 140 * Rnd(i, 44))
+            local ang = a0 * (1 - u * u)
+            local th = -math.pi / 2 + side * ang
+            local x, y = (FX_RC + 0.8) * math.cos(th), -(FX_RC + 0.8) * math.sin(th)
+            if ang < 0.12 then
+                local fall = (u - math.sqrt(math.max(0, 1 - 0.12 / a0))) * per
+                y = y + 240 * fall * fall
+            end
+            Drop("rbead", i, x, y, sz, 1, K)
+            used.rbead = i
+        end
+        for i = 1, n(MAXN.drip) do       -- water gathering under the ring, letting go
+            local a = -math.pi / 2 + (Rnd(i, 50) * 2 - 1) * math.rad(62)
+            local per = 12 / ({ 6, 8, 12 })[1 + math.floor(Rnd(i, 51) * 3)]
+            local u = (now / per + Rnd(i, 52)) % 1
+            local sz, hang, gr = 1.5 + 0.9 * Rnd(i, 53), 0.45 + 0.25 * Rnd(i, 54), 500 + 300 * Rnd(i, 55)
+            local bx, by = (FX_RC + 1.5) * math.cos(a), -(FX_RC + 1.5) * math.sin(a)
+            local b, l = Tex("dripb", i, "fx_dot", "BLEND"), Tex("dripl", i, "fx_drop_lite", "ADD")
+            local x, y, s, st, al
+            if u < hang then
+                local g = u / hang
+                s = sz * (0.35 + 0.75 * g); st = 1 + 0.6 * g; al = math.min(1, g * 4); x, y = bx, by + s * 0.9
+            else
+                local tau = (u - hang) * per
+                local dy = 0.5 * gr * tau * tau
+                s = sz * 0.85; st = 1 + math.min(2.2, gr * tau / 120); al = math.max(0, 1 - dy / 85); x, y = bx, by + sz + dy
+            end
+            local w = s * 2.6 * K
+            Place(b, x * K, (y - s * (st - 1) / 2) * K, w, w * st, 0, 0.6 * al, DRIP_C)
+            Place(l, x * K, y * K, s * DROP_PX * K, s * DROP_PX * K, 0, 0.9 * al, DROP_LITE)
+            used.drip = i
         end
     elseif fxKind == "snow" then
         for i = 1, n(MAXN.snow) do
-            local a0, off, ph, sp = Rnd(i, 8) * 2 * math.pi, 2 + 24 * Rnd(i, 9), Rnd(i, 10), 0.6 + 0.8 * Rnd(i, 11)
+            local a0, ph, sp = Rnd(i, 8) * 2 * math.pi, Rnd(i, 10), 0.6 + 0.8 * Rnd(i, 11)
+            local off = 2 + 44 * Rnd(i, 9) ^ 1.6                 -- an uneven band (Dec 19)
+            local fall = 18 + 22 * Rnd(i, 16)
             local u = (tt * sp + ph) % 1
             local x = (RO + off) * math.cos(a0) + 3 * math.sin(2 * math.pi * (u * 2 + ph))
-            local y = (RO + off) * math.sin(a0) - 14 + 28 * u
+            local y = (RO + off) * math.sin(a0) - fall / 2 + fall * u
             local r = 0.9 + 0.8 * sp
-            Place(Tex("snow", i, "fx_dot"), x * K, y * K, 2.6 * r * K, 2.6 * r * K, 0, 0.94 * math.sin(math.pi * u), col)
+            Place(Tex("snow", i, "fx_dot"), x * K, y * K, 2.6 * r * K, 2.6 * r * K, 0, 0.94 * math.sin(math.pi * u) * (1 - 0.55 * off / 46), col)
             used.snow = i
         end
     elseif fxKind == "sand" then
         for i = 1, n(MAXN.sand) do
-            local a0, off, ph, sp = Rnd(i, 12) * 2 * math.pi, 1 + 23 * Rnd(i, 13), Rnd(i, 14), 0.7 + 0.8 * Rnd(i, 15)
+            local a0, ph, sp = Rnd(i, 12) * 2 * math.pi, Rnd(i, 14), 0.7 + 0.8 * Rnd(i, 15)
+            local off = 1 + 42 * Rnd(i, 13) ^ 1.6                 -- an uneven band (Dec 19)
+            local run = 28 + 24 * Rnd(i, 17)
             local u = (tt * sp * 2 + ph) % 1
-            local x = (RO + off) * math.cos(a0) - 20 + 40 * u - 1.5
+            local x = (RO + off) * math.cos(a0) - run / 2 + run * u - 1.5
             local y = (RO + off) * math.sin(a0) + 3 * math.sin(2 * math.pi * u)
-            Place(Tex("sand", i, "fx_streak"), x * K, y * K, 1.6 * K, 4 * K, math.pi / 2, 0.86 * math.sin(math.pi * u), col)
+            Place(Tex("sand", i, "fx_streak"), x * K, y * K, 1.6 * K, 4 * K, math.pi / 2, 0.86 * math.sin(math.pi * u) * (1 - 0.55 * off / 43), col)
             used.sand = i
         end
     end
-    for k in pairs(MAXN) do HideFrom(k, used[k]) end
+    HideFrom("snow", used.snow); HideFrom("sand", used.sand)
+    HideFrom("beadd", used.bead); HideFrom("beadl", used.bead)
+    HideFrom("dropd", used.drop); HideFrom("dropl", used.drop); HideFrom("trail", used.drop)
+    HideFrom("rbeadd", used.rbead); HideFrom("rbeadl", used.rbead)
+    HideFrom("dripb", used.drip); HideFrom("dripl", used.drip)
 end
 function AetherSkins_WeatherFx(kind, str)
     if not ring then return end
@@ -711,6 +917,13 @@ function AetherSkins_WeatherFx(kind, str)
         fx:SetAllPoints(Minimap); fx:EnableMouse(false)
         fx:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 2)
         ours[fx] = true; pool = {}
+        if fx.CreateMaskTexture then
+            pcall(function()
+                faceMask = fx:CreateMaskTexture()
+                faceMask:SetTexture(MEDIA .. "mm_face", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+                faceMask:SetAllPoints(fx)
+            end)
+        end
         fx:SetScript("OnUpdate", FxUpdate)
     end
     fxKind, fxStr = kind, str

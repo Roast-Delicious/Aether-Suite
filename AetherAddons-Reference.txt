@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 18, 2026 (07:35)
+Last updated: December 19, 2026 (22:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1534,21 +1534,27 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     time and opens the calendar; the gold tracking magnifier sits
     across from it.
   - A wide, see-through glow around the map with rays streaming out of
-    the ring, following the game's day and night. By day, sunlight
-    yellow, shimmering like heat rising off the ring, with crisp rays
-    that grow outward, fade, and twinkle. By night, moonlight over a
-    soft night-sky shadow, with a slow shimmer, a pale band of light
-    drifting round, and soft rays. Dawn (5:00-6:00) warms the moonlight
-    through rose into sunlight; dusk (20:30-21:30) cools the sunlight
-    through amber and violet into moonlight, and the sun and moon
+    the ring, following the game's day and night. Every ray reaches its
+    own distance, so the light never ends on a line. By day, sunlight
+    yellow, with heat radiating outward from the middle and fine
+    streamers of different lengths that brighten and dim slowly. By
+    night, a dimmer moonlight over a soft night-sky shadow, with a slow
+    shimmer, a pale band of light drifting round, and soft beams of
+    different lengths. Dawn (5:00-6:00) warms the moonlight through rose
+    into sunlight. Dusk (20:30-21:30) cools the sunlight through amber
+    into a sunset: red low on the ring and purple at the top, the purple
+    coming down until the ring is moonlight. The sun and moon
     cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
-  - Weather: in rain the ring turns steel blue, drops run down it and
-    drip off underneath the minimap; in snow it turns frosty white with
-    flakes drifting through the glow; in a sandstorm it turns dusty
-    amber with sand streaming past. A small cloud, flake or dust badge
-    joins the sun or moon, and stronger weather looks stronger. Turn it
-    off with "Weather on the minimap" (AetherHub, Windows & Minimap) or
-    /skins weather off; /skins rain, snow or sand shows one for 30 s.
+  - Weather: in rain the sunlight or moonlight fades, a dark wet shadow
+    and mist drift round the map, gray clouds blow across it, drops bead
+    and run down its face, beads slide down the ring, and water drips
+    from under it; the ring is a faint steel line with a wet sheen. In
+    snow the ring turns frosty white with flakes drifting through the
+    glow; in a sandstorm it turns dusty amber with sand streaming past.
+    A small cloud, flake or dust badge joins the sun or moon, and
+    stronger weather looks stronger. Turn it off with "Weather on the
+    minimap" (AetherHub, Windows & Minimap) or /skins weather off;
+    /skins rain, snow or sand shows one for 30 s.
     Switch: AetherHub > Windows & Minimap ("Glow around the minimap"), or
     /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold
