@@ -367,9 +367,18 @@ expect("night: sun streamers and heat hidden", (L.eval(G + '.streams[2].shown'),
 L.execute(G + '.scripts.OnUpdate(' + G + ', 1.5)')
 W = L.eval(G + '.w')
 L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
-expect("day: streamers shown, sized 1.5 of 2.2", (L.eval(G + '.streams[1].shown'), round(L.eval(G + '.streams[1].w') / W, 3)), (True, round(1.5 / 2.2, 3)))
-al = [L.eval(G + '.streams[%d].alpha' % i) for i in (1, 2, 3)]
-expect("day: the sheets brighten and dim apart (.55 x .1-1)", (all(0.55 * 0.1 - 1e-9 <= a <= 0.55 + 1e-9 for a in al), len(set(round(a, 3) for a in al))), (True, 3))
+expect("day: streamers shown", L.eval(G + '.streams[1].shown'), True)
+# Dec 20 (R2b at 50%): each sheet grows 1 -> 1.11 and fades over 4 s, the three staggered,
+# turned a new way each cycle
+def st(i): return (L.eval(G + '.streams[%d].w' % i) / W, L.eval(G + '.streams[%d].alpha' % i), L.eval(G + '.streams[%d].rot' % i))
+a = [st(i) for i in (1, 2, 3)]
+expect("day: sheets sized 1.5 of 2.2 up to 1.11 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.11 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 3))
+expect("day: at most .75 each", all(x[1] <= 0.75 + 1e-9 for x in a), True)
+w1, r1 = st(1)[0], st(1)[2]
+L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
+expect("day: a sheet grows as time goes on (streaming out)", st(1)[0] > w1 or st(1)[2] != r1, True)
+L.execute(G + '.scripts.OnUpdate(' + G + ', 4.0)')
+expect("day: a new cycle turns the sheet a new way", round(st(1)[2], 4) != round(r1, 4), True)
 def win(i): tc = list(L.eval(G + '.heatZ[%d].t.tc' % i).values()); return tc[1] - tc[0]
 w1 = win(1); L.execute(G + '.scripts.OnUpdate(' + G + ', 0.3)'); w2 = win(1)
 expect("heat swells outward: the first layer's window shrank (%.3f -> %.3f)" % (w1, w2), w2 < w1 or w1 > 2.5, True)
