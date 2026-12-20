@@ -362,6 +362,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   shafts (11 broad soft beams, lengths .25-.85 R, own beats 6-12 s, turn
   once in 240 s), S2 eclipse streamers (70 fine strands, mostly short),
   S3 glints (motes lift off the ring, fade at 14-70 px). Waiting.
+  USER 21:14: "combine Now and S2?" -> mock/minimap_sun_combo.py ->
+  out_minimap_sun_combo.png: C1 S2 + today's rays; C2 S2 + today's rays
+  with an uneven, slowly turning reach map (my pick); C3 the streamers
+  pulse with today's shimmer. USER 21:15 on edge_fix: "not sure what you
+  are showing me. This does not look like the current or proposed
+  state" - that mock was too faint and unlike the game; C1 vs C2 shows
+  the even vs uneven edge instead. Waiting.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
