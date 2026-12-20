@@ -18,6 +18,7 @@ OUT_A = sys.argv[1]
 src = open(R + 'mock/minimap_sun_r2b_len.py').read()
 P4_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p4'
 P5_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p5'
+P7_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p7'
 sys.argv = ['x', '/dev/null']
 exec(src.split("OPTS_L = [")[0])
 for s_, L in zip(STREAM, BASE): s_['L'] = L * 0.5
@@ -111,15 +112,20 @@ def height_mix(cs, cf, cr):
     c = cs[None, None] * (1 - m1[..., None]) + cf[None, None] * m1[..., None]
     return c * (1 - m2[..., None]) + cr[None, None] * m2[..., None]
 COL_P5_C = height_mix(CORE_S, CORE_F, RED_C); COL_P5_G = height_mix(GLOW_S, GLOW_F, RED_G)
+# Dec 20 10:14 (user: "I like your pick, but I like the shading in P6. Can you show me P5 with P6
+# shading?"): P7 = P5's rule (red only high up) with P6's shading: the strands stay white-hot
+# (sunlight-white low, P6's hot core higher), only the glow round them goes orange, then red
+COL_P7_C = height_mix(CORE_S, CORE_F, CORE_F); COL_P7_G = COL_P5_G
 def draw(t, mode):
     if mode == 'now': return frame_len(t, 0.5)
     light = light_with(t, h1) * vis
     img = plate + 255 * np.minimum(np.clip(light, 0, 1.2)[..., None] * SUN, 1.0)
-    if mode not in ('p3', 'p4', 'p5', 'p6'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
-    if mode == 'p5':
+    if mode not in ('p3', 'p4', 'p5', 'p6', 'p7'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
+    if mode in ('p5', 'p7'):
         c, g = arcs(t)
-        img = img + 255 * (np.clip(g * 0.7 * vis, 0, 1))[..., None] * COL_P5_G
-        img = img + 255 * (np.clip(c * 0.85 * vis, 0, 1))[..., None] * COL_P5_C
+        CC, GG = (COL_P7_C, COL_P7_G) if mode == 'p7' else (COL_P5_C, COL_P5_G)
+        img = img + 255 * (np.clip(g * 0.7 * vis, 0, 1))[..., None] * GG
+        img = img + 255 * (np.clip(c * 0.85 * vis, 0, 1))[..., None] * CC
     elif mode == 'p6':
         cs_, gs_, ct_, gt_ = arcs(t, True)
         img = img + 255 * (np.clip(gs_ * 0.7 * vis, 0, 1))[..., None] * GLOW_S + 255 * (np.clip(gt_ * 0.7 * vis, 0, 1))[..., None] * GLOW_F
@@ -137,6 +143,7 @@ P4 = P4_ARG
 if P4: OPTS_A = [('P3 Sunlight arcs, no rays', 'p3'), ('P4 Fiery arcs, no rays', 'p4')]
 P5 = P5_ARG
 if P5: OPTS_A = [('P3 Sunlight arcs', 'p3'), ('P5 Red tops (my pick)', 'p5'), ('P6 Big arcs red', 'p6')]
+if P7_ARG: P5 = True; OPTS_A = [('P5 Red tops', 'p5'), ('P7 Red tops, P6 shading', 'p7'), ('P6 Big arcs red', 'p6')]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 T = 380; W, H = T * 2 + 6, T * 2 + 6
 if P4 or P5: W, H = T * 3 + 12, T

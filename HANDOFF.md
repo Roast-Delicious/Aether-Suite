@@ -343,7 +343,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   P5 red tops (color by height above the ring: sunlight to ~13 px,
   orange, red by ~36 px; in game: arc art split into a low and a high
   part, tinted apart; my pick), P6 big arcs red (arcs over size .38 on
-  their own sheets, fiery; the rest sunlight). Waiting.
+  their own sheets, fiery; the rest sunlight). USER 10:14: "I like your
+  pick, but I like the shading in P6. Can you show me P5 with P6
+  shading?" -> 2nd arg "p7" -> out_minimap_sun_arcs_p7.png: P7 = P5's
+  rule with the strands kept white-hot (sunlight-white low, P6's hot
+  core higher) and only the glow going orange, then red. Waiting.
 
 - RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
   claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua
