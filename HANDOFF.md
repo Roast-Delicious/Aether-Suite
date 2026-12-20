@@ -312,6 +312,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 19 ~22:25, Skins 1.27.0 / Hub 1.56.0)
 
+- PROPOSED Dec 20 ~04:55, NOT BUILT. User 04:39 (clip 04-39-15, Stranglethorn
+  coast, day): "rays don't seem to be moving at all"; 04:48: "the heat
+  glow works. the longer rays maybe dim, but they don't seem to move".
+  As built, the streamer sheets only breathe .55-1 over 6-12 s and sway
+  .004 rad: S2 was meant to be nearly still, but in game it reads as
+  frozen. mock/minimap_sun_motion.py -> out_minimap_sun_motion.png: R1
+  slow turn (sheets turn 1/60, -1/75, 1/90 per s), R2 streaming out
+  (each sheet grows 1 -> 1.18 and fades on a 4 s beat, staggered, turned
+  a new way each cycle: my pick; in game = SetSize + SetRotation, like
+  the old rays but with the uneven strands), R3 light runs out (a
+  brightness wave travels out along the strands; in game would need a
+  ripple mask). Waiting for a pick + go.
 - RELEASED Dec 19 ~22:25 as Skins 1.27.0 / Hub 1.56.0 (user 22:18 "Go";
   branch claude/moon-eclipse merged; installed, 11 files md5-checked; NEW
   ART -> full game restart). Tests 154/154.
