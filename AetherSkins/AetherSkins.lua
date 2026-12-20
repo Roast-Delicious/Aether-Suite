@@ -320,18 +320,17 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 --    is three layers whose SetTexCoord window shrinks around a point (the
 --    noise swells outward) while it fades in and out, staggered, a new
 --    point each cycle.
---  * Moon: soft beams of uneven length (mm_beams_soft_1..3, +-BEAM_SPAN), each
---    sheet fading in and out and turning a new way each cycle.
---  * Night is 35% dimmer (user 21:47, T3 "35%"): NIGHT_DIM on the night's
---    light (ring, glow, shimmer, band, beams); the dark halo stays.
-local STREAM_SPAN, BEAM_SPAN = 1.5, 2.0
+--  * Moon: replaced the same night by E1 (the eclipse look, below; the
+--    1.26.0 soft beams, mm_beams_soft_*, are no longer used).
+--  * Night is 35% dimmer (user 21:47, T3 "35%"): the ring's night light
+--    (RING_LIGHT.night). E1's own strengths are in MOON_A.
+local STREAM_SPAN = 1.5
 local STREAMS = { { per = 6, ph = 0.0 }, { per = 12, ph = 0.37 }, { per = 12, ph = 0.71 } }
 local STREAM_A = 0.55
-local BEAMS = { { per = 6, ph = 0.0 }, { per = 9, ph = 0.4 }, { per = 12, ph = 0.75 } }
-local BEAM_A = 0.45
+-- the moon (Dec 19 22:18, E1): its colors and strengths
+local MOON_SKY, MOON_TAIL = { 0.015, 0.018, 0.03 }, { 0.80, 0.83, 0.88 }
+local MOON_A = { sky = 0.82, stars = 1.0, corona = 1.0, core = 1.0, shine = 0.18, rim = 0.55 }
 local HEATZ = { { span = 3, per = 3.0, grow = 0.6, alpha = 0.154, t0 = 0 }, { span = 5, per = 2.2, grow = 0.6, alpha = 0.102, t0 = 1.1 } }
-local NIGHT_DIM = 0.65
-AetherSkins_NIGHT_DIM = NIGHT_DIM
 local function Hash(i, k) local x = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - math.floor(x) end
 function AetherSkins_MakeGlow(r)
     local g = CreateFrame("Frame", "AetherSkinsMinimapGlow", Minimap)
@@ -369,17 +368,36 @@ function AetherSkins_MakeGlow(r)
         end)
         if not ok then g.heatZ = {} end
     end
-    -- night: the navy halo first (normal blend), the silver glow over it
-    g.halo = T("mm_night_halo", -1, NIGHT_SKY); g.halo:SetBlendMode("BLEND")
-    g.night = T("mm_glow_night", 0, COLD)
-    g.band = T("mm_night_band", 1, { 1, 1, 1 })
+    -- night (user Dec 19 22:18 picked E1, mock mock/minimap_moon_eclipse.py,
+    -- from the user's lunar-eclipse photo): the map is the moon. A dark night
+    -- sky painted behind it (soft ragged edge, turning slowly) with faint
+    -- stars twinkling, and a white corona painted over that, brightest at the
+    -- rim and widest at the upper left, with a little added shine; the ring
+    -- a painted white rim. Painted (BLEND), so it shows on bright ground too
+    -- (user 22:03: "moonglow disappears in front of some backgrounds").
+    g.moon = {}
+    local function M(file, sub, mode, span, c)
+        local t = g:CreateTexture(nil, "BACKGROUND", nil, sub)
+        t:SetTexture(MEDIA .. file); t:SetBlendMode(mode)
+        t:SetPoint("CENTER", g, "CENTER")
+        c = c or { 1, 1, 1 }
+        t:SetVertexColor(c[1], c[2], c[3], 1)
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        ours[t] = true
+        g.moon[#g.moon + 1] = { t = t, span = span }
+        return t
+    end
+    g.sky = M("mm_moon_sky", -3, "BLEND", 1.5, MOON_SKY)
+    g.stars = { M("mm_moon_stars_1", -2, "BLEND", 1.5), M("mm_moon_stars_2", -2, "BLEND", 1.5) }
+    g.corona = M("mm_moon_corona", 4, "BLEND", 1.75, MOON_TAIL)
+    g.core = M("mm_moon_core", 5, "BLEND", 1.75)
+    g.shine = M("mm_moon_add", 6, "ADD", 1.75)
+    g.rim = M("mm_ring_light", 7, "BLEND", K)
     if g.CreateMaskTexture then
         local ok = pcall(function()
             local m = g:CreateMaskTexture()
             m:SetTexture(MEDIA .. "mm_glow_night", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
             m:SetAllPoints()
-            g.cool1 = T("mm_heat", 1, { 1, 1, 1 }, true); g.cool1:AddMaskTexture(m)
-            g.cool2 = T("mm_heat", 2, COLD, true); g.cool2:AddMaskTexture(m)
             -- rain (Dec 19, R3): mist drifting through the wet shadow, in the night corona's shape
             g.mist = {}
             for i = 1, 2 do
@@ -387,12 +405,12 @@ function AetherSkins_MakeGlow(r)
                 g.mist[i] = t
             end
         end)
-        if not ok then g.cool1, g.cool2, g.mist = nil, nil, nil end
+        if not ok then g.mist = nil end
     end
     -- rain's dark, wet shadow round the map (under the mist)
     g.wet = T("mm_rain_shadow", -1, { 0.05, 0.07, 0.10 }); g.wet:SetBlendMode("BLEND"); g.wet:Hide()
-    -- the rays: streamers (sun) and beams (moon), seen only outside the ring's line
-    g.streams, g.beams = {}, {}
+    -- the sun's streamers, seen only outside the ring's line
+    g.streams = {}
     if g.CreateMaskTexture then
         pcall(function()
             local m = g:CreateMaskTexture()
@@ -404,10 +422,7 @@ function AetherSkins_MakeGlow(r)
                 t:AddMaskTexture(m)
                 return t
             end
-            for i = 1, 3 do
-                g.streams[i] = Ray("mm_streams_" .. i, 3, HEAT)
-                g.beams[i] = Ray("mm_beams_soft_" .. i, 3, COLD)
-            end
+            for i = 1, 3 do g.streams[i] = Ray("mm_streams_" .. i, 3, HEAT) end
         end)
     end
     g.t, g.fade = 0, 1
@@ -424,19 +439,7 @@ function AetherSkins_MakeGlow(r)
             self.day:SetAlpha(0.35 * flicker * fd)
             AetherSkins_Streams(self, t, W, fd)
         end
-        if sw < 1 then
-            local fn = f * (1 - sw)
-            local fl = fn * NIGHT_DIM
-            local breath = 0.72 + 0.28 * math.sin(t * 2 * math.pi / 4)
-            local v1, v2 = t * 0.16 * NIGHT_SLOW, t * 0.29 * NIGHT_SLOW
-            if self.cool1 then self.cool1:SetTexCoord(0, 3, v1, v1 + 3); self.cool1:SetAlpha(0.063 * fl) end
-            if self.cool2 then self.cool2:SetTexCoord(0.37, 5.37, v2, v2 + 5); self.cool2:SetAlpha(0.038 * fl) end
-            self.halo:SetAlpha((self.fade or 1) * (1 - sw))
-            self.night:SetAlpha(0.095 * breath * fl)
-            if self.band.SetRotation then self.band:SetRotation(-t * 2 * math.pi / 12) end
-            self.band:SetAlpha(0.076 * breath * fl)
-            AetherSkins_Beams(self, t, W, fl)
-        end
+        if sw < 1 then AetherSkins_Moon(self, t, W, f * (1 - sw)) end
     end)
     r.glow = g
     AetherSkins_GlowState(true)
@@ -464,18 +467,17 @@ function AetherSkins_Streams(g, t, W, fade)
         L:SetAlpha(STREAM_A * (0.55 + 0.45 * math.sin(2 * math.pi * (t / S.per + S.ph))) * (fade or 1))
     end
 end
--- the moon's beams: each sheet fades in and out, turning a new way each cycle
-function AetherSkins_Beams(g, t, W, fade)
-    for i, L in ipairs(g.beams or {}) do
-        local B = BEAMS[i]
-        local u = t / B.per + B.ph
-        local cyc = math.floor(u)
-        local p = u - cyc
-        local s = W * BEAM_SPAN / KG
-        L:SetSize(s, s)
-        if L.SetRotation then L:SetRotation((cyc * 2.39996 + i * 2.1 + t * 2 * math.pi / 300) % (2 * math.pi)) end
-        L:SetAlpha(BEAM_A * math.sin(math.pi * p) ^ 2 * (fade or 1))
-    end
+-- the moon (E1): sizes, the sky's slow turn (its ragged edge moves), the
+-- stars twinkling apart, the corona steady
+function AetherSkins_Moon(g, t, W, fade)
+    for _, L in ipairs(g.moon or {}) do local s = W * L.span / KG; L.t:SetSize(s, s) end
+    if not g.sky then return end
+    if g.sky.SetRotation then g.sky:SetRotation((t * 2 * math.pi / 150) % (2 * math.pi)) end
+    g.sky:SetAlpha(MOON_A.sky * fade)
+    g.stars[1]:SetAlpha(MOON_A.stars * (0.55 + 0.45 * math.sin(t * 2 * math.pi / 3.1)) * fade)
+    g.stars[2]:SetAlpha(MOON_A.stars * (0.55 + 0.45 * math.sin(t * 2 * math.pi / 4.3 + 2)) * fade)
+    g.corona:SetAlpha(MOON_A.corona * fade); g.core:SetAlpha(MOON_A.core * fade)
+    g.shine:SetAlpha(MOON_A.shine * fade); g.rim:SetAlpha(MOON_A.rim * fade)
 end
 
 function AetherSkins_GlowState(day)
@@ -486,13 +488,10 @@ function AetherSkins_GlowState(day)
     g:SetShown(on)
     local sw = g.sunW or (g.isDay and 1 or 0)
     local d, n = sw > 0, sw < 1
-    g.day:SetShown(d); g.night:SetShown(n); g.band:SetShown(n)
+    g.day:SetShown(d)
     for _, L in ipairs(g.heatZ or {}) do L.t:SetShown(d) end
-    g.halo:SetShown(n)
-    if g.cool1 then g.cool1:SetShown(n) end
-    if g.cool2 then g.cool2:SetShown(n) end
     for _, L in ipairs(g.streams or {}) do L:SetShown(d) end
-    for _, L in ipairs(g.beams or {}) do L:SetShown(n) end
+    for _, L in ipairs(g.moon or {}) do L.t:SetShown(n) end
 end
 
 -- ==========================================
@@ -649,7 +648,6 @@ local function UpdateTwilight()
             if L.set == 1 then Tint(L.t, WP(c[1]), WP(c[2])) else Tint(L.t, W(c[1]), W(c[2])) end
         end
         for _, L in ipairs(g.streams or {}) do Tint(L, W(cols.day[1]), W(cols.day[2])) end
-        for _, L in ipairs(g.beams or {}) do Tint(L, W(cols.night[1]), W(cols.night[2])) end
         -- rain (Dec 19, R3): the sun's and moon's light mostly goes; a dark wet
         -- shadow and drifting mist take the corona's place
         g.wxDim = rain and (1 - 0.92 * wm) or 1

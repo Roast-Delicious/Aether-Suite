@@ -97,3 +97,46 @@ write('fx_drop_lite', np.clip(spec + low, 0, 1))
 yy, xx = np.mgrid[0:128, 0:16] + 0.5
 write('fx_trail', np.exp(-((xx - 8) / 4.0) ** 2) * (0.3 + 0.7 * yy / 128))
 print('ok')
+
+# --- the moon, E1 (user Dec 19 22:18 "Love your pick!", mock
+# mock/minimap_moon_eclipse.py, from the user's lunar-eclipse photo): a dark
+# night-sky backing with a soft ragged edge (mm_moon_sky, +-1.5 radii), faint
+# stars on two sheets that twinkle apart (mm_moon_stars_1/2, +-1.5), and a
+# white corona brightest at the rim, widest at the upper left
+# (mm_moon_corona: the whole glow; mm_moon_core: its bright core;
+# mm_moon_add: the core's added shine; all +-1.75). Mock pixels: map radius
+# 134.17 (the Darnassus clip).
+MPX_M = 134.17
+def edge_noise(th):
+    return sum(np.cos(j * th + p) * w for j, p, w in ((3, 1.1, .5), (5, 2.7, .35), (8, .4, .25), (13, 4.1, .15))) / 1.25
+r, th = polar(512, 1.5); dpx = (r - RCR) * MPX_M
+outside = np.clip(dpx + 1.5, 0, 1)
+reach = 40 + 10 * edge_noise(th)
+sky = np.clip(1 - np.clip(dpx, 0, None) / reach, 0, 1) ** 1.2 * outside
+write('mm_moon_sky', sky)
+rng = np.random.default_rng(8)
+stars = [np.zeros_like(r), np.zeros_like(r)]
+N = 512; tex_per_px = (N / 2) / 1.5 / MPX_M                 # texels per mock pixel
+yy, xx = np.mgrid[0:N, 0:N] + 0.5
+for j in range(60):
+    a, rr, sz = rng.uniform(0, 2 * math.pi), rng.uniform(10, 40), rng.uniform(0.6, 1.2)
+    rng.uniform(0, 6.3); rng.uniform(0.5, 1.5)
+    rad = (RCR + rr / MPX_M) / 1.5 * (N / 2)
+    sx, sy = N / 2 + rad * math.cos(a), N / 2 - rad * math.sin(a)
+    dd = np.hypot(xx - sx, yy - sy) / tex_per_px
+    stars[j % 2] += np.exp(-(dd / sz) ** 2) * sky
+for k in (0, 1): write('mm_moon_stars_%d' % (k + 1), np.clip(stars[k], 0, 1))
+r, th = polar(512, 1.75); dpx = np.clip((r - RCR) * MPX_M, 0, None)
+outside = np.clip((r - RCR) * MPX_M + 1.5, 0, 1)
+side = ((1 + np.cos(th - math.radians(150))) / 2) ** 1.5
+w = 8 + 20 * side
+core = np.exp(-(dpx / (w * 0.35)) ** 1.1)
+tail = np.exp(-(dpx / w) ** 1.2)
+nz = blurwrap(heat, 11)
+u = ((th / (2 * math.pi)) * 9 % 1) * 256; v = ((dpx / 60) % 1) * 256
+streak = 0.85 + 0.15 * cv2.remap(nz.astype(np.float32), u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+g = np.clip(core * 0.75 + tail * 0.45, 0, 1) * (0.55 + 0.45 * side) * streak * outside
+write('mm_moon_corona', g)
+write('mm_moon_core', g * core)
+write('mm_moon_add', core * (0.55 + 0.45 * side) * outside)
+print('moon ok')

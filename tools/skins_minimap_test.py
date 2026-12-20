@@ -32,6 +32,7 @@ function M.SetGradient(s, o, a, b) s.grad = { o, a, b }; s.vc = { a.r, a.g, a.b,
 function M.SetTextColor(s, r, g, b) s.color = {r, g, b} end
 function M.GetTextColor(s) return s.color[1], s.color[2], s.color[3] end
 function M.SetAlpha(s, a) s.alpha = a end
+function M.SetBlendMode(s, m) s.blend = m end
 function M.GetAlpha(s) return s.alpha end
 function M.SetRotation(s, r) s.rot = r end
 function M.SetTexCoord(s, ...) s.tc = {...} end
@@ -252,7 +253,7 @@ GL = 'AetherSkinsMinimapGlow'
 L.execute('GAME = {20, 45}; ' + TW)       # dusk, halfway through: amber -> violet
 k = L.eval('(AetherSkins_Twilight())'); f = L.eval('select(2, AetherSkins_Twilight())')
 expect("20:45 is dusk, a quarter through", (k, round(f, 2)), ("dusk", 0.25))
-expect("dusk: day and night looks both showing, weighted", (L.eval(GL + '.day.shown'), L.eval(GL + '.night.shown'), round(L.eval(GL + '.sunW'), 2)), (True, True, 0.75))
+expect("dusk: day and night looks both showing, weighted", (L.eval(GL + '.day.shown'), L.eval(GL + '.corona.shown'), round(L.eval(GL + '.sunW'), 2)), (True, True, 0.75))
 # Dec 19 (user picked T3): two tones, a vertical gradient: the bottom (horizon) behind on the
 # path sunlight-amber-red-purple-silver (f*1.3-.3), the top ahead (f*1.3); at f .25 the
 # bottom is still nearly sunlight, the top past amber toward red
@@ -337,32 +338,34 @@ expect("/skins minimap off saved", L.eval('AetherSkinsDB.minimap'), False)
 # Dec 1 07:08: the glow around the map (gold heat by day, white cold by night)
 G = 'AetherSkinsMinimapGlow'
 expect("glow made, around the map", L.eval(G) is not None and L.eval(G + '.shown') is not False, True)
-expect("night now: the white glow and its band, no gold", (L.eval(G + '.night.shown'), L.eval(G + '.band.shown'), L.eval(G + '.day.shown')), (True, True, False))
+# Dec 19 22:18 (user picked E1, from a lunar-eclipse photo): at night the map is the moon: a dark
+# starry sky painted behind it, a white corona painted over that, a little added shine, a white rim
+M = ['sky', 'stars[1]', 'stars[2]', 'corona', 'core', 'shine', 'rim']
+expect("night now: the moon's layers shown, no sunlight", (all(L.eval(G + '.%s.shown' % k) for k in M), L.eval(G + '.day.shown')), (True, False))
+expect("night: the sky and corona are painted (BLEND), the shine added", (L.eval(G + '.sky.blend'), L.eval(G + '.corona.blend'), L.eval(G + '.rim.blend'), L.eval(G + '.shine.blend')), ("BLEND", "BLEND", "BLEND", "ADD"))
+expect("night: a near-black sky, a white core, a gray-white tail", ([round(v, 3) for v in list(L.eval(G + '.sky.vc').values())[:3]], list(L.eval(G + '.core.vc').values())[:3], [round(v, 2) for v in list(L.eval(G + '.corona.vc').values())[:3]]),
+       ([0.015, 0.018, 0.03], [1, 1, 1], [0.8, 0.83, 0.88]))
 L.execute(G + '.scripts.OnUpdate(' + G + ', 3.0)')
-expect("night: the band turns", L.eval(G + '.band.rot') not in (None, 0), True)
-# Dec 1 20:12: a navy night-sky halo under the silver glow (normal blend), so it shows on bright ground;
-# Dec 3: a deep navy, so on dark ground it can only darken
-expect("night: deep navy halo shown, normal blend, under the glow", (L.eval(G + '.halo.shown'), L.eval(G + '.halo.texture').split('\\')[-1], [round(v, 3) for v in list(L.eval(G + '.halo.vc').values())[:3]]),
-       (True, "mm_night_halo", [0.012, 0.025, 0.055]))
+W0 = L.eval(G + '.w')
+expect("night: the sky turns (its ragged edge moves), sized 1.5 of 2.2; the corona 1.75; the rim the ring's 1.2821",
+       (L.eval(G + '.sky.rot') not in (None, 0), round(L.eval(G + '.sky.w') / W0, 3), round(L.eval(G + '.corona.w') / W0, 3), round(L.eval(G + '.rim.w') / W0, 3)),
+       (True, round(1.5 / 2.2, 3), round(1.75 / 2.2, 3), round(1.2821 / 2.2, 3)))
+expect("night: strengths as in the mock (sky .82, shine .18, rim .55)", (round(L.eval(G + '.sky.alpha'), 2), round(L.eval(G + '.shine.alpha'), 2), round(L.eval(G + '.rim.alpha'), 2)), (0.82, 0.18, 0.55))
+s1, s2 = L.eval(G + '.stars[1].alpha'), L.eval(G + '.stars[2].alpha')
+expect("night: the two star sheets twinkle apart", round(s1, 3) != round(s2, 3), True)
 L.execute('AetherSkins_GlowState(true)')
-expect("day: no halo", L.eval(G + '.halo.shown'), False)
+expect("day: no moon", L.eval(G + '.sky.shown') or L.eval(G + '.corona.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
 # Dec 19: rays of uneven reach (the light no longer ends on a circle): the sun's eclipse
-# streamers (3 sheets, 55% length, user 21:50), the moon's soft beams (3 sheets); the heat
+# streamers (3 sheets, 55% length, user 21:50), the heat
 # radiates outward (H1): 3 layers per set whose window shrinks as they fade in and out
-expect("rays made: 3 streamer sheets, 3 beam sheets, 6 heat layers", (L.eval('#' + G + '.streams'), L.eval('#' + G + '.beams'),
-       L.eval(G + '.streams[1].texture').split('\\')[-1], L.eval(G + '.beams[3].texture').split('\\')[-1], L.eval('#' + G + '.heatZ')),
-       (3, 3, "mm_streams_1", "mm_beams_soft_3", 6))
-expect("rays seen only outside the ring", (L.eval('#' + G + '.streams[2].masks'), L.eval('#' + G + '.beams[2].masks')), (1, 1))
+expect("rays made: 3 streamer sheets, 6 heat layers", (L.eval('#' + G + '.streams'), L.eval(G + '.streams[1].texture').split('\\')[-1], L.eval('#' + G + '.heatZ')),
+       (3, "mm_streams_1", 6))
+expect("streamers seen only outside the ring", L.eval('#' + G + '.streams[2].masks'), 1)
 L.execute('AetherSkins_GlowState(false)')
-expect("night: moon beams shown, sun streamers and heat hidden", (L.eval(G + '.beams[2].shown'), L.eval(G + '.streams[2].shown'), L.eval(G + '.heatZ[1].t.shown')), (True, False, False))
+expect("night: sun streamers and heat hidden", (L.eval(G + '.streams[2].shown'), L.eval(G + '.heatZ[1].t.shown')), (False, False))
 L.execute(G + '.scripts.OnUpdate(' + G + ', 1.5)')
 W = L.eval(G + '.w')
-expect("moon beams span 2.0 of the glow's 2.2", round(L.eval(G + '.beams[1].w') / W, 3), round(2.0 / 2.2, 3))
-rots = set(round(L.eval(G + '.beams[%d].rot' % i), 3) for i in (1, 2, 3))
-expect("moon beams: each sheet its own way round", len(rots), 3)
-expect("moon beams: soft, at most .45 x the night's 35%% dimming (%.3f)" % (0.45 * 0.65), max(L.eval(G + '.beams[%d].alpha' % i) for i in (1, 2, 3)) <= 0.45 * 0.65 + 1e-9, True)
-expect("night glow 35%% dimmer, the halo not", (round(L.eval(G + '.night.alpha') / (0.095 * 0.65), 2) <= 1.0, round(L.eval(G + '.halo.alpha'), 2)), (True, 1.0))
 L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
 expect("day: streamers shown, sized 1.5 of 2.2", (L.eval(G + '.streams[1].shown'), round(L.eval(G + '.streams[1].w') / W, 3)), (True, round(1.5 / 2.2, 3)))
 al = [L.eval(G + '.streams[%d].alpha' % i) for i in (1, 2, 3)]
@@ -385,8 +388,8 @@ expect("glow above the map, ring above the glow", (L.eval(G + '.level') - lv, L.
 # its art spans 1.75 map radii, so its tails fade out before the edge
 expect("glow art spans 2.2 radii (Dec 18: room for the corona)", round(L.eval(G + '.w') / L.eval('Minimap.w'), 2), 2.2)
 # the once-a-second check leaves the ring and glow alone unless something changed
-L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight(); AetherSkinsMinimapRing.lit.vc = nil; ' + G + '.night.vc = nil; AetherSkins_UpdateTwilight()')
-expect("nothing changed: nothing re-applied", (L.eval('AetherSkinsMinimapRing.lit.vc'), L.eval(G + '.night.vc')), (None, None))
+L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight(); AetherSkinsMinimapRing.lit.vc = nil; ' + G + '.day.vc = nil; AetherSkins_UpdateTwilight()')
+expect("nothing changed: nothing re-applied", (L.eval('AetherSkinsMinimapRing.lit.vc'), L.eval(G + '.day.vc')), (None, None))
 L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight()')
-expect("marked dirty: applied again", L.eval('AetherSkinsMinimapRing.lit.vc') is not None and L.eval(G + '.night.vc') is not None, True)
+expect("marked dirty: applied again", L.eval('AetherSkinsMinimapRing.lit.vc') is not None and L.eval(G + '.day.vc') is not None, True)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)
