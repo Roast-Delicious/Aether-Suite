@@ -17,7 +17,9 @@ from PIL import Image, ImageDraw, ImageFont
 R = '/home/claude/aether-suite/'
 OUT_C = sys.argv[1]
 src = open(R + 'mock/minimap_rain_anim.py').read()
-C4ARG = len(sys.argv) > 2 and sys.argv[2] == 'c4'
+C4ARG = len(sys.argv) > 2 and sys.argv[2] in ('c4', 'c5')
+BEHIND = False
+C5ARG = len(sys.argv) > 2 and sys.argv[2] == 'c5'
 sys.argv = ['x', R + 'refs/minimap_rain_src.png', '/dev/null']
 exec(src.split("OPTS = [")[0])
 R3 = dict(dark=0.9, mist=0.8, clear=0.32, cloud=0.6, cloud_dark=0.28, wet=0.26, ring=0.10, sheen=0.3,
@@ -70,10 +72,17 @@ def clouds(img, t, mode):
         fl = fld(ux * d * toward, uy * d * toward)
         rim = np.clip(smooth(f0, 0.50, 0.72) - smooth(fl, 0.50, 0.72), 0, 1)
         near = np.exp(-np.abs(rpx - RC) / 34)
-        body_a = c * np.where(rpx < MAPR - 1, 0.42 * fm, 0.88 * vis)
+        if BEHIND:
+            # Dec 20 12:05 (user: "let the clouds hide behind the minimap as they pass through"):
+            # C5 = C4 with the map and its ring in front: nothing over the map, the clouds start
+            # just outside the ring's outer edge
+            behind = np.clip((rpx - (RC + 4.5)) / 2.5, 0, 1) * vis
+            body_a = c * 0.88 * behind
+        else:
+            body_a = c * np.where(rpx < MAPR - 1, 0.42 * fm, 0.88 * vis)
         img = img * (1 - body_a[..., None]) + np.array([0.09, 0.12, 0.20]) * 255 * body_a[..., None]
         edge = np.clip(c * (1 - c) * 4, 0, 1)
-        lit = np.clip(rim * 2.2 + edge * 0.35, 0, 1) * (0.35 + 0.65 * near) * np.where(rpx < MAPR - 1, 0.6 * fm, vis)
+        lit = np.clip(rim * 2.2 + edge * 0.35, 0, 1) * (0.35 + 0.65 * near) * (behind if BEHIND else np.where(rpx < MAPR - 1, 0.6 * fm, vis))
         img = img + 255 * lit[..., None] * np.array([0.78, 0.84, 0.95]) * 0.9
     elif mode == 'c2':
         c = smooth(field(SCUD, t, 1 / 6, 0.8, 1.2, 0.6), 0.55, 0.85)
@@ -104,6 +113,7 @@ def rain_c(t, o, mode):
 OPTS_C = [('Now (as built)', 'now'), ('C1 Cloud banks (my pick)', 'c1'), ('C2 Scud', 'c2'), ('C3 Haze, no clouds', 'c3')]
 C4V = C4ARG
 if C4V: OPTS_C = [('Now (as built)', 'now'), ('C1 Cloud banks', 'c1'), ('C4 Moonlit clouds (your photos)', 'c4'), ('C4, 2x', 'c4z')]
+if C5ARG: OPTS_C = [('C4 (over the map)', 'c4'), ('C5 Behind the minimap', 'c5'), ('C4, 2x', 'c4z'), ('C5, 2x', 'c5z')]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 def label(tile, name):
     d = ImageDraw.Draw(tile); d.rectangle((0, 0, 380, 28), fill=(8, 16, 34)); d.text((8, 3), name, font=font, fill=(255, 176, 0))
@@ -114,8 +124,10 @@ for i in range(FPS * SECS):
     t = i / FPS
     canvas = Image.new('RGB', (W, H))
     for k, (name, mode) in enumerate(OPTS_C):
+        BEHIND = mode in ('c5', 'c5z')
+        if mode in ('c5', 'c5z'): mode = {'c5': 'c4', 'c5z': 'c4z'}[mode]
         if mode == 'c4z':
-            tl = Image.fromarray(rain_c(t, R3, 'c4').astype(np.uint8)).crop((10, 10, 200, 200)).resize((380, 380), Image.BICUBIC); label(tl, name)
+            tl = Image.fromarray(rain_c(t, R3, 'c4').astype(np.uint8)).crop((0, 150, 190, 340)).resize((380, 380), Image.BICUBIC); label(tl, name)
         else:
             tl = Image.fromarray(rain_c(t, R3, mode).astype(np.uint8)).crop((10, 10, 390, 390)); label(tl, name)
         canvas.paste(tl, ((k % 2) * 386, (k // 2) * 386))

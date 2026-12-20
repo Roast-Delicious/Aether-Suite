@@ -382,7 +382,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   "c4" -> out_minimap_rain_clouds_c4.png: C4 moonlit clouds (from the
   photos): dark blue-gray banks (.09,.12,.20) drifting across the ring and
   glow (alpha .88 outside, .42 over the map), the edges facing the ring's
-  light lit silver, brightest near the ring. Waiting.
+  light lit silver, brightest near the ring. USER 12:05: "let the
+  clouds hide behind the minimap as they pass through" -> 2nd arg "c5"
+  -> out_minimap_rain_clouds_c5.png: C5 = C4 with the map and ring in
+  front: nothing over the map, the clouds start just outside the ring's
+  outer edge (in game: masked by mm_ring_outside, under the ring frame).
+  Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,
