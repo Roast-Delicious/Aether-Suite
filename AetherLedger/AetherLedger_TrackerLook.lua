@@ -728,6 +728,22 @@ local function CounterTip(self)
     end
     GameTooltip:Show()
 end
+-- Dec 20 08:59 (user, clip 08-58-45: "the tracker tooltip is fine but the
+-- summary tooltip at the bottom of it appears immediately"): it waits like
+-- the quests' reward card, 0.7 s with the mouse resting on it, and goes as
+-- soon as the mouse leaves.
+local TIP_DELAY = 0.7
+local tipToken, tipWant = 0, nil
+local function CounterEnter(self)
+    tipToken = tipToken + 1
+    local token = tipToken
+    tipWant = token
+    if C_Timer and C_Timer.After then
+        C_Timer.After(TIP_DELAY, function() if tipWant == token then pcall(CounterTip, self) end end)
+    else
+        CounterTip(self)
+    end
+end
 local function Counter(module)
     if counter then return counter end
     local b = CreateFrame("Button", nil, module)
@@ -748,8 +764,8 @@ local function Counter(module)
         GameTooltip:Hide()
         if AetherLedger_Tracker and AetherLedger_Tracker.ToggleGroup then AetherLedger_Tracker.ToggleGroup() end
     end)
-    b:SetScript("OnEnter", CounterTip)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:SetScript("OnEnter", CounterEnter)
+    b:SetScript("OnLeave", function() tipWant = nil; GameTooltip:Hide() end)
     counter = b
     return b
 end
