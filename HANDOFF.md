@@ -344,6 +344,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   over the map's pins (the weather frame is above the map); the rain's
   cost with ~200 small textures; the streamers' strength by day on
   bright ground. /skins dusk and /skins rain preview them.
+- PROPOSED Dec 19 ~22:15, NOT BUILT. User 22:03 (clip 22-02-40,
+  Darnassus, night, after the 1.26.0 install): "moonglow disappears in
+  front of some backgrounds". The moon's glow and beams are ADD: over
+  bright purple bark, gray mist or a lit sky there's little to brighten,
+  and the 35% night dimming makes it fainter. mock/minimap_moon_backing.py
+  (frames refs/minimap_night_{purple,gray,sky}_src.png) ->
+  out_minimap_moon_backing.png: N1 deeper sky (a wider navy halo, BLEND),
+  N2 moon mist (part of the moonlight BLENDed pale silver: night corona
+  .22 + beams .20, a little ADD on top; my pick), N3 a thin shadow + the
+  mist. Waiting for a pick + go.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
