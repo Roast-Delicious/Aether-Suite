@@ -27,7 +27,8 @@ function M.GetName(s) return s.name end
 function M.GetDebugName(s) return s.name end
 function M.SetTexture(s, x) s.texture = x end
 function M.SetColorTexture(s) s.texture = "COLOR" end
-function M.SetVertexColor(s, r, g, b, a) s.vc = {r, g, b, a} end
+function M.SetVertexColor(s, r, g, b, a) s.vc = {r, g, b, a}; s.grad = nil end
+function M.SetGradient(s, o, a, b) s.grad = { o, a, b }; s.vc = { a.r, a.g, a.b, a.a } end
 function M.SetTextColor(s, r, g, b) s.color = {r, g, b} end
 function M.GetTextColor(s) return s.color[1], s.color[2], s.color[3] end
 function M.SetAlpha(s, a) s.alpha = a end
@@ -62,6 +63,7 @@ function M.SetText(s, t) s.text = t end
 function M.GetText(s) return s.text end
 function M.SetFrameStrata(s, v) s.strata = v end
 function M.SetAllPoints(s, r) s.points = { { "ALL", r } } end
+CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end
 CreateFrame = function(kind, name, parent)
   local f = new("Frame", name); f.parent = parent
   if parent then parent.kids[#parent.kids+1] = f; f.level = (parent.level or 1) + 1 end
@@ -251,7 +253,19 @@ L.execute('GAME = {20, 45}; ' + TW)       # dusk, halfway through: amber -> viol
 k = L.eval('(AetherSkins_Twilight())'); f = L.eval('select(2, AetherSkins_Twilight())')
 expect("20:45 is dusk, a quarter through", (k, round(f, 2)), ("dusk", 0.25))
 expect("dusk: day and night looks both showing, weighted", (L.eval(GL + '.day.shown'), L.eval(GL + '.night.shown'), round(L.eval(GL + '.sunW'), 2)), (True, True, 0.75))
-expect("dusk: ring tinted on the sunlight-amber-violet-silver path (nearly amber)", [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], [1, 0.56, 0.18])
+# Dec 19 (user picked T3): two tones, a vertical gradient: the bottom (horizon) behind on the
+# path sunlight-amber-red-purple-silver (f*1.3-.3), the top ahead (f*1.3); at f .25 the
+# bottom is still nearly sunlight, the top past amber toward red
+gr = L.eval('AetherSkinsMinimapRing.lit.grad')
+expect("dusk: ring is a vertical gradient", gr is not None and gr[1] == "VERTICAL", True)
+expect("dusk: bottom nearly sunlight, top amber going red", ([round(gr[2][k], 2) for k in ('r', 'g', 'b')], [round(gr[3][k], 2) for k in ('r', 'g', 'b')]),
+       ([1, 0.87, 0.47], [1, 0.46, 0.14]))
+expect("dusk: the streamers and the glow take the same two tones", (L.eval(GL + '.streams[1].grad') is not None, L.eval(GL + '.day.grad') is not None), (True, True))
+L.execute('GAME = {21, 20}; ' + TW)
+gr = L.eval('AetherSkinsMinimapRing.lit.grad')
+expect("21:20: the top has reached night silver, the bottom is purple", ([round(gr[2][k], 2) for k in ('r', 'g', 'b')], [round(gr[3][k], 2) for k in ('r', 'g', 'b')]),
+       ([0.71, 0.56, 0.93], [0.81, 0.86, 0.94]))
+L.execute('GAME = {20, 45}; ' + TW)
 expect("dusk: sun and moon both on the button", (round(L.eval('AetherSkinsDayNight.icon.alpha'), 2), round(L.eval('AetherSkinsDayNight.alt.alpha'), 2), L.eval('AetherSkinsDayNight.alt.shown')), (0.75, 0.25, True))
 L.execute('GAME = {5, 0}; ' + TW)
 expect("5:00: dawn starts at silver, all night", (L.eval('(AetherSkins_Twilight())'), round(L.eval(GL + '.sunW'), 2), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]]), ("dawn", 0, [0.81, 0.86, 0.94]))
@@ -263,10 +277,26 @@ def mixc(a, b, m): return [round(a[i] + (b[i] - a[i]) * m, 2) for i in range(3)]
 SILV, RAIN, SNOW = (206 / 255, 220 / 255, 240 / 255), (120 / 255, 172 / 255, 232 / 255), (225 / 255, 238 / 255, 1)
 L.execute('WX = { type = 1, intensity = 0.92 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
 m = min(1, 0.35 + 0.65 * 0.92)
-expect("rain: ring leans steel blue (night silver mixed %.2f)" % m, [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], mixc(SILV, RAIN, m))
+# Dec 19 (user picked R3 Downpour + drips): the ring fades to a faint steel line, the sun's and
+# moon's light mostly goes, a dark wet shadow and mist take its place
+vc = list(L.eval('AetherSkinsMinimapRing.lit.vc').values())
+expect("rain: the ring a faint steel line", ([round(v, 2) for v in vc[:3]], round(vc[3], 3)), ([0.61, 0.72, 0.84], round(0.325 + (0.10 - 0.325) * m, 3)))
+expect("rain: glow dimmed to %.2f, wet shadow and mist shown" % (1 - 0.92 * m), (round(L.eval(GL + '.wxDim'), 3), L.eval(GL + '.wet.shown'), L.eval(GL + '.mist[1].shown')), (round(1 - 0.92 * m, 3), True, True))
 expect("rain: particles shown, cloud badge", (L.eval('AetherSkinsWeather.shown'), L.eval('AetherSkinsDayNight.wx.shown'), L.eval('AetherSkinsDayNight.wx.texture')[-11:]), (True, True, "ico_wx_rain"))
-cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
-expect("rain 0.92: 34 side drops + 41 falling", cnt, 34 + 41)
+def shown_by(tex):
+    return L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown and r.texture and r.texture:sub(-%d) == "%s" then n = n + 1 end end; return n end)()' % (len(tex), tex))
+nr = lambda k: int(k * (0.25 + 0.75 * 0.92) + 0.5)
+expect("rain 0.92: drops on the face, beads, ring beads (%d+%d+%d)" % (nr(40), nr(18), nr(14)), shown_by("fx_drop_dark"), nr(40) + nr(18) + nr(14))
+expect("rain 0.92: %d drips under the ring" % nr(26), shown_by("fx_dot"), nr(26))
+expect("rain: two layers of clouds (dark + lit) across the face, the wet face, the ring's sheen",
+       (shown_by("mm_cloud_dark"), shown_by("mm_cloud_lit"), shown_by("mm_face"), shown_by("mm_ring_sheen")), (2, 2, 1, 1))
+tc1 = list(L.eval('AetherSkinsWeather.regs[1].tc').values()) if False else None
+L.execute('NOW = NOW + 1.5; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
+cl = L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-13) == "mm_cloud_dark" then return r end end end)()')
+u1 = cl.tc[1]
+L.execute('NOW = NOW + 1.5; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
+expect("rain: clouds blow right to left (u grows)", cl.tc[1] > u1, True)
+expect("rain: drops on the face are masked to the map's circle", L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-12) == "fx_drop_dark" and r.masks then return #r.masks end end end)()'), 1)
 L.execute('WX = { type = 2, intensity = 0.5 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
 cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
 expect("snow 0.5: frosty ring, flake badge, 29 flakes, rain gone", ([round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], L.eval('AetherSkinsDayNight.wx.texture')[-11:], cnt),
@@ -317,20 +347,30 @@ expect("night: deep navy halo shown, normal blend, under the glow", (L.eval(G + 
 L.execute('AetherSkins_GlowState(true)')
 expect("day: no halo", L.eval(G + '.halo.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
-# Dec 18: rays stream out of the ring: 3 sun layers (pairs, shimmering), 3 soft moon layers,
-# all seen through the outside-the-ring mask, growing as they fade in and out
-expect("rays made: 3 sun pairs, 3 moon", (L.eval('#' + G + '.dayRays'), L.eval('#' + G + '.nightRays'),
-       L.eval(G + '.dayRays[1].b.texture').split('\\')[-1], L.eval(G + '.nightRays[1].a.texture').split('\\')[-1]),
-       (3, 3, "mm_rays", "mm_rays_soft"))
+# Dec 19: rays of uneven reach (the light no longer ends on a circle): the sun's eclipse
+# streamers (3 sheets, 55% length, user 21:50), the moon's soft beams (3 sheets); the heat
+# radiates outward (H1): 3 layers per set whose window shrinks as they fade in and out
+expect("rays made: 3 streamer sheets, 3 beam sheets, 6 heat layers", (L.eval('#' + G + '.streams'), L.eval('#' + G + '.beams'),
+       L.eval(G + '.streams[1].texture').split('\\')[-1], L.eval(G + '.beams[3].texture').split('\\')[-1], L.eval('#' + G + '.heatZ')),
+       (3, 3, "mm_streams_1", "mm_beams_soft_3", 6))
+expect("rays seen only outside the ring", (L.eval('#' + G + '.streams[2].masks'), L.eval('#' + G + '.beams[2].masks')), (1, 1))
 L.execute('AetherSkins_GlowState(false)')
-expect("night: moon rays shown, sun rays hidden", (L.eval(G + '.nightRays[2].a.shown'), L.eval(G + '.dayRays[2].a.shown')), (True, False))
+expect("night: moon beams shown, sun streamers and heat hidden", (L.eval(G + '.beams[2].shown'), L.eval(G + '.streams[2].shown'), L.eval(G + '.heatZ[1].t.shown')), (True, False, False))
 L.execute(G + '.scripts.OnUpdate(' + G + ', 1.5)')
 W = L.eval(G + '.w')
-sizes = [L.eval(G + '.nightRays[%d].a.w' % i) / W for i in (1, 2, 3)]
-expect("moon rays: each layer grown 1..1.19, staggered", all(1 - 1e-9 <= x <= 1.19 + 1e-9 for x in sizes) and len(set(round(x, 3) for x in sizes)) == 3, True)
-expect("moon rays: soft, at most .26", max(L.eval(G + '.nightRays[%d].a.alpha' % i) for i in (1, 2, 3)) <= 0.26 + 1e-9, True)
+expect("moon beams span 2.0 of the glow's 2.2", round(L.eval(G + '.beams[1].w') / W, 3), round(2.0 / 2.2, 3))
+rots = set(round(L.eval(G + '.beams[%d].rot' % i), 3) for i in (1, 2, 3))
+expect("moon beams: each sheet its own way round", len(rots), 3)
+expect("moon beams: soft, at most .45 x the night's 35%% dimming (%.3f)" % (0.45 * 0.65), max(L.eval(G + '.beams[%d].alpha' % i) for i in (1, 2, 3)) <= 0.45 * 0.65 + 1e-9, True)
+expect("night glow 35%% dimmer, the halo not", (round(L.eval(G + '.night.alpha') / (0.095 * 0.65), 2) <= 1.0, round(L.eval(G + '.halo.alpha'), 2)), (True, 1.0))
 L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
-expect("day: sun rays shown, the pair trading light", (L.eval(G + '.dayRays[1].a.shown'), L.eval(G + '.dayRays[1].a.rot') != L.eval(G + '.dayRays[1].b.rot')), (True, True))
+expect("day: streamers shown, sized 1.5 of 2.2", (L.eval(G + '.streams[1].shown'), round(L.eval(G + '.streams[1].w') / W, 3)), (True, round(1.5 / 2.2, 3)))
+al = [L.eval(G + '.streams[%d].alpha' % i) for i in (1, 2, 3)]
+expect("day: the sheets brighten and dim apart (.55 x .1-1)", (all(0.55 * 0.1 - 1e-9 <= a <= 0.55 + 1e-9 for a in al), len(set(round(a, 3) for a in al))), (True, 3))
+def win(i): tc = list(L.eval(G + '.heatZ[%d].t.tc' % i).values()); return tc[1] - tc[0]
+w1 = win(1); L.execute(G + '.scripts.OnUpdate(' + G + ', 0.3)'); w2 = win(1)
+expect("heat swells outward: the first layer's window shrank (%.3f -> %.3f)" % (w1, w2), w2 < w1 or w1 > 2.5, True)
+expect("heat: the window stays square, around one point", (lambda tc: round(tc[1] - tc[0], 6) == round(tc[3] - tc[2], 6))(list(L.eval(G + '.heatZ[2].t.tc').values())), True)
 L.execute('AetherSkins_MinimapGlow(false)')
 expect("/skins glow off: hidden, saved", (L.eval(G + '.shown'), L.eval('AetherSkinsDB.minimapGlow')), (False, False))
 expect("glow off: the solid ring again (ring_white, plain ring under it)", (L.eval('AetherSkinsMinimapRing.lit.texture').split('\\')[-1], L.eval('AetherSkinsMinimapRing.plain.alpha')), ("ring_white", 1))
