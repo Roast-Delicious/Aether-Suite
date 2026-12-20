@@ -141,6 +141,7 @@ HUBBTN = Kid(Minimap, "AetherHubMinimapButton", -55, -48, 31)
 PROT = Kid(MinimapCluster, "SomeProtectedButton", 48, 50, 26, true)
 ZOOM = Kid(Minimap, "MinimapZoomIn", 76, -12, 24)
 ''')
+L.execute(open('/home/claude/brand/AetherSkins/AetherSkins_SkyData.lua').read())
 L.execute(open('/home/claude/brand/AetherSkins/AetherSkins.lua').read())
 def fire(ev):
     L.execute('for _, f in ipairs(FRAMES) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "%s") end end' % ev)
@@ -159,39 +160,8 @@ expect("ring made, 2K wide", near(L.eval('AetherSkinsMinimapRing.w'), 2 * 1.2821
 expect("ring (day): a ring of light, sunlight yellow, .7", (L.eval('AetherSkinsMinimapRing.lit.texture'), [round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())]), ("Interface\\AddOns\\AetherHub\\Media\\mm_ring_light", [1, 0.88, 0.48, 0.7]))
 expect("no chevrons (Dec 1 18:29)", L.eval('#AetherSkinsMinimapRing.chevrons'), 0)
 R = L.eval('Minimap:GetWidth()') / 2
-# Dec 1 21:34: the swords crossed (B): both squares on one spot, 0.3987 R, centered 1.188 R above
-# Dec 4: the emblem 1.4x (1.6 was too big), tips kept: SZ = 0.3987*1.4, AT = 1.188 + 0.4*0.30*0.3987
-SZ = 0.3987 * 1.4; AT = 1.188 + 0.4 * 0.30 * 0.3987
-S1, S2 = 'AetherSkinsMinimapRing.swords[1]', 'AetherSkinsMinimapRing.swords[2]'
-for k, (S, f) in enumerate(((S1, "mm_sword_x_gold"), (S2, "mm_sword_x_silver"))):
-    expect("crossed sword %d: %s, square, centered %.3f radii above the center (tips where they were)" % (k + 1, f, AT),
-           (L.eval(S + '.texture').split('\\')[-1], round(L.eval(S + '.w'), 2), round(L.eval(S + '.h'), 2), [L.eval(S + '.points[1][%d]' % i) for i in (1, 3)], round(L.eval(S + '.points[1][4]'), 2), round(L.eval(S + '.points[1][5]'), 2)),
-           (f, round(SZ * R, 2), round(SZ * R, 2), ["CENTER", "CENTER"], 0, round(AT * R, 2)))
-# Dec 3 18:18: a shield behind the swords (navy since Dec 4), smoke between them
-SH, SM = 'AetherSkinsMinimapRing.shield', 'AetherSkinsMinimapRing.smoke'
-expect("shield: on the swords' square and spot",
-       (L.eval(SH + '.texture').split('\\')[-1], round(L.eval(SH + '.w'), 2), round(L.eval(SH + '.points[1][5]'), 2)),
-       ("mm_sword_shield", round(SZ * R, 2), round(AT * R, 2)))
-expect("layers: shield 0, smoke 1, gold sword 2, silver sword 3 (all OVERLAY)",
-       [L.eval(x + '.sub') for x in (SH, SM, S1, S2)] + [L.eval(SM + '.layer')], [0, 1, 2, 3, "OVERLAY"])
-sq = SZ * R; size = 170 / 59 * sq
-expect("smoke: 170/59 sword squares, the crossing 125/170 down it",
-       (L.eval(SM + '.texture').split('\\')[-1], round(L.eval(SM + '.w'), 2),
-        round(L.eval(SM + '.points[1][5]'), 2)),
-       ("mm_sword_smoke", round(size, 2), round(AT * R + (0.5 - 31 / 66) * sq + 40 / 170 * size, 2)))
-expect("smoke at 0.6 (the strength the user picked)", L.eval(SM + '.alpha'), 0.6)
-expect("smoke: frame 1 at rest (cells 128 of 2048 x 1024)", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0, 0.0625, 0, 0.125])
-SW = S1
-expect("gold sword: frame 1 at rest", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0, 0.1953, 0, 0.1953])
-expect("silver sword: 9 frames behind (frame 10: row 2, column 5)", [round(v, 4) for v in L.eval(S2 + '.tc').values()], [0.7812, 0.9766, 0.1953, 0.3906])
-L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 7 / 12 + 0.01)')
-expect("flame sword: 12 fps -> frame 8 (row 2, column 3)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.3906, 0.5859, 0.1953, 0.3906])
-L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 2.0)')
-expect("flame sword: loops every 2 s (back to frame 8)", [round(v, 4) for v in L.eval(SW + '.tc').values()], [0.3906, 0.5859, 0.1953, 0.3906])
-# smoke: 8 fps, 96 frames (12 s); after 0.5933 + 2.0 s -> frame 20 (row 2, column 5)
-expect("smoke: its own slower clock (8 fps): frame 21 after 2.59 s", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0.25, 0.3125, 0.125, 0.25])
-L.execute('AetherSkinsSwordFlip.scripts.OnUpdate(AetherSkinsSwordFlip, 12.0)')
-expect("smoke: loops every 12 s (same frame again)", [round(v, 4) for v in L.eval(SM + '.tc').values()], [0.25, 0.3125, 0.125, 0.25])
+# Dec 20 12:50 (user: "Let's get rid of the shield and swords"): no emblem at 12
+expect("no swords, shield or smoke", (L.eval('AetherSkinsMinimapRing.swords'), L.eval('AetherSkinsMinimapRing.shield'), L.eval('AetherSkinsMinimapRing.smoke')), (None, None, None))
 expect("sun button on the ring at the top-right", [round(v, 1) for v in L.eval('{AetherSkinsDayNight.points[1][4], AetherSkinsDayNight.points[1][5]}').values()], [50.3, 51.4])
 expect("sun icon, Aether gold", (L.eval('AetherSkinsDayNight.icon.texture'), tuple(round(v, 2) for v in list(L.eval('AetherSkinsDayNight.icon.vc').values())[:3])),
        ("Interface\\AddOns\\AetherHub\\Media\\ico_sun", (1, 0.69, 0)))
@@ -238,7 +208,7 @@ expect("clock art hidden, its highlight kept", (L.eval('TimeManagerClockButton.r
 expect("Hub told the ring is up", L.eval('AetherSkins_RingActive'), True)
 # night falls: fade out, swap, fade in
 L.execute('DAY = false; TIMERS[1]()')
-upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsSwordFlip and x ~= AetherSkinsTwilight and x ~= AetherSkinsWeather then f = x end end; return f'
+upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsClouds and x ~= AetherSkinsTwilight and x ~= AetherSkinsWeather then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
 expect("fading out: still day (sunlight) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.88, 0.5))
@@ -261,7 +231,7 @@ gr = L.eval('AetherSkinsMinimapRing.lit.grad')
 expect("dusk: ring is a vertical gradient", gr is not None and gr[1] == "VERTICAL", True)
 expect("dusk: bottom nearly sunlight, top amber going red", ([round(gr[2][k], 2) for k in ('r', 'g', 'b')], [round(gr[3][k], 2) for k in ('r', 'g', 'b')]),
        ([1, 0.87, 0.47], [1, 0.46, 0.14]))
-expect("dusk: the streamers and the glow take the same two tones", (L.eval(GL + '.streams[1].grad') is not None, L.eval(GL + '.day.grad') is not None), (True, True))
+expect("dusk: the glow takes the two tones; the arcs keep their art's colors", (L.eval(GL + '.day.grad') is not None, L.eval(GL + '.arcs[1].grad')), (True, None))
 L.execute('GAME = {21, 20}; ' + TW)
 gr = L.eval('AetherSkinsMinimapRing.lit.grad')
 expect("21:20: the top has reached night silver, the bottom is purple", ([round(gr[2][k], 2) for k in ('r', 'g', 'b')], [round(gr[3][k], 2) for k in ('r', 'g', 'b')]),
@@ -289,14 +259,23 @@ def shown_by(tex):
 nr = lambda k: int(k * (0.25 + 0.75 * 0.92) + 0.5)
 expect("rain 0.92: drops on the face, beads, ring beads (%d+%d+%d)" % (nr(40), nr(18), nr(14)), shown_by("fx_drop_dark"), nr(40) + nr(18) + nr(14))
 expect("rain 0.92: %d drips under the ring" % nr(26), shown_by("fx_dot"), nr(26))
-expect("rain: two layers of clouds (dark + lit) across the face, the wet face, the ring's sheen",
-       (shown_by("mm_cloud_dark"), shown_by("mm_cloud_lit"), shown_by("mm_face"), shown_by("mm_ring_sheen")), (2, 2, 1, 1))
-tc1 = list(L.eval('AetherSkinsWeather.regs[1].tc').values()) if False else None
-L.execute('NOW = NOW + 1.5; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
-cl = L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-13) == "mm_cloud_dark" then return r end end end)()')
-u1 = cl.tc[1]
-L.execute('NOW = NOW + 1.5; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
-expect("rain: clouds blow right to left (u grows)", cl.tc[1] > u1, True)
+expect("rain: no clouds over the face any more; the wet face, the ring's sheen",
+       (shown_by("mm_cloud_dark"), shown_by("mm_cloud_lit"), shown_by("mm_face"), shown_by("mm_ring_sheen")), (0, 0, 1, 1))
+# Dec 20 (C7): the clouds are their own layer over the ring, behind the map
+CL = 'AetherSkinsClouds'
+def cl_shown(tex):
+    return L.eval('(function() local n = 0; for _, r in ipairs({ %s:GetRegions() }) do if r.shown and r.texture and r.texture:sub(-%d) == "%s" then n = n + 1 end end; return n end)()' % (CL, len(tex), tex))
+expect("rain: the storm banks (a shadow coat + 4 lit), no fair-weather clouds", (cl_shown("mm_cloud_storm"), cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_big")), (5, 0, 0))
+expect("clouds: over the ring (+4), under the buttons", L.eval(CL + '.level') - L.eval('Minimap.level'), 4)
+expect("clouds: every coat masked (outside the map / a quarter of it)", L.eval('(function() for _, r in ipairs({ %s:GetRegions() }) do if r.shown and not (r.masks and #r.masks == 1) then return false end end; return true end)()' % CL), True)
+L.execute(CL + '.scripts.OnUpdate(' + CL + ', 1.0)')
+sl = 'AetherSkinsClouds.slots.a'
+u1 = L.eval(sl + '.shade.tc[1]')
+L.execute(CL + '.scripts.OnUpdate(' + CL + ', 2.0)')
+expect("rain: storm clouds blow right to left, 1/16 of the art a second", round(L.eval(sl + '.shade.tc[1]') - u1, 4), 0.125)
+expect("storm colors, alpha .88", ([round(v, 2) for v in list(L.eval(sl + '.shade.vc').values())[:3]], round(L.eval(sl + '.shade.alpha'), 2)), ([0.06, 0.08, 0.15], 0.88))
+lit_u = [round(L.eval(sl + '.lit[%d].tc[1]' % k) - L.eval(sl + '.shade.tc[1]'), 5) for k in (1, 3)]
+expect("lit coats nudged toward the map: right quarter's left, left quarter's right", (lit_u[0] > 0, lit_u[1] < 0), (True, True))
 expect("rain: drops on the face are masked to the map's circle", L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-12) == "fx_drop_dark" and r.masks then return #r.masks end end end)()'), 1)
 L.execute('WX = { type = 2, intensity = 0.5 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
 cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
@@ -356,29 +335,43 @@ expect("night: the two star sheets twinkle apart", round(s1, 3) != round(s2, 3),
 L.execute('AetherSkins_GlowState(true)')
 expect("day: no moon", L.eval(G + '.sky.shown') or L.eval(G + '.corona.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
-# Dec 19: rays of uneven reach (the light no longer ends on a circle): the sun's eclipse
-# streamers (3 sheets, 55% length, user 21:50), the heat
-# radiates outward (H1): 3 layers per set whose window shrinks as they fade in and out
-expect("rays made: 3 streamer sheets, 6 heat layers", (L.eval('#' + G + '.streams'), L.eval(G + '.streams[1].texture').split('\\')[-1], L.eval('#' + G + '.heatZ')),
-       (3, "mm_streams_1", 6))
-expect("streamers seen only outside the ring", L.eval('#' + G + '.streams[2].masks'), 1)
+# Dec 20 (P3 arcs, P7 shading, P8 colors, P10 eruptions): three arc sheets, the heat as before
+expect("arcs made: 3 sheets, 2 eruption layers, 6 heat layers", (L.eval('#' + G + '.arcs'), L.eval(G + '.arcs[1].texture').split('\\')[-1], L.eval('#' + G + '.erupt'), L.eval('#' + G + '.heatZ')),
+       (3, "mm_arcs_1", 2, 6))
+expect("arcs and eruptions seen only outside the ring", (L.eval('#' + G + '.arcs[2].masks'), L.eval('#' + G + '.erupt[1].masks')), (1, 1))
+expect("arcs added, white (colored in the art)", (L.eval(G + '.arcs[1].blend'), [round(v, 2) for v in list(L.eval(G + '.arcs[1].vc').values())[:3]]), ("ADD", [1, 1, 1]))
 L.execute('AetherSkins_GlowState(false)')
-expect("night: sun streamers and heat hidden", (L.eval(G + '.streams[2].shown'), L.eval(G + '.heatZ[1].t.shown')), (False, False))
+expect("night: arcs and heat hidden", (L.eval(G + '.arcs[2].shown'), L.eval(G + '.heatZ[1].t.shown')), (False, False))
 L.execute(G + '.scripts.OnUpdate(' + G + ', 1.5)')
 W = L.eval(G + '.w')
 L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
-expect("day: streamers shown", L.eval(G + '.streams[1].shown'), True)
-# Dec 20 (R2b at 50%): each sheet grows 1 -> 1.11 and fades over 4 s, the three staggered,
-# turned a new way each cycle
-def st(i): return (L.eval(G + '.streams[%d].w' % i) / W, L.eval(G + '.streams[%d].alpha' % i), L.eval(G + '.streams[%d].rot' % i))
+expect("day: arcs shown", L.eval(G + '.arcs[1].shown'), True)
+def st(i): return (L.eval(G + '.arcs[%d].w' % i) / W, L.eval(G + '.arcs[%d].alpha' % i), L.eval(G + '.arcs[%d].rot' % i))
 a = [st(i) for i in (1, 2, 3)]
-expect("day: sheets sized 1.5 of 2.2 up to 1.11 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.11 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 3))
-expect("day: at most .75 each", all(x[1] <= 0.75 + 1e-9 for x in a), True)
+expect("day: sheets sized 1.5 of 2.2 up to 1.10 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.10 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 3))
 w1, r1 = st(1)[0], st(1)[2]
 L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
-expect("day: a sheet grows as time goes on (streaming out)", st(1)[0] > w1 or st(1)[2] != r1, True)
-L.execute(G + '.scripts.OnUpdate(' + G + ', 4.0)')
+expect("day: a sheet rises as time goes on", st(1)[0] > w1 or st(1)[2] != r1, True)
+L.execute(G + '.scripts.OnUpdate(' + G + ', 6.0)')
 expect("day: a new cycle turns the sheet a new way", round(st(1)[2], 4) != round(r1, 4), True)
+# eruptions: rare (15-30 s apart, the first ~6 s in), on a tall arc of a rising sheet
+L.execute(G + '.eruption = nil; ' + G + '.eruptNext = ' + G + '.t')
+for _ in range(40):
+    L.execute(G + '.scripts.OnUpdate(' + G + ', 0.1)')
+    if L.eval(G + '.eruption'): break
+ev = L.eval(G + '.eruption')
+expect("an eruption starts on a tall arc", ev is not None, True)
+expect("next one 15-30 s after it ends", 20 - 1e-6 <= L.eval(G + '.eruptNext') - ev.t0 <= 35 + 1e-6, True)
+L.execute(G + '.scripts.OnUpdate(' + G + ', 1.0)')
+E1 = G + '.erupt[1]'
+tc = list(L.eval(E1 + '.tc').values())
+expect("eruption: two frames shown, cross-faded", (L.eval(E1 + '.shown'), L.eval(G + '.erupt[2].shown'), round(L.eval(E1 + '.alpha') + L.eval(G + '.erupt[2].alpha'), 3)), (True, True, 1.0))
+expect("eruption: 8 tex coords, a turned square inside one 1/4 cell", (len(tc), all(0 <= v <= 1 for v in tc)), (8, True))
+import math
+ang = ev.ang; d = math.hypot(L.eval(E1 + '.points[1][4]'), L.eval(E1 + '.points[1][5]'))
+expect("eruption: placed out along its arc's angle", round(math.atan2(L.eval(E1 + '.points[1][5]'), L.eval(E1 + '.points[1][4]')) % (2 * math.pi), 3), round(ang % (2 * math.pi), 3))
+L.execute(G + '.scripts.OnUpdate(' + G + ', 4.5)')
+expect("eruption: over after 5 s", (L.eval(G + '.eruption'), L.eval(E1 + '.shown')), (None, False))
 def win(i): tc = list(L.eval(G + '.heatZ[%d].t.tc' % i).values()); return tc[1] - tc[0]
 w1 = win(1); L.execute(G + '.scripts.OnUpdate(' + G + ', 0.3)'); w2 = win(1)
 expect("heat swells outward: the first layer's window shrank (%.3f -> %.3f)" % (w1, w2), w2 < w1 or w1 > 2.5, True)
@@ -401,4 +394,19 @@ L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight(); AetherSkin
 expect("nothing changed: nothing re-applied", (L.eval('AetherSkinsMinimapRing.lit.vc'), L.eval(G + '.day.vc')), (None, None))
 L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight()')
 expect("marked dirty: applied again", L.eval('AetherSkinsMinimapRing.lit.vc') is not None and L.eval(G + '.day.vc') is not None, True)
+# Dec 20 (mock/minimap_sky_clouds.py): fair-weather clouds, day and night: small puffs and big ones
+L.execute('AetherSkins_Clouds(nil); AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 0.1)')
+expect("clear: puffs and big clouds (5 coats each), no storm", (cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_big"), cl_shown("mm_cloud_storm")), (5, 5, 0))
+pa = L.eval('AetherSkins_CloudPalette()')
+expect("day colors when it's day", [round(pa[2][i], 2) for i in (1, 2, 3)] in ([1.0, 0.98, 0.94], [0.34, 0.39, 0.5]), True)
+sa, sb = 'AetherSkinsClouds.slots.a', 'AetherSkinsClouds.slots.b'
+u1a, u1b = L.eval(sa + '.shade.tc[1]'), L.eval(sb + '.shade.tc[1]')
+L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
+# the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .12 x 2/3.2
+expect("both drift across the map in a minute, together on screen", (round(L.eval(sa + '.shade.tc[1]') - u1a, 4), round(L.eval(sb + '.shade.tc[1]') - u1b, 4)), (round(0.6 * 2 / 3.2, 4), round(0.12 * 2 / 3.2, 4)))
+L.execute('AetherSkins_Clouds("sand")')
+expect("sandstorm: no clouds", (cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_big"), cl_shown("mm_cloud_storm")), (0, 0, 0))
+L.execute('AetherSkins_MinimapGlow(false); AetherSkins_Clouds(nil)')
+expect("glow off: clouds hidden", L.eval('AetherSkinsClouds.shown'), False)
+L.execute('AetherSkins_MinimapGlow(true); AetherSkins_Clouds(nil)')
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

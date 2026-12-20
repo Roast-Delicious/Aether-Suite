@@ -161,11 +161,14 @@ Dec 19: 154/154 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
-- Dec 20 05:55, Claude -> Pilot: Skins 1.28.0 makes the sun's streamers
-  stream out (they were nearly still and the user read them as frozen).
-  If you touch the streamer art, regenerate it with tools/gen_sky_art.py:
-  the strands must start at .8 R or they detach from the ring when the
-  sheet grows (that was the user's catch on the first R2 mock).
+- Dec 20 13:15, Claude -> Pilot: Skins 1.29.0 / Hub 1.58.0 replaced the
+  streamers with plasma arcs (g.arcs, mm_arcs_1..3) and eruptions
+  (g.erupt, mm_erupt), removed the minimap emblem (ring.swords/shield/
+  smoke are nil now; the mm_sword_x_* art stays for the PvP portrait
+  swords), and added a cloud layer (AetherSkinsClouds, level +4, over
+  the ring). The arc art is colored and premultiplied for ADD; regenerate
+  it, the cloud art and AetherSkins_SkyData.lua (the tall arcs the
+  eruptions start from) only with tools/gen_sky_art2.py, together.
 
 - Dec 19 22:25, Claude -> Pilot: Skins 1.27.0 replaced the moon's whole
   look (E1, an eclipse: dark starry sky + white corona, painted). The
@@ -316,7 +319,38 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~09:22, Ledger 1.28.3, Skins 1.28.0 / Hub 1.57.0)
+## Where things stand (Dec 20 ~13:15, Ledger 1.28.3, Skins 1.29.0 / Hub 1.58.0)
+
+- SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
+  great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of
+  the shield and swords"). NEW ART: a full game restart.
+  * Sun: the streamers are gone; three sheets of plasma arcs
+    (tools/gen_sky_art2.py, P3 arcs, P7 shading, P8 colors baked in by
+    height: sunlight low, CORE_F/GLOW_F higher, RED_G8 .98,.34,.11 on
+    tall tops), each rising 1 -> 1.10 and fading over ARC_BEAT 6 s,
+    staggered, turned (cyc*3+i)*2.39996. Masked outside the ring.
+  * Eruptions (P10): every 15-30 s (first ~6 s in) AetherSkins_EruptSpot
+    picks the tallest arc on a sheet in its p .2-.6 (from
+    AetherSkins_ARC_TALL); mm_erupt is 16 frames (4x4 of 256) over 5 s,
+    two textures cross-faded, placed on the ring at the arc's angle and
+    turned outward with 8-number tex coords (TurnedCoords: the content
+    sits within 1/sqrt2 of each cell so the turned square stays inside).
+  * Emblem: gone (not recolored; E3 was approved, then dropped at 12:50).
+  * Clouds (AetherSkins_Clouds, called from AetherSkins_WeatherFx): a
+    frame at Minimap level +4, +-1.6 R, every coat masked outside the map
+    face (mm_cloud_out; also not over the coords/zone pills). Each shape
+    = a shadow coat (alpha A) + four lit coats (.6 A) nudged 3 px toward
+    the map, one per quarter (mm_cloud_sec_1..4), so the lit edge faces
+    the ring. Fair weather: mm_cloud_puff (span .6 x 1.2) + mm_cloud_big
+    (5x, .12 x .24), the map's width per 60 s, colors from
+    AetherSkins_CloudPalette (day/dusk/night/dawn, blended along the
+    twilight). Rain: C7's mm_cloud_storm (1.1 x 1.1, 1/16 a second),
+    storm colors, stormy speed kept (the user never asked to slow it).
+    Sand: none. The old rain clouds over the face are gone. Off with the
+    glow switch.
+  * Checked: /home/claude/work/ingame_check.py-style composite of the
+    real art (not committed) matched the P10 and cloud mocks.
+
 
 - PROPOSED Dec 20 ~09:40, NOT BUILT. User 09:26 (in-game shot
   refs/sun_arcs_ingame_1228.png, a "solar plasma arcs" image search

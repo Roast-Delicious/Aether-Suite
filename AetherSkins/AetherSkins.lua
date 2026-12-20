@@ -324,13 +324,22 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 --    1.26.0 soft beams, mm_beams_soft_*, are no longer used).
 --  * Night is 35% dimmer (user 21:47, T3 "35%"): the ring's night light
 --    (RING_LIGHT.night). E1's own strengths are in MOON_A.
-local STREAM_SPAN = 1.5
--- Dec 20 (user 04:39-05:50: "rays don't seem to be moving at all"; picked R2b
--- at 50%, mock/minimap_sun_motion.py, _sun_r2b_len.py): the streamers stream
--- out. Each sheet grows 1 -> 1 + STREAM_GROW and fades over STREAM_BEAT s,
--- the three staggered, turned a new way each cycle; the strands run on under
--- the ring (art from .8 R), so they slide out of it and stay attached.
-local STREAM_BEAT, STREAM_GROW, STREAM_A = 4, 0.11, 0.75
+-- Dec 20 05:50 (R2b): the streamers streamed out of the ring (replaced by the
+-- arcs the same day, below).
+-- Dec 20 (user 09:26-12:45; mock/minimap_sun_arcs.py, picked P3's arcs with
+-- P7's shading, P8's less-red tops, and P10's eruptions): the short rays
+-- "that look stumpy" became plasma arcs, and the long rays went. Three
+-- sheets of arcs (mm_arcs_1..3, +-ARC_SPAN radii, colored in the art:
+-- sunlight low, hot orange higher, red-orange only on the tall tops), each
+-- rising out of the ring (scaled 1 -> 1 + ARC_GROW) and fading over ARC_BEAT
+-- s, staggered, turned a new way each cycle. Now and then (every ERUPT_GAP
+-- s) a tall arc on a rising sheet erupts: its top balloons into a loop, lets
+-- go of its legs, rises and fades (mm_erupt, 16 frames over ERUPT_LEN s,
+-- cross-faded; the arcs' positions in AetherSkins_SkyData.lua).
+local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 6, 0.10
+local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 15, 30 }, 16
+local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
+local RING_LINE = 409.5 / 399.3
 -- the moon (Dec 19 22:18, E1): its colors and strengths
 local MOON_SKY, MOON_TAIL = { 0.015, 0.018, 0.03 }, { 0.80, 0.83, 0.88 }
 local MOON_A = { sky = 0.82, stars = 1.0, corona = 1.0, core = 1.0, shine = 0.18, rim = 0.55 }
@@ -413,20 +422,23 @@ function AetherSkins_MakeGlow(r)
     end
     -- rain's dark, wet shadow round the map (under the mist)
     g.wet = T("mm_rain_shadow", -1, { 0.05, 0.07, 0.10 }); g.wet:SetBlendMode("BLEND"); g.wet:Hide()
-    -- the sun's streamers, seen only outside the ring's line
-    g.streams = {}
+    -- the sun's plasma arcs and eruptions, seen only outside the ring's line
+    -- (colored in the art, so drawn white)
+    g.arcs, g.erupt = {}, {}
+    local function Arc(file, sub)
+        local t = T(file, sub, { 1, 1, 1 })
+        t:ClearAllPoints(); t:SetPoint("CENTER", g, "CENTER")
+        return t
+    end
+    for i = 1, 3 do g.arcs[i] = Arc("mm_arcs_" .. i, 3) end
+    for i = 1, 2 do g.erupt[i] = Arc("mm_erupt", 4); g.erupt[i]:Hide() end
     if g.CreateMaskTexture then
         pcall(function()
             local m = g:CreateMaskTexture()
             m:SetTexture(MEDIA .. "mm_ring_outside", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
             m:SetAllPoints()
-            local function Ray(file, sub, color)
-                local t = T(file, sub, color)
-                t:ClearAllPoints(); t:SetPoint("CENTER", g, "CENTER")
-                t:AddMaskTexture(m)
-                return t
-            end
-            for i = 1, 3 do g.streams[i] = Ray("mm_streams_" .. i, 3, HEAT) end
+            for _, t in ipairs(g.arcs) do t:AddMaskTexture(m) end
+            for _, t in ipairs(g.erupt) do t:AddMaskTexture(m) end
         end)
     end
     g.t, g.fade = 0, 1
@@ -441,7 +453,9 @@ function AetherSkins_MakeGlow(r)
             AetherSkins_Heat(self, t, fd)
             local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
             self.day:SetAlpha(0.35 * flicker * fd)
-            AetherSkins_Streams(self, t, W, fd)
+            AetherSkins_Arcs(self, t, W, fd)
+        else
+            for _, e in ipairs(self.erupt or {}) do e:Hide() end
         end
         if sw < 1 then AetherSkins_Moon(self, t, W, f * (1 - sw)) end
     end)
@@ -461,16 +475,76 @@ function AetherSkins_Heat(g, t, fade)
         L.t:SetAlpha(H.alpha / 1.27 * (math.sin(math.pi * p) ^ 1.5) * (fade or 1))
     end
 end
--- the sun's streamers: three sheets streaming out of the ring, staggered
-function AetherSkins_Streams(g, t, W, fade)
-    for i, L in ipairs(g.streams or {}) do
-        local u = t / STREAM_BEAT + (i - 1) / 3
-        local cyc = math.floor(u)
-        local p = u - cyc
-        local s = W * STREAM_SPAN / KG * (1 + STREAM_GROW * p)
+-- the sun's arcs: three sheets rising out of the ring, staggered; a sheet's
+-- angle in cycle cyc
+local function ArcTurn(i, cyc) return ((cyc * 3 + i) * 2.39996) % (2 * math.pi) end
+local function ArcPhase(t, i) local u = t / ARC_BEAT + (i - 1) / 3; local c = math.floor(u); return c, u - c end
+-- 8-number tex coords: the square of half-size h round (uc, vc), turned th
+-- (counterclockwise on screen)
+local function TurnedCoords(t, uc, vc, h, th)
+    local c, s = math.cos(th), math.sin(th)
+    local function P(a, b) return uc + (a * c + b * s) * h, vc - (-a * s + b * c) * h end
+    local ulx, uly = P(-1, 1); local llx, lly = P(-1, -1); local urx, ury = P(1, 1); local lrx, lry = P(1, -1)
+    t:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
+end
+AetherSkins_TurnedCoords = TurnedCoords
+-- pick a tall arc on a sheet that is rising now (its middle third)
+function AetherSkins_EruptSpot(t)
+    local best
+    for i = 1, 3 do
+        local cyc, p = ArcPhase(t, i)
+        if p > 0.2 and p < 0.6 then
+            local e = math.sin(math.pi * p) ^ 1.1
+            for _, a in ipairs((AetherSkins_ARC_TALL or {})[i] or {}) do
+                if not best or e * a[2] > best.score then
+                    best = { score = e * a[2], ang = a[1] + ArcTurn(i, cyc), h = a[2] * (1 + ARC_GROW * p) }
+                end
+            end
+        end
+    end
+    return best
+end
+function AetherSkins_Arcs(g, t, W, fade)
+    local R = W / (2 * KG)
+    for i, L in ipairs(g.arcs or {}) do
+        local cyc, p = ArcPhase(t, i)
+        local s = W * ARC_SPAN / KG * (1 + ARC_GROW * p)
         L:SetSize(s, s)
-        if L.SetRotation then L:SetRotation(((cyc * 3 + i) * 2.39996) % (2 * math.pi)) end
-        L:SetAlpha(STREAM_A * (math.sin(math.pi * p) ^ 1.2) * (fade or 1))
+        if L.SetRotation then L:SetRotation(ArcTurn(i, cyc)) end
+        L:SetAlpha((math.sin(math.pi * p) ^ 1.1) * (fade or 1))
+    end
+    local E = g.erupt
+    if not E or not E[1] then return end
+    if not g.eruptNext then g.eruptNext = t + 6 end
+    if not g.eruption and t >= g.eruptNext then
+        local spot = AetherSkins_EruptSpot(t)
+        if spot then
+            g.eruption = { t0 = t, ang = spot.ang, k = math.max(0.8, math.min(1.3, spot.h / ERUPT_H0)) }
+            g.eruptNext = t + ERUPT_LEN + ERUPT_GAP[1] + (ERUPT_GAP[2] - ERUPT_GAP[1]) * Hash(math.floor(t), 5)
+        else
+            g.eruptNext = t + 0.5
+        end
+    end
+    local ev = g.eruption
+    local q = ev and (t - ev.t0) / ERUPT_LEN
+    if not ev or q >= 1 or q < 0 then
+        g.eruption = nil
+        E[1]:Hide(); E[2]:Hide()
+        return
+    end
+    local d = (RING_LINE + ERUPT_UP * ev.k) * R
+    local size = 2 * ERUPT_R * ev.k * R
+    local fpos = q * (ERUPT_FR - 1)
+    local f0 = math.floor(fpos); local fr = fpos - f0
+    for j = 1, 2 do
+        local f = math.min(ERUPT_FR - 1, f0 + j - 1)
+        local tex = E[j]
+        tex:ClearAllPoints(); tex:SetPoint("CENTER", g, "CENTER", d * math.cos(ev.ang), d * math.sin(ev.ang))
+        tex:SetSize(size, size)
+        local cy, cx = math.floor(f / 4), f % 4
+        TurnedCoords(tex, (cx + 0.5) / 4, (cy + 0.5) / 4, 0.125 / math.sqrt(2), ev.ang - math.pi / 2)
+        tex:SetAlpha(((j == 1) and (1 - fr) or fr) * (fade or 1))
+        tex:Show()
     end
 end
 -- the moon (E1): sizes, the sky's slow turn (its ragged edge moves), the
@@ -496,7 +570,8 @@ function AetherSkins_GlowState(day)
     local d, n = sw > 0, sw < 1
     g.day:SetShown(d)
     for _, L in ipairs(g.heatZ or {}) do L.t:SetShown(d) end
-    for _, L in ipairs(g.streams or {}) do L:SetShown(d) end
+    for _, L in ipairs(g.arcs or {}) do L:SetShown(d) end
+    if not d then for _, L in ipairs(g.erupt or {}) do L:Hide() end end
     for _, L in ipairs(g.moon or {}) do L.t:SetShown(n) end
 end
 
@@ -653,7 +728,7 @@ local function UpdateTwilight()
             local c = cols[L.set == 1 and "heat1" or "heat2"]
             if L.set == 1 then Tint(L.t, WP(c[1]), WP(c[2])) else Tint(L.t, W(c[1]), W(c[2])) end
         end
-        for _, L in ipairs(g.streams or {}) do Tint(L, W(cols.day[1]), W(cols.day[2])) end
+        -- (the arcs keep the colors in their art)
         -- rain (Dec 19, R3): the sun's and moon's light mostly goes; a dark wet
         -- shadow and drifting mist take the corona's place
         g.wxDim = rain and (1 - 0.92 * wm) or 1
@@ -729,7 +804,6 @@ local MAXN = { drop = 18, bead = 40, rbead = 14, drip = 26, snow = 46, sand = 70
 local FX_C = { rain = { 225 / 255, 240 / 255, 1 }, snow = { 250 / 255, 252 / 255, 1 }, sand = { 240 / 255, 205 / 255, 150 / 255 } }
 local DROP_DARK, DROP_LITE = { 0.03, 0.05, 0.08 }, { 0.9, 0.95, 1 }
 local TRAIL_C, DRIP_C = { 0.10, 0.13, 0.18 }, { 0.52, 0.62, 0.76 }
-local CLOUD_DK, CLOUD_LT = { 0.22, 0.25, 0.30 }, { 0.50, 0.55, 0.61 }
 local WET_FACE = { 0.12, 0.16, 0.24 }
 local RAIN_STEEL = { 0.62, 0.72, 0.84 }
 local function Rnd(i, k) local x = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - math.floor(x) end
@@ -762,34 +836,17 @@ local function Drop(name, i, x, y, sz, a, K, stretch, masked)
     Place(Tex(name .. "l", i, "fx_drop_lite", "ADD", masked), x * K, y * K, w, w * (stretch or 1), 0, 0.95 * a, DROP_LITE)
 end
 local function RainLayers(on, now, wm, R)
-    -- the steady layers: clouds, the wet face, the ring's sheen, the mist (in the glow)
-    local cl = pool.cloud or {}
-    if on and #cl == 0 then
-        for i = 1, 4 do
-            local t = fx:CreateTexture(nil, "ARTWORK", nil, -2)
-            t:SetTexture(MEDIA .. ((i <= 2) and "mm_cloud_dark" or "mm_cloud_lit"), "REPEAT", "REPEAT")
-            t:SetAllPoints(fx); t:SetBlendMode("BLEND")
-            if faceMask then t:AddMaskTexture(faceMask) end
-            ours[t] = true; cl[i] = t
-        end
-        pool.cloud = cl
+    -- the steady layers: the wet face, the ring's sheen, the mist (in the glow);
+    -- the clouds are their own layer now (Dec 20, C7: AetherSkins_Clouds)
+    if on and not pool.face then
         local f = fx:CreateTexture(nil, "ARTWORK", nil, -3); f:SetTexture(MEDIA .. "mm_face"); f:SetAllPoints(fx); f:SetBlendMode("BLEND")
         ours[f] = true; pool.face = { f }
         local sh = fx:CreateTexture(nil, "ARTWORK", nil, 3); sh:SetTexture(MEDIA .. "mm_ring_sheen"); sh:SetBlendMode("ADD")
         sh:SetPoint("CENTER", Minimap, "CENTER"); ours[sh] = true; pool.sheen = { sh }
     end
-    for _, t in ipairs(cl) do t:SetShown(on) end
     for _, t in ipairs(pool.face or {}) do t:SetShown(on) end
     for _, t in ipairs(pool.sheen or {}) do t:SetShown(on) end
     if not on then return end
-    -- clouds: two layers blown right to left (u grows), one loop in 12 s / 6 s
-    local L = { { span = 0.68, u = now / 12, v = 0.55 }, { span = 1.14, u = 2 * now / 12, v = 0.2 } }
-    for i = 1, 4 do
-        local l = L[(i - 1) % 2 + 1]
-        cl[i]:SetTexCoord(l.u, l.u + l.span, l.v, l.v + l.span)
-        if i <= 2 then cl[i]:SetVertexColor(CLOUD_DK[1], CLOUD_DK[2], CLOUD_DK[3], 1); cl[i]:SetAlpha(0.18 * wm)
-        else cl[i]:SetVertexColor(CLOUD_LT[1], CLOUD_LT[2], CLOUD_LT[3], 1); cl[i]:SetAlpha(0.38 * wm) end
-    end
     local f = pool.face[1]; f:SetVertexColor(WET_FACE[1], WET_FACE[2], WET_FACE[3], 1); f:SetAlpha(0.22 * wm)
     local sh = pool.sheen[1]
     sh:SetSize(2 * K * R, 2 * K * R)
@@ -932,6 +989,135 @@ function AetherSkins_WeatherFx(kind, str)
     end
     fxKind, fxStr = kind, str
     fx:SetShown(kind ~= nil)
+    if AetherSkins_Clouds then AetherSkins_Clouds(kind) end
+end
+-- ==========================================
+-- Clouds (user Dec 20 10:48-12:45; mocks mock/minimap_rain_clouds.py c7hd,
+-- mock/minimap_sky_clouds.py). They pass behind the map but over its ring,
+-- lit from the ring's side. Fair weather, day and night: fewer, softer
+-- clouds of mixed sizes (small puffs, mm_cloud_puff, and big ones up to 5x,
+-- mm_cloud_big), crossing the map in about a minute, colored by the time of
+-- day. In rain, C7's storm banks (mm_cloud_storm), faster. None in a
+-- sandstorm. Each shape is two coats: its shadow color, then its lit color
+-- nudged toward the map (four copies, one per quarter, so the light always
+-- comes from the ring), which leaves the lit edge on the ring's side.
+-- ==========================================
+local CLOUD_SPAN = 1.6           -- the layer spans +-1.6 map radii
+local CLOUD_NUDGE = 3 / 147.7    -- the lit coat's nudge toward the map (radii)
+local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
+    day = { { 0.62, 0.67, 0.78 }, { 1.0, 0.98, 0.94 }, 0.78 },
+    dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },
+    night = { { 0.06, 0.08, 0.15 }, { 0.34, 0.39, 0.50 }, 0.82 },
+    dawn = { { 0.46, 0.38, 0.58 }, { 1.0, 0.75, 0.74 }, 0.78 },
+    storm = { { 0.06, 0.08, 0.15 }, { 0.34, 0.39, 0.50 }, 0.88 },
+}
+-- file; periods of the art across the layer (u, v); its drift (u per second); v start
+local DECKS = {
+    puff = { file = "mm_cloud_puff", su = 0.6, sv = 1.2, sp = 0.6 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.4 },
+    big = { file = "mm_cloud_big", su = 0.12, sv = 0.24, sp = 0.12 / (2 * CLOUD_SPAN / 2 * 60), v0 = 0.71, u0 = 0.37 },
+    storm = { file = "mm_cloud_storm", su = 1.1, sv = 1.1, sp = 1 / 16, v0 = 0.3 },
+}
+AetherSkins_CLOUD_DECKS, AetherSkins_CLOUD_PAL = DECKS, CLOUD_PAL
+local clouds
+local function Mix3(a, b, f) return { a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f } end
+local function MixPal(a, b, f) return { Mix3(a[1], b[1], f), Mix3(a[2], b[2], f), a[3] + (b[3] - a[3]) * f } end
+-- the fair-weather colors now: day, night, or along dawn/dusk
+function AetherSkins_CloudPalette()
+    local kind, f = AetherSkins_Twilight()
+    local P = CLOUD_PAL
+    if kind == "dusk" then
+        if f < 0.5 then return MixPal(P.day, P.dusk, f * 2) end
+        return MixPal(P.dusk, P.night, (f - 0.5) * 2)
+    elseif kind == "dawn" then
+        if f < 0.5 then return MixPal(P.night, P.dawn, f * 2) end
+        return MixPal(P.dawn, P.day, (f - 0.5) * 2)
+    end
+    return (state.day == false) and P.night or P.day
+end
+local function MakeClouds()
+    local c = CreateFrame("Frame", "AetherSkinsClouds", Minimap)
+    c:SetPoint("CENTER", Minimap, "CENTER")
+    c:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 4)     -- over the ring (+3), under the buttons
+    c:EnableMouse(false)
+    ours[c] = true
+    c.slots = {}
+    if not c.CreateMaskTexture then clouds = c; return end
+    local ok = pcall(function()
+        local function Mask(file)
+            local m = c:CreateMaskTexture()
+            m:SetTexture(MEDIA .. file, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            m:SetAllPoints(c)
+            return m
+        end
+        local out = Mask("mm_cloud_out")
+        local sec = {}
+        for k = 1, 4 do sec[k] = Mask("mm_cloud_sec_" .. k) end
+        -- two slots: "b" (the big clouds, underneath) and "a" (the puffs, or the storm)
+        for si, name in ipairs({ "b", "a" }) do
+            local slot = { shade = nil, lit = {} }
+            local function L(sub, mask)
+                local t = c:CreateTexture(nil, "ARTWORK", nil, sub)
+                t:SetAllPoints(c); t:SetBlendMode("BLEND"); t:AddMaskTexture(mask)
+                if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+                ours[t] = true
+                return t
+            end
+            slot.shade = L(si * 2 - 2, out)
+            for k = 1, 4 do slot.lit[k] = L(si * 2 - 1, sec[k]) end
+            c.slots[name] = slot
+        end
+    end)
+    if not ok then c.slots = {} end
+    c:SetScript("OnUpdate", function(self, e)
+        self.t = (self.t or 0) + e
+        AetherSkins_CloudsUpdate(self, self.t)
+    end)
+    clouds = c
+end
+local function SetDeck(slot, deck)
+    if slot.deck == deck then return end
+    slot.deck = deck
+    for _, t in ipairs({ slot.shade, unpack(slot.lit) }) do
+        if deck then t:SetTexture(MEDIA .. deck.file, "REPEAT", "REPEAT"); t:Show() else t:Hide() end
+    end
+end
+-- which decks show for the weather: fair (puffs + big), storm, or none
+function AetherSkins_CloudDecks(kind)
+    if kind == "rain" then return DECKS.storm, nil end
+    if kind == "sand" then return nil, nil end
+    return DECKS.puff, DECKS.big
+end
+function AetherSkins_Clouds(kind)
+    if not ring then return end
+    if not clouds then MakeClouds() end
+    local on = GlowOn()
+    clouds:SetShown(on)
+    local a, b = AetherSkins_CloudDecks(kind)
+    clouds.storm = (kind == "rain")
+    if clouds.slots.a then SetDeck(clouds.slots.a, on and a or nil); SetDeck(clouds.slots.b, on and b or nil) end
+end
+function AetherSkins_CloudsUpdate(c, t)
+    local R = (Minimap:GetWidth() or 140) / 2
+    c:SetSize(2 * CLOUD_SPAN * R, 2 * CLOUD_SPAN * R)
+    local pal = c.storm and CLOUD_PAL.storm or AetherSkins_CloudPalette()
+    local sh, lit, A = pal[1], pal[2], pal[3]
+    local FD = 2 * CLOUD_SPAN
+    for _, slot in pairs(c.slots) do
+        local d = slot.deck
+        if d then
+            local u0, v0 = (d.u0 or 0) + t * d.sp, d.v0
+            slot.shade:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
+            slot.shade:SetVertexColor(sh[1], sh[2], sh[3], 1); slot.shade:SetAlpha(A)
+            for k, L in ipairs(slot.lit) do
+                -- quarter k (right, top, left, bottom): nudged toward the map
+                local ang = (k - 1) * math.pi / 2
+                local sx, sy = -math.cos(ang) * CLOUD_NUDGE, -math.sin(ang) * CLOUD_NUDGE
+                local u, v = u0 - sx / FD * d.su, v0 + sy / FD * d.sv
+                L:SetTexCoord(u, u + d.su, v, v + d.sv)
+                L:SetVertexColor(lit[1], lit[2], lit[3], 1); L:SetAlpha(0.6 * A)
+            end
+        end
+    end
 end
 function AetherSkins_MinimapGlow(on)
     if on ~= nil then
@@ -1364,47 +1550,9 @@ local function InstallMinimap()
         ours[dark] = true; ours[gold] = true
         ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
-    -- the crossed flame swords at 12, gold under silver: flipbooks stepped
-    -- at SWORD_FPS while they're shown
-    ring.swords = {}
-    for i, file in ipairs({ "mm_sword_x_gold", "mm_sword_x_silver" }) do
-        local t = ring:CreateTexture(nil, "OVERLAY", nil, 1 + i)
-        t:SetTexture(MEDIA .. file)
-        ours[t] = true
-        ring.swords[i] = t
-    end
-    ring.sword = ring.swords[1]
-    -- shield, then smoke, then the swords (OVERLAY sublevels 0, 1, then 2 and 3)
-    ring.shield = ring:CreateTexture(nil, "OVERLAY", nil, 0)
-    ring.shield:SetTexture(MEDIA .. "mm_sword_shield")
-    ring.smoke = ring:CreateTexture(nil, "OVERLAY", nil, 1)
-    ring.smoke:SetTexture(MEDIA .. "mm_sword_smoke")
-    ring.smoke:SetAlpha(SMOKE_ALPHA)
-    ours[ring.shield] = true; ours[ring.smoke] = true
-    local function SmokeFrame(i)
-        local r, c = math.floor(i / SMOKE_COLS), i % SMOKE_COLS
-        ring.smoke:SetTexCoord(c * SMOKE_CW, (c + 1) * SMOKE_CW, r * SMOKE_CH, (r + 1) * SMOKE_CH)
-    end
-    SmokeFrame(0)
-    local fw, fh = SWORD_CELL, SWORD_CELL
-    local function SwordFrame(i)
-        for k, t in ipairs(ring.swords) do
-            local j = (i + (k == 2 and SWORD_LAG or 0)) % SWORD_N
-            local r, c = math.floor(j / SWORD_COLS), j % SWORD_COLS
-            t:SetTexCoord(c * fw, (c + 1) * fw, r * fh, (r + 1) * fh)
-        end
-    end
-    SwordFrame(0)
-    local flip = CreateFrame("Frame", "AetherSkinsSwordFlip", ring)
-    local clockT, shown, smokeT, smokeShown = 0, -1, 0, -1
-    flip:SetScript("OnUpdate", function(_, e)
-        clockT = (clockT + e) % (SWORD_N / SWORD_FPS)
-        local i = math.floor(clockT * SWORD_FPS) % SWORD_N
-        if i ~= shown then shown = i; SwordFrame(i) end
-        smokeT = (smokeT + e) % (SMOKE_N / SMOKE_FPS)
-        local j = math.floor(smokeT * SMOKE_FPS) % SMOKE_N
-        if j ~= smokeShown then smokeShown = j; SmokeFrame(j) end
-    end)
+    -- (the crossed flame swords, navy shield and smoke at 12 o'clock, Dec 1-4:
+    -- gone, user Dec 20 12:50 "Let's get rid of the shield and swords"; the
+    -- sun's arcs rise there now. Layout skips them when they don't exist.)
     -- Glow around the map (user, Dec 1 06:58-07:08)
     pcall(AetherSkins_MakeGlow, ring)
     -- 3) Day/night button: ours in place of Forever's

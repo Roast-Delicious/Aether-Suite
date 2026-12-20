@@ -39,21 +39,8 @@ def polar(N, span):
     return np.hypot(x, y), np.arctan2(y, x)
 def dang(a, b): return (a - b + math.pi) % (2 * math.pi) - math.pi
 
-# --- sun streamers (same random draw as mock/minimap_sun_rays2.py's STREAM)
-r, th = polar(512, 1.5); d = np.clip(r - RCR, 0, None)
-rng = np.random.default_rng(9)
-sheets = [np.zeros_like(r) for _ in range(3)]
-for j in range(70):
-    # map radii, 55% (user Dec 19 21:50), then half that (Dec 20 05:50, R2b at 50%)
-    L = (0.08 + 0.75 * rng.uniform(0, 1) ** 3) * 0.55 * 0.5
-    s = dict(a=rng.uniform(0, 2 * math.pi), w=math.radians(rng.uniform(0.5, 1.4)), L=L,
-             c=rng.uniform(-1, 1) * 0.0012 * MAPR_PX, per=rng.choice([6, 12]), ph=rng.uniform(0, 1))
-    da = dang(th, s['a'] + s['c'] * d)
-    # Dec 20 (R2b): each strand runs on under the ring from .8 of its radius
-    # (hidden by the ring mask), so as the game grows the sheet the strand
-    # slides out of the ring and stays attached
-    sheets[j % 3] += np.exp(-(da / (s['w'] * (1 + d / (60 / MAPR_PX)))) ** 2) * np.exp(-(d / s['L']) ** 1.3 * 2.0) * (r > 0.8 * RCR)
-for k, sh in enumerate(sheets, 1): write('mm_streams_%d' % k, np.clip(sh, 0, 1))
+# (the sun streamers, mm_streams_1..3, were replaced by the plasma arcs on Dec 20:
+# tools/gen_sky_art2.py)
 
 # --- moon beams (uneven soft beams, mock/minimap_edge_fix.py)
 r, th = polar(512, 2.0); d = np.clip(r - RCR, 0, None)

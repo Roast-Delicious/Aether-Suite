@@ -1,0 +1,188 @@
+# Art for the Dec 20 sky (user 12:45 "Go ahead with all changes!"), from the
+# approved mocks. Colored art is premultiplied for ADD (rgb = color / alpha).
+#  * mm_arcs_1..3 (1024, +-1.5 map radii): the sun's plasma arcs (P3's arcs
+#    with P7's shading and P8's less-red tops, mock/minimap_sun_arcs.py):
+#    bundles of fine filaments with both feet on the ring, colored by height
+#    (sunlight low, hot orange higher, red-orange only on the tall tops); the
+#    legs run on under the ring from .8 R, so they rise out of it in game.
+#    Also writes AetherSkins/AetherSkins_SkyData.lua: each sheet's tall arcs.
+#  * mm_erupt (1024, 4 x 4 cells of 256): P10, an arc erupting over 5 s in 16
+#    frames: its top balloons into a loop, lets go of its legs, rises, fades.
+#    Local frame: the arc's feet on the cell's center line, outward = up.
+#  * mm_cloud_puff (1024 x 512), mm_cloud_big (2048 x 1024): fair-weather
+#    cloud shapes (mock/minimap_sky_clouds.py): small puffs, and big clouds
+#    5x larger with fine billows on them. mm_cloud_storm (1024 x 512): rain's
+#    C7 banks (mock/minimap_rain_clouds.py c7hd). All tileable.
+#  * mm_cloud_out (512, +-1.6): outside the map's face (clouds pass behind the
+#    map, over the ring); mm_cloud_sec_1..4: the same in four soft sectors
+#    (right, top, left, bottom), for the light that comes from the ring.
+#  (The emblem was to be recolored E3; the user dropped it at 12:50: "Let's
+#  get rid of the shield and swords".)
+import math, struct, numpy as np, cv2
+from PIL import Image
+ROOT = '/home/claude/aether-suite/'
+MEDIA = ROOT + 'AetherHub/Media/'
+def write_rgba(n, rgba):
+    a = np.clip(np.round(rgba * 255), 0, 255).astype(np.uint8)
+    h, w = a.shape[:2]
+    with open(MEDIA + n + '.tga', 'wb') as fh:
+        fh.write(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8))
+        fh.write(a[::-1][..., [2, 1, 0, 3]].tobytes())
+def write(n, alpha):
+    a = np.ones(alpha.shape + (4,), np.float32); a[..., 3] = np.clip(alpha, 0, 1); write_rgba(n, a)
+def write_add(n, rgb):
+    al = np.clip(rgb.max(2), 0, 1)
+    out = np.zeros(rgb.shape[:2] + (4,), np.float32)
+    out[..., :3] = np.where(al[..., None] > 1e-4, np.clip(rgb, 0, 1) / np.maximum(al[..., None], 1e-4), 0); out[..., 3] = al
+    write_rgba(n, out)
+RCR = 409.5 / 399.3
+MPX = 147.7                                      # the mocks' map radius in pixels
+def smooth(x, a, b): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
+
+# ------------------------------------------------------------- the arcs
+N, SPAN, SS = 1024, 1.5, 2
+P = N / 2 / SPAN / MPX                           # texels per mock pixel (2.31)
+C = N * SS / 2; RC = RCR * MPX                   # canvas center; the ring's line in mock px
+def cpt(rad, ang): return (C + rad * P * SS * math.cos(ang), C - rad * P * SS * math.sin(ang))
+TALL = 0.38
+def arc_sheet(n, seed):
+    r = np.random.default_rng(seed)
+    core = np.zeros((N * SS, N * SS), np.float32); glow = np.zeros_like(core); tall = []
+    for _ in range(n):
+        a0 = r.uniform(0, 2 * math.pi)
+        size = 0.2 + 0.8 * r.uniform(0, 1) ** 2.0
+        span = math.radians(4 + 15 * size); h = 6 + 30 * size
+        lean = r.uniform(-0.5, 0.5); skew = r.uniform(-0.35, 0.35)
+        nf = 5 + int(6 * size)
+        if size > TALL: tall.append((a0 + lean * span * 0.5, h))
+        for f in range(nf):
+            hf = h * r.uniform(0.7, 1.15); df = r.uniform(-0.18, 0.18) * span
+            tw = r.uniform(-1, 1) * 0.12 * span; ph = r.uniform(0, 6.3)
+            cut = r.uniform(0.75, 1.0) if r.uniform() < 0.35 else 1.0
+            pts, val = [], []
+            for u in np.linspace(-0.3, 1.3, 160):
+                uu = min(max(u, 0), 1)
+                ang = a0 - span / 2 + span * uu + df * math.sin(math.pi * uu) + lean * span * math.sin(math.pi * uu) ** 2 \
+                      + tw * math.sin(3 * math.pi * uu + ph)
+                env = math.sin(math.pi * uu) ** 0.8 * (1 + skew * (uu - 0.5) * 2)
+                rad = RC + hf * env
+                if u < 0 or u > 1: rad = RC - abs(u - uu) * 0.6 * RC
+                rad = max(rad, 0.8 * RC)
+                pts.append(cpt(rad, ang))
+                b = (0.55 + 0.45 * math.sin(uu * 9 + ph) * math.sin(uu * 4.3 + 2 * ph)) * (1.0 if uu <= cut else 0.0)
+                b *= 1.0 + 0.5 * math.exp(-(uu / 0.12) ** 2) + 0.5 * math.exp(-((uu - 1) / 0.12) ** 2)
+                val.append(max(0.0, b))
+            Q = np.array(pts)
+            wpx = max(1, int(r.uniform(0.4, 0.8) * 4)) / 4 * P * SS
+            for j in range(len(Q) - 1):
+                v = (val[j] + val[j + 1]) / 2
+                if v <= 0.02: continue
+                p0 = tuple(np.round(Q[j] * 16).astype(int)); p1 = tuple(np.round(Q[j + 1] * 16).astype(int))
+                cv2.line(core, p0, p1, float(min(1.0, v)), max(1, int(round(wpx))), cv2.LINE_AA, 4)
+                cv2.line(glow, p0, p1, float(min(1.0, v)) * 0.6, int(round(3.0 * P * SS)), cv2.LINE_AA, 4)
+    core = cv2.resize(cv2.GaussianBlur(core, (0, 0), 0.5 * P * SS), (N, N), interpolation=cv2.INTER_AREA)
+    glow = cv2.resize(cv2.GaussianBlur(glow, (0, 0), 4.0 * P * SS), (N, N), interpolation=cv2.INTER_AREA)
+    return np.clip(core, 0, 1), np.clip(glow * 1.3, 0, 1), tall
+yy, xx = np.mgrid[0:N, 0:N] + 0.5
+rr = np.hypot(xx - N / 2, yy - N / 2) / (N / 2) * SPAN
+dd = np.clip(rr - RCR, 0, None) * MPX
+m1 = np.clip((dd - 13) / 11, 0, 1)[..., None]; m2 = np.clip((dd - 24) / 12, 0, 1)[..., None]
+def hmix(a, b, c): a, b, c = map(np.array, (a, b, c)); return (a * (1 - m1) + b * m1) * (1 - m2) + c * m2
+CORE_S, GLOW_S = (1.0, 0.96, 0.80), (1.0, 0.88, 0.48)
+CORE_F, GLOW_F = (1.0, 0.90, 0.62), (1.0, 0.42, 0.10)
+RED_G8 = (0.98, 0.34, 0.11)
+CC, GG = hmix(CORE_S, CORE_F, CORE_F), hmix(GLOW_S, GLOW_F, RED_G8)
+lua = ['-- Generated by tools/gen_sky_art2.py: the tall arcs on each of mm_arcs_1..3',
+       '-- (angle on the art in radians, height above the ring in map radii), for the eruptions.',
+       'AetherSkins_ARC_TALL = {']
+for k in range(3):
+    c, g, tall = arc_sheet(4, 100 + k)
+    write_add('mm_arcs_%d' % (k + 1), g[..., None] * 0.7 * GG + c[..., None] * 0.85 * CC)
+    lua.append('    { ' + ', '.join('{ %.4f, %.4f }' % (a % (2 * math.pi), h / MPX) for a, h in tall) + ' },')
+lua.append('}')
+open(ROOT + 'AetherSkins/AetherSkins_SkyData.lua', 'w', newline='\n').write('\n'.join(lua) + '\n')
+
+# ------------------------------------------------------------- the eruption (P10)
+CELL, FR, H0 = 256, 16, 28.0                     # 16 frames over 5 s; drawn for an arc 28 px tall
+UPX = CELL / (2 * 73.5)                          # texels per mock px: content within 52 px of (0, 48)
+def sm(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
+atlas = np.zeros((1024, 1024, 3), np.float32)
+for fi in range(FR):
+    q = fi / (FR - 1) * 0.98 + 0.01
+    S2 = 2; Z = CELL * S2
+    core = np.zeros((Z, Z), np.float32); glow = np.zeros_like(core)
+    grow = sm(q / 0.65); w0 = 2 * RC * math.radians(4.5)
+    neck = H0 * (0.3 + 0.35 * grow); Rb = w0 * (0.45 + 0.85 * grow)
+    lift = 22 * sm((q - 0.5) / 0.5); legs = 1 - sm((q - 0.5) / 0.3)
+    e = min(1, q * 5.0 / 0.4) * (1 - sm((q - 0.62) / 0.38))
+    rng_ = np.random.default_rng(66)
+    def to_px(x, y): return (Z / 2 + x * UPX * S2, Z / 2 - (y - 48) * UPX * S2)
+    for f in range(10):
+        off = rng_.uniform(-0.12, 0.12); sz = rng_.uniform(0.9, 1.08); w = rng_.uniform(0.5, 0.9); ph = rng_.uniform(0, 6.3)
+        pts, val = [], []
+        for u in np.linspace(0, 1, 200):
+            if u < 0.18: k = u / 0.18; x = -w0 / 2 * (1 - 0.35 * k); y = neck * k; leg = True
+            elif u > 0.82: k = (1 - u) / 0.18; x = w0 / 2 * (1 - 0.35 * k); y = neck * k; leg = True
+            else:
+                k = (u - 0.18) / 0.64; th = math.pi * (1.25 - 1.5 * k)
+                x = Rb * sz * math.cos(th); y = neck + Rb * 0.75 + Rb * sz * math.sin(th) + lift; leg = False
+            x += off * w0 + 0.8 * math.sin(7 * u * math.pi + ph) * grow
+            pts.append(to_px(x, y)); val.append(legs if leg else 1.0)
+        Q = np.array(pts)
+        for j in range(len(Q) - 1):
+            v = (val[j] + val[j + 1]) / 2 * e
+            if v < 0.02: continue
+            p0 = tuple(np.round(Q[j] * 16).astype(int)); p1 = tuple(np.round(Q[j + 1] * 16).astype(int))
+            cv2.line(core, p0, p1, float(v), max(1, int(round(w * UPX * S2))), cv2.LINE_AA, 4)
+            cv2.line(glow, p0, p1, float(v) * 0.7, int(round(3 * UPX * S2)), cv2.LINE_AA, 4)
+    core = cv2.resize(cv2.GaussianBlur(core, (0, 0), 0.35 * UPX * S2), (CELL, CELL), interpolation=cv2.INTER_AREA)
+    glow = cv2.resize(cv2.GaussianBlur(glow, (0, 0), 2.5 * UPX * S2), (CELL, CELL), interpolation=cv2.INTER_AREA)
+    rgb = np.clip(glow * 1.4, 0, 1)[..., None] * 0.8 * np.array(RED_G8) + np.clip(core, 0, 1)[..., None] * 0.95 * np.array(CORE_F)
+    cy, cx = divmod(fi, 4)
+    atlas[cy * CELL:(cy + 1) * CELL, cx * CELL:(cx + 1) * CELL] = rgb
+write_add('mm_erupt', atlas)
+
+# ------------------------------------------------------------- clouds
+def fbm(seed, w, h, octs):
+    r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32)
+    for sx, sy, amp in octs:
+        n = r.normal(0, 1, (h, w)).astype(np.float32)
+        n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), sx, sigmaY=sy)[h:2 * h, w:2 * w]
+        out += amp * n / (n.std() + 1e-6)
+    return (out - out.min()) / np.ptp(out)
+PUFF_O = ((18, 11, 1.0), (9, 6.5, 0.5), (4.5, 3.5, 0.22), (2.2, 2.0, 0.07), (36, 3.5, 0.42))
+LO, HI = 0.62, 0.78
+def shape(f, lo, hi, base, top):
+    return smooth(f, lo, hi) * (base + (1 - base) * smooth(f, hi, hi + 0.12))
+puff = fbm(11, 1024, 512, PUFF_O)
+write('mm_cloud_puff', shape(puff - 0.035, LO, HI, 0.8, 0))
+# the big ones: the same kind of field 5x larger (on a 2048 art: sizes x2.5),
+# with the small field's billows laid on (sizes x.4)
+big = fbm(12, 2048, 1024, tuple((sx * 2.5, sy * 2.5, a) for sx, sy, a in PUFF_O))
+fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 0.4), max(0.6, sy * 0.4), a) for sx, sy, a in PUFF_O))
+write('mm_cloud_big', shape(0.8 * big + 0.2 * fine + 0.02, LO, HI, 0.8, 0))
+def fbm_hd(seed, w, h):
+    r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
+    for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):
+        n = r.normal(0, 1, (h, w)).astype(np.float32)
+        n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), sx, sigmaY=sy)[h:2 * h, w:2 * w]
+        out += amp * n / (n.std() + 1e-6); amp *= 0.52
+    return (out - out.min()) / np.ptp(out)
+storm = fbm_hd(3, 1024, 512)
+write('mm_cloud_storm', shape(storm, 0.50, 0.66, 0.75, 0))
+# masks, +-1.6 radii
+M, MS = 512, 1.6
+yy, xx = np.mgrid[0:M, 0:M] + 0.5
+x = (xx - M / 2) / (M / 2) * MS; y = (M / 2 - yy) / (M / 2) * MS
+r = np.hypot(x, y); th = np.arctan2(y, x)
+out = np.clip((r - (1 - 0.5 / MPX)) / (1.5 / MPX), 0, 1)
+# not over the labels under the ring (the coordinates and zone pills), as in the mocks
+labels = smooth(-y, RCR + 0.02, RCR + 0.05) * (1 - smooth(np.abs(x), 0.43, 0.47))
+out = out * (1 - labels)
+write('mm_cloud_out', out)
+for k in range(4):
+    d = np.abs((th - k * math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
+    wgt = 1 - smooth(d, math.radians(35), math.radians(55))      # 1 within 35 deg, 0 past 55: overlaps sum to 1
+    write('mm_cloud_sec_%d' % (k + 1), wgt * out)
+
+print('ok')
