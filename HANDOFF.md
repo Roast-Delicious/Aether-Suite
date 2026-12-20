@@ -316,15 +316,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~08:25, Ledger 1.28.2, Skins 1.28.0 / Hub 1.57.0)
+## Where things stand (Dec 20 ~09:22, Ledger 1.28.3, Skins 1.28.0 / Hub 1.57.0)
 
-- FIX READY, NOT RELEASED (branch claude/summary-tip-delay, tests
-  154/154): user 08:59 (clip 08-58-45): "the tracker tooltip is fine but
+- RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
+  claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua
+  only -> /reload). Tests 154/154. User 08:59 (clip 08-58-45): "the tracker tooltip is fine but
   the summary tooltip at the bottom of it appears immediately" (the
   Elite/Dungeon/All counter under the tracker: it showed in the same
   frame the mouse touched it). AetherLedger_TrackerLook.lua: OnEnter
   waits TIP_DELAY .7 s (C_Timer, a token so leaving first cancels it);
-  OnLeave hides at once. Waiting for the go (then Ledger 1.28.3).
+  OnLeave hides at once.
 
 - RELEASED Dec 20 ~08:23 as Ledger 1.28.2 (user 08:21 "yes"; branch
   claude/reward-card-timing merged; installed, 4 files md5-checked; Lua
