@@ -353,7 +353,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   out_minimap_moon_backing.png: N1 deeper sky (a wider navy halo, BLEND),
   N2 moon mist (part of the moonlight BLENDed pale silver: night corona
   .22 + beams .20, a little ADD on top; my pick), N3 a thin shadow + the
-  mist. Waiting for a pick + go.
+  mist. USER 22:06: "no, we need a redesign. The glow doesn't really
+  look like anything :(" -> mock/minimap_moon_redesign.py ->
+  out_minimap_moon_redesign.png (+ mp4 on the gray frame): all painted
+  (BLEND) so they show on bright ground, ragged edges: M1 lunar halo (a
+  thin pale ring 24 px out, darker sky inside), M2 night sky (navy band,
+  ragged edge, ~85 twinkling stars; my pick), M3 crescent (lit toward
+  the moon button, shadow opposite), M4 moon mist (silver wisps drifting
+  round). Waiting.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
