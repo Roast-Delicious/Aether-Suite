@@ -362,7 +362,27 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   loops (sprite) lifts off a tall arc's top over 4.5 s, swelling 10 ->
   32 px per unit, rising ~58 px, blurring and fading, with threads
   hanging below that fade first (draining back); P8's less-red colors.
-  In game: one sprite (core + glow textures), moved/scaled/faded. Waiting.
+  In game: one sprite (core + glow textures), moved/scaled/faded.
+  USER 10:53: "P9 looks like it's shooting out sparkles. examine the
+  images again" (P9's strands switched on and off along their length, so
+  fading broke them into specks) -> 2nd arg "p10" ->
+  out_minimap_sun_arcs_p10.png: P10 the arc itself erupts: a keyhole
+  loop (legs foot -> neck, a round balloon on top) of 10 continuous
+  strands; the balloon swells (radius ~12 -> 35 px) over 65% of 5 s, then
+  the legs let go, it rises ~22 px and fades. Waiting.
+- PROPOSED Dec 20 ~11:00, NOT BUILT. RAIN CLOUDS. User 10:50 (clip
+  10-48-57, Wetlands, Skins 1.28.0): "rain clouds dont look good". In
+  game: soft gray blotches all over the face (a dirty lens): each cloud
+  layer is thresholded and faded on its own and added, so they break
+  into many small blobs; no shape, no lit tops or shadows. Then 10:51 the
+  user sent three photos of the moon behind clouds
+  (refs/rain_clouds_inspiration_1-3.png). mock/minimap_rain_clouds.py
+  (R3 base) -> out_minimap_rain_clouds.png: C1 cloud banks (stretched
+  fbm, lit tops, shadows on the map), C2 scud, C3 haze only; 2nd arg
+  "c4" -> out_minimap_rain_clouds_c4.png: C4 moonlit clouds (from the
+  photos): dark blue-gray banks (.09,.12,.20) drifting across the ring and
+  glow (alpha .88 outside, .42 over the map), the edges facing the ring's
+  light lit silver, brightest near the ring. Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,

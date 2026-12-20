@@ -19,7 +19,8 @@ src = open(R + 'mock/minimap_sun_r2b_len.py').read()
 P4_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p4'
 P5_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p5'
 P7_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p7'
-P8_ARG = len(sys.argv) > 2 and sys.argv[2] in ('p8', 'p9')
+P8_ARG = len(sys.argv) > 2 and sys.argv[2] in ('p8', 'p9', 'p10')
+P10_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p10'
 P9_ARG = len(sys.argv) > 2 and sys.argv[2] == 'p9'
 sys.argv = ['x', '/dev/null']
 exec(src.split("OPTS_L = [")[0])
@@ -151,7 +152,7 @@ def first_origin(te0):
         if o: return te0 + d, o
     return te0, None
 BREAKS, ORIG = [], {}
-for te0 in (1.8, 7.6):
+for te0 in ((1.0, 6.6) if (len(sys.argv) > 2 and sys.argv[2] == 'p10') else (1.8, 7.6)):
     te, o = first_origin(te0); BREAKS.append(te); ORIG[te] = o
 print('breakaways', [(round(te, 1), None if ORIG[te] is None else (round(math.degrees(ORIG[te][1]) % 360), round(ORIG[te][2]))) for te in BREAKS])
 # Dec 20 10:26 (user on P8: "the breakaway plasma looks more like a firebolt than what it is",
@@ -223,6 +224,61 @@ def eruption(t):
         glow += e * cv2.GaussianBlur(c1, (0, 0), 3 + 3 * q) * 1.6
         at = (x, y)
     return core * outm, glow * outm, at
+# Dec 20 10:53 (user: "P9 looks like it's shooting out sparkles. examine the images again"): P9's
+# strands switched on and off along their length, so as the tangle blurred and faded it broke into
+# specks. In GOES-West's eruption the prominence itself erupts: the arc's top balloons out into a
+# big loop of continuous, ropey strands, its legs anchored and stretching, then the loop lets go
+# and fades as it drifts out. P10: that, over 5 s, drawn as one arc.
+ERUPT2 = 5.0
+def eruption2(t):
+    # a keyhole loop in the arc's own frame: legs from the feet up to a narrow neck, then a round
+    # balloon on top that swells (radius x3), rises, lets go of the legs and drifts out, fading
+    core = np.zeros((S * 2, S * 2), np.float32); glow = np.zeros_like(core); at = None
+    for te in BREAKS:
+        tau = t - te; o = ORIG[te]
+        if o is None or not (0 <= tau <= ERUPT2): continue
+        _, ang0, rad0 = o
+        q = tau / ERUPT2
+        h0 = rad0 - RC
+        grow = smooth_(q / 0.65)
+        w0 = 2 * RC * math.radians(4.5)                   # the feet's spread (px)
+        neck = h0 * (0.3 + 0.35 * grow)                  # where the legs meet the balloon
+        Rb = w0 * (0.45 + 0.85 * grow)                   # the balloon's radius
+        lift = 22 * smooth_((q - 0.5) / 0.5)             # it rises off once it lets go
+        legs = 1 - smooth_((q - 0.5) / 0.3)
+        e = min(1, tau / 0.4) * (1 - smooth_((q - 0.62) / 0.38))
+        nx, ny = math.cos(ang0), -math.sin(ang0)         # outward, screen coords
+        tx, ty = math.sin(ang0), math.cos(ang0)          # along the ring
+        bx, by = CX + RC * nx, CY + RC * ny
+        rng_ = np.random.default_rng(int(te * 10))
+        for f in range(10):
+            off = rng_.uniform(-0.12, 0.12); sz = rng_.uniform(0.9, 1.08); w = rng_.uniform(0.5, 0.9); ph = rng_.uniform(0, 6.3)
+            pts, val = [], []
+            for u in np.linspace(0, 1, 160):
+                if u < 0.18:                               # left leg: foot -> neck
+                    k = u / 0.18; x = -w0 / 2 * (1 - 0.35 * k); y = neck * k; leg = True
+                elif u > 0.82:                             # right leg: neck -> foot
+                    k = (1 - u) / 0.18; x = w0 / 2 * (1 - 0.35 * k); y = neck * k; leg = True
+                else:                                      # the balloon, round from the left neck over the top
+                    k = (u - 0.18) / 0.64
+                    th = math.radians(-120 - 300 * k) if False else math.pi * (1.25 - 1.5 * k)
+                    cy_b = neck + Rb * 0.75
+                    x = Rb * sz * math.cos(th); y = cy_b + Rb * sz * math.sin(th) + lift; leg = False
+                x += off * w0 + 0.8 * math.sin(7 * u * math.pi + ph) * grow
+                pts.append((bx + x * tx + y * nx, by + x * ty + y * ny))
+                val.append(legs if leg else 1.0)
+            P = np.array(pts) * 2
+            for j in range(len(P) - 1):
+                v = (val[j] + val[j + 1]) / 2 * e
+                if v < 0.02: continue
+                cv2.line(core, tuple(P[j].astype(int)), tuple(P[j + 1].astype(int)), float(v), max(1, int(w * 2)), cv2.LINE_AA)
+                cv2.line(glow, tuple(P[j].astype(int)), tuple(P[j + 1].astype(int)), float(v) * 0.7, 6, cv2.LINE_AA)
+        at = (bx + (neck + Rb) * nx, by + (neck + Rb) * ny)
+    core = cv2.resize(cv2.GaussianBlur(core, (0, 0), 0.7), (S, S), interpolation=cv2.INTER_AREA)
+    glow = cv2.resize(cv2.GaussianBlur(glow, (0, 0), 5), (S, S), interpolation=cv2.INTER_AREA)
+    return np.clip(core, 0, 1) * outm, np.clip(glow * 1.4, 0, 1) * outm, at
+def smooth_(x):
+    x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
 def breakaway(t):
     core = np.zeros_like(rpx); glow = np.zeros_like(rpx); at = None
     for te in BREAKS:
@@ -248,12 +304,15 @@ def draw(t, mode):
     if mode == 'now': return frame_len(t, 0.5)
     light = light_with(t, h1) * vis
     img = plate + 255 * np.minimum(np.clip(light, 0, 1.2)[..., None] * SUN, 1.0)
-    if mode not in ('p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
-    if mode in ('p5', 'p7', 'p8', 'p9'):
+    if mode not in ('p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'): img = img + 255 * (np.clip(long_rays(t) * vis, 0, 1))[..., None] * SUN
+    if mode in ('p5', 'p7', 'p8', 'p9', 'p10'):
         c, g = arcs(t)
-        CC, GG = {'p7': (COL_P7_C, COL_P7_G), 'p8': (COL_P8_C, COL_P8_G), 'p9': (COL_P8_C, COL_P8_G)}.get(mode, (COL_P5_C, COL_P5_G))
+        CC, GG = {'p7': (COL_P7_C, COL_P7_G), 'p8': (COL_P8_C, COL_P8_G), 'p9': (COL_P8_C, COL_P8_G), 'p10': (COL_P8_C, COL_P8_G)}.get(mode, (COL_P5_C, COL_P5_G))
         img = img + 255 * (np.clip(g * 0.7 * vis, 0, 1))[..., None] * GG
         img = img + 255 * (np.clip(c * 0.85 * vis, 0, 1))[..., None] * CC
+        if mode == 'p10':
+            bc, bg, _ = eruption2(t)
+            img = img + 255 * (np.clip(bg * 0.8 * vis, 0, 1))[..., None] * RED_G8 + 255 * (np.clip(bc * 0.95 * vis, 0, 1))[..., None] * CORE_F
         if mode == 'p9':
             bc, bg, _ = eruption(t)
             img = img + 255 * (np.clip(bg * 0.9 * vis, 0, 1))[..., None] * RED_G8 + 255 * (np.clip(bc * 1.35 * vis, 0, 1))[..., None] * np.array([1.0, 0.72, 0.5])
@@ -279,6 +338,7 @@ P5 = P5_ARG
 if P5: OPTS_A = [('P3 Sunlight arcs', 'p3'), ('P5 Red tops (my pick)', 'p5'), ('P6 Big arcs red', 'p6')]
 if P8_ARG: P5 = True; OPTS_A = [('P7', 'p7'), ('P8 Less red + breakaways', 'p8')]
 if P9_ARG: OPTS_A = [('P8 (the firebolt)', 'p8'), ('P9 Eruptions', 'p9')]
+if P10_ARG: OPTS_A = [('P9 (sparkles)', 'p9'), ('P10 The arc erupts', 'p10')]
 if P7_ARG: P5 = True; OPTS_A = [('P5 Red tops', 'p5'), ('P7 Red tops, P6 shading', 'p7'), ('P6 Big arcs red', 'p6')]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 T = 380; W, H = T * 2 + 6, T * 2 + 6
@@ -294,13 +354,13 @@ for i in range(FPS * SECS):
         tl = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((10, 0, 390, 380))
         d = ImageDraw.Draw(tl); d.rectangle((0, 0, T, 27), fill=(8, 16, 34)); d.text((8, 3), name, font=font, fill=(255, 176, 0))
         canvas.paste(tl, ((kk * (T + 6), 0) if (P4 or P5) else ((kk % 2) * (T + 6), (kk // 2) * (T + 6))))
-        if P8_ARG and mode == ('p9' if P9_ARG else 'p8'):
-            _, _, at = (eruption(t) if P9_ARG else breakaway(t))
+        if P8_ARG and mode == ('p10' if P10_ARG else 'p9' if P9_ARG else 'p8'):
+            _, _, at = (eruption2(t) if P10_ARG else eruption(t) if P9_ARG else breakaway(t))
             if at is not None: ZC = at
             zx, zy = ZC
             x0 = int(min(max(zx - 95, 10), 390 - 190)); y0 = int(min(max(zy - 95, 0), 380 - 190))
             z = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((x0, y0, x0 + 190, y0 + 190)).resize((T, T), Image.BICUBIC)
-            dz = ImageDraw.Draw(z); dz.rectangle((0, 0, T, 27), fill=(8, 16, 34)); dz.text((8, 3), ('P9' if P9_ARG else 'P8') + ', 2x (follows the breakaways)', font=font, fill=(255, 176, 0))
+            dz = ImageDraw.Draw(z); dz.rectangle((0, 0, T, 27), fill=(8, 16, 34)); dz.text((8, 3), ('P10' if P10_ARG else 'P9' if P9_ARG else 'P8') + ', 2x (follows the eruptions)', font=font, fill=(255, 176, 0))
             canvas.paste(z, (2 * (T + 6), 0))
         if P4 and mode == 'p4':
             z = Image.fromarray(draw(t, mode).astype(np.uint8)).crop((200, 0, 390, 190)).resize((T, T), Image.BICUBIC)
