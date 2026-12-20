@@ -369,6 +369,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   are showing me. This does not look like the current or proposed
   state" - that mock was too faint and unlike the game; C1 vs C2 shows
   the even vs uneven edge instead. Waiting.
+  USER 21:31: "I like S2 but the heat should radiate from the center
+  out, not up". mock/minimap_sun_heat.py -> out_minimap_sun_heat.png:
+  outward = zoom: each heat layer's SetTexCoord window shrinks around the
+  center (scale 1 -> 1.6) while it fades in and out, three staggered
+  layers, new offset each cycle. H1 the same mm_heat noise swelling out;
+  H2 new ring-noise art (wavy rings, broken around) rippling out. Waiting.
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
