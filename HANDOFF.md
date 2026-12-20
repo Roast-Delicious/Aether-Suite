@@ -423,7 +423,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   in its mock (BANK_HD 1024x512 at span 1.1 both ways): what the user
   approved are rounder banks; build C7 to look like the approved mock
   (halve the horizontal stretch in the art rather than fixing the span).
-  Waiting.
+  USER 12:37: "fewer clouds, slightly larger in size" -> field shown
+  larger (span .9 -> .6), cut-off .58 -> .61. Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,
