@@ -375,6 +375,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   center (scale 1 -> 1.6) while it fades in and out, three staggered
   layers, new offset each cycle. H1 the same mm_heat noise swelling out;
   H2 new ring-noise art (wavy rings, broken around) rippling out. Waiting.
+  USER 21:41: "I like it. shorten the rays" (H1, my pick) ->
+  mock/minimap_sun_short.py -> out_minimap_sun_short.png: streamer
+  lengths x1, .75, .55 (my pick), .40. Waiting for a length.
+  USER 21:47: dusk T3 with the night 35% dimmer (nd .65). DUSK APPROVED:
+  T3 + night 35% dimmer, queued for the next build (no go yet).
 
 ## Earlier (Dec 18 ~07:35, Ledger 1.28.1)
 
