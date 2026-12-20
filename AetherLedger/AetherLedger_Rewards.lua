@@ -8,9 +8,12 @@
 -- AetherLedgerDB.rewardCard (nil = on), /ledger rewards, Hub > Quests & Mobs.
 -- Dec 2 15:19 (user): it opens after the mouse rests on a quest for 0.4 s, so
 -- swiping past the tracker doesn't open it; once open, it follows at once.
+-- Dec 20 (user): 0.7 s; the next quest after 0.3 s; gone as soon as the mouse
+-- is off the quest and the card (a moment to cross onto the card).
 -- Dec 1 06:21 (user, option B + key stats, mockup mock/reward_keystats.py):
---   * it stays open while you move onto it: it closes half a second after
---     the mouse is off both the quest and the card; hold Alt to keep it open
+--   * it stays open while you move onto it: it closes once the mouse is off
+--     both the quest and the card (Dec 20: at once, not after half a
+--     second); hold Alt to keep it open
 --   * point at a reward for its item tooltip (Shift: compare with yours;
 --     Ctrl-click: try it on; Shift-click: link it)
 --   * each item is judged against what you wear by your key stats and their
@@ -22,10 +25,17 @@
 local GOLD, BLUE, GRAY = { 1, 0.69, 0 }, { 0.3, 0.65, 1 }, { 0.63, 0.65, 0.7 }
 local W = 330
 local ICON, ROW = 28, 42
-local GRACE = 0.5           -- seconds the card waits after the mouse leaves
-local OPEN_DELAY = 0.4      -- seconds on a quest before the card opens (user, Dec 2 15:19:
-                            -- swiping past the tracker was enough to open it); moving to
-                            -- another quest while it's open switches at once
+-- Dec 20 07:28 (user, clip 07-26-59: "the tracker tooltip still shows up a
+-- bit too early, and it lingers too long. It should stay if the mouse hovers
+-- over the quest, or the user points to rewards. otherwise, it should
+-- disappear"): it opened after 0.4 s, switched at once to any quest the mouse
+-- crossed on its way out, and always waited half a second after the mouse left.
+local OPEN_DELAY = 0.7      -- seconds on a quest before the card opens (was 0.4; Dec 2: 0 -> 0.4)
+local SWITCH_DELAY = 0.3    -- just after a card was open: seconds on the next quest before it opens
+                            -- (was at once: sweeping down the tracker flashed each quest's card)
+local RECENT = 0.6          -- "just after": a card shown or closed this many seconds ago
+local HEAD_GRACE = 0.25     -- leaving the quest across the gap onto the card: time to reach it
+local GRACE = 0.1           -- off the card (or Alt let go): gone almost at once (was 0.5)
 local UP, DOWN, DIM = { 0.35, 0.86, 0.43 }, { 0.92, 0.35, 0.35 }, { 0.43, 0.45, 0.51 }
 
 local function On() return not AetherLedgerDB or AetherLedgerDB.rewardCard ~= false end
@@ -328,9 +338,25 @@ OnRowClick = function(b)
     if b.link and HandleModifiedItemClick then pcall(HandleModifiedItemClick, b.link) end
 end
 
+local closedAt
 local function Hide()
+    if card and card:IsShown() then closedAt = GetTime and GetTime() or 0 end
     if card then card:Hide() end
     currentId, currentBlock, hideAt = nil, nil, nil
+end
+-- the mouse left the quest: is it crossing the gap onto the card (left of the
+-- quest, level with the card)? Without the game's positions, assume so.
+local function HeadingToCard(block)
+    if not (card and GetCursorPosition and block.GetLeft and card.GetTop) then return true end
+    local ok, yes = pcall(function()
+        local x, y = GetCursorPosition()
+        local sc = (card.GetEffectiveScale and card:GetEffectiveScale()) or 1
+        x, y = x / sc, y / sc
+        local left, top, bottom = block:GetLeft(), card:GetTop(), card:GetBottom()
+        if not (left and top and bottom) then return true end
+        return x <= left + 2 and y <= top + 4 and y >= bottom - 4
+    end)
+    return (not ok) or yes
 end
 
 -- open while the mouse is on the quest or the card, or Alt is held
@@ -363,7 +389,8 @@ end
 -- the mouse came onto a quest: open after OPEN_DELAY if it's still there
 local waitFor, waitToken = nil, 0
 local function Hover(block)
-    if card and card:IsShown() then pcall(ShowFor, block); return end
+    local now = GetTime and GetTime() or 0
+    local recent = (card and card:IsShown()) or (closedAt and now - closedAt < RECENT)
     waitToken = waitToken + 1
     local token = waitToken
     waitFor = block
@@ -372,7 +399,7 @@ local function Hover(block)
         waitFor = nil
         if block.isHighlighted then pcall(ShowFor, block) end
     end
-    if C_Timer and C_Timer.After then C_Timer.After(OPEN_DELAY, Open) else Open() end
+    if C_Timer and C_Timer.After then C_Timer.After(recent and SWITCH_DELAY or OPEN_DELAY, Open) else Open() end
 end
 
 local hooked = setmetatable({}, { __mode = "k" })
@@ -383,7 +410,8 @@ local function Hook(block)
         if self.isHighlighted then Hover(self)
         elseif self == waitFor then waitFor = nil          -- swiped past: never opens
         elseif self == currentBlock and card and card:IsShown() then
-            hideAt = (GetTime and GetTime() or 0) + GRACE        -- wait: you may be moving onto the card
+            -- off the quest: gone at once, unless you're crossing onto the card
+            hideAt = (GetTime and GetTime() or 0) + (HeadingToCard(self) and HEAD_GRACE or 0)
         end
     end)
     if block.HookScript then block:HookScript("OnHide", function(self) if self == currentBlock then Hide() end end) end
