@@ -355,7 +355,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   a tall rising arc, drifts out ~42 px, stretches (3 -> 11 px long),
   fades in 2 s; in game once every 15-30 s somewhere (one moving texture
   pair, core + glow). The mock squeezes two into 12 s (picks arcs in
-  view). Waiting.
+  view). USER 10:26 on P8: "the breakaway plasma looks more like a firebolt
+  than what it is" (pointing at NOAA GOES-West's eruptive prominence,
+  Mar 30-31 2021, SUVI 304 A) -> 2nd arg "p9" ->
+  out_minimap_sun_arcs_p9.png: P9 eruptions: a loose tangle of filament
+  loops (sprite) lifts off a tall arc's top over 4.5 s, swelling 10 ->
+  32 px per unit, rising ~58 px, blurring and fading, with threads
+  hanging below that fade first (draining back); P8's less-red colors.
+  In game: one sprite (core + glow textures), moved/scaled/faded. Waiting.
 - PROPOSED Dec 20 ~10:35, NOT BUILT. User 10:24 (the "second thing"):
   "Thoughts on either recoloring the swords and shield or getting rid of
   it?" (the emblem over the minimap: flame swords + navy shield + smoke,
@@ -364,7 +371,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mock/minimap_emblem.py -> out_minimap_emblem.png (2x, Menethil shot):
   E0 gone (my pick; the mock's patch is an inpaint smudge, in game it'd
   be clean), E1 sunlit by day (swords and rim in sunlight, shield navy),
-  E2 moonlit by night (moon-white). Waiting.
+  E2 moonlit by night (moon-white). USER 10:26: "How about E2, but the
+  white would be the color of the sun?" -> 2nd arg "e3" ->
+  out_minimap_emblem_e3.png: E3 = E2's silver rim + navy shield, the
+  swords and smoke in sunlight (1, .88, .48). Waiting.
 
 - RELEASED Dec 20 ~09:22 as Ledger 1.28.3 (user 09:19 "yes"; branch
   claude/summary-tip-delay merged; installed, 4 files md5-checked; Lua

@@ -42,7 +42,11 @@ def recolor(c_lit, c_rim):
     return out
 SUN, SUNW = [1.0, 0.88, 0.48], [1.0, 0.95, 0.78]
 MOON, MOONW = [0.81, 0.86, 0.94], [0.95, 0.97, 1.0]
+# Dec 20 10:26 (user: "How about E2, but the white would be the color of the sun?"): E3 = E2's
+# silver rim and navy shield, the swords (and their smoke) in the sun's color
+E3 = len(sys.argv) > 2 and sys.argv[2] == 'e3'
 tiles = [('Now', fr), ('E0 Gone (my pick)', gone), ('E1 Sunlit by day', recolor(SUNW, SUN)), ('E2 Moonlit by night', recolor(MOONW, MOON))]
+if E3: tiles = [('Now', fr), ('E2 Moonlit by night', recolor(MOONW, MOON)), ('E3 E2 with sun-colored swords', recolor(SUN, MOON)), ('E1 Sunlit by day', recolor(SUNW, SUN))]
 font = ImageFont.truetype(R + 'AetherHub/Media/Fonts/FiraSans-Bold.ttf', 19)
 Z = 2
 outs = []
