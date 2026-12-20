@@ -161,6 +161,11 @@ Dec 19: 154/154 pass.
 
 Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
+- Dec 19 22:25, Claude -> Pilot: Skins 1.27.0 replaced the moon's whole
+  look (E1, an eclipse: dark starry sky + white corona, painted). The
+  night halo/glow/band/cool/beams are gone from the code, so anything
+  that read g.night, g.halo, g.band or g.cool1/2 must use g.moon now.
+
 - Dec 19 22:10, Claude -> Pilot: the user skipped your sun-ray mocks
   ("skip his mockup. didn't like it"). Released tonight instead: Skins
   1.26.0 / Hub 1.55.0 (sun streamers + outward heat, two-tone dusk,
@@ -305,7 +310,31 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 19 ~22:10, Skins 1.26.0 / Hub 1.55.0)
+## Where things stand (Dec 19 ~22:25, Skins 1.27.0 / Hub 1.56.0)
+
+- RELEASED Dec 19 ~22:25 as Skins 1.27.0 / Hub 1.56.0 (user 22:18 "Go";
+  branch claude/moon-eclipse merged; installed, 11 files md5-checked; NEW
+  ART -> full game restart). Tests 154/154.
+  THE MOON = E1 (user 22:18 "Love your pick!", from the user's
+  lunar-eclipse photo; mock/minimap_moon_eclipse.py; check of the built
+  art mock/minimap_moon_ingame.py). Painted (BLEND) so it shows on bright
+  ground (user 22:03: "moonglow disappears in front of some
+  backgrounds"). Layers in the glow frame, g.moon (each sized span/KG of
+  the glow): g.sky mm_moon_sky (+-1.5, near-black, .82, turns once in
+  150 s so its ragged edge moves), g.stars mm_moon_stars_1/2 (twinkle on
+  3.1 s / 4.3 s), g.corona mm_moon_corona (+-1.75, gray-white tail),
+  g.core mm_moon_core (white), g.shine mm_moon_add (ADD .18), g.rim
+  mm_ring_light (BLEND white .55, +-K). Widest at the upper left (150
+  deg), baked in the art. All from tools/gen_sky_art.py (moon section).
+  REMOVED: the night's navy halo, silver glow, band, cool shimmer and
+  the 1.26.0 soft beams (their art files are still in Media, unused);
+  NIGHT_DIM is gone (E1 has its own strengths, MOON_A); RING_LIGHT.night
+  stays .325 under the painted rim. Moon layers stay white at dusk and in
+  weather (not tinted); rain dims them by g.wxDim like the rest.
+  UNVERIFIED IN GAME: the sky backing over very bright ground (it's
+  meant to read as a dark sky); the stars' size at real scale.
+
+## Earlier (Dec 19 ~22:10, Skins 1.26.0 / Hub 1.55.0)
 
 - RELEASED Dec 19 ~22:05 as Skins 1.26.0 / Hub 1.55.0 (user 21:50 "Go
   for all changes"; branch claude/sky-weather merged; installed, 20
