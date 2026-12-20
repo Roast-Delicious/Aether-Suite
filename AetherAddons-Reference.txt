@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 20, 2026 (05:55)
+Last updated: December 20, 2026 (08:23)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -670,17 +670,17 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class & profession quests: on AetherHub's Quests & Mobs page, right
     under Your route, every class and profession quest you can pick up
     now, with its profession (in blue), giver, place and a Go button.
-  - Rewards: rest the mouse on a quest in the quest tracker (a moment,
-    so swiping past doesn't count) and a card opens beside it:
-    experience, money, the items you get or choose from (in their
-    quality color), and how far its chain goes ("Leads to 2 more
-    quests, up to level 23"). Only for quests in your log. In a fight
-    Ledger doesn't touch your quest log (the game would block it), so a
-    quest's card shows what it read last time, or "after the fight".
-    The card stays open while you move onto it (it closes half a second
-    after the mouse leaves both; hold Alt to keep it open). Point at a
-    reward for its tooltip: Shift compares it with yours, Ctrl-click
-    tries it on, Shift-click links it.
+  - Rewards: rest the mouse on a quest in the quest tracker (a moment, so
+    swiping past doesn't count) and a card opens beside it: experience,
+    money, the items you get or choose from (in their quality color), and
+    how far its chain goes ("Leads to 2 more quests, up to level 23").
+    Only for quests in your log. In a fight Ledger doesn't touch your
+    quest log (the game would block it), so a quest's card shows what it
+    read last time, or "after the fight". The card stays open while the
+    mouse is on the quest or on the card, and closes as soon as it's on
+    neither (hold Alt to keep it open). Point at a reward for its tooltip:
+    Shift compares it with yours, Ctrl-click tries it on, Shift-click
+    links it.
     Each item is compared with what you wear, by your key stats and how
     much each counts (AetherItemID, Bags & Items): "12% better", "71%
     worse", or "can't use" with the reason (like Mail). The best choice
