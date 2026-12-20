@@ -333,6 +333,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   weather (not tinted); rain dims them by g.wxDim like the rest.
   UNVERIFIED IN GAME: the sky backing over very bright ground (it's
   meant to read as a dark sky); the stars' size at real scale.
+  IN GAME Dec 19 22:26 (clip 22-26-45, Darnassus, night; user 22:30
+  "just wanted you to see it :)"): the white corona shows over bright
+  purple and blue ground. Measured: the sky backing darkens ~35% just
+  outside the ring and is gone by ~40 px; the bright side reads only
+  slightly wider. Offered a deeper, wider sky if wanted (not asked).
+  The black map at Craftsmen's Terrace is the game's indoor minimap
+  (icons spread as it zooms), not Aether.
 
 ## Earlier (Dec 19 ~22:10, Skins 1.26.0 / Hub 1.55.0)
 
