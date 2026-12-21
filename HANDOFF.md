@@ -325,6 +325,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~14:05, Frames 1.24.0, Hub 1.59.0, Skins 1.29.10, Pack 1.12.6)
 
+- DESIGN IN PROGRESS (Dec 21 14:15-15:01, nothing built): user 14:15 "I
+  really don't like the water", "widen the ring just a bit". Ring goes to
+  0.80R (9.4 px on the player crest, from 7). Water PICKED 15:01: "For
+  water, let's go with A" = the user's own "Deep ocean water ring" GIF
+  (uploads 8f08389a, 180 px, 48 frames, top-down; hole r 28.5, rim
+  50x47 at 89.5,90.5) mapped onto the ring as is, seamless by
+  cross-fading 10 frames (mock/threat_water4.py opt A). Flames: user
+  15:00 sent a flame ring image (uploads faf5a484, centre 522,532.5,
+  bright 225..385) and asked for mockups: mock/threat_flame_video.py
+  (shipped vs A inside / B tips spill / C big billow / D red spill,
+  actual size on the 14:56 clip). Waiting for the flame pick and a go.
+  The two reference files are kept in mock/ref/ (deep_ocean_ring.gif,
+  flame_ring.png); the mocks read them from uploads/.
 - NEXT (user 13:57, asked for after the restart): "that water ripple effect
   looks more like electricity than water. go with it for now but after
   restart come up with some other high res options". The water art
