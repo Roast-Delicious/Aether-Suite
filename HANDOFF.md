@@ -323,10 +323,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~10:00, Coords 1.9.8, Skins 1.29.8 / Hub 1.58.8)
+## Where things stand (Dec 21 ~10:20, Skins 1.29.9 / Hub 1.58.9, Frames 1.23.4)
 
-- READY, NOT SHIPPED (waiting for the go): branch claude/texcoord-wrap ->
-  Skins 1.29.9 / Hub 1.58.9 / Frames 1.23.4 (Lua only, /reload). BUG (user
+- SHIPPED Dec 21 ~10:20 as Skins 1.29.9 / Hub 1.58.9 / Frames 1.23.4 (user
+  10:17 "yes"; Lua only, /reload). From claude/texcoord-wrap (merged; stale). BUG (user
   10:13, Arathi, rain): "Texture:SetTexCoord(): TexCoord out of range",
   count 8819, AetherSkins.lua:731 (rain mist, u = now/12 = 15306: GetTime()
   is the PC's uptime, ~2 days). Old code (Dec 19), not today's release.
@@ -7353,3 +7353,4 @@ changes).
 - Ledger 1.28.1 (Dec 18 ~07:35, Claude, user "go"): turn-in directions fall back to our data's turn-in spot when the game gives none (Menethil: Excavation Team, Ormer's Revenge, Reclaiming Goods). 154/154. Installed.
 - Frames 1.23.3 (Dec 21 ~08:55, Claude, user "yes"): 3D portraits stay inside the face circle: model, glow and backing in BACKGROUND strata under the LOW rim (a model ignores frame levels in its strata; spilling since 1.18.3 shrank the hole). frames_portrait_clip_test.py. 155/155. Installed. Unverified in game.
 - Skins 1.29.8, Hub 1.58.8, Coords 1.9.8 (Dec 21 ~10:00, Claude, user "yes @ 24. go ahead with all changes"): plasma arcs + eruptions removed; zone shields/axes on their own land (ZoneSpot, SPOT_FIX Felwood/Darkshore); runed iron axes (128 px) at 24. 156/156. Installed; arc files deleted from the user's disk.
+- Skins 1.29.9, Hub 1.58.9, Frames 1.23.4 (Dec 21 ~10:20, Claude, user "yes"): clock-driven texture scrolling wrapped into 0..1 (rain mist SetTexCoord out of range after ~2 days of PC uptime; clouds, window mist, cast smoke too). 156/156. Installed.
