@@ -294,6 +294,10 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- go of its legs, rises and fades (mm_erupt, 16 frames over ERUPT_LEN s,
 -- cross-faded; the arcs' positions in AetherSkins_SkyData.lua).
 local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 6, 0.10
+-- Dec 20 20:01 (user: "way too many active arcs ... no more than two active ones
+-- at a time"): two sheets of one arc each, half a beat apart, so one fades as the
+-- other comes: one or two arcs show, never more (was 3 sheets of 4).
+local ARC_SHEETS = 2
 local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 15, 30 }, 16
 local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
 local RING_LINE = 409.5 / 399.3
@@ -387,7 +391,7 @@ function AetherSkins_MakeGlow(r)
         t:ClearAllPoints(); t:SetPoint("CENTER", g, "CENTER")
         return t
     end
-    for i = 1, 3 do g.arcs[i] = Arc("mm_arcs_" .. i, 3) end
+    for i = 1, ARC_SHEETS do g.arcs[i] = Arc("mm_arcs_" .. i, 3) end
     for i = 1, 2 do g.erupt[i] = Arc("mm_erupt", 4); g.erupt[i]:Hide() end
     if g.CreateMaskTexture then
         pcall(function()
@@ -435,7 +439,7 @@ end
 -- the sun's arcs: three sheets rising out of the ring, staggered; a sheet's
 -- angle in cycle cyc
 local function ArcTurn(i, cyc) return ((cyc * 3 + i) * 2.39996) % (2 * math.pi) end
-local function ArcPhase(t, i) local u = t / ARC_BEAT + (i - 1) / 3; local c = math.floor(u); return c, u - c end
+local function ArcPhase(t, i) local u = t / ARC_BEAT + (i - 1) / ARC_SHEETS; local c = math.floor(u); return c, u - c end
 -- 8-number tex coords: the square of half-size h round (uc, vc), turned th
 -- (counterclockwise on screen)
 local function TurnedCoords(t, uc, vc, h, th)
@@ -448,7 +452,7 @@ AetherSkins_TurnedCoords = TurnedCoords
 -- pick a tall arc on a sheet that is rising now (its middle third)
 function AetherSkins_EruptSpot(t)
     local best
-    for i = 1, 3 do
+    for i = 1, ARC_SHEETS do
         local cyc, p = ArcPhase(t, i)
         if p > 0.2 and p < 0.6 then
             local e = math.sin(math.pi * p) ^ 1.1

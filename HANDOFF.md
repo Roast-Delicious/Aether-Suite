@@ -321,6 +321,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~20:00, Ledger 1.28.3, Skins 1.29.4 / Hub 1.58.3)
 
+- PREPARED Dec 20 ~20:10 on branch claude/arcs-two (from main), NOT BUILT.
+  User 20:01 (dusk clip, the fix working): "there are way too many active
+  arcs ... no more than two active ones at a time". So ARC_SHEETS = 2 (was
+  3 sheets of 4 arcs), one tall arc each (gen_sky_art2.py, seeds 300/310
+  searched for a tall arc), half a beat apart (ArcPhase stagger 1/ARC_SHEETS):
+  one or two show, never more. Motion, ARC_BEAT 6 and eruptions unchanged.
+  mm_arcs_3 removed (repo now; the user's disk on install). Test: never
+  more than two at once. Clip /home/claude/work/arcs_two.py (background:
+  refs/minimap_dusk_src.png with the old emblem painted out, no sun art
+  baked in). Ships as Skins 1.29.5 / Hub 1.58.4, full restart (art).
+
 - SHIPPED Dec 20 ~20:00 as Skins 1.29.4 (user 19:57 "go"; Lua only, /reload).
   From branch claude/dusk-fix-only. BUG (user 19:32-19:53, in game: thick fiery ring + faint halo,
   "/reload doesn't fix it", "the sun is wild"): this realm's dusk starts

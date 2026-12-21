@@ -339,8 +339,8 @@ L.execute('AetherSkins_GlowState(true)')
 expect("day: no moon", L.eval(G + '.sky.shown') or L.eval(G + '.corona.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
 # Dec 20 (P3 arcs, P7 shading, P8 colors, P10 eruptions): three arc sheets, the heat as before
-expect("arcs made: 3 sheets, 2 eruption layers, 6 heat layers", (L.eval('#' + G + '.arcs'), L.eval(G + '.arcs[1].texture').split('\\')[-1], L.eval('#' + G + '.erupt'), L.eval('#' + G + '.heatZ')),
-       (3, "mm_arcs_1", 2, 6))
+expect("arcs made: 2 sheets (one arc each), 2 eruption layers, 6 heat layers", (L.eval('#' + G + '.arcs'), L.eval(G + '.arcs[1].texture').split('\\')[-1], L.eval('#' + G + '.erupt'), L.eval('#' + G + '.heatZ')),
+       (2, "mm_arcs_1", 2, 6))
 expect("arcs and eruptions seen only outside the ring", (L.eval('#' + G + '.arcs[2].masks'), L.eval('#' + G + '.erupt[1].masks')), (1, 1))
 expect("arcs added, white (colored in the art)", (L.eval(G + '.arcs[1].blend'), [round(v, 2) for v in list(L.eval(G + '.arcs[1].vc').values())[:3]]), ("ADD", [1, 1, 1]))
 L.execute('AetherSkins_GlowState(false)')
@@ -350,12 +350,17 @@ W = L.eval(G + '.w')
 L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
 expect("day: arcs shown", L.eval(G + '.arcs[1].shown'), True)
 def st(i): return (L.eval(G + '.arcs[%d].w' % i) / W, L.eval(G + '.arcs[%d].alpha' % i), L.eval(G + '.arcs[%d].rot' % i))
-a = [st(i) for i in (1, 2, 3)]
-expect("day: sheets sized 1.5 of 2.2 up to 1.10 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.10 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 3))
+a = [st(i) for i in (1, 2)]
+expect("day: sheets sized 1.5 of 2.2 up to 1.10 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.10 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 2))
 w1, r1 = st(1)[0], st(1)[2]
 L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
 expect("day: a sheet rises as time goes on", st(1)[0] > w1 or st(1)[2] != r1, True)
 L.execute(G + '.scripts.OnUpdate(' + G + ', 6.0)')
+shown_max = 0
+for _ in range(60):
+    L.execute(G + '.scripts.OnUpdate(' + G + ', 0.1)')
+    shown_max = max(shown_max, sum(1 for i in (1, 2) if L.eval(G + '.arcs[%d].alpha' % i) > 0.05))
+expect("never more than two arcs at once (two sheets, half a beat apart)", shown_max <= 2 and L.eval('#' + G + '.arcs') == 2, True)
 expect("day: a new cycle turns the sheet a new way", round(st(1)[2], 4) != round(r1, 4), True)
 # eruptions: rare (15-30 s apart, the first ~6 s in), on a tall arc of a rising sheet
 L.execute(G + '.eruption = nil; ' + G + '.eruptNext = ' + G + '.t')
