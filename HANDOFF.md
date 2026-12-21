@@ -321,6 +321,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~20:15, Ledger 1.28.3, Skins 1.29.5 / Hub 1.58.4)
 
+- PREPARED Dec 21 ~02:45 on branch claude/cloud-release (from main), NOT
+  BUILT. User 02:19 (night, snow, Dun Morogh; three dark clouds stacked
+  coming out from behind the map): "clouds should move a bit faster.
+  'release' should be more varied with a stack of three clouds being very
+  rare". So: CLOUD_CROSS 120 -> 80 s; the big-cloud art keeps its clouds
+  but thin_stacks() drops one that would be the third in a column (within
+  170 texels across, 420 up/down, wrapping), keeping 1 in 12 such thirds
+  (kept 10 of 13 real clouds); fair decks wander up/down (wv/wt/wp: big
+  .12 periods over 263 s, puffs .08 over 197 s). Clip
+  /home/claude/work/release_cmp.py. Ships as Skins 1.29.6 / Hub 1.58.5,
+  full restart (art).
+
 - SHIPPED Dec 20 ~20:15 as Skins 1.29.5 / Hub 1.58.4 (full restart: art).
   From branch claude/arcs-two.
   User 20:01 (dusk clip, the fix working): "there are way too many active

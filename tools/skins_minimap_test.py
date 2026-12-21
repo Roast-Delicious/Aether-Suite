@@ -417,8 +417,11 @@ expect("day colors when it's day", [round(pa[2][i], 2) for i in (1, 2, 3)] in ([
 sa, sb = 'AetherSkinsClouds.slots.a', 'AetherSkinsClouds.slots.b'
 u1a, u1b = L.eval(sa + '.shade.tc[1]'), L.eval(sb + '.shade.tc[1]')
 L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
-# the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .36 x 2/3.2, half that in 60 s (2 minutes a map width)
-expect("both drift across the map in two minutes, together on screen", (round(L.eval(sa + '.shade.tc[1]') - u1a, 4), round(L.eval(sb + '.shade.tc[1]') - u1b, 4)), (round(0.6 * 2 / 3.2 / 2, 4), round(0.36 * 2 / 3.2 / 2, 4)))
+# the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .36 x 2/3.2, x 60/80 in 60 s (80 s a map width)
+expect("both drift across the map in 80 s, together on screen", (round(L.eval(sa + '.shade.tc[1]') - u1a, 4), round(L.eval(sb + '.shade.tc[1]') - u1b, 4)), (round(0.6 * 2 / 3.2 * 60 / 80, 4), round(0.36 * 2 / 3.2 * 60 / 80, 4)))
+v1 = L.eval(sb + '.shade.tc[3]')
+L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
+expect("the big clouds wander up/down slowly (new heights as they come out)", abs(L.eval(sb + '.shade.tc[3]') - v1) > 0.01, True)
 L.execute('AetherSkins_Clouds("sand")')
 expect("sandstorm: no clouds", L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsClouds:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()'), 0)
 L.execute('AetherSkins_MinimapGlow(false); AetherSkins_Clouds(nil)')

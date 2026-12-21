@@ -220,8 +220,35 @@ bake('mm_cloud_puff', puff - 0.035, 0.74, 0.86, 0.8, 6.5, min_area=1500, erode=(
 # 2048 / (3.2 / .36) = 230, so sizes x 5 x 230/192 = x6, billows x1.2
 big = fbm(12, 2048, 1024, tuple((sx * 6.0, sy * 6.0, a) for sx, sy, a in PUFF_O))
 fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 1.2), max(0.6, sy * 1.2), a) for sx, sy, a in PUFF_O + ((1.1, 1.0, 0.05),)))
+# Dec 21 02:19 (user, at night in Dun Morogh: "'release' should be more varied
+# with a stack of three clouds being very rare"): the clouds came out from
+# behind the map in stacks (the noise put two or three in one column). Now a
+# cloud that would be the third in a column (within what shows at once, about
+# 420 texels up and down) is dropped, but for about 1 in 12; the clouds keep
+# their shapes. In game the layer also wanders up and down.
+def thin_stacks(f, lo, seed, reach_x=170, reach_y=420, triple=0.08, min_area=3000):
+    # the field's clouds (above the cut-off), each kept unless it would be the
+    # third in a column (within reach_x across and reach_y up/down, as the art
+    # wraps); a third is kept only now and then (triple)
+    h, w = f.shape
+    big3 = np.tile((f > lo).astype(np.uint8), (3, 3))
+    n, lab, st, cen = cv2.connectedComponentsWithStats(big3, connectivity=8)
+    lab = lab[h:2 * h, w:2 * w]
+    ids = [i for i in np.unique(lab) if i != 0 and st[i][cv2.CC_STAT_AREA] >= min_area]   # real clouds; specks go anyway
+    r = np.random.default_rng(seed); r.shuffle(ids)
+    kept = []; keep_ids = []
+    for i in ids:
+        x, y = cen[i][0] % w, cen[i][1] % h
+        near = sum(1 for (px, py) in kept if min(abs(px - x), w - abs(px - x)) < reach_x and min(abs(py - y), h - abs(py - y)) < reach_y)
+        if near < 2 or r.uniform() < triple:
+            kept.append((x, y)); keep_ids.append(i)
+    keep = np.isin(lab, keep_ids).astype(np.float32)
+    keep = cv2.GaussianBlur(cv2.dilate(keep, np.ones((9, 9), np.uint8)), (0, 0), 3)
+    print('big clouds kept %d of %d' % (len(keep_ids), len(ids)))
+    return f * (0.5 + 0.5 * np.clip(keep, 0, 1))      # a dropped cloud's field falls well under the cut-off
+fb = thin_stacks(0.8 * big + 0.2 * fine + 0.02, 0.675, 41)
 # (their field changes slowly, so a tighter edge and a stronger light gain to match the puffs)
-bake('mm_cloud_big', 0.8 * big + 0.2 * fine + 0.02, 0.675, 0.735, 0.8, 7.8, 16, min_area=3000, erode=(0.035, 0.03, 32))
+bake('mm_cloud_big', fb, 0.675, 0.735, 0.8, 7.8, 16, min_area=3000, erode=(0.035, 0.03, 32))
 def fbm_hd(seed, w, h):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
     for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):

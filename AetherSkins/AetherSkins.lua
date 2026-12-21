@@ -996,11 +996,15 @@ local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
 -- The spans were set for a +-1.6 layer: CLOUD_K keeps the clouds' size on screen.
 local CLOUD_K = CLOUD_SPAN / 1.6
 -- fair-weather clouds cross the map in CLOUD_CROSS s (Dec 20 15:14 "slower": was 60)
-local CLOUD_CROSS = 120
+-- (Dec 21 02:19 "clouds should move a bit faster": 120 -> 80 s a map width.)
+local CLOUD_CROSS = 80
+-- ... "'release' should be more varied": the fair-weather layers also wander
+-- slowly up and down (wv: how far, in art periods; wt: one swing, s; wp: where
+-- in it they start), so clouds come out from behind the map at new heights.
 local DECKS = {
-    puff = { file = "mm_cloud_puff", su = 0.6 * CLOUD_K, sv = 1.2 * CLOUD_K, sp = 0.6 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.4 },
+    puff = { file = "mm_cloud_puff", su = 0.6 * CLOUD_K, sv = 1.2 * CLOUD_K, sp = 0.6 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.4, wv = 0.08, wt = 197, wp = 1.3 },
     -- (Dec 20: .36 x .72, was .12 x .24: three times the detail on screen)
-    big = { file = "mm_cloud_big", su = 0.36 * CLOUD_K, sv = 0.72 * CLOUD_K, sp = 0.36 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.71, u0 = 0.37 },
+    big = { file = "mm_cloud_big", su = 0.36 * CLOUD_K, sv = 0.72 * CLOUD_K, sp = 0.36 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.71, u0 = 0.37, wv = 0.12, wt = 263, wp = 0 },
     storm = { file = "mm_cloud_storm", su = 1.1 * CLOUD_K, sv = 1.1 * CLOUD_K, sp = 1 / 16, v0 = 0.3 },
 }
 AetherSkins_CLOUD_DECKS, AetherSkins_CLOUD_PAL = DECKS, CLOUD_PAL
@@ -1098,7 +1102,7 @@ function AetherSkins_CloudsUpdate(c, t)
     for _, slot in pairs(c.slots) do
         local d = slot.deck
         if d then
-            local u0, v0 = (d.u0 or 0) + t * d.sp, d.v0
+            local u0, v0 = (d.u0 or 0) + t * d.sp, d.v0 + (d.wv or 0) * math.sin(2 * math.pi * t / (d.wt or 1) + (d.wp or 0))
             for _, set in ipairs({ slot, slot.fray }) do
                 set.shade:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
                 set.shade:SetVertexColor(sh[1], sh[2], sh[3], 1); set.shade:SetAlpha(A)
