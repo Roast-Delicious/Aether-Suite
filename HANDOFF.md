@@ -319,10 +319,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~20:15, Ledger 1.28.3, Skins 1.29.5 / Hub 1.58.4)
+## Where things stand (Dec 21 ~02:45, Ledger 1.28.3, Skins 1.29.6 / Hub 1.58.5)
 
-- PREPARED Dec 21 ~02:45 on branch claude/cloud-release (from main), NOT
-  BUILT. User 02:19 (night, snow, Dun Morogh; three dark clouds stacked
+- SHIPPED Dec 21 ~02:45 as Skins 1.29.6 / Hub 1.58.5 (user 02:37 "looks good.
+  go ahea"; full restart: art). From branch claude/cloud-release. User 02:19 (night, snow, Dun Morogh; three dark clouds stacked
   coming out from behind the map): "clouds should move a bit faster.
   'release' should be more varied with a stack of three clouds being very
   rare". So: CLOUD_CROSS 120 -> 80 s; the big-cloud art keeps its clouds
