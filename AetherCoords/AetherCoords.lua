@@ -836,6 +836,62 @@ local function IsContinent(mapID)
     local continent = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
     return info and info.mapType == continent
 end
+-- Where a zone's shield and axe go on a continent map: the middle of the
+-- zone's map area, unless that lands on another zone (Darkshore, a thin coast,
+-- had its middle in Felwood; user Dec 21 08:48 "Axes are misaligned"). Then the
+-- spot of the zone's own land nearest the middle of that land, found once on a
+-- grid and kept.
+local zoneSpots = {}
+local SPOT_GRID = 15
+-- Placed by hand where the game's own map data is wrong or the zone is too
+-- thin for the shield and the axe side by side: [continent][zone] = { x, y,
+-- axe dx, axe dy }. Read off the user's screenshot (Dec 21 09:00, Kalimdor):
+-- Felwood's middle is drawn as Mount Hyjal (Forever's Hyjal; the game still
+-- calls that spot Felwood, so the check below can't see it), and Darkshore is
+-- a thin coast, so its axe goes under its shield instead of beside it.
+local SPOT_FIX = {
+    [1414] = { [1448] = { 0.4815, 0.3211 }, [1439] = { 0.4599, 0.3103, 0, -28 } },
+}
+AetherCoords_SpotFix = SPOT_FIX          -- for tests
+local function InZone(mapID, x, y, zoneID)
+    if not C_Map.GetMapInfoAtPosition then return true end
+    local ok, info = pcall(C_Map.GetMapInfoAtPosition, mapID, x, y)
+    if not ok or not info then return false end
+    return info.mapID == zoneID or info.parentMapID == zoneID
+end
+local function ZoneSpot(zoneID, mapID)
+    local key = mapID .. ":" .. zoneID
+    local fix = SPOT_FIX[mapID] and SPOT_FIX[mapID][zoneID]
+    if fix then return fix[1], fix[2] end
+    local c = zoneSpots[key]
+    if c then return c[1], c[2] end
+    local x, y = OnMap({ map = zoneID, x = 0.5, y = 0.5 }, mapID)
+    if not x or not C_Map.GetMapInfoAtPosition or InZone(mapID, x, y, zoneID) then
+        if x then zoneSpots[key] = { x, y } end
+        return x, y
+    end
+    local pts, sx, sy = {}, 0, 0
+    for i = 0, SPOT_GRID - 1 do
+        for j = 0, SPOT_GRID - 1 do
+            local px, py = OnMap({ map = zoneID, x = (i + 0.5) / SPOT_GRID, y = (j + 0.5) / SPOT_GRID }, mapID)
+            if px and InZone(mapID, px, py, zoneID) then
+                pts[#pts + 1] = { px, py }; sx, sy = sx + px, sy + py
+            end
+        end
+    end
+    if #pts > 0 then
+        local mx, my = sx / #pts, sy / #pts
+        local best, bd
+        for _, q in ipairs(pts) do
+            local d = (q[1] - mx) ^ 2 + (q[2] - my) ^ 2
+            if not bd or d < bd then best, bd = q, d end
+        end
+        x, y = best[1], best[2]
+    end
+    zoneSpots[key] = { x, y }
+    return x, y
+end
+AetherCoords_ZoneSpot = ZoneSpot         -- for tests
 local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
     local used, shielded = 0, {}
     local api = AetherLedger_API
@@ -843,7 +899,7 @@ local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
         badgesReadAt = GetTime and GetTime() or 0
         for _, z in ipairs(api.JournalZones()) do
             if #z.ready + #z.open + #(z.avail or {}) > 0 then
-                local x, y = OnMap({ map = z.map, x = 0.5, y = 0.5 }, mapID)
+                local x, y = ZoneSpot(z.map, mapID)
                 if x then
                     used = used + 1
                     local pin = zoneBadges[used] or MakeBadge(canvas)
@@ -884,7 +940,9 @@ local ZONE_LEVELS = {
     [1451] = { 55, 59 }, [1452] = { 55, 60 }, [1450] = { 55, 60 }, [2482] = { 55, 60 }, -- Kalimdor
     [2521] = { 3, 12 },                                                                  -- Zephras Isle
 }
-local AXE_SIZE = 20
+-- Dec 21 (user 09:42 "yes @ 24"): the runed iron axes (F, mock/zone_axes5.py,
+-- tools/gen_zone_axes.py), 128 px art shown at 24 (was 20, flat A2 of Dec 7).
+local AXE_SIZE = 24
 local AXE_COLOR = { gray = { 0.59, 0.59, 0.63 }, green = { 0.14, 0.66, 0.28 }, gold = WP_GOLD, red = { 0.9, 0.25, 0.25 } }
 -- Dec 8 (user: new players won't guess what the colors mean): the hover
 -- says what this axe's color means. Off: AetherHubDB.markTips = false.
@@ -923,7 +981,7 @@ local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
     if db.zoneLevels ~= false and IsContinent(mapID) then
         local me = UnitLevel and UnitLevel("player") or 1
         for zoneID, r in pairs(ZONE_LEVELS) do
-            local x, y = OnMap({ map = zoneID, x = 0.5, y = 0.5 }, mapID)
+            local x, y = ZoneSpot(zoneID, mapID)
             if x then
                 used = used + 1
                 local pin = zoneAxes[used] or MakeAxe(canvas)
@@ -937,7 +995,10 @@ local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
                 pin:ClearAllPoints()
                 -- beside the zone's quest shield (lower right of it), else on the zone's middle
                 local dx, dy = 0, 0
-                if shielded and shielded[zoneID] then dx, dy = 22, -8 end
+                if shielded and shielded[zoneID] then
+                    local fix = SPOT_FIX[mapID] and SPOT_FIX[mapID][zoneID]
+                    if fix and fix[3] then dx, dy = fix[3], fix[4] else dx, dy = 24, -8 end
+                end
                 pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale + dx, -y * h / pinScale + dy)
                 pin:Show()
             end
