@@ -319,7 +319,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~07:40, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.7)
+## Where things stand (Dec 21 ~08:55, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.7)
+
+- READY, NOT SHIPPED (waiting for the go): branch claude/portrait-clip,
+  Frames 1.23.3 when released (Lua only, /reload). User 08:28: "character
+  models are no longer contained to the circle in the unit frames" (ears,
+  a pet's wing, shoulders over the dark rim). Their /run: frame LOW 4,
+  model 3, glow 2, rim shown, so levels were as built; a model ignores
+  levels in its strata, so the rim never covered it. Since 1.18.3 (Dec 15)
+  the hole is smaller than the model's square, so it spilled. Fix: backing,
+  glow and model in BACKGROUND strata (PORTRAIT_STRATA), re-set on each
+  model load. Test: frames_portrait_clip_test.py. 155/155. Check in game:
+  nothing else in BACKGROUND covers the face; party frames too.
 
 - SHIPPED Dec 21 ~07:40 as Hub 1.58.7 (user 07:36 "yes"; full restart: art).
   From branch claude/cloud-seam. User 05:40:

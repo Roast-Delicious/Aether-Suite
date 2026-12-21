@@ -100,6 +100,9 @@ was done well too.
 - Check a new file's name is free before writing it (Dec 14: a new
   tools/ledger_dungeon_test.py overwrote the existing Ledger 1.20.1 test;
   caught by git status, restored, the new one is ledger_dungeon_maps_test.py).
+- A PlayerModel draws over every texture in its own strata, whatever the
+  frame levels; to cover part of one, the cover must be in a higher strata
+  (Dec 21: the portrait rim, Frames 1.18.3 to 1.23.2).
 - In Lua tests, mock frames answer any missing field with a function, so
   "if not block.x" never fires; use plain tables for blocks and buttons,
   and rawget in code that checks its own fields (Dec 13, solo tag).

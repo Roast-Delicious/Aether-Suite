@@ -333,6 +333,18 @@ end
 -- spec: unit, mirror, S (ring size), capW (capsule length from the ring's
 -- center), padTop, nameH, bars = { { kind, h, gap, text } }, padBottom,
 -- textInset (text start from the ring's center), padRight.
+-- The 3D portrait's frames (dark backing, glow, model) sit one strata BELOW
+-- the unit frame. A model ignores frame levels inside its strata and draws
+-- over every texture there, so in LOW the rim couldn't cover it and the model
+-- spilled past the face circle (ears, wings, shoulders; user Dec 21 08:28,
+-- since the hole shrank in 1.18.3). From BACKGROUND the rim, rings and badges
+-- (LOW) draw over it; windows (MEDIUM) still cover all of it.
+local PORTRAIT_STRATA = "BACKGROUND"
+local function PortraitStrata(f)
+    for _, fr in ipairs({ f.faceBacking, f.portraitBack, f.model }) do
+        if fr and fr.GetFrameStrata and fr:GetFrameStrata() ~= PORTRAIT_STRATA then fr:SetFrameStrata(PORTRAIT_STRATA) end
+    end
+end
 local function Build(name, spec)
     local f = CreateFrame("Button", name, UIParent, "SecureUnitButtonTemplate")
     -- LOW strata, like Blizzard's own unit frames: windows (MEDIUM) then cover
@@ -437,6 +449,7 @@ local function Build(name, spec)
     -- A solid dark disc behind the face that never fades, so a face faded in
     -- combat sinks into dark instead of showing the ground through it.
     local backing = CreateFrame("Frame", nil, f)
+    backing:SetFrameStrata(PORTRAIT_STRATA)
     backing:SetFrameLevel(math.max(0, f:GetFrameLevel() - 3))
     backing:SetSize(inner - 2, inner - 2)
     PlaceCenter(f, backing, cx, cy)
@@ -448,6 +461,7 @@ local function Build(name, spec)
     if okM and m then
         local fd = 2 * g        -- the glow fills the rim's hole (the model's square)
         local back = CreateFrame("Frame", nil, f)
+        back:SetFrameStrata(PORTRAIT_STRATA)
         back:SetFrameLevel(math.max(0, f:GetFrameLevel() - 2))
         back:SetSize(fd, fd)
         PlaceCenter(f, back, cx, cy)
@@ -460,6 +474,7 @@ local function Build(name, spec)
             t:SetAllPoints(back)
             if i == 1 then f.portraitDisc = t else f.portraitGlow = t end   -- rim and middle colors
         end
+        m:SetFrameStrata(PORTRAIT_STRATA)
         m:SetFrameLevel(math.max(0, f:GetFrameLevel() - 1))
         local side = S / math.sqrt(2)
         m:SetSize(side, side)
@@ -969,6 +984,7 @@ local function SetFace(f, force, poll)
     f.modelCheck = not portraitTest and (GetTime() + 0.75) or nil   -- still no model by then: back to 2D
     f.face:Hide(); f.crestDark:Hide(); f.crestRim:Show()
     f.crestGold:Hide(); f.crestGold3d:Show()
+    PortraitStrata(f)   -- a strata change on the frame would pull them back up
     f.portraitBack:Show(); m:Show()
 end
 
