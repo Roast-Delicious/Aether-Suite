@@ -319,7 +319,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~08:55, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.7)
+## Where things stand (Dec 21 ~09:10, Frames 1.23.3, Skins 1.29.7 / Hub 1.58.7)
+
+- READY, NOT SHIPPED (waiting for the go), two branches off main:
+  * claude/no-arcs -> Skins 1.29.8 / Hub 1.58.8 (art removed: full
+    restart). User 08:49: "let's get rid of the plasma arcs. I know we spent
+    a lot of time on them, but they just don't work". Arcs + eruptions gone:
+    code, mm_arcs_1..2, mm_erupt, AetherSkins_SkyData.lua (and its toc line),
+    the arc/eruption sections of gen_sky_art2.py (cloud art regenerates
+    byte-identical), mock/minimap_sun_arcs.py, their tests, Reference text.
+    On install DELETE from the user's disk: AetherHub/Media/mm_arcs_1.tga,
+    mm_arcs_2.tga, mm_erupt.tga, AetherSkins/AetherSkins_SkyData.lua.
+  * claude/zone-anchor -> Coords 1.9.8 (Lua only, /reload). User 08:48
+    "Axes are misaligned"; their /run: every zone's axe on its zone except
+    "Darkshore -> Felwood" (a thin coast: its map-area middle is in
+    Felwood; the "1" shield too). ZoneSpot(): the middle unless
+    GetMapInfoAtPosition says it's another zone, then a 15x15 grid of the
+    zone's own land, the point nearest that land's middle; cached per map.
+    Badges and axes both use it. Test: coords_zone_spot_test.py. 156/156
+    on the branch. Unverified: GetMapInfoAtPosition on Forever; Eastern
+    Kingdoms not checked by the user.
 
 - SHIPPED Dec 21 ~08:55 as Frames 1.23.3 (user 08:46 "yes"; Lua only,
   /reload). From branch claude/portrait-clip (merged; stale). User 08:28: "character
