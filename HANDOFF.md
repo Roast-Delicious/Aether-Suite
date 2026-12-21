@@ -335,7 +335,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   15:00 sent a flame ring image (uploads faf5a484, centre 522,532.5,
   bright 225..385) and asked for mockups: mock/threat_flame_video.py
   (shipped vs A inside / B tips spill / C big billow / D red spill,
-  actual size on the 14:56 clip). Waiting for the flame pick and a go.
+  actual size on the 14:56 clip). Flames PICKED 15:07: "I love B!" (tips
+  spill a few px past the rim, drawn as flame). Waiting for the go.
   The two reference files are kept in mock/ref/ (deep_ocean_ring.gif,
   flame_ring.png); the mocks read them from uploads/.
 - NEXT (user 13:57, asked for after the restart): "that water ripple effect
