@@ -2367,6 +2367,7 @@ local function Smoke(s)
         ps[1].a:SetAlpha(la * (1 - f)); ps[2].a:SetAlpha(la * f)
     end
     local function Scroll(tex, u0, tileU, wd)
+        u0 = u0 % 1                         -- tiled: kept in SetTexCoord's range (Dec 21)
         local span = (wd or s.w) / tileU
         if mirror then tex:SetTexCoord(u0 + span, u0, 0, 1) else tex:SetTexCoord(u0, u0 + span, 0, 1) end
     end
@@ -2575,6 +2576,7 @@ local function CastTick(s, dt)
     s.mistA = (mt > ma) and math.min(mt, ma + dt / SM.mist.rise) or math.max(mt, ma - dt / SM.out)
     local t = s.t
     local function Scroll(tex, u0)
+        u0 = u0 % 1                         -- tiled: kept in SetTexCoord's range (Dec 21)
         local span = s.w / CAST_TILE
         if s.f.mirror then tex:SetTexCoord(u0 + span, u0, 0, 1) else tex:SetTexCoord(u0, u0 + span, 0, 1) end
     end

@@ -726,7 +726,10 @@ local function RainLayers(on, now, wm, R)
     sh:SetAlpha(0.3 * wm * (0.85 + 0.15 * math.sin(now * 2 * math.pi / 3)))
     local g = ring and ring.glow
     for i, t in ipairs(g and g.mist or {}) do
-        local span, u = (i == 1) and 2 or 3.5, (i == 1) and now / 12 or 2 * now / 12
+        -- % 1: the mist tiles, and GetTime() is the PC's uptime: after ~2 days
+        -- now/12 passed SetTexCoord's range and it errored every frame in rain
+        -- (user Dec 21 10:13, 8819 errors). Wrapped, it looks the same.
+        local span, u = (i == 1) and 2 or 3.5, ((i == 1) and now / 12 or 2 * now / 12) % 1
         local v = (i == 1) and 0.3 or 0.1
         t:SetTexCoord(u, u + span, v, v + span); t:SetAlpha(0.4 * wm)
     end
@@ -992,7 +995,8 @@ function AetherSkins_CloudsUpdate(c, t)
     for _, slot in pairs(c.slots) do
         local d = slot.deck
         if d then
-            local u0, v0 = (d.u0 or 0) + t * d.sp, d.v0 + (d.wv or 0) * math.sin(2 * math.pi * t / (d.wt or 1) + (d.wp or 0))
+            -- u0 % 1: tiled, kept in SetTexCoord's range (Dec 21)
+            local u0, v0 = ((d.u0 or 0) + t * d.sp) % 1, d.v0 + (d.wv or 0) * math.sin(2 * math.pi * t / (d.wt or 1) + (d.wp or 0))
             for _, set in ipairs({ slot, slot.fray }) do
                 set.shade:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
                 set.shade:SetVertexColor(sh[1], sh[2], sh[3], 1); set.shade:SetAlpha(A)

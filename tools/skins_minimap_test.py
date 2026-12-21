@@ -275,7 +275,7 @@ L.execute(CL + '.scripts.OnUpdate(' + CL + ', 1.0)')
 sl = 'AetherSkinsClouds.slots.a'
 u1 = L.eval(sl + '.shade.tc[1]')
 L.execute(CL + '.scripts.OnUpdate(' + CL + ', 2.0)')
-expect("rain: storm clouds blow right to left, 1/16 of the art a second", round(L.eval(sl + '.shade.tc[1]') - u1, 4), 0.125)
+expect("rain: storm clouds blow right to left, 1/16 of the art a second", round((L.eval(sl + '.shade.tc[1]') - u1) % 1, 4), 0.125)
 expect("storm colors, alpha .88", ([round(v, 2) for v in list(L.eval(sl + '.shade.vc').values())[:3]], round(L.eval(sl + '.shade.alpha'), 2)), ([0.06, 0.08, 0.15], 0.88))
 expect("lit and frayed coats move with the shadow coat (the shading is in their art)", [round(L.eval(sl + '.lit[%d].tc[1]' % k) - L.eval(sl + '.shade.tc[1]'), 6) for k in (1, 2, 3, 4)] + [round(L.eval(sl + '.fray.shade.tc[1]') - L.eval(sl + '.shade.tc[1]'), 6)], [0, 0, 0, 0, 0])
 expect("rain: drops on the face are masked to the map's circle", L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-12) == "fx_drop_dark" and r.masks then return #r.masks end end end)()'), 1)
@@ -378,7 +378,7 @@ sa, sb = 'AetherSkinsClouds.slots.a', 'AetherSkinsClouds.slots.b'
 u1a, u1b = L.eval(sa + '.shade.tc[1]'), L.eval(sb + '.shade.tc[1]')
 L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
 # the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .36 x 2/3.2, x 60/80 in 60 s (80 s a map width)
-expect("both drift across the map in 80 s, together on screen", (round(L.eval(sa + '.shade.tc[1]') - u1a, 4), round(L.eval(sb + '.shade.tc[1]') - u1b, 4)), (round(0.6 * 2 / 3.2 * 60 / 80, 4), round(0.36 * 2 / 3.2 * 60 / 80, 4)))
+expect("both drift across the map in 80 s, together on screen", (round((L.eval(sa + '.shade.tc[1]') - u1a) % 1, 4), round((L.eval(sb + '.shade.tc[1]') - u1b) % 1, 4)), (round(0.6 * 2 / 3.2 * 60 / 80, 4), round(0.36 * 2 / 3.2 * 60 / 80, 4)))
 v1 = L.eval(sb + '.shade.tc[3]')
 L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
 expect("the big clouds wander up/down slowly (new heights as they come out)", abs(L.eval(sb + '.shade.tc[3]') - v1) > 0.01, True)
@@ -387,4 +387,15 @@ expect("sandstorm: no clouds", L.eval('(function() local n = 0; for _, r in ipai
 L.execute('AetherSkins_MinimapGlow(false); AetherSkins_Clouds(nil)')
 expect("glow off: clouds hidden", L.eval('AetherSkinsClouds.shown'), False)
 L.execute('AetherSkins_MinimapGlow(true); AetherSkins_Clouds(nil)')
+# Dec 21 10:13 (user: "TexCoord out of range", 8819 errors in rain): GetTime() is
+# the PC's uptime; after ~2 days the rain mist's now/12 left SetTexCoord's range.
+# Every clock-driven scroll is wrapped into 0..1 now (the textures tile).
+L.execute('WX = { type = 1, intensity = 0.92 }; ' + TW + '; NOW = 183672.0; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
+mt = [v for k in (1, 2) for v in L.eval(GL + '.mist[%d].tc' % k).values()]
+expect("rain at 2 days' uptime: the mist's tex coords stay small (%s)" % [round(v, 2) for v in mt], all(-1 <= v <= 5 for v in mt), True)
+T0 = L.eval(CL + '.t')
+L.execute(CL + '.t = 5e6; ' + CL + '.scripts.OnUpdate(' + CL + ', 0.1)')
+ct = list(L.eval('AetherSkinsClouds.slots.a.shade.tc').values())
+expect("clouds after a very long session: tex coords stay small", all(-1 <= v <= 5 for v in ct), True)
+L.execute('NOW = 100; ' + CL + '.t = %r' % T0)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

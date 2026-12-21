@@ -103,6 +103,13 @@ was done well too.
 - A PlayerModel draws over every texture in its own strata, whatever the
   frame levels; to cover part of one, the cover must be in a higher strata
   (Dec 21: the portrait rim, Frames 1.18.3 to 1.23.2).
+- Scrolling textures: wrap the offset into 0..1 (% 1) before SetTexCoord.
+  GetTime() is the PC's uptime, so a clock-driven offset grows past
+  SetTexCoord's range after a day or two and errors every frame (Dec 21:
+  the minimap rain mist, 8819 errors). Session timers grow too.
+- After a scripted edit, read the changed lines back: a comment added
+  mid-line silently cuts off the rest of it (Dec 21: the clouds' up/down
+  wander; the suite caught it).
 - In Lua tests, mock frames answer any missing field with a function, so
   "if not block.x" never fires; use plain tables for blocks and buttons,
   and rawget in code that checks its own fields (Dec 13, solo tag).

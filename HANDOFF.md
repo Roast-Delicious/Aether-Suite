@@ -325,6 +325,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~10:00, Coords 1.9.8, Skins 1.29.8 / Hub 1.58.8)
 
+- READY, NOT SHIPPED (waiting for the go): branch claude/texcoord-wrap ->
+  Skins 1.29.9 / Hub 1.58.9 / Frames 1.23.4 (Lua only, /reload). BUG (user
+  10:13, Arathi, rain): "Texture:SetTexCoord(): TexCoord out of range",
+  count 8819, AetherSkins.lua:731 (rain mist, u = now/12 = 15306: GetTime()
+  is the PC's uptime, ~2 days). Old code (Dec 19), not today's release.
+  Fix: every clock-driven scroll wrapped % 1 (rain mist, clouds, Hub window
+  mist, Frames cast Scroll x2; the cast mist already was). Tests in
+  skins_minimap_test.py (2 days' uptime; a 5e6 s session). 156/156.
+
 - SHIPPED Dec 21 ~10:00 as Skins 1.29.8 / Hub 1.58.8 / Coords 1.9.8 (user
   09:42 "yes @ 24. go ahead with all changes"; full restart: art). Branches
   claude/no-arcs and claude/zone-anchor merged (stale).

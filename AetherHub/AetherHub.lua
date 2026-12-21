@@ -461,12 +461,12 @@ local function MistPlace(f, layers, t)
     local w, h = f:GetWidth() or 0, f:GetHeight() or 0
     if w <= 0 or h <= 0 then return end
     local tile = B3.TILE
-    local ax = t / 18
+    local ax = (t / 18) % 1                 -- % 1: tiled; kept in SetTexCoord's range (Dec 21)
     local ay = 4 / tile * math.sin(2 * math.pi * t / 23)
     local a, b = layers[1], layers[2]
     a:SetTexCoord(ax, ax + w / tile, ay, ay + h / tile)
     local s2 = tile * 0.62
-    local bx = t / 28 + 0.37
+    local bx = (t / 28 + 0.37) % 1
     local by = 0.21 + 6 / s2 * math.sin(2 * math.pi * t / 31 + 1.3)
     b:SetTexCoord(bx, bx + w / s2, by, by + h / s2)
 end
