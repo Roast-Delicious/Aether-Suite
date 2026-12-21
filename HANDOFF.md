@@ -321,6 +321,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~18:30, Ledger 1.28.3, Skins 1.29.2 / Hub 1.58.2)
 
+- PREPARED Dec 20 ~18:40 on branch claude/cloud-reach, NOT BUILT. User
+  18:27 (Wetlands shot): "using way too much real estate. maximize space";
+  asked: they meant the clouds. CLOUD_SPAN 2.6 -> 2.0; masks +-2.0, full
+  to ~1.3 R, gone by 1.65-1.95 (reach 1.80 + .13 noise, fade .50). (13:53
+  they found ~1.4-1.6 too short.) Clip /home/claude/work/reach_cmp.py.
+  Ships as Skins 1.29.3 / Hub 1.58.3, full restart (art).
+  The "invisible circle": NOT the blotchy Wetlands map (user said
+  "something else"); still waiting for their description.
+
 - STANDING RULE (user Dec 20 18:19: "yeah, let's always cleanup anything
   unneeded"): when a change retires art, code or tools, remove them in the
   same release: from the repo, and from the user's AddOns folder (deleting

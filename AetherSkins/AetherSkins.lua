@@ -960,7 +960,7 @@ end
 -- right, top, left and bottom quarters, each shown in its quarter), as in the
 -- approved mock: lit toward the ring, blue-gray beyond, wisps see-through.
 -- ==========================================
-local CLOUD_SPAN = 2.6           -- the layer spans +-2.6 map radii (Dec 20 13:53: was 1.6; the clouds fade out by ~2.1-2.5)
+local CLOUD_SPAN = 2.0           -- the layer spans +-2.0 map radii (Dec 20: 1.6 -> 2.6 -> 2.0, "maximize space"; the clouds fade out by ~1.65-1.95)
 local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     day = { { 0.62, 0.67, 0.78 }, { 1.0, 0.98, 0.94 }, 0.78 },
     dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },
