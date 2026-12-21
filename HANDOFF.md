@@ -323,10 +323,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~10:20, Skins 1.29.9 / Hub 1.58.9, Frames 1.23.4)
+## Where things stand (Dec 21 ~11:35, Frames 1.23.5, Skins 1.29.9 / Hub 1.58.9)
 
-- READY, NOT SHIPPED (waiting for the go): branch claude/portrait-cover ->
-  Frames 1.23.5 (Lua only, /reload). User 11:07 video, 11:25 zoom:
+- SHIPPED Dec 21 ~11:35 as Frames 1.23.5 (user 11:30 "yes"; Lua only,
+  /reload). From claude/portrait-cover (merged; stale). User 11:07 video, 11:25 zoom:
   "shoulder still appearing outside the circle" after 1.23.3. Their /run:
   model BACKGROUND, frame LOW, rim shown: the strata move wasn't enough.
   Their red-square test (11:27): a child frame of the unit frame at +10,
@@ -7364,3 +7364,4 @@ changes).
 - Frames 1.23.3 (Dec 21 ~08:55, Claude, user "yes"): 3D portraits stay inside the face circle: model, glow and backing in BACKGROUND strata under the LOW rim (a model ignores frame levels in its strata; spilling since 1.18.3 shrank the hole). frames_portrait_clip_test.py. 155/155. Installed. Unverified in game.
 - Skins 1.29.8, Hub 1.58.8, Coords 1.9.8 (Dec 21 ~10:00, Claude, user "yes @ 24. go ahead with all changes"): plasma arcs + eruptions removed; zone shields/axes on their own land (ZoneSpot, SPOT_FIX Felwood/Darkshore); runed iron axes (128 px) at 24. 156/156. Installed; arc files deleted from the user's disk.
 - Skins 1.29.9, Hub 1.58.9, Frames 1.23.4 (Dec 21 ~10:20, Claude, user "yes"): clock-driven texture scrolling wrapped into 0..1 (rain mist SetTexCoord out of range after ~2 days of PC uptime; clouds, window mist, cast smoke too). 156/156. Installed.
+- Frames 1.23.5 (Dec 21 ~11:35, Claude, user "yes"): crest rim, rings, marks and hit number on a cover frame above the 3D model (the model drew over its own frame's art; 1.23.3's strata move alone didn't trim it). 156/156. Installed.
