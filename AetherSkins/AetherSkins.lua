@@ -293,8 +293,12 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- s) a tall arc on a rising sheet erupts: its top balloons into a loop, lets
 -- go of its legs, rises and fades (mm_erupt, 16 frames over ERUPT_LEN s,
 -- cross-faded; the arcs' positions in AetherSkins_SkyData.lua).
-local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 6, 0.10
-local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 15, 30 }, 16
+-- Dec 20 19:29 (user: "the plasma arcs are too frequent. compare to sun footage"):
+-- 2 arcs a sheet (was 4), each sheet living 24 s (was 6), eruptions every 1.5-3 min
+-- (was 15-30 s), the first ~30 s in (was 6), as on the real sun: a few prominences
+-- that change slowly, eruptions rare.
+local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 24, 0.10
+local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 90, 180 }, 16
 local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
 local RING_LINE = 409.5 / 399.3
 -- the moon (Dec 19 22:18, E1): its colors and strengths
@@ -472,7 +476,7 @@ function AetherSkins_Arcs(g, t, W, fade)
     end
     local E = g.erupt
     if not E or not E[1] then return end
-    if not g.eruptNext then g.eruptNext = t + 6 end
+    if not g.eruptNext then g.eruptNext = t + 30 end
     if not g.eruption and t >= g.eruptNext then
         local spot = AetherSkins_EruptSpot(t)
         if spot then

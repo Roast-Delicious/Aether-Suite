@@ -321,6 +321,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~19:00, Ledger 1.28.3, Skins 1.29.3 / Hub 1.58.3)
 
+- PREPARED Dec 20 ~19:45 on branch claude/arcs-calm, NOT BUILT. User 19:29
+  (in-game clip): "I think the plasma arcs are too frequent. compare to sun
+  footage online". Real limb footage (SDO 304): a few prominences at a time,
+  long-lived, eruptions rare. So: 2 arcs per sheet (gen_sky_art2.py
+  arc_sheet(2, 200 + k), was 4 / 100 + k; SkyData regenerated), ARC_BEAT
+  6 -> 24 s, ERUPT_GAP {15,30} -> {90,180} s, first eruption ~30 s in (was
+  6). Clip /home/claude/work/arcs_cmp.py. Ships as Skins 1.29.4 / Hub
+  1.58.4, full restart (art).
+
 - SHIPPED Dec 20 ~19:00 as Skins 1.29.3 / Hub 1.58.3 (user 18:54 "love it! go
   for the proposed look"; full restart: new art). From claude/cloud-sides. User
   18:27 (Wetlands shot): "using way too much real estate. maximize space"

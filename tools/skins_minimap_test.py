@@ -351,16 +351,16 @@ expect("day: sheets sized 1.5 of 2.2 up to 1.10 x that, staggered", (all(1.5 / 2
 w1, r1 = st(1)[0], st(1)[2]
 L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
 expect("day: a sheet rises as time goes on", st(1)[0] > w1 or st(1)[2] != r1, True)
-L.execute(G + '.scripts.OnUpdate(' + G + ', 6.0)')
+L.execute(G + '.scripts.OnUpdate(' + G + ', 24.0)')   # one ARC_BEAT (24 s)
 expect("day: a new cycle turns the sheet a new way", round(st(1)[2], 4) != round(r1, 4), True)
-# eruptions: rare (15-30 s apart, the first ~6 s in), on a tall arc of a rising sheet
+# eruptions: rare (1.5-3 min apart, the first ~30 s in), on a tall arc of a rising sheet
 L.execute(G + '.eruption = nil; ' + G + '.eruptNext = ' + G + '.t')
 for _ in range(40):
     L.execute(G + '.scripts.OnUpdate(' + G + ', 0.1)')
     if L.eval(G + '.eruption'): break
 ev = L.eval(G + '.eruption')
 expect("an eruption starts on a tall arc", ev is not None, True)
-expect("next one 15-30 s after it ends", 20 - 1e-6 <= L.eval(G + '.eruptNext') - ev.t0 <= 35 + 1e-6, True)
+expect("next one 1.5-3 min after it ends", 95 - 1e-6 <= L.eval(G + '.eruptNext') - ev.t0 <= 185 + 1e-6, True)
 L.execute(G + '.scripts.OnUpdate(' + G + ', 1.0)')
 E1 = G + '.erupt[1]'
 tc = list(L.eval(E1 + '.tc').values())
