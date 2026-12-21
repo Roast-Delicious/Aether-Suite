@@ -325,6 +325,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~11:35, Frames 1.23.5, Skins 1.29.9 / Hub 1.58.9)
 
+- WATCH (Dec 21 12:25, not reproduced): in one session the character panel
+  came up in Blizzard's skin and the Hub's Reload button (secure macro
+  "/reload") was blocked once ("Forbidden action ... AetherHub:
+  RunMacroText()"); it worked on the second click and a /reload cleared
+  both. Likely a tainted session after an earlier silent failure. Asked
+  the user, if it recurs, for the Aether error report (anything older than
+  the Reload error) and a screenshot BEFORE reloading. No code change.
+
 - SHIPPED Dec 21 ~11:35 as Frames 1.23.5 (user 11:30 "yes"; Lua only,
   /reload). From claude/portrait-cover (merged; stale). User 11:07 video, 11:25 zoom:
   "shoulder still appearing outside the circle" after 1.23.3. Their /run:
