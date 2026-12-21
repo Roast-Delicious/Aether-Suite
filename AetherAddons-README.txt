@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 20, 2026 (19:00)
+Last updated: December 20, 2026 (20:00)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -39,7 +39,7 @@ every color and mark the addons use.
   AetherChat         1.1.5     Chat with the Aether look, fitted beside
                                your bars
   AetherFrames       1.23.2    Player, pet, target and party frames
-  AetherSkins        1.29.3    The Aether look for Blizzard's windows
+  AetherSkins        1.29.4    The Aether look for Blizzard's windows
                                and the minimap
   AetherMacros       1.1.4     Makes a macro from one of your spells
 

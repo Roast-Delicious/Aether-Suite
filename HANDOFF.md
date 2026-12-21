@@ -319,10 +319,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~19:00, Ledger 1.28.3, Skins 1.29.3 / Hub 1.58.3)
+## Where things stand (Dec 20 ~20:00, Ledger 1.28.3, Skins 1.29.4 / Hub 1.58.3)
 
-- PREPARED Dec 20 ~20:00 on branch claude/dusk-fix-only (from main), NOT
-  BUILT. BUG (user 19:32-19:53, in game: thick fiery ring + faint halo,
+- SHIPPED Dec 20 ~20:00 as Skins 1.29.4 (user 19:57 "go"; Lua only, /reload).
+  From branch claude/dusk-fix-only. BUG (user 19:32-19:53, in game: thick fiery ring + faint halo,
   "/reload doesn't fix it", "the sun is wild"): this realm's dusk starts
   19:30; at dawn/dusk Tint() put a SetGradient on the glow (g.day) and heat
   layers, and in game the gradient overrode the SetAlpha their OnUpdate
@@ -333,7 +333,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   frustrated". The arcs stay exactly as installed. What they called "rays"
   ("too frequent", "fewer", "poke in and out") was this bug. The arc edits
   (branches claude/arcs-calm, claude/dusk-fix, git stash "rays poke 3") are
-  NOT wanted: do not ship them.
+  NOT wanted: do not ship them. User 19:57: "no rays, arcs only. agreed?" ->
+  agreed: the sun is the arcs (as installed), the heat and the glow.
 
 - SHIPPED Dec 20 ~19:00 as Skins 1.29.3 / Hub 1.58.3 (user 18:54 "love it! go
   for the proposed look"; full restart: new art). From claude/cloud-sides. User
