@@ -347,7 +347,7 @@ L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.
 expect("day: arcs shown", L.eval(G + '.arcs[1].shown'), True)
 def st(i): return (L.eval(G + '.arcs[%d].w' % i) / W, L.eval(G + '.arcs[%d].alpha' % i), L.eval(G + '.arcs[%d].rot' % i))
 a = [st(i) for i in (1, 2, 3)]
-expect("day: sheets sized 1.5 of 2.2 up to 1.10 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.10 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 3))
+expect("day: sheets sized 1.5 of 2.2 x .80-1.04 (poking out of the ring), staggered", (all(1.5 / 2.2 * 0.80 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.04 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 3))
 w1, r1 = st(1)[0], st(1)[2]
 L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
 expect("day: a sheet rises as time goes on", st(1)[0] > w1 or st(1)[2] != r1, True)

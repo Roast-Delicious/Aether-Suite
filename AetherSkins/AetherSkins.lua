@@ -297,7 +297,14 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- 2 arcs a sheet (was 4), each sheet living 24 s (was 6), eruptions every 1.5-3 min
 -- (was 15-30 s), the first ~30 s in (was 6), as on the real sun: a few prominences
 -- that change slowly, eruptions rare.
+-- 19:34 ("further decrease the number of rays. also the rays should 'poke' in and
+-- out"): 4 arcs in all; each sheet starts at ARC_LOW (its tallest arc hidden under
+-- the ring's line, as the art's legs run on under it), pokes out to ARC_HIGH,
+-- hangs there, and sinks back in (ArcScale); it fades only at the very ends.
 local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 24, 0.10
+local ARC_LOW, ARC_HIGH = 0.80, 1.04
+local function ArcScale(p) return ARC_LOW + (ARC_HIGH - ARC_LOW) * math.sin(math.pi * p) ^ 0.6 end
+local function ArcAlpha(p) return math.min(1, 4 * math.sin(math.pi * p)) end
 local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 90, 180 }, 16
 local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
 local RING_LINE = 409.5 / 399.3
@@ -458,7 +465,7 @@ function AetherSkins_EruptSpot(t)
             local e = math.sin(math.pi * p) ^ 1.1
             for _, a in ipairs((AetherSkins_ARC_TALL or {})[i] or {}) do
                 if not best or e * a[2] > best.score then
-                    best = { score = e * a[2], ang = a[1] + ArcTurn(i, cyc), h = a[2] * (1 + ARC_GROW * p) }
+                    best = { score = e * a[2], ang = a[1] + ArcTurn(i, cyc), h = a[2] * ArcScale(p) }
                 end
             end
         end
@@ -469,10 +476,10 @@ function AetherSkins_Arcs(g, t, W, fade)
     local R = W / (2 * KG)
     for i, L in ipairs(g.arcs or {}) do
         local cyc, p = ArcPhase(t, i)
-        local s = W * ARC_SPAN / KG * (1 + ARC_GROW * p)
+        local s = W * ARC_SPAN / KG * ArcScale(p)
         L:SetSize(s, s)
         if L.SetRotation then L:SetRotation(ArcTurn(i, cyc)) end
-        L:SetAlpha((math.sin(math.pi * p) ^ 1.1) * (fade or 1))
+        L:SetAlpha(ArcAlpha(p) * (fade or 1))
     end
     local E = g.erupt
     if not E or not E[1] then return end

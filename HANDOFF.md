@@ -329,6 +329,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   6 -> 24 s, ERUPT_GAP {15,30} -> {90,180} s, first eruption ~30 s in (was
   6). Clip /home/claude/work/arcs_cmp.py. Ships as Skins 1.29.4 / Hub
   1.58.4, full restart (art).
+  USER 19:34: "go with proposed. also, further decrease the number of rays.
+  also the rays should 'poke' in and out" -> 4 arcs (sheets of 2, 1, 1;
+  seeds searched so every sheet has a tall arc for the eruptions); each
+  sheet scales ARC_LOW .80 (tallest arc hidden under the ring's line;
+  checked: nothing past the line) -> ARC_HIGH 1.04 by sin^.6 and back
+  (ArcScale), alpha min(1, 4 sin) (ArcAlpha). Clip arcs_poke.mp4.
+  Waiting: user's in-game bug 19:32-19:35 (thick white-yellow glow over the
+  ring, arcs and ring line drowned, faint halo to ~1.5-1.75 R; /reload
+  doesn't fix; sunset sky in game at 19:32 game time). Suspect: the night
+  (E1 moon: white corona + dark sky disc) showing together with the sun
+  glow; or weather misread. Asked for IsDayTime/GetGameTime, C_Weather,
+  and /skins day.
 
 - SHIPPED Dec 20 ~19:00 as Skins 1.29.3 / Hub 1.58.3 (user 18:54 "love it! go
   for the proposed look"; full restart: new art). From claude/cloud-sides. User
