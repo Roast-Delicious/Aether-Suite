@@ -31,4 +31,9 @@ check(abs(pa[4] - b[0].point[4] - 22) < 0.5, "the axe still sits beside the shie
 n = L.eval('CALLS')
 L.execute('SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 check(L.eval('CALLS') == n, "worked out once, then kept (no new lookups: %d)" % (L.eval('CALLS') - n))
+# Dec 21 09:00: hand-placed spots win (Felwood's middle is drawn as Mount
+# Hyjal; Darkshore's axe goes under its shield)
+fx, fy = L.eval('AetherCoords_ZoneSpot(1448, 1414)')
+check((round(fx, 4), round(fy, 4)) == (0.4815, 0.3211), "Felwood on Kalimdor: the hand-placed spot (%.4f, %.4f)" % (fx, fy))
+check(L.eval('AetherCoords_SpotFix[1414][1439][4]') == -26, "Darkshore: axe under its shield")
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

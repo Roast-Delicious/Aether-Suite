@@ -843,6 +843,16 @@ end
 -- grid and kept.
 local zoneSpots = {}
 local SPOT_GRID = 15
+-- Placed by hand where the game's own map data is wrong or the zone is too
+-- thin for the shield and the axe side by side: [continent][zone] = { x, y,
+-- axe dx, axe dy }. Read off the user's screenshot (Dec 21 09:00, Kalimdor):
+-- Felwood's middle is drawn as Mount Hyjal (Forever's Hyjal; the game still
+-- calls that spot Felwood, so the check below can't see it), and Darkshore is
+-- a thin coast, so its axe goes under its shield instead of beside it.
+local SPOT_FIX = {
+    [1414] = { [1448] = { 0.4815, 0.3211 }, [1439] = { 0.4599, 0.3103, 0, -26 } },
+}
+AetherCoords_SpotFix = SPOT_FIX          -- for tests
 local function InZone(mapID, x, y, zoneID)
     if not C_Map.GetMapInfoAtPosition then return true end
     local ok, info = pcall(C_Map.GetMapInfoAtPosition, mapID, x, y)
@@ -851,6 +861,8 @@ local function InZone(mapID, x, y, zoneID)
 end
 local function ZoneSpot(zoneID, mapID)
     local key = mapID .. ":" .. zoneID
+    local fix = SPOT_FIX[mapID] and SPOT_FIX[mapID][zoneID]
+    if fix then return fix[1], fix[2] end
     local c = zoneSpots[key]
     if c then return c[1], c[2] end
     local x, y = OnMap({ map = zoneID, x = 0.5, y = 0.5 }, mapID)
@@ -981,7 +993,10 @@ local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
                 pin:ClearAllPoints()
                 -- beside the zone's quest shield (lower right of it), else on the zone's middle
                 local dx, dy = 0, 0
-                if shielded and shielded[zoneID] then dx, dy = 22, -8 end
+                if shielded and shielded[zoneID] then
+                    local fix = SPOT_FIX[mapID] and SPOT_FIX[mapID][zoneID]
+                    if fix and fix[3] then dx, dy = fix[3], fix[4] else dx, dy = 22, -8 end
+                end
                 pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale + dx, -y * h / pinScale + dy)
                 pin:Show()
             end
