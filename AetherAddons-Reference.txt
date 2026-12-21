@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 21, 2026 (14:01)
+Last updated: December 21, 2026 (15:12)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1355,17 +1355,18 @@ AetherFrames - player, pet, target and party frames            /af
     is hidden. /af cast off turns it off (reload; Blizzard's bar comes
     back).
   - Threat ring: on your crest, your pet's and your party's, the outer
-    ring shows where you stand with the enemy's attention. Calm water
-    flows round it while you're safe; it warms to a pulsing amber when you
-    reach 80% of what would pull the enemy onto you (if the game tells
+    ring shows where you stand with the enemy's attention. Deep water
+    moves round it while you're safe; small amber flames pulse in it when
+    you reach 80% of what would pull the enemy onto you (if the game tells
     addons); flames flicker through it fast when you've passed the one
-    it's hitting and the next swing may come your way; it bursts into red
-    flames, with one bright flash, when the enemy turns on you, and stays
-    ablaze while you hold it; the flames flicker in and out when you're
-    losing it; and a blue flash shows when it's gone, back to water. The
-    level badge and the class medallion sit over the ring. If the game
-    hides threat from addons in a fight, the ring still follows the danger
-    (amber and flames) but can't warn you at 80% or flash.
+    it's hitting and the next swing may come your way; it bursts into
+    flames that lick past the rim, with one bright flash, when the enemy
+    turns on you, and stays ablaze while you hold it; the flames flicker
+    in and out when you're losing it; and a blue flash shows when it's
+    gone, back to water. The level badge and the class medallion sit over
+    the ring. If the game hides threat from addons in a fight, the ring
+    still follows the danger (amber and flames) but can't warn you at 80%
+    or flash.
   - Threat gem: by your target's portrait (up and to the outer side), your
     threat on it as a percent, in the ring's colors: gray while you're
     safe, amber when you're close, red when it's on you. When the game

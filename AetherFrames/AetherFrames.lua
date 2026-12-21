@@ -97,8 +97,9 @@ THR.AMBER = { 1.00, 0.50, 0.12 }   -- threat: getting close / about to pull
 -- the water and flames of mock/threat_ring_fx.py): on your crest, your pet's and
 -- your party's the face fills out to RING_IN of the radius and the ring outside
 -- it shows the threat state. Art: tools/gen_threat_ring.py (4 x 4 flipbooks).
-THR.RING_IN = 0.85
-THR.WATER_LOOP, THR.FIRE_LOOP = 12, 1.6
+THR.RING_IN = 0.80          -- the face's edge, of the crest's radius (the ring is the rest; user 14:15 "widen the ring just a bit")
+THR.SPILL = 1.25            -- the ring art's box, of the crest's size: the flame tips run past the rim
+THR.WATER_LOOP, THR.AMBER_LOOP, THR.FIRE_LOOP = 5.3, 2.4, 1.6
 THR.RED   = { 0.92, 0.20, 0.18 }   -- threat: it's on you
 local HIT    = { 1.00, 0.16, 0.10 }      -- the hit flash and damage numbers    -- the Aether title strips; the portrait glow's edge
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
@@ -523,7 +524,7 @@ local function Build(name, spec)
         for k, sub in pairs({ water = 1, amber = 2, fire = 3 }) do
             local pair = {}
             for n = 1, 2 do
-                local t = Art(f, "ARTWORK", sub, "thr_" .. k, { 1, 1, 1 }, 1, false, cx - R, cy - R, S, S)
+                local t = Art(f, "ARTWORK", sub, "thr_" .. k, { 1, 1, 1 }, 1, false, cx - R * THR.SPILL, cy - R * THR.SPILL, S * THR.SPILL, S * THR.SPILL)
                 t:SetParent(cover); t:SetTexCoord(0, 0.25, 0, 0.25); t:SetAlpha(k == "water" and 1 or 0)
                 pair[n] = t
             end
@@ -1644,10 +1645,10 @@ end
 function THR.PaintRing(f, L)
     local t = f.tring
     local frW = THR.Flip(t.water, THR.WATER_LOOP, THR.Clock())
-    THR.Flip(t.amber, THR.WATER_LOOP, THR.Clock())
+    local frA = THR.Flip(t.amber, THR.AMBER_LOOP, THR.Clock())
     local frF = THR.Flip(t.fire, THR.FIRE_LOOP, THR.Clock())
     THR.SetPair(t.water, 1, frW)
-    THR.SetPair(t.amber, L.amber, frW)
+    THR.SetPair(t.amber, L.amber, frA)
     local w = L.white or 0                     -- just pulled: the fire flares white-hot
     for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1 - 0.1 * w, 1 - 0.15 * w, 1) end
     THR.SetPair(t.fire, math.min(1, L.red + 0.3 * w), frF)
@@ -1690,14 +1691,14 @@ local function UpdateThreat(dt)
                 -- the level is hidden: curves turn it into the layers' strengths
                 local t = f.tring
                 local frW = THR.Flip(t.water, THR.WATER_LOOP, glowClock)
-                THR.Flip(t.amber, THR.WATER_LOOP, glowClock)
+                local frA = THR.Flip(t.amber, THR.AMBER_LOOP, glowClock)
                 local frF = THR.Flip(t.fire, THR.FIRE_LOOP, glowClock)
                 THR.SetPair(t.water, 1, frW)
                 local fast = 0.5 + 0.5 * math.sin(glowClock * 2 * math.pi / 0.5)
                 local amb = { { 0, 0 }, { 0.5, 0 }, { 0.51, 1 - fast }, { 1.5, 1 - fast }, { 1.51, 0 }, { 3, 0 } }
                 local red = { { 0, 0 }, { 0.5, 0 }, { 0.51, fast }, { 1.5, fast }, { 1.51, 0.35 + 0.65 * fast }, { 2.5, 0.35 + 0.65 * fast }, { 2.51, 1 }, { 3, 1 } }
                 local function Scaled(pts, k) local o = {} for n, p in ipairs(pts) do o[n] = { p[1], p[2] * k } end return o end
-                THR.SetHidden(t.amber[1], f.threatLevel, "amberA", amb); THR.SetHidden(t.amber[2], f.threatLevel, "amberB", Scaled(amb, frW))
+                THR.SetHidden(t.amber[1], f.threatLevel, "amberA", amb); THR.SetHidden(t.amber[2], f.threatLevel, "amberB", Scaled(amb, frA))
                 THR.SetHidden(t.fire[1], f.threatLevel, "fireA", red); THR.SetHidden(t.fire[2], f.threatLevel, "fireB", Scaled(red, frF))
                 for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1, 1, 1) end
                 f.threatHalo:SetAlpha(0)

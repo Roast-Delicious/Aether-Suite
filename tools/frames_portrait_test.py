@@ -44,10 +44,10 @@ check(L.eval(T + '.crestGold3d.shown') and not L.eval(T + '.crestGold.shown') an
 f = 'AetherFramesTarget'
 check(abs(L.eval(f + '.crestGold3d.w') - L.eval(f + '.model.w')) < 0.01 and abs(L.eval(f + '.portraitBack.w') - L.eval(f + '.model.w')) < 0.01,
       "Target: gold ring and glow are the model's square (%.1f)" % L.eval(f + '.model.w'))
-# Dec 21 (the threat ring): your pet's face glow fills out to the ring (0.85 of the radius)
+# Dec 21 (the threat ring): your pet's face glow fills out to the ring (0.80 of the radius since 15:09)
 f = 'AetherFramesPet'
 S = 2 * L.eval(f + '.R')
-check(abs(L.eval(f + '.portraitBack.w') - S * 0.85) < 0.01, "Pet: the face glow fills out to the threat ring (%.1f)" % L.eval(f + '.portraitBack.w'))
+check(abs(L.eval(f + '.portraitBack.w') - S * 0.80) < 0.01, "Pet: the face glow fills out to the threat ring (%.1f)" % L.eval(f + '.portraitBack.w'))
 # a dungeon mob the game won't model: a new target, SetUnit gives nothing
 L.execute('NOMODEL.target = true; GUIDS.target = "Creature-2"; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED")')
 check(L.eval(T + '.model.file') == 0, "the old model is cleared first, not left showing")

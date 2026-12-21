@@ -123,12 +123,19 @@ L.execute('SlashCmdList.AETHERFRAMES("threat off"); STEP(0.3)')
 check(rng(P, "red") == (0, 0) and rng(P, "water") == (1, 1) and not E(T + '.threatGem.shown'), "/af threat off: calm water, no gem")
 L.execute('SlashCmdList.AETHERFRAMES("threat on")')
 
-# the crest itself (Dec 21 13:45-13:55): the face out to 0.85 of the radius, a
+# the crest itself (Dec 21 13:45-13:55, widened 15:09): the face out to 0.80 of the radius, a
 # gold line there, no dark band or blue ring; the target keeps its crest
 check(E(P + '.tring ~= nil') and E(PET + '.tring ~= nil') and E(T + '.tring') is None, "you and your pet get the ring, the target doesn't")
 check(E(P + '.crestBlue.alpha') == 0 and E(T + '.crestBlue.alpha') == 1, "the blue ring retires on yours, stays on the target's (its level color)")
 R80 = 40
-check(abs(E(P + '.portraitBack.w') - 2 * R80 * 0.85) < 0.01, "the face glow fills out to the ring (%.1f)" % E(P + '.portraitBack.w'))
+check(abs(E(P + '.portraitBack.w') - 2 * R80 * 0.80) < 0.01, "the face glow fills out to the ring, 0.80 of the radius (%.1f)" % E(P + '.portraitBack.w'))
+# Dec 21 15:07 (flames B): the ring art's box is 1.25 x the crest, centred on
+# it, so the flame tips can run past the rim; every layer the same box
+box = [(E(P + '.tring.%s[%d].w' % (k, n)), E(P + '.tring.%s[%d].h' % (k, n))) for k in ("water", "amber", "fire") for n in (1, 2)]
+check(all(abs(w - 2 * R80 * 1.25) < 0.01 and abs(h - w) < 0.01 for w, h in box), "the ring art spans 1.25 x the crest (%s)" % (box[0],))
+check(abs(E(P + '.ringGold.w') - 2 * R80 * 0.80 / 0.97) < 0.01, "the gold line sits at the face's edge")
+L.execute('AF_A = AetherFramesPlayer.tring.amber[1].tc; AetherFrames_Flip(AetherFramesPlayer.tring.amber, 2.4, 1.2)')
+check([round(v, 3) for v in E(P + '.tring.amber[1].tc').values()] == [0.0, 0.25, 0.5, 0.75], "amber runs on its own loop (frame 9 at half of 2.4 s)")
 L.execute('AetherFramesPlayer.faceMode=nil; ' + 'AetherFrames_Crest3DTest(AetherFramesPlayer, true)')
 check(E(P + '.ringGold.shown') and not E(P + '.crestRim.shown') and not E(P + '.crestGold3d.shown') and not E(P + '.crestDark.shown'), "3D face: the gold line at the ring, no dark band")
 L.execute('AetherFrames_Crest3DTest(AetherFramesPlayer, false)')
