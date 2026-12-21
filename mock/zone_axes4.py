@@ -103,6 +103,30 @@ def draw(N, col, look):
     lum = rgb.mean(2, keepdims=True)
     t = {"E": 0.70, "F": 0.30, "G": 0.60, "H": 0.60}[look] * k
     rgb = rgb * (1 - t) + np.clip(lum ** 1.25 * glow * 1.35, 0, 1) * t
+    if look == "F":
+        # hammered, forged iron: soft dents of light and dark
+        hm = np.random.default_rng(21).normal(0, 1, (N, N)).astype(np.float32)
+        hm = blur(hm, N * 0.012); hm /= hm.std() + 1e-6
+        dents = blur(np.random.default_rng(22).normal(0, 1, (N, N)).astype(np.float32), N * 0.004); dents /= dents.std() + 1e-6
+        rgb = rgb * (1 + (0.10 * hm + 0.05 * dents)[..., None]) * (a[..., None] > 0)
+        # a lit ridge along each blade's spine (top) and a dark one under it
+        sr, cr = ctx_for(N); head_path(cr, look); cr.clip()
+        for sd in (1, -1):
+            X = lambda x: 0.5 + sd * (x - 0.5)
+            cr.move_to(X(0.56), 0.27); cr.curve_to(X(0.66), 0.27, X(0.75), 0.17, X(0.83), 0.09)
+        cr.set_line_width(0.018); cr.set_source_rgba(1, 1, 1, 0.45); cr.stroke()
+        for sd in (1, -1):
+            X = lambda x: 0.5 + sd * (x - 0.5)
+            cr.move_to(X(0.56), 0.46); cr.curve_to(X(0.66), 0.46, X(0.75), 0.56, X(0.83), 0.65)
+        cr.set_line_width(0.014); cr.set_source_rgba(0, 0, 0, 0.55); cr.stroke()
+        for sd in (1, -1):              # two rivets near the socket
+            X = lambda x: 0.5 + sd * (x - 0.5)
+            for y in (0.30, 0.43):
+                rv = cairo.RadialGradient(X(0.60) - 0.004, y - 0.004, 0.001, X(0.60), y, 0.014)
+                rv.add_color_stop_rgb(0, 0.85, 0.86, 0.9); rv.add_color_stop_rgb(1, 0.15, 0.15, 0.17)
+                cr.arc(X(0.60), y, 0.013, 0, 2 * math.pi); cr.set_source(rv); cr.fill()
+        r_rgb, r_a = arr(sr)
+        rgb = rgb * (1 - r_a[..., None]) + r_rgb
     head = (np.clip(rgb, 0, 1), a)
 
     # ---- the enchantment ----
@@ -174,10 +198,14 @@ def draw(N, col, look):
             c6.move_to(cx, cy + 0.06); c6.line_to(cx + sd * 0.06, cy + 0.11)
         c6.set_line_cap(cairo.LINE_CAP_ROUND); c6.set_line_width(0.034); c6.set_source_rgba(1, 1, 1, 1); c6.stroke()
         _, ra = arr(s6)
-        rg = np.clip(blur(ra, N * 0.02) * 1.6, 0, 1) * k
+        cut = np.clip(cv2.dilate(ra, np.ones((3, 3), np.float32)) * 0.85, 0, 1)
+        over(np.zeros((N, N, 3), np.float32), cut)                       # the cut, dark
+        rg = np.clip(blur(ra, N * 0.016) * 1.8, 0, 1) * k
         over(glow[None, None] * rg[..., None], rg)
         core = ra * (0.35 + 0.65 * k)
-        over(np.clip(glow * 0.5 + 0.55, 0, 1)[None, None] * core[..., None], core)
+        over(np.clip(glow * 0.75 + 0.3, 0, 1)[None, None] * core[..., None], core)
+        thin = cv2.erode(ra, np.ones((3, 3), np.float32)) * k
+        over(np.clip(glow * 0.25 + 0.8, 0, 1)[None, None] * thin[..., None], thin * 0.9)   # white-hot middle
     if look == "G":   # faceted gem in the head
         s7, c7 = ctx_for(N)
         pts = [(0.5, 0.25), (0.565, 0.31), (0.565, 0.43), (0.5, 0.49), (0.435, 0.43), (0.435, 0.31)]
@@ -206,10 +234,18 @@ def draw(N, col, look):
     img = np.concatenate([np.clip(rgb, 0, 1), out_a[..., None]], 2)
     return Image.fromarray((img * 255 + 0.5).astype(np.uint8), 'RGBA')
 
-def icon(col, look, px):
-    big = draw(384, col, look)
-    # shrink in two steps so the fine lines stay crisp
-    return big.resize((px * 4, px * 4), Image.LANCZOS).resize((px, px), Image.LANCZOS)
+def shrink(im, px, amount=0.6):
+    a = np.array(im).astype(np.float32) / 255
+    pm = np.concatenate([a[..., :3] * a[..., 3:], a[..., 3:]], 2)        # premultiplied, so edges don't go dark
+    sm = cv2.resize(pm, (px, px), interpolation=cv2.INTER_AREA)
+    bl = cv2.GaussianBlur(sm, (0, 0), 0.8)
+    sm = np.clip(sm + amount * (sm - bl), 0, 1)                         # unsharp: crisp at small size
+    al = sm[..., 3:]
+    rgb = np.where(al > 1e-4, sm[..., :3] / np.maximum(al, 1e-4), 0)
+    return Image.fromarray((np.clip(np.concatenate([rgb, al], 2), 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
+
+def icon(col, look, px, N=768):
+    return shrink(draw(N, col, look), px)
 
 if __name__ == "__main__":
     shot = Image.open(sys.argv[1]).convert('RGBA')
