@@ -836,6 +836,50 @@ local function IsContinent(mapID)
     local continent = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
     return info and info.mapType == continent
 end
+-- Where a zone's shield and axe go on a continent map: the middle of the
+-- zone's map area, unless that lands on another zone (Darkshore, a thin coast,
+-- had its middle in Felwood; user Dec 21 08:48 "Axes are misaligned"). Then the
+-- spot of the zone's own land nearest the middle of that land, found once on a
+-- grid and kept.
+local zoneSpots = {}
+local SPOT_GRID = 15
+local function InZone(mapID, x, y, zoneID)
+    if not C_Map.GetMapInfoAtPosition then return true end
+    local ok, info = pcall(C_Map.GetMapInfoAtPosition, mapID, x, y)
+    if not ok or not info then return false end
+    return info.mapID == zoneID or info.parentMapID == zoneID
+end
+local function ZoneSpot(zoneID, mapID)
+    local key = mapID .. ":" .. zoneID
+    local c = zoneSpots[key]
+    if c then return c[1], c[2] end
+    local x, y = OnMap({ map = zoneID, x = 0.5, y = 0.5 }, mapID)
+    if not x or not C_Map.GetMapInfoAtPosition or InZone(mapID, x, y, zoneID) then
+        if x then zoneSpots[key] = { x, y } end
+        return x, y
+    end
+    local pts, sx, sy = {}, 0, 0
+    for i = 0, SPOT_GRID - 1 do
+        for j = 0, SPOT_GRID - 1 do
+            local px, py = OnMap({ map = zoneID, x = (i + 0.5) / SPOT_GRID, y = (j + 0.5) / SPOT_GRID }, mapID)
+            if px and InZone(mapID, px, py, zoneID) then
+                pts[#pts + 1] = { px, py }; sx, sy = sx + px, sy + py
+            end
+        end
+    end
+    if #pts > 0 then
+        local mx, my = sx / #pts, sy / #pts
+        local best, bd
+        for _, q in ipairs(pts) do
+            local d = (q[1] - mx) ^ 2 + (q[2] - my) ^ 2
+            if not bd or d < bd then best, bd = q, d end
+        end
+        x, y = best[1], best[2]
+    end
+    zoneSpots[key] = { x, y }
+    return x, y
+end
+AetherCoords_ZoneSpot = ZoneSpot         -- for tests
 local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
     local used, shielded = 0, {}
     local api = AetherLedger_API
@@ -843,7 +887,7 @@ local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
         badgesReadAt = GetTime and GetTime() or 0
         for _, z in ipairs(api.JournalZones()) do
             if #z.ready + #z.open + #(z.avail or {}) > 0 then
-                local x, y = OnMap({ map = z.map, x = 0.5, y = 0.5 }, mapID)
+                local x, y = ZoneSpot(z.map, mapID)
                 if x then
                     used = used + 1
                     local pin = zoneBadges[used] or MakeBadge(canvas)
@@ -923,7 +967,7 @@ local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
     if db.zoneLevels ~= false and IsContinent(mapID) then
         local me = UnitLevel and UnitLevel("player") or 1
         for zoneID, r in pairs(ZONE_LEVELS) do
-            local x, y = OnMap({ map = zoneID, x = 0.5, y = 0.5 }, mapID)
+            local x, y = ZoneSpot(zoneID, mapID)
             if x then
                 used = used + 1
                 local pin = zoneAxes[used] or MakeAxe(canvas)
