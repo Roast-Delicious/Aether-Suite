@@ -319,9 +319,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~03:00, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.6)
+## Where things stand (Dec 21 ~07:40, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.7)
 
-- PREPARED Dec 21 ~06:30 on branch claude/cloud-seam, NOT BUILT. User 05:40:
+- SHIPPED Dec 21 ~07:40 as Hub 1.58.7 (user 07:36 "yes"; full restart: art).
+  From branch claude/cloud-seam. User 05:40:
   "strangely angular cloud" (a cloud cut to a rectangle left of the map).
   Their /run: AetherSkinsClouds 316.8 wide, Minimap 198 (so +-1.6 R, right),
   no clipping on Minimap or MinimapCluster. Cause: thin_stacks() labelled the
