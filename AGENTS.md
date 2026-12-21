@@ -112,6 +112,14 @@ was done well too.
 - After a scripted edit, read the changed lines back: a comment added
   mid-line silently cuts off the rest of it (Dec 21: the clouds' up/down
   wander; the suite caught it).
+- The base test mocks' Show() doesn't fire OnShow and HookScript does
+  nothing, so a single-open test never sees "closed, then opened again".
+  Behavior over a session belongs in the soak tests (soak_skins_test.py,
+  soak_pack_test.py): real show/hide, combat, Blizzard undoing our changes,
+  seeded and long. Add a case there when a bug only shows up "after a while".
+- Don't swallow failures on a path the user sees: use the Caught() helper
+  (AetherSkins_Windows) or AetherHub_RecordError so they reach Hub > Errors
+  (Dec 21: windows quietly stayed Blizzard's with an empty error report).
 - In Lua tests, mock frames answer any missing field with a function, so
   "if not block.x" never fires; use plain tables for blocks and buttons,
   and rawget in code that checks its own fields (Dec 13, solo tag).

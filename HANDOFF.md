@@ -325,7 +325,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~11:35, Frames 1.23.5, Skins 1.29.9 / Hub 1.58.9)
 
-- WATCH (Dec 21 12:25, not reproduced): in one session the character panel
+- READY, NOT SHIPPED (waiting for the go): branch claude/session-soak ->
+  Skins 1.29.10 / Hub 1.58.10 / Pack 1.12.6 (Lua only, /reload). User
+  12:43: "random screens reverting to blizz default, which then revert to
+  aether upon reload. also, pack only opened the top panel without any bags
+  opening"; asked for a test for the suite.
+  * New soak tests: tools/soak_skins_test.py (600 seeded steps: windows
+    opened/closed, combat, tab switches, Blizzard resetting its art's alpha)
+    and tools/soak_pack_test.py (800 steps: bag key, bag slots, vendor,
+    fights, loot). Both failed on the old code, pass now.
+  * Skins: Fade() keeps Blizzard's replaced art faded (SetAlpha hook, secret
+    values skipped). Before, Blizzard putting its art back stuck until
+    /reload. Window-path pcalls now go through Caught(): failures reach Hub >
+    Errors as "Caught error" (AetherHub_RecordError is global now).
+  * Pack: first open of a session in a fight showed an empty frame (Layout
+    is deferred in combat; buttons can't be made). Now it lays out hidden 1 s
+    after login and on PLAYER_REGEN_DISABLED when the bags changed while
+    closed (packDirty). 158/158.
+
+- WATCH (Dec 21 12:25; likely explained by the 12:43 findings below the
+  READY item: Blizzard's art coming back): in one session the character panel
   came up in Blizzard's skin and the Hub's Reload button (secure macro
   "/reload") was blocked once ("Forbidden action ... AetherHub:
   RunMacroText()"); it worked on the second click and a /reload cleared

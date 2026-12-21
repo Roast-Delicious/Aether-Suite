@@ -3479,6 +3479,7 @@ local function RecordError(kind, text, stack)
     end)
     errBusy = nil
 end
+AetherHub_RecordError = RecordError      -- for errors other Aether addons catch themselves (Dec 21)
 -- Lua errors: only ones that come from an Aether addon
 if geterrorhandler and seterrorhandler then
     local before = geterrorhandler()

@@ -1179,10 +1179,21 @@ end
 local function AfterPackLayout()
     if AetherPack_PlaceBagWindows and win and win:IsShown() and not db.bagStack then AetherPack_PlaceBagWindows() end
 end
+-- packDirty: the bags changed since the last layout while the pack was
+-- closed. Item buttons can't be made or moved in a fight, so the pack lays
+-- itself out (hidden) shortly after login and again the moment a fight
+-- starts (PLAYER_REGEN_DISABLED comes just before the lockdown): opening it
+-- in combat then shows your items, not an empty frame (user Dec 21 12:43,
+-- "pack only opened the top panel"; tools/soak_pack_test.py).
+local packDirty = true
+local function PreLayout()
+    if win and packDirty and not win:IsShown() and not InCombatLockdown() then AetherPack_Layout() end
+end
 function AetherPack_Layout()
     if not win then return end
     if InCombatLockdown() then layoutPending = true; return end
     layoutPending = false
+    packDirty = false
     local groups = {}
     for _, s in ipairs(SECTIONS) do groups[s.key] = {} end
     local free, ammoFree, soulFree, junkValue = 0, 0, 0, 0
@@ -2571,7 +2582,7 @@ end
 -- ==========================================
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "BAG_UPDATE_DELAYED", "ITEM_LOCK_CHANGED",
-    "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "MERCHANT_SHOW", "MERCHANT_CLOSED", "PLAYER_REGEN_ENABLED",
+    "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "MERCHANT_SHOW", "MERCHANT_CLOSED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
     "QUEST_LOG_UPDATE", "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED",
     -- Dec 8: a recipe learned or a skill raised changes the recipe marks
     "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "NEW_RECIPE_LEARNED", "PLAYER_LEVEL_UP",
@@ -2589,7 +2600,7 @@ local function LayoutSoon()
     refreshSoon = true
     C_Timer.After(0.1, function()
         refreshSoon = false
-        if win and win:IsShown() then AetherPack_Layout() end
+        if win and win:IsShown() then AetherPack_Layout() else packDirty = true end
         local moved = false
         ForEachBagWindow(function(w)
             if w:IsShown() then
@@ -2623,6 +2634,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         UpdateMoney()          -- also notes the gold you logged in with
         HookBags()
         C_Timer.After(2, function() UpdateBackpackCount() end)
+        C_Timer.After(1, PreLayout)        -- ready before any fight (see packDirty)
     elseif not win then
         return
     elseif event == "BANKFRAME_OPENED" or event == "GUILDBANKFRAME_OPENED" or event == "MAIL_SHOW"
@@ -2638,6 +2650,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
         win.atMerchant = false
         if win.sell then win.sell:Hide() end
         RefreshAll()                     -- the lock guards go away (Dec 7)
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        PreLayout()                      -- the last moment before the lockdown
     elseif event == "PLAYER_REGEN_ENABLED" then
         if layoutPending and win:IsShown() then AetherPack_Layout() end
         if bagLayoutPending then

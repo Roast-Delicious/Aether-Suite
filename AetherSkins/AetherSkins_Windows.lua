@@ -56,14 +56,45 @@ local function Forbidden(f)
     return not f or (f.IsForbidden and f:IsForbidden())
 end
 
+-- A failure on the window path used to be swallowed by pcall with no trace,
+-- so a window could quietly stay Blizzard's. Now it goes into the Aether
+-- error report (Hub > Errors) as "Caught error", once per kind (Dec 21).
+local function Caught(where, fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then
+        local text = "AetherSkins " .. where .. ": " .. tostring(err):gsub("0x%x+", "0x")
+        AetherSwallowed = AetherSwallowed or {}
+        if #AetherSwallowed < 50 then AetherSwallowed[#AetherSwallowed + 1] = text end
+        if AetherHub_RecordError then pcall(AetherHub_RecordError, "Caught error", text) end
+    end
+    return ok, err
+end
+W.Caught = Caught
+
 -- A widget or texture stored under a key (Blizzard parentKeys), else nil.
 local function T(o, k)
     local v = o and o[k]
     return type(v) == "table" and v or nil
 end
 
+-- Blizzard art we replace is faded out, and kept out: Blizzard's own code can
+-- set its alpha back later (re-applying a window's border layout), and the
+-- window then showed Blizzard's look until a /reload (user Dec 21 12:43,
+-- "random screens reverting to blizz default"; tools/soak_skins_test.py).
+local guarded = setmetatable({}, { __mode = "k" })
+local function KeepFaded(self, a)
+    if not guarded[self] or a == nil then return end
+    if issecretvalue and issecretvalue(a) then return end
+    if a > 0 then self:SetAlpha(0) end
+end
 local function Fade(r)
-    if type(r) == "table" and r.SetAlpha and not Forbidden(r) then r:SetAlpha(0) end
+    if type(r) == "table" and r.SetAlpha and not Forbidden(r) then
+        r:SetAlpha(0)
+        if not guarded[r] and hooksecurefunc then
+            guarded[r] = true
+            pcall(hooksecurefunc, r, "SetAlpha", KeepFaded)
+        end
+    end
 end
 
 local function Tex(owner, layer, sub, file, c)
@@ -574,18 +605,18 @@ function W.Contents(root)
                 if not W.done[k] then
                     local kind = Kind(k)
                     if kind and STYLE[kind] then
-                        local ok = pcall(STYLE[kind], k)
+                        local ok = Caught("style " .. tostring(kind), STYLE[kind], k)
                         if ok then count = count + 1 else W.done[k] = "failed" end
                     end
                 end
-                if W.Visit then pcall(W.Visit, k, root) end
+                if W.Visit then Caught("visit", W.Visit, k, root) end
                 if W.done[k] ~= "close" then Walk(k, depth + 1) end
             end
         end
     end
-    if W.Visit then pcall(W.Visit, root, root) end
+    if W.Visit then Caught("visit", W.Visit, root, root) end
     Walk(root, 0)
-    if W.AfterWalk then pcall(W.AfterWalk, root) end
+    if W.AfterWalk then Caught("after walk", W.AfterWalk, root) end
     return count
 end
 
@@ -658,7 +689,7 @@ function W.Skin(f)
         local title = (T(chrome, "TitleContainer") and T(chrome.TitleContainer, "TitleText")) or T(f, "TitleText")
         if title and title.SetFontObject then title:SetFontObject(Fonts().title) end
         Close(T(chrome, "CloseButton") or (nm and _G[nm .. "CloseButton"]))
-        if T(f, "Inset") and not W.done[f.Inset] then pcall(Inset, f.Inset) end
+        if T(f, "Inset") and not W.done[f.Inset] then Caught("inset", Inset, f.Inset) end
         local name = f.GetName and f:GetName() or (f.GetDebugName and f:GetDebugName()) or "?"
         W.names[#W.names + 1] = name
         -- content that appears later (tabs switched, lists filled) gets styled on each show
@@ -691,7 +722,7 @@ end
 function W.ScanKnown()
     for _, n in ipairs(W.KNOWN) do
         local f = _G[n]
-        if f then pcall(W.Watch, f) end
+        if f then Caught("watch", W.Watch, f) end
     end
 end
 
@@ -699,14 +730,14 @@ function W.Init()
     if not Enabled() or W.started then return end
     W.started = true
     Fonts()
-    pcall(W.GoldText)
+    Caught("gold text", W.GoldText)
     W.ScanKnown()
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("ADDON_LOADED"); ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-    ev:SetScript("OnEvent", function() pcall(W.ScanKnown) end)
+    ev:SetScript("OnEvent", function() Caught("scan", W.ScanKnown) end)
     -- any other standard window, when Blizzard opens it as a panel
     if hooksecurefunc then
-        if ShowUIPanel then hooksecurefunc("ShowUIPanel", function(f) if f then pcall(W.Watch, f) end end) end
+        if ShowUIPanel then hooksecurefunc("ShowUIPanel", function(f) if f then Caught("watch", W.Watch, f) end end) end
         if PanelTemplates_SelectTab then hooksecurefunc("PanelTemplates_SelectTab", function(t) TabColor(t) end) end
         if PanelTemplates_DeselectTab then hooksecurefunc("PanelTemplates_DeselectTab", function(t) TabColor(t) end) end
         if PanelTemplates_UpdateTabs then
