@@ -293,20 +293,9 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- s) a tall arc on a rising sheet erupts: its top balloons into a loop, lets
 -- go of its legs, rises and fades (mm_erupt, 16 frames over ERUPT_LEN s,
 -- cross-faded; the arcs' positions in AetherSkins_SkyData.lua).
-local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 6, 0.10
--- Dec 20 20:01 (user: "way too many active arcs ... no more than two active ones
--- at a time"): two sheets of one arc each, half a beat apart, so one fades as the
--- other comes: one or two arcs show, never more (was 3 sheets of 4).
-local ARC_SHEETS = 2
--- 20:05 ("have moment with no active arcs, sometimes two, mostly one"): each
--- arc sits out about ARC_SKIP of its turns (picked by its cycle), leaving
--- quiet moments, and fades in and out a little quicker (ARC_EXP; was 1.1), so
--- they overlap only briefly as they hand over. Over two hours: no arc ~20% of
--- the time, one ~67%, two ~13%, never more.
-local ARC_SKIP, ARC_EXP = 0.25, 2.5
-local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 15, 30 }, 16
-local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
-local RING_LINE = 409.5 / 399.3
+-- Dec 21 (user 08:49: "let's get rid of the plasma arcs ... they just don't
+-- work"): the arcs and their eruptions are gone (art, SkyData, code). The sun
+-- keeps its glow and outward heat; no rays (Dec 20).
 -- the moon (Dec 19 22:18, E1): its colors and strengths
 local MOON_SKY, MOON_TAIL = { 0.015, 0.018, 0.03 }, { 0.80, 0.83, 0.88 }
 local MOON_A = { sky = 0.82, stars = 1.0, corona = 1.0, core = 1.0, shine = 0.18, rim = 0.55 }
@@ -389,25 +378,6 @@ function AetherSkins_MakeGlow(r)
     end
     -- rain's dark, wet shadow round the map (under the mist)
     g.wet = T("mm_rain_shadow", -1, { 0.05, 0.07, 0.10 }); g.wet:SetBlendMode("BLEND"); g.wet:Hide()
-    -- the sun's plasma arcs and eruptions, seen only outside the ring's line
-    -- (colored in the art, so drawn white)
-    g.arcs, g.erupt = {}, {}
-    local function Arc(file, sub)
-        local t = T(file, sub, { 1, 1, 1 })
-        t:ClearAllPoints(); t:SetPoint("CENTER", g, "CENTER")
-        return t
-    end
-    for i = 1, ARC_SHEETS do g.arcs[i] = Arc("mm_arcs_" .. i, 3) end
-    for i = 1, 2 do g.erupt[i] = Arc("mm_erupt", 4); g.erupt[i]:Hide() end
-    if g.CreateMaskTexture then
-        pcall(function()
-            local m = g:CreateMaskTexture()
-            m:SetTexture(MEDIA .. "mm_ring_outside", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-            m:SetAllPoints()
-            for _, t in ipairs(g.arcs) do t:AddMaskTexture(m) end
-            for _, t in ipairs(g.erupt) do t:AddMaskTexture(m) end
-        end)
-    end
     g.t, g.fade = 0, 1
     g:SetScript("OnUpdate", function(self, e)
         self.t = self.t + e
@@ -420,9 +390,6 @@ function AetherSkins_MakeGlow(r)
             AetherSkins_Heat(self, t, fd)
             local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
             self.day:SetAlpha(0.35 * flicker * fd)
-            AetherSkins_Arcs(self, t, W, fd)
-        else
-            for _, e in ipairs(self.erupt or {}) do e:Hide() end
         end
         if sw < 1 then AetherSkins_Moon(self, t, W, f * (1 - sw)) end
     end)
@@ -440,80 +407,6 @@ function AetherSkins_Heat(g, t, fade)
         local u0, v0 = 1 + Hash(cyc * 3 + L.i, L.set), 1 + Hash(cyc * 3 + L.i, L.set + 7)
         L.t:SetTexCoord(u0 - half, u0 + half, v0 - half, v0 + half)
         L.t:SetAlpha(H.alpha / 1.27 * (math.sin(math.pi * p) ^ 1.5) * (fade or 1))
-    end
-end
--- the sun's arcs: three sheets rising out of the ring, staggered; a sheet's
--- angle in cycle cyc
-local function ArcTurn(i, cyc) return ((cyc * 3 + i) * 2.39996) % (2 * math.pi) end
-local function ArcPhase(t, i) local u = t / ARC_BEAT + (i - 1) / ARC_SHEETS; local c = math.floor(u); return c, u - c end
-local function ArcOn(i, cyc) return Hash(cyc * 7 + i, 11) >= ARC_SKIP end
-AetherSkins_ArcOn = ArcOn
--- 8-number tex coords: the square of half-size h round (uc, vc), turned th
--- (counterclockwise on screen)
-local function TurnedCoords(t, uc, vc, h, th)
-    local c, s = math.cos(th), math.sin(th)
-    local function P(a, b) return uc + (a * c + b * s) * h, vc - (-a * s + b * c) * h end
-    local ulx, uly = P(-1, 1); local llx, lly = P(-1, -1); local urx, ury = P(1, 1); local lrx, lry = P(1, -1)
-    t:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
-end
-AetherSkins_TurnedCoords = TurnedCoords
--- pick a tall arc on a sheet that is rising now (its middle third)
-function AetherSkins_EruptSpot(t)
-    local best
-    for i = 1, ARC_SHEETS do
-        local cyc, p = ArcPhase(t, i)
-        if p > 0.2 and p < 0.6 and ArcOn(i, cyc) then
-            local e = math.sin(math.pi * p) ^ 1.1
-            for _, a in ipairs((AetherSkins_ARC_TALL or {})[i] or {}) do
-                if not best or e * a[2] > best.score then
-                    best = { score = e * a[2], ang = a[1] + ArcTurn(i, cyc), h = a[2] * (1 + ARC_GROW * p) }
-                end
-            end
-        end
-    end
-    return best
-end
-function AetherSkins_Arcs(g, t, W, fade)
-    local R = W / (2 * KG)
-    for i, L in ipairs(g.arcs or {}) do
-        local cyc, p = ArcPhase(t, i)
-        local s = W * ARC_SPAN / KG * (1 + ARC_GROW * p)
-        L:SetSize(s, s)
-        if L.SetRotation then L:SetRotation(ArcTurn(i, cyc)) end
-        L:SetAlpha(ArcOn(i, cyc) and (math.sin(math.pi * p) ^ ARC_EXP) * (fade or 1) or 0)
-    end
-    local E = g.erupt
-    if not E or not E[1] then return end
-    if not g.eruptNext then g.eruptNext = t + 6 end
-    if not g.eruption and t >= g.eruptNext then
-        local spot = AetherSkins_EruptSpot(t)
-        if spot then
-            g.eruption = { t0 = t, ang = spot.ang, k = math.max(0.8, math.min(1.3, spot.h / ERUPT_H0)) }
-            g.eruptNext = t + ERUPT_LEN + ERUPT_GAP[1] + (ERUPT_GAP[2] - ERUPT_GAP[1]) * Hash(math.floor(t), 5)
-        else
-            g.eruptNext = t + 0.5
-        end
-    end
-    local ev = g.eruption
-    local q = ev and (t - ev.t0) / ERUPT_LEN
-    if not ev or q >= 1 or q < 0 then
-        g.eruption = nil
-        E[1]:Hide(); E[2]:Hide()
-        return
-    end
-    local d = (RING_LINE + ERUPT_UP * ev.k) * R
-    local size = 2 * ERUPT_R * ev.k * R
-    local fpos = q * (ERUPT_FR - 1)
-    local f0 = math.floor(fpos); local fr = fpos - f0
-    for j = 1, 2 do
-        local f = math.min(ERUPT_FR - 1, f0 + j - 1)
-        local tex = E[j]
-        tex:ClearAllPoints(); tex:SetPoint("CENTER", g, "CENTER", d * math.cos(ev.ang), d * math.sin(ev.ang))
-        tex:SetSize(size, size)
-        local cy, cx = math.floor(f / 4), f % 4
-        TurnedCoords(tex, (cx + 0.5) / 4, (cy + 0.5) / 4, 0.125 / math.sqrt(2), ev.ang - math.pi / 2)
-        tex:SetAlpha(((j == 1) and (1 - fr) or fr) * (fade or 1))
-        tex:Show()
     end
 end
 -- the moon (E1): sizes, the sky's slow turn (its ragged edge moves), the
@@ -539,8 +432,6 @@ function AetherSkins_GlowState(day)
     local d, n = sw > 0, sw < 1
     g.day:SetShown(d)
     for _, L in ipairs(g.heatZ or {}) do L.t:SetShown(d) end
-    for _, L in ipairs(g.arcs or {}) do L:SetShown(d) end
-    if not d then for _, L in ipairs(g.erupt or {}) do L:Hide() end end
     for _, L in ipairs(g.moon or {}) do L.t:SetShown(n) end
 end
 
@@ -709,7 +600,6 @@ local function UpdateTwilight()
             local c = cols[L.set == 1 and "heat1" or "heat2"]
             if L.set == 1 then TintFlat(L.t, WP(c[1]), WP(c[2])) else TintFlat(L.t, W(c[1]), W(c[2])) end
         end
-        -- (the arcs keep the colors in their art)
         -- rain (Dec 19, R3): the sun's and moon's light mostly goes; a dark wet
         -- shadow and drifting mist take the corona's place
         g.wxDim = rain and (1 - 0.92 * wm) or 1
@@ -1546,8 +1436,7 @@ local function InstallMinimap()
         ring.chevrons[#ring.chevrons + 1] = { dx = c[1], dy = c[2], dark = dark, gold = gold, dir = c[4] }
     end
     -- (the crossed flame swords, navy shield and smoke at 12 o'clock, Dec 1-4:
-    -- gone, user Dec 20 12:50 "Let's get rid of the shield and swords"; the
-    -- sun's arcs rise there now.)
+    -- gone, user Dec 20 12:50 "Let's get rid of the shield and swords".)
     -- Glow around the map (user, Dec 1 06:58-07:08)
     pcall(AetherSkins_MakeGlow, ring)
     -- 3) Day/night button: ours in place of Forever's

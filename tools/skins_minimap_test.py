@@ -141,7 +141,6 @@ HUBBTN = Kid(Minimap, "AetherHubMinimapButton", -55, -48, 31)
 PROT = Kid(MinimapCluster, "SomeProtectedButton", 48, 50, 26, true)
 ZOOM = Kid(Minimap, "MinimapZoomIn", 76, -12, 24)
 ''')
-L.execute(open('/home/claude/brand/AetherSkins/AetherSkins_SkyData.lua').read())
 L.execute(open('/home/claude/brand/AetherSkins/AetherSkins.lua').read())
 def fire(ev):
     L.execute('for _, f in ipairs(FRAMES) do if f.scripts.OnEvent then f.scripts.OnEvent(f, "%s") end end' % ev)
@@ -233,7 +232,7 @@ expect("dusk: bottom nearly sunlight, top amber going red", ([round(gr[2][k], 2)
        ([1, 0.87, 0.47], [1, 0.46, 0.14]))
 # Dec 20 19:53: a gradient overrode the glow's SetAlpha in game (a thick fiery ring at dusk):
 # the glow and heat take one mixed color, never a gradient; only the ring's light has one
-expect("dusk: no gradient on the glow, the heat or the arcs (it overrode their alpha in game)", (L.eval(GL + '.day.grad'), [L.eval(GL + '.heatZ[%d].t.grad' % i) for i in range(1, 7)], L.eval(GL + '.arcs[1].grad')), (None, [None] * 6, None))
+expect("dusk: no gradient on the glow or the heat (it overrode their alpha in game)", (L.eval(GL + '.day.grad'), [L.eval(GL + '.heatZ[%d].t.grad' % i) for i in range(1, 7)]), (None, [None] * 6))
 vc = [round(v, 2) for v in list(L.eval(GL + '.day.vc').values())[:3]]
 expect("dusk: the glow's color is the two tones mixed (sunlight and amber-red)", all(near(vc[i], [1.0, 0.665, 0.305][i], 0.02) for i in range(3)), True)
 L.execute('GAME = {21, 20}; ' + TW)
@@ -338,55 +337,16 @@ expect("night: the two star sheets twinkle apart", round(s1, 3) != round(s2, 3),
 L.execute('AetherSkins_GlowState(true)')
 expect("day: no moon", L.eval(G + '.sky.shown') or L.eval(G + '.corona.shown'), False)
 L.execute('AetherSkins_GlowState(false)')
-# Dec 20 (P3 arcs, P7 shading, P8 colors, P10 eruptions): three arc sheets, the heat as before
-expect("arcs made: 2 sheets (one arc each), 2 eruption layers, 6 heat layers", (L.eval('#' + G + '.arcs'), L.eval(G + '.arcs[1].texture').split('\\')[-1], L.eval('#' + G + '.erupt'), L.eval('#' + G + '.heatZ')),
-       (2, "mm_arcs_1", 2, 6))
-expect("arcs and eruptions seen only outside the ring", (L.eval('#' + G + '.arcs[2].masks'), L.eval('#' + G + '.erupt[1].masks')), (1, 1))
-expect("arcs added, white (colored in the art)", (L.eval(G + '.arcs[1].blend'), [round(v, 2) for v in list(L.eval(G + '.arcs[1].vc').values())[:3]]), ("ADD", [1, 1, 1]))
+# Dec 21 (user 08:49: "let's get rid of the plasma arcs"): no arcs, no
+# eruptions; the sun keeps its glow and heat
+expect("no arcs or eruptions made; 6 heat layers", (L.eval(G + '.arcs'), L.eval(G + '.erupt'), L.eval('#' + G + '.heatZ')), (None, None, 6))
 L.execute('AetherSkins_GlowState(false)')
-expect("night: arcs and heat hidden", (L.eval(G + '.arcs[2].shown'), L.eval(G + '.heatZ[1].t.shown')), (False, False))
+expect("night: heat hidden", L.eval(G + '.heatZ[1].t.shown'), False)
 L.execute(G + '.scripts.OnUpdate(' + G + ', 1.5)')
-W = L.eval(G + '.w')
 L.execute('AetherSkins_GlowState(true); ' + G + '.scripts.OnUpdate(' + G + ', 0.7)')
-expect("day: arcs shown", L.eval(G + '.arcs[1].shown'), True)
-def st(i): return (L.eval(G + '.arcs[%d].w' % i) / W, L.eval(G + '.arcs[%d].alpha' % i), L.eval(G + '.arcs[%d].rot' % i))
-a = [st(i) for i in (1, 2)]
-expect("day: sheets sized 1.5 of 2.2 up to 1.10 x that, staggered", (all(1.5 / 2.2 - 1e-6 <= x[0] <= 1.5 / 2.2 * 1.10 + 1e-6 for x in a), len(set(round(x[0], 4) for x in a))), (True, 2))
-w1, r1 = st(1)[0], st(1)[2]
-L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
-expect("day: a sheet rises as time goes on", st(1)[0] > w1 or st(1)[2] != r1, True)
-L.execute(G + '.scripts.OnUpdate(' + G + ', 6.0)')
-shown_max = 0
-for _ in range(60):
-    L.execute(G + '.scripts.OnUpdate(' + G + ', 0.1)')
-    shown_max = max(shown_max, sum(1 for i in (1, 2) if L.eval(G + '.arcs[%d].alpha' % i) > 0.05))
-expect("never more than two arcs at once (two sheets, half a beat apart)", shown_max <= 2 and L.eval('#' + G + '.arcs') == 2, True)
-# 20:05: "moments with no active arcs, sometimes two, mostly one": over 20 minutes
-counts = [0, 0, 0]
-for _ in range(1200 * 4):
-    L.execute(G + '.scripts.OnUpdate(' + G + ', 0.25)')
-    counts[sum(1 for i in (1, 2) if L.eval(G + '.arcs[%d].alpha' % i) > 0.25)] += 1
-share = [c / sum(counts) for c in counts]
-expect("arcs: mostly one, sometimes none, sometimes two", (share[1] > 0.5, 0.08 < share[0] < 0.35, 0.05 < share[2] < 0.25), (True, True, True))
-expect("day: a new cycle turns the sheet a new way", round(st(1)[2], 4) != round(r1, 4), True)
-# eruptions: rare (15-30 s apart, the first ~6 s in), on a tall arc of a rising sheet
-L.execute(G + '.eruption = nil; ' + G + '.eruptNext = ' + G + '.t')
-for _ in range(40):
-    L.execute(G + '.scripts.OnUpdate(' + G + ', 0.1)')
-    if L.eval(G + '.eruption'): break
-ev = L.eval(G + '.eruption')
-expect("an eruption starts on a tall arc", ev is not None, True)
-expect("next one 15-30 s after it ends", 20 - 1e-6 <= L.eval(G + '.eruptNext') - ev.t0 <= 35 + 1e-6, True)
-L.execute(G + '.scripts.OnUpdate(' + G + ', 1.0)')
-E1 = G + '.erupt[1]'
-tc = list(L.eval(E1 + '.tc').values())
-expect("eruption: two frames shown, cross-faded", (L.eval(E1 + '.shown'), L.eval(G + '.erupt[2].shown'), round(L.eval(E1 + '.alpha') + L.eval(G + '.erupt[2].alpha'), 3)), (True, True, 1.0))
-expect("eruption: 8 tex coords, a turned square inside one 1/4 cell", (len(tc), all(0 <= v <= 1 for v in tc)), (8, True))
-import math
-ang = ev.ang; d = math.hypot(L.eval(E1 + '.points[1][4]'), L.eval(E1 + '.points[1][5]'))
-expect("eruption: placed out along its arc's angle", round(math.atan2(L.eval(E1 + '.points[1][5]'), L.eval(E1 + '.points[1][4]')) % (2 * math.pi), 3), round(ang % (2 * math.pi), 3))
-L.execute(G + '.scripts.OnUpdate(' + G + ', 4.5)')
-expect("eruption: over after 5 s", (L.eval(G + '.eruption'), L.eval(E1 + '.shown')), (None, False))
+expect("day: heat shown, the sun's glow lit", (L.eval(G + '.heatZ[1].t.shown'), L.eval(G + '.day.alpha') > 0), (True, True))
+for k in range(40): L.execute(G + '.scripts.OnUpdate(' + G + ', 0.5)')
+expect("20 s of day run cleanly with no arcs", True, True)
 def win(i): tc = list(L.eval(G + '.heatZ[%d].t.tc' % i).values()); return tc[1] - tc[0]
 w1 = win(1); L.execute(G + '.scripts.OnUpdate(' + G + ', 0.3)'); w2 = win(1)
 expect("heat swells outward: the first layer's window shrank (%.3f -> %.3f)" % (w1, w2), w2 < w1 or w1 > 2.5, True)
