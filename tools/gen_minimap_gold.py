@@ -16,9 +16,10 @@ from PIL import Image, ImageDraw
 MEDIA = '/home/claude/aether-suite/AetherHub/Media/'
 GOLD = (255, 176, 0)
 
-def write(n, a):          # a: HxWx4 uint8, top-left origin
+SRC = '/home/claude/aether-suite/tools/art_src/'   # art used only as input by other tools, not shipped
+def write(n, a, to=None):  # a: HxWx4 uint8, top-left origin
     h, w = a.shape[:2]
-    with open(MEDIA + n + '.tga', 'wb') as fh:
+    with open((to or MEDIA) + n + '.tga', 'wb') as fh:
         fh.write(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8))
         fh.write(a[::-1][..., [2, 1, 0, 3]].tobytes())
 
@@ -74,10 +75,10 @@ def corona(cw, ck):
     w = np.clip((R_EDGE - 30 - r) / 140, 0, 1); return a * w * w * (3 - 2 * w)
 write('mm_glow_day', white(corona(42, 2.0)))       # sun: the steady half of the corona
 write('mm_glow_night', white(corona(46, 1.5)))     # moon
-write('mm_night_halo', white(0.5 * glow(24, 1.0, 0.0) * (r >= RC)))
+# (the night halo and band left the game with the E1 moon, Dec 19; the halo is
+# still the shape of the rain's shadow, so it is kept for tools/gen_sky_art.py)
+write('mm_night_halo', white(0.5 * glow(24, 1.0, 0.0) * (r >= RC)), SRC)
 ang = np.arctan2(-(y - M / 2), x - M / 2)
-band = (np.cos(ang) * 0.5 + 0.5) ** 3                    # bright on the right, fading round
-write('mm_night_band', white(corona(46, 1.5) * band))
 # the mask the rays are seen through: only outside the ring's line
 dd = (r - RC) / MPX
 write('mm_ring_outside', white(np.clip(dd / 2.0, 0, 1) ** 1.0 * (r < R_EDGE - 4)))
@@ -96,8 +97,7 @@ def rays(kmax, sharp, L, ck, seed):
     o = np.clip(dd, 0, None) / L
     w = np.clip((R_EDGE - 30 - r) / 140, 0, 1)
     return pat * np.exp(-ck * o ** 1.3) * w * w * (3 - 2 * w)
-write('mm_rays', white(rays(40, 2.2, 42 * PX / MPX * 0.4, 2.0, 5)))        # sun: crisp
-write('mm_rays_soft', white(rays(18, 1.3, 46 * PX / MPX * 0.4, 1.5, 6)))   # moon: soft
+# (mm_rays / mm_rays_soft, drawn by rays() above, were retired with the 1.26-1.29 sun and moon)
 
 # the ring itself as light (ring-sized art, 1:1 ring texels): a soft core on
 # its line and a little light spilling inward over the map's edge

@@ -1,20 +1,12 @@
 # Art for the minimap's sky (user Dec 19 20:24-21:50, mocks
 # mock/minimap_sun_short.py, mock/minimap_edge_fix.py,
-# mock/minimap_rain_anim.py). White + alpha TGAs, tinted in game.
-#  * mm_streams_1..3 (512, spanning +-1.5 map radii): the sun's eclipse
-#    streamers (S2 at 55% length, then R2b at half that, Dec 20), 70 fine
-#    strands of uneven length on three sheets that stream out of the ring in
-#    game; each strand runs on under the ring from .8 R.
-#  * mm_beams_soft_1..3 (512, +-2.0 radii): the moon's soft beams, 13 of
-#    uneven length split into three sheets (each fades in and out and turns
-#    a new way each cycle). Uneven reach = no circle where the light stops.
+# mock/minimap_rain_anim.py). White + alpha TGAs, tinted in game. (Streamers,
+# moon beams and the old rain clouds were retired Dec 19-20; see git history.)
 #  * mm_ring_sheen (1024, +-K like mm_ring_light): the ring line lit only at
 #    the upper left (cos^3 around 125 deg): rain's wet sheen.
 #  * mm_rain_shadow (512, +-2.2): the dark wet shadow round the map in rain
-#    (the night halo's shape, 1.8x, capped).
+#    (the old night halo's shape, tools/art_src/mm_night_halo.tga, 1.8x, capped).
 #  * mm_mist (256, tileable): soft noise, thresholded: rain's drifting mist.
-#  * mm_cloud_dark, mm_cloud_lit (256, tileable): cloud shapes (wider noise)
-#    and their lit tops, blown across the map's face in rain.
 #  * mm_face (256, +-1 radius): the map's circle with a soft edge (a mask).
 #  * fx_drop_dark, fx_drop_lite (64): a water drop's body and rim (blended
 #    dark) and its glint and gathered light (added).
@@ -30,6 +22,7 @@ def write(n, alpha):
     with open(MEDIA + n + '.tga', 'wb') as fh:
         fh.write(struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8))
         fh.write(a[::-1][..., [2, 1, 0, 3]].tobytes())
+ROOT_TOOLS = '/home/claude/aether-suite/tools/'
 def read(n): return np.asarray(Image.open(MEDIA + n + '.tga'))[..., 3].astype(np.float32) / 255
 RCR = 409.5 / 399.3                      # the ring's line, in map radii (mm_ring_light's peak)
 MAPR_PX = 147.7                          # the mock's map radius in pixels (widths below were tuned there)
@@ -42,15 +35,7 @@ def dang(a, b): return (a - b + math.pi) % (2 * math.pi) - math.pi
 # (the sun streamers, mm_streams_1..3, were replaced by the plasma arcs on Dec 20:
 # tools/gen_sky_art2.py)
 
-# --- moon beams (uneven soft beams, mock/minimap_edge_fix.py)
-r, th = polar(512, 2.0); d = np.clip(r - RCR, 0, None)
-rng = np.random.default_rng(21)
-sheets = [np.zeros_like(r) for _ in range(3)]
-for j in range(13):
-    a, w, L = rng.uniform(0, 2 * math.pi), math.radians(rng.uniform(6, 13)), rng.uniform(0.18, 0.7)
-    rng.choice([6, 9, 12]); rng.uniform(0, 1)
-    sheets[j % 3] += np.exp(-(dang(th, a) / (w * (1 + d))) ** 2) * np.exp(-(d / L) ** 1.5 * 2.2) * (r > RCR - 0.01)
-for k, sh in enumerate(sheets, 1): write('mm_beams_soft_%d' % k, np.clip(sh, 0, 1))
+# (the moon's soft beams, mm_beams_soft_1..3, left with the E1 moon, Dec 19)
 
 # --- the wet sheen on the ring
 ringl = read('mm_ring_light'); N = ringl.shape[0]
@@ -58,7 +43,7 @@ yy, xx = np.mgrid[0:N, 0:N] + 0.5
 write('mm_ring_sheen', ringl * np.clip(np.cos(np.arctan2(N / 2 - yy, xx - N / 2) - math.radians(125)), 0, 1) ** 3)
 
 # --- the rain's dark shadow
-write('mm_rain_shadow', np.clip(read('mm_night_halo') * 1.8, 0, 1))
+write('mm_rain_shadow', np.clip(np.asarray(Image.open(ROOT_TOOLS + 'art_src/mm_night_halo.tga'))[..., 3].astype(np.float32) / 255 * 1.8, 0, 1))
 
 # --- mist and clouds (tileable: blurred on a 3x3 tiling of mm_heat)
 heat = read('mm_heat')
@@ -67,8 +52,7 @@ def blurwrap(a, s):
     return (b - b.min()) / np.ptp(b)
 soft, cloud = blurwrap(heat, 5), blurwrap(heat, 9)
 write('mm_mist', np.clip((soft - 0.3) * 1.9, 0, 1))
-write('mm_cloud_dark', np.clip((cloud - 0.32) * 2.4, 0, 1))
-write('mm_cloud_lit', np.clip((cloud - 0.32) * 2.4 - 0.25, 0, 1) / 0.75)
+# (the rain's old clouds, mm_cloud_dark / mm_cloud_lit, were replaced on Dec 20: tools/gen_sky_art2.py)
 
 # --- the map's face (a mask): 1 inside, soft edge over the last 6 px of 148
 r, th = polar(256, 1.0)

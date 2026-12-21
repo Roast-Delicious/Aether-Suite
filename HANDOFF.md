@@ -319,7 +319,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~17:35, Ledger 1.28.3, Skins 1.29.1 / Hub 1.58.1)
+## Where things stand (Dec 20 ~18:30, Ledger 1.28.3, Skins 1.29.2 / Hub 1.58.2)
+
+- STANDING RULE (user Dec 20 18:19: "yeah, let's always cleanup anything
+  unneeded"): when a change retires art, code or tools, remove them in the
+  same release: from the repo, and from the user's AddOns folder (deleting
+  there needs the user's permission prompt each session). Check names built
+  in code ("bar_" .. kind, file .. "_l" .. k) before calling art unused.
+- SHIPPED Dec 20 ~18:30, Skins 1.29.2 / Hub 1.58.2: cleanup only. Removed
+  art: mm_night_band, mm_rays, mm_rays_soft, mm_beams_soft_1..3,
+  mm_cloud_dark, mm_cloud_lit, mm_sword_shield, mm_sword_smoke (and on the
+  user's disk mm_streams_1..3). mm_night_halo moved to tools/art_src (only
+  the rain shadow's source; gen_minimap_gold.py writes it there). Removed
+  tools/gen_sword_shield_smoke.py and the emblem's constants/layout code.
+  WARNING: rerunning tools/gen_minimap_gold.py rewrites mm_heat, ring_plain
+  and ring_white differently from what ships (they were changed after);
+  restore them from git if you run it.
 
 - SHIPPED Dec 20 ~17:35 as Skins 1.29.1 / Hub 1.58.1 (user 17:30 "yep";
   full restart: new art). Prepared on claude/cloud-edge from ~13:50. User 13:41 (in-game shot): "that, my friend, is a solid square

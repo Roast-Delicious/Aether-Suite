@@ -41,30 +41,6 @@ local CHEV_IN = 1.0594            -- the chevrons' inner edge, in map radii: 3 p
                                   -- user's minimap (ring outer edge 1.039, tools/gen_minimap_gold.py)
 AetherSkins_CHEV_REACH = 0.066                -- what hangs below the map's edge, in radii: just the ring now (its
                                               -- outer edge 0.039, + ~4 px on the user's map); the pills sit under it
--- the crossed flame swords (tools/gen_crossed_swords.py): 5 x 5 flipbooks of
--- 24 frames, each 200 x 200 of a 1024 sheet, both squares on the same spot
--- (the crossing point is in each square). Each square is SWORD_SIZE map
--- radii; its center sits SWORD_AT radii above the minimap's center (90%,
--- user 21:34, measured on the user's map, R ~149). The silver one runs
--- SWORD_LAG frames behind, so they don't flicker in step.
--- Dec 4 12:44 (mock/minimap_shield_size_full.py): the whole emblem larger;
--- 1.6x was too big in game (12:47), now 1.4x (the shield about the sun
--- button's height). The sword tips, 0.30 of a square below its center,
--- stay where they were, so the center moves up.
-local EMBLEM_SCALE, SWORD_TIP = 1.4, 0.30
-local SWORD_AT = 1.188 + (EMBLEM_SCALE - 1) * SWORD_TIP * 0.3987
-local SWORD_SIZE = 0.3987 * EMBLEM_SCALE
-local SWORD_FPS, SWORD_N, SWORD_COLS, SWORD_LAG, SWORD_CELL = 12, 24, 5, 9, 200 / 1024
--- Behind the swords (user Dec 3 18:18, mock/sword_shield_mist.py; art from
--- tools/gen_sword_shield_smoke.py): a navy heater shield (Dec 4; was Aether blue) with a gold
--- rim (mm_sword_shield: the same square as a sword cell, so it sits on the
--- same spot), and white smoke rising off the blades between the shield and
--- the swords: a 96-frame flipbook (16 x 8 cells of 128 in a 2048 x 1024
--- sheet), 12 s at 8 fps, far slower than the flames. Each smoke cell spans
--- SMOKE_SCALE sword squares; the swords' crossing sits at 125/170 down it.
-local SMOKE_FPS, SMOKE_N, SMOKE_COLS, SMOKE_CW, SMOKE_CH = 8, 96, 16, 128 / 2048, 128 / 1024
-local SMOKE_SCALE, SMOKE_ALPHA = 170 / 59, 0.6
-local SWORD_CROSS = 0.5 - 31 / 66      -- the crossing, above the sword square's center, in squares
 
 AetherSkinsDB = AetherSkinsDB or {}
 AetherSkinsDB.cursorGlow, AetherSkinsDB.cursorSize = nil, nil   -- clear settings left by the removed 1.10.0 feature
@@ -220,22 +196,6 @@ local function Layout()
         c.dark:ClearAllPoints(); c.dark:SetPoint("CENTER", Minimap, "CENTER", c.dx * at, c.dy * at)
         c.gold:ClearAllPoints(); c.gold:SetAllPoints(c.dark)
     end
-    for _, sw in ipairs(ring.swords or {}) do
-        sw:SetSize(SWORD_SIZE * R, SWORD_SIZE * R)
-        sw:ClearAllPoints(); sw:SetPoint("CENTER", Minimap, "CENTER", 0, SWORD_AT * R)
-    end
-    if ring.shield then
-        ring.shield:SetSize(SWORD_SIZE * R, SWORD_SIZE * R)
-        ring.shield:ClearAllPoints(); ring.shield:SetPoint("CENTER", Minimap, "CENTER", 0, SWORD_AT * R)
-    end
-    if ring.smoke then
-        local sq = SWORD_SIZE * R
-        local size = SMOKE_SCALE * sq
-        local crossY = SWORD_AT * R + SWORD_CROSS * sq
-        ring.smoke:SetSize(size, size)
-        ring.smoke:ClearAllPoints()
-        ring.smoke:SetPoint("CENTER", Minimap, "CENTER", 0, crossY + (125 - 85) / 170 * size)
-    end
     if ring.glow then ring.glow:SetSize(2 * KG * R, 2 * KG * R) end
     if PlaceTracking then PlaceTracking() end
     if AetherSkins_PlaceZonePill then AetherSkins_PlaceZonePill() end
@@ -313,15 +273,12 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- animation": every sunburst layer grew to the same size and faded at the
 -- same distance, so the light ended on a clean circle. Now every ray has its
 -- own reach.
---  * Sun (picked S2 + H1, rays at 55%): eclipse streamers, 70 fine strands of
---    uneven length on three sheets (mm_streams_1..3, +-STREAM_SPAN radii),
---    each sheet brightening and dimming on its own beat, swaying a hair.
---    The heat radiates out from the center instead of rising: each heat set
+--  * Sun (picked S2 + H1, rays at 55%): eclipse streamers (replaced by the
+--    plasma arcs on Dec 20, below). The heat radiates out from the center instead of rising: each heat set
 --    is three layers whose SetTexCoord window shrinks around a point (the
 --    noise swells outward) while it fades in and out, staggered, a new
 --    point each cycle.
---  * Moon: replaced the same night by E1 (the eclipse look, below; the
---    1.26.0 soft beams, mm_beams_soft_*, are no longer used).
+--  * Moon: replaced the same night by E1 (the eclipse look, below).
 --  * Night is 35% dimmer (user 21:47, T3 "35%"): the ring's night light
 --    (RING_LIGHT.night). E1's own strengths are in MOON_A.
 -- Dec 20 05:50 (R2b): the streamers streamed out of the ring (replaced by the
@@ -1554,7 +1511,7 @@ local function InstallMinimap()
     end
     -- (the crossed flame swords, navy shield and smoke at 12 o'clock, Dec 1-4:
     -- gone, user Dec 20 12:50 "Let's get rid of the shield and swords"; the
-    -- sun's arcs rise there now. Layout skips them when they don't exist.)
+    -- sun's arcs rise there now.)
     -- Glow around the map (user, Dec 1 06:58-07:08)
     pcall(AetherSkins_MakeGlow, ring)
     -- 3) Day/night button: ours in place of Forever's
