@@ -319,10 +319,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~13:15, Ledger 1.28.3, Skins 1.29.0 / Hub 1.58.0)
+## Where things stand (Dec 20 ~17:35, Ledger 1.28.3, Skins 1.29.1 / Hub 1.58.1)
 
-- PREPARED Dec 20 ~13:50 on branch claude/cloud-edge, NOT BUILT (waiting for
-  the go). User 13:41 (in-game shot): "that, my friend, is a solid square
+- SHIPPED Dec 20 ~17:35 as Skins 1.29.1 / Hub 1.58.1 (user 17:30 "yep";
+  full restart: new art). Prepared on claude/cloud-edge from ~13:50. User 13:41 (in-game shot): "that, my friend, is a solid square
   lol"; 13:42: "I'd recommend allowing the clouds to dissipate instead of
   hitting a square wall". The cloud layer is +-1.6 R and its masks ran
   full strength to the square's edge. Fix (art only, tools/gen_sky_art2.py):
@@ -370,6 +370,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   3000, storm 800; counted on the art tiled 3x3). The puff layer is down
   to one medium cloud per repeat; the big clouds carry the sky. Clip
   clouds_nospeck.mp4.
+  Still open: the user's "invisible circle overlaying a majority of the
+  inner minimap" (13:45): asked whether it is seen or blocks the mouse;
+  no answer yet. mm_cloud_dark/lit and mm_streams_* on the user's disk
+  are unused leftovers (deleting needs their permission).
 
 - SHIPPED Dec 20 ~13:15, Skins 1.29.0 / Hub 1.58.0 (user 12:45 "looks
   great! Go ahead with all changes!", 12:50 "I forgot. Let's get rid of
