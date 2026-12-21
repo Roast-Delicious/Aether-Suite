@@ -850,7 +850,7 @@ local SPOT_GRID = 15
 -- calls that spot Felwood, so the check below can't see it), and Darkshore is
 -- a thin coast, so its axe goes under its shield instead of beside it.
 local SPOT_FIX = {
-    [1414] = { [1448] = { 0.4815, 0.3211 }, [1439] = { 0.4599, 0.3103, 0, -26 } },
+    [1414] = { [1448] = { 0.4815, 0.3211 }, [1439] = { 0.4599, 0.3103, 0, -28 } },
 }
 AetherCoords_SpotFix = SPOT_FIX          -- for tests
 local function InZone(mapID, x, y, zoneID)
@@ -940,7 +940,9 @@ local ZONE_LEVELS = {
     [1451] = { 55, 59 }, [1452] = { 55, 60 }, [1450] = { 55, 60 }, [2482] = { 55, 60 }, -- Kalimdor
     [2521] = { 3, 12 },                                                                  -- Zephras Isle
 }
-local AXE_SIZE = 20
+-- Dec 21 (user 09:42 "yes @ 24"): the runed iron axes (F, mock/zone_axes5.py,
+-- tools/gen_zone_axes.py), 128 px art shown at 24 (was 20, flat A2 of Dec 7).
+local AXE_SIZE = 24
 local AXE_COLOR = { gray = { 0.59, 0.59, 0.63 }, green = { 0.14, 0.66, 0.28 }, gold = WP_GOLD, red = { 0.9, 0.25, 0.25 } }
 -- Dec 8 (user: new players won't guess what the colors mean): the hover
 -- says what this axe's color means. Off: AetherHubDB.markTips = false.
@@ -995,7 +997,7 @@ local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
                 local dx, dy = 0, 0
                 if shielded and shielded[zoneID] then
                     local fix = SPOT_FIX[mapID] and SPOT_FIX[mapID][zoneID]
-                    if fix and fix[3] then dx, dy = fix[3], fix[4] else dx, dy = 22, -8 end
+                    if fix and fix[3] then dx, dy = fix[3], fix[4] else dx, dy = 24, -8 end
                 end
                 pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale + dx, -y * h / pinScale + dy)
                 pin:Show()

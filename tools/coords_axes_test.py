@@ -36,14 +36,14 @@ if n == 1:
     L.execute('local p = Axes()[1]; p.scripts.OnEnter(p)')
     lines = list(L.eval('LINES').values())
     check(lines[0] == "Thousand Needles" and "Levels 24–35" in lines[1] and "you: 30" in lines[1], "hover: zone, then range and your level: %s" % lines)
-    check(L.eval('Axes()[1]:GetWidth()') == 20, "20 px (A2 size)")
+    check(L.eval('Axes()[1]:GetWidth()') == 24, "24 units (F, Dec 21)")
     check(lines[2] == "Green: your level range", "hover says what the green means (Dec 8): %s" % lines[2:])
 for lvl, kind in ((40, 'gray'), (35, 'green'), (24, 'green'), (23, 'gold'), (20, 'gold'), (19, 'red'), (1, 'red')):
     got = L.eval('AetherCoords_AxeKind(24, 35, %d)' % lvl)
     check(got == kind, "level %d for 24-35: %s (%s)" % (lvl, kind, got))
 L.execute('SHIELD = true; SlashCmdList.AETHERCOORDS("badges on"); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 pt = L.eval('Axes()[1].point')
-check(abs(pt[4] - 522) < 0.5 and abs(pt[5] + 358) < 0.5, "with a quest shield: beside it, lower right (522, -358): %s, %s" % (pt[4], pt[5]))
+check(abs(pt[4] - 524) < 0.5 and abs(pt[5] + 358) < 0.5, "with a quest shield: beside it, lower right (524, -358): %s, %s" % (pt[4], pt[5]))
 L.execute('SHOWNMAP = 100; Tick()')
 check(L.eval('#Axes()') == 0, "on a zone map: no axes (continent maps only)")
 L.execute('SlashCmdList.AETHERCOORDS("levels off"); SHOWNMAP = 50; Tick()')
@@ -52,4 +52,9 @@ L.execute('SlashCmdList.AETHERCOORDS("levels on"); SHOWNMAP = 100; Tick(); SHOWN
 check(L.eval('#Axes()') == 1, "/mc levels on: back")
 for c in ('gray', 'green', 'gold', 'red'):
     check(os.path.exists('/home/claude/brand/AetherHub/Media/zl_axe_%s.tga' % c), "art ships: zl_axe_%s.tga" % c)
+from PIL import Image
+for c in ('gray', 'green', 'gold', 'red'):
+    im = Image.open('/home/claude/brand/AetherHub/Media/zl_axe_%s.tga' % c).convert('RGBA')
+    check(im.size == (128, 128) and im.getpixel((0, 0))[3] == 0 and len(set(map(tuple, __import__('numpy').array(im).reshape(-1, 4).tolist()))) > 2000,
+          "zl_axe_%s: 128 px painted art, clear corners (Dec 21 F)" % c)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
