@@ -178,28 +178,43 @@ def despeck(a, min_area):
     k = keep[lab][h:2 * h, w:2 * w].astype(np.float32)
     k = cv2.GaussianBlur(cv2.dilate(k, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
     return a * np.clip(k, 0, 1)
-def bake(name, f, lo, hi, base, d, gain=6, min_area=0):
+# Dec 20 18:44 (user: "The cloud should dissipate, not fade out"): each cloud
+# also has a frayed version, <name>_e (half size, with its own lit coats
+# <name>_e_l1..4): thinner (a higher cut-off) and eaten at the edges by fine
+# noise, so only wisps and the cores are left. The game blends the clouds
+# from whole to frayed to gone as they drift out (masks mm_cloud_out / _oute).
+def fine_noise(seed, w, h, s):
+    n = np.random.default_rng(seed).normal(0, 1, (h, w)).astype(np.float32)
+    n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), s)[h:2 * h, w:2 * w]
+    return n / (n.std() + 1e-6)
+def bake(name, f, lo, hi, base, d, gain=6, min_area=0, erode=None):
+    if erode:
+        dlo, eat, seed = erode
+        fe = f - dlo - eat * np.clip(fine_noise(seed, f.shape[1], f.shape[0], 1.6), 0, None)
+        bake(name + '_e', fe, lo, hi, base, d, gain, 0, None)
+        return bake(name, f, lo, hi, base, d, gain, min_area, None)
     a = shape(f, lo, hi, base, 0)
     if min_area: a = despeck(a, min_area)
-    write(name, a)
     h, w = f.shape
+    half = name.endswith('_e')
+    write(name, cv2.resize(a, (w // 2, h // 2), interpolation=cv2.INTER_AREA) if half else a)
     for k in range(4):
         ph = k * math.pi / 2
         du, dv = -math.cos(ph) * d, math.sin(ph) * d          # a step toward the light (the map), in texels
         yy_, xx_ = np.mgrid[0:h, 0:w].astype(np.float32)
         fs = cv2.remap(f.astype(np.float32), xx_ + du, yy_ + dv, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
         lf = np.clip(0.5 + (f - fs) * gain, 0, 1)
-        lit = cv2.resize(a * lf, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+        lit = cv2.resize(a * lf, (w // (4 if half else 2), h // (4 if half else 2)), interpolation=cv2.INTER_AREA)
         write('%s_l%d' % (name, k + 1), lit)
 puff = fbm(11, 1024, 512, PUFF_O + ((1.1, 1.0, 0.05),))
-bake('mm_cloud_puff', puff - 0.035, 0.74, 0.86, 0.8, 6.5, min_area=1500)
+bake('mm_cloud_puff', puff - 0.035, 0.74, 0.86, 0.8, 6.5, min_area=1500, erode=(0.06, 0.05, 31))
 # the big ones: the same kind of field 5x larger, with the small field's
 # billows laid on. Texels per map radius: puffs 1024 / (3.2 / .6) = 192, big
 # 2048 / (3.2 / .36) = 230, so sizes x 5 x 230/192 = x6, billows x1.2
 big = fbm(12, 2048, 1024, tuple((sx * 6.0, sy * 6.0, a) for sx, sy, a in PUFF_O))
 fine = fbm(13, 2048, 1024, tuple((max(0.6, sx * 1.2), max(0.6, sy * 1.2), a) for sx, sy, a in PUFF_O + ((1.1, 1.0, 0.05),)))
 # (their field changes slowly, so a tighter edge and a stronger light gain to match the puffs)
-bake('mm_cloud_big', 0.8 * big + 0.2 * fine + 0.02, 0.675, 0.735, 0.8, 7.8, 16, min_area=3000)
+bake('mm_cloud_big', 0.8 * big + 0.2 * fine + 0.02, 0.675, 0.735, 0.8, 7.8, 16, min_area=3000, erode=(0.035, 0.03, 32))
 def fbm_hd(seed, w, h):
     r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
     for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):
@@ -208,9 +223,10 @@ def fbm_hd(seed, w, h):
         out += amp * n / (n.std() + 1e-6); amp *= 0.52
     return (out - out.min()) / np.ptp(out)
 storm = fbm_hd(3, 1024, 512)
-bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0, min_area=800)
-# masks, +-2.6 radii (Dec 20 13:53: was 1.6, the clouds now go well past the corona)
-M, MS = 1024, 2.6
+bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0, min_area=800, erode=(0.08, 0.06, 33))
+# masks, +-3.0 radii (Dec 20: 1.6 -> 2.6, the clouds go well past the corona; 18:45
+# "horizontal plane can be a bit wider": 2.6 -> 3.0)
+M, MS = 1024, 3.0
 yy, xx = np.mgrid[0:M, 0:M] + 0.5
 x = (xx - M / 2) / (M / 2) * MS; y = (M / 2 - yy) / (M / 2) * MS
 r = np.hypot(x, y); th = np.arctan2(y, x)
@@ -225,14 +241,28 @@ out = out * (1 - labels)
 def edge_noise(th):
     return sum(np.cos(j * th + p) * w for j, p, w in ((3, 0.7, .5), (5, 2.1, .35), (7, 4.4, .25), (11, 1.3, .15))) / 1.25
 # Dec 20 13:53 (user: "Wait, so the clouds disappear just past the corona? That's
-# not good"): the layer is +-2.6 radii now; full clouds out to ~1.6, then they
-# dissipate over a wide ragged band, gone by 2.08-2.52.
-reach = 2.30 + 0.22 * edge_noise(th)
-out = out * (1 - smooth(r, reach - 0.75, reach))
-write('mm_cloud_out', out)
-for k in range(4):
-    d = np.abs((th - k * math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
-    wgt = 1 - smooth(d, math.radians(35), math.radians(55))      # 1 within 35 deg, 0 past 55: overlaps sum to 1
-    write('mm_cloud_sec_%d' % (k + 1), wgt * out)
+# not good"): the layer is +-2.6 radii; clouds reach out to ~2.1-2.5.
+# Dec 20 18:44 (user: "about as heavy as I'd like to go ... There should be no
+# clouds above/below the minimap. The cloud should dissipate, not fade out"):
+# clouds pass only to the map's sides (gone above/below: |y| past ~1.0-1.2);
+# how far out a point is (o: 0 whole, 1 gone) runs out sideways as before and
+# up/down from .7 R; whole clouds give way to their frayed version
+# (o .25-.55), which gives way to nothing (o .7-1).
+reach = 2.65 + 0.20 * edge_noise(th)        # 18:45: a bit wider sideways (was 2.30 + .22)
+o_r = np.clip((r - (reach - 0.8)) / 0.8, 0, 1)
+ytop = 0.95 + 0.06 * edge_noise(th * 2 + 1.0)
+o_y = np.clip((np.abs(y) - (ytop - 0.30)) / 0.45, 0, 1)
+o = np.maximum(o_r, o_y)
+whole = 1 - smooth(o, 0.25, 0.55)
+frayed = smooth(o, 0.25, 0.55) * (1 - smooth(o, 0.70, 1.0))
+def sectors(base_mask, stem):
+    for k in range(4):
+        d = np.abs((th - k * math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
+        wgt = 1 - smooth(d, math.radians(35), math.radians(55))      # 1 within 35 deg, 0 past 55: overlaps sum to 1
+        write('%s_%d' % (stem, k + 1), cv2.resize(wgt * base_mask, (512, 512), interpolation=cv2.INTER_AREA))
+write('mm_cloud_out', cv2.resize(out * whole, (512, 512), interpolation=cv2.INTER_AREA))
+write('mm_cloud_oute', cv2.resize(out * frayed, (512, 512), interpolation=cv2.INTER_AREA))
+sectors(out * whole, 'mm_cloud_sec')
+sectors(out * frayed, 'mm_cloud_sece')
 
 print('ok')

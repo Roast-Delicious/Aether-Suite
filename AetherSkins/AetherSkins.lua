@@ -960,7 +960,7 @@ end
 -- right, top, left and bottom quarters, each shown in its quarter), as in the
 -- approved mock: lit toward the ring, blue-gray beyond, wisps see-through.
 -- ==========================================
-local CLOUD_SPAN = 2.6           -- the layer spans +-2.6 map radii (Dec 20 13:53: was 1.6; the clouds fade out by ~2.1-2.5)
+local CLOUD_SPAN = 3.0           -- the layer spans +-3.0 map radii (Dec 20: 1.6 -> 2.6 -> 3.0; clouds reach ~2.45-2.85 sideways, none above/below)
 local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     day = { { 0.62, 0.67, 0.78 }, { 1.0, 0.98, 0.94 }, 0.78 },
     dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },
@@ -1011,9 +1011,11 @@ local function MakeClouds()
             m:SetAllPoints(c)
             return m
         end
-        local out = Mask("mm_cloud_out")
-        local sec = {}
-        for k = 1, 4 do sec[k] = Mask("mm_cloud_sec_" .. k) end
+        -- the whole clouds near the map, their frayed version further out
+        -- (Dec 20 18:44: they "dissipate, not fade out"; none above/below)
+        local out, oute = Mask("mm_cloud_out"), Mask("mm_cloud_oute")
+        local sec, sece = {}, {}
+        for k = 1, 4 do sec[k] = Mask("mm_cloud_sec_" .. k); sece[k] = Mask("mm_cloud_sece_" .. k) end
         -- two slots: "b" (the big clouds, underneath) and "a" (the puffs, or the storm)
         for si, name in ipairs({ "b", "a" }) do
             local slot = { shade = nil, lit = {} }
@@ -1026,6 +1028,8 @@ local function MakeClouds()
             end
             slot.shade = L(si * 2 - 2, out)
             for k = 1, 4 do slot.lit[k] = L(si * 2 - 1, sec[k]) end
+            slot.fray = { shade = L(si * 2 - 2, oute), lit = {} }
+            for k = 1, 4 do slot.fray.lit[k] = L(si * 2 - 1, sece[k]) end
             c.slots[name] = slot
         end
     end)
@@ -1044,6 +1048,8 @@ local function SetDeck(slot, deck)
     end
     Set(slot.shade, deck and deck.file)
     for k, t in ipairs(slot.lit) do Set(t, deck and (deck.file .. "_l" .. k)) end
+    Set(slot.fray.shade, deck and (deck.file .. "_e"))
+    for k, t in ipairs(slot.fray.lit) do Set(t, deck and (deck.file .. "_e_l" .. k)) end
 end
 -- which decks show for the weather: fair (puffs + big), storm, or none
 function AetherSkins_CloudDecks(kind)
@@ -1069,11 +1075,13 @@ function AetherSkins_CloudsUpdate(c, t)
         local d = slot.deck
         if d then
             local u0, v0 = (d.u0 or 0) + t * d.sp, d.v0
-            slot.shade:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
-            slot.shade:SetVertexColor(sh[1], sh[2], sh[3], 1); slot.shade:SetAlpha(A)
-            for _, L in ipairs(slot.lit) do
-                L:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
-                L:SetVertexColor(lit[1], lit[2], lit[3], 1); L:SetAlpha(0.95)
+            for _, set in ipairs({ slot, slot.fray }) do
+                set.shade:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
+                set.shade:SetVertexColor(sh[1], sh[2], sh[3], 1); set.shade:SetAlpha(A)
+                for _, L in ipairs(set.lit) do
+                    L:SetTexCoord(u0, u0 + d.su, v0, v0 + d.sv)
+                    L:SetVertexColor(lit[1], lit[2], lit[3], 1); L:SetAlpha(0.95)
+                end
             end
         end
     end

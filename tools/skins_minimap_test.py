@@ -265,7 +265,7 @@ expect("rain: no clouds over the face any more; the wet face, the ring's sheen",
 CL = 'AetherSkinsClouds'
 def cl_shown(tex):
     return L.eval('(function() local n = 0; for _, r in ipairs({ %s:GetRegions() }) do if r.shown and r.texture and r.texture:sub(-%d) == "%s" then n = n + 1 end end; return n end)()' % (CL, len(tex), tex))
-expect("rain: the storm banks (a shadow coat + 4 shaded lit coats), no fair-weather clouds", (cl_shown("mm_cloud_storm"), [cl_shown("mm_cloud_storm_l%d" % k) for k in (1, 2, 3, 4)], cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_big")), (1, [1, 1, 1, 1], 0, 0))
+expect("rain: the storm banks, whole and frayed (a shadow coat + 4 shaded lit coats each), no fair-weather clouds", (cl_shown("mm_cloud_storm"), [cl_shown("mm_cloud_storm_l%d" % k) for k in (1, 2, 3, 4)], cl_shown("mm_cloud_storm_e"), [cl_shown("mm_cloud_storm_e_l%d" % k) for k in (1, 2, 3, 4)], cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_big")), (1, [1, 1, 1, 1], 1, [1, 1, 1, 1], 0, 0))
 expect("clouds: over the ring (+4), under the buttons", L.eval(CL + '.level') - L.eval('Minimap.level'), 4)
 expect("clouds: every coat masked (outside the map / a quarter of it)", L.eval('(function() for _, r in ipairs({ %s:GetRegions() }) do if r.shown and not (r.masks and #r.masks == 1) then return false end end; return true end)()' % CL), True)
 L.execute(CL + '.scripts.OnUpdate(' + CL + ', 1.0)')
@@ -274,7 +274,7 @@ u1 = L.eval(sl + '.shade.tc[1]')
 L.execute(CL + '.scripts.OnUpdate(' + CL + ', 2.0)')
 expect("rain: storm clouds blow right to left, 1/16 of the art a second", round(L.eval(sl + '.shade.tc[1]') - u1, 4), 0.125)
 expect("storm colors, alpha .88", ([round(v, 2) for v in list(L.eval(sl + '.shade.vc').values())[:3]], round(L.eval(sl + '.shade.alpha'), 2)), ([0.06, 0.08, 0.15], 0.88))
-expect("lit coats move with the shadow coat (the shading is in their art)", [round(L.eval(sl + '.lit[%d].tc[1]' % k) - L.eval(sl + '.shade.tc[1]'), 6) for k in (1, 2, 3, 4)], [0, 0, 0, 0])
+expect("lit and frayed coats move with the shadow coat (the shading is in their art)", [round(L.eval(sl + '.lit[%d].tc[1]' % k) - L.eval(sl + '.shade.tc[1]'), 6) for k in (1, 2, 3, 4)] + [round(L.eval(sl + '.fray.shade.tc[1]') - L.eval(sl + '.shade.tc[1]'), 6)], [0, 0, 0, 0, 0])
 expect("rain: drops on the face are masked to the map's circle", L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-12) == "fx_drop_dark" and r.masks then return #r.masks end end end)()'), 1)
 L.execute('WX = { type = 2, intensity = 0.5 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
 cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
@@ -395,7 +395,7 @@ L.execute('AetherSkins_TwilightDirty(); AetherSkins_UpdateTwilight()')
 expect("marked dirty: applied again", L.eval('AetherSkinsMinimapRing.lit.vc') is not None and L.eval(G + '.day.vc') is not None, True)
 # Dec 20 (mock/minimap_sky_clouds.py): fair-weather clouds, day and night: small puffs and big ones
 L.execute('AetherSkins_Clouds(nil); AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 0.1)')
-expect("clear: puffs and big clouds (a shadow coat + 4 lit coats each), no storm", (cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_puff_l2"), cl_shown("mm_cloud_big"), cl_shown("mm_cloud_big_l4"), cl_shown("mm_cloud_storm")), (1, 1, 1, 1, 0))
+expect("clear: puffs and big clouds, whole and frayed (a shadow coat + 4 lit coats each), no storm", (cl_shown("mm_cloud_puff"), cl_shown("mm_cloud_puff_l2"), cl_shown("mm_cloud_big"), cl_shown("mm_cloud_big_l4"), cl_shown("mm_cloud_big_e"), cl_shown("mm_cloud_puff_e_l3"), cl_shown("mm_cloud_storm")), (1, 1, 1, 1, 1, 1, 0))
 pa = L.eval('AetherSkins_CloudPalette()')
 expect("day colors when it's day", [round(pa[2][i], 2) for i in (1, 2, 3)] in ([1.0, 0.98, 0.94], [0.34, 0.39, 0.5]), True)
 sa, sb = 'AetherSkinsClouds.slots.a', 'AetherSkinsClouds.slots.b'

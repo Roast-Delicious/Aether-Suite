@@ -321,6 +321,23 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~18:30, Ledger 1.28.3, Skins 1.29.2 / Hub 1.58.2)
 
+- PREPARED Dec 20 ~19:00 on branch claude/cloud-sides, NOT BUILT. User
+  18:27 (Wetlands shot): "using way too much real estate. maximize space"
+  (the clouds); a closer-in version was shown (branch claude/cloud-reach,
+  superseded), then 18:44-18:46: "the left [installed] is about as heavy as
+  I'd like to go ... no clouds above/below the minimap. The cloud should
+  dissipate, not fade out", "horizontal plane can be a bit wider", "I just
+  don't want much going on above/below". So: CLOUD_SPAN 3.0; masks (512)
+  from o = max(sideways reach 2.65 + .20 noise, |y| past ~.65-1.1 R); whole
+  clouds (mm_cloud_out, sec_1..4) give way at o .25-.55 to a frayed version
+  (mm_cloud_oute, sece_1..4) of every cloud: <file>_e + _e_l1..4, half size,
+  a higher cut-off and edges eaten by fine noise (bake(erode=...)), which
+  gives way to nothing at o .7-1. Each slot has slot.fray = { shade, lit[4] }.
+  Clip /home/claude/work/dissipate_cmp.py. Ships as Skins 1.29.3 / Hub
+  1.58.3, full restart (art).
+  The "invisible circle": NOT the blotchy Wetlands map (user said
+  "something else"); still waiting for their description.
+
 - STANDING RULE (user Dec 20 18:19: "yeah, let's always cleanup anything
   unneeded"): when a change retires art, code or tools, remove them in the
   same release: from the repo, and from the user's AddOns folder (deleting
