@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 20, 2026 (18:30)
+Last updated: December 20, 2026 (19:00)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1543,12 +1543,13 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     amber into a sunset: red low on the ring and purple at the top, the
     purple coming down until the ring is moonlight. The sun and moon
     cross-fade. /skins dawn or /skins dusk plays one in 20 seconds.
-  - Clouds drift slowly past behind the map and over its ring, shaded like
-    real clouds: lit on the side facing the ring, blue-gray beyond, wispy
-    at the edges. In fair weather a few big clouds and now and then a
-    smaller one, taking about two minutes to cross; white by day, rose and
-    gold at dawn and dusk, dim blue-gray at night. They reach well past
-    the glow, then thin out and dissipate.
+  - Clouds drift slowly past on either side of the map, behind it and over
+    its ring, shaded like real clouds: lit on the side facing the ring,
+    blue-gray beyond, wispy at the edges. None pass above or below the
+    map. In fair weather a few big clouds and now and then a smaller one,
+    taking about two minutes to cross; white by day, rose and gold at dawn
+    and dusk, dim blue-gray at night. As they drift away from the map they
+    break up into wisps and dissipate.
   - Weather: in rain the sunlight or moonlight fades, a dark wet shadow
     and mist drift round the map, dark storm clouds blow past, drops bead
     and run down its face, beads slide down the ring, and water drips from

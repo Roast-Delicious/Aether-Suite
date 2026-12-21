@@ -319,9 +319,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~18:30, Ledger 1.28.3, Skins 1.29.2 / Hub 1.58.2)
+## Where things stand (Dec 20 ~19:00, Ledger 1.28.3, Skins 1.29.3 / Hub 1.58.3)
 
-- PREPARED Dec 20 ~19:00 on branch claude/cloud-sides, NOT BUILT. User
+- SHIPPED Dec 20 ~19:00 as Skins 1.29.3 / Hub 1.58.3 (user 18:54 "love it! go
+  for the proposed look"; full restart: new art). From claude/cloud-sides. User
   18:27 (Wetlands shot): "using way too much real estate. maximize space"
   (the clouds); a closer-in version was shown (branch claude/cloud-reach,
   superseded), then 18:44-18:46: "the left [installed] is about as heavy as
