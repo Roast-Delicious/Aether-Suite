@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 21, 2026 (08:55)
+Last updated: December 21, 2026 (09:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -381,16 +381,17 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     for that zone's map. Collapsed zones in your journal are read too
     (they stay collapsed). Turn it off with "Quest shields on the
     continent map" (Map & Waypoints) or /mc badges off.
-  - Zone levels on the continent map: a small battle axe on each zone,
-    colored for your level:
-      gray    you're above its levels
+  - Zone levels on the continent map: a runed iron battle axe on each
+    zone, its runes and edge glowing in a color for your level:
+      gray    you're above its levels (the runes gone dull)
       green   your level is in its range
       gold    it starts 1 to 4 levels above you
       red     it starts 5 or more levels above you
-    Point at an axe for the zone's levels. A zone with a quest shield
-    has its axe just below and right of the shield. Levels are the
-    game's own WoW Forever zone levels. Turn it off with "Zone levels
-    on the continent map" (Map & Waypoints) or /mc levels off.
+    Point at an axe for the zone's levels. A zone with a quest shield has
+    its axe just below and right of the shield (under it on a thin coast
+    like Darkshore). Shields and axes sit on the zone's own land. Levels
+    are the game's own WoW Forever zone levels. Turn it off with "Zone
+    levels on the continent map" (Map & Waypoints) or /mc levels off.
   - Your arrow stays on top of the shields, axes and NPC icons, so you
     can always see where you are.
   - Tip: when a guide gives you coordinates, paste them into /way so you
