@@ -238,16 +238,24 @@ def thin_stacks(f, lo, seed, reach_x=170, reach_y=420, triple=0.08, min_area=300
     n, lab, st, cen = cv2.connectedComponentsWithStats(big3, connectivity=8)
     lab = lab[h:2 * h, w:2 * w]
     ids = [i for i in np.unique(lab) if i != 0 and st[i][cv2.CC_STAT_AREA] >= min_area]   # real clouds; specks go anyway
-    r = np.random.default_rng(seed); r.shuffle(ids)
+    # Dec 21 05:40 (user: "strangely angular cloud"): a cloud across the art's
+    # seam shows up in the tiled copy as two pieces (one each side); each got its
+    # own keep/drop, so a cloud could be cut dead straight along the seam. Now a
+    # cloud is known by where it sits on the art (its centre, wrapped), and both
+    # its pieces share one decision.
+    def key(i): return (int(round(cen[i][0])) % w, int(round(cen[i][1])) % h)
+    clouds = {}
+    for i in ids: clouds.setdefault(key(i), []).append(i)
+    keys = sorted(clouds); r = np.random.default_rng(seed); r.shuffle(keys)
     kept = []; keep_ids = []
-    for i in ids:
-        x, y = cen[i][0] % w, cen[i][1] % h
+    for k in keys:
+        x, y = k
         near = sum(1 for (px, py) in kept if min(abs(px - x), w - abs(px - x)) < reach_x and min(abs(py - y), h - abs(py - y)) < reach_y)
         if near < 2 or r.uniform() < triple:
-            kept.append((x, y)); keep_ids.append(i)
+            kept.append((x, y)); keep_ids += clouds[k]
     keep = np.isin(lab, keep_ids).astype(np.float32)
     keep = cv2.GaussianBlur(cv2.dilate(keep, np.ones((9, 9), np.uint8)), (0, 0), 3)
-    print('big clouds kept %d of %d' % (len(keep_ids), len(ids)))
+    print('big clouds kept %d of %d' % (len(kept), len(keys)))
     return f * (0.5 + 0.5 * np.clip(keep, 0, 1))      # a dropped cloud's field falls well under the cut-off
 fb = thin_stacks(0.8 * big + 0.2 * fine + 0.02, 0.675, 41)
 # (their field changes slowly, so a tighter edge and a stronger light gain to match the puffs)

@@ -321,6 +321,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~03:00, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.6)
 
+- PREPARED Dec 21 ~06:30 on branch claude/cloud-seam, NOT BUILT. User 05:40:
+  "strangely angular cloud" (a cloud cut to a rectangle left of the map).
+  Their /run: AetherSkinsClouds 316.8 wide, Minimap 198 (so +-1.6 R, right),
+  no clipping on Minimap or MinimapCluster. Cause: thin_stacks() labelled the
+  art tiled 3x3, so a cloud across the seam was two components, each kept or
+  dropped on its own -> cut straight along u/v = integer. Fix: one decision
+  per cloud, keyed by its wrapped centre. Seam jump 0.80 -> 0.09/0.23 (inside
+  the art neighbours differ by up to 0.26). Ships as Hub 1.58.7 (art only:
+  full restart).
+
 - SHIPPED Dec 21 ~03:00, Skins 1.29.7 / Hub 1.58.6 (full restart: art). User
   02:47 (Wetlands, night): "reduce horizontal cloud distance limit. cloud is
   way out there. set the limit at 50% the distance between the minimap and
