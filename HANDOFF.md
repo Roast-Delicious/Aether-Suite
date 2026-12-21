@@ -335,6 +335,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   sheet scales ARC_LOW .80 (tallest arc hidden under the ring's line;
   checked: nothing past the line) -> ARC_HIGH 1.04 by sin^.6 and back
   (ArcScale), alpha min(1, 4 sin) (ArcAlpha). Clip arcs_poke.mp4.
+  USER 19:48: "the arcs should do what they always did. the rays should
+  appear and disappear, which is what I meant by poke in/out" -> the poke
+  motion is undone (ArcScale 1 + .10 p, ArcAlpha sin^1.1, as before); the 4
+  arcs stay. ("Rays" = the arcs: nothing else draws on the ring now.) Clip
+  arcs_four.mp4.
   Waiting: user's in-game bug 19:32-19:35 (thick white-yellow glow over the
   ring, arcs and ring line drowned, faint halo to ~1.5-1.75 R; /reload
   doesn't fix; sunset sky in game at 19:32 game time). Suspect: the night

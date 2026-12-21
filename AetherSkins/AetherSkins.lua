@@ -297,14 +297,13 @@ local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- 2 arcs a sheet (was 4), each sheet living 24 s (was 6), eruptions every 1.5-3 min
 -- (was 15-30 s), the first ~30 s in (was 6), as on the real sun: a few prominences
 -- that change slowly, eruptions rare.
--- 19:34 ("further decrease the number of rays. also the rays should 'poke' in and
--- out"): 4 arcs in all; each sheet starts at ARC_LOW (its tallest arc hidden under
--- the ring's line, as the art's legs run on under it), pokes out to ARC_HIGH,
--- hangs there, and sinks back in (ArcScale); it fades only at the very ends.
+-- 19:34-19:48 ("further decrease the number of rays"; "the arcs should do what
+-- they always did. the rays should appear and disappear, which is what I meant by
+-- poke in/out"): 4 arcs in all, each sheet still swelling 1 -> 1 + ARC_GROW and
+-- fading in and out (ArcScale, ArcAlpha), as before.
 local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 24, 0.10
-local ARC_LOW, ARC_HIGH = 0.80, 1.04
-local function ArcScale(p) return ARC_LOW + (ARC_HIGH - ARC_LOW) * math.sin(math.pi * p) ^ 0.6 end
-local function ArcAlpha(p) return math.min(1, 4 * math.sin(math.pi * p)) end
+local function ArcScale(p) return 1 + ARC_GROW * p end
+local function ArcAlpha(p) return math.sin(math.pi * p) ^ 1.1 end
 local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 90, 180 }, 16
 local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
 local RING_LINE = 409.5 / 399.3
