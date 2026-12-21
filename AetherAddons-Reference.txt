@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 21, 2026 (03:00)
+Last updated: December 21, 2026 (08:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1362,19 +1362,20 @@ AetherFrames - player, pet, target and party frames            /af
     pet's frame: a dim steady glow while your pet holds aggro, and a
     fast pulse when it's losing it. If the game hides threat from
     addons in a fight, the glow simply stays off.
-  - Portraits: live 3D models on a soft glow in Aether blue, brightest
-    in the middle and fading to navy at the gold ring, so dark pets and
-    targets (a black wolf, say) stand out. With a live model the gold
-    ring sits a little closer in, hugging the face, so the model's
-    square corners never show (a ghost's glow, a warlock's pet). Your pet's camera sits a bit
-    farther back so more of the glow shows. Where the game won't give a
-    model (a unit out of sight, some units in dungeons and raids, or an
-    offline party member, shown in gray), the frame uses the game's
-    flat portrait, with its black background, instead. /af portraits
-    2d switches to the flat portraits everywhere; /af portraits 3d
-    brings the models back. /af portraits test shows models on every
-    frame with no fallbacks (until /reload), and /af auras lists each
-    portrait and why it's flat, for tracking down problems.
+  - Portraits: live 3D models on a soft glow in Aether blue, brightest in
+    the middle and fading to navy at the gold ring, so dark pets and
+    targets (a black wolf, say) stand out. With a live model the gold ring
+    sits a little closer in, hugging the face, and the model stays inside
+    that circle: no square corners (a ghost's glow, a warlock's pet), and
+    no ears, wings, or shoulders over the rim. Your pet's camera sits a
+    bit farther back so more of the glow shows. Where the game won't give
+    a model (a unit out of sight, some units in dungeons and raids, or an
+    offline party member, shown in gray), the frame uses the game's flat
+    portrait, with its black background, instead. /af portraits 2d
+    switches to the flat portraits everywhere; /af portraits 3d brings the
+    models back. /af portraits test shows models on every frame with no
+    fallbacks (until /reload), and /af auras lists each portrait and why
+    it's flat, for tracking down problems.
     To fit the 3D faces: /af portraits zoom 1.3 (bigger number = camera
     farther back, smaller face) and /af portraits shift 0 -2 (moves the
     model: right/left, then up/down). Put pet, player, target, tot or
