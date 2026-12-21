@@ -329,7 +329,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 - SHIPPED Dec 20 ~18:30, Skins 1.29.2 / Hub 1.58.2: cleanup only. Removed
   art: mm_night_band, mm_rays, mm_rays_soft, mm_beams_soft_1..3,
   mm_cloud_dark, mm_cloud_lit, mm_sword_shield, mm_sword_smoke (and on the
-  user's disk mm_streams_1..3). mm_night_halo moved to tools/art_src (only
+  user's disk mm_streams_1..3, and 15 old flame-cast-bar files, cast_flares,
+  cast_mask_fade/farfade/mist/ramp/rush(+m), cast_mist_core, cast_puffs1/2,
+  cast_rush, cast_trail, gone from the repo long ago). The user's Aether
+  folders now hold exactly the release's files (plus AetherPathfinder's own
+  Updater/update-log.txt). mm_night_halo moved to tools/art_src (only
   the rain shadow's source; gen_minimap_gold.py writes it there). Removed
   tools/gen_sword_shield_smoke.py and the emblem's constants/layout code.
   WARNING: rerunning tools/gen_minimap_gold.py rewrites mm_heat, ring_plain
