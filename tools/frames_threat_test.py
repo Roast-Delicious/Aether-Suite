@@ -23,12 +23,19 @@ C_CurveUtil={CreateCurve=function() local c={pts={}}
     return p[#p][2] end
   return c end}
 AetherFramesPlayer.faceMode="3d"; AetherFramesPet.faceMode="3d"
+-- the ring's layers, by their old names: amber, red = fire, blue = the halo when it's blue
+function LAYER(f, k)
+  if k == "amber" then return f.tring.amber[1].alpha or 0 end
+  if k == "red" then return f.tring.fire[1].alpha or 0 end
+  if k == "water" then return f.tring.water[1].alpha or 0 end
+  if k == "blue" then local c = f.threatHalo.vc; if c and c[3] > 0.9 and c[1] < 0.5 then return f.threatHalo.alpha or 0 end return 0 end
+end
 function STEP(sec) for i=1,math.floor(sec/0.02+0.5) do CLOCK=CLOCK+0.02; EV.scripts.OnUpdate(EV,0.02) end end
 -- min and max of a rim layer over sec seconds (after a settle)
 function RANGE(f, k, sec)
   STEP(0.3); local mn,mx=9,-9
   for i=1,math.floor(sec/0.02) do CLOCK=CLOCK+0.02; EV.scripts.OnUpdate(EV,0.02)
-    local a=f.rimFX[k].alpha or 0; mn=math.min(mn,a); mx=math.max(mx,a) end
+    local a=LAYER(f, k); mn=math.min(mn,a); mx=math.max(mx,a) end
   return mn, mx
 end
 ''')
@@ -49,20 +56,20 @@ check(E('AetherFramesDB.alpha') is None and E('AetherFramesDB.aggroFade') is Non
 
 # out of combat: no threat, nothing on the rims, no gem
 L.execute('TH={}; PCT=nil; STEP(0.5)')
-check(state(P) == "none" and rng(P, "red") == (0, 0) and rng(P, "amber") == (0, 0), "no threat: plain dark rim (%s)" % state(P))
+check(state(P) == "none" and rng(P, "red") == (0, 0) and rng(P, "amber") == (0, 0) and rng(P, "water") == (1, 1), "no threat: calm water (%s)" % state(P))
 check(not E(T + '.threatGem.shown'), "no threat: no gem on the target")
 
 # safe: fighting, Steve tanking, you low
 L.execute('TH={player=0, pet=3, T=0}; PCT=40; STEP(0.5)')
-check(state(P) == "safe" and rng(P, "amber") == (0, 0) and rng(P, "red") == (0, 0), "40%: safe, dark rim")
-check(state(PET) == "aggro" and rng(PET, "red") == (1, 1), "Steve tanking: his rim solid red")
+check(state(P) == "safe" and rng(P, "amber") == (0, 0) and rng(P, "red") == (0, 0), "40%: safe, calm water")
+check(state(PET) == "aggro" and rng(PET, "red") == (1, 1), "Steve tanking: his ring in flames")
 check(E(T + '.threatGem.shown') and E(T + '.threatGem.text.text') == "40", "gem shows your % (40)")
 
 # close: slow amber pulse
 L.execute('PCT=85; STEP(0.5)')
 mn, mx = rng(P, "amber")
 check(state(P) == "close" and mn < 0.35 and mx > 0.7 and rng(P, "red") == (0, 0), "85%%: slow amber pulse (%.2f-%.2f), no red" % (mn, mx))
-L.execute('SAMP={}; for i=1,320 do CLOCK=CLOCK+0.01; EV.scripts.OnUpdate(EV,0.01); SAMP[i]=AetherFramesPlayer.rimFX.amber.alpha end')
+L.execute('SAMP={}; for i=1,320 do CLOCK=CLOCK+0.01; EV.scripts.OnUpdate(EV,0.01); SAMP[i]=LAYER(AetherFramesPlayer,"amber") end')
 s = [E('SAMP')[i] for i in range(1, 321)]
 peaks = sum(1 for i in range(1, 319) if s[i] > s[i - 1] and s[i] >= s[i + 1])
 check(peaks == 2, "close: a slow pulse, 1.6 s (2 peaks in 3.2 s: %d)" % peaks)
@@ -72,50 +79,66 @@ check([round(v, 2) for v in gc] == [1.0, 0.5, 0.12], "gem amber while you're clo
 # about to pull: fast amber->red
 L.execute('TH={player=1, pet=2, T=1}; PCT=98; STEP(0.5)')
 amn, amx = rng(P, "amber"); rmn, rmx = rng(P, "red")
-check(state(P) == "pull" and amx > 0.9 and rmx > 0.9 and amn < 0.1 and rmn < 0.1, "out-threatened the tank: fast amber<->red")
-L.execute('SAMP={}; for i=1,320 do CLOCK=CLOCK+0.01; EV.scripts.OnUpdate(EV,0.01); SAMP[i]=AetherFramesPlayer.rimFX.red.alpha end')
+check(state(P) == "pull" and amx > 0.9 and rmx > 0.9 and amn < 0.1 and rmn < 0.1, "out-threatened the tank: fast amber<->flames")
+L.execute('SAMP={}; for i=1,320 do CLOCK=CLOCK+0.01; EV.scripts.OnUpdate(EV,0.01); SAMP[i]=LAYER(AetherFramesPlayer,"red") end')
 s = [E('SAMP')[i] for i in range(1, 321)]
 peaks = sum(1 for i in range(1, 319) if s[i] > s[i - 1] and s[i] >= s[i + 1])
 check(peaks in (6, 7), "pull: a fast pulse, 0.5 s (6-7 peaks in 3.2 s: %d)" % peaks)
 
 # pulled: one bright flash, then solid red
 L.execute('TH={player=3, pet=0, T=3}; PCT=100; STEP(0.1)')
-w = E(P + '.rimFX.red.vc')
-check(state(P) == "aggro" and E(P + '.rimFX.red.alpha') == 1 and w[2] > 0.5, "pulled: red rim, bright flash at first (green %.2f)" % w[2])
+check(state(P) == "aggro" and E('LAYER(%s, "red")' % P) == 1, "pulled: the ring bursts into flame")
 check(E(P + '.threatHalo.alpha') > 0.6, "pulled: the halo flashes too (%.2f)" % E(P + '.threatHalo.alpha'))
 L.execute('STEP(1.0)')
-w = E(P + '.rimFX.red.vc')
-check(abs(w[2] - 0.20) < 0.02 and rng(P, "red") == (1, 1), "then solid red, flash gone")
+check(rng(P, "red") == (1, 1) and E(P + '.threatHalo.alpha') < 0.2, "then steady flames, flash gone")
 check(E(T + '.threatGem.text.text') == "100" and [round(v, 2) for v in list(E(T + '.threatGem.ring.vc').values())[:3]] == [0.92, 0.2, 0.18], "gem red at 100")
 
 # losing: fast dark-red pulse (no new flash: it was already on you)
 L.execute('TH={player=2, pet=3, T=2}; STEP(0.1)')
 check(E(P + '.lostAt') is None or E(P + '.lostAt') < E('CLOCK') - 1, "2 after 3: no 'lost' flash (still on you)")
 mn, mx = rng(P, "red")
-check(state(P) == "losing" and mn < 0.4 and mx > 0.95, "losing it: red pulses dark to bright (%.2f-%.2f)" % (mn, mx))
+check(state(P) == "losing" and mn < 0.4 and mx > 0.95, "losing it: flames flicker in and out (%.2f-%.2f)" % (mn, mx))
 
 # lost: one blue flash, then dark
 L.execute('TH={player=0, pet=3, T=0}; PCT=50; STEP(0.1)')
-check(state(P) == "safe" and E(P + '.rimFX.blue.alpha') > 0.6, "lost it: blue flash (%.2f)" % E(P + '.rimFX.blue.alpha'))
+check(state(P) == "safe" and E('LAYER(%s, "blue")' % P) > 0.6, "lost it: blue flash (%.2f)" % E('LAYER(%s, "blue")' % P))
 L.execute('STEP(0.8)')
-check(E(P + '.rimFX.blue.alpha') == 0 and rng(P, "red") == (0, 0), "then the plain dark rim")
+check(E('LAYER(%s, "blue")' % P) == 0 and rng(P, "red") == (0, 0) and rng(P, "water") == (1, 1), "then calm water again")
 
 # hidden levels: through curves
 L.execute('TH={player=S(3), pet=S(1), T=S(3)}; PCT=S(90); STEP(0.3)')
-check(state(P) == "hidden" and rng(P, "red") == (1, 1), "hidden 3: red rim through a curve")
+check(state(P) == "hidden" and rng(P, "red") == (1, 1), "hidden 3: flames through a curve")
 amn, amx = rng(PET, "amber")
-check(state(PET) == "hidden" and amx > 0.9 and amn < 0.1, "hidden 1: amber<->red pulse through curves (pet)")
+check(state(PET) == "hidden" and amx > 0.9 and amn < 0.1, "hidden 1: amber<->flames through curves (pet)")
 check(E(T + '.threatGem.shown') and E(T + '.threatGem.text.text') == "", "hidden %: the gem shows no number")
 check([round(v, 2) for v in list(E(T + '.threatGem.ring.vc').values())[:3]] == [0.47, 0.51, 0.59], "hidden level: a neutral gem (its halo says 'on you')")
 
 # 2D portraits: the rim art fits the 3D face, so the layers stay off; the halo still shows
 L.execute('TH={player=3, pet=0, T=3}; PCT=100; AetherFramesPlayer.faceMode="2d"; STEP(0.3)')
-check(not E(P + '.rimFX.red.shown') and E(P + '.threatHalo.alpha') > 0.1, "flat portrait: no rim layer over the face, halo instead")
+check(rng(P, "red") == (1, 1), "flat portrait: the ring works the same (it's outside the face)")
 L.execute('AetherFramesPlayer.faceMode="3d"')
 
 # off
 L.execute('SlashCmdList.AETHERFRAMES("threat off"); STEP(0.3)')
-check(rng(P, "red") == (0, 0) and not E(T + '.threatGem.shown'), "/af threat off: plain rims, no gem")
+check(rng(P, "red") == (0, 0) and rng(P, "water") == (1, 1) and not E(T + '.threatGem.shown'), "/af threat off: calm water, no gem")
 L.execute('SlashCmdList.AETHERFRAMES("threat on")')
+
+# the crest itself (Dec 21 13:45-13:55): the face out to 0.85 of the radius, a
+# gold line there, no dark band or blue ring; the target keeps its crest
+check(E(P + '.tring ~= nil') and E(PET + '.tring ~= nil') and E(T + '.tring') is None, "you and your pet get the ring, the target doesn't")
+check(E(P + '.crestBlue.alpha') == 0 and E(T + '.crestBlue.alpha') == 1, "the blue ring retires on yours, stays on the target's (its level color)")
+R80 = 40
+check(abs(E(P + '.portraitBack.w') - 2 * R80 * 0.85) < 0.01, "the face glow fills out to the ring (%.1f)" % E(P + '.portraitBack.w'))
+L.execute('AetherFramesPlayer.faceMode=nil; ' + 'AetherFrames_Crest3DTest(AetherFramesPlayer, true)')
+check(E(P + '.ringGold.shown') and not E(P + '.crestRim.shown') and not E(P + '.crestGold3d.shown') and not E(P + '.crestDark.shown'), "3D face: the gold line at the ring, no dark band")
+L.execute('AetherFrames_Crest3DTest(AetherFramesPlayer, false)')
+check(not E(P + '.ringGold.shown') and E(P + '.crestGold.shown') and E(P + '.crestDark.shown'), "flat face: the usual gold ring and dark disc")
+# the flipbook: 16 frames, 4 x 4, frame A then the next frame B
+L.execute('FR = AetherFrames_Flip(AetherFramesPlayer.tring.fire, 1.6, 0.1 * 1.6 + 0.0)')
+tc1 = [round(v, 3) for v in E(P + '.tring.fire[1].tc').values()]; tc2 = [round(v, 3) for v in E(P + '.tring.fire[2].tc').values()]
+check(tc1 == [0.25, 0.5, 0.0, 0.25] and tc2 == [0.5, 0.75, 0.0, 0.25], "flipbook: a tenth of the loop is frame 2 (then frame 3 fading in) %s %s" % (tc1, tc2))
+L.execute('AetherFrames_Flip(AetherFramesPlayer.tring.fire, 1.6, 15.5 / 16 * 1.6)')
+tc2 = [round(v, 3) for v in E(P + '.tring.fire[2].tc').values()]
+check(tc2 == [0.0, 0.25, 0.0, 0.25], "the last frame runs back into the first %s" % tc2)
 check(E('#ERRS') == 0, "no errors (%s)" % E('ERRS[1]'))
 print("ALL OK" if ok else "SOME FAILED"); sys.exit(0 if ok else 1)

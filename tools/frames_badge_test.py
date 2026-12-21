@@ -34,8 +34,8 @@ for h,label in ((3,"happy"),(2,"content"),(1,"unhappy"),(None,"no happiness (not
 L.execute('TH={}; UnitThreatSituation=function(u,m) if m then return TH.T end return TH[u] end; UnitDetailedThreatSituation=function() return false, TH.T, PCT, PCT, 0 end')
 def glow(f):
     # Dec 21: threat is on the rim now (amber / red / blue layers), not a blue glow
-    g=L.eval('AetherFrames%s.rimFX'%f)
-    return str(L.eval('AetherFrames%s.threatState'%f))+" "+",".join("%s=%.2f"%(k,g[k].alpha or 0) for k in ("amber","red","blue"))
+    g=L.eval('AetherFrames%s.tring'%f)
+    return str(L.eval('AetherFrames%s.threatState'%f))+" "+",".join("%s=%.2f"%(k,g[k][1].alpha or 0) for k in ("water","amber","fire"))
 for setup,label in (('TH={player=3,pet=0,T=3}','readable: mob on you'),('TH={player=0,pet=3,T=0}; PCT=90','readable: Steve tanks, you at 90%'),
                     ('TH={player=S(1),pet=S(2),T=S(1)}','hidden: you at 1, Steve at 2'),('TH={player=S(3),pet=S(3),T=S(3)}','hidden: on you, Steve 3')):
     L.execute(setup+'; for i=1,3 do EV.scripts.OnUpdate(EV,0.05) end')

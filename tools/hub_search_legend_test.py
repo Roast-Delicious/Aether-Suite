@@ -23,23 +23,25 @@ L.execute('AetherHubSearch:SetText("fade"); rawget(AetherHubSearch, "OnTextChang
 check(L.eval('AetherHubDB.lastPage') == "Map", "searching doesn't change your last page")
 L.execute('RES = nil; for _, o in ipairs(FR) do if rawget(o, "entry") then RES = RES or {}; RES[#RES + 1] = o end end')
 labels = [L.eval('RES[%d].entry.label' % i) for i in range(1, L.eval('RES and #RES or 0') + 1)]
-check(len(labels) >= 5 and "Bar opacity out of combat" in labels, "\"fade\" finds the fading settings (%d)" % len(labels))
-check("Portraits fade too" in labels and "Never fade bars in combat" in labels, "...including folded ones (Portraits fade too, Never fade bars in combat)")
+# (Dec 21: the unit frames don't fade any more, so their four fading settings went)
+check(len(labels) >= 3 and "Bar opacity out of combat" in labels, "\"fade\" finds the fading settings (%d)" % len(labels))
+check("Never fade bars in combat" in labels and "Portraits fade too" not in labels, "...including folded ones (Never fade bars in combat), none for the unit frames")
 e = 'RES[1].entry'
-L.execute('ENTRY = nil; for _, b in ipairs(RES) do if b.entry.label == "Portraits fade too" then ENTRY = b.entry end end')
-check(L.eval('ENTRY.pages[1]') == "Frames" and L.eval('ENTRY.fold.Frames') == "framefade", "it knows the page and the fold (Unit Frames, framefade)")
+L.execute('ENTRY = nil; for _, b in ipairs(RES) do if b.entry.label == "Never fade bars in combat" then ENTRY = b.entry end end')
+PG = L.eval('ENTRY.pages[1]'); FOLD = L.eval('ENTRY.fold[ENTRY.pages[1]]')
+check(PG is not None and FOLD is not None, "it knows the page and the fold (%s, %s)" % (PG, FOLD))
 # fold closed, then go
-L.execute('AetherHubDB.open = {}; AetherHub_RebuildPage("Frames")')
+L.execute('AetherHubDB.open = {}; AetherHub_RebuildPage(%r)' % PG)
 L.execute('K = AetherHub_GoTo(ENTRY)')
-check(L.eval('K') == "Frames" and L.eval('AetherHubDB.lastPage') == "Frames", "click: Unit Frames opens")
-check(L.eval('AetherHubDB.open.framefade') is True, "...its fold opens")
+check(L.eval('K') == PG and L.eval('AetherHubDB.lastPage') == PG, "click: its page opens (%s)" % PG)
+check(L.eval('AetherHubDB.open[%r]' % FOLD) is True, "...its fold opens")
 check(L.eval('AetherHubSearch.text') == "" or L.eval('AetherHubSearch:GetText()') == "", "...and the search clears")
 # tip-only match
 L.execute('AetherHubSearch:SetText("threat"); rawget(AetherHubSearch, "OnTextChanged")(AetherHubSearch)')
 L.execute('TH = 0; for _, o in ipairs(FR) do local e = rawget(o, "entry"); if e and (e.label:lower():find("threat") or (e.tip and e.tip:lower():find("threat"))) then TH = TH + 1 end end')
 check(L.eval('TH') > 0, "\"threat\" finds settings by name or hover text (%s rows)" % L.eval('TH'))
 L.execute('AetherHubSearch:SetText(""); rawget(AetherHubSearch, "OnTextChanged")(AetherHubSearch)')
-check(L.eval('AetherHubDB.lastPage') == "Frames", "clearing the search goes back")
+check(L.eval('AetherHubDB.lastPage') == PG, "clearing the search goes back")
 # legend
 L.execute('AetherHub_Toggle("Legend")')
 check(L.eval('AetherHubDB.lastPage') == "Legend", "/hub legend page opens")

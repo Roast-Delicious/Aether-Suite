@@ -89,8 +89,17 @@ local DARK   = { 0.043, 0.051, 0.071 }   -- inside the rings
 local PANEL  = { 0.051, 0.051, 0.051 }   -- capsule fill (AetherMeter's window color)
 local BARBG  = { 0.024, 0.039, 0.071 }
 local NAVY   = { 0.075, 0.157, 0.29 }
-local THREAT_AMBER = { 1.00, 0.50, 0.12 }   -- threat: getting close / about to pull (Dec 21)
-local THREAT_RED   = { 0.92, 0.20, 0.18 }   -- threat: it's on you
+-- Threat (Dec 21): its constants and helpers live in one table (THR), so the
+-- file stays under Lua's 200 top-level locals (WoW's limit too).
+local THR = {}
+THR.AMBER = { 1.00, 0.50, 0.12 }   -- threat: getting close / about to pull
+-- The threat ring (user Dec 21 13:45-13:55, B of mock/threat_outer_ring.py with
+-- the water and flames of mock/threat_ring_fx.py): on your crest, your pet's and
+-- your party's the face fills out to RING_IN of the radius and the ring outside
+-- it shows the threat state. Art: tools/gen_threat_ring.py (4 x 4 flipbooks).
+THR.RING_IN = 0.85
+THR.WATER_LOOP, THR.FIRE_LOOP = 12, 1.6
+THR.RED   = { 0.92, 0.20, 0.18 }   -- threat: it's on you
 local HIT    = { 1.00, 0.16, 0.10 }      -- the hit flash and damage numbers    -- the Aether title strips; the portrait glow's edge
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 
@@ -411,7 +420,7 @@ local function Build(name, spec)
     -- Threat halo: a soft glow just outside the blue ring in the threat
     -- state's color (Dec 21, option C of mock/threat_rims.py); off when safe.
     local HS = S + 34
-    f.threatHalo = Art(f, "BACKGROUND", -8, "halo" .. S, THREAT_RED, 1, false, cx - HS / 2, cy - HS / 2, HS, HS)
+    f.threatHalo = Art(f, "BACKGROUND", -8, "halo" .. S, THR.RED, 1, false, cx - HS / 2, cy - HS / 2, HS, HS)
     f.threatHalo:SetAlpha(0)
     -- Hit flash: the same halo in red, over the threat glow, never faded.
     if spec.unit ~= "target" and spec.unit ~= "targettarget" then
@@ -450,7 +459,8 @@ local function Build(name, spec)
     f.faceBacking = backing
     local okM, m = pcall(CreateFrame, "PlayerModel", nil, f)
     if okM and m then
-        local fd = 2 * g        -- the glow fills the rim's hole (the model's square)
+        local ringUnit = spec.unit ~= "target" and spec.unit ~= "targettarget"
+        local fd = ringUnit and 2 * R * THR.RING_IN or 2 * g   -- the glow fills the face: the ring's inside, or the rim's hole
         local back = CreateFrame("Frame", nil, f)
         back:SetFrameStrata(PORTRAIT_STRATA)
         back:SetFrameLevel(math.max(0, f:GetFrameLevel() - 2))
@@ -503,17 +513,26 @@ local function Build(name, spec)
         if t then t:SetParent(cover) end
     end
     for _, t in pairs(f.marks or {}) do t:SetParent(cover) end
-    -- Threat on the rim (Dec 21, user picked C of mock/threat_rims.py): the
-    -- same rim art in amber, red and blue over the dark rim, each switched on
-    -- by its alpha (a hidden threat level drives them through curves). The
-    -- target has the threat gem instead; the target of target has neither.
+    -- The threat ring (you, your pet, your party): water, warm amber and fire
+    -- flipbooks on the cover frame, so they hide the 3D model's corners (it's
+    -- a square; its corners reach the crest's edge, under the ring). Two
+    -- textures each, cross-fading frame to frame. A gold line rings the face.
+    -- The old dark band and blue ring retire here; the badges sit over it all.
     if spec.unit ~= "target" and spec.unit ~= "targettarget" then
-        f.rimFX = {}
-        for k, c in pairs({ amber = THREAT_AMBER, red = THREAT_RED, blue = BLUE }) do
-            local t = Art(f, "ARTWORK", 1, "crest" .. S .. "_rim", c, 1, false, cx - R, cy - R, S, S)
-            t:SetParent(cover); t:SetAlpha(0); t:Hide()
-            f.rimFX[k] = t
+        f.tring = {}
+        for k, sub in pairs({ water = 1, amber = 2, fire = 3 }) do
+            local pair = {}
+            for n = 1, 2 do
+                local t = Art(f, "ARTWORK", sub, "thr_" .. k, { 1, 1, 1 }, 1, false, cx - R, cy - R, S, S)
+                t:SetParent(cover); t:SetTexCoord(0, 0.25, 0, 0.25); t:SetAlpha(k == "water" and 1 or 0)
+                pair[n] = t
+            end
+            f.tring[k] = pair
         end
+        local gd = 2 * R * THR.RING_IN / 0.97        -- the gold art's ring sits at 97% of its box
+        f.ringGold = Art(f, "ARTWORK", 4, "crest" .. S .. "_gold", GOLD, 1, false, cx - gd / 2, cy - gd / 2, gd, gd)
+        f.ringGold:SetParent(cover); f.ringGold:Hide()
+        f.crestBlue.baseAlpha = 0; f.crestBlue:SetAlpha(0)   -- retired here (the soft list keeps it at its base: 0); hits show in the red halo
     end
     -- The threat gem (target only): your threat on it as a %, in the state's
     -- color, at about 1 o'clock: up and away from the bars, clear of the
@@ -536,9 +555,9 @@ local function Build(name, spec)
             t:SetSize(size, size); t:SetPoint("CENTER")
             return t
         end
-        gm.halo = Img("BACKGROUND", -1, "badge_disc", THREAT_RED, GR + 8); gm.halo:SetAlpha(0)
+        gm.halo = Img("BACKGROUND", -1, "badge_disc", THR.RED, GR + 8); gm.halo:SetAlpha(0)
         Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, GR)
-        gm.ring = Img("ARTWORK", 0, "badge_disc", THREAT_RED, GD)
+        gm.ring = Img("ARTWORK", 0, "badge_disc", THR.RED, GD)
         gm.hole = Img("ARTWORK", 1, "badge_disc", { 0.04, 0.045, 0.07 }, GD * 0.74)
         gm.text = gm:CreateFontString(nil, "OVERLAY")
         gm.text:SetFontObject(BADGE_FONT)
@@ -982,11 +1001,24 @@ end
 -- units out of sight, and units the game won't give a model for (some in
 -- instances).
 local portraitTest = false      -- /af portraits test: 3D everywhere, no fallbacks (to check models in game)
+-- The crest's pieces for a 3D face (on) or the flat one (off). With the
+-- threat ring (you, pet, party) the ring itself hides the model's corners
+-- and its gold line rings the bigger face; elsewhere the dark rim and the
+-- gold ring hugging its hole do (Dec 15 look B).
+function THR.Crest3D(f, on)
+    if f.tring then
+        f.crestRim:Hide(); f.crestGold3d:Hide()
+        f.ringGold:SetShown(on); f.crestGold:SetShown(not on)
+    else
+        f.crestRim:SetShown(on); f.crestGold3d:SetShown(on); f.crestGold:SetShown(not on)
+    end
+    f.crestDark:SetShown(not on)
+end
+AetherFrames_Crest3DTest = THR.Crest3D   -- for tests
 local function Show2D(f, why)
     f.faceWhy = why
     if f.model then f.model:Hide(); f.portraitBack:Hide() end
-    f.crestRim:Hide(); f.crestDark:Show()
-    f.crestGold3d:Hide(); f.crestGold:Show()
+    THR.Crest3D(f, false)
     f.face:Show()
     SetPortraitTexture(f.face, f.unit)
     f.faceMode, f.modelCheck = "2d", nil
@@ -1030,8 +1062,7 @@ local function SetFace(f, force, poll)
     FitCamera(m, u)
     f.faceKey, f.faceMode, f.faceWhy = key, "3d", nil
     f.modelCheck = not portraitTest and (GetTime() + 0.75) or nil   -- still no model by then: back to 2D
-    f.face:Hide(); f.crestDark:Hide(); f.crestRim:Show()
-    f.crestGold:Hide(); f.crestGold3d:Show()
+    f.face:Hide(); THR.Crest3D(f, true)
     PortraitStrata(f)   -- a strata change on the frame would pull them back up
     f.portraitBack:Show(); m:Show()
 end
@@ -1484,8 +1515,8 @@ end
 --   lost          just dropped from 2 or 3           one blue flash
 -- If the game hides the level (secret), curves turn it straight into the
 -- layers' alphas: no "close" (no %), and no flashes (no way to compare).
-local WARN_PERCENT = 80
-local FLASH_PULLED, FLASH_LOST = 0.6, 0.5
+THR.WARN_PERCENT = 80
+THR.FLASH_PULLED, THR.FLASH_LOST = 0.6, 0.5
 
 -- Step curves: hidden ("secret") values can't be compared by addons, but a
 -- curve can turn one into an alpha that the game applies directly.
@@ -1528,87 +1559,105 @@ local function Threat(f)
 end
 -- Your threat on your target: the level and the % of what would pull it
 -- (either may be hidden, or nil when it doesn't know you).
-local function TargetThreat()
+function THR.TargetThreat()
     if not UnitDetailedThreatSituation or not UnitExists("target") then return nil end
     local ok, _, st, pct = pcall(UnitDetailedThreatSituation, "player", "target")
     if not ok then return nil end
     return st, pct
 end
-AetherFrames_TargetThreat = function() return TargetThreat() end   -- for tests
+AetherFrames_TargetThreat = function() return THR.TargetThreat() end   -- for tests
 
 -- The state from a plain (not hidden) level and %.
-local function ThreatState(st, pct)
+function THR.ThreatState(st, pct)
     if st == nil then return "none" end
     if st >= 3 then return "aggro" end
     if st == 2 then return "losing" end
     if st == 1 then return "pull" end
-    if pct ~= nil and not IsSecret(pct) and pct >= WARN_PERCENT then return "close" end
+    if pct ~= nil and not IsSecret(pct) and pct >= THR.WARN_PERCENT then return "close" end
     return "safe"
 end
-AetherFrames_ThreatState = ThreatState
-local HELD = { aggro = true, losing = true }
+AetherFrames_ThreatState = THR.ThreatState
+THR.HELD = { aggro = true, losing = true }
 
 -- The look of a state at time t (since the state began, for flashes):
 -- amber, red and blue alphas, the red's brightness toward white, and the
 -- halo's alpha and color.
-local function Mix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
-local function Look(state, clock, flashAge, lostAge)
+function THR.Mix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
+function THR.Look(state, clock, flashAge, lostAge)
     local slow = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / 1.6)
     local fast = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / 0.5)
-    local L = { amber = 0, red = 0, blue = 0, white = 0, halo = 0, haloColor = THREAT_RED }
-    if state == "close" then L.amber = 0.25 + 0.55 * slow; L.halo = 0.4 * slow; L.haloColor = THREAT_AMBER
-    elseif state == "pull" then L.amber = 1 - fast; L.red = fast; L.halo = 0.8 * fast; L.haloColor = Mix(THREAT_AMBER, THREAT_RED, fast)
+    local L = { amber = 0, red = 0, blue = 0, white = 0, halo = 0, haloColor = THR.RED }
+    if state == "close" then L.amber = 0.25 + 0.55 * slow; L.halo = 0.4 * slow; L.haloColor = THR.AMBER
+    elseif state == "pull" then L.amber = 1 - fast; L.red = fast; L.halo = 0.8 * fast; L.haloColor = THR.Mix(THR.AMBER, THR.RED, fast)
     elseif state == "aggro" then L.red = 1; L.halo = 0.15
     elseif state == "losing" then L.red = 0.35 + 0.65 * fast; L.halo = 0.7 * fast end
-    if flashAge and flashAge < FLASH_PULLED then           -- just pulled: one bright flash
-        local k = 1 - flashAge / FLASH_PULLED
-        L.red = math.max(L.red, 1); L.white = k * 0.8; L.halo = math.max(L.halo, k); L.haloColor = THREAT_RED
+    if flashAge and flashAge < THR.FLASH_PULLED then           -- just pulled: one bright flash
+        local k = 1 - flashAge / THR.FLASH_PULLED
+        L.red = math.max(L.red, 1); L.white = k * 0.8; L.halo = math.max(L.halo, k); L.haloColor = THR.RED
     end
-    if lostAge and lostAge < FLASH_LOST then                -- just lost it: one blue flash
-        local k = 1 - lostAge / FLASH_LOST
+    if lostAge and lostAge < THR.FLASH_LOST then                -- just lost it: one blue flash
+        local k = 1 - lostAge / THR.FLASH_LOST
         L.blue = k; L.halo = math.max(L.halo, k); L.haloColor = BLUE
     end
     return L
 end
-AetherFrames_ThreatLook = Look
+AetherFrames_ThreatLook = THR.Look
 
 -- Curves for a hidden level: amber on at 1 (pulsing), red at 2 (pulsing) and 3 (solid).
-local hidCurves = {}
-local function HidCurve(key, points)
+THR.hidCurves = {}
+function THR.HidCurve(key, points)
     if not (C_CurveUtil and C_CurveUtil.CreateCurve) then return nil end
-    local c = hidCurves[key]
+    local c = THR.hidCurves[key]
     if not c then
         local ok, made = pcall(C_CurveUtil.CreateCurve)
         if not ok or not made then return nil end
-        c = made; hidCurves[key] = c
+        c = made; THR.hidCurves[key] = c
     end
     c:ClearPoints()
     for _, p in ipairs(points) do c:AddPoint(p[1], p[2]) end
     return c
 end
-local function SetHidden(t, st, key, points)
-    local c = HidCurve(key, points)
+function THR.SetHidden(t, st, key, points)
+    local c = THR.HidCurve(key, points)
     if not c then t:SetAlpha(0); return end
     local ok, err = pcall(function() t:SetAlpha(c:Evaluate(st)) end)
     if not ok then t:SetAlpha(0); lastGlowError = tostring(err) end
 end
 
-local function ShowRim(f, on)
-    for _, t in pairs(f.rimFX) do t:SetShown(on) end
+
+-- A flipbook pair: frame A solid at its weight, the next frame B over it
+-- fading in, so the loop runs smoothly (16 frames, 4 x 4 cells).
+function THR.Flip(pair, period, clock)
+    local pos = (clock / period % 1) * 16
+    local f0 = math.floor(pos); local fr = pos - f0
+    local f1 = (f0 + 1) % 16
+    local a, b = pair[1], pair[2]
+    a:SetTexCoord((f0 % 4) / 4, (f0 % 4 + 1) / 4, math.floor(f0 / 4) / 4, (math.floor(f0 / 4) + 1) / 4)
+    b:SetTexCoord((f1 % 4) / 4, (f1 % 4 + 1) / 4, math.floor(f1 / 4) / 4, (math.floor(f1 / 4) + 1) / 4)
+    return fr
 end
-local function PaintRim(f, L)
-    local fx = f.rimFX
-    fx.amber:SetAlpha(L.amber)
-    local w = L.white or 0
-    fx.red:SetVertexColor(THREAT_RED[1] + (1 - THREAT_RED[1]) * w, THREAT_RED[2] + (0.9 - THREAT_RED[2]) * w, THREAT_RED[3] + (0.85 - THREAT_RED[3]) * w, 1)
-    fx.red:SetAlpha(L.red)
-    fx.blue:SetAlpha(L.blue)
+AetherFrames_Flip = THR.Flip     -- for tests
+function THR.SetPair(pair, w, fr)
+    pair[1]:SetAlpha(w); pair[2]:SetAlpha(w * fr)
+end
+-- Paint the ring for a plain state: water underneath, amber and fire over it.
+function THR.PaintRing(f, L)
+    local t = f.tring
+    local frW = THR.Flip(t.water, THR.WATER_LOOP, THR.Clock())
+    THR.Flip(t.amber, THR.WATER_LOOP, THR.Clock())
+    local frF = THR.Flip(t.fire, THR.FIRE_LOOP, THR.Clock())
+    THR.SetPair(t.water, 1, frW)
+    THR.SetPair(t.amber, L.amber, frW)
+    local w = L.white or 0                     -- just pulled: the fire flares white-hot
+    for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1 - 0.1 * w, 1 - 0.15 * w, 1) end
+    THR.SetPair(t.fire, math.min(1, L.red + 0.3 * w), frF)
     local c = L.haloColor
     f.threatHalo:SetVertexColor(c[1], c[2], c[3], 1)
     f.threatHalo:SetAlpha(L.halo)
 end
 
 local glowClock, modeTick = 0, 0
+THR.Clock = function() return glowClock end
 local function UpdateThreat(dt)
     glowClock = glowClock + dt
     local now = GetTime()
@@ -1617,38 +1666,43 @@ local function UpdateThreat(dt)
     if recheck then modeTick = 0 end
     local on = db.threat ~= false
     for _, f in pairs(frames) do
-        if f:IsShown() and f.rimFX then
+        if f:IsShown() and f.tring then
             if recheck then
                 local st = on and Threat(f) or nil
                 local pct
                 if f.unit == "player" and not IsSecret(st) and st == 0 then
-                    local _, p = TargetThreat()
+                    local _, p = THR.TargetThreat()
                     pct = p
                 end
                 f.threatLevel = st
                 if IsSecret(st) then
                     f.threatState = "hidden"
                 else
-                    local new = ThreatState(st, pct)
+                    local new = THR.ThreatState(st, pct)
                     local old = f.threatState
-                    if HELD[new] and not HELD[old or ""] and old ~= "hidden" then f.pulledAt = now end
-                    if HELD[old or ""] and not HELD[new] then f.lostAt = now end
+                    if THR.HELD[new] and not THR.HELD[old or ""] and old ~= "hidden" then f.pulledAt = now end
+                    if THR.HELD[old or ""] and not THR.HELD[new] then f.lostAt = now end
                     f.threatState = new
                 end
             end
             local state = f.threatState
-            local show3d = f.faceMode == "3d"
             if state == "hidden" then
-                ShowRim(f, show3d)
+                -- the level is hidden: curves turn it into the layers' strengths
+                local t = f.tring
+                local frW = THR.Flip(t.water, THR.WATER_LOOP, glowClock)
+                THR.Flip(t.amber, THR.WATER_LOOP, glowClock)
+                local frF = THR.Flip(t.fire, THR.FIRE_LOOP, glowClock)
+                THR.SetPair(t.water, 1, frW)
                 local fast = 0.5 + 0.5 * math.sin(glowClock * 2 * math.pi / 0.5)
-                SetHidden(f.rimFX.amber, f.threatLevel, "amber", { { 0, 0 }, { 0.5, 0 }, { 0.51, 1 - fast }, { 1.5, 1 - fast }, { 1.51, 0 }, { 3, 0 } })
-                SetHidden(f.rimFX.red, f.threatLevel, "red", { { 0, 0 }, { 0.5, 0 }, { 0.51, fast }, { 1.5, fast }, { 1.51, 0.35 + 0.65 * fast }, { 2.5, 0.35 + 0.65 * fast }, { 2.51, 1 }, { 3, 1 } })
-                f.rimFX.red:SetVertexColor(THREAT_RED[1], THREAT_RED[2], THREAT_RED[3], 1)
-                f.rimFX.blue:SetAlpha(0); f.threatHalo:SetAlpha(0)
+                local amb = { { 0, 0 }, { 0.5, 0 }, { 0.51, 1 - fast }, { 1.5, 1 - fast }, { 1.51, 0 }, { 3, 0 } }
+                local red = { { 0, 0 }, { 0.5, 0 }, { 0.51, fast }, { 1.5, fast }, { 1.51, 0.35 + 0.65 * fast }, { 2.5, 0.35 + 0.65 * fast }, { 2.51, 1 }, { 3, 1 } }
+                local function Scaled(pts, k) local o = {} for n, p in ipairs(pts) do o[n] = { p[1], p[2] * k } end return o end
+                THR.SetHidden(t.amber[1], f.threatLevel, "amberA", amb); THR.SetHidden(t.amber[2], f.threatLevel, "amberB", Scaled(amb, frW))
+                THR.SetHidden(t.fire[1], f.threatLevel, "fireA", red); THR.SetHidden(t.fire[2], f.threatLevel, "fireB", Scaled(red, frF))
+                for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1, 1, 1) end
+                f.threatHalo:SetAlpha(0)
             else
-                local L = Look(state, glowClock, f.pulledAt and (now - f.pulledAt), f.lostAt and (now - f.lostAt))
-                ShowRim(f, show3d and (L.amber > 0 or L.red > 0 or L.blue > 0))
-                PaintRim(f, L)
+                THR.PaintRing(f, THR.Look(state, glowClock, f.pulledAt and (now - f.pulledAt), f.lostAt and (now - f.lostAt)))
             end
         end
     end
@@ -1657,22 +1711,22 @@ local function UpdateThreat(dt)
     local gm = tf and tf.threatGem
     if gm then
         local st, pct
-        if on and tf:IsShown() then st, pct = TargetThreat() end
+        if on and tf:IsShown() then st, pct = THR.TargetThreat() end
         if st == nil and pct == nil then
             if gm:IsShown() then gm:Hide() end
         else
             gm:Show()
             local L
             if IsSecret(st) then
-                L = Look("aggro", glowClock)        -- can't tell the level: the color of "on you" is the safe side
-                SetHidden(gm.halo, st, "gemHalo", { { 0, 0 }, { 1.5, 0 }, { 1.51, 0.5 }, { 3, 0.5 } })
+                L = THR.Look("aggro", glowClock)        -- can't tell the level: the color of "on you" is the safe side
+                THR.SetHidden(gm.halo, st, "gemHalo", { { 0, 0 }, { 1.5, 0 }, { 1.51, 0.5 }, { 3, 0.5 } })
             else
-                local state = ThreatState(st, pct)
-                L = Look(state, glowClock)
+                local state = THR.ThreatState(st, pct)
+                L = THR.Look(state, glowClock)
                 gm.halo:SetAlpha(L.halo * 0.6)
             end
             local c = IsSecret(st) and { 0.47, 0.51, 0.59 }          -- level hidden: a neutral gem, the halo says "on you"
-                or ((L.red > 0 and L.red >= L.amber) and THREAT_RED) or ((L.amber > 0) and THREAT_AMBER) or { 0.47, 0.51, 0.59 }
+                or ((L.red > 0 and L.red >= L.amber) and THR.RED) or ((L.amber > 0) and THR.AMBER) or { 0.47, 0.51, 0.59 }
             gm.ring:SetVertexColor(c[1], c[2], c[3], 1)
             gm.halo:SetVertexColor(c[1], c[2], c[3], 1)
             if pct == nil or IsSecret(pct) then
@@ -3168,8 +3222,7 @@ local function Placeholder(f)
     if f.classMedal then f.classMedal:Hide() end
     f.face:SetTexture(nil); f.face:Show()
     if f.model then f.model:Hide(); f.portraitBack:Hide() end
-    f.crestRim:Hide(); f.crestDark:Show()
-    f.crestGold3d:Hide(); f.crestGold:Show()
+    THR.Crest3D(f, false)
     f.faceMode = nil
     for _, bar in ipairs(f.bars) do
         bar.sb:SetMinMaxValues(0, 1); bar.sb:SetValue(0)

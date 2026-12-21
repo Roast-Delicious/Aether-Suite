@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 21, 2026 (11:35)
+Last updated: December 21, 2026 (14:01)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1287,21 +1287,21 @@ AetherFrames - player, pet, target and party frames            /af
   - Party frames: your party members in small crests (the size of your
     pet's), stacked down the left side, starting where Blizzard's party
     frames were. Each has health and mana (or rage, energy) with numbers,
-    a gold level badge, the class medallion, and the threat glow when a
-    mob is on them. Up to 4 of each member's debuffs sit to the right of
-    the capsule, each edged in its type's color (magic, curse, poison,
-    disease), so you can see what you're able to remove. Members out of
-    range (about 40 yards) fade to half; offline members turn gray and say
-    Offline. Click to target, right-click for the menu. Drag them with
-    Move Frames & Meter at the bottom of AetherHub (they move as one).
-    Untick "Use Aether party frames" (or /af party off, then
+    a gold level badge, the class medallion, and the threat ring (flames
+    when a mob is on them). Up to 4 of each member's debuffs sit to the
+    right of the capsule, each edged in its type's color (magic, curse,
+    poison, disease), so you can see what you're able to remove. Members
+    out of range (about 40 yards) fade to half; offline members turn gray
+    and say Offline. Click to target, right-click for the menu. Drag them
+    with Move Frames & Meter at the bottom of AetherHub (they move as
+    one). Untick "Use Aether party frames" (or /af party off, then
     /reload) to get Blizzard's party frames back.
   - Target of target: who your target is targeting, in a small crest
     the same size and shape as your pet's frame, mirrored like the
     target frame, under the target's buff and debuff row. Health with
     numbers, a resource bar shaped like your pet's (thin, or taller
     with its number when your pet shows numbers, so the two line up),
-    the level badge and the class medallion. No threat glow (that's
+    the level badge and the class medallion. No threat ring (that's
     for your own threat). Click it to target that unit. Drag it with
     Move Frames & Meter. To turn it off: /af tot off, then /reload.
   - Your buffs and debuffs stay top right, where Blizzard shows them.
@@ -1354,21 +1354,31 @@ AetherFrames - player, pet, target and party frames            /af
     that breaks early (a tame broken by damage). Blizzard's own cast bar
     is hidden. /af cast off turns it off (reload; Blizzard's bar comes
     back).
-  - Threat glow: a wide, soft Aether-blue halo around the portrait. How it
-    moves says how urgent it is; steady means fine, moving means act.
-    On your frame and the target's: nothing while your threat is low,
-    a slow pulse when you reach 80% of the tank's threat (if the game
-    tells addons), a fast pulse when you've passed it and the next hit
-    may come your way, and solid when it's attacking you. On your
-    pet's frame: a dim steady glow while your pet holds aggro, and a
-    fast pulse when it's losing it. If the game hides threat from
-    addons in a fight, the glow simply stays off.
+  - Threat ring: on your crest, your pet's and your party's, the outer
+    ring shows where you stand with the enemy's attention. Calm water
+    flows round it while you're safe; it warms to a pulsing amber when you
+    reach 80% of what would pull the enemy onto you (if the game tells
+    addons); flames flicker through it fast when you've passed the one
+    it's hitting and the next swing may come your way; it bursts into red
+    flames, with one bright flash, when the enemy turns on you, and stays
+    ablaze while you hold it; the flames flicker in and out when you're
+    losing it; and a blue flash shows when it's gone, back to water. The
+    level badge and the class medallion sit over the ring. If the game
+    hides threat from addons in a fight, the ring still follows the danger
+    (amber and flames) but can't warn you at 80% or flash.
+  - Threat gem: by your target's portrait (up and to the outer side), your
+    threat on it as a percent, in the ring's colors: gray while you're
+    safe, amber when you're close, red when it's on you. When the game
+    hides the number, the gem shows only its color. /af threat off turns
+    the ring and the gem off (plain water).
   - Portraits: live 3D models on a soft glow in Aether blue, brightest in
     the middle and fading to navy at the gold ring, so dark pets and
-    targets (a black wolf, say) stand out. With a live model the gold ring
-    sits a little closer in, hugging the face, and the model stays inside
-    that circle: no square corners (a ghost's glow, a warlock's pet), and
-    no ears, wings, or shoulders over the rim. Your pet's camera sits a
+    targets (a black wolf, say) stand out. On your crest, your pet's and
+    your party's the face fills out to the threat ring, with a gold line
+    between them; the model's straight bottom edge (it's drawn as a
+    square) shows inside the circle, and nothing spills over the ring. On
+    the target's crest the gold ring sits closer in, hugging the face,
+    over a solid dark rim. Your pet's camera sits a
     bit farther back so more of the glow shows. Where the game won't give
     a model (a unit out of sight, some units in dungeons and raids, or an
     offline party member, shown in gray), the frame uses the game's flat
@@ -1404,23 +1414,11 @@ AetherFrames - player, pet, target and party frames            /af
     the target of target and the party frames. You (even as your own
     target) and your pet always keep the Aether blue. /af levelglow off
     and /af classglow off turn either back to blue.
-  - Fading: out of combat the rings, capsules and bars fade to the
-    level you choose (50% to start); names, numbers and faces stay
-    solid (tick "Portraits fade too" to fade the portraits as well).
-    Everything turns solid under your mouse; in combat, see Aggro
-    fading below.
-  - Aggro fading: in combat, only your target, the target of target and
-    whoever has aggro on your target (you, your pet or a party member)
-    stay solid. Whoever your target is attacking lights up at once.
-    Everyone else fades further than out of combat: the frame to 20%, the
-    bars to 35% (they carry your health), and the portrait to 20% over a
-    dark disc, so the lit frame stands out. If your own frame lights up
-    while your pet tanks, you've pulled. Names and numbers never fade. /af
-    combatalpha 0-1 sets the in-combat level; /af aggro off makes every
-    frame solid in combat again. The bars never fade below 35%, in or out
-    of combat.
-  - Hit flash: when you, your pet or a party member takes a hit, that
-    crest's ring and the glow around it flash red: full red for a tenth of
+  - Solid frames: the unit frames don't fade, in or out of combat (the
+    threat ring and gem show who's in danger). Party members out of range
+    still fade to half.
+  - Hit flash: when you, your pet or a party member takes a hit, the
+    glow around that crest flashes red: full red for a tenth of
     a second, then gone within about a third of a second (misses, dodges
     and parries don't flash; your target never does). Damage over time
     flashes with each tick. /af hits off turns it off. /af hitnumbers on
