@@ -321,8 +321,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~08:55, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.7)
 
-- READY, NOT SHIPPED (waiting for the go): branch claude/portrait-clip,
-  Frames 1.23.3 when released (Lua only, /reload). User 08:28: "character
+- SHIPPED Dec 21 ~08:55 as Frames 1.23.3 (user 08:46 "yes"; Lua only,
+  /reload). From branch claude/portrait-clip (merged; stale). User 08:28: "character
   models are no longer contained to the circle in the unit frames" (ears,
   a pet's wing, shoulders over the dark rim). Their /run: frame LOW 4,
   model 3, glow 2, rim shown, so levels were as built; a model ignores
@@ -7319,3 +7319,4 @@ changes).
 - Skins 1.25.0, Hub 1.54.0, Ledger 1.27.18 (Dec 18 ~06:45, Claude, user "Go ahead with the changes"): minimap ring made of light with a wide see-through corona and rays (soft moonlight; shimmering sunlight yellow, the gold rule's one exception); picking a quest on the world map gives directions like the tracker. 153/153. Installed (new art: restart the game).
 - Coords 1.9.7, Ledger 1.28.0, Pathfinder 1.21.6 (Dec 18 ~07:05, Claude, user "go"): the directions window's X only hides it (Directions in the tracker brings it back), an End Trip button, removing a step's waypoint moves on to the next step (the destination's ends them), placing your own waypoint ends directions elsewhere; the last directions stay remembered. 154/154. Installed.
 - Ledger 1.28.1 (Dec 18 ~07:35, Claude, user "go"): turn-in directions fall back to our data's turn-in spot when the game gives none (Menethil: Excavation Team, Ormer's Revenge, Reclaiming Goods). 154/154. Installed.
+- Frames 1.23.3 (Dec 21 ~08:55, Claude, user "yes"): 3D portraits stay inside the face circle: model, glow and backing in BACKGROUND strata under the LOW rim (a model ignores frame levels in its strata; spilling since 1.18.3 shrank the hole). frames_portrait_clip_test.py. 155/155. Installed. Unverified in game.
