@@ -321,6 +321,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~19:00, Ledger 1.28.3, Skins 1.29.3 / Hub 1.58.3)
 
+- PREPARED Dec 20 ~20:00 on branch claude/dusk-fix (from c375e18, the
+  arcs the user OKed at 19:34 "go with proposed": 6 arcs, ARC_BEAT 24,
+  eruptions 90-180 s), NOT BUILT. BUG (user 19:32-19:53, in game, Wetlands
+  and Stormwind: thick fiery ring + faint halo, "/reload doesn't fix it",
+  "the sun is wild"): this realm's dusk starts 19:30 (GAMETIME_DUSK ~20:00),
+  and at dawn/dusk Tint() put a SetGradient on the glow (g.day) and heat
+  layers; in game the gradient overrode the SetAlpha their OnUpdate sets
+  (.35 / ~.1), so they drew at full strength (the halo = mm_glow_day's edge).
+  Fix: TintFlat (one mixed color, SetVertexColor) for every glow layer and
+  the heat; only ring.lit keeps the gradient (its strength is in the
+  gradient's alpha). Ships as Skins 1.29.4 / Hub 1.58.4 (arc art: restart).
+  The user's other words at 19:34-19:51 about "rays" ("fewer", "poke in and
+  out", "move out to be visible, and back in until they disappear within
+  the ring") likely meant these broken heat streaks; they said "the arcs
+  are fine", "In addition to the arcs, we have rays". The arc edits made for
+  that (3-4 arcs, ArcScale .80-1.04) are parked in git stash ("rays poke 3")
+  and on branch claude/arcs-calm; NOT in this fix. Ask before reviving.
+
 - PREPARED Dec 20 ~19:45 on branch claude/arcs-calm, NOT BUILT. User 19:29
   (in-game clip): "I think the plasma arcs are too frequent. compare to sun
   footage online". Real limb footage (SDO 304): a few prominences at a time,
