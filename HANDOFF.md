@@ -323,55 +323,46 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~11:35, Frames 1.23.5, Skins 1.29.9 / Hub 1.58.9)
+## Where things stand (Dec 21 ~14:05, Frames 1.24.0, Hub 1.59.0, Skins 1.29.10, Pack 1.12.6)
 
-- DESIGN CHANGED Dec 21 13:45-13:54 (supersedes the dark-rim C below; the
-  build on claude/threat-rim was STOPPED by the user at 13:45 "stop release"
-  and is WIP): user 13:45 "can we have the inner blue ring take up all of
-  the ring space, except of the outer ring that will act as a threat
-  indicator?"; picked B of mock/threat_outer_ring.py (face glow out to a
-  6-unit outer ring, gold line inside it); 13:50 "can B have animated red
-  flames billowing inside the ring for aggro and calm waters for safe :)";
-  mock/threat_ring_fx.py: safe calm water flowing round the ring (light
-  ripples), close the water warms to amber (slow pulse), pull flames lick
-  through (fast), aggro red flames billowing outward, lost flames die back
-  to water. 13:54 "awesome! however, the level circle should be over the
-  ring ... same with the class circle. other than that, perfect" (badge and
-  class medallion over the ring: they are, frame level +4). The model square
-  stays (its straight bottom edge shows inside the bigger face). Target: the
-  % gem as before. Frames solid (no fading) as before.
-- DESIGN PICKED, NOT BUILT (waiting for the go): threat rework, option C of
-  mock/threat_rims.py (user 13:30 "C"). User 13:04: "Everything stays
-  solid. We rework the threat indicator" (fading hid the shoulders badly:
-  a faded rim is see-through, 1.23.5's cover can't hide the model through
-  it; and the fade was the aggro cue). Plan: no frame fading at all; the
-  dark rim (on f.cover) takes the state on your frame, the pet's and
-  party's: safe dark; 80%+ of the tank slow amber pulse; out-threatened
-  the tank fast amber->red pulse; pulled one bright flash then solid red;
-  losing it fast dark-red pulse; lost it one blue flash. A threat gem at
-  ~1 o'clock on the target shows your % (color only when the game hides
-  it; color/pulse through curves when the level is secret). The old blue
-  halo goes. Unit frames 1.23.5's cover stays (the solid rim trims the
-  model at last).
-
-- READY, NOT SHIPPED (waiting for the go): branch claude/session-soak ->
-  Skins 1.29.10 / Hub 1.58.10 / Pack 1.12.6 (Lua only, /reload). User
-  12:43: "random screens reverting to blizz default, which then revert to
-  aether upon reload. also, pack only opened the top panel without any bags
-  opening"; asked for a test for the suite.
-  * New soak tests: tools/soak_skins_test.py (600 seeded steps: windows
-    opened/closed, combat, tab switches, Blizzard resetting its art's alpha)
-    and tools/soak_pack_test.py (800 steps: bag key, bag slots, vendor,
-    fights, loot). Both failed on the old code, pass now.
-  * Skins: Fade() keeps Blizzard's replaced art faded (SetAlpha hook, secret
-    values skipped). Before, Blizzard putting its art back stuck until
-    /reload. Window-path pcalls now go through Caught(): failures reach Hub >
-    Errors as "Caught error" (AetherHub_RecordError is global now).
-  * Pack: first open of a session in a fight showed an empty frame (Layout
-    is deferred in combat; buttons can't be made). Now it lays out hidden 1 s
-    after login and on PLAYER_REGEN_DISABLED when the bags changed while
-    closed (packDirty). 158/158.
-
+- NEXT (user 13:57, asked for after the restart): "that water ripple effect
+  looks more like electricity than water. go with it for now but after
+  restart come up with some other high res options". The water art
+  (thr_water.tga, tools/gen_threat_ring.py) reads as bright white veins.
+  Make 3-5 higher-res water mockups on the user's screenshot (real size
+  plus zoom), with a pick: deeper blue body, soft caustics, slow surface
+  flow, fewer hard bright lines. Amber and fire stayed liked. Build only
+  after the go.
+- SHIPPED Dec 21 ~14:05 as Frames 1.24.0 / Hub 1.59.0 / Skins 1.29.10 /
+  Pack 1.12.6 (user 13:40 "one build. get it all done", 13:45 "stop
+  release", redesign, 13:55 "yes"). NEW ART: needs a full WoW restart.
+  - Threat moved onto the outer ring of your, the pet's and the party's
+    crests (option B of mock/threat_outer_ring.py with mock/threat_ring_fx
+    .py's fills): 16-frame flipbooks thr_water/amber/fire (512 px, 4x4,
+    seamless loops, cross-faded A/B pairs on f.cover, ARTWORK 1-3), gold
+    line f.ringGold (ARTWORK 4) inside; the face glow fills out to 0.85R;
+    the level badge and the class medallion sit over the ring. States:
+    safe water; 80%+ slow amber pulse; out-threatened fast flames; pulled
+    one flash then red flames; losing flicker; lost blue flash. Secret
+    levels drive amber/fire through curves (no 80% warning, no flashes).
+    All constants and helpers live in the THR table (AetherFrames was at
+    the 200-locals limit; add new threat helpers to THR, not as locals).
+  - Target: f.threatGem at 60 deg (up, outer side) with your % (gray safe,
+    amber close, red aggro; color only when the % is secret).
+  - Frame fading removed: no alpha/combatAlpha/fadeFaces/aggroFade, no
+    /af alpha|faces|combatalpha|aggro, no Fading band in the Hub; old
+    saved keys are cleared on load. Party out-of-range dimming stays. The
+    old blue halo glow layers are one halo (hits only).
+  - Also in: the soak branch (Skins Fade() keeps faded art faded, Caught()
+    reports swallowed failures as "Caught error", Pack lays itself out
+    before the first fight) and lua_compile_test.py (all 51 files, 5.1).
+  - Tests: full suite 159/159. Updated frames_badge (tring), frames_party
+    (alpha 1), frames_portrait (pet glow = 0.85 ring), hub_pages,
+    hub_search_legend (no unit frame fade settings).
+  - Unknown until the user plays: how the flames read in a real fight, and
+    whether the hidden-threat (curve) path looks right.
+- (history) Dec 21 13:04-13:55: design went from dark-rim C (13:30) to the
+  outer ring B with water and flames (13:45-13:54); see the SHIPPED item.
 - WATCH (Dec 21 12:25; likely explained by the 12:43 findings below the
   READY item: Blizzard's art coming back): in one session the character panel
   came up in Blizzard's skin and the Hub's Reload button (secure macro
