@@ -97,5 +97,5 @@ AetherFramesTarget.curAlpha=nil
 local ok,err=pcall(function() for i=1,3 do EV.scripts.OnUpdate(EV,0.1) end end); OVER_OK=ok; OVER_ERR=tostring(err)
 """)
 check(L.eval('OVER_OK'), "secret mouse-over from the aura row: no error (%s)"%L.eval('OVER_ERR'))
-check(abs(L.eval('AetherFramesTarget.curAlpha')-L.eval('AetherFramesDB.alpha'))<1e-6, "and the target frame still fades out of combat")
+check(L.eval('AetherFramesTarget.curAlpha') == 1, "and the target frame is solid (frames don't fade since Dec 21)")
 print("ALL OK" if ok else "SOME FAILED")

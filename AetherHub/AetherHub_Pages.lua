@@ -656,8 +656,8 @@ BUILDERS.Frames = function(p)
     })
     AddMore(p, "portraits", 5, function()
         g, s = onoff("threat", "threat")
-        AddCheck(p, "Threat glow around portraits", g, s, nil, nil, nil,
-            "A blue glow: slow pulse when you're close to pulling, fast when the next hit may come your way, solid when it's on you.")
+        AddCheck(p, "Show threat on the rims and the target's gem", g, s, nil, nil, nil,
+            "The dark ring around your face (your pet's, your party's) shows where you stand: a slow amber pulse when you're close to pulling, a fast amber-to-red pulse when the next hit may come your way, one bright flash and solid red when it's on you, a dark-red pulse when you're losing it, and a blue flash when it's gone. The gem by your target's face shows your threat as a percent.")
         g, s = onoff("classGlow", "classglow")
         AddCheck(p, "Class color behind players' portraits", g, s, nil, nil, nil,
             "Players and friendly NPCs (target, target of target, party) get their class color behind the face.")
@@ -673,24 +673,6 @@ BUILDERS.Frames = function(p)
             "The damage, floating up over the portrait.")
     end)
 
-    AddBand(p, "Fading")
-    AddMore(p, "framefade", 4, function()
-        AddSlider(p, "Frame opacity out of combat", 0, 100, 5,
-            function() return Pct(db().alpha or 0.5) end,
-            function(v) Run("AETHERFRAMES", "alpha " .. (v / 100)) end, "%",
-            "How solid the rings, capsules, and bars are when you're not fighting. Names, numbers, and faces stay solid.")
-        AddCheck(p, "Portraits fade too",
-            function() return db().fadeFaces end,
-            function(v) Run("AETHERFRAMES", "faces " .. (v and "on" or "off")) end, nil, nil, nil,
-            "Portraits fade along with the frames.")
-        g, s = onoff("aggroFade", "aggro")
-        AddCheck(p, "In combat, only your target and whoever has aggro stay solid", g, s, nil, nil, nil,
-            "The rest fade to the level below during fights. Off: every frame goes solid in combat.")
-        AddSlider(p, "Opacity of other frames in combat", 0, 100, 5,
-            function() return Pct(db().combatAlpha or 0.2) end,
-            function(v) Run("AETHERFRAMES", "combatalpha " .. (v / 100)) end, "%",
-            "How see-through the other frames are during a fight.")
-    end, "Fading options")
     AddDefaults(p, "Unit Frames", { "AetherFrames" }, nil, function() Run("AETHERFRAMES", "defaults") end)
     AddNote(p, "Click a frame to target, right-click for its menu. Hunters see their pet's happiness at 3 o'clock on the pet's crest.")
 end

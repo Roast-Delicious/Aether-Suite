@@ -31,7 +31,7 @@ date = function() return "2026-11-25 16:00" end
 UISpecialFrames={}; tinsert=table.insert
 EditModeManagerFrame={}; ShowUIPanel=function() end
 GameTooltip=CreateFrame("Frame")
-AetherFramesDB = { tot = true, aggroFade = true, hitNumbers = false }
+AetherFramesDB = { tot = true, hitNumbers = false }
 AetherCoordsDB = { decimals = 1, waypoints = { { map = 1, x = 0.67, y = 0.582, note = "Cork Gizelton" }, { map = 2, x = 0.26, y = 0.42, note = "" } } }
 C_Map = C_Map or {}; C_Map.GetMapInfo = function(id) return { name = ({ "Desolace", "Thousand Needles" })[id] or "?" } end
 AetherMeterDB = { opacityInCombat = 0.7, opacityOutCombat = 0.25 }
@@ -40,7 +40,7 @@ AetherLedgerDB = {}
 AetherSkinsDB = { windows = true, minimap = true }
 -- every "More options" fold open, so all controls are built (fold tests: hub_fold_test.py)
 AetherHubDB = { open = {}, devTools = true }   -- developer tools shown (Dec 8: off by default)
-for _, k in ipairs({ "bars", "chat", "meter", "xp", "frames", "portraits", "framefade", "coords", "npcs",
+for _, k in ipairs({ "bars", "chat", "meter", "xp", "frames", "portraits", "coords", "npcs",
     "suggest", "route", "special", "profs", "tracker", "marks", "details", "bags", "itemid", "minimap",
     "setups", "dev" }) do AetherHubDB.open[k] = true end
 ''')
@@ -84,7 +84,7 @@ for label, want in [("Show your target's target (needs a reload)", "AETHERFRAMES
                     ("Color an enemy's portrait glow by its level", "AETHERFRAMES levelglow off"),
                     ("Red flash when hit", "AETHERFRAMES hits off"),
                     ("Damage numbers", "AETHERFRAMES hitnumbers on"),
-                    ("In combat, only your target and whoever has aggro stay solid", "AETHERFRAMES aggro off"),
+                    ("Show threat on the rims and the target's gem", "AETHERFRAMES threat off"),
                     ("Click a quest's icon in the tracker for directions", "AETHERLEDGER turnin off"),
                     ("Suggest your Hearthstone in directions", "AETHERLEDGER hearth off"),
                     ("Show tooltips beside the meter, not in the corner", "AETHERLEDGER tooltip"),

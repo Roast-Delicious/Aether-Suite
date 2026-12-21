@@ -63,18 +63,14 @@ local function Print(msg) print(PREFIX .. msg) end
 
 local defaults = {
     enabled     = true,   -- replace Blizzard's player, pet and target frames
-    alpha       = 0.5,    -- frames and bars out of combat (text and faces stay solid)
-    combatAlpha = 0.2,    -- in combat, frames without aggro on your target (with aggro fading on)
-    fadeFaces   = false,  -- fade the portraits too
     buffs       = true,   -- the target's buffs and debuffs under its frame
     myBuffs     = false,  -- your own buffs in your frame (Blizzard shows them top right)
     scale       = 1,
     locked      = true,
-    threat      = true,   -- glow around the portrait when you (or your pet) have threat
+    threat      = true,   -- threat on the rim (you, your pet, party) and the target's gem (Dec 21)
     party       = true,   -- party frames in the Aether look (Blizzard's hidden; reload)
     tot         = true,   -- target of target, under the target frame (reload)
     portrait3d  = true,   -- live 3D portraits on a soft Aether-blue glow (off: the game's flat ones)
-    aggroFade   = true,   -- in combat only the target, the target of target and whoever has aggro on it go solid
     hitGlow     = true,   -- a quick red flash around a crest when that unit is hit (not the target)
     hitNumbers  = false,  -- the damage, floating up over the portrait
     levelGlow   = true,   -- an enemy mob as your target: its portrait glow in its level color
@@ -93,6 +89,8 @@ local DARK   = { 0.043, 0.051, 0.071 }   -- inside the rings
 local PANEL  = { 0.051, 0.051, 0.051 }   -- capsule fill (AetherMeter's window color)
 local BARBG  = { 0.024, 0.039, 0.071 }
 local NAVY   = { 0.075, 0.157, 0.29 }
+local THREAT_AMBER = { 1.00, 0.50, 0.12 }   -- threat: getting close / about to pull (Dec 21)
+local THREAT_RED   = { 0.92, 0.20, 0.18 }   -- threat: it's on you
 local HIT    = { 1.00, 0.16, 0.10 }      -- the hit flash and damage numbers    -- the Aether title strips; the portrait glow's edge
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 
@@ -410,18 +408,11 @@ local function Build(name, spec)
     local g = S / math.sqrt(2) / 2
     f.crestGold3d = Art(f, "ARTWORK", 2, "crest" .. S .. "_gold3d", GOLD, 1, true, cx - g, cy - g, 2 * g, 2 * g)
     f.crestGold3d:Hide()
-    -- Threat halo: a soft glow just outside the blue ring, under everything
-    -- else. Hidden until there's threat; it doesn't fade with the frame.
+    -- Threat halo: a soft glow just outside the blue ring in the threat
+    -- state's color (Dec 21, option C of mock/threat_rims.py); off when safe.
     local HS = S + 34
-    -- One layer per look (solid, fast pulse, slow pulse, dim), all the same
-    -- glow: each is switched on by its own alpha, which can come straight
-    -- from the game's (possibly hidden) threat level through a curve.
-    f.glow = {}
-    for _, k in ipairs({ "solid", "fast", "slow", "dim" }) do
-        local t = Art(f, "BACKGROUND", -8, "halo" .. S, BLUE, 1, false, cx - HS / 2, cy - HS / 2, HS, HS)
-        t:SetAlpha(0)
-        f.glow[k] = t
-    end
+    f.threatHalo = Art(f, "BACKGROUND", -8, "halo" .. S, THREAT_RED, 1, false, cx - HS / 2, cy - HS / 2, HS, HS)
+    f.threatHalo:SetAlpha(0)
     -- Hit flash: the same halo in red, over the threat glow, never faded.
     if spec.unit ~= "target" and spec.unit ~= "targettarget" then
         f.hitGlow = Art(f, "BACKGROUND", -7, "halo" .. S, HIT, 1, false, cx - HS / 2, cy - HS / 2, HS, HS)
@@ -512,6 +503,50 @@ local function Build(name, spec)
         if t then t:SetParent(cover) end
     end
     for _, t in pairs(f.marks or {}) do t:SetParent(cover) end
+    -- Threat on the rim (Dec 21, user picked C of mock/threat_rims.py): the
+    -- same rim art in amber, red and blue over the dark rim, each switched on
+    -- by its alpha (a hidden threat level drives them through curves). The
+    -- target has the threat gem instead; the target of target has neither.
+    if spec.unit ~= "target" and spec.unit ~= "targettarget" then
+        f.rimFX = {}
+        for k, c in pairs({ amber = THREAT_AMBER, red = THREAT_RED, blue = BLUE }) do
+            local t = Art(f, "ARTWORK", 1, "crest" .. S .. "_rim", c, 1, false, cx - R, cy - R, S, S)
+            t:SetParent(cover); t:SetAlpha(0); t:Hide()
+            f.rimFX[k] = t
+        end
+    end
+    -- The threat gem (target only): your threat on it as a %, in the state's
+    -- color, at about 1 o'clock: up and away from the bars, clear of the
+    -- crown and wings at noon and the PvP swords below. Color only when the
+    -- game hides the number.
+    if spec.unit == "target" then
+        local GD, GR = 22, 25
+        local a = math.rad(60)
+        local gx, gy = cx - (R + 1) * math.cos(a), cy - (R + 1) * math.sin(a)   -- mirrored: up and outward
+        local gm = CreateFrame("Frame", nil, f)
+        gm:SetFrameLevel(f:GetFrameLevel() + 4)
+        gm:SetSize(GR, GR)
+        gm:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - gx) or gx, -gy)
+        gm:EnableMouse(false)
+        local function Img(layer, sub, file, color, size)
+            local t = gm:CreateTexture(nil, layer, nil, sub)
+            t:SetTexture(ART .. file)
+            t:SetVertexColor(color[1], color[2], color[3], 1)
+            if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+            t:SetSize(size, size); t:SetPoint("CENTER")
+            return t
+        end
+        gm.halo = Img("BACKGROUND", -1, "badge_disc", THREAT_RED, GR + 8); gm.halo:SetAlpha(0)
+        Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, GR)
+        gm.ring = Img("ARTWORK", 0, "badge_disc", THREAT_RED, GD)
+        gm.hole = Img("ARTWORK", 1, "badge_disc", { 0.04, 0.045, 0.07 }, GD * 0.74)
+        gm.text = gm:CreateFontString(nil, "OVERLAY")
+        gm.text:SetFontObject(BADGE_FONT)
+        gm.text:SetTextColor(1, 1, 1)
+        gm.text:SetPoint("CENTER", 0.5, 0)
+        gm:Hide()
+        f.threatGem = gm
+    end
 
     -- Badge at 6 o'clock: the level (gold for you, your pet and your party;
     -- the target's in its difficulty color). Drawn on its own
@@ -701,7 +736,6 @@ local function Build(name, spec)
             end
         end
         bar.sb = sb
-        sb.isBar = true                  -- fades with the frame, but never below BAR_MIN
         f.soft[#f.soft + 1] = sb
 
         if b.text then
@@ -1143,47 +1177,17 @@ local function UpdateAll(f)
 end
 
 -- ==========================================
--- FADING
+-- SOLID FRAMES
 -- ==========================================
-local ApplyAlphaHidden
-local BAR_MIN = 0.35            -- the bars never fade below this (they carry your health)
--- faceA: the portrait's alpha (in combat without aggro); nil = the usual
--- (solid, or faded with the frame if "Faces fade too" is on).
-local function ApplyAlpha(f, a, faceA)
-    if f.curAlpha == a and f.curFace == faceA then return end
-    f.curAlpha, f.curFace = a, faceA
-    for _, t in ipairs(f.soft) do
-        t:SetAlpha((t.baseAlpha or 1) * (t.isBar and math.max(a, math.min(1, BAR_MIN)) or a))
-    end
-    local fa = faceA or (db.fadeFaces and a or 1)
-    f.face:SetAlpha(fa)
-    if f.model then f.model:SetAlpha(fa); f.portraitBack:SetAlpha(fa) end
-end
-
--- Same as ApplyAlpha, but solid or faded decided by a hidden threat level
--- (set below, once the curves exist). Where the game won't take it: solid.
-ApplyAlphaHidden = function(f, st, curveFor)
-    f.curAlpha = nil
-    if not f.softGroups then
-        f.softGroups = {}
-        for _, t in ipairs(f.soft) do
-            local b = (t.baseAlpha or 1) .. (t.isBar and "bar" or "")
-            f.softGroups[b] = f.softGroups[b] or {}
-            table.insert(f.softGroups[b], t)
-        end
-    end
-    local function Set(list, base)
-        local c = curveFor(base)
-        base = tonumber((tostring(base):gsub("bar", ""))) or 1
-        local ok = c and pcall(function()
-            local v = c:Evaluate(st)
-            for _, t in ipairs(list) do t:SetAlpha(v) end
-        end)
-        if not ok then for _, t in ipairs(list) do t:SetAlpha(base) end end
-    end
-    for base, list in pairs(f.softGroups) do Set(list, base) end
-    local faces = { f.face, f.model, f.portraitBack }
-    Set(faces, 1)                    -- in combat without aggro the face fades too
+-- Frames don't fade any more (user Dec 21 13:04, "Everything stays solid").
+-- ApplyAlpha(f, 1) puts every soft texture at its own brightness and the
+-- face solid; it does nothing while that's already so.
+local function ApplyAlpha(f, a)
+    if f.curAlpha == a then return end
+    f.curAlpha = a
+    for _, t in ipairs(f.soft) do t:SetAlpha((t.baseAlpha or 1) * a) end
+    f.face:SetAlpha(1)
+    if f.model then f.model:SetAlpha(1); f.portraitBack:SetAlpha(1) end
 end
 
 -- ==========================================
@@ -1465,16 +1469,23 @@ local function UpdateBuffs()
     UpdateTargetAuras()
 end
 
--- Threat glow: one color (Aether blue); how it moves says how urgent it is.
--- The game's threat levels: 0 low, 1 you've out-threatened the one tanking it
--- (its next swing may be at you), 2 it's on you but someone else has more
--- threat, 3 it's on you and you have the most.
---   You and your target:  none; slow pulse when you're getting close (80% of
---   the tank's threat, if the game says); fast pulse at 1; solid at 2 and 3.
---   Your pet:             a dim steady glow while it holds aggro (3); a fast
---   bright pulse when it's losing it (2); nothing otherwise.
--- If the game hides threat from addons (secret values), the glow stays off.
+-- THREAT (Dec 21; user picked C of mock/threat_rims.py, "Everything stays
+-- solid"): the rim of your crest (your pet's, your party's) shows where you
+-- stand with your target's attention, and the target's gem gives your %.
+-- The game's threat levels: 0 low, 1 you've out-threatened the one it's
+-- hitting (its next swing may be at you), 2 it's on you but someone else
+-- has more threat, 3 it's on you and you have the most.
+--   safe          0 under 80% of what pulls it      dark rim
+--   close         0, 80% or more                     slow amber pulse
+--   pull          1                                  fast amber-to-red pulse
+--   pulled        just got to 2 or 3                 one bright red flash
+--   aggro         3                                  solid red
+--   losing        2                                  fast dark-red pulse
+--   lost          just dropped from 2 or 3           one blue flash
+-- If the game hides the level (secret), curves turn it straight into the
+-- layers' alphas: no "close" (no %), and no flashes (no way to compare).
 local WARN_PERCENT = 80
+local FLASH_PULLED, FLASH_LOST = 0.6, 0.5
 
 -- Step curves: hidden ("secret") values can't be compared by addons, but a
 -- curve can turn one into an alpha that the game applies directly.
@@ -1506,94 +1517,170 @@ local function SetLayer(t, value, curve, plain)
 end
 
 local function Threat(f)
-    if f.unit == "targettarget" then return nil end   -- no glow: it's your threat, not theirs
+    if f.unit == "targettarget" or f.unit == "target" then return nil end
     if not UnitThreatSituation or not UnitExists(f.unit) then return nil end
     local ok, st
-    if f.unit == "target" then ok, st = pcall(UnitThreatSituation, "player", "target")
-    elseif f.unit == "pet" then ok, st = pcall(UnitThreatSituation, "pet")
+    if f.unit == "pet" then ok, st = pcall(UnitThreatSituation, "pet")
     elseif IsParty(f.unit) then ok, st = pcall(UnitThreatSituation, f.unit)
     else ok, st = pcall(UnitThreatSituation, "player") end
     if not ok then return nil end
     return st
 end
+-- Your threat on your target: the level and the % of what would pull it
+-- (either may be hidden, or nil when it doesn't know you).
+local function TargetThreat()
+    if not UnitDetailedThreatSituation or not UnitExists("target") then return nil end
+    local ok, _, st, pct = pcall(UnitDetailedThreatSituation, "player", "target")
+    if not ok then return nil end
+    return st, pct
+end
+AetherFrames_TargetThreat = function() return TargetThreat() end   -- for tests
 
--- Layer on/off levels as curves (x = the game's threat level 0-3). A
--- texture has only one alpha (SetAlpha and the color's alpha are the same
--- value), so the pulse is part of each layer's alpha: on-level x pulse.
--- For hidden values the curve itself carries the pulse, rebuilt each frame.
-local LAYER_POINTS = {
-    solid   = { { 0, 0 }, { 1.5, 0 }, { 1.51, 1 }, { 3, 1 } },                          -- 2 or 3
-    fast    = { { 0, 0 }, { 0.5, 0 }, { 0.51, 1 }, { 1.5, 1 }, { 1.51, 0 }, { 3, 0 } }, -- 1
-    petDim  = { { 0, 0 }, { 2.5, 0 }, { 2.51, 1 }, { 3, 1 } },                          -- 3
-    petFast = { { 0, 0 }, { 1.5, 0 }, { 1.51, 1 }, { 2.5, 1 }, { 2.51, 0 }, { 3, 0 } }, -- 2
-}
-local live = {}            -- curves reused every frame
-local function LiveCurve(key, scale)
+-- The state from a plain (not hidden) level and %.
+local function ThreatState(st, pct)
+    if st == nil then return "none" end
+    if st >= 3 then return "aggro" end
+    if st == 2 then return "losing" end
+    if st == 1 then return "pull" end
+    if pct ~= nil and not IsSecret(pct) and pct >= WARN_PERCENT then return "close" end
+    return "safe"
+end
+AetherFrames_ThreatState = ThreatState
+local HELD = { aggro = true, losing = true }
+
+-- The look of a state at time t (since the state began, for flashes):
+-- amber, red and blue alphas, the red's brightness toward white, and the
+-- halo's alpha and color.
+local function Mix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
+local function Look(state, clock, flashAge, lostAge)
+    local slow = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / 1.6)
+    local fast = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / 0.5)
+    local L = { amber = 0, red = 0, blue = 0, white = 0, halo = 0, haloColor = THREAT_RED }
+    if state == "close" then L.amber = 0.25 + 0.55 * slow; L.halo = 0.4 * slow; L.haloColor = THREAT_AMBER
+    elseif state == "pull" then L.amber = 1 - fast; L.red = fast; L.halo = 0.8 * fast; L.haloColor = Mix(THREAT_AMBER, THREAT_RED, fast)
+    elseif state == "aggro" then L.red = 1; L.halo = 0.15
+    elseif state == "losing" then L.red = 0.35 + 0.65 * fast; L.halo = 0.7 * fast end
+    if flashAge and flashAge < FLASH_PULLED then           -- just pulled: one bright flash
+        local k = 1 - flashAge / FLASH_PULLED
+        L.red = math.max(L.red, 1); L.white = k * 0.8; L.halo = math.max(L.halo, k); L.haloColor = THREAT_RED
+    end
+    if lostAge and lostAge < FLASH_LOST then                -- just lost it: one blue flash
+        local k = 1 - lostAge / FLASH_LOST
+        L.blue = k; L.halo = math.max(L.halo, k); L.haloColor = BLUE
+    end
+    return L
+end
+AetherFrames_ThreatLook = Look
+
+-- Curves for a hidden level: amber on at 1 (pulsing), red at 2 (pulsing) and 3 (solid).
+local hidCurves = {}
+local function HidCurve(key, points)
     if not (C_CurveUtil and C_CurveUtil.CreateCurve) then return nil end
-    local c = live[key]
+    local c = hidCurves[key]
     if not c then
         local ok, made = pcall(C_CurveUtil.CreateCurve)
         if not ok or not made then return nil end
-        c = made; live[key] = c
+        c = made; hidCurves[key] = c
     end
     c:ClearPoints()
-    for _, p in ipairs(LAYER_POINTS[key]) do c:AddPoint(p[1], p[2] * scale) end
+    for _, p in ipairs(points) do c:AddPoint(p[1], p[2]) end
     return c
 end
-local function Plain(key, st)
-    for i = #LAYER_POINTS[key], 1, -1 do
-        local p = LAYER_POINTS[key][i]
-        if st >= p[1] - 0.001 then return p[2] end
-    end
-    return 0
+local function SetHidden(t, st, key, points)
+    local c = HidCurve(key, points)
+    if not c then t:SetAlpha(0); return end
+    local ok, err = pcall(function() t:SetAlpha(c:Evaluate(st)) end)
+    if not ok then t:SetAlpha(0); lastGlowError = tostring(err) end
 end
-local function Apply(t, key, st, scale)
-    if IsSecret(st) then
-        local c = LiveCurve(key, scale)
-        if not c then t:SetAlpha(0); return end
-        local ok, err = pcall(function() t:SetAlpha(c:Evaluate(st)) end)
-        if not ok then t:SetAlpha(0); lastGlowError = tostring(err) end
-    else
-        t:SetAlpha(Plain(key, st) * scale)
-    end
+
+local function ShowRim(f, on)
+    for _, t in pairs(f.rimFX) do t:SetShown(on) end
+end
+local function PaintRim(f, L)
+    local fx = f.rimFX
+    fx.amber:SetAlpha(L.amber)
+    local w = L.white or 0
+    fx.red:SetVertexColor(THREAT_RED[1] + (1 - THREAT_RED[1]) * w, THREAT_RED[2] + (0.9 - THREAT_RED[2]) * w, THREAT_RED[3] + (0.85 - THREAT_RED[3]) * w, 1)
+    fx.red:SetAlpha(L.red)
+    fx.blue:SetAlpha(L.blue)
+    local c = L.haloColor
+    f.threatHalo:SetVertexColor(c[1], c[2], c[3], 1)
+    f.threatHalo:SetAlpha(L.halo)
 end
 
 local glowClock, modeTick = 0, 0
 local function UpdateThreat(dt)
     glowClock = glowClock + dt
-    local slow = 0.2 + 0.6 * (0.5 + 0.5 * math.sin(glowClock * 2 * math.pi / 1.6))
-    local fast = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(glowClock * 2 * math.pi / 0.5))
+    local now = GetTime()
     modeTick = modeTick + dt
     local recheck = modeTick >= 0.1
     if recheck then modeTick = 0 end
+    local on = db.threat ~= false
     for _, f in pairs(frames) do
-        local g = f.glow
-        if g and f:IsShown() then
+        if f:IsShown() and f.rimFX then
             if recheck then
-                f.threatLevel = (db.threat ~= false) and Threat(f) or nil
-                f.warn = false
-                local st = f.threatLevel
-                if f.unit ~= "pet" and not IsSecret(st) and st == 0 and UnitDetailedThreatSituation and UnitExists("target") then
-                    local ok, _, _, pct = pcall(UnitDetailedThreatSituation, "player", "target")
-                    f.warn = ok and not IsSecret(pct) and pct ~= nil and pct >= WARN_PERCENT
+                local st = on and Threat(f) or nil
+                local pct
+                if f.unit == "player" and not IsSecret(st) and st == 0 then
+                    local _, p = TargetThreat()
+                    pct = p
                 end
-                if IsSecret(st) then f.glowMode = "hidden"
-                elseif st == nil then f.glowMode = "off"
-                elseif f.unit == "pet" then f.glowMode = (st == 3 and "dim") or (st == 2 and "fast") or "off"
-                else f.glowMode = (st >= 2 and "solid") or (st == 1 and "fast") or (f.warn and "slow") or "off" end
+                f.threatLevel = st
+                if IsSecret(st) then
+                    f.threatState = "hidden"
+                else
+                    local new = ThreatState(st, pct)
+                    local old = f.threatState
+                    if HELD[new] and not HELD[old or ""] and old ~= "hidden" then f.pulledAt = now end
+                    if HELD[old or ""] and not HELD[new] then f.lostAt = now end
+                    f.threatState = new
+                end
             end
-            local st = f.threatLevel
-            if not IsSecret(st) and st == nil then
-                for _, t in pairs(g) do t:SetAlpha(0) end
-            elseif f.unit == "pet" then
-                Apply(g.dim, "petDim", st, 0.4)
-                Apply(g.fast, "petFast", st, fast)
-                g.solid:SetAlpha(0); g.slow:SetAlpha(0)
+            local state = f.threatState
+            local show3d = f.faceMode == "3d"
+            if state == "hidden" then
+                ShowRim(f, show3d)
+                local fast = 0.5 + 0.5 * math.sin(glowClock * 2 * math.pi / 0.5)
+                SetHidden(f.rimFX.amber, f.threatLevel, "amber", { { 0, 0 }, { 0.5, 0 }, { 0.51, 1 - fast }, { 1.5, 1 - fast }, { 1.51, 0 }, { 3, 0 } })
+                SetHidden(f.rimFX.red, f.threatLevel, "red", { { 0, 0 }, { 0.5, 0 }, { 0.51, fast }, { 1.5, fast }, { 1.51, 0.35 + 0.65 * fast }, { 2.5, 0.35 + 0.65 * fast }, { 2.51, 1 }, { 3, 1 } })
+                f.rimFX.red:SetVertexColor(THREAT_RED[1], THREAT_RED[2], THREAT_RED[3], 1)
+                f.rimFX.blue:SetAlpha(0); f.threatHalo:SetAlpha(0)
             else
-                Apply(g.solid, "solid", st, 1)
-                Apply(g.fast, "fast", st, fast)
-                g.dim:SetAlpha(0)
-                g.slow:SetAlpha(f.warn and slow or 0)
+                local L = Look(state, glowClock, f.pulledAt and (now - f.pulledAt), f.lostAt and (now - f.lostAt))
+                ShowRim(f, show3d and (L.amber > 0 or L.red > 0 or L.blue > 0))
+                PaintRim(f, L)
+            end
+        end
+    end
+    -- the target's gem: your % on it, in the state's color
+    local tf = frames.target
+    local gm = tf and tf.threatGem
+    if gm then
+        local st, pct
+        if on and tf:IsShown() then st, pct = TargetThreat() end
+        if st == nil and pct == nil then
+            if gm:IsShown() then gm:Hide() end
+        else
+            gm:Show()
+            local L
+            if IsSecret(st) then
+                L = Look("aggro", glowClock)        -- can't tell the level: the color of "on you" is the safe side
+                SetHidden(gm.halo, st, "gemHalo", { { 0, 0 }, { 1.5, 0 }, { 1.51, 0.5 }, { 3, 0.5 } })
+            else
+                local state = ThreatState(st, pct)
+                L = Look(state, glowClock)
+                gm.halo:SetAlpha(L.halo * 0.6)
+            end
+            local c = IsSecret(st) and { 0.47, 0.51, 0.59 }          -- level hidden: a neutral gem, the halo says "on you"
+                or ((L.red > 0 and L.red >= L.amber) and THREAT_RED) or ((L.amber > 0) and THREAT_AMBER) or { 0.47, 0.51, 0.59 }
+            gm.ring:SetVertexColor(c[1], c[2], c[3], 1)
+            gm.halo:SetVertexColor(c[1], c[2], c[3], 1)
+            if pct == nil or IsSecret(pct) then
+                gm.text:SetText("")
+                gm.hole:SetVertexColor(c[1] * 0.55, c[2] * 0.55, c[3] * 0.55, 1)   -- the % is hidden: a colored gem
+            else
+                gm.text:SetText(tostring(math.floor(pct + 0.5)))
+                gm.hole:SetVertexColor(0.04, 0.045, 0.07, 1)
             end
         end
     end
@@ -1649,51 +1736,6 @@ local function UpdateHits()
             end
         end
     end
-end
-
--- ==========================================
--- AGGRO FADING
--- ==========================================
--- In combat (db.aggroFade): your target and the target of target go solid,
--- and so does whoever has aggro on your target (the game's threat level 2
--- or 3 against it): you, your pet or a party member. The rest stay faded, so the solid frame
--- shows who is being hit and switches as aggro moves. Off: everything is
--- solid in combat, as before.
-local function SolidInCombat(f)
-    return not db.aggroFade or f.unit == "target" or f.unit == "targettarget"
-end
--- The game's threat level for this frame's unit against your target,
--- possibly hidden. nil: no target, or not on its threat list. Can't ask at
--- all: 3 (solid, the safe side). Whoever your target is attacking (its
--- target) counts at once: the threat level lags a couple of seconds at the
--- start of a fight (seen in game).
-local function AggroOf(f)
-    if not UnitThreatSituation then return 3 end
-    if not UnitExists("target") then return nil end
-    if UnitIsUnit and UnitExists("targettarget") then
-        local ok, same = pcall(UnitIsUnit, f.unit, "targettarget")
-        if ok and not IsSecret(same) and same == true then return 3 end
-    end
-    local ok, st = pcall(UnitThreatSituation, f.unit, "target")
-    if not ok then return 3 end
-    return st
-end
-
--- Hidden levels: per texture brightness through a curve (no math on hidden
--- values), one curve per base brightness, rebuilt when the fade level changes.
-local fadeCurves, fadeCurvesAlpha = {}, nil
-local function CombatFade() return db.combatAlpha or 0.2 end
-local function FadeCurve(key)
-    if fadeCurvesAlpha ~= CombatFade() then fadeCurves, fadeCurvesAlpha = {}, CombatFade() end
-    local c = fadeCurves[key]
-    if c == nil then
-        local isBar = tostring(key):find("bar") ~= nil
-        local base = tonumber((tostring(key):gsub("bar", ""))) or 1
-        local lo = (isBar and math.max(CombatFade(), BAR_MIN) or CombatFade()) * base
-        c = Step({ { 0, lo }, { 1.5, lo }, { 1.51, base }, { 3, base } }) or false
-        fadeCurves[key] = c
-    end
-    return c or nil
 end
 
 local function UpdateTimers()
@@ -3291,12 +3333,8 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         if arg1 ~= ADDON then return end
         AetherFramesDB = AetherFramesDB or {}
         db = AetherFramesDB
-        -- 1.14.6: frames without aggro fade 10% more (30% -> 20%), unless
-        -- the fade was set by hand (/af combatalpha).
-        if not db.fade20 then
-            if db.combatAlpha == 0.3 then db.combatAlpha = nil end
-            db.fade20 = true
-        end
+        -- 1.24.0: frames stay solid; the old fade settings go (Dec 21)
+        for _, k in ipairs({ "alpha", "combatAlpha", "fadeFaces", "aggroFade", "fade20" }) do db[k] = nil end
         for k, v in pairs(defaults) do if db[k] == nil then db[k] = v end end
         return
     end
@@ -3381,32 +3419,12 @@ ev:SetScript("OnUpdate", function(_, dt)
     tick = tick + dt
     if tick < 0.1 then return end
     tick = 0
-    local combat = inCombat or InCombatLockdown()
     for _, f in pairs(frames) do
         if f:IsShown() then
-            -- Under the mouse? The game-drawn aura rows can answer with a hidden
-            -- ("secret") value in combat; those count as no.
-            local function Over(fr)
-                if not fr then return false end
-                local okS, shown = pcall(fr.IsShown, fr)
-                if not okS or IsSecret(shown) or shown ~= true then return false end
-                local ok, v = pcall(fr.IsMouseOver, fr)
-                return ok and not IsSecret(v) and v == true
-            end
-            local over = Over(f) or (f == frames.player and (Over(buffRow) or Over(buffCont)))
-                or (f == frames.target and (Over(targetRow) or Over(targetCont)))
-                or (f.auras and Over(f.auras))
-            if over or not db.locked or (combat and SolidInCombat(f)) then
-                ApplyAlpha(f, 1)
-            elseif combat then
-                local st = AggroOf(f)
-                f.aggro = st
-                if IsSecret(st) then ApplyAlphaHidden(f, st, FadeCurve)
-                elseif st ~= nil and st >= 2 then ApplyAlpha(f, 1)
-                else ApplyAlpha(f, CombatFade(), CombatFade()) end
-            else
-                ApplyAlpha(f, db.alpha)
-            end
+            -- Solid, always (user Dec 21 13:04, "Everything stays solid"):
+            -- a faded rim let the 3D model show through it, and threat has
+            -- its own signal now (the rim and the target's gem).
+            ApplyAlpha(f, 1)
             CheckModel(f)
             -- Party members out of range (about 40 yards) fade to half.
             if IsParty(f.unit) then
@@ -3436,7 +3454,6 @@ end)
 -- COMMANDS
 -- ==========================================
 local function OnOff(v) return v and "on" or "off" end
-local function Refade() for _, f in pairs(frames) do f.curAlpha = nil end end
 
 -- ==========================================
 -- PET PORTRAIT POSE WINDOW (user Dec 16 07:28, B of mock/pet_pose_window.py)
@@ -3602,12 +3619,6 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         if db.pos then db.pos.pet = nil end
         if frames.player then PlaceFrames() end
         Print("Your pet's frame is back under yours.")
-    elseif cmd == "alpha" and tonumber(val) then
-        db.alpha = math.max(0, math.min(1, tonumber(val))); Refade()
-        Print("Frames out of combat: " .. math.floor(db.alpha * 100 + 0.5) .. "%")
-    elseif cmd == "faces" then
-        db.fadeFaces = (val == "on"); Refade()
-        Print("Portraits fade too: " .. OnOff(db.fadeFaces))
     elseif cmd == "mybuffs" then
         db.myBuffs = (val == "on")
         if frames.player then UpdateBuffs() end
@@ -3623,7 +3634,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
                  or "PvP swords test stopped.")
     elseif cmd == "threat" then
         db.threat = (val ~= "off")
-        Print("Threat glow: " .. OnOff(db.threat))
+        Print("Threat on the rims and the target's gem: " .. OnOff(db.threat))
     elseif cmd == "auras" then
         -- What the game hands us, so a problem can be pinned down from one paste.
         local function Show(v)
@@ -3676,7 +3687,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         end
         local okH, hv = pcall(PetHappiness)
         print("  threat: you " .. T("player") .. ", on target " .. T("player", "target") .. ", pet " .. T("pet")
-            .. "  | glow " .. tostring(frames.player and frames.player.glowMode) .. "/" .. tostring(frames.pet and frames.pet.glowMode)
+            .. "  | threat " .. tostring(frames.player and frames.player.threatState) .. "/" .. tostring(frames.pet and frames.pet.threatState)
             .. "  | pet happiness " .. (okH and Show(hv) or "error") .. "  | curves " .. (Curves() and Curves().happy[1] and "yes" or "no"))
         if lastGlowError then print("  glow problem: " .. lastGlowError) end
         local function CS(c)
@@ -3691,12 +3702,12 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         local function AG(k)
             local f = frames[k]
             if not f then return nil end
-            local v = f.aggro
-            return k .. " " .. (IsSecret(v) and "hidden" or tostring(v))
+            local v = f.threatLevel
+            return k .. " " .. (IsSecret(v) and "hidden" or tostring(v)) .. " " .. tostring(f.threatState)
         end
         local ag = {}
         for _, k in ipairs({ "player", "pet", "party1", "party2", "party3", "party4" }) do ag[#ag + 1] = AG(k) end
-        print("  aggro fading " .. OnOff(db.aggroFade) .. ", last threat levels: " .. table.concat(ag, ", "))
+        print("  threat (level state): " .. table.concat(ag, ", "))
         print("  portraits (" .. (db.portrait3d and "3d" or "2d") .. (portraitTest and ", test" or "") .. "):")
         for _, k in ipairs({ "player", "pet", "target", "targettarget" }) do
             if frames[k] then print("    " .. PortraitReport(frames[k])) end
@@ -3726,9 +3737,6 @@ SlashCmdList["AETHERFRAMES"] = function(input)
     elseif cmd == "lock" then
         if frames.player then SetLocked(true) end
         Print("Frames locked.")
-    elseif cmd == "combatalpha" and tonumber(val) then
-        db.combatAlpha = math.max(0, math.min(1, tonumber(val))); Refade()
-        Print("In combat, frames without aggro: " .. math.floor(db.combatAlpha * 100 + 0.5) .. "%")
     elseif cmd == "levelglow" then
         db.levelGlow = (val ~= "off")
         if frames.target and UnitExists("target") then UpdateInfo(frames.target) end
@@ -3747,11 +3755,6 @@ SlashCmdList["AETHERFRAMES"] = function(input)
     elseif cmd == "hitnumbers" then
         db.hitNumbers = (val == "on")
         Print("Damage numbers over the portraits: " .. OnOff(db.hitNumbers))
-    elseif cmd == "aggro" then
-        db.aggroFade = (val ~= "off")
-        Refade()
-        Print("In combat: " .. (db.aggroFade and "only your target, the target of target and whoever has aggro go solid"
-            or "every frame goes solid"))
     elseif cmd == "portraits" and val and val:match("^pose") then
         -- /af portraits pose [who] next|prev|<id>|off: try the model's animations
         local words = {}
@@ -3860,18 +3863,14 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         Print("AetherFrames " .. (db.enabled and "on" or "off (Blizzard's frames come back)") .. ". Type /reload to apply.")
     else
         Print("commands:")
-        print("  /af alpha 0-1        frames out of combat (now " .. db.alpha .. ")")
-        print("  /af faces on|off     faces fade too (now " .. OnOff(db.fadeFaces) .. ")")
         print("  /af buffs on|off     buff row (now " .. OnOff(db.buffs) .. ")")
         print("  /af mybuffs on|off   your own buffs in your frame too (now " .. OnOff(db.myBuffs) .. ")")
-        print("  /af combatalpha 0-1  in combat, frames without aggro on your target (now " .. (db.combatAlpha or 0.2) .. ")")
-        print("  /af aggro on|off     in combat, only the target and whoever has aggro on it go solid (now " .. OnOff(db.aggroFade) .. ")")
         print("  /af levelglow on|off an enemy target's portrait glow takes its level color at the rim (now " .. OnOff(db.levelGlow ~= false) .. ")")
         print("  /af classglow on|off players and friendly NPCs get their class color behind the portrait (now " .. OnOff(db.classGlow ~= false) .. ")")
         print("  /af hits on|off      red flash around a crest when that unit is hit (now " .. OnOff(db.hitGlow ~= false) .. ")")
         print("  /af cast on|off  a flame over your frame and your target's while casting, in the spell's color (now " .. OnOff(db.castStrip ~= false) .. "; reload)")
         print("  /af hitnumbers on|off  the damage floating over the portrait (now " .. OnOff(db.hitNumbers) .. ")")
-        print("  /af threat on|off    glow around the portrait when you have threat (now " .. OnOff(db.threat) .. ")")
+        print("  /af threat on|off    threat on the rims and the target's gem (now " .. OnOff(db.threat) .. ")")
         print("  /af pvp on|off       the flame swords by your frame while PvP flagged, with the time left (now " .. OnOff(db.pvp) .. ")")
         print("  /af pvptest          show the PvP swords with a 5:00 countdown, no flag (again to stop)")
         print("  /af auras            report what the game says about your auras")
