@@ -325,6 +325,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~10:20, Skins 1.29.9 / Hub 1.58.9, Frames 1.23.4)
 
+- READY, NOT SHIPPED (waiting for the go): branch claude/portrait-cover ->
+  Frames 1.23.5 (Lua only, /reload). User 11:07 video, 11:25 zoom:
+  "shoulder still appearing outside the circle" after 1.23.3. Their /run:
+  model BACKGROUND, frame LOW, rim shown: the strata move wasn't enough.
+  Their red-square test (11:27): a child frame of the unit frame at +10,
+  LOW, covers the model. Fix: f.cover (child, level +1, no mouse) holds
+  crestRim, crestBlue, crestGold, crestGold3d, hitNumber and the target's
+  marks (SetParent); crestDark stays on f (behind the flat face). Test:
+  frames_portrait_clip_test.py. 156/156.
+
 - SHIPPED Dec 21 ~10:20 as Skins 1.29.9 / Hub 1.58.9 / Frames 1.23.4 (user
   10:17 "yes"; Lua only, /reload). From claude/texcoord-wrap (merged; stale). BUG (user
   10:13, Arathi, rain): "Texture:SetTexCoord(): TexCoord out of range",

@@ -498,6 +498,20 @@ local function Build(name, spec)
         }
         for _, t in pairs(f.marks) do t:Hide() end
     end
+    -- The crest's rim, rings, marks and hit number on their own frame just
+    -- above this one: a 3D model draws over its parent frame's own art, even
+    -- from a lower strata, but another frame above it covers it (user Dec 21
+    -- 11:27, the red-square test). So the rim trims the model's square to the
+    -- face circle (shoulders and wings stayed outside it in 1.23.3).
+    local cover = CreateFrame("Frame", nil, f)
+    cover:SetAllPoints(f)
+    cover:SetFrameLevel(f:GetFrameLevel() + 1)
+    cover:EnableMouse(false)
+    f.cover = cover
+    for _, t in ipairs({ f.crestRim, f.crestBlue, f.crestGold, f.crestGold3d, f.hitNumber }) do   -- (crestDark stays: it's behind the flat face)
+        if t then t:SetParent(cover) end
+    end
+    for _, t in pairs(f.marks or {}) do t:SetParent(cover) end
 
     -- Badge at 6 o'clock: the level (gold for you, your pet and your party;
     -- the target's in its difficulty color). Drawn on its own

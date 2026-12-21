@@ -100,9 +100,11 @@ was done well too.
 - Check a new file's name is free before writing it (Dec 14: a new
   tools/ledger_dungeon_test.py overwrote the existing Ledger 1.20.1 test;
   caught by git status, restored, the new one is ledger_dungeon_maps_test.py).
-- A PlayerModel draws over every texture in its own strata, whatever the
-  frame levels; to cover part of one, the cover must be in a higher strata
-  (Dec 21: the portrait rim, Frames 1.18.3 to 1.23.2).
+- A PlayerModel draws over its parent frame's own textures, whatever the
+  strata or levels. To cover part of one, put the cover on a separate
+  frame above it (Dec 21: the portrait rim; 1.23.3's strata move alone
+  didn't help; the user's red-square /run test showed a child frame
+  one level up covers it).
 - Scrolling textures: wrap the offset into 0..1 (% 1) before SetTexCoord.
   GetTime() is the PC's uptime, so a clock-driven offset grows past
   SetTexCoord's range after a day or two and errors every frame (Dec 21:
