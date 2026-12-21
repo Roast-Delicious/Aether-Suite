@@ -323,32 +323,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~09:10, Frames 1.23.3, Skins 1.29.7 / Hub 1.58.7)
+## Where things stand (Dec 21 ~10:00, Coords 1.9.8, Skins 1.29.8 / Hub 1.58.8)
 
-- READY, NOT SHIPPED (waiting for the go), two branches off main:
-  * claude/no-arcs -> Skins 1.29.8 / Hub 1.58.8 (art removed: full
-    restart). User 08:49: "let's get rid of the plasma arcs. I know we spent
-    a lot of time on them, but they just don't work". Arcs + eruptions gone:
-    code, mm_arcs_1..2, mm_erupt, AetherSkins_SkyData.lua (and its toc line),
-    the arc/eruption sections of gen_sky_art2.py (cloud art regenerates
-    byte-identical), mock/minimap_sun_arcs.py, their tests, Reference text.
-    On install DELETE from the user's disk: AetherHub/Media/mm_arcs_1.tga,
-    mm_arcs_2.tga, mm_erupt.tga, AetherSkins/AetherSkins_SkyData.lua.
-  * claude/zone-anchor -> Coords 1.9.8 (Lua only, /reload; full restart
-    if new axe art goes in). Axe art: user 09:02 "they look simplistic",
-    09:35 rejected take 3 (mock/zone_axes3.py A/C/D) "try something a bit
-    more exciting/realistic"; take 4 offered (mock/zone_axes4.py: E
-    enchanted edge, F runed iron, G war axe + gem; Claude's pick F), the
-    level color as an enchantment (gray = dull). Felwood/Darkshore spots
-    hand-placed from the user's 09:00 screenshot (SPOT_FIX). User 08:48
-    "Axes are misaligned"; their /run: every zone's axe on its zone except
-    "Darkshore -> Felwood" (a thin coast: its map-area middle is in
-    Felwood; the "1" shield too). ZoneSpot(): the middle unless
-    GetMapInfoAtPosition says it's another zone, then a 15x15 grid of the
-    zone's own land, the point nearest that land's middle; cached per map.
-    Badges and axes both use it. Test: coords_zone_spot_test.py. 156/156
-    on the branch. Unverified: GetMapInfoAtPosition on Forever; Eastern
-    Kingdoms not checked by the user.
+- SHIPPED Dec 21 ~10:00 as Skins 1.29.8 / Hub 1.58.8 / Coords 1.9.8 (user
+  09:42 "yes @ 24. go ahead with all changes"; full restart: art). Branches
+  claude/no-arcs and claude/zone-anchor merged (stale).
+  * Arcs gone (user 08:49 "let's get rid of the plasma arcs ... they just
+    don't work"): code, mm_arcs_1..2, mm_erupt, AetherSkins_SkyData.lua,
+    their generator sections, mock and tests. Deleted from the user's disk
+    too. The sun keeps its glow and outward heat.
+  * Zone shields and axes on the zone's own land: ZoneSpot() (the map
+    area's middle unless GetMapInfoAtPosition says another zone, then a
+    15x15 grid of its own land), plus SPOT_FIX by hand: Kalimdor Felwood
+    (its middle is drawn as Forever's Mount Hyjal, which the game still
+    calls Felwood) and Darkshore (axe under its shield, -28). Spots read off
+    the user's 09:00 screenshot: CHECK IN GAME. Eastern Kingdoms unchecked.
+  * Axes: F "runed iron" (mock/zone_axes4.py draws, zone_axes5.py is the
+    pick), painted, 128 px, shown at 24 (was 20); beside a shield at +24.
+    tools/gen_zone_axes.py rebuilds them (needs cairocffi). Old flat-axe
+    mocks zone_axes2/3 removed.
+  156/156. Installed and md5-checked.
 
 - SHIPPED Dec 21 ~08:55 as Frames 1.23.3 (user 08:46 "yes"; Lua only,
   /reload). From branch claude/portrait-clip (merged; stale). User 08:28: "character
@@ -7349,3 +7343,4 @@ changes).
 - Coords 1.9.7, Ledger 1.28.0, Pathfinder 1.21.6 (Dec 18 ~07:05, Claude, user "go"): the directions window's X only hides it (Directions in the tracker brings it back), an End Trip button, removing a step's waypoint moves on to the next step (the destination's ends them), placing your own waypoint ends directions elsewhere; the last directions stay remembered. 154/154. Installed.
 - Ledger 1.28.1 (Dec 18 ~07:35, Claude, user "go"): turn-in directions fall back to our data's turn-in spot when the game gives none (Menethil: Excavation Team, Ormer's Revenge, Reclaiming Goods). 154/154. Installed.
 - Frames 1.23.3 (Dec 21 ~08:55, Claude, user "yes"): 3D portraits stay inside the face circle: model, glow and backing in BACKGROUND strata under the LOW rim (a model ignores frame levels in its strata; spilling since 1.18.3 shrank the hole). frames_portrait_clip_test.py. 155/155. Installed. Unverified in game.
+- Skins 1.29.8, Hub 1.58.8, Coords 1.9.8 (Dec 21 ~10:00, Claude, user "yes @ 24. go ahead with all changes"): plasma arcs + eruptions removed; zone shields/axes on their own land (ZoneSpot, SPOT_FIX Felwood/Darkshore); runed iron axes (128 px) at 24. 156/156. Installed; arc files deleted from the user's disk.
