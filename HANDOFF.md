@@ -325,6 +325,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 21 ~11:35, Frames 1.23.5, Skins 1.29.9 / Hub 1.58.9)
 
+- DESIGN PICKED, NOT BUILT (waiting for the go): threat rework, option C of
+  mock/threat_rims.py (user 13:30 "C"). User 13:04: "Everything stays
+  solid. We rework the threat indicator" (fading hid the shoulders badly:
+  a faded rim is see-through, 1.23.5's cover can't hide the model through
+  it; and the fade was the aggro cue). Plan: no frame fading at all; the
+  dark rim (on f.cover) takes the state on your frame, the pet's and
+  party's: safe dark; 80%+ of the tank slow amber pulse; out-threatened
+  the tank fast amber->red pulse; pulled one bright flash then solid red;
+  losing it fast dark-red pulse; lost it one blue flash. A threat gem at
+  ~1 o'clock on the target shows your % (color only when the game hides
+  it; color/pulse through curves when the level is secret). The old blue
+  halo goes. Unit frames 1.23.5's cover stays (the solid rim trims the
+  model at last).
+
 - WATCH (Dec 21 12:25, not reproduced): in one session the character panel
   came up in Blizzard's skin and the Hub's Reload button (secure macro
   "/reload") was blocked once ("Forbidden action ... AetherHub:
