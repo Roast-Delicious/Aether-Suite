@@ -190,21 +190,24 @@ def despeck(a, min_area):
 # <name>_e_l1..4): thinner (a higher cut-off) and eaten at the edges by fine
 # noise, so only wisps and the cores are left. The game blends the clouds
 # from whole to frayed to gone as they drift out (masks mm_cloud_out / _oute).
-def fine_noise(seed, w, h, s):
+def fine_noise(seed, w, h, s, sy=None):
     n = np.random.default_rng(seed).normal(0, 1, (h, w)).astype(np.float32)
-    n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), s)[h:2 * h, w:2 * w]
+    n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), s, sigmaY=sy or s)[h:2 * h, w:2 * w]
     return n / (n.std() + 1e-6)
 def bake(name, f, lo, hi, base, d, gain=6, min_area=0, erode=None):
     if erode:
         dlo, eat, seed = erode
-        fe = f - dlo - eat * np.clip(fine_noise(seed, f.shape[1], f.shape[0], 1.6), 0, None)
+        # (Dec 21 02:47 "terrible clouds": fine grit at half size made a speckled smear;
+        # now wisps pulled out sideways, as a cloud thins: noise 12 texels across, 2.5
+        # up/down (was 1.6 round), and the frayed cloud full size)
+        fe = f - dlo - eat * np.clip(fine_noise(seed, f.shape[1], f.shape[0], 12.0, 2.5), 0, None)
         bake(name + '_e', fe, lo, hi, base, d, gain, 0, None)
         return bake(name, f, lo, hi, base, d, gain, min_area, None)
     a = shape(f, lo, hi, base, 0)
     if min_area: a = despeck(a, min_area)
     h, w = f.shape
     half = name.endswith('_e')
-    write(name, cv2.resize(a, (w // 2, h // 2), interpolation=cv2.INTER_AREA) if half else a)
+    write(name, a)
     for k in range(4):
         ph = k * math.pi / 2
         du, dv = -math.cos(ph) * d, math.sin(ph) * d          # a step toward the light (the map), in texels
@@ -260,7 +263,7 @@ storm = fbm_hd(3, 1024, 512)
 bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0, min_area=800, erode=(0.08, 0.06, 33))
 # masks, +-3.0 radii (Dec 20: 1.6 -> 2.6, the clouds go well past the corona; 18:45
 # "horizontal plane can be a bit wider": 2.6 -> 3.0)
-M, MS = 1024, 3.0
+M, MS = 1024, 1.6     # Dec 21 02:47: back to 1.6, the clouds now end by ~1.43
 yy, xx = np.mgrid[0:M, 0:M] + 0.5
 x = (xx - M / 2) / (M / 2) * MS; y = (M / 2 - yy) / (M / 2) * MS
 r = np.hypot(x, y); th = np.arctan2(y, x)
@@ -282,8 +285,12 @@ def edge_noise(th):
 # how far out a point is (o: 0 whole, 1 gone) runs out sideways as before and
 # up/down from .7 R; whole clouds give way to their frayed version
 # (o .25-.55), which gives way to nothing (o .7-1).
-reach = 2.65 + 0.20 * edge_noise(th)        # 18:45: a bit wider sideways (was 2.30 + .22)
-o_r = np.clip((r - (reach - 0.8)) / 0.8, 0, 1)
+# Dec 21 02:47 (user: "reduce horizontal cloud distance limit ... set the limit at 50% the
+# distance between the minimap and the leftmost cloud"; measured on their shot: the ring
+# 147 px out, that cloud 246 px, so the limit 197 px = ~1.38 map radii): clouds end by
+# 1.33-1.43 (was 2.45-2.85), fraying over the last .35.
+reach = 1.38 + 0.05 * edge_noise(th)
+o_r = np.clip((r - (reach - 0.35)) / 0.35, 0, 1)
 ytop = 0.95 + 0.06 * edge_noise(th * 2 + 1.0)
 o_y = np.clip((np.abs(y) - (ytop - 0.30)) / 0.45, 0, 1)
 o = np.maximum(o_r, o_y)

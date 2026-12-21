@@ -984,7 +984,7 @@ end
 -- right, top, left and bottom quarters, each shown in its quarter), as in the
 -- approved mock: lit toward the ring, blue-gray beyond, wisps see-through.
 -- ==========================================
-local CLOUD_SPAN = 3.0           -- the layer spans +-3.0 map radii (Dec 20: 1.6 -> 2.6 -> 3.0; clouds reach ~2.45-2.85 sideways, none above/below)
+local CLOUD_SPAN = 1.6           -- the layer spans +-1.6 map radii (Dec 20: 1.6 -> 2.6 -> 3.0; Dec 21 02:47 "reduce horizontal cloud distance limit": 1.6, clouds end by ~1.33-1.43, none above/below)
 local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     day = { { 0.62, 0.67, 0.78 }, { 1.0, 0.98, 0.94 }, 0.78 },
     dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },

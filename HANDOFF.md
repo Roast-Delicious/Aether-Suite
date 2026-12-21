@@ -319,7 +319,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~02:45, Ledger 1.28.3, Skins 1.29.6 / Hub 1.58.5)
+## Where things stand (Dec 21 ~03:00, Ledger 1.28.3, Skins 1.29.7 / Hub 1.58.6)
+
+- SHIPPED Dec 21 ~03:00, Skins 1.29.7 / Hub 1.58.6 (full restart: art). User
+  02:47 (Wetlands, night): "reduce horizontal cloud distance limit. cloud is
+  way out there. set the limit at 50% the distance between the minimap and
+  the leftmost cloud" + "terrible clouds" (the far cloud was a gritty purple
+  smear). Measured on the shot: map center (2239, 222), ring 147 px out, that
+  cloud's near edge 246 px out -> limit 197 px = ~1.38 map radii. So
+  reach 1.38 + .05 noise, fraying over the last .35 (o_r); masks and the
+  layer back to +-1.6 (CLOUD_SPAN 1.6, CLOUD_K 1). The frayed art (<deck>_e,
+  _e_l1..4) is now eaten by sideways noise (12 x 2.5 texels, was 1.6 round)
+  and the frayed cloud is full size (was half): it thins into wisps.
 
 - SHIPPED Dec 21 ~02:45 as Skins 1.29.6 / Hub 1.58.5 (user 02:37 "looks good.
   go ahea"; full restart: art). From branch claude/cloud-release. User 02:19 (night, snow, Dun Morogh; three dark clouds stacked
