@@ -11,6 +11,33 @@ sys.path.insert(0, '/home/claude/aether-suite/mock')
 import frames_crisp as FC, frames_liquid as FL, frames_liquid2 as L2
 K, FPS, NFR, BOX = FL.K, FL.FPS, FL.NFR, FL.BOX
 FILL = 0.75
+# round 4 (user 16:25: "you got the animation right, but not the texture"):
+# the liquid and the glass wall are cut from the user's impact GIF and
+# recolored to ours. Frame 6: the surface band (rows 136-300, lit streaks),
+# its dark underside (300-310) and the body (310-512, bubbles, lighter
+# toward the floor). Frame 8: the thick glass wall (columns 110-310),
+# mirrored so the liquid is on its left.
+_G = Image.open('/home/claude/aether-suite/mock/ref/green_tank_impact.gif')
+_G.seek(6); F6 = np.array(_G.convert('RGB')).astype(np.float32)
+_G.seek(8); F8 = np.array(_G.convert('RGB')).astype(np.float32)
+STRIP = F6[136:512]                    # 0..164 band, 164..174 underside, 174..376 body
+WALLT = F8[:, 110:310][:, ::-1]
+PALS = {'hp': ((6, 34, 12), (57, 173, 71), (190, 245, 180)), 'mp': ((6, 22, 70), (35, 113, 205), (185, 215, 255))}
+
+def recolor(img, kind):
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]
+    L = np.clip((0.3 * r + 0.59 * g + 0.11 * b) / 255 * 1.35, 0, 1)
+    white = np.clip((np.minimum(r, b) / 255 - 0.35) / 0.5, 0, 1)            # the near-white highlights stay white
+    lo, mid, hi = (np.array(c, np.float32) for c in PALS[kind])
+    c = np.where((L < 0.5)[..., None], lo + (mid - lo) * (L * 2)[..., None], mid + (hi - mid) * (L * 2 - 1)[..., None])
+    return c * (1 - white[..., None]) + np.array([235, 245, 240], np.float32) * white[..., None]
+STRIPC = {k: recolor(STRIP, k) for k in PALS}
+_bodies = []
+for _k in (9, 10, 20, 21):             # frames that are all liquid body (checked: no glass, no white): three different stretches, side by side
+    _G.seek(_k); _f = np.array(_G.convert('RGB')).astype(np.float32); _bodies += [_f, _f[:, ::-1]]
+BODY2 = np.concatenate(_bodies, 1)
+BODYC = {k: recolor(BODY2, k) for k in PALS}
+WALLC = {k: recolor(WALLT, k) for k in PALS}
 
 def simulate(events):
     out = []; wall, wv, s, sv = FL.target(events, 0), 0.0, 0.0, 0.0
@@ -88,11 +115,19 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed):
     bk += (np.exp(-((y - h * 0.62) / (h * 0.22)) ** 2) * 24)[..., None]
     bk += (np.clip(np.sin((x + y * 0.6) * 0.32) * 2 - 1.2, 0, 1) * 30)[..., None]    # glass reflections on the back wall
     tint = np.array(L2.PAL[kind][0][1], np.float32)
-    col = bk * 0.58 + tint * 0.42 + (v * 18)[..., None]                    # a little brighter toward the floor
-    band = np.clip(1 - (y - surf) / 1.7, 0, 1) * (y >= surf)             # the surface, seen from a little above
-    col = col + band[..., None] * (np.array([70, 90, 90], np.float32) + tint * 0.25)
-    col = col + (np.exp(-((y - surf) / 0.4) ** 2) * 110)[..., None]      # its bright front edge
-    col = col + (np.exp(-((y - (h - 1.3)) / 0.5) ** 2) * 55)[..., None] * (tint / 255 + 0.3)   # light on the floor
+    # the sampled liquid: depth below the surface picks the strip's row
+    d = np.clip(y - surf, 0, None); BAND_PX, UNDER_PX = 3.0, 0.35
+    body = np.maximum(h - surf - BAND_PX - UNDER_PX, 0.5)
+    row = np.where(d < BAND_PX, d / BAND_PX * 164,
+          np.where(d < BAND_PX + UNDER_PX, 164 + (d - BAND_PX) / UNDER_PX * 10, 174 + np.clip((d - BAND_PX - UNDER_PX) / body, 0, 1) * 201))
+    sw = STRIP.shape[1]
+    uu = (x * 30.0 + t * 40.0) % (2 * sw); uu = np.where(uu > sw, 2 * sw - uu, uu)
+    col = L2.FL_bilinear(STRIPC[kind], uu, np.minimum(row, 173))
+    bw2 = BODY2.shape[1]; ub = (x * 30.0 + t * 40.0 + seed * 400) % bw2
+    colb = L2.FL_bilinear(BODYC[kind], ub, np.clip((row - 174) / 201, 0, 1) * 511)
+    col = np.where((row >= 174)[..., None], colb, col)
+    col = col * 0.82 + bk * 0.18                                          # a little of the back shows through
+    band = np.clip(1 - (y - surf) / 3.0, 0, 1) * (y >= surf)
     fw = (np.clip(foam, 0, 1) * np.clip(1 - (y - surf) / 2.2, 0, 1))[..., None]
     col = col * (1 - fw * 0.85) + np.array([235, 245, 240], np.float32) * fw * 0.85     # white foam on the crest
     out = np.zeros((H, W, 3), np.float32) + np.array([8, 8, 14], np.float32)
@@ -105,10 +140,12 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed):
     yc = np.clip(y, cr, h - cr)
     dwall = np.hypot(np.maximum(x - (X - cr), 0), y - yc) if False else None
     edge_x = X - 0.4 - np.where(y < cr, cr - np.sqrt(np.clip(cr**2 - (cr - y)**2, 0, None)), 0) - np.where(y > h - cr, cr - np.sqrt(np.clip(cr**2 - (y - (h - cr))**2, 0, None)), 0)
-    wl = np.clip(1 - np.abs(x - edge_x) / 0.75, 0, 1)[..., None]
-    out = out * (1 - wl * 0.85) + np.array([225, 235, 240]) * wl * 0.85              # the outer glass edge
-    out -= (np.clip(1 - np.abs(x - (edge_x - 1.2)) / 0.4, 0, 1) * 50)[..., None]
-    out += (np.clip(1 - np.abs(x - (edge_x - 1.8)) / 0.5, 0, 1) * 80)[..., None]   # the inner face
+    WW = 3.6                                                                   # the sampled glass wall, 3.6 px thick
+    inw = (x > edge_x - WW) & (x <= edge_x + 0.3)
+    wc = np.clip((x - (edge_x - WW)) / (WW + 0.3), 0, 0.999) * (WALLT.shape[1] - 1)
+    wr = np.clip(y / h, 0, 0.999) * (WALLT.shape[0] - 1) * 0.5 + WALLT.shape[0] * 0.25
+    wcol = L2.FL_bilinear(WALLC[kind], wc, wr)
+    out = np.where(inw[..., None], wcol, out)
     past = x > edge_x + 0.3
     out = np.where(past[..., None], np.array([8, 8, 14], np.float32), out)
     # the tube's top and bottom glass
@@ -142,7 +179,7 @@ if __name__ == '__main__':
         '-s', f'{W}x{H}', '-r', str(r), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
         '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
     ZC = (40, 20, 340, 240); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
-    E1 = enc('/home/claude/v3/slosh3_zoom.mp4', zw, zh); E2 = enc('/home/claude/v3/slosh3_actual.mp4', w, h)
+    E1 = enc('/home/claude/v3/slosh4_zoom.mp4', zw, zh); E2 = enc('/home/claude/v3/slosh4_actual.mp4', w, h)
     frames = []
     for i in range(NFR):
         im = frame(base, full, src, sims, i, meds, w, h); frames.append(im)
@@ -151,7 +188,7 @@ if __name__ == '__main__':
     for E in (E1, E2): E.stdin.close(); E.wait()
     # slow motion close-up of your health bar's hit at 1.0 s: 6x, quarter speed
     SC = (115, 60, 340, 90); S = 6
-    E3 = enc('/home/claude/v3/slosh3_hit_slowmo.mp4', (SC[2] - SC[0]) * S, (SC[3] - SC[1]) * S)
+    E3 = enc('/home/claude/v3/slosh4_hit_slowmo.mp4', (SC[2] - SC[0]) * S, (SC[3] - SC[1]) * S)
     for i in range(int(0.8 * FPS), int(2.6 * FPS)):
         for rep in range(4):
             E3.stdin.write(np.array(Image.fromarray(frames[i][SC[1]:SC[3], SC[0]:SC[2]]).resize(((SC[2] - SC[0]) * S, (SC[3] - SC[1]) * S), Image.LANCZOS)).tobytes())
