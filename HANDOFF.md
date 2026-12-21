@@ -321,6 +321,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 20 ~19:00, Ledger 1.28.3, Skins 1.29.3 / Hub 1.58.3)
 
+- PREPARED Dec 20 ~20:00 on branch claude/dusk-fix-only (from main), NOT
+  BUILT. BUG (user 19:32-19:53, in game: thick fiery ring + faint halo,
+  "/reload doesn't fix it", "the sun is wild"): this realm's dusk starts
+  19:30; at dawn/dusk Tint() put a SetGradient on the glow (g.day) and heat
+  layers, and in game the gradient overrode the SetAlpha their OnUpdate
+  sets (.35 / ~.1), so they drew at full strength (the halo = mm_glow_day's
+  edge). Fix: TintFlat (one mixed color) for the glow and heat; ring.lit
+  keeps its gradient. Lua only: /reload. Ships as Skins 1.29.4.
+  USER 19:55: "the ARCs were NEVER THE PROBLEM. I'm starting to get
+  frustrated". The arcs stay exactly as installed. What they called "rays"
+  ("too frequent", "fewer", "poke in and out") was this bug. The arc edits
+  (branches claude/arcs-calm, claude/dusk-fix, git stash "rays poke 3") are
+  NOT wanted: do not ship them.
+
 - SHIPPED Dec 20 ~19:00 as Skins 1.29.3 / Hub 1.58.3 (user 18:54 "love it! go
   for the proposed look"; full restart: new art). From claude/cloud-sides. User
   18:27 (Wetlands shot): "using way too much real estate. maximize space"

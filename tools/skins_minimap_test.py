@@ -231,7 +231,11 @@ gr = L.eval('AetherSkinsMinimapRing.lit.grad')
 expect("dusk: ring is a vertical gradient", gr is not None and gr[1] == "VERTICAL", True)
 expect("dusk: bottom nearly sunlight, top amber going red", ([round(gr[2][k], 2) for k in ('r', 'g', 'b')], [round(gr[3][k], 2) for k in ('r', 'g', 'b')]),
        ([1, 0.87, 0.47], [1, 0.46, 0.14]))
-expect("dusk: the glow takes the two tones; the arcs keep their art's colors", (L.eval(GL + '.day.grad') is not None, L.eval(GL + '.arcs[1].grad')), (True, None))
+# Dec 20 19:53: a gradient overrode the glow's SetAlpha in game (a thick fiery ring at dusk):
+# the glow and heat take one mixed color, never a gradient; only the ring's light has one
+expect("dusk: no gradient on the glow, the heat or the arcs (it overrode their alpha in game)", (L.eval(GL + '.day.grad'), [L.eval(GL + '.heatZ[%d].t.grad' % i) for i in range(1, 7)], L.eval(GL + '.arcs[1].grad')), (None, [None] * 6, None))
+vc = [round(v, 2) for v in list(L.eval(GL + '.day.vc').values())[:3]]
+expect("dusk: the glow's color is the two tones mixed (sunlight and amber-red)", all(near(vc[i], [1.0, 0.665, 0.305][i], 0.02) for i in range(3)), True)
 L.execute('GAME = {21, 20}; ' + TW)
 gr = L.eval('AetherSkinsMinimapRing.lit.grad')
 expect("21:20: the top has reached night silver, the bottom is purple", ([round(gr[2][k], 2) for k in ('r', 'g', 'b')], [round(gr[3][k], 2) for k in ('r', 'g', 'b')]),

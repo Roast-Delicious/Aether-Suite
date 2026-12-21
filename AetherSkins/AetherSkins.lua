@@ -626,6 +626,18 @@ local function Tint(t, b, top, a)
     end
 end
 AetherSkins_Tint = Tint
+-- Dec 20 19:32-19:53 (user, in game at dusk: the sun "is wild", a thick fiery
+-- ring and a faint halo; /reload didn't help): in the game a gradient on a
+-- layer overrode the transparency its OnUpdate sets (SetAlpha), so the glow
+-- (.35) and the heat (~.1) drew at full strength at dawn and dusk. The glow's
+-- layers take one color, the two tones mixed; only the ring's light (whose
+-- strength rides in its colors) keeps the gradient.
+local function TintFlat(t, b, top, a)
+    if not t then return end
+    top = top or b
+    t:SetVertexColor((b[1] + top[1]) / 2, (b[2] + top[2]) / 2, (b[3] + top[3]) / 2, a or 1)
+end
+AetherSkins_TintFlat = TintFlat
 local STEEL = { 0.62, 0.72, 0.84 }
 local function UpdateTwilight()
     if not ring or not ring.lit then return end
@@ -678,12 +690,12 @@ local function UpdateTwilight()
             local t = g[k]
             if t then
                 local pale = (k == "heat1" or k == "cool1" or k == "band")
-                if pale then Tint(t, WP(c[1]), WP(c[2])) else Tint(t, W(c[1]), W(c[2])) end
+                if pale then TintFlat(t, WP(c[1]), WP(c[2])) else TintFlat(t, W(c[1]), W(c[2])) end
             end
         end
         for _, L in ipairs(g.heatZ or {}) do
             local c = cols[L.set == 1 and "heat1" or "heat2"]
-            if L.set == 1 then Tint(L.t, WP(c[1]), WP(c[2])) else Tint(L.t, W(c[1]), W(c[2])) end
+            if L.set == 1 then TintFlat(L.t, WP(c[1]), WP(c[2])) else TintFlat(L.t, W(c[1]), W(c[2])) end
         end
         -- (the arcs keep the colors in their art)
         -- rain (Dec 19, R3): the sun's and moon's light mostly goes; a dark wet
