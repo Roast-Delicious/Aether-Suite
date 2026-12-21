@@ -323,30 +323,32 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~14:05, Frames 1.24.0, Hub 1.59.0, Skins 1.29.10, Pack 1.12.6)
+## Where things stand (Dec 21 ~15:20, Frames 1.25.0, Hub 1.60.0, Skins 1.29.10, Pack 1.12.6)
 
-- DESIGN IN PROGRESS (Dec 21 14:15-15:01, nothing built): user 14:15 "I
-  really don't like the water", "widen the ring just a bit". Ring goes to
-  0.80R (9.4 px on the player crest, from 7). Water PICKED 15:01: "For
-  water, let's go with A" = the user's own "Deep ocean water ring" GIF
-  (uploads 8f08389a, 180 px, 48 frames, top-down; hole r 28.5, rim
-  50x47 at 89.5,90.5) mapped onto the ring as is, seamless by
-  cross-fading 10 frames (mock/threat_water4.py opt A). Flames: user
-  15:00 sent a flame ring image (uploads faf5a484, centre 522,532.5,
-  bright 225..385) and asked for mockups: mock/threat_flame_video.py
-  (shipped vs A inside / B tips spill / C big billow / D red spill,
-  actual size on the 14:56 clip). Flames PICKED 15:07: "I love B!" (tips
-  spill a few px past the rim, drawn as flame). Waiting for the go.
-  The two reference files are kept in mock/ref/ (deep_ocean_ring.gif,
-  flame_ring.png); the mocks read them from uploads/.
-- NEXT (user 13:57, asked for after the restart): "that water ripple effect
-  looks more like electricity than water. go with it for now but after
-  restart come up with some other high res options". The water art
-  (thr_water.tga, tools/gen_threat_ring.py) reads as bright white veins.
-  Make 3-5 higher-res water mockups on the user's screenshot (real size
-  plus zoom), with a pick: deeper blue body, soft caustics, slow surface
-  flow, fewer hard bright lines. Amber and fire stayed liked. Build only
-  after the go.
+- SHIPPED Dec 21 ~15:20 as Frames 1.25.0 / Hub 1.60.0 (user 15:09
+  "buuuuuuuuuild!"). NEW ART: needs a full WoW restart.
+  - Ring widened to 0.80R (THR.RING_IN; 9.4 px on the player crest, was
+    7); face glow and gold line follow it.
+  - Ring art redone from the user's own reference images, kept in
+    mock/ref/: water = "Deep ocean water ring" GIF as is (picked A,
+    15:01); fire = their flame ring, warped outward, tips running past the
+    rim (picked B, 15:07); amber = the same flames, smaller, dimmer, amber.
+    tools/gen_threat_ring.py, 16 frames of 256 px (1024 atlas, 4 MB each).
+  - The art's box is THR.SPILL = 1.25 x the crest (crest radius = cell /
+    2 / 1.25): all three layers are sized and placed by it.
+  - Amber has its own loop (THR.AMBER_LOOP 2.4 s); water 5.3 s (the GIF's
+    own pace), fire 1.6 s.
+  - Tests: full suite 159/159 (frames_threat checks the 1.25 box, the gold
+    line at 0.80, amber's loop; frames_portrait's pet glow at 0.80).
+  - Unknown until the user plays: how amber and the flames read in a real
+    fight. The flame tips draw over the left end of the name bar (they're
+    on the cover frame), as in the approved mock.
+  - User 15:07: "I think we actually walked away with something better than
+    the original while trying to figure out a workaround".
+- (history) Dec 21 14:15-15:07: water round 1 (procedural; "none of these
+  ... the circle is small"), round 2 (big shapes), round 3 from the user's
+  references; actual-size videos over their clip (mock/threat_water_video
+  .py, threat_flame_video.py) decided it.
 - SHIPPED Dec 21 ~14:05 as Frames 1.24.0 / Hub 1.59.0 / Skins 1.29.10 /
   Pack 1.12.6 (user 13:40 "one build. get it all done", 13:45 "stop
   release", redesign, 13:55 "yes"). NEW ART: needs a full WoW restart.
