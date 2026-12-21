@@ -298,6 +298,12 @@ local ARC_SPAN, ARC_BEAT, ARC_GROW = 1.5, 6, 0.10
 -- at a time"): two sheets of one arc each, half a beat apart, so one fades as the
 -- other comes: one or two arcs show, never more (was 3 sheets of 4).
 local ARC_SHEETS = 2
+-- 20:05 ("have moment with no active arcs, sometimes two, mostly one"): each
+-- arc sits out about ARC_SKIP of its turns (picked by its cycle), leaving
+-- quiet moments, and fades in and out a little quicker (ARC_EXP; was 1.1), so
+-- they overlap only briefly as they hand over. Over two hours: no arc ~20% of
+-- the time, one ~67%, two ~13%, never more.
+local ARC_SKIP, ARC_EXP = 0.25, 2.5
 local ERUPT_LEN, ERUPT_GAP, ERUPT_FR = 5, { 15, 30 }, 16
 local ERUPT_H0, ERUPT_UP, ERUPT_R = 28 / 147.7, 48 / 147.7, 52 / 147.7   -- the art's arc height, its center above the ring, its reach (radii)
 local RING_LINE = 409.5 / 399.3
@@ -440,6 +446,8 @@ end
 -- angle in cycle cyc
 local function ArcTurn(i, cyc) return ((cyc * 3 + i) * 2.39996) % (2 * math.pi) end
 local function ArcPhase(t, i) local u = t / ARC_BEAT + (i - 1) / ARC_SHEETS; local c = math.floor(u); return c, u - c end
+local function ArcOn(i, cyc) return Hash(cyc * 7 + i, 11) >= ARC_SKIP end
+AetherSkins_ArcOn = ArcOn
 -- 8-number tex coords: the square of half-size h round (uc, vc), turned th
 -- (counterclockwise on screen)
 local function TurnedCoords(t, uc, vc, h, th)
@@ -454,7 +462,7 @@ function AetherSkins_EruptSpot(t)
     local best
     for i = 1, ARC_SHEETS do
         local cyc, p = ArcPhase(t, i)
-        if p > 0.2 and p < 0.6 then
+        if p > 0.2 and p < 0.6 and ArcOn(i, cyc) then
             local e = math.sin(math.pi * p) ^ 1.1
             for _, a in ipairs((AetherSkins_ARC_TALL or {})[i] or {}) do
                 if not best or e * a[2] > best.score then
@@ -472,7 +480,7 @@ function AetherSkins_Arcs(g, t, W, fade)
         local s = W * ARC_SPAN / KG * (1 + ARC_GROW * p)
         L:SetSize(s, s)
         if L.SetRotation then L:SetRotation(ArcTurn(i, cyc)) end
-        L:SetAlpha((math.sin(math.pi * p) ^ 1.1) * (fade or 1))
+        L:SetAlpha(ArcOn(i, cyc) and (math.sin(math.pi * p) ^ ARC_EXP) * (fade or 1) or 0)
     end
     local E = g.erupt
     if not E or not E[1] then return end

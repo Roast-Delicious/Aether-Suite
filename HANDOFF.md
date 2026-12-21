@@ -319,9 +319,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 20 ~20:00, Ledger 1.28.3, Skins 1.29.4 / Hub 1.58.3)
+## Where things stand (Dec 20 ~20:15, Ledger 1.28.3, Skins 1.29.5 / Hub 1.58.4)
 
-- PREPARED Dec 20 ~20:10 on branch claude/arcs-two (from main), NOT BUILT.
+- SHIPPED Dec 20 ~20:15 as Skins 1.29.5 / Hub 1.58.4 (full restart: art).
+  From branch claude/arcs-two.
   User 20:01 (dusk clip, the fix working): "there are way too many active
   arcs ... no more than two active ones at a time". So ARC_SHEETS = 2 (was
   3 sheets of 4 arcs), one tall arc each (gen_sky_art2.py, seeds 300/310
@@ -330,7 +331,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mm_arcs_3 removed (repo now; the user's disk on install). Test: never
   more than two at once. Clip /home/claude/work/arcs_two.py (background:
   refs/minimap_dusk_src.png with the old emblem painted out, no sun art
-  baked in). Ships as Skins 1.29.5 / Hub 1.58.4, full restart (art).
+  baked in). USER 20:05: "proposed but have moment with no active arcs,
+  sometimes two, mostly one" -> each arc sits out ~ARC_SKIP .25 of its turns
+  (ArcOn: Hash of its cycle), and fades in/out by sin^ARC_EXP 2.5 (was
+  1.1) so they overlap only briefly: over 2 h, none ~20%, one ~67%, two
+  ~13% (alpha > .25); eruptions start only from an arc that's on. Test
+  checks the mix.
 
 - SHIPPED Dec 20 ~20:00 as Skins 1.29.4 (user 19:57 "go"; Lua only, /reload).
   From branch claude/dusk-fix-only. BUG (user 19:32-19:53, in game: thick fiery ring + faint halo,

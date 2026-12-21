@@ -361,6 +361,13 @@ for _ in range(60):
     L.execute(G + '.scripts.OnUpdate(' + G + ', 0.1)')
     shown_max = max(shown_max, sum(1 for i in (1, 2) if L.eval(G + '.arcs[%d].alpha' % i) > 0.05))
 expect("never more than two arcs at once (two sheets, half a beat apart)", shown_max <= 2 and L.eval('#' + G + '.arcs') == 2, True)
+# 20:05: "moments with no active arcs, sometimes two, mostly one": over 20 minutes
+counts = [0, 0, 0]
+for _ in range(1200 * 4):
+    L.execute(G + '.scripts.OnUpdate(' + G + ', 0.25)')
+    counts[sum(1 for i in (1, 2) if L.eval(G + '.arcs[%d].alpha' % i) > 0.25)] += 1
+share = [c / sum(counts) for c in counts]
+expect("arcs: mostly one, sometimes none, sometimes two", (share[1] > 0.5, 0.08 < share[0] < 0.35, 0.05 < share[2] < 0.25), (True, True, True))
 expect("day: a new cycle turns the sheet a new way", round(st(1)[2], 4) != round(r1, 4), True)
 # eruptions: rare (15-30 s apart, the first ~6 s in), on a tall arc of a rising sheet
 L.execute(G + '.eruption = nil; ' + G + '.eruptNext = ' + G + '.t')
