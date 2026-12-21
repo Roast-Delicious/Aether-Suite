@@ -90,6 +90,7 @@ def frame(t, state, k=0.0):
     elif state == "aggro": c = flames(t, 1.0)
     elif state == "lost": c = flames(t, 1 - k) * (1 - k) + water(t) * k
     out[ys, xs] = c
+    out[top] = NOW[top]          # the level badge (and the bow medallion) sit over the ring, as in game
     return out
 
 if __name__ == "__main__":
