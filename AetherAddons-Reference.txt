@@ -1531,12 +1531,7 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     it.
   - A wide, see-through glow around the map following the game's day and
     night. By day, sunlight yellow, with heat radiating outward from the
-    middle and an arc of plasma looping up out of the ring: a bundle of
-    fine glowing strands, sunlight-colored close to the sun and hotter
-    toward the top, the tallest reaching a red-orange glow. Usually one
-    shows, sometimes two, and now and then none; each rises and fades
-    within a few seconds. Now and then (every 15 to 30 seconds) a tall arc
-    erupts: its top balloons into a loop, lets go and drifts away, fading.
+    middle.
     By night, the map is the moon: a dark sky with faint twinkling stars
     behind it and a white glow hugging its edge, brightest and widest at
     the upper left, that shows over bright ground too. Dawn (5:00-6:00)

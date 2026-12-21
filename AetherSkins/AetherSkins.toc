@@ -6,7 +6,6 @@
 ## Dependencies: AetherHub
 ## SavedVariables: AetherSkinsDB
 
-AetherSkins_SkyData.lua
 AetherSkins.lua
 AetherSkins_ArmorData.lua
 AetherSkins_Armor.lua
