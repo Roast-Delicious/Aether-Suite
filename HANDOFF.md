@@ -116,8 +116,12 @@ opening the next session. Never with a build.
 
 ## Look (current rules)
 
-- Flat art, not 3D (Nov 30). All chevrons are the flat double chevron;
-  the minimap ring is flat (no bevel).
+- Flat art is no longer a blanket rule: user Dec 21 09:36 "we're doing
+  away with the flat art rule on a case by case basis". Painted, shaded,
+  more realistic art is fine where the user picks it (first: the zone
+  axes, take 4). Existing flat pieces stay as they are unless revisited:
+  all chevrons are the flat double chevron; the minimap ring is flat (no
+  bevel). (Was: "Flat art, not 3D", Nov 30.)
 - Aether gold (1, 0.69, 0) is the ONLY yellow anywhere in the suite,
   except WoW class colors (Rogue's yellow is fine), user Dec 12.
   One more exception (user Dec 18 06:03, picked "Y3"): the minimap's sun
@@ -330,7 +334,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
     byte-identical), mock/minimap_sun_arcs.py, their tests, Reference text.
     On install DELETE from the user's disk: AetherHub/Media/mm_arcs_1.tga,
     mm_arcs_2.tga, mm_erupt.tga, AetherSkins/AetherSkins_SkyData.lua.
-  * claude/zone-anchor -> Coords 1.9.8 (Lua only, /reload). User 08:48
+  * claude/zone-anchor -> Coords 1.9.8 (Lua only, /reload; full restart
+    if new axe art goes in). Axe art: user 09:02 "they look simplistic",
+    09:35 rejected take 3 (mock/zone_axes3.py A/C/D) "try something a bit
+    more exciting/realistic"; take 4 offered (mock/zone_axes4.py: E
+    enchanted edge, F runed iron, G war axe + gem; Claude's pick F), the
+    level color as an enchantment (gray = dull). Felwood/Darkshore spots
+    hand-placed from the user's 09:00 screenshot (SPOT_FIX). User 08:48
     "Axes are misaligned"; their /run: every zone's axe on its zone except
     "Darkshore -> Felwood" (a thin coast: its map-area middle is in
     Felwood; the "1" shield too). ZoneSpot(): the middle unless
