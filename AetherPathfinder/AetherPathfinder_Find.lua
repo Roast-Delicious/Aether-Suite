@@ -104,7 +104,12 @@ end
 local function Minutes(sec) return math.max(1, math.floor(sec / 60 + 0.5)) end
 
 -- the trip, in a few words: "Walk ~1 min", "Fly to Astranaar ~8 min"
+local HERE_YARDS = 40   -- AetherLedger's "You're there!" distance
 local function TripText(r)
+    -- right beside you (user Dec 22 09:03: "Walk ~1 min" for a vendor 15 yards away)
+    if r.dist and r.dist <= HERE_YARDS then
+        return string.format("Right here, ~%d yards", math.floor(r.dist + 0.5)), true
+    end
     if r.trip then return r.words .. "  ~" .. Minutes(r.trip) .. " min", r.words == "Walk" end
     if not r.tried and AetherLedger_Travel and AetherLedger_Travel.Trip then
         return r.dist and string.format("~%d yards away...", math.floor(r.dist + 0.5)) or "Working out the trip...", true
