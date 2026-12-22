@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (10:06)
+Last updated: December 22, 2026 (14:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1241,45 +1241,46 @@ AetherFrames - player, pet, target and party frames            /af
   Replaces Blizzard's player, pet, target and party frames with the Aether
   look. They work the same way: click a frame to target, right-click
   for its menu.
-  - Round crest: the live portrait inside a thin gold ring and a blue
-    ring. No chevrons.
-  - Mobs: a mob's outer ring takes the color of its level badge (how
-    hard it is for you), and a mark shows what kind it is: elites get
-    flat gold wings with an upright feather on top, rares a gold crown
-    with a navy jewel, rare elites the wings with the crown on top, and
-    bosses a red ring, the wings and a skull for their level. Players
-    you target keep the blue ring.
-  - Class medallion at 3 o'clock, where the crest meets the capsule:
-    for player characters (you, and players you target), a small dark
-    medallion with a fine gold rim and a gold class glyph. The glyphs
-    are original Aether designs: a bow (hunter), a star with sparks
-    (mage), a sword (warrior), a curved dagger (rogue), a sun (priest),
-    a hammer (paladin), a leaf (druid), a lightning bolt (shaman) and a
-    flame (warlock). Party
-    members get one too, a little smaller.
-  - Level badge at 6 o'clock: a small hex with the level in gold on a
-    navy face. On your crests its rim is blue. On your target its rim
-    takes the color of the target's ring, which shows its difficulty
-    like Blizzard's: red (5 or more levels above you), orange (3-4
-    above), Aether gold (within 2), green (lower, still worth
+  - Round crest: the live portrait inside a thin gold ring, in a ring of
+    moving water (the threat ring, below). No chevrons.
+  - Mobs: the rims of a mob's level badge and threat hex take the color of
+    its level (how hard it is for you), and a mark shows what kind it is:
+    elites get flat gold wings with an upright feather on top, rares a
+    gold crown with a navy jewel, rare elites the wings with the crown on
+    top, and bosses red rims, the wings and a skull for their level.
+    Players you target keep blue rims.
+  - Class medallion on the far side of the crest from the bars, centered
+    on the middle of the ring: for player characters (you, and players you
+    target), a medallion with a gold metal rim like the hex badges, and
+    the class glyph engraved in gold on a navy face. The glyphs are
+    original Aether designs: a bow (hunter), a star with sparks (mage), a
+    sword (warrior), a curved dagger (rogue), a sun (priest), a hammer
+    (paladin), a leaf (druid), a lightning bolt (shaman) and a flame
+    (warlock). Party members get one too, a little smaller.
+  - Level badge at 6 o'clock: a small hex with the level in gold on a navy
+    face. On your crests its rim is blue. On your target its rim shows the
+    target's difficulty like Blizzard's: red (5 or more levels above you),
+    orange (3-4 above), Aether gold (within 2), green (lower, still worth
     experience), gray (too low). A + means elite. ?? (far too high to
     tell) is white on a red rim; a boss shows a skull.
   - Your pet's crest: its level in a gold badge at 6 o'clock, and its
-    happiness (hunters) in the medallion spot at 3 o'clock: a
-    gold smiley when happy, a blue straight face when content, a red
-    frown when unhappy. It reads happiness the way WoW Forever
-    provides it (C_PetInfo), and checks once a second.
-  - Capsule: your name and level, health and mana (or rage, energy,
-    focus) slide out from behind the crest in a rounded capsule. The
-    capsule, the bars and the gold line under the name are cut to
-    follow the ring's curve on one side and the capsule's rounded end
-    on the other. A thin outline traces each bar's shape, so it looks
-    the same full, empty, or when you're dead or a ghost, and the fill
-    sweeps across both curves. All the round shapes are smooth images
-    (in the Media folder), so edges stay clean at any frame size.
-    The bar numbers are crisp Fira Sans SemiBold with a soft shadow
-    (no thick outline), so they read over the moving liquid. Names and
-    levels use Fira Sans Bold (included, under the SIL Open Font
+    happiness (hunters) in a medallion on the bar side, centered on the
+    middle of the ring: a gold smiley when happy, a blue straight face
+    when content, a red frown when unhappy, each with a gold metal rim and
+    a soft shine. It reads happiness the way WoW Forever provides it
+    (C_PetInfo), and checks once a second.
+  - Capsule: your name and level, health and mana (or rage, energy, focus)
+    slide out from behind the crest in a rounded capsule. The capsule, the
+    bars and the gold line under the name are cut to follow the ring's
+    curve on one side and the capsule's rounded end on the other. A thin
+    outline traces each bar's shape, so it looks the same full, empty, or
+    when you're dead or a ghost, and the fill sweeps across both curves.
+    The bars stop a little short of the ring, following its curve. The
+    capsule's outline is the water ring's highlight blue. All the round
+    shapes are smooth images (in the Media folder), so edges stay clean at
+    any frame size. The bar numbers are crisp Fira Sans SemiBold with a
+    soft shadow (no thick outline), so they read over the moving liquid.
+    Names and levels use Fira Sans Bold (included, under the SIL Open Font
     License), heavier than WoW's own font so they stand out.
   - Liquid bars: each bar is filled with a moving liquid, under glass
     with a soft reflection a little below the top (no hard line).
@@ -1386,51 +1387,48 @@ AetherFrames - player, pet, target and party frames            /af
     that breaks early (a tame broken by damage). Blizzard's own cast bar
     is hidden. /af cast off turns it off (reload; Blizzard's bar comes
     back).
-  - Threat ring: on your crest, your pet's and your party's, the outer
-    ring shows where you stand with the enemy's attention. Deep water
-    moves round it while you're safe; small amber flames pulse in it when
-    you reach 80% of what would pull the enemy onto you (if the game tells
-    addons); flames flicker through it fast when you've passed the one
-    it's hitting and the next swing may come your way; it bursts into
-    flames that lick past the rim, with one bright flash, when the enemy
-    turns on you, and stays ablaze while you hold it (the tips reach just
-    past the rim, so the fire stays clear of the bars); the flames flicker
-    in and out when you're losing it; and a blue flash shows when it's
-    gone, back to water. The level badge and the class medallion sit over
-    the ring. If the game hides threat from addons in a fight, the ring
-    still follows the danger (amber and flames) but can't warn you at 80%
-    or flash.
+  - Threat ring: on every crest the outer ring shows where you stand with
+    the enemy's attention (on your target's crest, your threat on it; its
+    target's ring stays calm water). Deep water moves round it while
+    you're safe; small amber flames pulse in it when you reach 80% of what
+    would pull the enemy onto you (if the game tells addons); flames
+    flicker through it fast when you've passed the one it's hitting and
+    the next swing may come your way; it bursts into flames that lick past
+    the rim, with one bright flash, when the enemy turns on you, and stays
+    ablaze while you hold it (the tips reach just past the rim, so the
+    fire stays clear of the bars); the flames flicker in and out when
+    you're losing it; and a blue flash shows when it's gone, back to
+    water. The level badge and the class medallion sit over the ring. If
+    the game hides threat from addons in a fight, the ring still follows
+    the danger (amber and flames) but can't warn you at 80% or flash.
   - Threat hex: by your target's portrait (up and to the outer side), your
-    threat on it as a percent. Its rim matches the target's ring, and it
-    fills from the bottom with your threat, the way the bars fill: gray
-    while you're safe, amber when you're close, and the same red as the
-    blood in your health bar when it's on you. When the game hides the
-    number, the hex fills all the way in its color. /af threat off turns
-    the ring and the hex off (plain water).
+    threat on it as a percent. Its rim shows the target's difficulty, like
+    its level badge, and it fills from the bottom with your threat, the
+    way the bars fill: gray while you're safe, amber when you're close,
+    and the same red as the blood in your health bar when it's on you.
+    When the game hides the number, the hex fills all the way in its
+    color. /af threat off turns the ring and the hex off (plain water).
   - Portraits: live 3D models on a soft glow in Aether blue, brightest in
     the middle and fading to navy at the gold ring, so dark pets and
-    targets (a black wolf, say) stand out. On your crest, your pet's and
-    your party's the face fills out to the threat ring, with a gold line
-    between them; the model's straight bottom edge (it's drawn as a
-    square) shows inside the circle, and nothing spills over the ring. On
-    the target's crest the gold ring sits closer in, hugging the face,
-    over a solid dark rim. Your pet's camera sits a
-    bit farther back so more of the glow shows. Where the game won't give
-    a model (a unit out of sight, some units in dungeons and raids, or an
-    offline party member, shown in gray), the frame uses the game's flat
-    portrait, with its black background, instead. /af portraits 2d
-    switches to the flat portraits everywhere; /af portraits 3d brings the
-    models back. /af portraits test shows models on every frame with no
-    fallbacks (until /reload), and /af auras lists each portrait and why
-    it's flat, for tracking down problems.
-    To fit the 3D faces: /af portraits zoom 1.3 (bigger number = camera
-    farther back, smaller face) and /af portraits shift 0 -2 (moves the
-    model: right/left, then up/down). Put pet, player, target, tot or
-    party first to change just those frames (/af portraits zoom pet
-    1.5). A player in the target, target of target or party frames
-    uses your own portrait's settings, so characters look the same
-    size everywhere; mobs and NPCs use the others. /af portraits tune
-    shows the settings; /af portraits tune reset puts the starting
+    targets (a black wolf, say) stand out. On every crest the face fills
+    out to the threat ring, with a gold line between them; the model's
+    straight bottom edge (it's drawn as a square) shows inside the circle,
+    and nothing spills over the ring. Your pet's camera sits a bit farther
+    back so more of the glow shows. Where the game won't give a model (a
+    unit out of sight, some units in dungeons and raids, or an offline
+    party member, shown in gray), the frame uses the game's flat portrait,
+    with its black background, instead. /af portraits 2d switches to the
+    flat portraits everywhere; /af portraits 3d brings the models back.
+    /af portraits test shows models on every frame with no fallbacks
+    (until /reload), and /af auras lists each portrait and why it's flat,
+    for tracking down problems. To fit the 3D faces: /af portraits zoom
+    1.3 (bigger number = camera farther back, smaller face) and /af
+    portraits shift 0 -2 (moves the model: right/left, then up/down). Put
+    pet, player, target, tot or party first to change just those frames
+    (/af portraits zoom pet 1.5). A player in the target, target of target
+    or party frames uses your own portrait's settings, so characters look
+    the same size everywhere; mobs and NPCs use the others. /af portraits
+    tune shows the settings; /af portraits tune reset puts the starting
     ones back.
   - Pet portrait pose: a window with every animation your pet's
     portrait can play, 9 live previews a page; click one and the pet

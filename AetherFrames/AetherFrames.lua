@@ -98,6 +98,8 @@ THR.AMBER = { 1.00, 0.50, 0.12 }   -- threat: getting close / about to pull
 -- your party's the face fills out to RING_IN of the radius and the ring outside
 -- it shows the threat state. Art: tools/gen_threat_ring.py (4 x 4 flipbooks).
 THR.RING_IN = 0.80          -- the face's edge, of the crest's radius (the ring is the rest; user 14:15 "widen the ring just a bit")
+THR.MEDAL_AT = 0.90         -- the medallions' centres: the ring's middle, of the radius (Dec 22 14:47)
+THR.OUTLINE = { 72 / 255, 128 / 255, 179 / 255 }   -- the frames' outline: the water ring's highlight blue (Dec 22 14:29; was BLUE)
 THR.SPILL = 1.25            -- the ring art's box, of the crest's size: the flame tips run past the rim
 THR.WATER_LOOP, THR.AMBER_LOOP, THR.FIRE_LOOP = 5.3, 2.4, 1.6
 THR.RED   = { 0.92, 0.20, 0.18 }   -- threat: it's on you
@@ -394,7 +396,7 @@ local function Build(name, spec)
     local xc = cx + spec.capW - rr
     local key = spec.art
     Art(f, "BACKGROUND", 0, "cap_" .. key .. "_fill", PANEL, 0.92, true, cx, capTop, spec.capW, capH, true)
-    Art(f, "BORDER", 0, "cap_" .. key .. "_edge", BLUE, 1, true, cx, capTop, spec.capW, capH, true)
+    Art(f, "BORDER", 0, "cap_" .. key .. "_edge", THR.OUTLINE, 1, true, cx, capTop, spec.capW, capH, true)
     -- Where the name line ends on the far side: following the rounded end,
     -- the same clearance as at the ring.
     local function FarX(dy)
@@ -460,8 +462,7 @@ local function Build(name, spec)
     f.faceBacking = backing
     local okM, m = pcall(CreateFrame, "PlayerModel", nil, f)
     if okM and m then
-        local ringUnit = spec.unit ~= "target" and spec.unit ~= "targettarget"
-        local fd = ringUnit and 2 * R * THR.RING_IN or 2 * g   -- the glow fills the face: the ring's inside, or the rim's hole
+        local fd = 2 * R * THR.RING_IN                          -- the glow fills the face: the ring's inside (every crest has the ring, 1.28.0)
         local back = CreateFrame("Frame", nil, f)
         back:SetFrameStrata(PORTRAIT_STRATA)
         back:SetFrameLevel(math.max(0, f:GetFrameLevel() - 2))
@@ -514,12 +515,15 @@ local function Build(name, spec)
         if t then t:SetParent(cover) end
     end
     for _, t in pairs(f.marks or {}) do t:SetParent(cover) end
-    -- The threat ring (you, your pet, your party): water, warm amber and fire
-    -- flipbooks on the cover frame, so they hide the 3D model's corners (it's
-    -- a square; its corners reach the crest's edge, under the ring). Two
-    -- textures each, cross-fading frame to frame. A gold line rings the face.
-    -- The old dark band and blue ring retire here; the badges sit over it all.
-    if spec.unit ~= "target" and spec.unit ~= "targettarget" then
+    -- The threat ring: water, warm amber and fire flipbooks on the cover
+    -- frame, so they hide the 3D model's corners (it's a square; its corners
+    -- reach the crest's edge, under the ring). Two textures each, cross-
+    -- fading frame to frame. A gold line rings the face. The old dark band
+    -- and blue ring retire here; the badges sit over it all. On every crest
+    -- from 1.28.0 (Dec 22 14:23-14:40): the target's shows your threat on it,
+    -- the target-of-target's stays calm water; a mob's level color moved to
+    -- its two hex badges (and its name), off the old thin ring.
+    do
         f.tring = {}
         for k, sub in pairs({ water = 1, amber = 2, fire = 3 }) do
             local pair = {}
@@ -624,14 +628,6 @@ local function Build(name, spec)
             -- Fira's digits sit a little left in their own space (measured
             -- in game: about 1 to 1.5 pixels), so nudge them right to center.
             b.text:SetPoint("CENTER", 1, 0)
-        else
-            Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, RD)
-            -- happy (gold, smile), content (blue, straight), unhappy (red, frown)
-            b.layers = {}
-            for i, look in ipairs({ { "face_sad", { 0.90, 0.20, 0.20 } }, { "face_neutral", BLUE }, { "face_happy", GOLD } }) do
-                b.layers[i] = { Img("ARTWORK", i, "badge_disc", look[2], BD), Img("OVERLAY", i, look[1], { 0.07, 0.07, 0.09 }, BD) }
-            end
-            b:Hide()
         end
         f.badge = b
     end
@@ -684,37 +680,45 @@ local function Build(name, spec)
         f.pvp = p
     end
 
-    -- Medallion at 3 o'clock (the capsule side): for player characters, a
-    -- dark disc with a fine gold rim and the class glyph; on your pet's
-    -- crest, its happiness face instead.
+    -- Medallions (AetherFrames 1.28.0; Dec 22 13:46-14:47, mock/medal_set.py
+    -- and mock/hp_gap_follows.py): 128-px art from tools/gen_medal_art.py to
+    -- match the hex badges: a gold metal rim, and the class glyph engraved in
+    -- the frames' own gold on a navy face; on your pet's crest, its happiness
+    -- face (gold, blue or red) with a soft shine. Centred on the ring's
+    -- middle (THR.MEDAL_AT of the radius): the class on the ring's far side
+    -- (away from the bars), the pet's face on the bar side, a little smaller.
+    -- (Until 1.28.0: 64-px flat art at the crest's edge, over the bars' start.)
     if spec.badge == "level" then
-        local MD = S > 60 and 23 or 17          -- smaller on the party crests
-        local MR = S > 60 and 20 or 15
+        local happy = spec.medal == "happy"
+        local MD = (S > 60 and 23 or 17) * (happy and 0.85 or 1)
+        local X = cx + (happy and 1 or -1) * R * THR.MEDAL_AT
         local m = CreateFrame("Frame", nil, f)
         m:SetFrameLevel(f:GetFrameLevel() + 4)
         m:SetSize(MD, MD)
-        m:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - (cx + R - 1)) or (cx + R - 1), -cy)
-        local function Img(layer, sub, file, color, size)
+        m:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - X) or X, -cy)
+        local function Img(layer, sub, file, color, alpha)
             local t = m:CreateTexture(nil, layer, nil, sub)
             t:SetTexture(ART .. file)
-            t:SetVertexColor(color[1], color[2], color[3], 1)
+            t:SetVertexColor(color[1], color[2], color[3], alpha or 1)
             if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-            t:SetSize(size, size)
-            t:SetPoint("CENTER")
+            t:SetAllPoints(m)
             return t
         end
-        Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, MD)
-        if spec.medal == "happy" then
+        Img("BACKGROUND", 0, "medal_shadow", { 0, 0, 0 }, 0.8)
+        Img("BORDER", 0, "medal_rim", GOLD)
+        if happy then
             -- happy (gold, smile), content (blue, straight), unhappy (red, frown)
             m.layers = {}
             for i, look in ipairs({ { "face_sad", { 0.90, 0.20, 0.20 } }, { "face_neutral", BLUE }, { "face_happy", GOLD } }) do
-                m.layers[i] = { Img("ARTWORK", i, "badge_disc", look[2], MR), Img("OVERLAY", i, look[1], { 0.07, 0.07, 0.09 }, MR) }
+                m.layers[i] = { Img("ARTWORK", i, "face_disc", look[2]), Img("OVERLAY", i, look[1], { 0.07, 0.07, 0.09 }) }
             end
+            Img("OVERLAY", 7, "face_gloss", { 1, 1, 1 })
             m:Hide()
             f.happyMedal = m
         else
-            Img("ARTWORK", 0, "medal_ring", GOLD, MR)
-            m.glyph = Img("OVERLAY", 0, "class_hunter", GOLD, MR)
+            Img("ARTWORK", 0, "medal_face", { 1, 1, 1 })
+            m.glyphShadow = Img("ARTWORK", 1, "medal_glyphshadow_hunter", { 0, 0, 0 })
+            m.glyph = Img("OVERLAY", 0, "class_hunter", GOLD)
             m:Hide()
             f.classMedal = m
         end
@@ -1602,6 +1606,7 @@ local function UpdateInfo(f, poll)
         local g = okP and okC and not IsSecret(isPlayer) and isPlayer and not IsSecret(token) and token and CLASS_GLYPH[token]
         if g then
             f.classMedal.glyph:SetTexture(ART .. "class_" .. g)
+            f.classMedal.glyphShadow:SetTexture(ART .. "medal_glyphshadow_" .. g)
             f.classMedal:Show()
         else
             f.classMedal:Hide()
@@ -2040,7 +2045,8 @@ local function SetLayer(t, value, curve, plain)
 end
 
 local function Threat(f)
-    if f.unit == "targettarget" or f.unit == "target" then return nil end
+    if f.unit == "targettarget" then return nil end
+    if f.unit == "target" then return THR.TargetThreat() end     -- your threat on it: level and %
     if not UnitThreatSituation or not UnitExists(f.unit) then return nil end
     local ok, st
     if f.unit == "pet" then ok, st = pcall(UnitThreatSituation, "pet")
@@ -2169,8 +2175,9 @@ local function UpdateThreat(dt)
     for _, f in pairs(frames) do
         if f:IsShown() and f.tring then
             if recheck then
-                local st = on and Threat(f) or nil
-                local pct
+                local st, pct
+                if on then st, pct = Threat(f) end
+                if f.unit ~= "target" then pct = nil end
                 if f.unit == "player" and not IsSecret(st) and st == 0 then
                     local _, p = THR.TargetThreat()
                     pct = p

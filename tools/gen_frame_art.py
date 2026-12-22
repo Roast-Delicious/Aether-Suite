@@ -133,7 +133,7 @@ capsule('pet12', SPECS['pet12'], True)   # the target of target when your pet sh
 D = 20
 render('badge_disc', 0, 0, D, D, lambda X, Y: np.hypot(X - D / 2, Y - D / 2) <= D / 2)
 RD = D + 3
-render('badge_rim', 0, 0, RD, RD, lambda X, Y: np.hypot(X - RD / 2, Y - RD / 2) <= RD / 2)
+# badge_rim, face_happy/neutral/sad: tools/gen_medal_art.py from AetherFrames 1.28.0 (the old ones in art-archive)
 def face(mouth):
     def f(X, Y):
         x, y = X - D / 2, Y - D / 2
@@ -144,8 +144,5 @@ T = 1.7
 smile = lambda x, y: (np.abs(np.hypot(x, y + 0.6) - 5.4) <= T / 2) & (y > 1.2)
 flat  = lambda x, y: (np.abs(y - 3.6) <= T / 2) & (np.abs(x) <= 3.8)
 frown = lambda x, y: (np.abs(np.hypot(x, y - 8.6) - 5.0) <= T / 2) & (y < 5.2)
-render('face_happy', 0, 0, D, D, face(smile))
-render('face_neutral', 0, 0, D, D, face(flat))
-render('face_sad', 0, 0, D, D, face(frown))
 print("fill rects (key, bar, P0, P1):", manifest)
 print("files:", len(os.listdir(OUT)), "bytes:", sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)))

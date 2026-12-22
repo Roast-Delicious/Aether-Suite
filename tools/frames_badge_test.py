@@ -41,3 +41,31 @@ for setup,label in (('TH={player=3,pet=0,T=3}','readable: mob on you'),('TH={pla
     L.execute(setup+'; for i=1,3 do EV.scripts.OnUpdate(EV,0.05) end')
     print("%-36s you: %s | Steve: %s" % (label, glow("Player"), glow("Pet")))
 print("errors:", L.eval('#ERRS'))
+
+# Medallions (Frames 1.28.0; Dec 22 13:46-14:47): 128-px art matching the hex
+# badges, centred on the ring's middle (0.90 R): the class on the far side,
+# the pet's face on the bar side
+ok = True
+def check(c, m):
+    global ok
+    print(("ok   " if c else "FAIL ") + m); ok = ok and c
+import os, sys
+def pt(f): p = L.eval('%s.pts[#%s.pts]' % (f, f)); return p[4], p[5]
+L.execute('UNITS.target={name="Jay",lvl=34,hp=1,hpm=1,pw=0,pwm=0,pt=0,tok="MANA",player=true,friend=true,class="normal",cls="WARRIOR"}; AetherFramesTarget.shown=true; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED")')
+P, T, PET = 'AetherFramesPlayer', 'AetherFramesTarget', 'AetherFramesPet'
+x, y = pt(P + '.classMedal'); check(abs(x - (46 - 0.9 * 40)) < 1e-6 and abs(y + 46) < 1e-6, "your class medallion: far side, on the ring's middle, level with the crest (%.2f, %.2f)" % (x, y))
+x, y = pt(T + '.classMedal'); w = L.eval(T + '.w'); check(abs(x - (w - (46 - 0.9 * 40))) < 1e-6, "the target's: its far side (mirrored, %.2f of %.0f)" % (x, w))
+x, y = pt(PET + '.happyMedal'); check(abs(x - (35 + 0.9 * 29)) < 1e-6 and abs(y + 35) < 1e-6, "your pet's face: bar side, on the ring's middle (%.2f, %.2f)" % (x, y))
+check(L.eval(P + '.classMedal.w') == 23, "class medallions keep today's size on the big crests")
+g = L.eval(P + '.classMedal.glyph.tex'); gs = L.eval(P + '.classMedal.glyphShadow.tex')
+check(g.endswith("class_hunter") and gs.endswith("medal_glyphshadow_hunter"), "glyph and its shadow match (%s)" % g.split('\\')[-1])
+media = os.path.join(os.path.dirname(os.path.abspath('frames_badge_test.py')), '..', 'AetherHub', 'Media')
+need = ['medal_shadow', 'medal_rim', 'medal_face', 'face_disc', 'face_gloss', 'face_happy', 'face_neutral', 'face_sad'] + \
+       ['class_' + c for c in ('druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior')] + \
+       ['medal_glyphshadow_' + c for c in ('druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior')]
+from PIL import Image
+check(all(Image.open(os.path.join(media, n + '.tga')).size == (128, 128) for n in need), "all 26 medallion files are 128 px")
+check(not any(os.path.exists(os.path.join(media, n + '.tga')) for n in ('badge_rim', 'medal_ring')), "the old rim and ring art is archived")
+src = open(os.path.join(media, '..', '..', 'AetherFrames', 'AetherFrames.lua'), encoding='utf-8').read()
+check('"cap_" .. key .. "_edge", THR.OUTLINE' in src and 'THR.OUTLINE = { 72 / 255, 128 / 255, 179 / 255 }' in src, "the frames' outline: the water ring's highlight blue")
+print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)
