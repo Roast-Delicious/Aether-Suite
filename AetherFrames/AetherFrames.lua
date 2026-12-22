@@ -848,8 +848,8 @@ LQ.clock = 0
 local CLAMP = "CLAMPTOBLACKADDITIVE"
 function LQ.On() return db ~= nil and db.liquidBars ~= false end
 -- cell i of an atlas: 8 cells of 256 x 16 per row, H tall
--- flip: upside down as well (the target's full blood bar, so the vial's
--- sealed end settles at the bottom: user Dec 22 08:41-08:44)
+-- flip: upside down as well (the full blood bar, so its sealed end's blood
+-- settles at the bottom: user Dec 22 08:41-09:13)
 function LQ.Cell(t, i, H, mirror, flip)
     local key = i + H * 1000 + (mirror and 0.5 or 0) + (flip and 0.25 or 0)   -- the same cell as last frame: nothing to do
     if t.lqCell == key then return end
@@ -1014,7 +1014,12 @@ function LQ.Blood(L, now, dt)
     local fa = LQ.ART.full
     local fp = math.min(16, math.max(0, L.pos))
     local g0 = math.min(fa[2] - 2, math.floor(fp))
-    LQ.Cell(L.x1, g0, fa[4], L.mirror, L.mirror); LQ.Cell(L.x2, g0 + 1, fa[4], L.mirror, L.mirror)
+    -- the full bar at rest: turned over on every frame, so the blood settles
+    -- at the bottom (user Dec 22 09:13): yours (and your pet's) with its
+    -- sealed end on the right, the target's its mirror image, the end on the
+    -- left. The art has that end on the left, hanging from the top.
+    local fm = not L.mirror
+    LQ.Cell(L.x1, g0, fa[4], fm, true); LQ.Cell(L.x2, g0 + 1, fa[4], fm, true)
     L.x1:SetAlpha(L.fullA); L.x2:SetAlpha(L.fullA * math.max(0, math.min(1, fp - g0)))
     if not L.sprayLive then return end                         -- no drops in the air (most frames)
     local live = false

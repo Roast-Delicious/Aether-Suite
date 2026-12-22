@@ -123,12 +123,15 @@ check(not E('%s.comboGems.holder.shown' % T), "a druid out of cat form: no gems"
 L.execute('UNITS.player.tok="ENERGY"; UNITS.player.pt=3; STEP(0.15)')
 check(E('%s.comboGems.holder.shown' % T), "a cat: gems")
 
-# the target's full blood bar is turned over too (Frames 1.27.2, user Dec 22
-# 08:41: the sealed end's blood hung from the top at its right end)
+# the full blood bar at rest (Frames 1.27.3, user Dec 22 09:13): yours turned
+# over with the sealed end on the right ("Full bar fixed"), the target's its
+# mirror image (end on the left). The art has the end on the left, hanging.
 L.execute('AetherFramesTarget.shown=true; for i=1,10 do CLOCK=CLOCK+0.1; EV.scripts.OnUpdate(EV,0.1) end')
 ptc, ttc = E('HB(%s).x1.tc' % P), E('HB(%s).x1.tc' % T)
-check(ptc is not None and ttc is not None and ptc[3] < ptc[4] and ttc[3] > ttc[4] and ttc[1] > ttc[2],
-      "target's full bar: mirrored and upside down; yours the right way up")
+check(ptc is not None and ptc[1] > ptc[2] and ptc[3] > ptc[4], "your full bar: end on the right, blood at the bottom (%s)" % (ptc and list(ptc.values())))
+check(ttc is not None and ttc[1] < ttc[2] and ttc[3] > ttc[4], "target's: its mirror image, end on the left (%s)" % (ttc and list(ttc.values())))
+ptc2, ttc2 = E('HB(%s).x2.tc' % P), E('HB(%s).x2.tc' % T)
+check(ptc2[1] > ptc2[2] and ptc2[3] > ptc2[4] and ttc2[1] < ttc2[2] and ttc2[3] > ttc2[4], "the blend cell turns the same way")
 
 # numbers and badges (option 3)
 src = open('../AetherFrames/AetherFrames.lua').read()
