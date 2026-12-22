@@ -339,7 +339,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   end for ~0.5 s (dim it more or tint it dark red). Offered to mock.
 - Badges: user 05:09 dislikes the coin level badges and the threat badge;
   options A-D sent (mock/badges_hires.py, vector, on clip_0407_23s).
-  My pick B. Awaiting pick.
+  My pick B. User 05:24 liked D (hex), asked for blood red -> D1; 05:55
+  asked for rims matching the mob ring -> E (target level + threat hex
+  rimmed in the ring's con color, level numbers gold everywhere). 05:56
+  "looks good" = E APPROVED as design, NOT a go to build.
+- Aggro flames narrower (user 05:56): mock/threat_flame_narrow.py, tips
+  1.22 (now) vs A 1.15 / B 1.10 / C 1.06 (gen_threat_ring.py thr_fire
+  tip). My pick B. The red halo outside the flames is separate art.
 - RELEASED Dec 22 04:02 (user: "go"): AetherFrames 1.26.1 + AetherHub
   1.61.1 = blood states (main 69737b4, zip 1f03473). Installed,
   md5-checked (5 text CRLF + liq_blood.tga, new liq_blood_full.tga).
