@@ -16,3 +16,4 @@ art last shipped in.
 | 2026-12-22_cleanup | chev58_left_dark.tga, chev58_left_gold3d.tga | AetherItemID's tooltip chevrons; never drawn since its stat lines went gold (Nov 27) |
 | 2026-12-22_cleanup | aether_logo.tga | The first Aether logo; the wisp replaced it (Dec 8) |
 | 2026-12-22_cleanup | mm_ring_outside.tga | A minimap ring layer nothing loaded after the Dec 18 corona |
+| 2026-12-22_AetherFrames-1.27.3 | liq_end_00..31.tga, liq_endm_00..31.tga | The power bars' long ending, one file per frame; swapping files on the mask blinked the bar out for a frame. 1.27.4 packs them into liq_ends.tga |

@@ -1,3 +1,4 @@
+import os
 # AetherFrames 1.26.0 (user Dec 21 21:27 "go ahead with the release"; 1.26.1 blood states Dec 22 04:02 "go"): the
 # liquid bars. Health = the blood from the user's tube (sloshes, shakes and
 # sprays drops off the value end on a hit); mana, rage, energy, focus each
@@ -43,10 +44,22 @@ check(str(pa[3]) == "RIGHT" and str(pt_[3]) == "LEFT" and E('HB(%s).a.w' % P) ==
 for pt, tok, kind in ((0, "MANA", "mana"), (1, "RAGE", "rage"), (3, "ENERGY", "energy"), (2, "FOCUS", "focus")):
     L.execute('UNITS.player.pt=%d; UNITS.player.tok="%s"; FIRE("UNIT_DISPLAYPOWER","player"); STEP(0.1)' % (pt, tok))
     check(E('PB(%s).kind' % P) == kind and E('PB(%s).a.tex' % P).endswith("liq_" + kind), "%s -> %s liquid" % (tok, kind))
-check(E('PB(%s).endMask.tex' % P).find("liq_end_") >= 0, "power bars use the long ending (strand frames)")
+check(E('PB(%s).endMask.tex' % P).endswith("liq_ends"), "power bars use the long ending (strand frames, one atlas)")
+# Frames 1.27.4 (user Dec 22 09:21: focus bars blinked out for a frame): the
+# strands step by texture coordinates; the mask's file never changes
+L.execute('''local m = AetherFramesPlayer.bars[2].liq.endMask
+local st = m.SetTexture; MASKFILES = 0; m.SetTexture = function(...) MASKFILES = MASKFILES + 1; return st(...) end''')
 L.execute('STEP(0.31)')
-e1 = E('PB(%s).endMask.tex' % P); L.execute('STEP(0.31)'); e2 = E('PB(%s).endMask.tex' % P)
-check(e1 != e2, "the ending's strands move (%s -> %s)" % (e1[-6:], e2[-6:]))
+e1 = list(E('PB(%s).endMask.tc' % P).values()); L.execute('STEP(0.31)'); e2 = list(E('PB(%s).endMask.tc' % P).values())
+check(e1 != e2 and e1[2] < e2[2] or e2[2] < e1[2], "the ending's strands move (v %.4f -> %.4f)" % (e1[2], e2[2]))
+check(E('MASKFILES') == 0, "...without changing the mask's file (%d SetTexture calls)" % E('MASKFILES'))
+check(all(0 < v < 1 for v in (e1[2], e1[3])) and abs((e1[3] - e1[2]) * 1024 - 16) < 1e-6 and e1[0] == 0 and e1[1] == 1,
+      "a 16-px frame inside the atlas, not mirrored (%s)" % e1)
+L.execute('AetherFramesTarget.shown=true; UNITS.target.pw=40; UNITS.target.pwm=100; FIRE("UNIT_POWER_UPDATE","target"); STEP(0.31)')
+tm = E('PB(%s).endMask' % T) and E('PB(%s).endMask.tc' % T)
+check(tm is not None and E('PB(%s).endMask.tex' % T).endswith("liq_ends") and tm[1] == 1 and tm[2] == 0, "the target's ending: the same atlas, mirrored (%s)" % (tm and list(tm.values())))
+check(not any(os.path.exists('../AetherHub/Media/liq_end_%02d.tga' % k) or os.path.exists('../AetherHub/Media/liq_endm_%02d.tga' % k) for k in range(32)),
+      "the 64 single-frame files are gone from Media (art-archive)")
 
 # empty or dead: no liquid, the plain (empty) bar back
 L.execute('UNITS.player.pw=0; FIRE("UNIT_POWER_UPDATE","player"); STEP(0.1)')
