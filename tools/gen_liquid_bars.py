@@ -267,24 +267,6 @@ def ending(k):
 def mask_img(m):
     return Image.fromarray(np.dstack([np.full(m.shape + (3,), 255, np.uint8), u8(m * 255)]), 'RGBA')
 
-# The long ending's 32 frames in ONE file (AetherFrames 1.27.4, user Dec 22
-# 09:21 clip: focus bars blinked out for a frame several times a second). The
-# frames were 64 files (liq_end_NN, liq_endm_NN) swapped on the mask every
-# 0.15 s; a file not loaded yet leaves the mask empty for a frame, and an
-# empty mask hides the whole liquid. One atlas never changes file: the frame
-# is picked by texture coordinates, mirrored by flipping u. Each 16-px frame
-# sits in a 32-px slot, rows 8-23, its edge rows repeated above and below so
-# filtering never reaches the next frame. END_SLOT/END_TOP must match
-# LQ.END_SLOT and LQ.END_TOP in AetherFrames.lua.
-END_SLOT, END_TOP = 32, 8
-def end_atlas(frames):
-    out = np.zeros((END_SLOT * len(frames), CW), np.float32)
-    for k, m in enumerate(frames):
-        y = k * END_SLOT
-        out[y:y + END_TOP] = m[0]
-        out[y + END_TOP:y + END_TOP + CH] = m
-        out[y + END_TOP + CH:y + END_SLOT] = m[-1]
-    return mask_img(out)
 
 # ---- rage's fireball -----------------------------------------------------------
 def fireball():
@@ -346,7 +328,13 @@ if __name__ == '__main__':
     write_rgba(os.path.join(MEDIA, 'liq_glass.tga'), Image.fromarray(glass(), 'RGBA'))
     write_rgba(os.path.join(MEDIA, 'liq_rim.tga'), Image.fromarray(rim(), 'RGBA'))
     write_rgba(os.path.join(MEDIA, 'liq_drop.tga'), Image.fromarray(drop(), 'RGBA'))
-    write_rgba(os.path.join(MEDIA, 'liq_ends.tga'), end_atlas([ending(k) for k in range(32)]))   # (liq_end_NN / liq_endm_NN until 1.27.4)
+    # one file per frame (1.27.4's single atlas went blank in game: masks
+    # don't follow texture coordinates); AetherFrames keeps a mask object per
+    # file, so no file is ever swapped on a mask
+    for k in range(32):
+        m = ending(k)
+        write_rgba(os.path.join(MEDIA, 'liq_end_%02d.tga' % k), mask_img(m))
+        write_rgba(os.path.join(MEDIA, 'liq_endm_%02d.tga' % k), mask_img(m[:, ::-1]))
     hard = np.clip(EDGE - (np.arange(CW) + .5) + 0.5, 0, 1)[None, :].repeat(CH, 0)
     write_rgba(os.path.join(MEDIA, 'liq_endh.tga'), mask_img(hard)); write_rgba(os.path.join(MEDIA, 'liq_endhm.tga'), mask_img(hard[:, ::-1]))
     write_rgba(os.path.join(MEDIA, 'liq_fireball.tga'), fireball())

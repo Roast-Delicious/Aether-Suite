@@ -859,13 +859,18 @@ function LQ.Cell(t, i, H, mirror, flip)
     if flip then v0, v1 = v1, v0 end
     if mirror then t:SetTexCoord(u1, u0, v0, v1) else t:SetTexCoord(u0, u1, v0, v1) end
 end
--- frame k of the long ending (liq_ends: 32 frames of 16 px, each in a 32-px
--- slot from row 8; tools/gen_liquid_bars.py end_atlas); mirrored: u flipped
-LQ.END_SLOT, LQ.END_TOP, LQ.END_H = 32, 8, 1024
-function LQ.EndFrame(m, k, mirror)
-    local v0 = (k * LQ.END_SLOT + LQ.END_TOP) / LQ.END_H
-    local v1 = v0 + 16 / LQ.END_H
-    if mirror then m:SetTexCoord(1, 0, v0, v1) else m:SetTexCoord(0, 1, v0, v1) end
+-- Put mask m on every texture the bar's ending shapes (in place of the one
+-- there). The long ending's 32 frames are 32 mask objects, each with its own
+-- file set once (1.27.5): setting a new file on one mask every 0.15 s left it
+-- empty for a frame now and then (the bar blinked out, user Dec 22 09:21), and
+-- one atlas stepped by texture coordinates went blank in game (10:02).
+function LQ.UseMask(L, m)
+    if not m or L.curMask == m then return end
+    for _, t in ipairs(L.masked) do
+        if L.curMask then t:RemoveMaskTexture(L.curMask) end
+        t:AddMaskTexture(m)
+    end
+    L.curMask = m
 end
 function LQ.Make(f, bar, sb, fillTex, shape, h)
     if not (fillTex and fillTex.AddMaskTexture and f.CreateMaskTexture) then return end
@@ -875,14 +880,27 @@ function LQ.Make(f, bar, sb, fillTex, shape, h)
     if f.mirror then em:SetPoint("LEFT", fillTex, "LEFT", -LQ.EDGE, 0)
     else em:SetPoint("RIGHT", fillTex, "RIGHT", LQ.EDGE, 0) end
     L.endMask = em
+    L.masked = {}
     local function T(layer, sub, ending)
         local t = f:CreateTexture(nil, layer, nil, sub)
         if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
         t:SetAllPoints(sb)
         if shape then t:AddMaskTexture(shape) end
-        if ending then t:AddMaskTexture(em) end
+        if ending then t:AddMaskTexture(em); L.masked[#L.masked + 1] = t end
         t:Hide()
         return t
+    end
+    L.curMask = em
+    if bar.kind ~= "health" then         -- the long ending's frames, loaded once (LQ.UseMask)
+        L.ends = {}
+        for k = 0, 31 do
+            local m = f:CreateMaskTexture()
+            m:SetSize(256, h)
+            if f.mirror then m:SetPoint("LEFT", fillTex, "LEFT", -LQ.EDGE, 0)
+            else m:SetPoint("RIGHT", fillTex, "RIGHT", LQ.EDGE, 0) end
+            m:SetTexture(string.format("%s%s%02d", ART, f.mirror and "liq_endm_" or "liq_end_", k), CLAMP, CLAMP)
+            L.ends[k] = m
+        end
     end
     L.a, L.b = T("ARTWORK", 2, true), T("ARTWORK", 3, true)          -- the liquid: a frame and the next fading in
     L.x1, L.x2 = T("ARTWORK", 4, true), T("ARTWORK", 5, true)        -- energy: bolts; blood: the full bar
@@ -921,14 +939,12 @@ function LQ.SetKind(bar, kind)
     if kind == "energy" then L.x1:SetTexture(ART .. "liq_bolts")
     elseif kind == "blood" then L.x1:SetTexture(ART .. "liq_blood_full"); L.x2:SetTexture(ART .. "liq_blood_full") end
     L.endIdx = nil
-    -- the mask's file is set here only, when the kind changes: swapping files
-    -- every step left it empty for a frame now and then, and the bar blinked
-    -- out (user Dec 22 09:21). The long ending's frames are one atlas.
+    -- blood: the hard tube end; the others: the long ending's frames (LQ.UseMask)
     if kind == "blood" then
         L.endMask:SetTexture(ART .. (L.mirror and "liq_endhm" or "liq_endh"), CLAMP, CLAMP)
-        L.endMask:SetTexCoord(0, 1, 0, 1)
-    else
-        L.endMask:SetTexture(ART .. "liq_ends", CLAMP, CLAMP)
+        LQ.UseMask(L, L.endMask)
+    elseif L.ends then
+        LQ.UseMask(L, L.ends[0])
     end
     L.glass:SetAlpha(kind == "blood" and 1 or 0.6)
     local was = L.shown; L.shown = nil
@@ -1091,7 +1107,7 @@ function LQ.Tick(bar, now, clock)
     local k = math.floor(clock / LQ.ENDSTEP) % 32
     if k ~= L.endIdx then
         L.endIdx = k
-        LQ.EndFrame(L.endMask, k, L.mirror)
+        if L.ends then LQ.UseMask(L, L.ends[k]) end
     end
     if L.kind == "energy" then
         LQ.Cell(L.x1, math.floor((clock / 2.0 % 1) * 64), 128, L.mirror)
