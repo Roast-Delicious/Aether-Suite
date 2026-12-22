@@ -351,6 +351,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
+- READY on branch fix/map-buttons-wine, awaiting go (user 08:49 clip):
+  (1) NPCs/Find jumped away from the mouse: ClearOfBlizzard took
+  AetherCoords' cursor readout (small panel, child of WorldMapFrame) for a
+  Blizzard corner button; now it skips frames that don't take the mouse or
+  sit in TOOLTIP strata. (2) "wine" found nothing: seed vendors with no map
+  type were dropped (SeedObject returned nil); now Find gets find-only
+  objects for them (SeedObject(entry, findToo), no icon), and wine/drink
+  titles join Food & Drink. Julia Gallina, Wine Vendor, Stormwind
+  (1453, 59.9 77.7). Release as Pathfinder 1.21.8.
 - RELEASED Dec 22 08:44 (user "yes"): Skins 1.29.14, Hub 1.61.4, Frames
   1.27.2 (main 00516f3-ish; zip right after). Installed, md5-checked (8
   text files CRLF). Suite 160/160. NOT YET SEEN IN GAME: the trim on the
