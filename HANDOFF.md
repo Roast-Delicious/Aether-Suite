@@ -351,17 +351,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
-- READY on branch fix/flicker-blood-end, awaiting go (user 09:21 clip):
-  power bars (focus most, pet + target) blanked for ONE frame every few
-  frames. Cause: LQ.Tick swapped the end mask's FILE (liq_end_NN /
-  liq_endm_NN) every 0.15 s; a file not loaded yet = empty mask = whole
-  liquid hidden. Fix: one atlas liq_ends.tga (256x1024, 32-px slots, frame
-  in rows 8-23; gen_liquid_bars.end_atlas, pixel-exact vs the old files),
-  LQ.EndFrame sets texcoords (mirror = u flipped); file set only in
-  SetKind. 64 old files -> art-archive/2026-12-22_AetherFrames-1.27.3.
-  Frames 1.27.4. Blood "sticks outside the bar": it was the white sheen
-  line along the top reading as the bar's border, with the blood's red
-  glow above it. User 09:32: "That's fine. Leave it as is." No change.
+- RELEASED Dec 22 09:50 (user "C, please. Go ahead"): Frames 1.27.4,
+  Hub 1.61.5, installed and md5-verified. (1) Flicker: power bars blanked
+  one frame because LQ.Tick swapped the end mask's FILE every 0.15 s;
+  now one atlas liq_ends.tga (256x1024, 32-px slots, rows 8-23;
+  gen_liquid_bars.end_atlas, pixel-exact), LQ.EndFrame sets texcoords
+  (mirror = u flipped), file set only in SetKind. (2) Glass option C
+  (mock/blood_sheen_options.py): liq_glass has no hard white line near
+  the top (it read as the border, so blood looked outside the bar); a
+  soft reflection centred on row 4.9 (0.16 peak). Old liq_glass and the
+  64 liq_end_NN/liq_endm_NN in art-archive/2026-12-22_AetherFrames-1.27.3.
+  The 64 old files are STILL on the user's disk (AetherHub/Media),
+  unused; deleting them needs the user's OK (asked).
 - RELEASED Dec 22 09:15 (user "yes"): Frames 1.27.3, Ledger 1.28.5,
   Pathfinder 1.21.9, installed and md5-verified. Full blood bar at rest:
   LQ.Cell(..., not L.mirror, true): player and pet = the "Full bar fixed"
