@@ -44,22 +44,30 @@ check(str(pa[3]) == "RIGHT" and str(pt_[3]) == "LEFT" and E('HB(%s).a.w' % P) ==
 for pt, tok, kind in ((0, "MANA", "mana"), (1, "RAGE", "rage"), (3, "ENERGY", "energy"), (2, "FOCUS", "focus")):
     L.execute('UNITS.player.pt=%d; UNITS.player.tok="%s"; FIRE("UNIT_DISPLAYPOWER","player"); STEP(0.1)' % (pt, tok))
     check(E('PB(%s).kind' % P) == kind and E('PB(%s).a.tex' % P).endswith("liq_" + kind), "%s -> %s liquid" % (tok, kind))
-check(E('PB(%s).endMask.tex' % P).endswith("liq_ends"), "power bars use the long ending (strand frames, one atlas)")
-# Frames 1.27.4 (user Dec 22 09:21: focus bars blinked out for a frame): the
-# strands step by texture coordinates; the mask's file never changes
-L.execute('''local m = AetherFramesPlayer.bars[2].liq.endMask
-local st = m.SetTexture; MASKFILES = 0; m.SetTexture = function(...) MASKFILES = MASKFILES + 1; return st(...) end''')
+# Frames 1.27.5: the long ending's 32 frames are 32 mask objects, each with
+# its own file, set once. Swapping the file on one mask blinked the bar out
+# for a frame (user Dec 22 09:21); one atlas stepped by texture coordinates
+# went blank in game (10:02). Each step moves which mask is attached.
+Lp = 'PB(%s)' % P
+check(E(Lp + '.ends') is not None and E('#' + Lp + '.ends') == 31 and E(Lp + '.ends[0].tex').endswith("liq_end_00")
+      and E(Lp + '.ends[31].tex').endswith("liq_end_31"), "power bars: 32 ending masks, one file each")
+L.execute('''local L = AetherFramesPlayer.bars[2].liq
+MASKFILES = 0
+for k = 0, 31 do local m = L.ends[k]; local st = m.SetTexture; m.SetTexture = function(...) MASKFILES = MASKFILES + 1; return st(...) end end
+local st = L.endMask.SetTexture; L.endMask.SetTexture = function(...) MASKFILES = MASKFILES + 1; return st(...) end''')
 L.execute('STEP(0.31)')
-e1 = list(E('PB(%s).endMask.tc' % P).values()); L.execute('STEP(0.31)'); e2 = list(E('PB(%s).endMask.tc' % P).values())
-check(e1 != e2 and e1[2] < e2[2] or e2[2] < e1[2], "the ending's strands move (v %.4f -> %.4f)" % (e1[2], e2[2]))
-check(E('MASKFILES') == 0, "...without changing the mask's file (%d SetTexture calls)" % E('MASKFILES'))
-check(all(0 < v < 1 for v in (e1[2], e1[3])) and abs((e1[3] - e1[2]) * 1024 - 16) < 1e-6 and e1[0] == 0 and e1[1] == 1,
-      "a 16-px frame inside the atlas, not mirrored (%s)" % e1)
+k1 = E(Lp + '.endIdx'); m1 = E(Lp + '.curMask == ' + Lp + '.ends[%d]' % k1)
+L.execute('STEP(0.31)')
+k2 = E(Lp + '.endIdx'); m2 = E(Lp + '.curMask == ' + Lp + '.ends[%d]' % k2)
+check(k1 != k2 and m1 and m2, "the ending's strands move: mask %d, then %d" % (k1, k2))
+check(E(Lp + '.a.mask == ' + Lp + '.curMask') and E(Lp + '.glass.mask == ' + Lp + '.curMask'), "...on the liquid and the glass")
+check(E('MASKFILES') == 0, "...and no mask's file changes (%d SetTexture calls)" % E('MASKFILES'))
+check(E('#' + Lp + '.masked') == 7, "seven textures carry the ending (%d)" % E('#' + Lp + '.masked'))
 L.execute('AetherFramesTarget.shown=true; UNITS.target.pw=40; UNITS.target.pwm=100; FIRE("UNIT_POWER_UPDATE","target"); STEP(0.31)')
-tm = E('PB(%s).endMask' % T) and E('PB(%s).endMask.tc' % T)
-check(tm is not None and E('PB(%s).endMask.tex' % T).endswith("liq_ends") and tm[1] == 1 and tm[2] == 0, "the target's ending: the same atlas, mirrored (%s)" % (tm and list(tm.values())))
-check(not any(os.path.exists('../AetherHub/Media/liq_end_%02d.tga' % k) or os.path.exists('../AetherHub/Media/liq_endm_%02d.tga' % k) for k in range(32)),
-      "the 64 single-frame files are gone from Media (art-archive)")
+check(E('PB(%s).ends[5].tex' % T).endswith("liq_endm_05") and E('PB(%s).curMask == PB(%s).ends[PB(%s).endIdx]' % (T, T, T)), "the target's: the mirrored files")
+check(E('HB(%s).ends' % P) is None and E('HB(%s).curMask == HB(%s).endMask' % (P, P)), "health bars keep the one hard-end mask")
+check(all(os.path.exists('../AetherHub/Media/liq_end_%02d.tga' % k) and os.path.exists('../AetherHub/Media/liq_endm_%02d.tga' % k) for k in range(32))
+      and not os.path.exists('../AetherHub/Media/liq_ends.tga'), "the 64 frame files are in Media; the atlas is archived")
 
 # empty or dead: no liquid, the plain (empty) bar back
 L.execute('UNITS.player.pw=0; FIRE("UNIT_POWER_UPDATE","player"); STEP(0.1)')

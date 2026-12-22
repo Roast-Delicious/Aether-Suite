@@ -16,5 +16,5 @@ art last shipped in.
 | 2026-12-22_cleanup | chev58_left_dark.tga, chev58_left_gold3d.tga | AetherItemID's tooltip chevrons; never drawn since its stat lines went gold (Nov 27) |
 | 2026-12-22_cleanup | aether_logo.tga | The first Aether logo; the wisp replaced it (Dec 8) |
 | 2026-12-22_cleanup | mm_ring_outside.tga | A minimap ring layer nothing loaded after the Dec 18 corona |
-| 2026-12-22_AetherFrames-1.27.3 | liq_end_00..31.tga, liq_endm_00..31.tga | The power bars' long ending, one file per frame; swapping files on the mask blinked the bar out for a frame. 1.27.4 packs them into liq_ends.tga |
 | 2026-12-22_AetherFrames-1.27.3 | liq_glass.tga | The liquid bars' glass with a hard white sheen near the top; it read as the bar's border. 1.27.4: a soft reflection lower down (option C) |
+| 2026-12-22_AetherFrames-1.27.4 | liq_ends.tga | The 32 ending frames as one atlas for the power bars' mask, stepped by texture coordinates; in game the masks did not follow the coordinates and the bars went blank (user 10:02). 1.27.5 goes back to the 64 single files (one mask object each) |
