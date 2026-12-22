@@ -358,8 +358,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   on SetTexCoord on a MaskTexture. Now 32 mask objects per power bar, one
   file each (liq_end_NN / liq_endm_NN), set once at creation; LQ.UseMask
   moves the attachment (Remove/AddMaskTexture on the 7 masked textures).
-  liq_ends.tga archived (art-archive/2026-12-22_AetherFrames-1.27.4); it
-  is still on the user's disk, unused (not asked to delete). Needs a game
+  liq_ends.tga archived (art-archive/2026-12-22_AetherFrames-1.27.4) and
+  deleted from the user's disk with their OK (12:46 "kill it"). Needs a game
   restart. Waiting on the user's report that the bars are back and the
   blink is gone.
 - RELEASED Dec 22 09:50 (user "C, please. Go ahead"): Frames 1.27.4,
