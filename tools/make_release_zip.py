@@ -25,6 +25,7 @@ CRLF = ('.lua', '.toc', '.xml', '.txt', '.ps1', '.cmd')   # every text file; ima
 names = subprocess.run(['git', '-C', REPO, 'ls-tree', '--name-only', REF],
                        check=True, capture_output=True, text=True).stdout.split()
 folders = sorted(n for n in names if n.startswith('Aether') and '.' not in n)
+assert 'art-archive' not in folders   # retired art stays out of the zip (user Dec 22 04:04)
 missing = [d for d in DOCS if d not in names]
 assert not missing, ('not committed', missing)
 tar = subprocess.run(['git', '-C', REPO, 'archive', '--format=tar', REF] + folders + list(DOCS),

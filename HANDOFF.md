@@ -43,6 +43,10 @@ tests and art generators; `mock/` has the mockup scripts.
 - Before any recommendation or diagnosis, check it against what's
   queued for the next build (and any unshipped branch) and say how the
   queue affects it.
+- Retired art: when a release replaces or drops a Media file, copy the
+  last shipped version into art-archive/<date>_<Addon>-<version>/ and
+  add a row to art-archive/README.md (user Dec 22 04:04). It is not in
+  the zip (only Aether* folders go in). Not a backup zip.
 - Designs: mockups first, at actual in-game size plus a zoom, on top of
   the user's own screenshot when possible (their shots measure about
   1.5-1.6 px per UI unit), 3-5 options with my pick. The user likes
