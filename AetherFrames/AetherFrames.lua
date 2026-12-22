@@ -843,6 +843,7 @@ LQ.ART = {   -- atlas, cells, loop (s), atlas height
 }
 LQ.POWER = { MANA = "mana", RAGE = "rage", ENERGY = "energy", FOCUS = "focus" }
 LQ.EDGE = 18                    -- the ending mask reaches this far past the value
+LQ.FAR = 1.10                   -- the blood's length, of the bar's (its far end under the crest)
 LQ.ENDSTEP = 0.15               -- the strands' frames (32, a 4.8 s loop)
 LQ.clock = 0
 local CLAMP = "CLAMPTOBLACKADDITIVE"
@@ -920,7 +921,11 @@ function LQ.Make(f, bar, sb, fillTex, shape, h)
         end
     end
     if bar.kind == "health" then           -- the vial's struck end rides the value's edge (its full end runs back under the crest)
-        local w = bar.sbw or 190
+        -- 10% longer than the bar: the art's far end (a curved tube end)
+        -- lies under the crest, cut away by the bar's shape, so the blood
+        -- runs solid to the ring (Dec 22 13:55: an empty-looking spot by the
+        -- portrait on every frame, at full health)
+        local w = (bar.sbw or 190) * LQ.FAR
         for _, t in ipairs({ L.a, L.b, L.x1, L.x2 }) do
             t:ClearAllPoints(); t:SetSize(w, h)
             if f.mirror then t:SetPoint("LEFT", fillTex, "LEFT", 0, 0) else t:SetPoint("RIGHT", fillTex, "RIGHT", 0, 0) end

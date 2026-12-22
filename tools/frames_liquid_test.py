@@ -38,7 +38,7 @@ check(E('HB(%s).rim.shown' % P), "the tube's glass end shows at the value")
 check(E('HB(%s).endMask.mask' % P) is None, "masks are textures' masks, not chained")
 check(E('HB(%s).a.mask ~= nil' % P), "the liquid is masked")
 pa = E('HB(%s).a.pts[#HB(%s).a.pts]' % (P, P)); pt_ = E('HB(%s).a.pts[#HB(%s).a.pts]' % (T, T))
-check(str(pa[3]) == "RIGHT" and str(pt_[3]) == "LEFT" and E('HB(%s).a.w' % P) == E('%s.bars[1].sbw' % P), "the vial's struck end rides the health edge (mirrored on the target)")
+check(str(pa[3]) == "RIGHT" and str(pt_[3]) == "LEFT" and abs(E('HB(%s).a.w' % P) - E('%s.bars[1].sbw' % P) * 1.10) < 1e-6, "the vial's struck end rides the health edge (mirrored on the target)")
 
 # power kinds follow the power type
 for pt, tok, kind in ((0, "MANA", "mana"), (1, "RAGE", "rage"), (3, "ENERGY", "energy"), (2, "FOCUS", "focus")):
@@ -148,6 +148,11 @@ check(E('%s.comboGems.holder.shown' % T), "a cat: gems")
 # over with the sealed end on the right ("Full bar fixed"), the target's its
 # mirror image (end on the left). The art has the end on the left, hanging.
 L.execute('AetherFramesTarget.shown=true; for i=1,10 do CLOCK=CLOCK+0.1; EV.scripts.OnUpdate(EV,0.1) end')
+# Frames 1.27.6 (Dec 22 13:55): the blood is 10% longer than the bar, anchored
+# at the value end, so its far end (a curved tube end) lies under the crest
+for nm, F in (("yours", P), ("the target's", T), ("your pet's", PET)):
+    w, sbw = E('HB(%s).x1.w' % F), E('%s.bars[1].sbw' % F)
+    check(w is not None and abs(w - sbw * 1.10) < 1e-6 and E('HB(%s).a.w' % F) == w, "%s blood runs 10%% past the bar's start, under the crest (%.1f of %.1f)" % (nm, w or 0, sbw))
 ptc, ttc = E('HB(%s).x1.tc' % P), E('HB(%s).x1.tc' % T)
 check(ptc is not None and ptc[1] > ptc[2] and ptc[3] > ptc[4], "your full bar: end on the right, blood at the bottom (%s)" % (ptc and list(ptc.values())))
 check(ttc is not None and ttc[1] < ttc[2] and ttc[3] > ttc[4], "target's: its mirror image, end on the left (%s)" % (ttc and list(ttc.values())))
