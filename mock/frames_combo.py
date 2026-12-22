@@ -15,7 +15,7 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:h, 0:w]
     meds = [np.hypot(xx + BOX[0] + .5 - bx, yy + BOX[1] + .5 - by) < br for bx, by, br in ((892.5, 1083.5, 13.5), (931.5, 1196.5, 10.5))]
     src = full[BOX[1]:BOX[3], BOX[0]:BOX[2]]
-    VAR = [('Health smooth glossy + mana B, plain end', None), ('Health smooth glossy + mana B, long fade into darkness', 'dark')]
+    VAR = [('Health: your tube\'s liquid (footage) + mana B', 'tubefoot'), ('Health: the mana clip in blood red + mana B', 'redclip')]
     F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
     ZC = (40, 20, 340, 240); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
     ZW, ZH = 2 * (zw + 10) + 10, zh + 40
@@ -23,24 +23,25 @@ if __name__ == '__main__':
     enc = lambda path, Wd, Hd: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{Wd}x{Hd}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
         '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
-    E1 = enc('/home/claude/blood/combo_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/blood/combo_actual.mp4', RW, RH)
+    E1 = enc('/home/claude/blood/combo2_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/blood/combo2_actual.mp4', RW, RH)
     l1 = Image.new('RGB', (ZW, ZH), (20, 20, 24)); d1 = ImageDraw.Draw(l1)
     l2 = Image.new('RGB', (RW, RH), (20, 20, 24)); d2 = ImageDraw.Draw(l2)
-    for j, (lab, _f) in enumerate(VAR):
+    for j, (lab, _look) in enumerate(VAR):
         d1.text((10 + j * (zw + 10), 8), lab + '  (3x)', fill=(240, 220, 150), font=F)
         d2.text((10, 6 + j * (h + 30)), lab + '  (actual size)', fill=(240, 220, 150), font=F)
     l1, l2 = np.array(l1), np.array(l2)
     for i in range(NFR):
         t = i / FPS; c1, c2 = l1.copy(), l2.copy()
         fill = msim[min(i, len(msim) - 1)][0]; mfi = int(t * FM.FPS)
-        for j, (lab, fray) in enumerate(VAR):
+        for j, (lab, look) in enumerate(VAR):
+            fray = 'dark'
             img = base.copy(); items = []
             for bi, (idx, kind, mx, ev) in enumerate(FL.SCRIPT):
                 y0, y1, x0, x1, lt, rt, lx, rx, pct, rev, _c = FC.BARS[idx]
                 cy = (y0 + y1 + 1) / 2 - BOX[1]; fs = 15 if y1 - y0 > 12 else 14
                 if kind == 'hp':
                     wall, s, live = hsims[bi][i]
-                    img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = BH.bar_patch(x1 - x0 + 1, y1 - y0 + 1, rev, wall, s, live, t, kind, bi * 7, 'tube')
+                    img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = BH.bar_patch(x1 - x0 + 1, y1 - y0 + 1, rev, wall, s, live, t, kind, bi * 7, look)
                     v = FL.target(ev, t)
                 else:
                     f_ = fill if idx == 1 else 0.0
