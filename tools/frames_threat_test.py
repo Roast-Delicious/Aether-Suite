@@ -129,8 +129,19 @@ L.execute('SlashCmdList.AETHERFRAMES("threat on")')
 
 # the crest itself (Dec 21 13:45-13:55, widened 15:09): the face out to 0.80 of the radius, a
 # gold line there, no dark band or blue ring; the target keeps its crest
-check(E(P + '.tring ~= nil') and E(PET + '.tring ~= nil') and E(T + '.tring') is None, "you and your pet get the ring, the target doesn't")
-check(E(P + '.crestBlue.alpha') == 0 and E(T + '.crestBlue.alpha') == 1, "the blue ring retires on yours, stays on the target's (its level color)")
+# Frames 1.28.0 (Dec 22 14:23-14:40): every crest has the ring; the target's
+# shows your threat on it, the target-of-target's stays calm water
+TT = 'AetherFramesTargetTarget'
+check(E(P + '.tring ~= nil') and E(PET + '.tring ~= nil') and E(T + '.tring ~= nil') and E(TT + '.tring ~= nil'), "you, your pet, the target and its target all get the ring")
+check(E(P + '.crestBlue.alpha') == 0 and E(T + '.crestBlue.alpha') == 0, "the old blue ring retires everywhere (a mob's level color: its hex badges)")
+check(abs(E(T + '.portraitBack.w') - 2 * 40 * 0.80) < 0.01, "the target's face fills out to the ring like yours")
+L.execute('AetherFramesTarget.shown=true; TH={T=3}; PCT=100; STEP(0.5)')
+check(state(T) == "aggro" and rng(T, "red") == (1, 1), "it's on you: the target's ring is fire (%s)" % state(T))
+L.execute('TH={T=0}; PCT=90; STEP(0.5)')
+check(state(T) == "close" and rng(T, "amber")[1] > 0, "close to pulling it: amber on the target's ring (%s)" % state(T))
+L.execute('TH={}; PCT=nil; STEP(0.5)')
+check(state(T) == "none" and rng(T, "water") == (1, 1) and rng(T, "red") == (0, 0), "no threat on it: calm water (%s)" % state(T))
+check(E(TT + '.threatState') in (None, "none"), "the target-of-target's ring stays calm")
 R80 = 40
 check(abs(E(P + '.portraitBack.w') - 2 * R80 * 0.80) < 0.01, "the face glow fills out to the ring, 0.80 of the radius (%.1f)" % E(P + '.portraitBack.w'))
 # Dec 21 15:07 (flames B): the ring art's box is 1.25 x the crest, centred on

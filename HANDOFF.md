@@ -358,7 +358,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   curves the other way and shows more. Fix: LQ.FAR = 1.10, the blood is 10%
   longer than the bar, anchored at the value end, its far end under the
   crest (cut by the bar's shape mask). Frames 1.27.6.
+<<<<<<< HEAD
 - DECIDED (13:51-13:55): medallions centred on the ring, 15% smaller
+=======
+- DECIDED 14:08-14:32 (mocks medal_set, target_water_ring, hp_gap_follows):
+  class medallions on the ring's OUTER side, 15% larger than B (about
+  today's size); glyph and rim in the frames' GOLD (1, 0.69, 0); the target
+  and target-of-target get the water ring (same geometry as yours); the
+  bars' outline in the water ring's highlight blue (72, 128, 179); the
+  health bar's outline/fill end on the circle with the same 3-unit gap as
+  the mana bar (the art's _edge ended straight at P0). NOT tucked under
+  the ring (user 14:32). Open: target ring shows your threat?; pet face
+  side. Build as Frames 1.28.0 / Hub 1.62.0 with the blood crest-end fix.
+- (superseded) DECIDED (13:51-13:55): medallions centred on the ring, 15% smaller
+>>>>>>> fix/blood-crest-end
   (mock/medal_on_ring.py, B), art option 2 (mock/medal_hires.py: gold metal
   rim like the hex badges, navy face, embossed glyph; happiness faces with
   a metal rim and soft shine). Next: mock all 9 class glyphs + 3 faces,

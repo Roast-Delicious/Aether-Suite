@@ -46,9 +46,7 @@ if __name__ == "__main__":
         for dirn in ("up","down","left","right"):
             sizes[S]=chevron(fr+'chev%d_%s_gold.tga'%(S,dirn), r, dirn, 1.6/K, 0.75/K, box_grow=1.9/K)
             chevron(fr+'chev%d_%s_dark.tga'%(S,dirn), r, dirn, 1.6/K, 0.75/K, grow=1.9/K, box_grow=1.9/K)
-    ring(fr+'medal_ring.tga', 20, 0.75/K)
-    for k in ("hunter","mage","warrior","rogue","priest","paladin","druid","shaman","warlock"):
-        class_glyph(fr+'class_%s.tga'%k, k)
+    # medal_ring and class_*: tools/gen_medal_art.py from AetherFrames 1.28.0
     # window accent (one size, pointing up) for every addon with an Aether window
     wins=["AetherHub","AetherMeter","AetherCoords","AetherItemID","AetherLedger","AetherPack","AetherBars"]
     for a in wins:
