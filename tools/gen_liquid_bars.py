@@ -232,7 +232,11 @@ def focus():
 # ---- the tube's glass, rim, drop ------------------------------------------------
 FILL = 0.75                              # the rim: silver above, red below
 def glass():
-    a = np.exp(-((Y - 1.6) / 0.85) ** 2) * 0.9 + np.exp(-((Y - (CH - 1.3)) / 0.55) ** 2) * 0.12
+    # option C (AetherFrames 1.27.4, user Dec 22 09:49): no hard white line
+    # near the top (it read as the bar's border, so the blood above it looked
+    # outside the bar); a soft, wide reflection a little lower in the liquid.
+    # Until 1.27.4: exp(-((Y - 1.6) / 0.85) ** 2) * 0.9 (art-archive).
+    a = np.exp(-((Y - 4.9) / 1.5) ** 2) * 0.16 + np.exp(-((Y - (CH - 1.3)) / 0.55) ** 2) * 0.12
     return u8(down(np.dstack([np.broadcast_to(C(255, 235, 235), Y.shape + (3,)), a * 255])))
 def rim():
     W = 8; y = (np.arange(CH * SS) + .5) / SS; x = (np.arange(W * SS) + .5) / SS

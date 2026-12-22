@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (09:15)
+Last updated: December 22, 2026 (09:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1281,7 +1281,8 @@ AetherFrames - player, pet, target and party frames            /af
     (no thick outline), so they read over the moving liquid. Names and
     levels use Fira Sans Bold (included, under the SIL Open Font
     License), heavier than WoW's own font so they stand out.
-  - Liquid bars: each bar is filled with a moving liquid.
+  - Liquid bars: each bar is filled with a moving liquid, under glass
+    with a soft reflection a little below the top (no hard line).
     - Health is blood in a glass vial. At full health the bar is solid
       bright red, rocking very slightly, its blood settled at the
       bottom at the sealed end (the right on your and your pet's bars;
