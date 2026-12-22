@@ -342,6 +342,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   160/160. Strip: P3.NoRockStrip (Pass3, run from FaceCrest) fades
   TopBackgroundStrip + its bottom edge; NOT YET SEEN IN GAME (what shows
   behind the strip is the window body, expected near-black).
+- Mockup out (Dec 22 ~08:40, user 08:31 "accents in the character windows
+  are getting cut off"): AetherHub_B3Trim draws the blue edge line and gold
+  corners on the window itself, so child panes (Camelot CharacterFrame's
+  LeftPaneHost/RightPaneHost, stats divider at frameLevel 505) cover them.
+  Proposed: B3Trim(f, edge, lineOwner) puts the outline + corners on the
+  lifted "ol" frame Frame() already makes for the strip lines (create ol
+  first); halo and inner line stay on f. Crest stays above. Affects every
+  Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
+  Not built; awaiting the user's call.
 - RELEASED Dec 22 07:13 (user: "ship"): the cleanup (user 06:46 "code
   review, removal of old code, removal of unused artifacts ... Efficiency
   and efficacy are key"). Bars 1.18.1, Chat 1.1.6, Frames 1.27.1, Hub
