@@ -62,4 +62,27 @@ L2.execute(src[i:j] + "\nTEST_GiverText = GiverText")
 # offers it in WoW Forever); Gizelton Caravan (5943) rides the same route, so it's the example now.
 expect("a moving giver's text (Rigger Gizelton, quest 5943)", L2.eval('TEST_GiverText(5943)'), L2.eval('AetherLedger_Data[5943][7]') + " (on the move)")
 expect("a stationary giver's text has no tag", L2.eval('TEST_GiverText(5386)'), "Nataka Longhorn")
+# Ledger (user Dec 22 09:03): Directions to someone 15 yards away ended at
+# once and took the star with it; the "You're there!" flash sat under the map
+L.execute(r'''
+TIMERS = {}; C_Timer.After = function(s, f) TIMERS[#TIMERS + 1] = { s, f } end
+REMOVED = 0
+AetherCoords_API = { RemoveWaypoint = function() REMOVED = REMOVED + 1 end }
+AetherLedgerDB = { waypoint = { id = 1 } }
+ARRIVED = nil; PLAYER = { 1443, 0.5005, 0.5005 }
+AetherLedger_Travel.Start({ name = "Roberto", map = 1443, x = 0.5, y = 0.5 })
+''')
+expect("already there when asked: You're there!", L.eval('ARRIVED'), "giver")
+expect("...the star stays for now", (L.eval('REMOVED'), L.eval('AetherLedgerDB.waypoint ~= nil')), (0, True))
+expect("...and goes after 30 seconds", L.eval('#TIMERS == 1 and TIMERS[1][1]'), 30)
+L.execute('TIMERS[1][2]()')
+expect("...gone then", (L.eval('REMOVED'), L.eval('AetherLedgerDB.waypoint')), (1, None))
+L.execute(r'''TIMERS = {}; AetherLedgerDB.waypoint = { id = 2 }; ARRIVED = nil; PLAYER = { 1443, 0.10, 0.10 }
+GetTime = function() return 100 end
+AetherLedger_Travel.Start({ name = "Madame Eva", map = 1443, x = 0.5, y = 0.5 })
+GetTime = function() return 200 end
+PLAYER = { 1443, 0.5005, 0.5005 }; AetherLedger_Travel.Update()''')
+expect("walked there: the star goes at once", (L.eval('ARRIVED'), L.eval('REMOVED'), L.eval('#TIMERS')), ("giver", 2, 0))
+fl = open('/home/claude/brand/AetherLedger/AetherLedger_Travel.lua').read()
+expect("You're there! shows above the world map", 'flash:SetFrameStrata("DIALOG")' in fl and 'flash:EnableMouse(true)' not in fl, True)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

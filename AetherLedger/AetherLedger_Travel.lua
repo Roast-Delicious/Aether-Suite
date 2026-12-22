@@ -84,6 +84,7 @@ local BOARD_YARDS = 300       -- took off this close to the planned flight maste
 local LANDED_YARDS = 150      -- off a ride on the same continent: this close to where it docks
 
 local ARRIVED_YARDS = 40      -- close enough to the quest giver (Dec 4: was 20)
+local KEEP_STAR_SECONDS = 30  -- already there when you asked: the star stays this long
 local REACHED_YARDS = 35      -- close enough to a flight master or dock
 local FLY_RATIO = 0.95        -- fly (or ride on the same continent) when it's faster than walking
 local WALK_DETOUR = 1.3       -- a walk is longer than the straight line: roads, hills, rivers
@@ -1590,7 +1591,8 @@ local function Flash(title, subtitle)
         flash = CreateFrame("Frame", "AetherLedgerFlash", UIParent)
         flash:SetSize(800, 90)
         flash:SetPoint("TOP", UIParent, "TOP", 0, -170)
-        flash:SetFrameStrata("HIGH")
+        -- above the world map (user Dec 22 09:03: "You're there!" showed behind it)
+        flash:SetFrameStrata("DIALOG")
         flash.title = flash:CreateFontString(nil, "OVERLAY", "AetherFontNormalHuge")
         flash.title:SetPoint("TOP", 0, 0)
         flash.title:SetTextColor(0.45, 1, 0.5)
@@ -1624,7 +1626,18 @@ function AetherLedger_Travel.Arrived(how)
     else
         Flash("You're there!", trip.dest.name)
     end
-    ClearLedgerWaypoints()
+    -- there already when you asked (user Dec 22 09:03: Directions to a vendor
+    -- 15 yards away, and nothing happened): the star stays a while, so you
+    -- can see which one he is
+    local db = AetherLedgerDB
+    local wp = db and db.waypoint
+    if wp and trip.started and GetTime() - trip.started < 1 and C_Timer and C_Timer.After then
+        C_Timer.After(KEEP_STAR_SECONDS, function()
+            if AetherLedgerDB and AetherLedgerDB.waypoint == wp and not AetherLedger_Travel.Current() then ClearLedgerWaypoints() end
+        end)
+    else
+        ClearLedgerWaypoints()
+    end
     AetherLedger_Travel.Stop()
 end
 
