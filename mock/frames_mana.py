@@ -10,12 +10,17 @@ import numpy as np, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, '/home/claude/aether-suite/mock')
 import frames_crisp as FC, frames_liquid as FL
-BOX = FC.BOX; FPS = 24; K = 3
-CLIP = '/home/claude/aether-suite/mock/ref/mana_energy.mp4'
+BOX = FC.BOX; FPS = 30; K = 3
+# motion-interpolated to 30 fps (user 20:09: "a bit jerky at times"): the
+# 24 fps clip doubled every 4th frame against the 30 fps bar
+CLIP = '/home/claude/aether-suite/mock/ref/mana_energy_hd_band30.mp4'
+# HD (user 21:07 sent the 1920x1080 download): only the middle band the bars
+# use is kept (rows 452-627 of 1080), motion-interpolated to 30 fps
+CW, CH = 1920, 176
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', CLIP, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
-SRC = np.frombuffer(raw, np.uint8).reshape(-1, 360, 640, 3)
-N = len(SRC); FADE = 24
-LOOP = [SRC[i].astype(np.float32) * (i / FADE) + SRC[N - FADE + i].astype(np.float32) * (1 - i / FADE) if i < FADE else SRC[i].astype(np.float32)
+SRC = np.frombuffer(raw, np.uint8).reshape(-1, CH, CW, 3)
+N = len(SRC); FADE = 30
+LOOP = [np.clip(SRC[i].astype(np.float32) * (i / FADE) + SRC[N - FADE + i].astype(np.float32) * (1 - i / FADE), 0, 255).astype(np.uint8) if i < FADE else SRC[i]
         for i in range(N - FADE)]
 NL = len(LOOP)
 BLUE = ((4, 14, 48), (35, 113, 205), (170, 210, 255))
@@ -43,9 +48,9 @@ def fill_at(t, p=[None], v=[0.0]):
 
 def bar(style, w, h, fill, fi, rev, fray=None):
     frame = LOOP[fi % NL]
-    if style == 'C': band = 360                               # the whole height, squeezed
-    else: band = int(round(640 * h / w))                      # the clip's own aspect
-    y0 = (360 - band) // 2
+    if style == 'C': band = CH                                # the whole band, squeezed
+    else: band = min(CH, int(round(CW * h / w)))              # the clip's own aspect
+    y0 = (CH - band) // 2
     crop = frame[y0:y0 + band]
     img = np.array(Image.fromarray(crop.astype(np.uint8)).resize((w * K, h * K), Image.LANCZOS)).astype(np.float32)
     if style != 'A': img = recolor(img)

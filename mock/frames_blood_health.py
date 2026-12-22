@@ -30,38 +30,47 @@ TUBE_GLASS = _TA[136:161, 280:320].mean(1)         # 25 rows of the glass streak
 #             (rotated 4.3 deg) and cut to the band where it sits (x 200-620,
 #             y 205-272), played at half speed, looped by a cross-fade
 #  'redclip'  the mana's energy clip recolored glossy blood red
+# smoothed (user 20:09): the GIF's 10 fps at half speed was 5 real frames a
+# second, cross-faded. Now its dithering is cleaned (hqdn3d) and it is
+# motion-interpolated to 60 fps (ref/blood_tube_60.mp4), one frame per bar
+# frame at half speed, with a half-second seam.
+_raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', '/home/claude/aether-suite/mock/ref/blood_tube_60.mp4', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+_SM = np.frombuffer(_raw, np.uint8).reshape(-1, 360, 640, 3)
 _frames = []
-for _k in range(8, _T.n_frames):
-    _T.seek(_k); _im = _T.convert('RGB').rotate(-4.3, resample=Image.BICUBIC, center=(320, 180))
+for _k in range(48, len(_SM)):
+    _im = Image.fromarray(_SM[_k]).rotate(-4.3, resample=Image.BICUBIC, center=(320, 180))
     _frames.append(np.array(_im.crop((200, 205, 620, 272))).astype(np.float32))
-_F = 5
+_F = 15
 TUBEFOOT = [(_frames[i] * (i / _F) + _frames[len(_frames) - _F + i] * (1 - i / _F)) if i < _F else _frames[i] for i in range(len(_frames) - _F)]
-def red_clip(img):
+PAL = {'redclip': ((18, 0, 2), (150, 10, 16), (255, 150, 140)),
+       'greenclip': ((0, 14, 4), (14, 128, 30), (150, 255, 150))}     # Blizzard's health green (user 20:28)
+def red_clip(img, kind='redclip'):
     L = np.clip(img.max(-1) / 255.0 * 1.2, 0, 1)
-    lo, mid, hi = np.array([18, 0, 2], np.float32), np.array([150, 10, 16], np.float32), np.array([255, 150, 140], np.float32)
+    lo, mid, hi = (np.array(c, np.float32) for c in PAL[kind])
     return np.where((L < 0.6)[..., None], lo + (mid - lo) * (L / 0.6)[..., None], mid + (hi - mid) * ((L - 0.6) / 0.4)[..., None])
 _TEXCACHE = {}
 def texture(kind, t, w, h):
     if kind == 'tubefoot':
-        pos = t * 10 * 0.5; i0 = int(pos) % len(TUBEFOOT); fr = pos - int(pos)
+        pos = t * 30; i0 = int(pos) % len(TUBEFOOT); fr = pos - int(pos)
         key = (kind, i0, round(fr, 2), w, h)
         if key not in _TEXCACHE:
             src = TUBEFOOT[i0] * (1 - fr) + TUBEFOOT[(i0 + 1) % len(TUBEFOOT)] * fr
-            src = np.concatenate([src, src[:, ::-1]], 1)                     # mirrored to cover the bar's length
+            pass                        # the left side only, no mirror (user 20:14: it reads as depleting)
             _TEXCACHE.clear(); _TEXCACHE[key] = np.array(Image.fromarray(np.clip(src, 0, 255).astype(np.uint8)).resize((w * K, h * K), Image.LANCZOS)).astype(np.float32)
         return _TEXCACHE[key]
     fi = int(t * FM.FPS) % FM.NL
     key = (kind, fi, w, h)
     if key not in _TEXCACHE:
-        band = int(round(640 * h / w)); y0 = (360 - band) // 2
+        band = min(FM.CH, int(round(FM.CW * h / w))); y0 = (FM.CH - band) // 2
         crop = FM.LOOP[fi][y0:y0 + band]
         img = np.array(Image.fromarray(crop.astype(np.uint8)).resize((w * K, h * K), Image.LANCZOS)).astype(np.float32)
-        _TEXCACHE.clear(); _TEXCACHE[key] = red_clip(img)
+        _TEXCACHE.clear(); _TEXCACHE[key] = red_clip(img, kind)
     return _TEXCACHE[key]
-LOOKS = {'tubefoot': ((30, 3, 2), (120, 26, 20), (235, 70, 60)), 'redclip': ((30, 3, 2), (120, 26, 20), (235, 70, 60)), 'tube': ((30, 3, 2), (120, 26, 20), (235, 70, 60)),
+LOOKS = {'greenclip': ((2, 20, 6), (20, 110, 30), (110, 235, 110)), 'tubefoot': ((30, 3, 2), (120, 26, 20), (235, 70, 60)), 'redclip': ((30, 3, 2), (120, 26, 20), (235, 70, 60)), 'tube': ((30, 3, 2), (120, 26, 20), (235, 70, 60)),
 'deep':  ((40, 0, 4), (120, 6, 14), (235, 60, 70)),
          'bright': ((70, 2, 8), (190, 14, 26), (255, 110, 115))}
 
+SPRAY = {'greenclip': np.array([120, 255, 110], np.float32)}
 def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     W, H = w * K, h * K
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -75,7 +84,7 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     surf = np.clip(rest + tilt - rz * h - menis, 0.3, h - 1.0)
     lo, mid, hi = (np.array(c, np.float32) for c in LOOKS[look])
     d = y - surf
-    if look in ('tubefoot', 'redclip'):
+    if look in ('tubefoot', 'redclip', 'greenclip'):
         tex = texture(look, t, w, h)
         if rev: tex = tex[:, ::-1]
         col = tex.copy()
@@ -119,11 +128,9 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     out = empty * (1 - liq) + col * liq
     inside = (x < X - 1.0)[..., None]
     out = np.where(inside, out, np.array([8, 8, 14], np.float32))
-    for qx, qy, pr in S2.drops(t, live, X, h, seed):
-        dd = np.hypot(x - qx, y - qy); a_ = np.clip(1 - dd / pr, 0, 1)[..., None]; out = out * (1 - a_) + hi * a_
     # glass: a glossy streak along the top, a soft one along the bottom, the thick wall at the value
-    gk = 0.9 if look in ('tube', 'tubefoot', 'redclip') else 0.55                                                   # the tube's glass streak is bright white
-    gl = (np.exp(-((y - 1.5) / (0.75 if look in ('tube', 'tubefoot', 'redclip') else 0.55)) ** 2) * gk + np.exp(-((y - (h - 1.2)) / 0.5) ** 2) * (0.1 if look in ('tube', 'tubefoot', 'redclip') else 0.25))[..., None] * inside
+    gk = 0.9 if look in ('tube', 'tubefoot', 'redclip', 'greenclip') else 0.55                                                   # the tube's glass streak is bright white
+    gl = (np.exp(-((y - 1.5) / (0.75 if look in ('tube', 'tubefoot', 'redclip', 'greenclip') else 0.55)) ** 2) * gk + np.exp(-((y - (h - 1.2)) / 0.5) ** 2) * (0.1 if look in ('tube', 'tubefoot', 'redclip', 'greenclip') else 0.25))[..., None] * inside
     out = out * (1 - gl) + np.array([255, 235, 235], np.float32) * gl
     # the tube's rounded end at the value: a curved rim that glows red where the liquid lights it
     cyv = (y - h / 2) / (h / 2)
@@ -132,6 +139,8 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     glowc = np.where((y > surf)[..., None], hi, np.array([230, 220, 225], np.float32))
     out = out * (1 - rim * 0.85) + glowc * rim * 0.85
     out = np.where((x > endx + 0.4)[..., None], np.array([8, 8, 14], np.float32), out)
+    for qx, qy, pr, al in S2.drops(t, live, X, h, seed):           # spray off the value end, over the emptied track
+        dd = np.hypot(x - qx, y - qy); a_ = (np.clip(1.25 - dd / pr, 0, 1) * al)[..., None]; out = out * (1 - a_) + SPRAY.get(look, np.array([255, 90, 75], np.float32)) * a_
     return np.array(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS))
 
 if __name__ == '__main__':

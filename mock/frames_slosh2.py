@@ -80,20 +80,23 @@ def surge_profile(u, t, live):
     return raise_, foam
 
 def drops(t, live, X, h, seed):
+    """User 20:16: the instant a hit lands, a small portion flies off the
+    value end to the right, into the emptied track; the rest is pushed left.
+    Returns (x, y, radius, alpha): drops fade as they fly."""
     pts = []
     for t0, a, d in live:
         dt = t - t0
-        if dt > 1.4 or a < 0.5: continue
+        if dt > 0.9 or a < 0.5: continue
         r = np.random.default_rng(int(t0 * 100) + seed)
-        for n in range(16):
-            ts = r.uniform(0.25, 0.6)                          # flung off as the wave climbs the left end
+        for n in range(10):
+            ts = r.uniform(0.0, 0.06)                          # at the moment of impact
             if dt < ts: continue
             tt = dt - ts
-            x0 = r.uniform(0.0, 0.10) * X; y0 = r.uniform(1.0, 3.0)
-            vx = r.uniform(8, 40); vy = -r.uniform(6, 18)
-            x = x0 + vx * tt; y = y0 + vy * tt + 0.5 * 90 * tt * tt
-            if y < 0.7: y = 0.7 + (0.7 - y) * 0.3                 # the tube's top keeps them in
-            if 0 < x < X - 2 and y < h * 0.6: pts.append((x, y, r.uniform(0.7, 1.1)))
+            x0 = X - r.uniform(0.5, 2.5); y0 = r.uniform(h * 0.3, h * 0.8)
+            vx = r.uniform(40, 150); vy = -r.uniform(6, 26)
+            x = x0 + vx * tt; y = y0 + vy * tt + 0.5 * 110 * tt * tt
+            al = max(0.0, 1 - tt / 0.75)
+            if 0 < x < X + 80 and 0.5 < y < h - 0.5 and al > 0: pts.append((x, y, r.uniform(1.0, 1.6) * (0.6 + 0.4 * al), al))
     return pts
 
 def bar_patch(w, h, rev, wall, s, live, t, kind, seed):

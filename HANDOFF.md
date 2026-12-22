@@ -323,7 +323,51 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~15:20, Frames 1.25.0, Hub 1.60.0, Skins 1.29.10, Pack 1.12.6)
+## Where things stand (Dec 21 ~21:25, Frames 1.25.0, Hub 1.60.0, Skins 1.29.10, Pack 1.12.6)
+
+- DESIGN DECIDED, NOT BUILT (Dec 21 15:19-21:22): liquid unit-frame
+  bars. No go yet: the user has to say build. Mocks in mock/, refs in
+  mock/ref/. Every look is decided on actual-size video over the user's
+  clip (/home/claude/v3/f8.png frame, BOX in frames_crisp.py).
+  - HP = "the blood animation" = option A, the liquid from the user's
+    own Gemini tube GIF (ref/blood_tube.gif; frames_blood_health.py
+    'tubefoot'): left side only, no mirror (user 20:14), dithering
+    cleaned and motion-interpolated to 60 fps (ref/blood_tube_60.mp4).
+    NOT the energy clip in red (user 21:23: "I don't want to use energy
+    for HP. I want the blood animation"; I had recommended B, my mixup).
+    Motion: the approved slosh (frames_slosh2.py: 3/4 full, sloshes,
+    shakes and surges left on a hit). Spray: the instant a hit lands,
+    droplets fly off the value end to the right and fade (user 20:16: "a
+    small portion goes flying to the right, the rest gets pushed left").
+  - Mana = the Pixabay teal energy clip 150765 in our blue (the user's
+    1920x1080 download, ref/mana_energy_hd.mp4; middle band cut to
+    ref/mana_energy_hd_band30.mp4 at 30 fps; frames_mana.py 'B'), with
+    the 'dark' ending: fade starts 14 px before the value, per-row
+    strands run up to 18 px past it (user 19:13 "stretched out").
+  - Rage = the threat ring's flames (ref/flame_ring.png, the user's)
+    unwrapped to a strip, upright tongues drifting toward the full end,
+    taller near full, flaring on gain; the mana-style ending (user 20:56
+    "the end cap"). Fireball on each rage gain, from the full end to the
+    new value (user 21:22 "keep it"). frames_resources.py rage().
+  - Energy = real lightning: forked bolts, white core, gold glow, ~16
+    strikes/s over dark gold plasma; a big strike + flash on every 2 s
+    regen tick; the mana-style ending, bolts crackle into it.
+  - Focus (pets) = amber honey with the mana-style ending (picked A).
+  - Combo points = 5 blood gems set into the left of the target's
+    portrait ring (picked B, frames_options.py CB); pop on gain, drain
+    and flash on the finisher.
+  - Numbers and badges = option 3 (user 21:11): crisp Fira SemiBold with
+    a soft shadow, coin-style level/threat badges (frames_crisp.py
+    draw_text + coins).
+  - Druids: the bar follows the power type as they shift.
+  - Not usable (licence): Shutterstock fire blast, Vecteezy blood tube
+    (watermarked previews). red_velvet_waves.mp4: source unconfirmed.
+  - To check before promising: whether this client can draw the slosh
+    (tilted, wavy surface in a 13 px bar) and the spray; if not, show
+    the user a simplified version first. Textures ship as flipbooks like
+    the threat ring.
+  - Arrows stuck once (Pack lock flag; /reload fixed it). Two /run lines
+    were given to the user if it happens again.
 
 - SHIPPED Dec 21 ~15:20 as Frames 1.25.0 / Hub 1.60.0 (user 15:09
   "buuuuuuuuuild!"). NEW ART: needs a full WoW restart.
