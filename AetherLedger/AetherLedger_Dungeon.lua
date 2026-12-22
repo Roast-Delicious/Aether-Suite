@@ -918,9 +918,8 @@ function D.PlaceChevrons()
         local ypu = 1 / (m.ppy * view.scale)          -- yards per map unit
         local x, y = D.PointAt(track.dist)
         local vx, vy = ToView(m, x, y)
-        for _, t in ipairs({ view.you, view.youRing }) do
-            t:ClearAllPoints(); t:SetPoint("CENTER", view, "TOPLEFT", vx, -vy); t:Show()
-        end
+        view.you:ClearAllPoints(); view.you:SetPoint("CENTER", view, "TOPLEFT", vx, -vy); view.you:Show()
+        view.youRing:ClearAllPoints(); view.youRing:SetPoint("CENTER", view, "TOPLEFT", vx, -vy); view.youRing:Show()
         view.youText:ClearAllPoints(); view.youText:SetPoint("BOTTOM", view, "TOPLEFT", vx, -vy + 10); view.youText:Show()
         local t = track.dist + (18 + (view.phase or 0)) * ypu
         while t < track.len - 12 * ypu do
