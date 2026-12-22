@@ -351,6 +351,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
+- READY on branch fix/full-blood-sides, awaiting go (user 09:13): the
+  full blood bar at rest is LQ.Cell(..., not L.mirror, true): player and
+  pet = the "Full bar fixed" picture (sealed end right, blood at the
+  bottom), target = its mirror image (end left). 1.27.2 had it backwards
+  (target turned over, player as drawn). Frames 1.27.3. The medallion
+  move (mock/left_frames_flip_medal.py, target_medal_outer.py) was NOT
+  what the user asked; "mob class circle on the right" still unclear.
 - READY on branch fix/directions-already-there, awaiting go (user 09:03
   clip): Directions to Roberto (60.0 76.9) from 60.0 75.6, ~15 yd. Ledger
   arrived at once (ARRIVED_YARDS 40) and cleared its star; the "You're
