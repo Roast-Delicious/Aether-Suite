@@ -30,7 +30,7 @@ EV = [(0, 0.78), (2.0, 0.60), (5.5, 0.78)]
 def fill_at(t, p=[None], v=[0.0]):
     return FL.target(EV, t)
 
-def bar(style, w, h, fill, fi, rev):
+def bar(style, w, h, fill, fi, rev, fray=None):
     frame = LOOP[fi % NL]
     if style == 'C': band = 360                               # the whole height, squeezed
     else: band = int(round(640 * h / w))                      # the clip's own aspect
@@ -41,13 +41,49 @@ def bar(style, w, h, fill, fi, rev):
     yy, xx = np.mgrid[0:h * K, 0:w * K].astype(np.float32)
     x = (xx + .5) / K; y = (yy + .5) / K
     if rev: x = w - x
-    inside = np.clip((fill * w - x) * K * 0.6, 0, 1)[..., None]
+    t = fi / FPS
+    if fray is None:
+        inside = np.clip((fill * w - x) * K * 0.6, 0, 1)[..., None]
+    else:
+        # a frayed end (user 18:19): the energy comes apart in strands past the fill
+        r = np.random.default_rng(7)
+        ph = r.uniform(0, 2 * np.pi, 8); fq = r.uniform(0.6, 2.2, 8)
+        rowsK = np.arange(h * K) / K
+        def strand(scale, speed):
+            n = sum(np.sin(rowsK * fq[k] * scale + ph[k] + t * speed * (1 + k * 0.3)) for k in range(8)) / 8
+            return np.clip(0.5 + n * 1.4, 0, 1)
+        # one strand per pixel row: its length changes smoothly over time, its end is crisp
+        rows = np.floor(np.arange(h * K) / K).astype(int)
+        def lengths(seed, lmax, short, period):
+            g = np.random.default_rng(seed)
+            k0 = int(t / period); fr = t / period - k0
+            def at(k):
+                gg = np.random.default_rng(seed * 1000 + k)
+                v = gg.uniform(0, 1, h)
+                return np.where(gg.uniform(0, 1, h) < short, v * 0.25, v) * lmax
+            return (at(k0) * (1 - fr) + at(k0 + 1) * fr)[rows]
+        if fray == 'fibers':                       # long thin strands, every row its own length
+            L = lengths(3, 12.0, 0.35, 0.35); soft = 0.8
+        elif fray == 'wisps':                      # longer, softer, slower
+            L = lengths(5, 18.0, 0.30, 0.7); soft = 3.0
+        else:                                      # torn: short, ragged, no strands
+            L = lengths(9, 4.0, 0.0, 1.2); soft = 0.4
+        front = fill * w - 0.3 * L.max()
+        d = x - front
+        a = np.clip((L[:, None] - d) / soft, 0, 1)
+        inside = (a * (fill > 0))[..., None]
+        loose = np.clip(d / 2.0, 0, 1)[..., None]           # how far into the frayed part: glows there
     shade = (1.18 - 0.40 * y / h)[..., None]                     # lit from above, like the bevel
     edge = (np.exp(-((y - 0.6) / 0.5) ** 2) * 60)[..., None]
     empty = np.array([8, 8, 14], np.float32)
     out = empty * (1 - inside) + np.clip(img * shade + edge, 0, 255) * inside
-    tip = np.clip(1 - np.abs(x - fill * w) / 0.7, 0, 1)[..., None] * (fill > 0)   # a bright leading edge
-    out = out + tip * 90
+    if fray is None:
+        tip = np.clip(1 - np.abs(x - fill * w) / 0.7, 0, 1)[..., None] * (fill > 0)   # a bright leading edge
+        out = out + tip * 90
+    else:                                          # the loose energy glows as it comes apart
+        glow = np.array([120, 185, 255], np.float32)
+        gk = {'fibers': 0.75, 'wisps': 0.6, 'torn': 0.35}[fray]
+        out = out * (1 - loose * inside * gk) + glow * loose * inside * gk
     return np.array(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS))
 
 if __name__ == '__main__':
@@ -57,7 +93,7 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:h, 0:w]
     meds = [np.hypot(xx + BOX[0] + .5 - bx, yy + BOX[1] + .5 - by) < br for bx, by, br in ((892.5, 1083.5, 13.5), (931.5, 1196.5, 10.5))]
     src = full[BOX[1]:BOX[3], BOX[0]:BOX[2]]
-    VAR = [('A  the clip\'s own teal', 'A'), ('B  our mana blue', 'B'), ('C  blue, bigger swells', 'C')]
+    VAR = [('Frayed fibers (thin strands)', 'B', 'fibers'), ('Frayed wisps (soft, drifting)', 'B', 'wisps'), ('Torn edge (ragged, no strands)', 'B', 'torn')]
     F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
     ZC = (40, 40, 340, 130); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
     ZW, ZH = zw + 20, 3 * (zh + 34) + 10
@@ -65,10 +101,10 @@ if __name__ == '__main__':
     enc = lambda path, W, H: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
         '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
-    E1 = enc('/home/claude/mana/mana_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/mana/mana_actual.mp4', RW, RH)
+    E1 = enc('/home/claude/mana/mana_fray_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/mana/mana_fray_actual.mp4', RW, RH)
     l1 = Image.new('RGB', (ZW, ZH), (20, 20, 24)); d1 = ImageDraw.Draw(l1)
     l2 = Image.new('RGB', (RW, RH), (20, 20, 24)); d2 = ImageDraw.Draw(l2)
-    for j, (lab, _s) in enumerate(VAR):
+    for j, (lab, _s, _f) in enumerate(VAR):
         d1.text((10, 8 + j * (zh + 34)), lab + '  (3x)', fill=(240, 220, 150), font=F)
         d2.text((10, 6 + j * (h + 30)), lab + '  (actual size)', fill=(240, 220, 150), font=F)
     l1, l2 = np.array(l1), np.array(l2)
@@ -76,11 +112,11 @@ if __name__ == '__main__':
     for i in range(int(8.0 * FPS)):
         t = i / FPS; c1, c2 = l1.copy(), l2.copy()
         si = min(int(t * FL.FPS), len(sims) - 1); fill = sims[si][0]
-        for j, (lab, style) in enumerate(VAR):
+        for j, (lab, style, fray) in enumerate(VAR):
             img = base.copy(); items = []
             for idx, f_ in ((1, fill), (3, 0.0)):
                 y0, y1, x0, x1, lt, rt, lx, rx, pct, rev, _c = FC.BARS[idx]
-                img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = bar(style, x1 - x0 + 1, y1 - y0 + 1, f_, i, rev)
+                img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = bar(style, x1 - x0 + 1, y1 - y0 + 1, f_, i, rev, fray)
                 v = FL.target(EV, t) if idx == 1 else 0.0; mx = 1370 if idx == 1 else 0
                 cy = (y0 + y1 + 1) / 2 - BOX[1]
                 pc, num = '%d%%' % round(v * 100), '%d' % round(v * mx)
