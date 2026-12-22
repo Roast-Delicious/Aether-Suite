@@ -229,6 +229,68 @@ def Dblood_threat(mode):
     return th
 
 
+# E (user 05:55: "can the border of the threat icon match the mob circle?
+# should the level icon match the circle as well?"): D1, with the target's
+# level hex and threat hex rimmed in the ring's own color (the mob's con
+# color, measured green on the clip ~(74,213,69)). The level number goes
+# gold like everyone else's, since the rim now carries the color.
+CON = {'gray': (0.62, 0.62, 0.62), 'green': (0.29, 0.84, 0.27), 'yellow': (1.0, 0.9, 0.15),
+       'orange': (1.0, 0.55, 0.20), 'red': (1.0, 0.20, 0.16)}
+
+
+def rim_of(col):
+    hi = tuple(v + (1 - v) * 0.5 for v in col); lo = tuple(v * 0.32 for v in col)
+    return lambda y0, y1: lin(None, 0, y0, 0, y1, [(0, hi), (0.5, col), (1, lo)])
+
+
+def hexbadge(cv, x, y, r, rim):
+    c = cv.c
+    hexpath(c, x, y + 0.8, r + 1.2); c.set_source_rgba(0, 0, 0, 0.55); c.fill()
+    hexpath(c, x, y, r); c.set_source(rim(y - r, y + r)); c.fill()
+    hexpath(c, x, y, r - 1.8); c.set_source(lin(None, 0, y - r, 0, y + r, [(0, (0.13, 0.17, 0.27)), (1, NAVY)])); c.fill()
+
+
+BLUE_RIM = lambda y0, y1: lin(None, 0, y0, 0, y1, [(0, (0.55, 0.78, 1.0)), (0.5, BLUE), (1, (0.08, 0.22, 0.45))])
+E_CON = {'col': CON['green']}
+
+
+def E_level(cv, k, x, y, con=None):
+    col = con or (E_CON['col'] if RINGS[k][5] else None)
+    hexbadge(cv, x, y, 11.5, rim_of(col) if col else BLUE_RIM)
+    cv.label(x, y + 0.4, str(RINGS[k][3]), 10, (1.0, 0.86, 0.45))
+
+
+def E_threat(cv, pct, state, x, y, con=None):
+    c = cv.c; r = 13.5; col = THREAT[state]
+    hexbadge(cv, x, y, r, rim_of(con or E_CON['col']))
+    c.save(); hexpath(c, x, y, r - 1.8); c.clip()
+    top = y + (r - 1.8) - 2 * (r - 1.8) * min(pct, 100) / 100 + 1.2
+    if state == 'tanking':
+        blood_fill(c, x, y, r, top, 'colors')
+    else:
+        c.rectangle(x - r, top, 2 * r, 2 * r); c.set_source(lin(None, 0, top, 0, y + r, [(0, tuple(min(1, v * 1.25) for v in col)), (1, tuple(v * 0.45 for v in col))])); c.fill()
+        c.move_to(x - r, top); c.line_to(x + r, top); c.set_line_width(0.8); c.set_source_rgba(1, 1, 1, 0.55); c.stroke()
+    c.restore()
+    cv.label(x, y + 0.3, str(pct), 8.6 if pct < 100 else 7.8, (1, 1, 1))
+
+
+def con_strip(s):
+    """the target at each con color: ring, level hex, threat hex (100)"""
+    global X0, Y0
+    bg = Image.new('RGB', (330 * s, 90 * s), (22, 26, 22))
+    keep = X0, Y0; X0, Y0 = 0, 0
+    cv = Canvas(bg, s); c = cv.c
+    for i, (nm, col) in enumerate(CON.items()):
+        cx, cy, R = 34 + i * 64, 42, 24
+        c.arc(cx, cy, R - 3, 0, 2 * math.pi); c.set_source_rgb(0.08, 0.10, 0.14); c.fill()
+        c.arc(cx, cy, R, 0, 2 * math.pi); c.set_line_width(2.2); c.set_source_rgb(*col); c.stroke()
+        RINGS['_'] = (cx, cy, R, 30, col, True)
+        E_level(cv, '_', cx, cy + R, con=col)
+        E_threat(cv, 100, 'tanking', cx + R * 0.55, cy - R * 0.85, con=col)
+    out = cv.done(); X0, Y0 = keep
+    return out
+
+
 OPTIONS = {
     'A': ('Gem: navy face, fine gold bezel; threat as a gauge ring in the gem', A_level, A_threat, 'badge'),
     'B': ('Tab: level on a small tab; threat as an arc hugging the ring', B_level, B_threat, 'arc'),
@@ -236,6 +298,7 @@ OPTIONS = {
     'D': ('Hex crest: blue-rimmed hex; threat hex fills like the bars', D_level, D_threat, 'badge'),
     'D1': ('Hex, tanking red in the blood\'s own colors', D_level, Dblood_threat('colors'), 'badge'),
     'D2': ('Hex, tanking fill is the blood art itself', D_level, Dblood_threat('art'), 'badge'),
+    'E': ('Hex, blood red, target rims in the ring\'s color', E_level, E_threat, 'badge'),
 }
 STATES = [(42, 'low'), (80, 'rising'), (96, 'pulling'), (100, 'tanking')]
 
@@ -284,6 +347,12 @@ if __name__ == '__main__':
         f2 = ImageFont.truetype(FONT, 18)
         d.text((16, y - 18), 'actual size', font=f2, fill=(180, 180, 180))
         d.text((z.width - lg.width - 16, y - 18), 'threat: 42 / 80 / 96 / 100 (3x)', font=f2, fill=(180, 180, 180))
+        if key == 'E':
+            cs = con_strip(ZOOM)
+            ext = Image.new('RGB', (sheet.width, sheet.height + cs.height + 40), (14, 16, 20))
+            ext.paste(sheet, (0, 0)); ext.paste(cs, (16, sheet.height + 30))
+            ImageDraw.Draw(ext).text((16, sheet.height + 6), 'the target at each con color: gray / green / yellow / orange / red (3x)', font=f2, fill=(180, 180, 180))
+            sheet = ext
         sheet.save(os.path.join(OUT, 'badges_%s.png' % key))
     cur.crop((X0, Y0, X0 + W, Y0 + H)).resize((W * ZOOM, H * ZOOM), Image.LANCZOS).save(os.path.join(OUT, 'badges_now.png'))
     print('ok')
