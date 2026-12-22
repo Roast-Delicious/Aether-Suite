@@ -329,6 +329,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 22 ~07:30, Frames 1.27.1, Hub 1.61.3, Skins 1.29.12, Ledger 1.28.4, Pack 1.12.6)
 
+- Mockups sent Dec 22 ~08:10, awaiting picks: (1) the gray strip above
+  the character (user 07:54) = Blizzard's PaperDollFrame
+  .TopBackgroundStripHost (TopBackgroundStrip UI-Background-Rock +
+  TopBackgroundStripBottomEdge; Camelot PaperDollFrame.xml) -> A navy +
+  gold hairline (my pick), B gone, C navy fade (mock/charwin_strip.py).
+  (2) tab box offset: fix = constant 0 (my pick) vs +2 (mock/tab_box_offset.py).
 - RELEASED Dec 22 07:13 (user: "ship"): the cleanup (user 06:46 "code
   review, removal of old code, removal of unused artifacts ... Efficiency
   and efficacy are key"). Bars 1.18.1, Chat 1.1.6, Frames 1.27.1, Hub
