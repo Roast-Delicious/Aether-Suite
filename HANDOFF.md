@@ -359,9 +359,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   in rows 8-23; gen_liquid_bars.end_atlas, pixel-exact vs the old files),
   LQ.EndFrame sets texcoords (mirror = u flipped); file set only in
   SetKind. 64 old files -> art-archive/2026-12-22_AetherFrames-1.27.3.
-  Frames 1.27.4. Blood "sticks outside the bar" at the sealed end: asked
-  the user which part (A gray empty top corner, B bright tip at the
-  bottom; outputs/blood_end_question.png).
+  Frames 1.27.4. Blood "sticks outside the bar": it was the white sheen
+  line along the top reading as the bar's border, with the blood's red
+  glow above it. User 09:32: "That's fine. Leave it as is." No change.
 - RELEASED Dec 22 09:15 (user "yes"): Frames 1.27.3, Ledger 1.28.5,
   Pathfinder 1.21.9, installed and md5-verified. Full blood bar at rest:
   LQ.Cell(..., not L.mirror, true): player and pet = the "Full bar fixed"
