@@ -327,9 +327,27 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 ~04:10, Frames 1.26.1, Hub 1.61.1, Skins 1.29.10, Pack 1.12.6)
+## Where things stand (Dec 22 ~06:40, Frames 1.27.0, Hub 1.61.2, Skins 1.29.11, Pack 1.12.6)
 
-- QUEUED, awaiting go (Dec 22 05:11 user: "Yes, fix, please"): branch
+- RELEASED Dec 22 06:08 (user: "B it is. Go ahead with the full build"):
+  AetherFrames 1.27.0 + AetherSkins 1.29.11 + AetherHub 1.61.2 (main
+  055358e, zip dd63ed2). Installed, md5-checked (8 text CRLF, 5 new hex
+  tga, thr_fire.tga). Suite 160/160. Needs a full game restart (new art).
+  - Hex badges (option E of mock/badges_hires.py): level hex at 6
+    o'clock (gold numbers, navy face, rim BLUE or the target ring's color
+    via f.ringColor in the level update); target threat hex (gm.ring rim =
+    ring color, gm.fill cut from the bottom by THR.HexFill: gray/amber
+    tinted badge_hex_fill, or badge_hex_blood when red; gm.surface = lit
+    1-px edge). Halo only when the level is hidden. Art:
+    tools/gen_hex_badges.py. badge_coin retired (art-archive/), still on
+    the user's disk (harmless). COIN_FONT objects kept, unused.
+  - Aggro flames: thr_fire tips 1.22 -> 1.10 (gen_threat_ring.py).
+  - Skins: W.Skin only defers PROTECTED windows in combat (loot window
+    showed Blizzard's wooden frame on the first loot of a session).
+  - NOT YET SEEN IN GAME: the hex fill cut/edge, rim tints, flames.
+  - The remote branch fix/loot-skin-in-combat could not be deleted
+    (remote hung up); it's merged, delete it some time.
+- (SHIPPED in Skins 1.29.11, see above) branch
   fix/loot-skin-in-combat. AetherSkins W.Skin deferred EVERY window in
   combat; the first loot of a session opens as the kill ends combat, so
   Blizzard's wooden loot frame showed until PLAYER_REGEN_ENABLED (user's
