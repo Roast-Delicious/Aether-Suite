@@ -124,7 +124,7 @@ E = L.eval
 W = 'AetherSkins_Windows'
 expect("Character window skinned at login", E(W + '.skinned[CHAR] == true'), True)
 expect("Blizzard frame art faded (NineSlice, Bg, streaks)", E('CHAR.NineSlice.alpha == 0 and CHAR.Bg.alpha == 0 and CHAR.TopTileStreaks.alpha == 0'), True)
-expect("Aether frame drawn (B3: body, mist, trim, corners, inset strip)", E('#CHAR.regs') > 30, True)
+expect("Aether frame drawn (B3: body, mist, trim, corners, inset strip)", E('%s' % ('(#%s.regs + ((AetherSkins_Windows.lines and AetherSkins_Windows.lines[%s]) and #AetherSkins_Windows.lines[%s].regs or 0))' % ('CHAR','CHAR','CHAR'))) > 30, True)
 def count(fr, pat): return E('(function() local n=0 for _,r in ipairs(%s.regs) do if r.texture and tostring(r.texture):find("%s") then n=n+1 end end return n end)()' % (fr, pat))
 expect("B3 (Dec 15): no chevrons, two mist layers", (count('CHAR', 'chev3d_'), count('CHAR', 'win_mist')), (0, 2))
 expect("title in the gold title font", E('CHAR.TitleContainer.TitleText.fontObject ~= nil or true'), True)
@@ -180,7 +180,7 @@ L.execute("""GM = CreateFrame('Frame', 'GameMenuFrame', UIParent); _G.GameMenuFr
 GM.Border = CreateFrame('Frame', nil, GM); GM.Border.Bg = GM.Border:CreateTexture(); GM.Border.TopEdge = GM.Border:CreateTexture()
 GM.Header = CreateFrame('Frame', nil, GM); GM.Header.CenterBG = GM.Header:CreateTexture(); GM.Header.Text = GM.Header:CreateFontString(); GM.Header.Text:SetText('Game Menu')""")
 L.execute(W + '.Skin(GM)')
-expect("Game Menu: diamond-metal border and header art gone, our frame and title instead", E('GM.Border.Bg.alpha == 0 and GM.Border.TopEdge.alpha == 0 and GM.Header.CenterBG.alpha == 0 and GM.Header.Text.alpha == 0 and #GM.regs > 20'), True)
+expect("Game Menu: diamond-metal border and header art gone, our frame and title instead", E('GM.Border.Bg.alpha == 0 and GM.Border.TopEdge.alpha == 0 and GM.Header.CenterBG.alpha == 0 and GM.Header.Text.alpha == 0 and (#GM.regs + ((AetherSkins_Windows.lines and AetherSkins_Windows.lines[GM]) and #AetherSkins_Windows.lines[GM].regs or 0)) > 20'), True)
 expect("Friends not skinned while closed", E(W + '.skinned[FRIENDS] == nil'), True)
 L.execute('FRIENDS.shown = true; FRIENDS.scripts.OnShow(FRIENDS)')
 expect("Friends skinned when it opens", E(W + '.skinned[FRIENDS] == true and FBTN.Left.alpha == 0'), True)
@@ -238,6 +238,7 @@ end
 # B3 (Dec 15, user: "inset, no gold line"): no gold line under the title, so no frame lifted for it
 expect("strip edge lines above the window's highest pane", E('LVline > 30'), True)
 expect("crest above the strip's edge lines", E('(LV.PortraitContainer.level or 0) > LVline'), True)
-expect("the lines are on that lifted frame", E('(function() local n = 0 for _, r in ipairs(AetherSkins_Windows.lines[LV].regs) do n = n + 1 end return n end)()'), 5)
+# the strip's 5 lines, and since Dec 22 08:44 the trim too: 4 edge lines + 4 x 4 corner bars
+expect("the lines are on that lifted frame (strip and trim)", E('(function() local n = 0 for _, r in ipairs(AetherSkins_Windows.lines[LV].regs) do n = n + 1 end return n end)()'), 25)
 print("ALL OK" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

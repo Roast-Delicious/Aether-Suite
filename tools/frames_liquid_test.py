@@ -123,6 +123,13 @@ check(not E('%s.comboGems.holder.shown' % T), "a druid out of cat form: no gems"
 L.execute('UNITS.player.tok="ENERGY"; UNITS.player.pt=3; STEP(0.15)')
 check(E('%s.comboGems.holder.shown' % T), "a cat: gems")
 
+# the target's full blood bar is turned over too (Frames 1.27.2, user Dec 22
+# 08:41: the sealed end's blood hung from the top at its right end)
+L.execute('AetherFramesTarget.shown=true; for i=1,10 do CLOCK=CLOCK+0.1; EV.scripts.OnUpdate(EV,0.1) end')
+ptc, ttc = E('HB(%s).x1.tc' % P), E('HB(%s).x1.tc' % T)
+check(ptc is not None and ttc is not None and ptc[3] < ptc[4] and ttc[3] > ttc[4] and ttc[1] > ttc[2],
+      "target's full bar: mirrored and upside down; yours the right way up")
+
 # numbers and badges (option 3)
 src = open('../AetherFrames/AetherFrames.lua').read()
 check(src.count("SetFontObject(THR.BAR_FONT)") == 2 and "FiraSans-SemiBold.ttf" in src, "bar numbers use the crisp font (Fira SemiBold)")

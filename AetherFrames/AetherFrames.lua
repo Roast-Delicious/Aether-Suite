@@ -848,12 +848,15 @@ LQ.clock = 0
 local CLAMP = "CLAMPTOBLACKADDITIVE"
 function LQ.On() return db ~= nil and db.liquidBars ~= false end
 -- cell i of an atlas: 8 cells of 256 x 16 per row, H tall
-function LQ.Cell(t, i, H, mirror)
-    local key = i + H * 1000 + (mirror and 0.5 or 0)    -- the same cell as last frame: nothing to do
+-- flip: upside down as well (the target's full blood bar, so the vial's
+-- sealed end settles at the bottom: user Dec 22 08:41-08:44)
+function LQ.Cell(t, i, H, mirror, flip)
+    local key = i + H * 1000 + (mirror and 0.5 or 0) + (flip and 0.25 or 0)   -- the same cell as last frame: nothing to do
     if t.lqCell == key then return end
     t.lqCell = key
     local k, r = i % 8, math.floor(i / 8)
     local u0, u1, v0, v1 = k / 8, (k + 1) / 8, r * 16 / H, (r + 1) * 16 / H
+    if flip then v0, v1 = v1, v0 end
     if mirror then t:SetTexCoord(u1, u0, v0, v1) else t:SetTexCoord(u0, u1, v0, v1) end
 end
 function LQ.Make(f, bar, sb, fillTex, shape, h)
@@ -1011,7 +1014,7 @@ function LQ.Blood(L, now, dt)
     local fa = LQ.ART.full
     local fp = math.min(16, math.max(0, L.pos))
     local g0 = math.min(fa[2] - 2, math.floor(fp))
-    LQ.Cell(L.x1, g0, fa[4], L.mirror); LQ.Cell(L.x2, g0 + 1, fa[4], L.mirror)
+    LQ.Cell(L.x1, g0, fa[4], L.mirror, L.mirror); LQ.Cell(L.x2, g0 + 1, fa[4], L.mirror, L.mirror)
     L.x1:SetAlpha(L.fullA); L.x2:SetAlpha(L.fullA * math.max(0, math.min(1, fp - g0)))
     if not L.sprayLive then return end                         -- no drops in the air (most frames)
     local live = false

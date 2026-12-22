@@ -185,7 +185,7 @@ expect("role picked: gold ring", ring(), 0.69)
 # vendor, buttons, map
 expect("vendor: slot and plaque faded, navy tile", E('MI.slot.alpha == 0 and MI.plaque.alpha == 0 and #MI.regs > 3'), True)
 expect("vendor item: quickslot faded, blue icon frame", E('MIB.nt.alpha == 0 and #MIB.regs >= 8'), True)
-expect("maximize: red art faded, navy box", E('MAXB.a.alpha == 0 and #MAXB.regs > 5'), True)
+expect("maximize: red art faded, the gold symbol (no box since Dec 22)", E('MAXB.a.alpha == 0 and #MAXB.regs > 3'), True)
 L.execute('MAP.shown = true; AetherSkins_Windows.Watch(MAP); AetherSkins_Windows.Skin(MAP)')
 expect("world map recognized and skinned", E('AetherSkins_Windows.skinned[MAP] == true'), True)
 expect("world map: chrome (one level down) faded", E('MAP.BorderFrame.NineSlice.alpha'), 0)
@@ -519,9 +519,9 @@ expect("maximize: gold max symbol, hover art hidden", (E('tostring(CB.aetherB3.s
 expect("colors are numbers (Nov 30 16:04 lesson)", E('type(CB.aetherB3.box.vc[1])'), "number")
 expect("Blizzard buttons: 16 box moved 4 in and 1 down, the button itself never moved (Dec 15 09:26)", (E('CB.aetherB3.box.w'), E('CB.aetherB3.box.points[1][4]'), E('CB.aetherB3.box.points[1][5]'), E('#CB.points')), (16, -4, -1, 0))
 L.execute('CB.hooks.OnEnter()')
-expect("hover: bright gold, bright edge", (E('CB.aetherB3.hot.shown'), E('CB.aetherB3.sym.shown'), E('CB.aetherB3.rim[1].vc[4]')), (True, False, 1))
+expect("hover: bright gold over a soft glow", (E('CB.aetherB3.hot.shown'), E('CB.aetherB3.sym.shown'), E('CB.aetherB3.glow.shown')), (True, False, True))
 L.execute('CB.hooks.OnLeave()')
-expect("back to rest", (E('CB.aetherB3.hot.shown'), round(E('CB.aetherB3.rim[1].vc[4]'), 2)), (False, 0.59))
+expect("back to rest", (E('CB.aetherB3.hot.shown'), E('CB.aetherB3.glow.shown')), (False, False))
 # world map / quest log quest markers (Dec 1, user screenshot): the picked
 # (super-tracked) quest shows inverted colors, gold disc + navy ring and mark
 L.execute(r"""

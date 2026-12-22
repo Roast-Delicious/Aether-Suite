@@ -182,8 +182,9 @@ local function Frame(f, noStrip)
     local fill = Tex(f, "BACKGROUND", -8, WHITE, PANEL)
     fill:SetAllPoints(f)
     if AetherHub_AddMist then AetherHub_AddMist(f, -7) end
-    if AetherHub_B3Trim then AetherHub_B3Trim(f, { BLUE[1], BLUE[2], BLUE[3], 1 }) end
-    if not noStrip and AetherHub_B3Strip then
+    if noStrip or not AetherHub_B3Strip then
+        if AetherHub_B3Trim then AetherHub_B3Trim(f, { BLUE[1], BLUE[2], BLUE[3], 1 }) end
+    else
         -- the strip's edge lines sit on their own frame just above the
         -- window's own panes: Character's level bar starts at the title and
         -- covered the strip's bottom edge (user Dec 15 09:26). The crest
@@ -215,6 +216,9 @@ local function Frame(f, noStrip)
         end
         Lift()
         if f.HookScript then f:HookScript("OnShow", function() Lift(); if C_Timer then C_Timer.After(0.3, Lift) end end) end
+        -- the trim (edge line, gold corners) goes on the lifted frame too, so
+        -- panes that run to the window's edge can't cut it off (Dec 22 08:44)
+        if AetherHub_B3Trim then AetherHub_B3Trim(f, { BLUE[1], BLUE[2], BLUE[3], 1 }, ol) end
         AetherHub_B3Strip(f, TITLE_H, nil, ol)   -- right up to the border (Dec 15 09:43)
         W.lines = W.lines or setmetatable({}, { __mode = "k" }); W.lines[f] = ol
     end

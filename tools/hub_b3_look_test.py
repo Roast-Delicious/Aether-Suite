@@ -68,9 +68,10 @@ check(E('CL.aetherB3.kind') == "x" and "win_x_gold" in E('tostring(CL.aetherB3.s
 check(E('CL.aetherB3.box.w') == 14, "close: smaller box (14 in a 26 strip; Dec 15 09:26)")
 check(-17 + 7 <= -10, "close: its right side 10 units in from the window's edge, past the gold corner (10 px)")
 L.execute('CL.scripts.OnEnter()')
-check(E('CL.aetherB3.hot.shown') and not E('CL.aetherB3.sym.shown') and E('CL.aetherB3.rim[1].vc[4]') == 1, "close hover: bright gold, bright edge")
+check(E('CL.aetherB3.box.alpha') == 0 and E('CL.aetherB3.rim') is None, "close: the gold X alone, no box or edge (Dec 22 08:44)")
+check(E('CL.aetherB3.hot.shown') and not E('CL.aetherB3.sym.shown') and E('CL.aetherB3.glow.shown'), "close hover: bright gold over a soft glow")
 L.execute('CL.scripts.OnLeave(); CL.scripts.OnClick()')
-check(not E('CL.aetherB3.hot.shown') and E('WIN.shown') is False, "close: back to rest; click hides the window")
+check(not E('CL.aetherB3.hot.shown') and not E('CL.aetherB3.glow.shown') and E('WIN.shown') is False, "close: back to rest; click hides the window")
 L.execute('BARE = CreateFrame("Frame", nil, UIParent); AetherDecorateT(BARE, 0); CL2 = AetherHub_CloseButton(BARE)')
 check(E('CL2.points[1][1]') == "TOPRIGHT", "no title strip: close sits in the top right corner")
 

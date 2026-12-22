@@ -589,12 +589,17 @@ end
 -- The bars' trim on f: soft halo outside, blue line on the edge, fine inner
 -- line, gold corner brackets (thick with a fine echo inside). Faded.
 -- Returns the outer line's parts (SetBackdropBorderColor repaints them).
-function AetherHub_B3Trim(f, edge)
+-- lineOwner: the frame the edge line and gold corners go on (default f).
+-- Blizzard's windows pass the frame lifted above their own panes, so a pane
+-- running to the edge can't cut them off (user Dec 22 08:31, the character
+-- window); it covers f exactly. The halo and the inner line stay on f.
+function AetherHub_B3Trim(f, edge, lineOwner)
     local px, m = PixelOf(f)
     local P = px * m                       -- one bar "unit": m whole pixels
     edge = edge or { 0.3, 0.7, 1, 1 }
+    local o = lineOwner or f
     B3Outline(f, "BACKGROUND", -8, edge, B3.HALO * (edge[4] or 1), -3 * P, 3 * P)
-    local outline = B3Outline(f, "BORDER", 3, edge, B3.LINE * (edge[4] or 1), 0, P)
+    local outline = B3Outline(o, "BORDER", 3, edge, B3.LINE * (edge[4] or 1), 0, P)
     B3Outline(f, "BORDER", 0, { 0.3, 0.7, 1 }, B3.INNER, 3 * P, P)   -- under the title strip
     local corners = {}
     for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
@@ -602,9 +607,9 @@ function AetherHub_B3Trim(f, edge)
         local iy = corner:find("TOP") and -1 or 1
         local set = {}
         for _, spec in ipairs({ { 10, 2, 0, 1 }, { 2, 10, 0, 1 }, { 6, 1, 3, 0.9 }, { 1, 6, 3, 0.9 } }) do
-            local t = B3Tex(f, "OVERLAY", 6, nil, { 1, 0.69, 0 }, B3.GOLD * spec[4])
+            local t = B3Tex(o, "OVERLAY", 6, nil, { 1, 0.69, 0 }, B3.GOLD * spec[4])
             t:SetSize(spec[1] * P, spec[2] * P)
-            t:SetPoint(corner, f, corner, ix * spec[3] * P, iy * spec[3] * P)
+            t:SetPoint(corner, o, corner, ix * spec[3] * P, iy * spec[3] * P)
             set[#set + 1] = t
         end
         corners[corner] = set
@@ -660,48 +665,29 @@ function AetherHub_B3Button(b, kind, size, dx, dy)
     if not b or b.aetherB3 then return end
     kind = kind or "x"
     size = size or math.min(20, math.max(14, math.floor(math.min(b:GetWidth() or 20, b:GetHeight() or 20))))
-    local px = PixelOf(b)
+    -- The gold symbol alone, no box or edge (user Dec 22 08:41-08:44, mock/
+    -- winbtn_glyph_only.py; an inset navy box with a blue edge until then).
+    -- The box stays as an invisible anchor (it places the symbol); under the
+    -- mouse the symbol brightens over a soft gold glow.
     local box = B3Tex(b, "BACKGROUND", 1, nil, B3.NAVY, 1)
     box:SetSize(size, size); box:SetPoint("CENTER", b, "CENTER", dx or 0, dy or 0)
-    if box.SetGradient and CreateColor then
-        local D = B3.NAVY_D
-        pcall(box.SetGradient, box, "VERTICAL", CreateColor(B3.NAVY[1], B3.NAVY[2], B3.NAVY[3], 1), CreateColor(D[1], D[2], D[3], 1))
-    end
-    local function Edge(p1, p2, horiz, c, a, out)
-        local t = B3Tex(b, "BORDER", 1, nil, c, a)
-        local o = out and px or 0
-        if horiz then
-            local dy = p1:find("TOP") and o or -o
-            t:SetPoint(p1, box, p1, -o, dy); t:SetPoint(p2, box, p2, o, dy); t:SetHeight(px)
-        else
-            local dx = p1:find("LEFT") and -o or o
-            t:SetPoint(p1, box, p1, dx, o); t:SetPoint(p2, box, p2, dx, -o); t:SetWidth(px)
-        end
-        return t
-    end
-    local K, LT, BL = { 0, 0, 0 }, { 0.43, 0.63, 0.86 }, { 0.3, 0.65, 1 }
-    Edge("TOPLEFT", "TOPRIGHT", true, K, 0.82)              -- shadow top and left (pressed in)
-    Edge("TOPLEFT", "BOTTOMLEFT", false, K, 0.67)
-    Edge("BOTTOMLEFT", "BOTTOMRIGHT", true, LT, 0.47)       -- light bottom and right
-    Edge("TOPRIGHT", "BOTTOMRIGHT", false, LT, 0.35)
-    local rim = {}
-    for _, e in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
-                         { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
-        rim[#rim + 1] = Edge(e[1], e[2], e[3], BL, 0.59, true)   -- the faint blue edge
-    end
+    box:SetAlpha(0)
+    local glow = B3Tex(b, "BACKGROUND", 2, B3.MEDIA .. "portrait_glow", { 1, 0.69, 0 }, 0.35)
+    glow:SetSize(size * 1.5, size * 1.5); glow:SetPoint("CENTER", box, "CENTER", 0, 0)
+    if glow.SetBlendMode then glow:SetBlendMode("ADD") end
+    glow:Hide()
     local sym = B3Tex(b, "ARTWORK", 1, B3.MEDIA .. "win_" .. kind .. "_gold", { 1, 1, 1 }, 1)
     sym:SetSize(size * 0.8, size * 0.8); sym:SetPoint("CENTER", box, "CENTER", 0, 0)
     local hot = B3Tex(b, "ARTWORK", 2, B3.MEDIA .. "win_" .. kind .. "_gold_hot", { 1, 1, 1 }, 1)
     hot:SetAllPoints(sym); hot:Hide()
     local function Light(on)
-        hot:SetShown(on); sym:SetShown(not on)
-        for _, t in ipairs(rim) do t:SetVertexColor(BL[1], BL[2], BL[3], on and 1 or 0.59) end
+        hot:SetShown(on); sym:SetShown(not on); glow:SetShown(on)
     end
     if b.HookScript then
         b:HookScript("OnEnter", function() Light(true) end)
         b:HookScript("OnLeave", function() Light(false) end)
     end
-    b.aetherB3 = { box = box, sym = sym, hot = hot, rim = rim, Light = Light, kind = kind }
+    b.aetherB3 = { box = box, sym = sym, hot = hot, glow = glow, Light = Light, kind = kind }
     return box
 end
 

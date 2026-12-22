@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (08:15)
+Last updated: December 22, 2026 (08:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1544,9 +1544,11 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     points or learnable now, gray for locked.
   - Vendors: flat repair, guild repair and sell junk buttons. When there's
     nothing to repair or sell, their tooltips say so.
-  - Close, maximize and minimize are pressed-in navy boxes with the symbol
-    cut in in gold; it lights up under the mouse. Every window, Aether's
-    and Blizzard's, has the same close button.
+  - Close, maximize and minimize are just the gold symbol, no box; under
+    the mouse it lights up over a soft gold glow. Every window, Aether's
+    and Blizzard's, has the same close button. The window's blue edge
+    and gold corners stay on top of its own panes, so nothing cuts them
+    off.
   - Blizzard's own art is only faded out, never removed or moved, so every
     window works as usual. Windows get the look even when they open in
     combat (like the loot window as a kill ends the fight); only the

@@ -60,7 +60,7 @@ def check_open(step, w):
         if a not in (0, None):
             fail(step, "%s.%s visible again (alpha %r): Blizzard's look is back" % (w, k, a))
             return
-    if not E('%s.aetherTrim ~= nil or %s.regs and #%s.regs > 30' % (w, w, w)):
+    if not E('%s.aetherTrim ~= nil or %s.regs and (#%s.regs + ((AetherSkins_Windows.lines and AetherSkins_Windows.lines[%s]) and #AetherSkins_Windows.lines[%s].regs or 0)) > 30' % (w, w, w, w, w)):
         fail(step, "%s lost its Aether look" % w)
     n = E('#ERRS')
     if n:
