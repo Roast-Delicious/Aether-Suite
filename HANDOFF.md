@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 ~08:20, Frames 1.27.1, Hub 1.61.3, Skins 1.29.13, Ledger 1.28.4, Pack 1.12.6)
+## Where things stand (Dec 22 ~09:00, Frames 1.27.2, Hub 1.61.4, Skins 1.29.14, Ledger 1.28.4, Pack 1.12.6)
 
 - Mockups sent Dec 22 ~08:10, awaiting picks: (1) the gray strip above
   the character (user 07:54) = Blizzard's PaperDollFrame
@@ -350,7 +350,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   lifted "ol" frame Frame() already makes for the strip lines (create ol
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
-  Not built; awaiting the user's call.
+  SHIPPED below.
+- RELEASED Dec 22 08:44 (user "yes"): Skins 1.29.14, Hub 1.61.4, Frames
+  1.27.2 (main 00516f3-ish; zip right after). Installed, md5-checked (8
+  text files CRLF). Suite 160/160. NOT YET SEEN IN GAME: the trim on the
+  lifted frame (AetherHub_B3Trim(f, edge, lineOwner); Skins Frame() makes
+  "ol" first), glyph-only buttons (box alpha 0, portrait_glow ADD on
+  hover), target full bar flipped (LQ.Cell flip arg, x1/x2 only).
 - Mockups out (user 08:41): (1) window buttons gold symbol only, no box or
   edge; under the mouse the symbol brightens with a soft glow
   (mock/winbtn_glyph_only.py; AetherHub_B3Button, suite-wide). (2) the
