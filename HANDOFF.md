@@ -351,6 +351,27 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
+- READY on branch fix/blood-crest-end, awaiting go (13:55): an empty-
+  looking spot by the portrait on every frame's health bar at full health.
+  Cause: the blood textures were exactly the bar's length, so the art's far
+  end (a curved tube end) sat right by the crest; since 1.27.3's flip it
+  curves the other way and shows more. Fix: LQ.FAR = 1.10, the blood is 10%
+  longer than the bar, anchored at the value end, its far end under the
+  crest (cut by the bar's shape mask). Frames 1.27.6.
+- DECIDED 14:08-14:32 (mocks medal_set, target_water_ring, hp_gap_follows):
+  class medallions on the ring's OUTER side, 15% larger than B (about
+  today's size); glyph and rim in the frames' GOLD (1, 0.69, 0); the target
+  and target-of-target get the water ring (same geometry as yours); the
+  bars' outline in the water ring's highlight blue (72, 128, 179); the
+  health bar's outline/fill end on the circle with the same 3-unit gap as
+  the mana bar (the art's _edge ended straight at P0). NOT tucked under
+  the ring (user 14:32). Open: target ring shows your threat?; pet face
+  side. Build as Frames 1.28.0 / Hub 1.62.0 with the blood crest-end fix.
+- (superseded) DECIDED (13:51-13:55): medallions centred on the ring, 15% smaller
+  (mock/medal_on_ring.py, B), art option 2 (mock/medal_hires.py: gold metal
+  rim like the hex badges, navy face, embossed glyph; happiness faces with
+  a metal rim and soft shine). Next: mock all 9 class glyphs + 3 faces,
+  then build on go.
 - RELEASED Dec 22 10:08 (user "yep"): Frames 1.27.5, Hub 1.61.6,
   installed and md5-verified (64 mask files written back to the user's
   disk). 1.27.4 broke the power bars: the liq_ends atlas stepped by
