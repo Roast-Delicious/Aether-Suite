@@ -351,31 +351,39 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
-- READY on branch fix/blood-crest-end, awaiting go (13:55): an empty-
-  looking spot by the portrait on every frame's health bar at full health.
-  Cause: the blood textures were exactly the bar's length, so the art's far
-  end (a curved tube end) sat right by the crest; since 1.27.3's flip it
-  curves the other way and shows more. Fix: LQ.FAR = 1.10, the blood is 10%
-  longer than the bar, anchored at the value end, its far end under the
-  crest (cut by the bar's shape mask). Frames 1.27.6.
-<<<<<<< HEAD
-- DECIDED (13:51-13:55): medallions centred on the ring, 15% smaller
-=======
-- DECIDED 14:08-14:32 (mocks medal_set, target_water_ring, hp_gap_follows):
-  class medallions on the ring's OUTER side, 15% larger than B (about
-  today's size); glyph and rim in the frames' GOLD (1, 0.69, 0); the target
-  and target-of-target get the water ring (same geometry as yours); the
-  bars' outline in the water ring's highlight blue (72, 128, 179); the
-  health bar's outline/fill end on the circle with the same 3-unit gap as
-  the mana bar (the art's _edge ended straight at P0). NOT tucked under
-  the ring (user 14:32). Open: target ring shows your threat?; pet face
-  side. Build as Frames 1.28.0 / Hub 1.62.0 with the blood crest-end fix.
-- (superseded) DECIDED (13:51-13:55): medallions centred on the ring, 15% smaller
->>>>>>> fix/blood-crest-end
-  (mock/medal_on_ring.py, B), art option 2 (mock/medal_hires.py: gold metal
-  rim like the hex badges, navy face, embossed glyph; happiness faces with
-  a metal rim and soft shine). Next: mock all 9 class glyphs + 3 faces,
-  then build on go.
+- RELEASED Dec 22 15:00 (user "go" 14:50): Frames 1.28.0, Hub 1.62.0,
+  installed and md5-verified (needs a game restart: new art). Mocks:
+  medal_set, target_water_ring, hp_gap_follows (all mock/).
+  (1) Medallions: 128-px art from tools/gen_medal_art.py (26 files:
+  medal_shadow/rim/face, class_* x9 + medal_glyphshadow_* x9, face_disc,
+  face_gloss, face_happy/neutral/sad); glyph and rim tinted GOLD (1, 0.69,
+  0) at full brightness. Centred at THR.MEDAL_AT = 0.90 R (the ring's
+  middle; user's red line 14:47), level with the crest centre: class on
+  the FAR side (away from the bars), today's size (23 / 17 party); the
+  pet's happiness face on the BAR side, 0.85 of that. Old 64-px art
+  (badge_rim, medal_ring, old class_*/face_*) in
+  art-archive/2026-12-22_AetherFrames-1.27.5; gen_frame_art and
+  gen_accent_art no longer write them. Dead face-badge branch removed
+  (every frame's badge is the level hex).
+  (2) Water ring on EVERY crest (target, target-of-target too): face to
+  0.80 R; Threat(f) for the target = THR.TargetThreat() (your level and %
+  on it: water / amber / fire); target-of-target stays calm water. The
+  old thin colored ring (crestBlue) retired everywhere; a mob's level
+  color stays on its level and threat hex rims.
+  (3) Capsule outline (cap_*_edge) in THR.OUTLINE = (72, 128, 179), the
+  water ring's highlight blue (was BLUE). The faint bar outlines are
+  unchanged.
+  (4) The health bar's end: the art already follows the circle (bg/edge
+  at gapR, fill at gapR + 1) for both bars; it looked straight because
+  the bar sits level with the crest centre (curve ~0.3 units) and the
+  medallion covered it. Moving the medallion off reveals the same gap
+  as the mana bar. NOT tucked under the ring (user 14:32).
+  (5) Blood crest end: LQ.FAR = 1.10, the blood 10% longer than the bar,
+  its far end (a curved tube end) under the crest.
+  badge_rim.tga and medal_ring.tga are still on the user's disk, unused
+  (not asked to delete). 3a1caf6 had HANDOFF conflict markers and no
+  version bump (a merge conflict cut the release chain); fixed in 30fca8d
+  and here.
 - RELEASED Dec 22 10:08 (user "yep"): Frames 1.27.5, Hub 1.61.6,
   installed and md5-verified (64 mask files written back to the user's
   disk). 1.27.4 broke the power bars: the liq_ends atlas stepped by
