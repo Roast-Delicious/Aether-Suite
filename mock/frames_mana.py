@@ -19,6 +19,17 @@ LOOP = [SRC[i].astype(np.float32) * (i / FADE) + SRC[N - FADE + i].astype(np.flo
         for i in range(N - FADE)]
 NL = len(LOOP)
 BLUE = ((4, 14, 48), (35, 113, 205), (170, 210, 255))
+def _pnoise(hh, ww, cu, cv, seed):
+    g = np.random.default_rng(seed); n = g.standard_normal((hh, ww))
+    f = np.sqrt((np.fft.fftfreq(ww)[None, :] * ww / cu) ** 2 + (np.fft.fftfreq(hh)[:, None] * hh / cv) ** 2)
+    o = np.real(np.fft.ifft2(np.fft.fft2(n) * np.exp(-f ** 2))); return ((o - o.mean()) / o.std()).astype(np.float32)
+SMOKE = _pnoise(128, 512, 40, 10, 11)      # soft, curling smoke (periodic both ways)
+SMOKE2 = _pnoise(128, 512, 90, 22, 12)     # finer curls
+def _wrap(n, u, v):
+    hh, ww = n.shape; x = u % ww; y = v % hh
+    x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); fx = x - x0; fy = y - y0
+    x1 = (x0 + 1) % ww; y1 = (y0 + 1) % hh; x0 %= ww; y0 %= hh
+    return (n[y0, x0] * (1 - fx) + n[y0, x1] * fx) * (1 - fy) + (n[y1, x0] * (1 - fx) + n[y1, x1] * fx) * fy
 
 def recolor(img):
     L = np.clip(img.max(-1) / 255.0 * 1.15, 0, 1)
@@ -62,15 +73,33 @@ def bar(style, w, h, fill, fi, rev, fray=None):
                 v = gg.uniform(0, 1, h)
                 return np.where(gg.uniform(0, 1, h) < short, v * 0.25, v) * lmax
             return (at(k0) * (1 - fr) + at(k0 + 1) * fr)[rows]
-        if fray == 'fibers':                       # long thin strands, every row its own length
+        if fray in ('smoke', 'dark', 'darksmoke'):
+            front = fill * w
+            d = x - front
+            if fray == 'dark':                     # strands that sink into darkness
+                L = lengths(4, 16.0, 0.25, 0.6)
+                a = np.clip((L[:, None] - (d + 4)) / 1.5, 0, 1)
+                fade = np.clip(1 - (d + 4) / L[:, None], 0, 1) ** 1.6
+            else:                                  # smoke curling off the end, drifting right and up
+                SL = 16.0 if fray == 'smoke' else 20.0
+                u = (x - t * 9.0) * 6.0; vv = (y + t * 5.0) * 6.0
+                n = _wrap(SMOKE, u, vv) * 0.75 + _wrap(SMOKE2, u * 1.7 + 200, vv * 1.7) * 0.4
+                reach = np.clip(1 - d / SL, 0, 1)
+                dens = np.clip((n * 0.9 + 2.0 * reach - 0.55) / 0.7, 0, 1) * reach ** 0.6
+                a = np.where(d < -2, 1.0, np.where(d < 0, np.maximum(dens, np.clip(-d / 2, 0, 1)), dens))
+                fade = np.where(d < 0, 1.0, (reach ** (2.2 if fray == 'darksmoke' else 0.8)))
+            fray_fade = fade[..., None]
+        elif fray == 'fibers':                       # long thin strands, every row its own length
             L = lengths(3, 12.0, 0.35, 0.35); soft = 0.8
         elif fray == 'wisps':                      # longer, softer, slower
             L = lengths(5, 18.0, 0.30, 0.7); soft = 3.0
         else:                                      # torn: short, ragged, no strands
             L = lengths(9, 4.0, 0.0, 1.2); soft = 0.4
-        front = fill * w - 0.3 * L.max()
-        d = x - front
-        a = np.clip((L[:, None] - d) / soft, 0, 1)
+        if fray not in ('smoke', 'dark', 'darksmoke'):
+            front = fill * w - 0.3 * L.max()
+            d = x - front
+            a = np.clip((L[:, None] - d) / soft, 0, 1)
+            fray_fade = None
         inside = (a * (fill > 0))[..., None]
         loose = np.clip(d / 2.0, 0, 1)[..., None]           # how far into the frayed part: glows there
     shade = (1.18 - 0.40 * y / h)[..., None]                     # lit from above, like the bevel
@@ -80,6 +109,12 @@ def bar(style, w, h, fill, fi, rev, fray=None):
     if fray is None:
         tip = np.clip(1 - np.abs(x - fill * w) / 0.7, 0, 1)[..., None] * (fill > 0)   # a bright leading edge
         out = out + tip * 90
+    elif fray_fade is not None:                    # into darkness: the colour sinks as it goes
+        smoke_col = np.array([95, 145, 225], np.float32)
+        body = np.clip(img * shade + edge, 0, 255)
+        loosev = np.clip(d / 3.0, 0, 1)[..., None]
+        mixc = body * (1 - loosev) + smoke_col * loosev if fray != 'dark' else body
+        out = empty * (1 - inside) + mixc * fray_fade * inside + empty * (1 - fray_fade) * inside
     else:                                          # the loose energy glows as it comes apart
         glow = np.array([120, 185, 255], np.float32)
         gk = {'fibers': 0.75, 'wisps': 0.6, 'torn': 0.35}[fray]
@@ -93,7 +128,7 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:h, 0:w]
     meds = [np.hypot(xx + BOX[0] + .5 - bx, yy + BOX[1] + .5 - by) < br for bx, by, br in ((892.5, 1083.5, 13.5), (931.5, 1196.5, 10.5))]
     src = full[BOX[1]:BOX[3], BOX[0]:BOX[2]]
-    VAR = [('Frayed fibers (thin strands)', 'B', 'fibers'), ('Frayed wisps (soft, drifting)', 'B', 'wisps'), ('Torn edge (ragged, no strands)', 'B', 'torn')]
+    VAR = [('Smoky wisps (curling off, drifting)', 'B', 'smoke'), ('Strands sinking into darkness', 'B', 'dark'), ('Smoke that fades into darkness', 'B', 'darksmoke')]
     F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
     ZC = (40, 40, 340, 130); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
     ZW, ZH = zw + 20, 3 * (zh + 34) + 10
@@ -101,7 +136,7 @@ if __name__ == '__main__':
     enc = lambda path, W, H: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
         '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
-    E1 = enc('/home/claude/mana/mana_fray_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/mana/mana_fray_actual.mp4', RW, RH)
+    E1 = enc('/home/claude/mana/mana_smoke_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/mana/mana_smoke_actual.mp4', RW, RH)
     l1 = Image.new('RGB', (ZW, ZH), (20, 20, 24)); d1 = ImageDraw.Draw(l1)
     l2 = Image.new('RGB', (RW, RH), (20, 20, 24)); d2 = ImageDraw.Draw(l2)
     for j, (lab, _s, _f) in enumerate(VAR):
