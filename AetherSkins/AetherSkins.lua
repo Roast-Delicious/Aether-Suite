@@ -148,7 +148,7 @@ AetherSkins_Pill = Pill
 -- ------------------------------------------
 -- The minimap
 -- ------------------------------------------
-local ring, sunButton, state, topBar, zoneText, found = nil, nil, {}, nil, nil, {}
+local ring, sunButton, state, zoneText, found = nil, nil, {}, nil, {}
 local PlaceTracking      -- defined with the top bar below; Layout calls it
 
 local function Radius() return (Minimap:GetWidth() or 140) / 2 end
@@ -259,8 +259,6 @@ end
 local HEAT = SUN_LIGHT
 local HOT = SUN_LIGHT
 local COLD = { 0.84, 0.91, 1 }
-local NIGHT_SKY = { 0.012, 0.025, 0.055 }   -- deep: on dark ground it must not lighten (Dec 3)
-local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- Dec 18 (user 02:23-06:03, mocks mock/minimap_corona*.py, mock/minimap_sun_colors.py):
 -- the corona is wider and see-through, half a steady glow and half rays
 -- streaming out of the ring: three layers, each growing outward (scaled
@@ -693,11 +691,16 @@ local function HideFrom(name, n)
     for i = n + 1, #(pool[name] or {}) do pool[name][i]:Hide() end
 end
 local function Place(t, x, y, w, h, rot, a, c)
-    -- x, y: mockup pixels from the map's center, y downward
-    t:ClearAllPoints(); t:SetPoint("CENTER", Minimap, "CENTER", x, -y)
+    -- x, y: mockup pixels from the map's center, y downward. A particle only
+    -- ever has its CENTER point, so SetPoint replaces it (no ClearAllPoints),
+    -- and its color and turn change rarely: set only when they do (Dec 22
+    -- cleanup: up to ~1,200 calls a frame in a downpour, now ~700)
+    t:SetPoint("CENTER", Minimap, "CENTER", x, -y)
     t:SetSize(math.max(0.5, w), math.max(0.5, h))
-    if t.SetRotation then t:SetRotation(rot or 0) end
-    t:SetVertexColor(c[1], c[2], c[3], 1); t:SetAlpha(math.max(0, math.min(1, a))); t:Show()
+    rot = rot or 0
+    if t.SetRotation and t.fxRot ~= rot then t.fxRot = rot; t:SetRotation(rot) end
+    if t.fxC ~= c then t.fxC = c; t:SetVertexColor(c[1], c[2], c[3], 1) end
+    t:SetAlpha(math.max(0, math.min(1, a))); t:Show()
 end
 -- a water drop: its dark body and rim, then its glint (added); sz = radius
 local DROP_PX = 64 / 26
@@ -734,14 +737,17 @@ local function RainLayers(on, now, wm, R)
         t:SetTexCoord(u, u + span, v, v + span); t:SetAlpha(0.4 * wm)
     end
 end
+local fxUsed = {}                -- how many of each kind were placed this frame (reused)
 local function FxUpdate()
     local R = (Minimap:GetWidth() or 140) / 2
     local K = R / FX_R
     local RO = 1.039 * FX_R
     local now = GetTime()
     local tt = now / 2.16
-    local n = function(m) return math.floor(m * (0.25 + 0.75 * (fxStr or 1)) + 0.5) end
-    local used = { drop = 0, bead = 0, rbead = 0, drip = 0, snow = 0, sand = 0 }
+    local k = 0.25 + 0.75 * (fxStr or 1)
+    local function n(m) return math.floor(m * k + 0.5) end
+    local used = fxUsed
+    used.drop, used.bead, used.rbead, used.drip, used.snow, used.sand = 0, 0, 0, 0, 0, 0
     local col = FX_C[fxKind]
     local wm = math.min(1, 0.35 + 0.65 * (fxStr or 1))
     RainLayers(fxKind == "rain", now, wm, R)

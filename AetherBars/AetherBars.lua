@@ -2123,7 +2123,7 @@ local function DoAlign(arg)
     local units = AlignUnits(uiScale)
     local main = groups[1]
     local a, b2 = main and main[1], main and main[2]
-    local buttonSize, innerGap = 36, 2
+    local buttonSize = 36
     if a and a:GetHeight() then
         local e = a:GetEffectiveScale() / uiScale
         buttonSize = a:GetHeight() * e

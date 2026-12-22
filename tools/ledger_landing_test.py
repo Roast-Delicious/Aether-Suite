@@ -17,6 +17,7 @@ RunYards = function(a, am, b, bm)
     return Dist(a, b)
 end
 LANDING = Landing; LANDLEG = LandLeg; FLIGHTTIME = FlightTime
+FLIGHTSTARTED = FlightStarted; FLIGHTENDED = FlightEnded
 ''')
 ok = True
 def expect(label, got, want):
@@ -61,5 +62,14 @@ expect("an untaken flight is an estimate: straight line x1.4 plus take-off", (ro
 L.execute('AetherLedgerDB = { flightTimes = { ["Dungar>Thor"] = 170 } }')
 expect("a flight you've taken uses its timed seconds", tuple(L.eval('FLIGHTTIME(SW, SH)')), (170, True))
 expect("...in that direction only", L.eval('select(2, FLIGHTTIME(SH, SW))'), False)
+
+# Timing a flight (Ledger 1.28.4, cleanup Dec 22: "fs, d = here and
+# Nearest(...)" kept only the first value, so no flight was ever timed)
+L.execute('''AetherLedgerDB = nil; NOW = 1000; GetTime = function() return NOW end
+KnownFlights = function() return { SW, SH, DS } end
+HERE = { inst = 0, x = 3010, y = 5 }; PlayerWorld = function() return HERE end
+FLIGHTSTARTED(); NOW = 1180; HERE = { inst = 0, x = 5, y = 395 }; FLIGHTENDED()''')
+expect("a flight you take is timed and remembered (Dungar>Thor)", L.eval('AetherLedgerDB and AetherLedgerDB.flightTimes and AetherLedgerDB.flightTimes["Dungar>Thor"]'), 190)
+expect("...and used from then on", tuple(L.eval('FLIGHTTIME(SW, SH)')), (190, True))
 
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

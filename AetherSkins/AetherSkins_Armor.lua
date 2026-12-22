@@ -29,9 +29,7 @@
 local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\armor\\"
 local DATA = AetherSkins_ArmorData
 local GOLD = { 1, 0.69, 0 }
-local GOLD_HOT = { 1, 0.86, 0.45 }
 local RED = { 0.86, 0.06, 0.08 }
-local RED_HOT = { 1, 0.16, 0.1 }
 local FIG_H = 1.05          -- the body's height, in minimap radii (Dec 3 03:08: size B of out_armor_sizes.png)
 local RING_OUT = 1.03       -- the ring's outer edge, in minimap radii
 local GAP = 8               -- screen px between the figure and the pills

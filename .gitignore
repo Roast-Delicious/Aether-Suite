@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 *.zip
 !AetherAddons.zip
+
+# mockup renders: regenerate them from mock/*.py (old ones stay in git history)
+mock/out_*

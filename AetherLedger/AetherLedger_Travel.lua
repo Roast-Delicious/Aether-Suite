@@ -263,7 +263,10 @@ end
 local takeoff
 local function FlightStarted()
     local here = PlayerWorld()
-    local fs, d = here and Nearest(KnownFlights(), here)
+    -- (not "here and Nearest(...)": "and" keeps only the first value, so the
+    -- distance was always nil and no flight was ever timed before 1.28.4)
+    local fs, d
+    if here then fs, d = Nearest(KnownFlights(), here) end
     takeoff = (fs and d and d <= 80) and { fs = fs, t = GetTime() } or nil
 end
 local function FlightEnded()
@@ -271,7 +274,8 @@ local function FlightEnded()
     takeoff = nil
     if not start then return end
     local here = PlayerWorld()
-    local ft, d = here and Nearest(KnownFlights(), here)
+    local ft, d
+    if here then ft, d = Nearest(KnownFlights(), here) end
     local secs = GetTime() - start.t
     if not (ft and d and d <= 80 and ft.name ~= start.fs.name and secs > 10 and secs < 1800) then return end
     AetherLedgerDB = AetherLedgerDB or {}

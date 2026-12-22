@@ -13,3 +13,6 @@ art last shipped in.
 | 2026-12-22_Frames-1.26.0 | liq_air.tga | Air pockets over the blood; dropped in 1.26.1 |
 | 2026-12-22_Frames-1.26.1 | thr_fire.tga | The aggro flame ring with tips 22% past the rim; 1.27.0 trims them to 10% |
 | 2026-12-22_Frames-1.26.1 | badge_coin.tga | The gold coin level badge; replaced by the hex badges in 1.27.0 |
+| 2026-12-22_cleanup | chev58_left_dark.tga, chev58_left_gold3d.tga | AetherItemID's tooltip chevrons; never drawn since its stat lines went gold (Nov 27) |
+| 2026-12-22_cleanup | aether_logo.tga | The first Aether logo; the wisp replaced it (Dec 8) |
+| 2026-12-22_cleanup | mm_ring_outside.tga | A minimap ring layer nothing loaded after the Dec 18 corona |

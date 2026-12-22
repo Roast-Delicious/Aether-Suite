@@ -849,6 +849,9 @@ local CLAMP = "CLAMPTOBLACKADDITIVE"
 function LQ.On() return db ~= nil and db.liquidBars ~= false end
 -- cell i of an atlas: 8 cells of 256 x 16 per row, H tall
 function LQ.Cell(t, i, H, mirror)
+    local key = i + H * 1000 + (mirror and 0.5 or 0)    -- the same cell as last frame: nothing to do
+    if t.lqCell == key then return end
+    t.lqCell = key
     local k, r = i % 8, math.floor(i / 8)
     local u0, u1, v0, v1 = k / 8, (k + 1) / 8, r * 16 / H, (r + 1) * 16 / H
     if mirror then t:SetTexCoord(u1, u0, v0, v1) else t:SetTexCoord(u0, u1, v0, v1) end
@@ -903,6 +906,7 @@ function LQ.SetKind(bar, kind)
     L.kind = kind
     local art = LQ.ART[kind]
     L.a:SetTexture(ART .. art[1]); L.b:SetTexture(ART .. art[1])
+    L.a.lqCell, L.b.lqCell, L.x1.lqCell, L.x2.lqCell = nil, nil, nil, nil   -- a new atlas: set the cells again
     if kind == "energy" then L.x1:SetTexture(ART .. "liq_bolts")
     elseif kind == "blood" then L.x1:SetTexture(ART .. "liq_blood_full"); L.x2:SetTexture(ART .. "liq_blood_full") end
     L.endIdx = nil
@@ -956,6 +960,7 @@ function LQ.Kick(L, crit)
     if L.mode ~= "out" then L.mode = "out"; L.pos = math.max(L.pos or 0, LQ.CALM) end
     L.out = crit and 1.8 or 1.4
     L.spray = {}
+    L.sprayLive = true
     for i = 1, #L.drops do                                     -- a few drops fly off the value end
         L.spray[i] = { ts = math.random() * 0.06, x0 = -(0.5 + math.random() * 2), y0 = (math.random() - 0.5) * L.h * 0.5,
             vx = 40 + math.random() * 110, vy = -(6 + math.random() * 20), r = (2.2 + math.random() * 1.2) * L.h / 14 }
@@ -1008,9 +1013,12 @@ function LQ.Blood(L, now, dt)
     local g0 = math.min(fa[2] - 2, math.floor(fp))
     LQ.Cell(L.x1, g0, fa[4], L.mirror); LQ.Cell(L.x2, g0 + 1, fa[4], L.mirror)
     L.x1:SetAlpha(L.fullA); L.x2:SetAlpha(L.fullA * math.max(0, math.min(1, fp - g0)))
+    if not L.sprayLive then return end                         -- no drops in the air (most frames)
+    local live = false
     for i, d in ipairs(L.drops) do
         local p = L.spray and L.spray[i]
         local tt = p and (now - L.hitAt - p.ts) or -1
+        if p and tt < 0.75 then live = true end
         if p and tt >= 0 and tt < 0.75 then
             local al = 1 - tt / 0.75
             local x, y = p.x0 + p.vx * tt, p.y0 + p.vy * tt + 55 * tt * tt
@@ -1022,6 +1030,7 @@ function LQ.Blood(L, now, dt)
             d:Hide()
         end
     end
+    L.sprayLive = live
 end
 function LQ.Ball(L, now)
     local dg = L.ballAt and (now - L.ballAt) or 9
@@ -2070,25 +2079,34 @@ function THR.Flip(pair, period, clock)
     local f0 = math.floor(pos); local fr = pos - f0
     local f1 = (f0 + 1) % 16
     local a, b = pair[1], pair[2]
-    a:SetTexCoord((f0 % 4) / 4, (f0 % 4 + 1) / 4, math.floor(f0 / 4) / 4, (math.floor(f0 / 4) + 1) / 4)
-    b:SetTexCoord((f1 % 4) / 4, (f1 % 4 + 1) / 4, math.floor(f1 / 4) / 4, (math.floor(f1 / 4) + 1) / 4)
+    if pair.cell ~= f0 then                       -- the cells change about 10 times a second, not every frame
+        pair.cell = f0
+        a:SetTexCoord((f0 % 4) / 4, (f0 % 4 + 1) / 4, math.floor(f0 / 4) / 4, (math.floor(f0 / 4) + 1) / 4)
+        b:SetTexCoord((f1 % 4) / 4, (f1 % 4 + 1) / 4, math.floor(f1 / 4) / 4, (math.floor(f1 / 4) + 1) / 4)
+    end
     return fr
 end
 AetherFrames_Flip = THR.Flip     -- for tests
 function THR.SetPair(pair, w, fr)
+    if w == 0 and pair.w == 0 then return end     -- off and already off
+    pair.w = w
     pair[1]:SetAlpha(w); pair[2]:SetAlpha(w * fr)
 end
 -- Paint the ring for a plain state: water underneath, amber and fire over it.
 function THR.PaintRing(f, L)
     local t = f.tring
     local frW = THR.Flip(t.water, THR.WATER_LOOP, THR.Clock())
-    local frA = THR.Flip(t.amber, THR.AMBER_LOOP, THR.Clock())
-    local frF = THR.Flip(t.fire, THR.FIRE_LOOP, THR.Clock())
+    local frA = (L.amber > 0 or t.amber.w ~= 0) and THR.Flip(t.amber, THR.AMBER_LOOP, THR.Clock()) or 0   -- an unlit layer needs no flipping
+    local fireW = math.min(1, L.red + 0.3 * (L.white or 0))
+    local frF = (fireW > 0 or t.fire.w ~= 0) and THR.Flip(t.fire, THR.FIRE_LOOP, THR.Clock()) or 0
     THR.SetPair(t.water, 1, frW)
     THR.SetPair(t.amber, L.amber, frA)
     local w = L.white or 0                     -- just pulled: the fire flares white-hot
-    for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1 - 0.1 * w, 1 - 0.15 * w, 1) end
-    THR.SetPair(t.fire, math.min(1, L.red + 0.3 * w), frF)
+    if t.fire.white ~= w then
+        t.fire.white = w
+        for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1 - 0.1 * w, 1 - 0.15 * w, 1) end
+    end
+    THR.SetPair(t.fire, fireW, frF)
     local c = L.haloColor
     f.threatHalo:SetVertexColor(c[1], c[2], c[3], 1)
     f.threatHalo:SetAlpha(L.halo)
@@ -2138,6 +2156,7 @@ local function UpdateThreat(dt)
                 THR.SetHidden(t.amber[1], f.threatLevel, "amberA", amb); THR.SetHidden(t.amber[2], f.threatLevel, "amberB", Scaled(amb, frA))
                 THR.SetHidden(t.fire[1], f.threatLevel, "fireA", red); THR.SetHidden(t.fire[2], f.threatLevel, "fireB", Scaled(red, frF))
                 for _, x in ipairs(t.fire) do x:SetVertexColor(1, 1, 1, 1) end
+                t.fire.white = 0; t.amber.w = nil; t.fire.w = nil     -- set directly here: PaintRing's skips must not trust them
                 f.threatHalo:SetAlpha(0)
             else
                 THR.PaintRing(f, THR.Look(state, glowClock, f.pulledAt and (now - f.pulledAt), f.lostAt and (now - f.lostAt)))
@@ -2359,7 +2378,7 @@ local CENTER_GAP  = 61    -- between your capsule and the target's (frame units)
 local CENTER_DROP = 120   -- from the top of your frame to the top of your pet's
 local function CenterFrames()
     if InCombatLockdown() then return false, "Frames can't be moved in combat." end
-    local p, tgt, pet, tot = frames.player, frames.target, frames.pet, frames.targettarget
+    local p, pet, tot = frames.player, frames.pet, frames.targettarget
     if not p then return false, "Frames aren't on." end
     PlaceFrames()                                -- so the scale is current
     local Snap, screenW = PixelGrid()
@@ -4168,7 +4187,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
             .. ", " .. (tf:IsShown() and "showing" or "hidden")) or "not found"))
         if GetTotemInfo then
             for slot = 1, (MAX_TOTEMS or 4) do
-                local ok, have, name, start, dur = pcall(GetTotemInfo, slot)
+                local ok, have, name, _, dur = pcall(GetTotemInfo, slot)
                 if ok then print("    slot " .. slot .. ": " .. Show(have) .. "  " .. Show(name) .. "  " .. Show(dur)) end
             end
         end
