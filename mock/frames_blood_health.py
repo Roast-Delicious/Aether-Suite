@@ -32,7 +32,7 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     lo, mid, hi = (np.array(c, np.float32) for c in LOOKS[look])
     d = y - surf
     # the liquid flows: everything inside drifts along the tube and rocks with the slosh
-    fx = x * 1.4 - t * 2.5 + s * 8.0          # slowed by half (user 19:04); fy = y * 5.0
+    fx = x * 1.4 - t * 2.5 + s * 8.0; fy = y * 5.0          # flow slowed by half (user 19:04)
     warp = FM._wrap(N1, fx, fy) * 1.2 + FM._wrap(N2, fx * 0.7 + 90, fy * 0.8 + t * 1.5) * 0.6
     # marbling: thin bright flow lines curling through the body
     m = np.sin((y / h * 1.7 + warp * 0.45) * np.pi * 2)
