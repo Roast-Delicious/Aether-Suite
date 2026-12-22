@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 ~07:30, Frames 1.27.1, Hub 1.61.3, Skins 1.29.12, Ledger 1.28.4, Pack 1.12.6)
+## Where things stand (Dec 22 ~08:20, Frames 1.27.1, Hub 1.61.3, Skins 1.29.13, Ledger 1.28.4, Pack 1.12.6)
 
 - Mockups sent Dec 22 ~08:10, awaiting picks: (1) the gray strip above
   the character (user 07:54) = Blizzard's PaperDollFrame
@@ -337,7 +337,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (2) tab box offset: fix = constant 0 (my pick) vs +2 (mock/tab_box_offset.py).
   User 08:04 PICKED: strip B (gone: fade TopBackgroundStrip and its bottom
   edge, the dark scene runs up to the title), tabs "always zero" (drop the
-  broken measurement, dy = 0). Design picks only: NOT a go to build.
+  broken measurement, dy = 0). 08:06 "yes" -> RELEASED AetherSkins
+  1.29.13 (main bcf8b37, zip c96f3a5), installed, md5-checked; suite
+  160/160. Strip: P3.NoRockStrip (Pass3, run from FaceCrest) fades
+  TopBackgroundStrip + its bottom edge; NOT YET SEEN IN GAME (what shows
+  behind the strip is the window body, expected near-black).
 - RELEASED Dec 22 07:13 (user: "ship"): the cleanup (user 06:46 "code
   review, removal of old code, removal of unused artifacts ... Efficiency
   and efficacy are key"). Bars 1.18.1, Chat 1.1.6, Frames 1.27.1, Hub
