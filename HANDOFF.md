@@ -335,6 +335,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   TopBackgroundStripBottomEdge; Camelot PaperDollFrame.xml) -> A navy +
   gold hairline (my pick), B gone, C navy fade (mock/charwin_strip.py).
   (2) tab box offset: fix = constant 0 (my pick) vs +2 (mock/tab_box_offset.py).
+  User 08:04 PICKED: strip B (gone: fade TopBackgroundStrip and its bottom
+  edge, the dark scene runs up to the title), tabs "always zero" (drop the
+  broken measurement, dy = 0). Design picks only: NOT a go to build.
 - RELEASED Dec 22 07:13 (user: "ship"): the cleanup (user 06:46 "code
   review, removal of old code, removal of unused artifacts ... Efficiency
   and efficacy are key"). Bars 1.18.1, Chat 1.1.6, Frames 1.27.1, Hub
