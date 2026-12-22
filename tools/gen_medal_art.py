@@ -129,15 +129,19 @@ def make():
     out = {}
     out['medal_shadow'] = keep(np.ones(3), blur(disc(0.99), 6, 0, 6) * 0.85)
     rim_a = np.clip(disc(RIM_OUT) - disc(RIM_IN) * 0 , 0, 1)
-    k = ramp() * (1 + 0.35 * np.clip(1 - (D - RIM_IN) / (RIM_OUT - RIM_IN) * 2, -1, 1) * -yy)
-    out['medal_rim'] = keep(np.clip(k, 0, 1.6)[..., None] / 1.6 * np.ones(3), rim_a)
+    # the frames' gold at the top, darkening toward the bottom, a bevel
+    k = ramp(1.0, 0.62) * (1 + 0.18 * np.clip(1 - (D - RIM_IN) / (RIM_OUT - RIM_IN) * 2, -1, 1) * -yy)
+    out['medal_rim'] = keep(np.clip(k, 0, 1.0)[..., None] * np.ones(3), rim_a)
     navy = np.array([0.05, 0.08, 0.16]) * ramp(1.25, 0.75)[..., None]
     out['medal_face'] = keep(navy, disc(RIM_IN))
     for name, draw in GLYPHS.items():
         g = glyph_alpha(draw)
-        hi = blur(g, 3, 0, 6)                                  # the glyph moved down: its top edge lit
-        shade = np.clip(0.80 + 0.40 * (g - hi), 0, 1.2) * ramp(1.10, 0.80)
-        out['class_' + name] = keep(np.clip(shade, 0, 1.2)[..., None] / 1.2 * np.ones(3), g)
+        # full brightness, so the game's tint gives exactly the frames' gold
+        # (the ring's line, the name's underline; Dec 22 14:08); only the
+        # lower edge is shaded, for the engraved look
+        lo = blur(g, 3, 0, -6)                                 # the glyph moved up: its lower edge in shade
+        shade = np.clip(1.0 - 0.30 * np.clip(g - lo, 0, 1), 0.70, 1.0)
+        out['class_' + name] = keep(shade[..., None] * np.ones(3), g)
         out['medal_glyphshadow_' + name] = keep(np.ones(3), blur(g, 4, 4, 8) * disc(RIM_IN) * 0.75)
     fd = ramp(1.20, 0.62)
     out['face_disc'] = keep(np.clip(fd, 0, 1.2)[..., None] / 1.2 * np.ones(3), disc(RIM_IN))
