@@ -380,8 +380,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   as the mana bar. NOT tucked under the ring (user 14:32).
   (5) Blood crest end: LQ.FAR = 1.10, the blood 10% longer than the bar,
   its far end (a curved tube end) under the crest.
-  badge_rim.tga and medal_ring.tga are still on the user's disk, unused
-  (not asked to delete). 3a1caf6 had HANDOFF conflict markers and no
+  STANDING RULE (user 15:13 "Yep, always keep things clean"): once art or
+  files are archived and nothing uses them, delete them from the user's
+  disk too (still archive in the repo first). Done 15:15: badge_rim,
+  medal_ring, badge_coin, liq_air, aether_logo, chev58_left_dark,
+  chev58_left_gold3d, mm_ring_outside deleted from AetherHub/Media. The
+  user's AddOns/Aether* now match the release zip file for file, except
+  AetherPathfinder/Updater/update-log.txt (the updater's own log; kept). 3a1caf6 had HANDOFF conflict markers and no
   version bump (a merge conflict cut the release chain); fixed in 30fca8d
   and here.
 - RELEASED Dec 22 10:08 (user "yep"): Frames 1.27.5, Hub 1.61.6,
