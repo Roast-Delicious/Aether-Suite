@@ -360,8 +360,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   moves the attachment (Remove/AddMaskTexture on the 7 masked textures).
   liq_ends.tga archived (art-archive/2026-12-22_AetherFrames-1.27.4) and
   deleted from the user's disk with their OK (12:46 "kill it"). Needs a game
-  restart. Waiting on the user's report that the bars are back and the
-  blink is gone.
+  restart. CONFIRMED in game (user 13:31 clip, 1055 frames checked): all
+  bars visible, no one-frame blinks on health, mana, pet health or focus.
 - RELEASED Dec 22 09:50 (user "C, please. Go ahead"): Frames 1.27.4,
   Hub 1.61.5, installed and md5-verified. (1) Flicker: power bars blanked
   one frame because LQ.Tick swapped the end mask's FILE every 0.15 s;
