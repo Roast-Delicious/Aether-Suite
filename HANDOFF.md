@@ -323,12 +323,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 21 ~21:25, Frames 1.25.0, Hub 1.60.0, Skins 1.29.10, Pack 1.12.6)
+## Where things stand (Dec 22 ~03:40, Frames 1.26.0, Hub 1.61.0, Skins 1.29.10, Pack 1.12.6)
 
-- DESIGN DECIDED, NOT BUILT (Dec 21 15:19-21:22): liquid unit-frame
-  bars. No go yet: the user has to say build. Mocks in mock/, refs in
-  mock/ref/. Every look is decided on actual-size video over the user's
-  clip (/home/claude/v3/f8.png frame, BOX in frames_crisp.py).
+- RELEASED Dec 22 03:10 (user: "build"): AetherFrames 1.26.0 +
+  AetherHub 1.61.0 = liquid bars (main c7a05cf, zip 58926b9). Installed,
+  md5-checked (6 text files CRLF + 81 new Media tga). Suite 160/160 incl.
+  tools/frames_liquid_test.py. Art: tools/gen_liquid_bars.py (reads
+  mock/ref). Lua: THR.LQ block ("LIQUID BARS") in AetherFrames.lua; the
+  status bar stays (fill alpha 0) and is the anchor; liquid = full-width
+  flipbook pair under the shape mask + an ending mask (256 px, right edge
+  18 px past the fill edge; 32 strand frames, liq_endh for blood). Hits:
+  UNIT_COMBAT (target included). Rage fireball / energy tick only when
+  power is readable. Switch: db.liquidBars, /af liquid, Hub Frames page.
+  Bar numbers THR.BAR_FONT (Fira SemiBold, shadow); badges badge_coin
+  tinted, dark ink (THR.COIN_FONT); combo gems THR.LQ.MakeGems (target).
+  NOT YET SEEN IN GAME (needs a full restart): mask anchoring to the
+  fill texture, ending-mask texture swaps (~7/s per bar), CPU cost of
+  the OnUpdate, the slosh (as-built preview: mock/frames_ingame.py),
+  combo points API in this client (GetComboPoints / UnitPower).
+  The 1.25.0 install had missed README/Reference; fixed now.
+- The design notes below are what was built:
   - HP = "the blood animation" = option A, the liquid from the user's
     own Gemini tube GIF (ref/blood_tube.gif; frames_blood_health.py
     'tubefoot'): left side only, no mirror (user 20:14), dithering
