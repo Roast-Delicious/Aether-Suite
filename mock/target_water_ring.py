@@ -86,7 +86,7 @@ def outline(img, col):
     thick = ndi.binary_dilation(ndi.binary_opening(blue, np.ones((4, 4))), iterations=6)   # the mana bars' fill
     line = blue & ~thick
     al = np.clip((b - 25) / (255 - 25), 0, 1)
-    new = np.array([21, 22, 19.]) * (1 - al[..., None]) + np.array(col, float) * al[..., None] * 1.25
+    new = np.array([21, 22, 19.]) * (1 - al[..., None]) + np.array(col, float) * al[..., None]
     seg[line] = new[line]
     a[box[1]:box[3], box[0]:box[2]] = seg
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
