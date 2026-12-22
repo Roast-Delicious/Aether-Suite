@@ -192,11 +192,50 @@ def D_threat(cv, pct, state, x, y):
     cv.label(x, y + 0.3, str(pct), 8.6 if pct < 100 else 7.8, (1, 1, 1))
 
 
+# Option D with the tanking red taken from the blood (user 05:24: "can the
+# red match the color of blood?"). D1: the blood's own colors, sampled from
+# liq_blood_full.tga (body ~(62,7,5), lit edge up to (255,28,24)). D2: the
+# blood art itself inside the hex (the same texture the health bar uses).
+BLOOD_TGA = os.path.join(HERE, '..', 'AetherHub', 'Media', 'liq_blood_full.tga')
+
+
+def blood_fill(c, x, y, r, top, mode):
+    if mode == 'colors':
+        g = lin(None, 0, top, 0, y + r, [(0, (0.62, 0.07, 0.06)), (0.18, (0.40, 0.04, 0.03)), (1, (0.16, 0.02, 0.015))])
+        c.rectangle(x - r, top, 2 * r, 2 * r); c.set_source(g); c.fill()
+    else:
+        im = Image.open(BLOOD_TGA).convert('RGBA').crop((40, 0, 104, 16)).resize((64, 32), Image.BICUBIC)
+        a = np.asarray(im).copy(); a[..., 3] = 255
+        bgra = np.ascontiguousarray(a[..., [2, 1, 0, 3]])
+        src = cairo.ImageSurface.create_for_data(bytearray(bgra.tobytes()), cairo.FORMAT_ARGB32, 64, 32, 64 * 4)
+        c.save(); c.translate(x - r, top); c.scale(2 * r / 64, (y + r - top) / 32 if y + r > top else 1)
+        c.set_source_surface(src, 0, 0); c.get_source().set_filter(cairo.FILTER_BEST); c.paint(); c.restore()
+    c.move_to(x - r, top); c.line_to(x + r, top); c.set_line_width(0.9); c.set_source_rgba(1.0, 0.11, 0.09, 0.95); c.stroke()
+
+
+def Dblood_threat(mode):
+    def th(cv, pct, state, x, y):
+        if state != 'tanking':
+            return D_threat(cv, pct, state, x, y)
+        c = cv.c; r = 13.5
+        hexpath(c, x, y + 0.8, r + 1.2); c.set_source_rgba(0, 0, 0, 0.55); c.fill()
+        hexpath(c, x, y, r); c.set_source(lin(None, 0, y - r, 0, y + r, [(0, (0.55, 0.78, 1.0)), (0.5, BLUE), (1, (0.08, 0.22, 0.45))])); c.fill()
+        hexpath(c, x, y, r - 1.8); c.set_source_rgb(*NAVY); c.fill()
+        c.save(); hexpath(c, x, y, r - 1.8); c.clip()
+        top = y + (r - 1.8) - 2 * (r - 1.8) * min(pct, 100) / 100 + 1.2
+        blood_fill(c, x, y, r, top, mode)
+        c.restore()
+        cv.label(x, y + 0.3, str(pct), 8.6 if pct < 100 else 7.8, (1, 1, 1))
+    return th
+
+
 OPTIONS = {
     'A': ('Gem: navy face, fine gold bezel; threat as a gauge ring in the gem', A_level, A_threat, 'badge'),
     'B': ('Tab: level on a small tab; threat as an arc hugging the ring', B_level, B_threat, 'arc'),
     'C': ('Set in: level plaque in the ring; threat as a glow round the ring', C_level, C_threat, 'arc'),
     'D': ('Hex crest: blue-rimmed hex; threat hex fills like the bars', D_level, D_threat, 'badge'),
+    'D1': ('Hex, tanking red in the blood\'s own colors', D_level, Dblood_threat('colors'), 'badge'),
+    'D2': ('Hex, tanking fill is the blood art itself', D_level, Dblood_threat('art'), 'badge'),
 }
 STATES = [(42, 'low'), (80, 'rising'), (96, 'pulling'), (100, 'tanking')]
 
