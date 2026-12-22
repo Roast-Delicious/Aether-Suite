@@ -77,9 +77,13 @@ def bar(style, w, h, fill, fi, rev, fray=None):
             front = fill * w
             d = x - front
             if fray == 'dark':                     # strands that sink into darkness
-                L = lengths(4, 16.0, 0.25, 0.6)
-                a = np.clip((L[:, None] - (d + 4)) / 1.5, 0, 1)
-                fade = np.clip(1 - (d + 4) / L[:, None], 0, 1) ** 1.6
+                # stretched (user 19:13: "the transition is too abrupt"): the fade starts
+                # 14 px before the value and the strands run up to 18 px past it
+                L = 14.0 + lengths(4, 18.0, 0.25, 0.6)
+                dd = d + 14.0
+                a = np.clip((L[:, None] - dd) / 4.0, 0, 1)
+                q = np.clip(1 - dd / L[:, None], 0, 1)
+                fade = q * q * (3 - 2 * q)                      # a smooth, long ease out
             else:                                  # smoke curling off the end, drifting right and up
                 SL = 16.0 if fray == 'smoke' else 20.0
                 u = (x - t * 9.0) * 6.0; vv = (y + t * 5.0) * 6.0
