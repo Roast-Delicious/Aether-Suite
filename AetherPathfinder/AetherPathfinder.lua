@@ -108,7 +108,10 @@ local CATEGORIES = {
     { keep = true, key = "weapons", label = "Weapon Masters",     color = { 0.80, 0.80, 0.90 }, on = true,
       words = { "weapon master" } },
     { key = "food",    label = "Food & Drink",       color = { 0.95, 0.75, 0.55 }, on = false,
-      words = { "food", "drink", "baker", "butcher", "fruit", "cheese", "meat", "bartender", "barmaid" } },
+      words = { "food", "drink", "baker", "butcher", "fruit", "cheese", "meat", "bartender", "barmaid",
+                -- Dec 22 (user 08:49: the wine merchant didn't come up in Find)
+                "wine", "vintner", "merlot", "ale and", "beverage", "brew", "bread", "pie vendor",
+                "ice cream", "treats", "mushroom", "fungus", "fish vendor", "fish merchant", "waitress", "chef" } },
     { keep = true, key = "inn",     label = "Innkeeper",          color = { 0.90, 0.45, 0.85 }, on = false,
       words = { "innkeeper" } },
     { keep = true, key = "flight",  label = "Flight Master",      color = { 0, 0, 0 }, on = true,
@@ -1603,8 +1606,22 @@ local function HasFlag(flags, bit)
     return flags % (bit * 2) >= bit
 end
 
-local function SeedObject(entry)
+-- findToo: Find searches every built-in vendor by name and title, even one no
+-- map filter covers (a hatter, a florist): it gets a find-only object with no
+-- type (user Dec 22 08:49; kept in seedCache under "find", entry).
+local function SeedObject(entry, findToo)
     local obj = seedCache[entry]
+    if obj == false and findToo then
+        seedCache.find = seedCache.find or setmetatable({}, { __mode = "k" })
+        local f = seedCache.find[entry]
+        if f == nil then
+            local id, name, sub, _, faction, x, y = unpack(entry)
+            f = (sub and sub ~= "" and x and y) and { id = id, name = name, sub = sub, cats = {}, x = x, y = y,
+                exact = true, seed = true, faction = faction, findOnly = true } or false
+            seedCache.find[entry] = f
+        end
+        return f or nil
+    end
     if obj ~= nil then return obj or nil end
     local id, name, sub, flags, faction, x, y = unpack(entry)
     local cats = {}
@@ -1615,7 +1632,7 @@ local function SeedObject(entry)
     end
     if not next(cats) then
         seedCache[entry] = false     -- a vendor we don't have a filter for
-        return nil
+        return findToo and SeedObject(entry, true) or nil
     end
     obj = { id = id, name = name, sub = (sub ~= "" and sub or nil), cats = cats,
             x = x, y = y, exact = true, seed = true, faction = faction, forClass = forClass }
@@ -1667,7 +1684,7 @@ local function ForEachNPC(mapID, fn, opts)
             local faction = entry[5]
             if not (learned and learned[entry[1]])
                     and (faction == 3 or faction == mine or db.otherFaction) then
-                local obj = SeedObject(entry)
+                local obj = SeedObject(entry, opts and opts.find)
                 if obj then fn(obj) end
             end
         end
@@ -2287,6 +2304,17 @@ SetupMap = function()
             local fe = f:GetEffectiveScale()
             l, r, t, b = l * fe, r * fe, t * fe, b * fe
             if r - l > 70 * se or t - b > 70 * se then return end              -- only small things
+            -- only things you can click: AetherCoords' cursor readout (a small
+            -- panel on the map that follows the mouse) made NPCs and Find
+            -- jump out from under the cursor (user Dec 22 08:49 clip)
+            if f.IsMouseEnabled then
+                local okm, on = pcall(f.IsMouseEnabled, f)
+                if okm and not on then return end
+            end
+            if f.GetFrameStrata then
+                local oks, st2 = pcall(f.GetFrameStrata, f)
+                if oks and st2 == "TOOLTIP" then return end
+            end
             if l < sl * se + reach and r > sl * se and b < st * se - 4 * se and t > st * se - 40 * se then
                 -- in scroll units: its left edge, and just below its bottom
                 local x, y = math.max(4, (l - sl * se) / se), -((st * se - b) / se) - 4

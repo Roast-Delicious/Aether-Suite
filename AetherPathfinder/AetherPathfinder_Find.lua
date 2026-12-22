@@ -218,7 +218,9 @@ local function Fill()
         row:SetShown(r ~= nil)
         if r then
             row.r = r
-            api.PaintIcon(row.icon, r.npc)
+            local hasType = api.MainCategory(r.npc) ~= nil      -- a find-only vendor has no map type: no icon
+            if row.icon.SetShown then row.icon:SetShown(hasType) end
+            if hasType then api.PaintIcon(row.icon, r.npc) end
             row.name:SetText(r.npc.name or "?")
             local job = (r.npc.sub and r.npc.sub ~= "") and r.npc.sub or nil
             if not job then
