@@ -329,6 +329,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 22 ~04:10, Frames 1.26.1, Hub 1.61.1, Skins 1.29.10, Pack 1.12.6)
 
+- QUEUED, awaiting go (Dec 22 05:11 user: "Yes, fix, please"): branch
+  fix/loot-skin-in-combat. AetherSkins W.Skin deferred EVERY window in
+  combat; the first loot of a session opens as the kill ends combat, so
+  Blizzard's wooden loot frame showed until PLAYER_REGEN_ENABLED (user's
+  clip 04:07 at 29.4 s). Now only protected windows wait. Needs a Skins
+  version bump (1.29.11) at release.
+- Pending idea, not queued: strike frames show grey glass at the value
+  end for ~0.5 s (dim it more or tint it dark red). Offered to mock.
+- Badges: user 05:09 dislikes the coin level badges and the threat badge;
+  options A-D sent (mock/badges_hires.py, vector, on clip_0407_23s).
+  My pick B. Awaiting pick.
 - RELEASED Dec 22 04:02 (user: "go"): AetherFrames 1.26.1 + AetherHub
   1.61.1 = blood states (main 69737b4, zip 1f03473). Installed,
   md5-checked (5 text CRLF + liq_blood.tga, new liq_blood_full.tga).
