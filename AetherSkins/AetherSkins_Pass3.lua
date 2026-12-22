@@ -283,7 +283,17 @@ local function CrestKind(win, name, portrait)
 end
 -- Character window: your own face, live (user, Nov 25 12:59, mock/char_crest.py A)
 local face
+-- The strip behind "Level 34 Hunter" (Blizzard's tiled gray rock, PaperDollFrame
+-- .TopBackgroundStripHost, and its bottom edge) goes: the window's dark body
+-- runs up to the title strip (user Dec 22 08:04, B of mock/charwin_strip.py).
+local function NoRockStrip()
+    local pd = _G.PaperDollFrame
+    local host = pd and T(pd, "TopBackgroundStripHost")
+    if host then H.Fade(T(host, "TopBackgroundStrip")); H.Fade(T(host, "TopBackgroundStripBottomEdge")) end
+end
+P3.NoRockStrip = NoRockStrip
 local function FaceCrest(win)
+    pcall(NoRockStrip)
     local chrome = (not T(win, "NineSlice") and T(win, "BorderFrame")) or win
     local pc = T(chrome, "PortraitContainer")
     local portrait = (pc and (T(pc, "portrait") or T(pc, "Portrait"))) or _G.CharacterFramePortrait

@@ -569,4 +569,17 @@ L.execute('QuestLogQuests_Update(1740, false)')
 expect("unselecting leaves the inset visible without the selected gold disc", (E('PC(PL.disc) < 20'), E('INSET.shown')), (True, True))
 L.execute('QuestLogQuests_Update(123, true)')
 expect("reusing the selected button for a regular quest restores its all-gold disc", (E('PC(PL.disc)'), E('INSET.shown'), E('RIM.shown')), (100, False, False))
+# Skins 1.29.13 (user Dec 22 08:04, B of mock/charwin_strip.py): Blizzard's
+# gray rock strip behind "Level 34 Hunter" goes
+L.execute('''PaperDollFrame = kid(WIN, "Frame", "PaperDollFrame")
+PaperDollFrame.TopBackgroundStripHost = kid(PaperDollFrame, "Frame")
+PaperDollFrame.TopBackgroundStripHost.TopBackgroundStrip = tex(PaperDollFrame.TopBackgroundStripHost, nil)
+PaperDollFrame.TopBackgroundStripHost.TopBackgroundStripBottomEdge = tex(PaperDollFrame.TopBackgroundStripHost, "_UI-Frame-InnerTopTile")
+WIN.PortraitContainer = WIN.PortraitContainer or kid(WIN, "Frame"); WIN.PortraitContainer.portrait = WIN.PortraitContainer.portrait or tex(WIN.PortraitContainer)
+AetherSkins_Windows.P3.Crest(WIN)''')
+expect("character window: the gray rock strip and its edge are gone",
+       (E('PaperDollFrame.TopBackgroundStripHost.TopBackgroundStrip.alpha'), E('PaperDollFrame.TopBackgroundStripHost.TopBackgroundStripBottomEdge.alpha')), (0, 0))
+L.execute('PaperDollFrame.TopBackgroundStripHost.TopBackgroundStrip:SetAlpha(1)')
+expect("...and stays gone if Blizzard shows it again", E('PaperDollFrame.TopBackgroundStripHost.TopBackgroundStrip.alpha'), 0)
+
 print("ALL OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

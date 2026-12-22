@@ -442,7 +442,6 @@ local function WatchTabText(tab, text)
     WakeTabWatch()
 end
 W.WatchTabText = WatchTabText
-local tabOffset = setmetatable({}, { __mode = "k" })   -- row of tabs -> text height
 local function Tab(tab)
     W.done[tab] = "tab"
     local sq, sqa = T(tab, "SquareBackground"), T(tab, "SquareBackgroundActive")
@@ -467,19 +466,13 @@ local function Tab(tab)
     -- The selected tab's text sits a few pixels higher than the others, so a
     -- box tied to each tab's own text came out at different heights (user,
     -- Nov 25, Merchant / Buyback). The box is tied to the tab instead, at the
-    -- text height measured once for the whole row of tabs (tabOffset).
+    -- tab's middle on every window (user Dec 22 08:04 "always zero", mock/
+    -- tab_box_offset.py; until 1.29.13 a measured offset that never worked
+    -- left some rows 2 px lower).
     local fill, e = NavyBox(tab, 4, 4, 2, 4)
     local text = T(tab, "Text") or (tab.GetFontString and tab:GetFontString())
     if type(text) == "table" and text.GetObjectType then
-        local row = tab.GetParent and tab:GetParent() or tab
-        local dy = tabOffset[row]
-        if not dy then
-            local _, ty = text.GetCenter and text:GetCenter()
-            local _, by = tab.GetCenter and tab:GetCenter()
-            dy = (type(ty) == "number" and type(by) == "number") and math.floor(ty - by + 0.5) or 0
-            local sel = T(tab, "LeftActive"); if sel and sel.IsShown and sel:IsShown() then dy = dy - 2 end
-            tabOffset[row] = dy
-        end
+        local dy = 0
         local h = (text.GetStringHeight and text:GetStringHeight()) or 12
         if type(h) ~= "number" or h <= 0 then h = 12 end
         fill:ClearAllPoints()

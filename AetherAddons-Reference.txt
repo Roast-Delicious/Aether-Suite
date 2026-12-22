@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (07:20)
+Last updated: December 22, 2026 (08:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1512,8 +1512,11 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     The window itself stays solid, with a faint mist floating through it
     right to left. Text sits on soft-edged panes, so the mist goes around
     it, not behind it, quest and gossip pages included.
-    The title bar is pressed in. Square navy buttons and tabs, gold
-    checks, and Aether gold in place of Blizzard's yellow text. Aether's
+    The title bar is pressed in. Square navy buttons and tabs (each row
+    of tabs sits the same on every window), gold checks, and Aether
+    gold in place of Blizzard's yellow text. On the character window
+    Blizzard's gray strip behind your level is gone, so the dark scene
+    runs up to the title. Aether's
     own windows (the Hub, the pack, the Ledger's windows, and the rest)
     look the same.
   - List windows have a small blue grip in the bottom-right corner: drag
