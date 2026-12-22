@@ -327,11 +327,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 ~06:40, Frames 1.27.0, Hub 1.61.2, Skins 1.29.11, Pack 1.12.6)
+## Where things stand (Dec 22 ~07:30, Frames 1.27.1, Hub 1.61.3, Skins 1.29.12, Ledger 1.28.4, Pack 1.12.6)
 
-- READY, awaiting go (user 06:46 "code review, removal of old code, removal
-  of unused artifacts ... Efficiency and efficacy are key"): branch
-  cleanup-dec22 (suite 160/160). Not released; nothing installed.
+- RELEASED Dec 22 07:13 (user: "ship"): the cleanup (user 06:46 "code
+  review, removal of old code, removal of unused artifacts ... Efficiency
+  and efficacy are key"). Bars 1.18.1, Chat 1.1.6, Frames 1.27.1, Hub
+  1.61.3, ItemID 1.3.3, Ledger 1.28.4, Macros 1.1.5, Pathfinder 1.21.7,
+  Skins 1.29.12 (main d47051a, zip 81f62ad). Installed, md5-checked (28
+  text files CRLF). Suite 160/160. A /reload is enough (no new art).
+  The 4 archived Media files and badge_coin/liq_air are still on the
+  user's disk (nothing loads them; deleting needs the user's OK).
   - Bug fixed: Ledger never timed flights ("local fs, d = here and
     Nearest(...)" keeps one value; d always nil). Test added.
   - Dead code (luacheck): ~45 unused locals/functions removed in Bars,
@@ -351,8 +356,6 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
     needs a mockup first.
   - Install-folder orphans: AetherHub/Media/badge_coin.tga, liq_air.tga
     (archived; delete needs the user's OK).
-  - At release: bump Bars, Chat, Frames, Hub, ItemID, Ledger, Macros,
-    Pathfinder, Skins (patch), docs stamps.
 - RELEASED Dec 22 06:08 (user: "B it is. Go ahead with the full build"):
   AetherFrames 1.27.0 + AetherSkins 1.29.11 + AetherHub 1.61.2 (main
   055358e, zip dd63ed2). Installed, md5-checked (8 text CRLF, 5 new hex
