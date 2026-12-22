@@ -1367,7 +1367,6 @@ end
 
 -- Markers under (or right next to) your character's arrow move aside (MOVE
 -- ASIDE, below) so the arrow stays easy to spot. Until 1.18 they faded.
-local UNDER_ARROW_PX = 12
 
 local function GetPin(i)
     local pin = pins[i]

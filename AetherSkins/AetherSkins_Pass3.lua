@@ -22,7 +22,7 @@ local W = AetherSkins_Windows
 local P = W and W.P2
 if not (P and P.H and W.H) then return end
 local H, PH = W.H, P.H
-local Tex, Fade, T, Edge, NavyBox, Forbidden = H.Tex, H.Fade, H.T, H.Edge, H.NavyBox, H.Forbidden
+local Tex, T, Edge, Forbidden = H.Tex, H.T, H.Edge, H.Forbidden
 local MEDIA, WHITE, GOLD, BLUE, NAVY, TEXT = H.MEDIA, H.WHITE, H.GOLD, H.BLUE, H.NAVY, H.TEXT
 local PAGE = H.PAGE or { 10 / 255, 11 / 255, 14 / 255 }
 local Tint, Atlas, FileID, Shown, Once, HookShow = PH.Tint, PH.Atlas, PH.FileID, PH.Shown, PH.Once, PH.HookShow

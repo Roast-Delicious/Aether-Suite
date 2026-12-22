@@ -6,7 +6,6 @@
 -- tick stats on or off per character on AetherHub's Bags & Items page.
 -- ==========================================
 
-local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
 local GOLD = { 1, 0.69, 0 }
 
 -- key, label, words to find (lowercase, plain text)
@@ -71,33 +70,7 @@ local function Match(text)
     end
 end
 
--- Chevrons: a pool per tooltip, hidden before each tooltip is filled.
-local pools = setmetatable({}, { __mode = "k" })
-local function Chevrons(tip, i)
-    local pool = pools[tip]
-    if not pool then pool = {}; pools[tip] = pool end
-    local c = pool[i]
-    if not c then
-        c = {}
-        for k = 1, 2 do
-            local dark = tip:CreateTexture(nil, "ARTWORK", nil, 6)
-            dark:SetTexture(MEDIA .. "chev58_left_dark"); dark:SetVertexColor(0, 0, 0, 1)
-            local gold = tip:CreateTexture(nil, "ARTWORK", nil, 7)
-            -- the 3D bevel art, already gold, untinted (the suite's chevrons
-            -- are all the 3D kind; tools/chev3d_test.py)
-            gold:SetTexture(MEDIA .. "chev58_left_gold3d"); gold:SetVertexColor(1, 1, 1, 1)
-            c[#c + 1] = dark; c[#c + 1] = gold
-        end
-        pool[i] = c
-    end
-    return c
-end
-local function HideAll(tip)
-    for _, c in pairs(pools[tip] or {}) do for _, t in ipairs(c) do t:Hide() end end
-end
-
 local function Mark(tip)
-    HideAll(tip)
     if not Enabled() then return end
     local name = tip.GetName and tip:GetName()
     if not name or not tip.NumLines then return end
@@ -126,10 +99,6 @@ else
         local t = _G[n]
         if t and t.HookScript then pcall(t.HookScript, t, "OnTooltipSetItem", function(self) pcall(Mark, self) end) end
     end
-end
-for _, n in ipairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2" }) do
-    local t = _G[n]
-    if t and t.HookScript then pcall(t.HookScript, t, "OnTooltipCleared", function(self) HideAll(self) end) end
 end
 
 -- ==========================================

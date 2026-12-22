@@ -1059,7 +1059,7 @@ local function BuildWindow()
     local title = win:CreateFontString(nil, "OVERLAY", "AetherFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText("|cff4da6ffAetherLedger|r  quest log cleanup")
-    local close = AetherCloseButton(win)   -- the one Aether close button (Dec 15)
+    AetherCloseButton(win)   -- the one Aether close button (Dec 15)
     win.intro = win:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     win.intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
     win.intro:SetPoint("RIGHT", win, "RIGHT", -12, 0)
@@ -1346,7 +1346,7 @@ AetherLedger_Tracker.Apply = Apply
 -- /ledger tracker: every quest in your log and why it is or isn't tracked.
 function AetherLedger_Tracker.Explain()
     local manual = Manual()
-    local here, hereZone = Here()
+    local _, hereZone = Here()
     BuildObjectiveIndex(hereZone)
     print(PREFIX .. "quest tracker, you're level " .. (UnitLevel("player") or "?") .. " in " .. tostring(MapName(hereZone)) .. ":")
     for _, q in ipairs(LogQuests()) do

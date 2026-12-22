@@ -22,7 +22,6 @@ local H = W.H
 local Tex, Fade, T, Edge, NavyBox, Forbidden = H.Tex, H.Fade, H.T, H.Edge, H.NavyBox, H.Forbidden
 local MEDIA, WHITE, GOLD, BLUE, NAVY, TEXT = H.MEDIA, H.WHITE, H.GOLD, H.BLUE, H.NAVY, H.TEXT
 local DARK = { 0.03, 0.047, 0.086 }
-local GRAY = { 0.27, 0.29, 0.33 }
 local P = {}
 W.P2 = P
 
@@ -632,7 +631,7 @@ function P.Node(node)
     local sba = sbl and Atlas(sbl)
     if (sba and sba:find("^Legacy%-Tree")) or InLegacy(node) then return end
     busy[node] = true
-    local ok, err = pcall(function()
+    pcall(function()
         local sb, ic = T(node, "StateBorder"), T(node, "Icon")
         local p = nodeParts[node]
         if not p then

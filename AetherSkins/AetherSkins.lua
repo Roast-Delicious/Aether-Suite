@@ -148,7 +148,7 @@ AetherSkins_Pill = Pill
 -- ------------------------------------------
 -- The minimap
 -- ------------------------------------------
-local ring, sunButton, state, topBar, zoneText, found = nil, nil, {}, nil, nil, {}
+local ring, sunButton, state, zoneText, found = nil, nil, {}, nil, {}
 local PlaceTracking      -- defined with the top bar below; Layout calls it
 
 local function Radius() return (Minimap:GetWidth() or 140) / 2 end
@@ -259,8 +259,6 @@ end
 local HEAT = SUN_LIGHT
 local HOT = SUN_LIGHT
 local COLD = { 0.84, 0.91, 1 }
-local NIGHT_SKY = { 0.012, 0.025, 0.055 }   -- deep: on dark ground it must not lighten (Dec 3)
-local NIGHT_SLOW = 0.25           -- the night shimmer's speed, of the day's
 -- Dec 18 (user 02:23-06:03, mocks mock/minimap_corona*.py, mock/minimap_sun_colors.py):
 -- the corona is wider and see-through, half a steady glow and half rays
 -- streaming out of the ring: three layers, each growing outward (scaled

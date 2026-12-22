@@ -172,34 +172,7 @@ end
 -- ------------------------------------------
 -- The window frame
 -- ------------------------------------------
-local R, IN, GLOW, TITLE_H = 8, 3, 6.7, 22
-local FLIP = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } }
-local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
-
-local function Shape(f, layer, sub, file, color, inset, line)
-    for _, c in ipairs(CORNERS) do
-        local t = Tex(f, layer, sub, MEDIA .. file, color)
-        local fl = FLIP[c]
-        t:SetTexCoord(fl[1], fl[2], fl[3], fl[4]); t:SetSize(R, R); t:SetPoint(c, f, c, 0, 0)
-    end
-    if line then
-        local t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("TOPLEFT", f, "TOPLEFT", R, -inset); t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -R, -inset); t:SetHeight(line)
-        t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", R, inset); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -R, inset); t:SetHeight(line)
-        t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("TOPLEFT", f, "TOPLEFT", inset, -R); t:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", inset, R); t:SetWidth(line)
-        t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("TOPRIGHT", f, "TOPRIGHT", -inset, -R); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -inset, R); t:SetWidth(line)
-    else
-        local t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("TOPLEFT", f, "TOPLEFT", R, 0); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -R, 0)
-        t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -R); t:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, R); t:SetWidth(R)
-        t = Tex(f, layer, sub, WHITE, color)
-        t:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -R); t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, R); t:SetWidth(R)
-    end
-end
+local TITLE_H = 22
 
 local function Frame(f, noStrip)
     -- The B3 look (user Dec 15 08:12-09:14), shared with every Aether window
@@ -402,7 +375,6 @@ local function Scroll(s)
         end
     end
     local tr = T(s, "Track")
-    local th = (tr and T(tr, "Thumb")) or T(s, "Thumb")
     if tr then Tint(T(tr, "Begin"), BLUE, 0.35); Tint(T(tr, "Middle"), BLUE, 0.35); Tint(T(tr, "End"), BLUE, 0.35) end
     -- the thumb itself gets our gold art laid over it (AetherSkins_Pass3); no tint here,
     -- a desaturated thumb turned our gold white (user, Nov 25 11:36)

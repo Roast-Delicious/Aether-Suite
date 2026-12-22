@@ -1073,15 +1073,6 @@ local RANKS = {
     [225] = { name = "Artisan",    cap = 300, level = 35, skill = 200, craftTrainers = { "master" } },
 }
 
-local INTERESTS = {
-    { key = "rankUps",     label = "Remind me when a profession needs its next rank trained" },
-    { key = "profQuests",  label = "Suggest profession quests" },
-    { key = "classQuests", label = "Suggest class quests" },
-    { key = "skinning",    label = "Suggest where to skin for skill-ups" },
-    { key = "manageTracker", label = "Keep my quest tracker on my zone, sorted by level" },
-    { key = "trackerLook", label = "Give the quest tracker the Aether look" },
-}
-
 local profCache, profDirty = nil, true
 
 local function ReadProfessions()
@@ -2602,7 +2593,7 @@ local function AddRowButtons(page, label, list, labelW)
     fs:SetTextColor(0.7, 0.72, 0.78)
     fs:SetText(label)
     local x0 = 4 + (labelW or 90)
-    local x, prev = x0, nil
+    local x = x0
     for _, item in ipairs(list) do
         local b = AetherButton(page)
         b:SetText(item[1])

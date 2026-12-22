@@ -29,9 +29,6 @@ local ELITE_TIMES = 1.6        -- elite / group quests take longer
 local TURN_SECONDS = 20        -- handing in a finished quest
 local SETTLE_SECONDS = 60      -- per stop: talking, selling, flying in
 local OBJECTIVE_CAP = 1800     -- an objective further than this is a trip of its own
-local STAY_LEVELS = 0.25       -- your hub is "nearly done" below this much XP...
-local STAY_RATIO = 0.6         -- ...or when another is this much better (with travel)
-local MIN_LEVELS = 0.1        -- a hub worth a stop gives at least this (turn-ins you carry count)
 local STOPS = 3                -- rows in the compact popup (the Hub shows more: NewSteps' maxRows)
 
 local function I() return AetherLedger_Internal end
@@ -375,23 +372,6 @@ end
 
 local function Flights()
     if AetherLedger_Travel and AetherLedger_Travel.Flights then return AetherLedger_Travel.Flights() end
-end
-
--- After a stop: what you did there, and what you carry to the next.
-local function Visit(sim, stop)
-    for _, it in ipairs(stop.hub.items) do
-        sim.done[it.id] = true
-        sim.carry[it.id] = nil
-        if it.kind == "pick" then
-            sim.taken[it.id] = true
-            if it.turn and Yards(it.turn, stop.hub.spot) > HUB_YARDS then
-                sim.carry[it.id] = { level = it.level, turn = it.turn }
-            end
-        end
-    end
-    sim.gained = sim.gained + stop.levels
-    sim.level = sim.start + math.floor(sim.gained + sim.frac)
-    sim.at = stop.hub.spot
 end
 
 -- ==========================================

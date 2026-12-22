@@ -2359,7 +2359,7 @@ local CENTER_GAP  = 61    -- between your capsule and the target's (frame units)
 local CENTER_DROP = 120   -- from the top of your frame to the top of your pet's
 local function CenterFrames()
     if InCombatLockdown() then return false, "Frames can't be moved in combat." end
-    local p, tgt, pet, tot = frames.player, frames.target, frames.pet, frames.targettarget
+    local p, pet, tot = frames.player, frames.pet, frames.targettarget
     if not p then return false, "Frames aren't on." end
     PlaceFrames()                                -- so the scale is current
     local Snap, screenW = PixelGrid()
@@ -4168,7 +4168,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
             .. ", " .. (tf:IsShown() and "showing" or "hidden")) or "not found"))
         if GetTotemInfo then
             for slot = 1, (MAX_TOTEMS or 4) do
-                local ok, have, name, start, dur = pcall(GetTotemInfo, slot)
+                local ok, have, name, _, dur = pcall(GetTotemInfo, slot)
                 if ok then print("    slot " .. slot .. ": " .. Show(have) .. "  " .. Show(name) .. "  " .. Show(dur)) end
             end
         end

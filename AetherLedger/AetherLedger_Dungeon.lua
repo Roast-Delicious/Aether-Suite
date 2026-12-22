@@ -37,7 +37,6 @@ local GREEN = { 0.24, 0.78, 0.35 }
 local PANEL = { 0.047, 0.078, 0.141 }
 local NAVY  = { 0.075, 0.157, 0.29 }
 local MEDIA = "Interface\\AddOns\\AetherLedger\\Media\\"
-local PREFIX = "|cff4da6ffAetherLedger:|r "
 
 local D = {}
 AetherLedger_Dungeon = D
@@ -176,7 +175,6 @@ end
 -- Learning: kills and moves
 -- ------------------------------------------
 local LearnPace          -- below ("you (about)")
-local pending = false    -- a kill came in combat with its name hidden: check the target after the fight
 local lastArea
 local Refresh            -- below
 local function Kill(name)
@@ -1063,8 +1061,8 @@ function D.DrawSide()
     local T = AetherLedger_Tracker
     local name = AetherLedger_DungeonBosses and AetherLedger_DungeonBosses[inst] and AetherLedger_DungeonBosses[inst].name or (select(2, D.Current()))
     side.name:SetText(name or "")
-    local n, low, top = nil, nil, nil
-    if T and T.DungeonLevels then n, low, top = T.DungeonLevels(name) end
+    local _, low, top
+    if T and T.DungeonLevels then _, low, top = T.DungeonLevels(name) end
     side.levels:SetText(low and ("Levels " .. low .. "-" .. top) or "")
     local solo = top and T.SoloOn and T.SoloOn() and T.SoloMargin and UnitLevel and UnitLevel("player") >= top + T.SoloMargin()
     side.solo:SetShown(solo and true or false)
@@ -1167,13 +1165,12 @@ for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ENCOUNTER_END", "BOSS_KILL", "PLA
 end
 events:SetScript("OnEvent", function(_, event, a1, a2, _, _, a5)
     if event == "ENCOUNTER_END" then
-        if IsSecret(a2) or IsSecret(a5) then pending = true; return end
+        if IsSecret(a2) or IsSecret(a5) then return end   -- name hidden: the target check after the fight finds it
         if a5 == 1 or a5 == true then pcall(Kill, a2) end
     elseif event == "BOSS_KILL" then
-        if IsSecret(a2) then pending = true; return end
+        if IsSecret(a2) then return end
         pcall(Kill, a2)
     elseif event == "PLAYER_REGEN_ENABLED" then
-        pending = false
         pcall(TargetCheck)
     elseif event == "PLAYER_ENTERING_WORLD" then
         local inst = D.Current()

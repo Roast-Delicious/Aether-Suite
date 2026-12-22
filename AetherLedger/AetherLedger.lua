@@ -1210,7 +1210,7 @@ AetherLedger_SweepAtLogin = SweepAtLogin       -- for tests
 GoTo = function(z)
     local dest = z and Destination(z)
     if not dest then return end
-    local db = Settings()
+    Settings()
     QuestMarkersOff()
     PlaceWaypoint(dest.map, dest.x, dest.y, "Quests: " .. dest.name, dest.name)
     if AetherLedger_Travel and AetherLedger_Travel.Start then
@@ -1225,7 +1225,7 @@ end
 GoToQuest = function(id)
     local d = DATA[id]
     if not d then return end
-    local db = Settings()
+    Settings()
     local dest = { name = d[GIVER], map = d[MAP], x = d[X] / 100, y = d[Y] / 100, qid = id }
     QuestMarkersOff()
     PlaceWaypoint(dest.map, dest.x, dest.y, d[NAME] .. ": " .. d[GIVER], d[GIVER])
@@ -1650,12 +1650,11 @@ local function Suggest(force, level, picked)
     end
     local key = CharKey()
     db.told = db.told or {}
-    local firstTime = db.told[key] == nil
     local told = db.told[key] or {}
     db.told[key] = told
     local lines = {}
 
-    local rows = {}
+    local rows
     -- The quest route (hub to hub, Nov 28; it replaced "Pick a zone"): offered
     -- when the hub you're at is nearly done, once per next hub and level.
     local route = lastRoute
@@ -1708,7 +1707,7 @@ local function Suggest(force, level, picked)
     end
     -- Class and profession quests: new ones once by themselves; all of them
     -- when you ask (Show Route Now, /ledger check), each with a Go button.
-    local new, list = {}, {}
+    local new, list = {}
     -- Class quests always pop up, dungeon or not (user, Dec 8 18:45: "I
     -- still want a pop up for all class quests"); a dungeon one is marked.
     for _, id in ipairs(report.special or {}) do
@@ -2264,7 +2263,7 @@ AetherLedger_API = {
         for _, st in ipairs(lastRoute) do st.chosen = nil end
         stop.chosen = true                          -- your pick (Dec 4): gold in the list
         if markersHiddenIn or markersOff then markersHiddenIn = nil; markersOff = false; PushMarkers() end
-        local db = Settings()
+        Settings()
         local dest = { name = stop.giver or stop.name, map = stop.map, x = stop.spot.x, y = stop.spot.y }
         PlaceWaypoint(dest.map, dest.x, dest.y, "Quests: " .. stop.name, stop.giver)
         if AetherLedger_Travel and AetherLedger_Travel.Start then
