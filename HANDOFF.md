@@ -329,6 +329,30 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 22 ~06:40, Frames 1.27.0, Hub 1.61.2, Skins 1.29.11, Pack 1.12.6)
 
+- READY, awaiting go (user 06:46 "code review, removal of old code, removal
+  of unused artifacts ... Efficiency and efficacy are key"): branch
+  cleanup-dec22 (suite 160/160). Not released; nothing installed.
+  - Bug fixed: Ledger never timed flights ("local fs, d = here and
+    Nearest(...)" keeps one value; d always nil). Test added.
+  - Dead code (luacheck): ~45 unused locals/functions removed in Bars,
+    Chat, Frames, Hub, ItemID (its never-drawn chevron pool), Ledger,
+    Macros, Pathfinder, Skins.
+  - Art: chev58_left_dark/gold3d, aether_logo, mm_ring_outside moved to
+    art-archive/2026-12-22_cleanup (nothing loaded them).
+  - Per frame: Frames liquid/threat ~115 -> ~47 widget calls (cell and
+    weight caches; drops only while flying); Skins weather particles
+    ~1,200 -> ~820 calls in a downpour (no ClearAllPoints, color/turn set
+    only on change).
+  - Repo: mock/out_* renders (436 files, ~710 MB) untracked and
+    gitignored; still in git history.
+  - Reported, not changed: AetherSkins_Windows tab text offset uses
+    "local _, ty = text.GetCenter and text:GetCenter()" -> ty always nil,
+    so the measured offset was always 0. Fixing it would move tab boxes;
+    needs a mockup first.
+  - Install-folder orphans: AetherHub/Media/badge_coin.tga, liq_air.tga
+    (archived; delete needs the user's OK).
+  - At release: bump Bars, Chat, Frames, Hub, ItemID, Ledger, Macros,
+    Pathfinder, Skins (patch), docs stamps.
 - RELEASED Dec 22 06:08 (user: "B it is. Go ahead with the full build"):
   AetherFrames 1.27.0 + AetherSkins 1.29.11 + AetherHub 1.61.2 (main
   055358e, zip dd63ed2). Installed, md5-checked (8 text CRLF, 5 new hex
