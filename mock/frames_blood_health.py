@@ -32,8 +32,8 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     lo, mid, hi = (np.array(c, np.float32) for c in LOOKS[look])
     d = y - surf
     # the liquid flows: everything inside drifts along the tube and rocks with the slosh
-    fx = x * 1.4 - t * 5.0 + s * 8.0; fy = y * 5.0
-    warp = FM._wrap(N1, fx, fy) * 1.2 + FM._wrap(N2, fx * 0.7 + 90, fy * 0.8 + t * 3) * 0.6
+    fx = x * 1.4 - t * 2.5 + s * 8.0          # slowed by half (user 19:04); fy = y * 5.0
+    warp = FM._wrap(N1, fx, fy) * 1.2 + FM._wrap(N2, fx * 0.7 + 90, fy * 0.8 + t * 1.5) * 0.6
     # marbling: thin bright flow lines curling through the body
     m = np.sin((y / h * 1.7 + warp * 0.45) * np.pi * 2)
     lines = np.clip(1 - np.abs(m) / 0.28, 0, 1) ** 1.2
@@ -47,10 +47,10 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     n = 55; px = r.uniform(0, 1, n); py = r.uniform(0.05, 1.0, n); ph = r.uniform(0, 2 * np.pi, n); sz = r.uniform(0.5, 0.9, n)
     span = max(X, 1.0); top = float(np.median(surf))
     for k in range(n):
-        sx = (px[k] * 260 - t * 22.0 / 7 * (0.7 + 0.6 * (k % 3)) + s * 4) % 260
+        sx = (px[k] * 260 - t * 11.0 / 7 * (0.7 + 0.6 * (k % 3)) + s * 4) % 260
         if sx > span: continue
         sy = top + py[k] * (h - top)
-        tw = np.clip(0.4 + 0.8 * np.sin(t * 5 + ph[k]), 0, 1)
+        tw = np.clip(0.4 + 0.8 * np.sin(t * 3 + ph[k]), 0, 1)
         g = np.clip(1 - np.hypot(x - sx, y - sy) / sz[k], 0, 1)[..., None] * tw
         col = col + g * (np.array([255, 190, 190], np.float32) - col) * 0.85
     fw = (np.clip(foam, 0, 1) * np.clip(1 - d / 2.2, 0, 1))[..., None]
