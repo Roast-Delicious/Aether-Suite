@@ -56,7 +56,8 @@ AetherPathfinder_Seed = {
              {3838,"Vesprystus","Hippogryph Master",11,1,0.584,0.9402}, {9999,"Gorgut","Stable Master",8193,2,0.5,0.5} },
   [1457] = { {10056,"Alassin","Stable Master",8193,1,0.3927,0.1005}, {4205,"Dorion","Hunter Trainer",19,1,0.4221,0.0727} },
   [1440] = { {10052,"Maluressian","Stable Master",8193,1,0.3651,0.5036} },
-  [1429] = { {9999001,"Erma","Stable Master",8193,1,0.4285,0.6595} },
+  [1429] = { {9999001,"Erma","Stable Master",8193,1,0.4285,0.6595}, {1301,"Julia Gallina","Wine Vendor",5,1,0.5993,0.777},
+             {9999002,"Hattie","Hatter",5,1,0.45,0.45} },
 }
 AetherPathfinder_Mailboxes = { [1438] = { {1,1,0.553,0.598} }, [1457] = { {2,1,0.4,0.4} } }
 ''')
@@ -214,17 +215,26 @@ BLZ.IsVisible = function() return BLZ.vis end
 BLZ.GetLeft = function() return 102 end; BLZ.GetRight = function() return 134 end
 BLZ.GetTop = function() return 798 end; BLZ.GetBottom = function() return 766 end
 BLZ.GetEffectiveScale = function() return 1 end
+BLZ.IsMouseEnabled = function() return true end
+-- AetherCoords' cursor readout: small, near the corner when the mouse is, not clickable
+POP = CreateFrame("Frame")
+POP.IsVisible = function() return true end
+POP.GetLeft = function() return 112 end; POP.GetRight = function() return 160 end
+POP.GetTop = function() return 790 end; POP.GetBottom = function() return 770 end
+POP.GetEffectiveScale = function() return 1 end
+POP.IsMouseEnabled = function() return false end
+POP.GetFrameStrata = function() return "TOOLTIP" end
 BIG = CreateFrame("Frame")          -- the map's border: big, ignored
 BIG.IsVisible = function() return true end
 BIG.GetLeft = function() return 90 end; BIG.GetRight = function() return 900 end
 BIG.GetTop = function() return 830 end; BIG.GetBottom = function() return 100 end
 BIG.GetEffectiveScale = function() return 1 end
-WorldMapFrame.GetChildren = function() return BLZ, BIG end
+WorldMapFrame.GetChildren = function() return BLZ, BIG, POP end
 BLZ.vis = false
 AetherPathfinder_API._ClearCorner()
 NPCB = FB.anchor
 """)
-check(E('NPCB.pt[3]') == 8 or E('NPCB.pt') is None, "nothing in the corner: NPCs stays at the corner")
+check(E('NPCB.pt[3]') == 8 or E('NPCB.pt') is None, "nothing in the corner (the cursor's coordinates there): NPCs stays at the corner")
 L.execute('BLZ.vis = true; AetherPathfinder_API._ClearCorner()')
 check(E('NPCB.pt[1]') == "TOPLEFT" and abs(E('NPCB.pt[3]') - 4) < 0.01 and abs(E('NPCB.pt[4]') - (-38)) < 0.01,
       "a small Blizzard button there: NPCs goes under it (%s, %s)" % (E('NPCB.pt[3]'), E('NPCB.pt[4]')))
@@ -234,6 +244,12 @@ L.execute('BLZ.vis = false; AetherPathfinder_API._ClearCorner()')
 check(abs(E('NPCB.pt[3]') - 8) < 0.01 and E('FB.pt[1]') == "LEFT" and E('FB.pt[2]') == "RIGHT", "and side by side again when it's gone")
 L.execute('SlashCmdList.AETHERPATHFINDER("find innkeeper"); AetherPathfinder_FindTest.Refresh()')
 check(E(W + '.box.text') == "innkeeper" and E(W + '.rows[1].name.text') == "Innkeeper Keldamyr", "/pfm find innkeeper")
+# Pathfinder 1.21.8 (user Dec 22 08:49: the wine merchant didn't come up)
+L.execute('SlashCmdList.AETHERPATHFINDER("find wine"); AetherPathfinder_FindTest.Refresh()')
+check(E(W + '.rows[1].name.text') == "Julia Gallina", "find wine: Julia Gallina, Wine Vendor (%s)" % E(W + '.rows[1].name.text'))
+check(E('AetherPathfinder_API.MainCategory({ cats = { food = true } }).key') == "food", "wine vendors count as Food & Drink")
+L.execute('SlashCmdList.AETHERPATHFINDER("find hatter"); AetherPathfinder_FindTest.Refresh()')
+check(E(W + '.rows[1].name.text') == "Hattie" and not E(W + '.rows[1].icon.shown'), "a vendor no map type covers is still found (no icon)")
 check(E('AetherPathfinder_API.MainCategory({ cats = { bank = true } }).key') == "bank", "a type that isn't shown on the map still counts in the finder")
 # opens with its top level with the world map's (user Dec 16 09:28)
 L.execute("""local w = AetherPathfinder_FindTest.Window(); w:Hide(); w.moved = nil
