@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 21, 2026 (15:12)
+Last updated: December 22, 2026 (03:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -84,8 +84,8 @@ AETHERHUB, TAB BY TAB
       Open the Macro Maker.
 
   Unit Frames
-    Frames: yours, party, target of target, smoke cast bar, buffs, Line
-      Up Frames.
+    Frames: yours, party, target of target, smoke cast bar, buffs,
+      liquid bars, Line Up Frames.
       More options: frame size (pet resource numbers are on Your
       Character).
     Portraits: 3D or flat. Show the PvP swords and time left, and Test
@@ -1257,9 +1257,10 @@ AetherFrames - player, pet, target and party frames            /af
     is gold. The target's takes its difficulty color, like Blizzard's:
     red (5 or more levels above you), orange (3-4 above), Aether gold
     (within 2), green (lower, still worth experience), gray (too low).
-    A + means elite. ?? (far too high to tell, or a boss) gets its own
-    look: a thick red ring around a black center. Every badge shows
-    its number in white with a black outline, so it reads on any color.
+    A + means elite. Each badge is a coin, lit from the top left with a
+    bevelled rim, its number struck in dark ink. ?? (far too high to
+    tell, or a boss) gets its own look: a thick red ring around a black
+    center, the ?? in white.
   - Your pet's crest: its level in a gold badge at 6 o'clock, and its
     happiness (hunters) in the medallion spot at 3 o'clock: a
     gold smiley when happy, a blue straight face when content, a red
@@ -1273,10 +1274,30 @@ AetherFrames - player, pet, target and party frames            /af
     the same full, empty, or when you're dead or a ghost, and the fill
     sweeps across both curves. All the round shapes are smooth images
     (in the Media folder), so edges stay clean at any frame size.
-    Numbers have a dark outline so they read clearly over any bar
-    color. Names and levels use Fira Sans Bold (included, under the
-    SIL Open Font License), heavier than WoW's own font so they stand
-    out.
+    The bar numbers are crisp Fira Sans SemiBold with a soft shadow
+    (no thick outline), so they read over the moving liquid. Names and
+    levels use Fira Sans Bold (included, under the SIL Open Font
+    License), heavier than WoW's own font so they stand out.
+  - Liquid bars: each bar is filled with a moving liquid.
+    - Health is blood in a glass tube, about three quarters full, gently
+      sloshing end to end. When a hit lands it shakes hard and surges
+      toward the full end while a few drops fly off the end where your
+      health now stops. The target's blood sloshes when you hit it.
+    - Mana is a slow, rolling blue energy; rage is flames rising from
+      the bar (a fireball rolls to the end when rage comes in); energy
+      is lightning over gold plasma, with a full-length strike on each
+      regen tick; focus (pets) is amber honey. These four don't stop at
+      a hard edge: they thin out into flickering strands just past the
+      value. Druids' bars change with their form.
+    - The liquid follows your health and power even when the game
+      hides the numbers in combat. Rage's fireball and energy's strike
+      need the numbers, so they skip any moment the game hides them.
+    - Someone else's mob, offline players and empty bars show the
+      plain bar. Turn the liquid off with "Liquid health and power bars"
+      on the Frames page (or /af liquid off).
+  - Combo points (rogues, and druids in cat form): five blood gems set
+    into the left side of your target's ring. A new point lands with a
+    pop; a finisher drains them.
   - Your pet's frame sits below yours with health numbers and a thin
     resource bar. Warlocks get a taller one with its number on it;
     change that for any character on Your Character in AetherHub.

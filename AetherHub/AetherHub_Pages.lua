@@ -627,6 +627,9 @@ BUILDERS.Frames = function(p)
         function() return db().myBuffs end,
         function(v) Run("AETHERFRAMES", "mybuffs " .. (v and "on" or "off")) end, nil, nil, nil,
         "Off: your buffs stay top right, where Blizzard shows them, and the space under your frame is for hawk and totem timers.")
+    g, s = onoff("liquidBars", "liquid")
+    AddCheck(p, "Liquid health and power bars", g, s, nil, nil, nil,
+        "Health is blood that sloshes and splashes when you're hit; mana, rage, energy and focus each have their own liquid. Off: plain colored bars.")
     AddButtons(p, {
         { "Line Up Frames", function()
             if InCombatLockdown() then print(PREFIX .. "can't move things in combat."); return end

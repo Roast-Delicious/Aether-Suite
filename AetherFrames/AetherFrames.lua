@@ -566,6 +566,7 @@ local function Build(name, spec)
         gm.text:SetPoint("CENTER", 0.5, 0)
         gm:Hide()
         f.threatGem = gm
+        THR.LQ.MakeGems(f, cx, cy, R)              -- combo points in the ring (LIQUID BARS)
     end
 
     -- Badge at 6 o'clock: the level (gold for you, your pet and your party;
@@ -589,7 +590,7 @@ local function Build(name, spec)
         end
         Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, RD)
         if spec.badge == "level" then
-            b.disc = Img("ARTWORK", 0, "badge_disc", GOLD, BD)
+            b.disc = Img("ARTWORK", 0, "badge_coin", GOLD, BD)   -- a coin (user Dec 21 21:11, option 3)
             -- "??" (far too high to tell): a red ring around a black center,
             -- the same outer size as the badge, so it reads as a warning.
             b.warnRing = Img("ARTWORK", 2, "badge_disc", { 1, 0.13, 0.13 }, RD)
@@ -745,10 +746,12 @@ local function Build(name, spec)
         sb:SetMinMaxValues(0, 1)
         sb:SetValue(1)
         local fillTex = sb:GetStatusBarTexture()
+        local shape
         if fillTex then
             if fillTex.SetSnapToPixelGrid then fillTex:SetSnapToPixelGrid(false); fillTex:SetTexelSnappingBias(0) end
             if fillTex.AddMaskTexture and f.CreateMaskTexture then
                 local mask = f:CreateMaskTexture()
+                shape = mask
                 mask:SetTexture(ART .. "bar_" .. key .. "_" .. i .. (f.mirror and "_maskm" or "_mask"),
                     "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
                 mask:SetAllPoints(sb)
@@ -757,13 +760,14 @@ local function Build(name, spec)
         end
         bar.sb = sb
         f.soft[#f.soft + 1] = sb
+        THR.LQ.Make(f, bar, sb, fillTex, shape, b.h - 2)        -- the liquid (LIQUID BARS)
 
         if b.text then
             local left = f:CreateFontString(nil, "OVERLAY")
-            left:SetFontObject(NUM_FONT)
+            left:SetFontObject(THR.BAR_FONT)
             left:SetJustifyH("LEFT")
             local right = f:CreateFontString(nil, "OVERLAY")
-            right:SetFontObject(NUM_FONT)
+            right:SetFontObject(THR.BAR_FONT)
             right:SetJustifyH("RIGHT")
             -- text lives on a frame above the bar so the bar's fading leaves it solid
             local holder = CreateFrame("Frame", nil, f)
@@ -786,6 +790,306 @@ local function Build(name, spec)
 end
 
 -- ==========================================
+-- LIQUID BARS (1.26.0; user Dec 21 15:19-21:27, mocks in mock/)
+-- ==========================================
+-- Health is the blood from the user's own tube; mana, rage, energy and focus
+-- each have their own liquid (tools/gen_liquid_bars.py). Each bar keeps its
+-- status bar, now invisible: the liquid is drawn full width under two masks,
+-- the bar's shape and an ending anchored to the fill's edge, so it follows
+-- the value even when the game hides the numbers in combat.
+--   blood   sloshes (a spring picks the surface's tilt from 15 pre-drawn
+--           tilts x 8 waves); on a hit (UNIT_COMBAT) it shakes and surges
+--           toward the full end while droplets fly off the value end
+--   mana, rage, energy, focus   the mana bar's long ending: the fade starts
+--           14 px before the value, strands run up to 18 px past it
+--   rage    a fireball rolls from the full end to the value when rage comes in
+--   energy  lightning; each regen tick lands a full-length strike
+-- Rage and energy gains are seen only while the numbers are readable.
+THR.LQ = {}
+do
+local LQ = THR.LQ
+LQ.ART = {   -- atlas, cells, loop (s), atlas height
+    blood  = { "liq_blood", 128, 3.53, 256 },
+    mana   = { "liq_mana", 128, 8.93, 256 },
+    rage   = { "liq_rage", 48, 1.6, 128 },
+    energy = { "liq_energy", 64, 2.0, 128 },
+    focus  = { "liq_focus", 64, 6.0, 128 },
+}
+LQ.POWER = { MANA = "mana", RAGE = "rage", ENERGY = "energy", FOCUS = "focus" }
+LQ.EDGE = 18                    -- the ending mask reaches this far past the value
+LQ.ENDSTEP = 0.15               -- the strands' frames (32, a 4.8 s loop)
+LQ.clock = 0
+local CLAMP = "CLAMPTOBLACKADDITIVE"
+function LQ.On() return db ~= nil and db.liquidBars ~= false end
+-- cell i of an atlas: 8 cells of 256 x 16 per row, H tall
+function LQ.Cell(t, i, H, mirror)
+    local k, r = i % 8, math.floor(i / 8)
+    local u0, u1, v0, v1 = k / 8, (k + 1) / 8, r * 16 / H, (r + 1) * 16 / H
+    if mirror then t:SetTexCoord(u1, u0, v0, v1) else t:SetTexCoord(u0, u1, v0, v1) end
+end
+function LQ.Make(f, bar, sb, fillTex, shape, h)
+    if not (fillTex and fillTex.AddMaskTexture and f.CreateMaskTexture) then return end
+    local L = { f = f, sb = sb, fill = fillTex, mirror = f.mirror, h = h, seed = (#f.bars + 1) * 1.7, s = 0, v = 0, drops = {} }
+    local em = f:CreateMaskTexture()
+    em:SetSize(256, h)
+    if f.mirror then em:SetPoint("LEFT", fillTex, "LEFT", -LQ.EDGE, 0)
+    else em:SetPoint("RIGHT", fillTex, "RIGHT", LQ.EDGE, 0) end
+    L.endMask = em
+    local function T(layer, sub, ending)
+        local t = f:CreateTexture(nil, layer, nil, sub)
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        t:SetAllPoints(sb)
+        if shape then t:AddMaskTexture(shape) end
+        if ending then t:AddMaskTexture(em) end
+        t:Hide()
+        return t
+    end
+    L.a, L.b = T("ARTWORK", 2, true), T("ARTWORK", 3, true)          -- the liquid: a frame and the next fading in
+    L.x1, L.x2 = T("ARTWORK", 4, true), T("ARTWORK", 5, true)        -- blood: the surface (two tilts); energy: bolts
+    L.glass = T("ARTWORK", 6, true); L.glass:SetTexture(ART .. "liq_glass")
+    L.big = T("ARTWORK", 7, true); L.big:SetTexture(ART .. "liq_bolt_big")
+    L.ball = T("OVERLAY", 1, true); L.ball:SetTexture(ART .. "liq_fireball"); L.ball:ClearAllPoints()
+    L.rim = T("ARTWORK", 7, false); L.rim:SetTexture(ART .. "liq_rim"); L.rim:ClearAllPoints()
+    L.rim:SetSize(math.max(2, h / 2), h)
+    if f.mirror then L.rim:SetPoint("LEFT", fillTex, "LEFT", 0, 0); L.rim:SetTexCoord(1, 0, 0, 1)
+    else L.rim:SetPoint("RIGHT", fillTex, "RIGHT", 0, 0) end
+    if bar.kind == "health" then
+        for i = 1, 10 do
+            local d = f:CreateTexture(nil, "OVERLAY", nil, 2)
+            d:SetTexture(ART .. "liq_drop"); d:SetVertexColor(1, 0.35, 0.29, 1)
+            if shape then d:AddMaskTexture(shape) end
+            d:Hide(); L.drops[i] = d
+        end
+    end
+    bar.liq = L
+    LQ.SetKind(bar, bar.kind == "health" and "blood" or "mana")
+end
+function LQ.SetKind(bar, kind)
+    local L = bar.liq
+    if not L or L.kind == kind then return end
+    L.kind = kind
+    local art = LQ.ART[kind]
+    L.a:SetTexture(ART .. art[1]); L.b:SetTexture(ART .. art[1])
+    if kind == "blood" then L.x1:SetTexture(ART .. "liq_air"); L.x2:SetTexture(ART .. "liq_air")
+    elseif kind == "energy" then L.x1:SetTexture(ART .. "liq_bolts") end
+    L.endIdx = nil
+    if kind == "blood" then L.endMask:SetTexture(ART .. (L.mirror and "liq_endhm" or "liq_endh"), CLAMP, CLAMP) end
+    L.glass:SetAlpha(kind == "blood" and 1 or 0.6)
+    local was = L.shown; L.shown = nil
+    if was then LQ.Show(bar, true) end
+end
+function LQ.Show(bar, on)
+    local L = bar.liq
+    if not L or on == L.shown then return end
+    L.shown = on
+    L.fill:SetAlpha(on and 0 or 1)
+    L.a:SetShown(on); L.b:SetShown(on); L.glass:SetShown(on)
+    L.x1:SetShown(on and (L.kind == "blood" or L.kind == "energy")); L.x2:SetShown(on and L.kind == "blood")
+    L.rim:SetShown(on and L.kind == "blood")
+    if not on then
+        L.big:Hide(); L.ball:Hide()
+        for _, d in ipairs(L.drops) do d:Hide() end
+    end
+end
+-- after SetValues: show or hide, and notice rage and energy coming in
+function LQ.Value(bar, cur, empty)
+    local L = bar.liq
+    if not L then return end
+    local zero = empty or (not IsSecret(cur) and (cur == nil or cur <= 0))
+    LQ.Show(bar, LQ.On() and not zero and not bar.plain)
+    if IsSecret(cur) or cur == nil then L.prev = nil; return end
+    if L.prev and cur > L.prev then
+        if L.kind == "rage" then L.ballAt = GetTime()
+        elseif L.kind == "energy" then L.tickAt = GetTime(); L.bigCell = math.random(0, 3) end
+    end
+    L.prev = cur
+end
+function LQ.Hit(f, action, flag)
+    if not f or not f.bars or not LQ.On() then return end
+    if not IsSecret(action) and action ~= "WOUND" then return end
+    local L = f.bars[1] and f.bars[1].liq
+    if not L or not L.shown or L.kind ~= "blood" then return end
+    local crit = not IsSecret(flag) and flag == "CRITICAL"
+    L.hitAt = GetTime(); L.v = L.v + (crit and 4.5 or 3.2)      -- the liquid surges toward the full end
+    L.spray = {}
+    for i = 1, #L.drops do                                     -- and a few drops fly off the value end
+        L.spray[i] = { ts = math.random() * 0.06, x0 = -(0.5 + math.random() * 2), y0 = (math.random() - 0.5) * L.h * 0.5,
+            vx = 40 + math.random() * 110, vy = -(6 + math.random() * 20), r = (2.2 + math.random() * 1.2) * L.h / 14 }
+    end
+end
+function LQ.Slosh(L, now, clock)
+    local dt = math.min(0.05, now - (L.last or now)); L.last = now
+    local rest = 0.22 * math.sin(clock * 0.9 + L.seed)              -- a slow sway, end to end
+    L.v = L.v + (28 * (rest - L.s) - 5 * L.v) * dt
+    L.s = L.s + L.v * dt
+    if L.s > 1 then L.s, L.v = 1, 0 elseif L.s < -1 then L.s, L.v = -1, 0 end
+    local age = L.hitAt and (now - L.hitAt) or 9
+    local shake = age < 1.2 and math.exp(-age * 3.5) or 0             -- shakes hard right after a hit
+    local s = math.max(-1, math.min(1, L.s + shake * 0.35 * math.sin(age * 40)))
+    local wave = math.floor(clock * 2.7 * (1 + 4 * shake)) % 8
+    local ft = (s + 1) / 2 * 14
+    local t0 = math.min(13, math.floor(ft))
+    LQ.Cell(L.x1, t0 * 8 + wave, 256, L.mirror); LQ.Cell(L.x2, (t0 + 1) * 8 + wave, 256, L.mirror)
+    L.x1:SetAlpha(1); L.x2:SetAlpha(ft - t0)
+    for i, d in ipairs(L.drops) do
+        local p = L.spray and L.spray[i]
+        local tt = p and (now - L.hitAt - p.ts) or -1
+        if p and tt >= 0 and tt < 0.75 then
+            local al = 1 - tt / 0.75
+            local x, y = p.x0 + p.vx * tt, p.y0 + p.vy * tt + 55 * tt * tt
+            local sz = p.r * (0.6 + 0.4 * al)
+            d:ClearAllPoints(); d:SetSize(sz, sz)
+            if L.mirror then d:SetPoint("CENTER", L.fill, "LEFT", -x, -y) else d:SetPoint("CENTER", L.fill, "RIGHT", x, -y) end
+            d:SetAlpha(al); d:Show()
+        else
+            d:Hide()
+        end
+    end
+end
+function LQ.Ball(L, now)
+    local dg = L.ballAt and (now - L.ballAt) or 9
+    if dg >= 0.6 then L.ball:Hide(); return end
+    local prog = 1 - (1 - math.min(dg / 0.38, 1)) ^ 3
+    local H = L.h * 1.7; local W = H * 2
+    local off = -(1 - prog) * (L.sb:GetWidth() or 150) + W * 0.275    -- the ball's center rolls to the value
+    L.ball:ClearAllPoints(); L.ball:SetSize(W, H)
+    if L.mirror then L.ball:SetPoint("LEFT", L.fill, "LEFT", -off, 0) else L.ball:SetPoint("RIGHT", L.fill, "RIGHT", off, 0) end
+    local fr = math.floor(dg * 20) % 16
+    local k, r = fr % 4, math.floor(fr / 4)
+    if L.mirror then L.ball:SetTexCoord((k + 1) / 4, k / 4, r / 4, (r + 1) / 4) else L.ball:SetTexCoord(k / 4, (k + 1) / 4, r / 4, (r + 1) / 4) end
+    L.ball:SetAlpha(dg < 0.38 and 1 or math.max(0, 1 - (dg - 0.38) / 0.22))
+    L.ball:Show()
+end
+function LQ.Tick(bar, now, clock)
+    local L = bar.liq
+    if not L or not L.shown then return end
+    local art = LQ.ART[L.kind]
+    local pos = (clock / art[3] % 1) * art[2]
+    local f0 = math.floor(pos)
+    LQ.Cell(L.a, f0, art[4], L.mirror); LQ.Cell(L.b, (f0 + 1) % art[2], art[4], L.mirror)
+    L.a:SetAlpha(1); L.b:SetAlpha(pos - f0)
+    if L.kind == "blood" then
+        LQ.Slosh(L, now, clock)
+        return
+    end
+    local k = math.floor(clock / LQ.ENDSTEP) % 32
+    if k ~= L.endIdx then
+        L.endIdx = k
+        L.endMask:SetTexture(string.format("%s%s%02d", ART, L.mirror and "liq_endm_" or "liq_end_", k), CLAMP, CLAMP)
+    end
+    if L.kind == "energy" then
+        LQ.Cell(L.x1, math.floor((clock / 2.0 % 1) * 64), 128, L.mirror)
+        local dg = L.tickAt and (now - L.tickAt) or 9
+        if dg < 0.3 then
+            LQ.Cell(L.big, L.bigCell or 0, 16, L.mirror); L.big:SetAlpha(math.exp(-dg * 9)); L.big:Show()
+        else
+            L.big:Hide()
+        end
+    elseif L.kind == "rage" then
+        LQ.Ball(L, now)
+    end
+end
+-- combo points: five blood gems set into the target's ring (picked B)
+function LQ.MakeGems(f, cx, cy, R)
+    local holder = CreateFrame("Frame", nil, f)
+    holder:SetFrameLevel(f:GetFrameLevel() + 5)
+    holder:SetAllPoints(f)
+    if holder.EnableMouse then holder:EnableMouse(false) end
+    local g = { holder = holder, n = 0 }
+    local size = math.max(6, R * 0.24)
+    for i, deg in ipairs({ -4, 12.5, 29, 45.5, 62 }) do
+        local a = math.rad(deg)
+        local gx, gy = cx + R * 0.90 * math.cos(a), cy + R * 0.90 * math.sin(a)
+        local function G(sub, file)
+            local t = holder:CreateTexture(nil, "OVERLAY", nil, sub)
+            t:SetTexture(ART .. file)
+            if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+            t:SetSize(size, size)
+            t:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - gx) or gx, -gy)
+            return t
+        end
+        g[i] = { empty = G(1, "gem_cp_empty"), full = G(2, "gem_cp_full"), size = size }
+        g[i].full:SetAlpha(0)
+    end
+    holder:Hide()
+    f.comboGems = g
+end
+function LQ.ComboPoints()
+    if GetComboPoints then
+        local ok, n = pcall(GetComboPoints, "player", "target")
+        if ok and not IsSecret(n) and type(n) == "number" then return n end
+    end
+    if UnitPower and Enum and Enum.PowerType and Enum.PowerType.ComboPoints then
+        local ok, n = pcall(UnitPower, "player", Enum.PowerType.ComboPoints)
+        if ok and not IsSecret(n) and type(n) == "number" then return n end
+    end
+    return 0
+end
+function LQ.UsesCombo()
+    local ok, _, cls = pcall(UnitClass, "player")
+    if not ok or IsSecret(cls) then return false end
+    if cls == "ROGUE" then return true end
+    if cls == "DRUID" then
+        local okP, _, tok = pcall(UnitPowerType, "player")
+        return okP and not IsSecret(tok) and tok == "ENERGY"
+    end
+    return false
+end
+function LQ.Combo(now, dt)
+    local tf = frames.target
+    local g = tf and tf.comboGems
+    if not g then return end
+    LQ.cpTick = (LQ.cpTick or 1) + dt
+    if LQ.cpTick >= 0.1 then
+        LQ.cpTick = 0
+        local show = LQ.On() and tf:IsShown() and LQ.UsesCombo()
+        g.holder:SetShown(show)
+        local n = show and LQ.ComboPoints() or 0
+        if n > g.n then g.popAt, g.popI = now, n end
+        if n < g.n then g.drainAt, g.drainFrom = now, g.n end
+        g.n = n
+    end
+    if not g.holder:IsShown() then return end
+    for i = 1, 5 do
+        local q = g[i]
+        local a, sc = (i <= g.n) and 1 or 0, 1
+        if g.popAt and i == g.popI then
+            local u = (now - g.popAt) / 0.25                       -- a new point lands with a pop
+            if u < 1 then sc = 1 + 0.45 * (1 - u) * math.cos(u * 3) end
+        end
+        if g.drainAt and i > g.n and i <= (g.drainFrom or 0) then
+            local u = (now - g.drainAt) / 0.35                     -- spent: they drain
+            if u < 1 then a = 1 - u end
+        end
+        q.full:SetAlpha(a); q.full:SetSize(q.size * sc, q.size * sc)
+    end
+end
+function LQ.Update(dt)
+    LQ.clock = LQ.clock + dt
+    local now = GetTime()
+    for _, f in pairs(frames) do
+        if f.bars and f:IsShown() then
+            for _, bar in ipairs(f.bars) do LQ.Tick(bar, now, LQ.clock) end
+        end
+    end
+    LQ.Combo(now, dt)
+end
+end
+-- crisp bar numbers (user Dec 21 21:11, option 3): Fira SemiBold, no outline,
+-- a soft shadow; coin badges with dark numbers
+THR.BAR_FONT = MakeFont("AetherFramesBarNumberFont", 11, true)
+do
+    local ok, set = pcall(THR.BAR_FONT.SetFont, THR.BAR_FONT, "Interface\\AddOns\\AetherHub\\Media\\Fonts\\FiraSans-SemiBold.ttf", 11, "")
+    if ok and set ~= false then THR.BAR_FONT:SetShadowColor(0, 0, 0, 0.9); THR.BAR_FONT:SetShadowOffset(1, -1) end
+    for key, size in pairs({ COIN_FONT = 11, COIN_FONT_SM = 9 }) do
+        local fo = MakeFont("AetherFrames" .. key, size, false)
+        fo:SetShadowOffset(0, 0)
+        pcall(fo.SetFont, fo, NAME_FILE, size, "")
+        THR[key] = fo
+    end
+end
+
+-- ==========================================
 -- UPDATES
 -- ==========================================
 local function Thousands(n)
@@ -798,6 +1102,7 @@ local function SetValues(bar, cur, max, pctFn, empty)
     if empty or (not IsSecret(max) and (max == nil or max <= 0)) then
         -- Dead, or no power at all (a mob without mana): empty, no numbers.
         bar.sb:SetMinMaxValues(0, 1); bar.sb:SetValue(0)
+        THR.LQ.Value(bar, 0, true)
         if bar.pctFS then
             bar.pctFS:SetText("")
             bar.valFS:SetText((empty and not IsSecret(max) and max ~= nil and max > 0) and "0" or "")
@@ -806,6 +1111,7 @@ local function SetValues(bar, cur, max, pctFn, empty)
     end
     bar.sb:SetMinMaxValues(0, max)
     bar.sb:SetValue(cur)
+    THR.LQ.Value(bar, cur, false)
     if not bar.pctFS then return end
     if not IsSecret(cur) and not IsSecret(max) then
         bar.valFS:SetText(Thousands(cur))
@@ -956,12 +1262,14 @@ local function UpdateHealth(f)
     if not UnitExists(u) then return end
     local bar = f.bars[1]
     if Offline(u) then
+        bar.plain = true; THR.LQ.Show(bar, false)              -- offline: the plain gray bar
         bar.sb:SetMinMaxValues(0, 1); bar.sb:SetValue(1)
         SetBarColor(bar, 0.4, 0.4, 0.4)
         if bar.pctFS then bar.pctFS:SetText("Offline"); bar.valFS:SetText("") end
         return
     end
     local dead = UnitIsDeadOrGhost(u)
+    bar.plain = TapDenied(u)                                   -- someone else's mob: the plain gray bar
     SetValues(bar, UnitHealth(u), UnitHealthMax(u), UnitHealthPercent and function()
         return UnitHealthPercent(u, true, CurveConstants and CurveConstants.ScaleTo100)
     end, dead)
@@ -978,11 +1286,17 @@ local function UpdatePower(f)
     local u = f.unit
     if not UnitExists(u) then return end
     if Offline(u) then
+        THR.LQ.Show(bar, false)
         bar.sb:SetMinMaxValues(0, 1); bar.sb:SetValue(0)
         if bar.pctFS then bar.pctFS:SetText(""); bar.valFS:SetText("") end
         return
     end
     local ptype, token = UnitPowerType(u)
+    if bar.liq then
+        local kind = (not IsSecret(token) and THR.LQ.POWER[token]) or (ptype == 0 and "mana") or (ptype == 1 and "rage")
+            or (ptype == 2 and "focus") or (ptype == 3 and "energy") or "mana"
+        THR.LQ.SetKind(bar, kind)
+    end
     local c = (PowerBarColor and (PowerBarColor[token] or PowerBarColor[ptype])) or { r = 0.11, g = 0.44, b = 0.82 }
     local r, g, b = c.r, c.g, c.b
     if token == "MANA" or ptype == 0 then r, g, b = 0.11, 0.44, 0.82 end
@@ -1125,10 +1439,16 @@ local function UpdateInfo(f, poll)
     end
     if f.badge and f.badge.text then
         f.levelFS:SetText("")
-        f.badge.text:SetFontObject(#text > 2 and BADGE_FONT_SM or BADGE_FONT)
         f.badge.text:SetText(text)
         local c = (u == "player" or u == "pet" or IsParty(u)) and GOLD or (known and Difficulty(lvl) or DIFF.red)
         f.badge.disc:SetVertexColor(c[1], c[2], c[3], 1)
+        if known then                                           -- a coin: dark numbers struck into it
+            f.badge.text:SetFontObject(#text > 2 and THR.COIN_FONT_SM or THR.COIN_FONT)
+            f.badge.text:SetTextColor(c[1] * 0.16, c[2] * 0.16, c[3] * 0.16)
+        else                                                    -- "??": white on the warning ring
+            f.badge.text:SetFontObject(#text > 2 and BADGE_FONT_SM or BADGE_FONT)
+            f.badge.text:SetTextColor(1, 1, 1)
+        end
         f.badge.warnRing:SetShown(not known)
         f.badge.warnHole:SetShown(not known)
         f.levelColor = known and Difficulty(lvl) or DIFF.red
@@ -3424,6 +3744,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
         for _, f in pairs(frames) do UpdateAll(f) end
         UpdateBuffs(); UpdateHappiness()
     elseif event == "UNIT_COMBAT" then
+        THR.LQ.Hit(frames[arg1], arg2, arg3)                   -- the blood sloshes, the target's too
         if arg1 ~= "target" and arg1 ~= "targettarget" then OnHit(frames[arg1], arg2, arg3, arg4) end
     elseif event == "PLAYER_TARGET_CHANGED" then
         UpdateAll(frames.target)
@@ -3470,6 +3791,7 @@ ev:SetScript("OnUpdate", function(_, dt)
     if not db or not frames.player then return end
     UpdateThreat(dt)                 -- every frame, so the pulse is smooth
     UpdateHits()
+    THR.LQ.Update(dt)                -- the liquid bars and the combo gems
     tick = tick + dt
     if tick < 0.1 then return end
     tick = 0
@@ -3677,6 +3999,10 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         db.myBuffs = (val == "on")
         if frames.player then UpdateBuffs() end
         Print("Your buffs in your frame: " .. OnOff(db.myBuffs) .. (db.myBuffs and "" or " (Blizzard shows them top right)"))
+    elseif cmd == "liquid" then
+        db.liquidBars = (val ~= "off")
+        for _, f in pairs(frames) do UpdateAll(f) end
+        Print("Liquid bars: " .. OnOff(db.liquidBars) .. (db.liquidBars and "" or " (plain bars)"))
     elseif cmd == "pvp" then
         db.pvp = (val ~= "off")
         UpdatePvP(frames.player); UpdatePvP(frames.target)
@@ -3919,6 +4245,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         Print("commands:")
         print("  /af buffs on|off     buff row (now " .. OnOff(db.buffs) .. ")")
         print("  /af mybuffs on|off   your own buffs in your frame too (now " .. OnOff(db.myBuffs) .. ")")
+        print("  /af liquid on|off    liquid health and power bars (now " .. OnOff(db.liquidBars ~= false) .. ")")
         print("  /af levelglow on|off an enemy target's portrait glow takes its level color at the rim (now " .. OnOff(db.levelGlow ~= false) .. ")")
         print("  /af classglow on|off players and friendly NPCs get their class color behind the portrait (now " .. OnOff(db.classGlow ~= false) .. ")")
         print("  /af hits on|off      red flash around a crest when that unit is hit (now " .. OnOff(db.hitGlow ~= false) .. ")")

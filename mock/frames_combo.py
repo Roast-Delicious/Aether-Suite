@@ -15,15 +15,15 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:h, 0:w]
     meds = [np.hypot(xx + BOX[0] + .5 - bx, yy + BOX[1] + .5 - by) < br for bx, by, br in ((892.5, 1083.5, 13.5), (931.5, 1196.5, 10.5))]
     src = full[BOX[1]:BOX[3], BOX[0]:BOX[2]]
-    VAR = [('Blood health + mana B, from the HD clip', 'redclip'), ('Blood health + mana B, from the HD clip', 'redclip')]
+    VAR = [('Release: blood health (your tube) + mana (HD clip)', 'tubefoot')]
     F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
     ZC = (40, 20, 340, 240); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
-    ZW, ZH = 2 * (zw + 10) + 10, zh + 40
-    RW, RH = w + 20, 2 * (h + 30) + 10
+    ZW, ZH = len(VAR) * (zw + 10) + 10, zh + 40
+    RW, RH = w + 20, len(VAR) * (h + 30) + 10
     enc = lambda path, Wd, Hd: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{Wd}x{Hd}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
         '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
-    E1 = enc('/home/claude/blood/combo7_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/blood/combo7_actual.mp4', RW, RH)
+    E1 = enc('/home/claude/blood/release_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/blood/release_actual.mp4', RW, RH)
     l1 = Image.new('RGB', (ZW, ZH), (20, 20, 24)); d1 = ImageDraw.Draw(l1)
     l2 = Image.new('RGB', (RW, RH), (20, 20, 24)); d2 = ImageDraw.Draw(l2)
     for j, (lab, _look) in enumerate(VAR):
