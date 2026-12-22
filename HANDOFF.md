@@ -351,6 +351,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   Not built; awaiting the user's call.
+- Mockups out (user 08:41): (1) window buttons gold symbol only, no box or
+  edge; under the mouse the symbol brightens with a soft glow
+  (mock/winbtn_glyph_only.py; AetherHub_B3Button, suite-wide). (2) the
+  target's full blood bar hangs from the top at its right end (the
+  vial's sealed end, mirrored): turn the FULL bar over (mirror + flip) on
+  mirrored frames; the vial stays as is (mock/target_blood_flip.py).
 - RELEASED Dec 22 07:13 (user: "ship"): the cleanup (user 06:46 "code
   review, removal of old code, removal of unused artifacts ... Efficiency
   and efficacy are key"). Bars 1.18.1, Chat 1.1.6, Frames 1.27.1, Hub
