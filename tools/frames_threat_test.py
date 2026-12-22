@@ -64,6 +64,8 @@ L.execute('TH={player=0, pet=3, T=0}; PCT=40; STEP(0.5)')
 check(state(P) == "safe" and rng(P, "amber") == (0, 0) and rng(P, "red") == (0, 0), "40%: safe, calm water")
 check(state(PET) == "aggro" and rng(PET, "red") == (1, 1), "Steve tanking: his ring in flames")
 check(E(T + '.threatGem.shown') and E(T + '.threatGem.text.text') == "40", "gem shows your % (40)")
+rc, cb = list(E(T + '.threatGem.ring.vc').values())[:3], list(E(T + '.crestBlue.vc').values())[:3]
+check([round(v, 3) for v in rc] == [round(v, 3) for v in cb], "the threat hex's rim matches the target's ring (%s)" % [round(v, 2) for v in rc])
 
 # close: slow amber pulse
 L.execute('PCT=85; STEP(0.5)')
@@ -73,8 +75,10 @@ L.execute('SAMP={}; for i=1,320 do CLOCK=CLOCK+0.01; EV.scripts.OnUpdate(EV,0.01
 s = [E('SAMP')[i] for i in range(1, 321)]
 peaks = sum(1 for i in range(1, 319) if s[i] > s[i - 1] and s[i] >= s[i + 1])
 check(peaks == 2, "close: a slow pulse, 1.6 s (2 peaks in 3.2 s: %d)" % peaks)
-gc = list(E(T + '.threatGem.ring.vc').values())[:3]
-check([round(v, 2) for v in gc] == [1.0, 0.5, 0.12], "gem amber while you're close (%s)" % gc)
+gc = list(E(T + '.threatGem.fill.vc').values())[:3]
+check([round(v, 2) for v in gc] == [1.0, 0.5, 0.12] and E(T + '.threatGem.fill.tex').endswith("badge_hex_fill"), "hex fills amber while you're close (%s)" % gc)
+h85 = E(T + '.threatGem.fill.h')
+check(E(T + '.threatGem.fill.shown') and E(T + '.threatGem.surface.shown') and 0 < h85 < 24, "85%%: the hex filled part way, a lit edge on top (%.1f of 24)" % h85)
 
 # about to pull: fast amber->red
 L.execute('TH={player=1, pet=2, T=1}; PCT=98; STEP(0.5)')
@@ -91,7 +95,7 @@ check(state(P) == "aggro" and E('LAYER(%s, "red")' % P) == 1, "pulled: the ring 
 check(E(P + '.threatHalo.alpha') > 0.6, "pulled: the halo flashes too (%.2f)" % E(P + '.threatHalo.alpha'))
 L.execute('STEP(1.0)')
 check(rng(P, "red") == (1, 1) and E(P + '.threatHalo.alpha') < 0.2, "then steady flames, flash gone")
-check(E(T + '.threatGem.text.text') == "100" and [round(v, 2) for v in list(E(T + '.threatGem.ring.vc').values())[:3]] == [0.92, 0.2, 0.18], "gem red at 100")
+check(E(T + '.threatGem.text.text') == "100" and E(T + '.threatGem.fill.tex').endswith("badge_hex_blood") and not E(T + '.threatGem.surface.shown'), "100: the hex full of blood")
 
 # losing: fast dark-red pulse (no new flash: it was already on you)
 L.execute('TH={player=2, pet=3, T=2}; STEP(0.1)')
@@ -111,7 +115,7 @@ check(state(P) == "hidden" and rng(P, "red") == (1, 1), "hidden 3: flames throug
 amn, amx = rng(PET, "amber")
 check(state(PET) == "hidden" and amx > 0.9 and amn < 0.1, "hidden 1: amber<->flames through curves (pet)")
 check(E(T + '.threatGem.shown') and E(T + '.threatGem.text.text') == "", "hidden %: the gem shows no number")
-check([round(v, 2) for v in list(E(T + '.threatGem.ring.vc').values())[:3]] == [0.47, 0.51, 0.59], "hidden level: a neutral gem (its halo says 'on you')")
+check([round(v, 2) for v in list(E(T + '.threatGem.fill.vc').values())[:3]] == [0.47, 0.51, 0.59] and E(T + '.threatGem.fill.shown'), "hidden level: a full neutral hex (its halo says 'on you')")
 
 # 2D portraits: the rim art fits the 3D face, so the layers stay off; the halo still shows
 L.execute('TH={player=3, pet=0, T=3}; PCT=100; AetherFramesPlayer.faceMode="2d"; STEP(0.3)')

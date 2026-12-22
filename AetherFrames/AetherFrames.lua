@@ -535,12 +535,15 @@ local function Build(name, spec)
         f.ringGold:SetParent(cover); f.ringGold:Hide()
         f.crestBlue.baseAlpha = 0; f.crestBlue:SetAlpha(0)   -- retired here (the soft list keeps it at its base: 0); hits show in the red halo
     end
-    -- The threat gem (target only): your threat on it as a %, in the state's
-    -- color, at about 1 o'clock: up and away from the bars, clear of the
-    -- crown and wings at noon and the PvP swords below. Color only when the
-    -- game hides the number.
+    -- The threat hex (target only; user Dec 22 05:09-06:08, E of
+    -- mock/badges_hires.py): your threat on it as a %, at about 1 o'clock,
+    -- up and away from the bars, clear of the crown and wings at noon and
+    -- the PvP swords below. Its rim takes the target ring's color; inside,
+    -- it fills from the bottom with your threat like the bars fill: gray,
+    -- amber when you're close, the blood's red when it's on you. (Until
+    -- 1.27.0: a round gem in the state's color.)
     if spec.unit == "target" then
-        local GD, GR = 22, 25
+        local GR = 24
         local a = math.rad(60)
         local gx, gy = cx - (R + 1) * math.cos(a), cy - (R + 1) * math.sin(a)   -- mirrored: up and outward
         local gm = CreateFrame("Frame", nil, f)
@@ -548,29 +551,40 @@ local function Build(name, spec)
         gm:SetSize(GR, GR)
         gm:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - gx) or gx, -gy)
         gm:EnableMouse(false)
-        local function Img(layer, sub, file, color, size)
+        local function Img(layer, sub, file, color, size, dy)
             local t = gm:CreateTexture(nil, layer, nil, sub)
             t:SetTexture(ART .. file)
             t:SetVertexColor(color[1], color[2], color[3], 1)
             if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-            t:SetSize(size, size); t:SetPoint("CENTER")
+            t:SetSize(size, size); t:SetPoint("CENTER", 0, dy or 0)
             return t
         end
-        gm.halo = Img("BACKGROUND", -1, "badge_disc", THR.RED, GR + 8); gm.halo:SetAlpha(0)
-        Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, GR)
-        gm.ring = Img("ARTWORK", 0, "badge_disc", THR.RED, GD)
-        gm.hole = Img("ARTWORK", 1, "badge_disc", { 0.04, 0.045, 0.07 }, GD * 0.74)
+        gm.halo = Img("BACKGROUND", -1, "badge_disc", THR.RED, GR + 10); gm.halo:SetAlpha(0)
+        gm.shadow = Img("BACKGROUND", 0, "badge_hex", { 0, 0, 0 }, GR + 2, -1); gm.shadow:SetAlpha(0.55)
+        gm.ring = Img("ARTWORK", 0, "badge_hex_rim", BLUE, GR)          -- the rim: the target ring's color
+        Img("ARTWORK", 1, "badge_hex_face", { 1, 1, 1 }, GR)
+        -- the fill: the bottom part of a hex the badge's size, cut at the level
+        gm.fill = gm:CreateTexture(nil, "ARTWORK", nil, 2)
+        gm.fill:SetTexture(ART .. "badge_hex_fill")
+        if gm.fill.SetSnapToPixelGrid then gm.fill:SetSnapToPixelGrid(false); gm.fill:SetTexelSnappingBias(0) end
+        gm.fill:SetPoint("BOTTOM", gm, "CENTER", 0, -GR / 2)
+        gm.fill:SetWidth(GR)
+        gm.surface = gm:CreateTexture(nil, "ARTWORK", nil, 3)            -- the fill's lit top edge
+        gm.surface:SetTexture("Interface\\Buttons\\WHITE8X8")
+        gm.surface:SetHeight(1)
+        gm.size = GR
         gm.text = gm:CreateFontString(nil, "OVERLAY")
         gm.text:SetFontObject(BADGE_FONT)
         gm.text:SetTextColor(1, 1, 1)
         gm.text:SetPoint("CENTER", 0.5, 0)
+        THR.HexFill(gm, 0, nil)
         gm:Hide()
         f.threatGem = gm
         THR.LQ.MakeGems(f, cx, cy, R)              -- combo points in the ring (LIQUID BARS)
     end
 
-    -- Badge at 6 o'clock: the level (gold for you, your pet and your party;
-    -- the target's in its difficulty color). Drawn on its own
+    -- Badge at 6 o'clock: the level (a hex since 1.27.0: gold numbers; the
+    -- rim blue, or the target ring's color on the target). Drawn on its own
     -- small frame so it sits above the ring; it never fades.
     if spec.badge then
         local BD = S > 60 and 20 or 16          -- a little smaller on the pet's crest
@@ -588,9 +602,15 @@ local function Build(name, spec)
             t:SetPoint("CENTER")
             return t
         end
-        Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, RD)
         if spec.badge == "level" then
-            b.disc = Img("ARTWORK", 0, "badge_coin", GOLD, BD)   -- a coin (user Dec 21 21:11, option 3)
+            -- a hex (user Dec 22, E of mock/badges_hires.py; a coin until
+            -- 1.27.0): its rim blue on your crests, the target ring's color
+            -- on the target; gold numbers on a navy face everywhere
+            local HX = BD + 2
+            b.shadow = Img("BACKGROUND", 0, "badge_hex", { 0, 0, 0 }, HX + 2); b.shadow:SetAlpha(0.55)
+            b.shadow:ClearAllPoints(); b.shadow:SetPoint("CENTER", 0, -1)
+            b.disc = Img("ARTWORK", 0, "badge_hex_rim", BLUE, HX)
+            b.face = Img("ARTWORK", 1, "badge_hex_face", { 1, 1, 1 }, HX)
             -- "??" (far too high to tell): a red ring around a black center,
             -- the same outer size as the badge, so it reads as a warning.
             b.warnRing = Img("ARTWORK", 2, "badge_disc", { 1, 0.13, 0.13 }, RD)
@@ -605,6 +625,7 @@ local function Build(name, spec)
             -- in game: about 1 to 1.5 pixels), so nudge them right to center.
             b.text:SetPoint("CENTER", 1, 0)
         else
+            Img("BACKGROUND", 0, "badge_rim", { 0.04, 0.04, 0.055 }, RD)
             -- happy (gold, smile), content (blue, straight), unhappy (red, frown)
             b.layers = {}
             for i, look in ipairs({ { "face_sad", { 0.90, 0.20, 0.20 } }, { "face_neutral", BLUE }, { "face_happy", GOLD } }) do
@@ -1143,12 +1164,45 @@ THR.BAR_FONT = MakeFont("AetherFramesBarNumberFont", 11, true)
 do
     local ok, set = pcall(THR.BAR_FONT.SetFont, THR.BAR_FONT, "Interface\\AddOns\\AetherHub\\Media\\Fonts\\FiraSans-SemiBold.ttf", 11, "")
     if ok and set ~= false then THR.BAR_FONT:SetShadowColor(0, 0, 0, 0.9); THR.BAR_FONT:SetShadowOffset(1, -1) end
-    for key, size in pairs({ COIN_FONT = 11, COIN_FONT_SM = 9 }) do
+    for key, size in pairs({ COIN_FONT = 11, COIN_FONT_SM = 9 }) do   -- (the coins retired in 1.27.0; kept for anything still asking)
         local fo = MakeFont("AetherFrames" .. key, size, false)
         fo:SetShadowOffset(0, 0)
         pcall(fo.SetFont, fo, NAME_FILE, size, "")
         THR[key] = fo
     end
+end
+
+-- The hex badges (1.27.0): the level numbers' gold, and the threat hex's
+-- fill: the bottom pct of the inner hex (the face is 0.85 of the badge, see
+-- tools/gen_hex_badges.py), tinted (a color) or the blood's reds ("blood"),
+-- with a 1-px lit edge across the hex at the level.
+THR.HEX_GOLD = { 1.0, 0.86, 0.45 }
+THR.HEX_IN = 0.85 * 0.97
+function THR.HexFill(gm, pct, look)
+    local G = gm.size
+    pct = math.max(0, math.min(1, pct or 0))
+    if pct <= 0 or not look then gm.fill:Hide(); gm.surface:Hide(); return end
+    local ri = THR.HEX_IN / 2                         -- the inner hex's corner radius, of the badge
+    local bot = 0.5 + ri                              -- its bottom, as a texcoord from the top
+    local top = bot - 2 * ri * pct
+    gm.fill:SetTexCoord(0, 1, top, 1)
+    gm.fill:SetHeight(G * (1 - top))
+    if look == "blood" then
+        gm.fill:SetTexture(ART .. "badge_hex_blood"); gm.fill:SetVertexColor(1, 1, 1, 1)
+        gm.surface:SetVertexColor(1.0, 0.11, 0.09, 0.95)
+    else
+        gm.fill:SetTexture(ART .. "badge_hex_fill"); gm.fill:SetVertexColor(look[1], look[2], look[3], 1)
+        gm.surface:SetVertexColor(1, 1, 1, 0.55)
+    end
+    gm.fill:Show()
+    -- the lit edge: as wide as the hex at that height (pointy top and bottom)
+    local d = math.abs(0.5 - top) / ri                -- 0 at the middle, 1 at a point
+    local w = 2 * ri * 0.866 * (d <= 0.5 and 1 or math.max(0, (1 - d) / 0.5)) * G
+    if pct >= 1 or w < 1 then gm.surface:Hide(); return end
+    gm.surface:ClearAllPoints()
+    gm.surface:SetPoint("CENTER", gm, "TOP", 0, -G * top)
+    gm.surface:SetWidth(w)
+    gm.surface:Show()
 end
 
 -- ==========================================
@@ -1502,17 +1556,15 @@ local function UpdateInfo(f, poll)
     if f.badge and f.badge.text then
         f.levelFS:SetText("")
         f.badge.text:SetText(text)
-        local c = (u == "player" or u == "pet" or IsParty(u)) and GOLD or (known and Difficulty(lvl) or DIFF.red)
-        f.badge.disc:SetVertexColor(c[1], c[2], c[3], 1)
-        if known then                                           -- a coin: dark numbers struck into it
-            f.badge.text:SetFontObject(#text > 2 and THR.COIN_FONT_SM or THR.COIN_FONT)
-            f.badge.text:SetTextColor(c[1] * 0.16, c[2] * 0.16, c[3] * 0.16)
-        else                                                    -- "??": white on the warning ring
-            f.badge.text:SetFontObject(#text > 2 and BADGE_FONT_SM or BADGE_FONT)
-            f.badge.text:SetTextColor(1, 1, 1)
-        end
-        f.badge.warnRing:SetShown(not known)
-        f.badge.warnHole:SetShown(not known)
+        -- the hex: gold numbers ("??", far too high to tell: white on a red
+        -- rim); the rim blue, or on a mob the ring's color (set below)
+        f.badge.text:SetFontObject(#text > 2 and BADGE_FONT_SM or BADGE_FONT)
+        if known then f.badge.text:SetTextColor(THR.HEX_GOLD[1], THR.HEX_GOLD[2], THR.HEX_GOLD[3])
+        else f.badge.text:SetTextColor(1, 1, 1) end
+        local rim = known and BLUE or DIFF.red
+        f.badge.disc:SetVertexColor(rim[1], rim[2], rim[3], 1)
+        f.badge.warnRing:Hide()
+        f.badge.warnHole:Hide()
         f.levelColor = known and Difficulty(lvl) or DIFF.red
         -- a mob: the ring in its level color, and its marks
         if f.marks then
@@ -1522,6 +1574,9 @@ local function UpdateInfo(f, poll)
             local boss = cl == "worldboss"
             local ring = (not mob and BLUE) or (boss and DIFF.red) or f.levelColor
             f.crestBlue:SetVertexColor(ring[1], ring[2], ring[3], 1)
+            f.ringColor = ring
+            f.badge.disc:SetVertexColor(ring[1], ring[2], ring[3], 1)     -- the level hex's rim matches the ring
+            if f.threatGem then f.threatGem.ring:SetVertexColor(ring[1], ring[2], ring[3], 1) end   -- and the threat hex's
             local elite = cl == "elite" or cl == "rareelite" or boss
             f.marks.wings:SetShown(elite)
             f.marks.upright:SetShown(cl == "elite" or boss)
@@ -2089,7 +2144,7 @@ local function UpdateThreat(dt)
             end
         end
     end
-    -- the target's gem: your % on it, in the state's color
+    -- the target's threat hex: your % on it, filled in the state's color
     local tf = frames.target
     local gm = tf and tf.threatGem
     if gm then
@@ -2108,16 +2163,19 @@ local function UpdateThreat(dt)
                 L = THR.Look(state, glowClock)
                 gm.halo:SetAlpha(L.halo * 0.6)
             end
-            local c = IsSecret(st) and { 0.47, 0.51, 0.59 }          -- level hidden: a neutral gem, the halo says "on you"
-                or ((L.red > 0 and L.red >= L.amber) and THR.RED) or ((L.amber > 0) and THR.AMBER) or { 0.47, 0.51, 0.59 }
-            gm.ring:SetVertexColor(c[1], c[2], c[3], 1)
+            local red = not IsSecret(st) and L.red > 0 and L.red >= L.amber
+            local c = IsSecret(st) and { 0.47, 0.51, 0.59 }          -- level hidden: a neutral hex, the halo says "on you"
+                or (red and THR.RED) or ((L.amber > 0) and THR.AMBER) or { 0.47, 0.51, 0.59 }
             gm.halo:SetVertexColor(c[1], c[2], c[3], 1)
+            if not IsSecret(st) then gm.halo:SetAlpha(0) end         -- the fill says it now; the halo only for a hidden level
             if pct == nil or IsSecret(pct) then
                 gm.text:SetText("")
-                gm.hole:SetVertexColor(c[1] * 0.55, c[2] * 0.55, c[3] * 0.55, 1)   -- the % is hidden: a colored gem
+                THR.HexFill(gm, 1, red and "blood" or c)              -- the % is hidden: a full hex in the state's color
             else
-                gm.text:SetText(tostring(math.floor(pct + 0.5)))
-                gm.hole:SetVertexColor(0.04, 0.045, 0.07, 1)
+                local p = math.floor(pct + 0.5)
+                gm.text:SetText(tostring(p))
+                gm.text:SetFontObject(p >= 100 and BADGE_FONT_SM or BADGE_FONT)
+                THR.HexFill(gm, p / 100, red and "blood" or c)
             end
         end
     end
@@ -4076,7 +4134,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
                  or "PvP swords test stopped.")
     elseif cmd == "threat" then
         db.threat = (val ~= "off")
-        Print("Threat on the rims and the target's gem: " .. OnOff(db.threat))
+        Print("Threat on the rims and the target's hex: " .. OnOff(db.threat))
     elseif cmd == "auras" then
         -- What the game hands us, so a problem can be pinned down from one paste.
         local function Show(v)
@@ -4313,7 +4371,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af hits on|off      red flash around a crest when that unit is hit (now " .. OnOff(db.hitGlow ~= false) .. ")")
         print("  /af cast on|off  a flame over your frame and your target's while casting, in the spell's color (now " .. OnOff(db.castStrip ~= false) .. "; reload)")
         print("  /af hitnumbers on|off  the damage floating over the portrait (now " .. OnOff(db.hitNumbers) .. ")")
-        print("  /af threat on|off    threat on the rims and the target's gem (now " .. OnOff(db.threat) .. ")")
+        print("  /af threat on|off    threat on the rims and the target's hex (now " .. OnOff(db.threat) .. ")")
         print("  /af pvp on|off       the flame swords by your frame while PvP flagged, with the time left (now " .. OnOff(db.pvp) .. ")")
         print("  /af pvptest          show the PvP swords with a 5:00 countdown, no flag (again to stop)")
         print("  /af auras            report what the game says about your auras")

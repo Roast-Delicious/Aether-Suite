@@ -84,7 +84,7 @@ for label, want in [("Show your target's target (needs a reload)", "AETHERFRAMES
                     ("Color an enemy's portrait glow by its level", "AETHERFRAMES levelglow off"),
                     ("Red flash when hit", "AETHERFRAMES hits off"),
                     ("Damage numbers", "AETHERFRAMES hitnumbers on"),
-                    ("Show threat on the rims and the target's gem", "AETHERFRAMES threat off"),
+                    ("Show threat on the rims and the target's hex", "AETHERFRAMES threat off"),
                     ("Click a quest's icon in the tracker for directions", "AETHERLEDGER turnin off"),
                     ("Suggest your Hearthstone in directions", "AETHERLEDGER hearth off"),
                     ("Show tooltips beside the meter, not in the corner", "AETHERLEDGER tooltip"),

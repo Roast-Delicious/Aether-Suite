@@ -7,7 +7,8 @@
 # run past the crest's edge: the crest's radius is CELL / 2 / SPILL.
 #   thr_water  the ocean ring as is, in the band RING_IN..1 of the crest
 #   thr_amber  the flames, smaller, dimmer and amber, tips a little past
-#   thr_fire   the flames at full strength, tips well past the rim (B)
+#   thr_fire   the flames at full strength, tips 10% past the rim (B; were 22%
+#              until AetherFrames 1.27.0, user Dec 22 05:56 "a bit narrower")
 # The band itself is opaque (an ember bed under the flames); past the rim the
 # flames carry their own alpha (from their brightness). Water's frames loop
 # by cross-fading its last 10 frames into its first; the flames move by a
@@ -126,6 +127,6 @@ if __name__ == "__main__":
     for name, frames in (
             ("thr_water", water_frames),
             ("thr_amber", lambda: flame_frames(1.10, 0.85, (1.00, 0.62, 0.16), (0.14, 0.06, 0.01))),
-            ("thr_fire", lambda: flame_frames(1.22, 1.0, None, (0.10, 0.02, 0.01)))):
+            ("thr_fire", lambda: flame_frames(1.10, 1.0, None, (0.10, 0.02, 0.01)))):   # fire tips 1.22 -> 1.10 (user Dec 22 06:08, B of mock/threat_flame_narrow.py)
         write_rgba(os.path.join(MEDIA, name + '.tga'), atlas(frames()))
         print("ok", name)

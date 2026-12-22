@@ -659,8 +659,8 @@ BUILDERS.Frames = function(p)
     })
     AddMore(p, "portraits", 5, function()
         g, s = onoff("threat", "threat")
-        AddCheck(p, "Show threat on the rims and the target's gem", g, s, nil, nil, nil,
-            "The dark ring around your face (your pet's, your party's) shows where you stand: a slow amber pulse when you're close to pulling, a fast amber-to-red pulse when the next hit may come your way, one bright flash and solid red when it's on you, a dark-red pulse when you're losing it, and a blue flash when it's gone. The gem by your target's face shows your threat as a percent.")
+        AddCheck(p, "Show threat on the rims and the target's hex", g, s, nil, nil, nil,
+            "The dark ring around your face (your pet's, your party's) shows where you stand: a slow amber pulse when you're close to pulling, a fast amber-to-red pulse when the next hit may come your way, one bright flash and solid red when it's on you, a dark-red pulse when you're losing it, and a blue flash when it's gone. The hex by your target's face fills with your threat and shows it as a percent.")
         g, s = onoff("classGlow", "classglow")
         AddCheck(p, "Class color behind players' portraits", g, s, nil, nil, nil,
             "Players and friendly NPCs (target, target of target, party) get their class color behind the face.")

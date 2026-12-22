@@ -331,5 +331,6 @@ if __name__ == '__main__':
     write_rgba(os.path.join(MEDIA, 'liq_endh.tga'), mask_img(hard)); write_rgba(os.path.join(MEDIA, 'liq_endhm.tga'), mask_img(hard[:, ::-1]))
     write_rgba(os.path.join(MEDIA, 'liq_fireball.tga'), fireball())
     write_rgba(os.path.join(MEDIA, 'gem_cp_full.tga'), gem(True)); write_rgba(os.path.join(MEDIA, 'gem_cp_empty.tga'), gem(False))
-    write_rgba(os.path.join(MEDIA, 'badge_coin.tga'), coin())
+    # badge_coin retired in AetherFrames 1.27.0 (hex badges, tools/gen_hex_badges.py); kept in art-archive/
+    # write_rgba(os.path.join(MEDIA, 'badge_coin.tga'), coin())
     print('loops', {k: round(v, 2) for k, v in loops.items()})

@@ -126,13 +126,13 @@ check(E('%s.comboGems.holder.shown' % T), "a cat: gems")
 # numbers and badges (option 3)
 src = open('../AetherFrames/AetherFrames.lua').read()
 check(src.count("SetFontObject(THR.BAR_FONT)") == 2 and "FiraSans-SemiBold.ttf" in src, "bar numbers use the crisp font (Fira SemiBold)")
-check(E('%s.badge.disc.tex' % P).endswith("badge_coin"), "level badges are coins")
+check(E('%s.badge.disc.tex' % P).endswith("badge_hex_rim") and E('%s.badge.face.tex' % P).endswith("badge_hex_face"), "level badges are hexes (1.27.0, option E)")
 L.execute('''local t=AetherFramesPlayer.badge.text
 t.SetTextColor=function(s,r,g,b) s.tc={r,g,b} end; t.SetFontObject=function(s,o) s.fo=o end
 FIRE("UNIT_LEVEL","player"); STEP(0.05)''')
 tc = E('%s.badge.text.tc' % P)
-check(tc is not None and max(tc[1], tc[2], tc[3]) < 0.3, "coin numbers are dark (%s)" % (tc and [round(v, 2) for v in tc.values()]))
-check(str(E('%s.badge.text.fo and %s.badge.text.fo.name' % (P, P))) == 'AetherFramesCOIN_FONT', "coin numbers in the coin font (%s)" % E('%s.badge.text.fo and %s.badge.text.fo.name' % (P, P)))
+check(tc is not None and [round(v, 2) for v in tc.values()] == [1.0, 0.86, 0.45], "level numbers are gold (%s)" % (tc and [round(v, 2) for v in tc.values()]))
+check([round(v, 2) for v in list(E('%s.badge.disc.vc' % P).values())[:3]] == [0.3, 0.7, 1], "your level hex has a blue rim")
 
 # switched off: plain bars
 L.execute('AetherFramesDB.liquidBars=false; UNITS.player.hp=1000; FIRE("UNIT_HEALTH","player"); STEP(0.1)')

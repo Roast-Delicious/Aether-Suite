@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (04:05)
+Last updated: December 22, 2026 (06:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1253,14 +1253,13 @@ AetherFrames - player, pet, target and party frames            /af
     a hammer (paladin), a leaf (druid), a lightning bolt (shaman) and a
     flame (warlock). Party
     members get one too, a little smaller.
-  - Level badge at 6 o'clock: a round badge with the level in it. Yours
-    is gold. The target's takes its difficulty color, like Blizzard's:
-    red (5 or more levels above you), orange (3-4 above), Aether gold
-    (within 2), green (lower, still worth experience), gray (too low).
-    A + means elite. Each badge is a coin, lit from the top left with a
-    bevelled rim, its number struck in dark ink. ?? (far too high to
-    tell, or a boss) gets its own look: a thick red ring around a black
-    center, the ?? in white.
+  - Level badge at 6 o'clock: a small hex with the level in gold on a
+    navy face. On your crests its rim is blue. On your target its rim
+    takes the color of the target's ring, which shows its difficulty
+    like Blizzard's: red (5 or more levels above you), orange (3-4
+    above), Aether gold (within 2), green (lower, still worth
+    experience), gray (too low). A + means elite. ?? (far too high to
+    tell) is white on a red rim; a boss shows a skull.
   - Your pet's crest: its level in a gold badge at 6 o'clock, and its
     happiness (hunters) in the medallion spot at 3 o'clock: a
     gold smiley when happy, a blue straight face when content, a red
@@ -1387,17 +1386,20 @@ AetherFrames - player, pet, target and party frames            /af
     addons); flames flicker through it fast when you've passed the one
     it's hitting and the next swing may come your way; it bursts into
     flames that lick past the rim, with one bright flash, when the enemy
-    turns on you, and stays ablaze while you hold it; the flames flicker
+    turns on you, and stays ablaze while you hold it (the tips reach just
+    past the rim, so the fire stays clear of the bars); the flames flicker
     in and out when you're losing it; and a blue flash shows when it's
     gone, back to water. The level badge and the class medallion sit over
     the ring. If the game hides threat from addons in a fight, the ring
     still follows the danger (amber and flames) but can't warn you at 80%
     or flash.
-  - Threat gem: by your target's portrait (up and to the outer side), your
-    threat on it as a percent, in the ring's colors: gray while you're
-    safe, amber when you're close, red when it's on you. When the game
-    hides the number, the gem shows only its color. /af threat off turns
-    the ring and the gem off (plain water).
+  - Threat hex: by your target's portrait (up and to the outer side), your
+    threat on it as a percent. Its rim matches the target's ring, and it
+    fills from the bottom with your threat, the way the bars fill: gray
+    while you're safe, amber when you're close, and the same red as the
+    blood in your health bar when it's on you. When the game hides the
+    number, the hex fills all the way in its color. /af threat off turns
+    the ring and the hex off (plain water).
   - Portraits: live 3D models on a soft glow in Aether blue, brightest in
     the middle and fading to navy at the gold ring, so dark pets and
     targets (a black wolf, say) stand out. On your crest, your pet's and
@@ -1442,7 +1444,7 @@ AetherFrames - player, pet, target and party frames            /af
     target) and your pet always keep the Aether blue. /af levelglow off
     and /af classglow off turn either back to blue.
   - Solid frames: the unit frames don't fade, in or out of combat (the
-    threat ring and gem show who's in danger). Party members out of range
+    threat ring and hex show who's in danger). Party members out of range
     still fade to half.
   - Hit flash: when you, your pet or a party member takes a hit, the
     glow around that crest flashes red: full red for a tenth of
@@ -1543,8 +1545,9 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     cut in in gold; it lights up under the mouse. Every window, Aether's
     and Blizzard's, has the same close button.
   - Blizzard's own art is only faded out, never removed or moved, so every
-    window works as usual. A window opened in combat gets the look right
-    after the fight.
+    window works as usual. Windows get the look even when they open in
+    combat (like the loot window as a kill ends the fight); only the
+    few that Blizzard protects in combat wait until the fight is over.
   - A window that was missed: point at it and type /skins this, and send
     /skins debug so it can be added for good.
 

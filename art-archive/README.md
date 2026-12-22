@@ -11,3 +11,5 @@ art last shipped in.
 |---|---|---|
 | 2026-12-22_Frames-1.26.0 | liq_blood.tga | The first blood vial (take C band, long empty glass cap); replaced in 1.26.1 by a shorter-ended vial |
 | 2026-12-22_Frames-1.26.0 | liq_air.tga | Air pockets over the blood; dropped in 1.26.1 |
+| 2026-12-22_Frames-1.26.1 | thr_fire.tga | The aggro flame ring with tips 22% past the rim; 1.27.0 trims them to 10% |
+| 2026-12-22_Frames-1.26.1 | badge_coin.tga | The gold coin level badge; replaced by the hex badges in 1.27.0 |
