@@ -351,20 +351,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
-- READY on branch fix/full-blood-sides, awaiting go (user 09:13): the
-  full blood bar at rest is LQ.Cell(..., not L.mirror, true): player and
-  pet = the "Full bar fixed" picture (sealed end right, blood at the
-  bottom), target = its mirror image (end left). 1.27.2 had it backwards
-  (target turned over, player as drawn). Frames 1.27.3. The medallion
-  move (mock/left_frames_flip_medal.py, target_medal_outer.py) was NOT
-  what the user asked; "mob class circle on the right" still unclear.
-- READY on branch fix/directions-already-there, awaiting go (user 09:03
-  clip): Directions to Roberto (60.0 76.9) from 60.0 75.6, ~15 yd. Ledger
-  arrived at once (ARRIVED_YARDS 40) and cleared its star; the "You're
-  there!" flash (HIGH) sat under the world map. Fix: flash DIALOG; a trip
-  that arrives within 1 s of Start keeps its star 30 s (KEEP_STAR_SECONDS);
-  Find shows "Right here, ~N yards" within 40 yd. Release as Ledger
-  1.28.5 + Pathfinder 1.21.9.
+- RELEASED Dec 22 09:15 (user "yes"): Frames 1.27.3, Ledger 1.28.5,
+  Pathfinder 1.21.9, installed and md5-verified. Full blood bar at rest:
+  LQ.Cell(..., not L.mirror, true): player and pet = the "Full bar fixed"
+  picture (sealed end right, blood at the bottom), target = its mirror
+  image (end left); 1.27.2 had it backwards. Directions to someone within
+  40 yd: Ledger's star stays 30 s (KEEP_STAR_SECONDS); "You're there!"
+  flash is DIALOG strata (over the world map; round_dec3_test forbids
+  FULLSCREEN_DIALOG in Ledger); Find shows "Right here, ~N yards".
+  OPEN: user's "mob class circle on the wrong side, have it on the right
+  so it doesn't block the HP bar" is unresolved; my medallion move
+  (mock/left_frames_flip_medal.py, target_medal_outer.py) was NOT what
+  they meant. Asked for a target screenshot.
 - RELEASED Dec 22 09:00 (user "ship ahoy"): Pathfinder 1.21.8, installed
   and md5-verified. (1) NPCs/Find no longer jump from the mouse:
   ClearOfBlizzard skips frames that don't take the mouse or sit in
