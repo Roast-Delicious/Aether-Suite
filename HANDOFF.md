@@ -323,8 +323,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 ~03:40, Frames 1.26.0, Hub 1.61.0, Skins 1.29.10, Pack 1.12.6)
+## Where things stand (Dec 22 ~04:10, Frames 1.26.1, Hub 1.61.1, Skins 1.29.10, Pack 1.12.6)
 
+- RELEASED Dec 22 04:02 (user: "go"): AetherFrames 1.26.1 + AetherHub
+  1.61.1 = blood states (main 69737b4, zip 1f03473). Installed,
+  md5-checked (5 text CRLF + liq_blood.tga, new liq_blood_full.tga).
+  Suite 160/160. Why: 1.26.0 blood cycled on its own; user wants it
+  to move ONLY on HP loss, and (03:30 spec, from takes A/C in
+  mock/frames_blood_takes.py) these states:
+  1. full HP: solid bright bar (liq_blood_full, take A crop), slight rock
+  2. hit: the clip's strike plays forward then back (it's a sealed vial
+     struck at its right end, blood slammed left) and settles as the
+     partially empty vial (liq_blood, take C band) pinned so its end
+     rides the health edge
+  3. heal: quicker rock; reaching full fades the full bar back (0.8 s)
+  Then 03:49 "the cap": vial end piece too big at half HP; crop now
+  ends just past the blood's tip, empty glass dimmed (_redden glass).
+  Slosh/air/tilt code is gone. Mana drifts at 0.12x out of combat.
+  liq_air.tga was removed from the repo; still on the user's disk
+  (harmless, nothing loads it). Still not seen in game: everything in
+  the 1.26.0 list below.
 - RELEASED Dec 22 03:10 (user: "build"): AetherFrames 1.26.0 +
   AetherHub 1.61.0 = liquid bars (main c7a05cf, zip 58926b9). Installed,
   md5-checked (6 text files CRLF + 81 new Media tga). Suite 160/160 incl.
