@@ -65,7 +65,7 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, tint):
     out = np.where(inw[..., None], wcol, out)
     return np.array(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS))
 
-if __name__ == '__main__':
+def render(VAR, prefix, patch):
     full = FC.load()
     base = np.array(FC.coins(Image.fromarray(FC.clear_text(full)).crop(BOX)))
     sims = [S2.simulate(ev) for _, _, _, ev in FL.SCRIPT]
@@ -73,7 +73,6 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:h, 0:w]
     meds = [np.hypot(xx + BOX[0] + .5 - bx, yy + BOX[1] + .5 - by) < br for bx, by, br in ((892.5, 1083.5, 13.5), (931.5, 1196.5, 10.5))]
     src = full[BOX[1]:BOX[3], BOX[0]:BOX[2]]
-    VAR = [("The tank's own clear water", 'clear'), ('The same, tinted green', 'green')]
     F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
     ZC = (40, 20, 340, 240); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
     ZW, ZH = 2 * (zw + 10) + 10, zh + 40
@@ -81,7 +80,7 @@ if __name__ == '__main__':
     enc = lambda path, Wd, Hd: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
         '-s', f'{Wd}x{Hd}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
         '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
-    E1 = enc('/home/claude/v3/tank_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/v3/tank_actual.mp4', RW, RH)
+    E1 = enc(prefix + '_zoom.mp4', ZW, ZH); E2 = enc(prefix + '_actual.mp4', RW, RH)
     l1 = Image.new('RGB', (ZW, ZH), (20, 20, 24)); d1 = ImageDraw.Draw(l1)
     l2 = Image.new('RGB', (RW, RH), (20, 20, 24)); d2 = ImageDraw.Draw(l2)
     for j, (lab, _t) in enumerate(VAR):
@@ -96,7 +95,7 @@ if __name__ == '__main__':
                 y0, y1, x0, x1, lt, rt, lx, rx, pct, rev, _c = FC.BARS[idx]
                 if kind != 'hp': continue                     # health only; mana keeps its bar
                 wall, s, live = sims[bi][i]
-                img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = bar_patch(x1 - x0 + 1, y1 - y0 + 1, rev, wall, s, live, t, kind, bi * 7, tint)
+                img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = patch(x1 - x0 + 1, y1 - y0 + 1, rev, wall, s, live, t, kind, bi * 7, tint)
                 v = FL.target(ev, t); fs = 15 if y1 - y0 > 12 else 14; cy = (y0 + y1 + 1) / 2 - BOX[1]
                 pc, num = '%d%%' % round(v * 100), '%d' % round(v * mx)
                 a, b = (num, pc) if rev else (pc, num)
@@ -112,3 +111,6 @@ if __name__ == '__main__':
             c1[36:36 + zh, 10 + j * (zw + 10):10 + j * (zw + 10) + zw] = np.array(Image.fromarray(im[ZC[1]:ZC[3], ZC[0]:ZC[2]]).resize((zw, zh), Image.LANCZOS))
         E1.stdin.write(c1.tobytes()); E2.stdin.write(c2.tobytes())
     for E in (E1, E2): E.stdin.close(); E.wait()
+
+if __name__ == '__main__':
+    render([("The tank's own clear water", 'clear'), ('The same, tinted green', 'green')], '/home/claude/v3/tank', bar_patch)
