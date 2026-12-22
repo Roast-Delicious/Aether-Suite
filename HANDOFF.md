@@ -351,6 +351,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
+- READY on branch fix/directions-already-there, awaiting go (user 09:03
+  clip): Directions to Roberto (60.0 76.9) from 60.0 75.6, ~15 yd. Ledger
+  arrived at once (ARRIVED_YARDS 40) and cleared its star; the "You're
+  there!" flash (HIGH) sat under the world map. Fix: flash DIALOG; a trip
+  that arrives within 1 s of Start keeps its star 30 s (KEEP_STAR_SECONDS);
+  Find shows "Right here, ~N yards" within 40 yd. Release as Ledger
+  1.28.5 + Pathfinder 1.21.9.
 - RELEASED Dec 22 09:00 (user "ship ahoy"): Pathfinder 1.21.8, installed
   and md5-verified. (1) NPCs/Find no longer jump from the mouse:
   ClearOfBlizzard skips frames that don't take the mouse or sit in
