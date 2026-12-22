@@ -15,7 +15,16 @@ import frames_mana as FM
 # through it; a rounded glass end with a glowing rim; a bright streak along
 # the glass. Drawn from those, nothing cut from the clip.
 N1 = FM._pnoise(128, 512, 26, 9, 21); N2 = FM._pnoise(128, 512, 60, 16, 22); N3 = FM._pnoise(128, 512, 12, 5, 23)
-LOOKS = {'deep':  ((40, 0, 4), (120, 6, 14), (235, 60, 70)),
+# round 3 (user 19:05, their own Gemini tube GIF, mock/ref/blood_tube.gif):
+# smooth, glossy, very deep red, defined by its edges. Its liquid's light top
+# to bottom is sampled from frame 0, column 300, rows 186-268; its glass
+# streak from rows 136-160.
+_T = Image.open('/home/claude/aether-suite/mock/ref/blood_tube.gif'); _T.seek(0)
+_TA = np.array(_T.convert('RGB')).astype(np.float32)
+TUBE_LIQ = _TA[186:269, 280:320].mean(1)           # 83 rows of the liquid's light
+TUBE_GLASS = _TA[136:161, 280:320].mean(1)         # 25 rows of the glass streak
+LOOKS = {'tube': ((30, 3, 2), (120, 26, 20), (235, 70, 60)),
+'deep':  ((40, 0, 4), (120, 6, 14), (235, 60, 70)),
          'bright': ((70, 2, 8), (190, 14, 26), (255, 110, 115))}
 
 def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
@@ -31,28 +40,38 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     surf = np.clip(rest + tilt - rz * h - menis, 0.3, h - 1.0)
     lo, mid, hi = (np.array(c, np.float32) for c in LOOKS[look])
     d = y - surf
-    # the liquid flows: everything inside drifts along the tube and rocks with the slosh
-    fx = x * 1.4 - t * 2.5 + s * 8.0; fy = y * 5.0          # flow slowed by half (user 19:04)
-    warp = FM._wrap(N1, fx, fy) * 1.2 + FM._wrap(N2, fx * 0.7 + 90, fy * 0.8 + t * 1.5) * 0.6
-    # marbling: thin bright flow lines curling through the body
-    m = np.sin((y / h * 1.7 + warp * 0.45) * np.pi * 2)
-    lines = np.clip(1 - np.abs(m) / 0.28, 0, 1) ** 1.2
-    blot = np.clip(0.5 + 0.38 * FM._wrap(N2, fx * 0.35 + 50, fy * 0.5), 0, 1)       # darker and lighter clouds
-    col = lo + (mid - lo) * blot[..., None]
-    col = col + (hi - col) * (lines * 0.75)[..., None]
-    col = col * (0.75 + 0.35 * np.exp(-((y - (surf + (h - surf) * 0.45)) / (h * 0.35)) ** 2))[..., None]   # lit through the middle
-    col = col + (np.exp(-(d / 0.5) ** 2))[..., None] * (hi - col) * 0.8                    # the surface line
-    # glitter: many small bubbles and specks, twinkling, carried by the flow
-    r = np.random.default_rng(seed)
-    n = 55; px = r.uniform(0, 1, n); py = r.uniform(0.05, 1.0, n); ph = r.uniform(0, 2 * np.pi, n); sz = r.uniform(0.5, 0.9, n)
-    span = max(X, 1.0); top = float(np.median(surf))
-    for k in range(n):
-        sx = (px[k] * 260 - t * 11.0 / 7 * (0.7 + 0.6 * (k % 3)) + s * 4) % 260
-        if sx > span: continue
-        sy = top + py[k] * (h - top)
-        tw = np.clip(0.4 + 0.8 * np.sin(t * 3 + ph[k]), 0, 1)
-        g = np.clip(1 - np.hypot(x - sx, y - sy) / sz[k], 0, 1)[..., None] * tw
-        col = col + g * (np.array([255, 190, 190], np.float32) - col) * 0.85
+    if look == 'tube':
+        v = np.clip(d / np.maximum(h - surf, 0.5), 0, 1)
+        prof = TUBE_LIQ[np.clip((v * (len(TUBE_LIQ) - 1)).astype(int), 0, len(TUBE_LIQ) - 1)]
+        col = np.clip(prof * 1.7, 0, 255)                                   # lifted: the bar is small and the track dark
+        col = col + (np.exp(-(d / 0.55) ** 2))[..., None] * (hi - col) * 0.8          # a bright surface line
+        col = col + (np.exp(-((y - (h - 1.1)) / 0.55) ** 2))[..., None] * (np.array([200, 40, 30], np.float32) - col) * 0.9   # the bright bottom rim
+        refl = 0.5 + 0.5 * np.sin(x * 0.09 - t * 0.6 + s * 2)                          # slow, soft reflections gliding
+        col = col + (refl * np.exp(-((v - 0.35) / 0.12) ** 2) * 28)[..., None] * np.array([1.0, 0.35, 0.3], np.float32)
+    else:
+        pass
+        # the liquid flows: everything inside drifts along the tube and rocks with the slosh
+        fx = x * 1.4 - t * 2.5 + s * 8.0; fy = y * 5.0          # flow slowed by half (user 19:04)
+        warp = FM._wrap(N1, fx, fy) * 1.2 + FM._wrap(N2, fx * 0.7 + 90, fy * 0.8 + t * 1.5) * 0.6
+        # marbling: thin bright flow lines curling through the body
+        m = np.sin((y / h * 1.7 + warp * 0.45) * np.pi * 2)
+        lines = np.clip(1 - np.abs(m) / 0.28, 0, 1) ** 1.2
+        blot = np.clip(0.5 + 0.38 * FM._wrap(N2, fx * 0.35 + 50, fy * 0.5), 0, 1)       # darker and lighter clouds
+        col = lo + (mid - lo) * blot[..., None]
+        col = col + (hi - col) * (lines * 0.75)[..., None]
+        col = col * (0.75 + 0.35 * np.exp(-((y - (surf + (h - surf) * 0.45)) / (h * 0.35)) ** 2))[..., None]   # lit through the middle
+        col = col + (np.exp(-(d / 0.5) ** 2))[..., None] * (hi - col) * 0.8                    # the surface line
+        # glitter: many small bubbles and specks, twinkling, carried by the flow
+        r = np.random.default_rng(seed)
+        n = 55; px = r.uniform(0, 1, n); py = r.uniform(0.05, 1.0, n); ph = r.uniform(0, 2 * np.pi, n); sz = r.uniform(0.5, 0.9, n)
+        span = max(X, 1.0); top = float(np.median(surf))
+        for k in range(n):
+            sx = (px[k] * 260 - t * 11.0 / 7 * (0.7 + 0.6 * (k % 3)) + s * 4) % 260
+            if sx > span: continue
+            sy = top + py[k] * (h - top)
+            tw = np.clip(0.4 + 0.8 * np.sin(t * 3 + ph[k]), 0, 1)
+            g = np.clip(1 - np.hypot(x - sx, y - sy) / sz[k], 0, 1)[..., None] * tw
+            col = col + g * (np.array([255, 190, 190], np.float32) - col) * 0.85
     fw = (np.clip(foam, 0, 1) * np.clip(1 - d / 2.2, 0, 1))[..., None]
     col = col * (1 - fw * 0.6) + hi * fw * 0.6                                           # froth stays red, lighter
     liq = np.clip(d * K * 0.5, 0, 1)[..., None]
@@ -63,7 +82,8 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     for qx, qy, pr in S2.drops(t, live, X, h, seed):
         dd = np.hypot(x - qx, y - qy); a_ = np.clip(1 - dd / pr, 0, 1)[..., None]; out = out * (1 - a_) + hi * a_
     # glass: a glossy streak along the top, a soft one along the bottom, the thick wall at the value
-    gl = (np.exp(-((y - 1.6) / 0.55) ** 2) * 0.55 + np.exp(-((y - (h - 1.2)) / 0.5) ** 2) * 0.25)[..., None] * inside
+    gk = 0.9 if look == 'tube' else 0.55                                                   # the tube's glass streak is bright white
+    gl = (np.exp(-((y - 1.5) / (0.75 if look == 'tube' else 0.55)) ** 2) * gk + np.exp(-((y - (h - 1.2)) / 0.5) ** 2) * (0.1 if look == 'tube' else 0.25))[..., None] * inside
     out = out * (1 - gl) + np.array([255, 235, 235], np.float32) * gl
     # the tube's rounded end at the value: a curved rim that glows red where the liquid lights it
     cyv = (y - h / 2) / (h / 2)
@@ -75,4 +95,4 @@ def bar_patch(w, h, rev, wall, s, live, t, kind, seed, look):
     return np.array(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS))
 
 if __name__ == '__main__':
-    TH.render([('Blood, deep', 'deep'), ('Blood, brighter crimson', 'bright')], '/home/claude/blood/blood', bar_patch)
+    TH.render([('Smooth glossy, from your tube', 'tube'), ('Marbled crimson (slowed)', 'bright')], '/home/claude/blood/blood4', bar_patch)
