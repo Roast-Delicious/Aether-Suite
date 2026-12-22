@@ -351,16 +351,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first); halo and inner line stay on f. Crest stays above. Affects every
   Blizzard window with panes at its edges. mock/charwin_trim_on_top.py.
   SHIPPED below.
-- BROKEN in 1.27.4 (user 10:02 clip): power bars blank most of the time,
-  pieces flicker in. The liq_ends atlas stepped by MaskTexture:SetTexCoord
-  does not work in this client (masks don't follow texcoords). LESSON:
-  never rely on SetTexCoord on a MaskTexture. READY on branch
-  fix/resource-bar-masks, awaiting go: 32 mask objects per power bar, one
+- RELEASED Dec 22 10:08 (user "yep"): Frames 1.27.5, Hub 1.61.6,
+  installed and md5-verified (64 mask files written back to the user's
+  disk). 1.27.4 broke the power bars: the liq_ends atlas stepped by
+  MaskTexture:SetTexCoord does not work in this client. LESSON: never rely
+  on SetTexCoord on a MaskTexture. Now 32 mask objects per power bar, one
   file each (liq_end_NN / liq_endm_NN), set once at creation; LQ.UseMask
   moves the attachment (Remove/AddMaskTexture on the 7 masked textures).
-  The 64 files are back in Media (and must be written back to the user's
-  disk: I deleted them at 09:52); liq_ends.tga to
-  art-archive/2026-12-22_AetherFrames-1.27.4. Frames 1.27.5, Hub 1.61.6.
+  liq_ends.tga archived (art-archive/2026-12-22_AetherFrames-1.27.4); it
+  is still on the user's disk, unused (not asked to delete). Needs a game
+  restart. Waiting on the user's report that the bars are back and the
+  blink is gone.
 - RELEASED Dec 22 09:50 (user "C, please. Go ahead"): Frames 1.27.4,
   Hub 1.61.5, installed and md5-verified. (1) Flicker: power bars blanked
   one frame because LQ.Tick swapped the end mask's FILE every 0.15 s;
