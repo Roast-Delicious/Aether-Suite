@@ -1,4 +1,4 @@
-# AetherFrames 1.26.0 (user Dec 21 21:27 "go ahead with the release"): the
+# AetherFrames 1.26.0 (user Dec 21 21:27 "go ahead with the release"; 1.26.1 blood states Dec 22 04:02 "go"): the
 # liquid bars. Health = the blood from the user's tube (sloshes, shakes and
 # sprays drops off the value end on a hit); mana, rage, energy, focus each
 # their own liquid with the mana bar's long ending; rage's fireball and
@@ -30,12 +30,14 @@ P, T, PET = 'AetherFramesPlayer', 'AetherFramesTarget', 'AetherFramesPet'
 # health: the blood, shown, the plain fill hidden
 L.execute('FIRE("UNIT_HEALTH","player"); STEP(0.1)')
 check(E('HB(%s).kind' % P) == "blood" and E('HB(%s).shown' % P), "player health is the blood, shown")
-check(E('HB(%s).a.tex' % P).endswith("liq_blood") and E('HB(%s).x1.tex' % P).endswith("liq_air"), "blood atlas and its surface")
+check(E('HB(%s).a.tex' % P).endswith("liq_blood") and E('HB(%s).x1.tex' % P).endswith("liq_blood_full"), "blood: the vial and the full bar")
 check(E('HB(%s).fill.alpha' % P) == 0, "the plain fill is hidden under the liquid")
 check(E('HB(%s).endMask.tex' % P).endswith("liq_endh"), "blood keeps the hard tube end")
 check(E('HB(%s).rim.shown' % P), "the tube's glass end shows at the value")
 check(E('HB(%s).endMask.mask' % P) is None, "masks are textures' masks, not chained")
 check(E('HB(%s).a.mask ~= nil' % P), "the liquid is masked")
+pa = E('HB(%s).a.pts[#HB(%s).a.pts]' % (P, P)); pt_ = E('HB(%s).a.pts[#HB(%s).a.pts]' % (T, T))
+check(str(pa[3]) == "RIGHT" and str(pt_[3]) == "LEFT" and E('HB(%s).a.w' % P) == E('%s.bars[1].sbw' % P), "the vial's struck end rides the health edge (mirrored on the target)")
 
 # power kinds follow the power type
 for pt, tok, kind in ((0, "MANA", "mana"), (1, "RAGE", "rage"), (3, "ENERGY", "energy"), (2, "FOCUS", "focus")):
@@ -58,12 +60,12 @@ check(not E('HB(%s).shown' % T) and E('HB(%s).fill.alpha' % T) == 1, "someone el
 L.execute('UNITS.target.tapped=false; FIRE("UNIT_HEALTH","target"); STEP(0.1)')
 check(E('HB(%s).shown' % T), "untapped: the blood again")
 
-# a hit: the blood surges toward the full end, shakes, drops fly off the value end
-L.execute('STEP(1.5); S0=HB(%s).s' % P)
+# a hit: the strike plays (the blood slammed toward the full end), drops fly off the value end
+L.execute('STEP(1.5); S0=HB(%s).pos' % P)
 L.execute('FIRE("UNIT_COMBAT","player","WOUND","",120,1); STEP(0.04)')
 check(E('HB(%s).hitAt' % P) is not None, "a hit lands on the blood")
 L.execute('STEP(0.08)')
-check(E('HB(%s).s' % P) > E('S0') + 0.05, "it surges toward the full end (tilt %.2f -> %.2f)" % (E('S0'), E('HB(%s).s' % P)))
+check(E('HB(%s).mode' % P) == "out" and E('HB(%s).pos' % P) > 16, "the strike plays (cell %.1f -> %.1f)" % (E('S0'), E('HB(%s).pos' % P)))
 nd = E('(function() local n=0 for _,d in ipairs(HB(%s).drops) do if d.shown then n=n+1 end end return n end)()' % P)
 check(nd >= 6, "drops fly (%d shown)" % nd)
 pt = E('(function() for _,d in ipairs(HB(%s).drops) do if d.shown then return d.pts[#d.pts] end end end)()' % P)
@@ -137,6 +139,50 @@ L.execute('AetherFramesDB.liquidBars=false; UNITS.player.hp=1000; FIRE("UNIT_HEA
 check(not E('HB(%s).shown' % P) and E('HB(%s).fill.alpha' % P) == 1, "liquidBars off: the plain bars")
 L.execute('AetherFramesDB.liquidBars=nil; FIRE("UNIT_HEALTH","player"); STEP(0.1)')
 check(E('HB(%s).shown' % P), "back on")
+# the blood is the user's tube in order (user Dec 22 03:26): the calm vial
+# rocks gently at rest; health lost plays the strike forward (the blood
+# slammed to the full end, the value end emptied) and back (pooling in)
+L.execute('STEP(4.0)')
+cells = [E('HB(%s).pos' % P)] + [E('(function() STEP(0.5); return HB(%s).pos end)()' % P) for _ in range(10)]
+check(all(1 <= c <= 16.01 for c in cells) and max(cells) - min(cells) > 3, "at rest: rocking through the calm vial (cells %.1f-%.1f)" % (min(cells), max(cells)))
+L.execute('FIRE("UNIT_COMBAT","player","WOUND","",50,1); STEP(0.6)')
+check(E('HB(%s).mode' % P) == "out" and 30 < E('HB(%s).pos' % P) < 65, "a hit: the strike plays forward (cell %.1f)" % E('HB(%s).pos' % P))
+L.execute('STEP(0.7)')
+check(E('HB(%s).mode' % P) == "back", "then plays back: the blood pools in (cell %.1f)" % E('HB(%s).pos' % P))
+L.execute('STEP(1.2)')
+check(E('HB(%s).mode' % P) is None and E('HB(%s).pos' % P) <= 16.01, "and the vial is calm again (cell %.1f)" % E('HB(%s).pos' % P))
+L.execute('FIRE("UNIT_COMBAT","player","WOUND","",50,1); STEP(1.3); FIRE("UNIT_COMBAT","player","WOUND","",50,1); STEP(0.05)')
+check(E('HB(%s).mode' % P) == "out", "a hit while it pools back strikes again")
+L.execute('STEP(4.0); UNITS.player.hp=1400; FIRE("UNIT_HEALTH","player"); STEP(0.05)')
+L.execute('UNITS.player.hp=1300; H1=HB(%s).hitAt; FIRE("UNIT_HEALTH","player"); STEP(0.15)' % P)
+check(E('HB(%s).hitAt' % P) != E('H1') and E('HB(%s).mode' % P) == "out", "readable health loss plays it too (no hit event)")
+L.execute('STEP(4.0); UNITS.player.hp=1450; H2=HB(%s).hitAt; FIRE("UNIT_HEALTH","player"); STEP(0.1)' % P)
+check(E('HB(%s).hitAt' % P) == E('H2') and E('HB(%s).mode' % P) is None, "healing doesn't strike")
+# the states (user Dec 22 03:43): full -> the full bright bar; a hit -> the
+# strike, settling into the partially empty vial; healed to full -> it fills
+L.execute('UNITS.player.hp=UNITS.player.hpm; FIRE("UNIT_HEALTH","player"); STEP(2.5)')
+check(E('HB(%s).fullA' % P) == 1 and E('HB(%s).x1.alpha' % P) == 1, "full health at rest: the full bright bar")
+L.execute('UNITS.player.hp=UNITS.player.hpm-300; FIRE("UNIT_COMBAT","player","WOUND","",300,1); FIRE("UNIT_HEALTH","player"); STEP(0.2)')
+check(E('HB(%s).fullA' % P) == 0 and E('HB(%s).mode' % P) == "out", "a hit: the full bar gives way to the strike")
+L.execute('STEP(3.0)')
+check(E('HB(%s).mode' % P) is None and E('HB(%s).fullA' % P) == 0 and E('HB(%s).pos' % P) <= 16.01, "then rests as the partially empty vial")
+L.execute('UNITS.player.hp=UNITS.player.hpm-100; FIRE("UNIT_HEALTH","player"); STEP(0.3)')
+check(E('HB(%s).healAt' % P) is not None and E('HB(%s).fullA' % P) == 0 and E('HB(%s).mode' % P) is None, "healed, not full: the blood pools in, still the vial")
+L.execute('UNITS.player.hp=UNITS.player.hpm; FIRE("UNIT_HEALTH","player"); STEP(0.4)')
+mid = E('HB(%s).fullA' % P)
+L.execute('STEP(0.6)')
+check(0 < mid < 1 and E('HB(%s).fullA' % P) == 1, "healed to full: the vial fills into the full bar (%.2f -> 1)" % mid)
+L.execute('UNITS.player.hp=S(900); FIRE("UNIT_COMBAT","player",S("WOUND"),S(""),S(9),1); FIRE("UNIT_HEALTH","player"); STEP(0.2)')
+check(E('HB(%s).fullA' % P) == 0, "a hidden hit leaves full too")
+L.execute('STEP(3.0); UNITS.player.hp=1458; UNITS.player.hpm=1458; FIRE("UNIT_HEALTH","player"); STEP(1.0)')
+check(E('HB(%s).fullA' % P) == 1, "numbers readable again at full: the full bar")
+# mana: a slow drift out of combat, full flow in it (user Dec 22 03:25)
+L.execute('UNITS.player.pt=0; UNITS.player.tok="MANA"; UNITS.player.pw=800; FIRE("UNIT_DISPLAYPOWER","player"); COMBAT=false; UnitAffectingCombat=function(u) return COMBAT end; STEP(4); M0=PB(%s).flow; STEP(1); MR=PB(%s).flow-M0' % (P, P))
+check(0.08 < E('MR') < 0.16, "mana out of combat: a slow drift (%.2f)" % E('MR'))
+L.execute('COMBAT=true; STEP(4); M1=PB(%s).flow; STEP(1); MC=PB(%s).flow-M1' % (P, P))
+check(E('MC') > 0.9, "mana in combat: full flow (%.2f)" % E('MC'))
+L.execute('COMBAT=false; STEP(5); M2=PB(%s).flow; STEP(1); MR2=PB(%s).flow-M2' % (P, P))
+check(E('MR2') < 0.16, "after combat: back to the drift (%.2f)" % E('MR2'))
 L.execute('SlashCmdList.AETHERFRAMES("liquid off"); STEP(0.05)')
 check(E('AetherFramesDB.liquidBars') is False and not E('HB(%s).shown' % P), "/af liquid off: plain bars at once")
 L.execute('SlashCmdList.AETHERFRAMES("liquid on"); STEP(0.05)')

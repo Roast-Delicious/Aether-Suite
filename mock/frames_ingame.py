@@ -13,10 +13,10 @@ import frames_crisp as FC, frames_liquid as FL, frames_resources as R
 BOX = FL.BOX; FPS = FL.FPS; NFR = FL.NFR
 MED = '/home/claude/aether-suite/AetherHub/Media/'
 def tga(n): return np.array(Image.open(MED + n + '.tga').convert('RGBA')).astype(np.float32)
-ART = {'blood': ('liq_blood', 128, 3.53), 'mana': ('liq_mana', 128, 8.93), 'rage': ('liq_rage', 48, 1.6),
+ART = {'full': ('liq_blood_full', 17, 0.57), 'blood': ('liq_blood', 85, 2.83), 'mana': ('liq_mana', 128, 8.93), 'rage': ('liq_rage', 48, 1.6),
        'energy': ('liq_energy', 64, 2.0), 'focus': ('liq_focus', 64, 6.0)}
 ATL = {k: tga(v[0]) for k, v in ART.items()}
-AIR, BOLTS, BIG, GLASS, RIM, DROP, BALL = tga('liq_air'), tga('liq_bolts'), tga('liq_bolt_big'), tga('liq_glass'), tga('liq_rim'), tga('liq_drop'), tga('liq_fireball')
+BOLTS, BIG, GLASS, RIM, DROP, BALL = tga('liq_bolts'), tga('liq_bolt_big'), tga('liq_glass'), tga('liq_rim'), tga('liq_drop'), tga('liq_fireball')
 ENDS = [tga('liq_end_%02d' % k)[..., 3] / 255 for k in range(32)]
 ENDH = tga('liq_endh')[..., 3] / 255
 def cell(atl, i):
@@ -26,34 +26,59 @@ def over(dst, src_rgba, alpha=1.0):
     a = src_rgba[..., 3:4] / 255 * alpha; return dst * (1 - a) + src_rgba[..., :3] * a
 
 class Bar:
-    def __init__(s, kind, seed): s.kind = kind; s.s = 0.0; s.v = 0.0; s.seed = seed; s.hit = None; s.spray = None; s.last = None; s.ball = None; s.tick = None; s.prev = None
+    def __init__(s, kind, seed): s.kind = kind; s.s = 0.0; s.v = 0.0; s.seed = seed; s.hit = None; s.spray = None; s.last = None; s.ball = None; s.tick = None; s.prev = None; s.flow = 0.0; s.wclock = 0.0; s.flast = None; s.xs = 0.0; s.xv = 0.0; s.speed = None; s.mflow = 0.0; s.mlast = None; s.pos = 8.5; s.mode = None; s.restT = 0.0; s.out = 1.4; s.full = True; s.fullA = 1.0; s.healAt = None
 
 def draw_bar(B, w, h, fill_px, t, rev, now):
     """the bar's pixels (h x w RGB) over the empty track, as the Lua draws them"""
     base = np.zeros((h, w, 3), np.float32) + np.array(FC.EMPTY, np.float32)
     k, n, loop = ART[B.kind][0], ART[B.kind][1], ART[B.kind][2]
-    pos = (t / loop % 1) * n; f0 = int(pos)
+    def alive():
+        age = now - B.hit if B.hit is not None else 9
+        return 0.0 if age >= 3 else (1 - age / 3) ** 2
+    if B.kind == 'blood':                                  # 1.26.1: the tube in order (LQ.Blood)
+        fdt = min(0.05, now - (B.flast if B.flast is not None else now)); B.flast = now
+        if B.mode == 'out':
+            B.pos += fdt * 30 * B.out
+            if B.pos >= 65: B.pos, B.mode = 65.0, 'back'
+        elif B.mode == 'back':
+            B.pos -= fdt * 30 * 1.8
+            if B.pos <= 16: B.pos, B.mode, B.restT = 16.0, None, math.pi
+        else:
+            heal = max(0.0, 1.2 - (now - B.healAt)) if B.healAt is not None else 0.0
+            B.restT += fdt * (1 + 3 * heal); B.pos = 8.5 + 7.5 * math.sin(B.restT * 0.5)
+        want = 1.0 if (B.full and B.mode is None) else 0.0
+        if want > B.fullA: B.fullA = min(1.0, B.fullA + fdt / 0.8)
+        elif want < B.fullA: B.fullA = max(0.0, B.fullA - fdt / 0.12)
+        t_tex = None
+    elif B.kind == 'mana':                                  # 1.26.1: drifts out of combat (first 4 s here), flows in it
+        mdt = min(0.05, now - (B.mlast if B.mlast is not None else now)); B.mlast = now
+        want = 1.0 if t >= 4.0 else 0.12
+        B.speed = want if B.speed is None else B.speed + (want - B.speed) * min(1, mdt * 1.5)
+        B.mflow += mdt * B.speed; t_tex = B.mflow
+    else:
+        t_tex = t
+    if t_tex is None: f0 = min(n - 2, int(B.pos)); pos = B.pos
+    else: pos = (t_tex / loop % 1) * n; f0 = int(pos)
     A = fit(cell(ATL[B.kind], f0), w, h); Bn = fit(cell(ATL[B.kind], (f0 + 1) % n), w, h)
     liq = A[..., :3] * (1 - (pos - f0)) + Bn[..., :3] * (pos - f0)
+    if B.kind == 'blood' and B.fullA > 0:                  # the full bright bar over the vial
+        fp = min(16.0, max(0.0, B.pos)); g0 = min(15, int(fp))
+        FA = fit(cell(ATL['full'], g0), w, h)[..., :3]; FB = fit(cell(ATL['full'], g0 + 1), w, h)[..., :3]
+        full = FA * (1 - (fp - g0)) + FB * (fp - g0)
+        liq = liq * (1 - B.fullA) + full * B.fullA
+    if B.kind == 'blood':                                  # the vial's struck end rides the value's edge
+        sh = int(round(w - fill_px))
+        if sh > 0: liq = np.concatenate([liq[:, sh:], np.zeros((h, sh, 3), np.float32)], 1)
     layer = np.dstack([liq, np.full((h, w), 255, np.float32)])
-    if B.kind == 'blood':
-        dt = min(0.05, now - (B.last if B.last is not None else now)); B.last = now
-        rest = 0.22 * math.sin(t * 0.9 + B.seed)
-        B.v += (28 * (rest - B.s) - 5 * B.v) * dt; B.s += B.v * dt
-        B.s = max(-1, min(1, B.s))
-        age = now - B.hit if B.hit is not None else 9
-        shake = math.exp(-age * 3.5) if age < 1.2 else 0
-        s = max(-1, min(1, B.s + shake * 0.35 * math.sin(age * 40)))
-        wave = int(t * 2.7 * (1 + 4 * shake)) % 8
-        ft = (s + 1) / 2 * 14; t0 = min(13, int(ft))
-        rgb = layer[..., :3]
-        rgb = over(rgb, fit(cell(AIR, t0 * 8 + wave), w, h))
-        rgb = over(rgb, fit(cell(AIR, (t0 + 1) * 8 + wave), w, h), ft - t0)
-        layer = np.dstack([rgb, layer[..., 3]])
+    if False:
+        pass
     elif B.kind == 'energy':
         layer[..., :3] = over(layer[..., :3], fit(cell(BOLTS, int((t / 2.0 % 1) * 64)), w, h))
         dg = now - B.tick if B.tick is not None else 9
         if dg < 0.3: layer[..., :3] = over(layer[..., :3], fit(cell(BIG, B.bigc), w, h), math.exp(-dg * 9))
+    px = 0.0
+    if B.kind == 'blood':
+        px = 0.0
     layer[..., :3] = over(layer[..., :3], fit(GLASS, w, h), 1.0 if B.kind == 'blood' else 0.6)
     if B.kind == 'rage':
         dg = now - B.ball if B.ball is not None else 9
@@ -75,21 +100,21 @@ def draw_bar(B, w, h, fill_px, t, rev, now):
     # the ending mask: 256 wide, its right edge 18 px past the fill
     m = ENDH if B.kind == 'blood' else ENDS[int(t / 0.15) % 32]
     m = cv2.resize(m.astype(np.float32), (256, h), interpolation=cv2.INTER_AREA)
-    start = int(round(fill_px + 18 - 256))
+    start = int(round(fill_px + px + 18 - 256))
     mask = np.zeros((h, w), np.float32)
     for x in range(w):
         j = x - start
         if 0 <= j < 256: mask[:, x] = m[:, j]
     out = base * (1 - mask[..., None]) + layer[..., :3] * mask[..., None]
     if B.kind == 'blood':                                   # the glass end at the value, and the drops
-        rim = fit(RIM, max(2, int(round(h / 2))), h); rx = int(round(fill_px)) - rim.shape[1]
+        rim = fit(RIM, max(2, int(round(h / 2))), h); rx = int(round(fill_px + px)) - rim.shape[1]
         for x in range(rim.shape[1]):
             if 0 <= rx + x < w: out[:, rx + x] = over(out[:, rx + x][None], rim[:, x][None])[0]
         if B.spray:
             for p in B.spray:
                 tt = now - B.hit - p['ts']
                 if 0 <= tt < 0.75:
-                    al = 1 - tt / 0.75; x = fill_px + p['x0'] + p['vx'] * tt; y = h / 2 + p['y0'] + p['vy'] * tt + 55 * tt * tt
+                    al = 1 - tt / 0.75; x = fill_px + px + p['x0'] + p['vx'] * tt; y = h / 2 + p['y0'] + p['vy'] * tt + 55 * tt * tt
                     sz = p['r'] * (0.6 + 0.4 * al)
                     yy_, xx_ = np.mgrid[0:h, 0:w].astype(np.float32) + .5
                     a = np.clip(1.25 - np.hypot(xx_ - x, yy_ - y) / (sz * 0.42 * 2), 0, 1) * al
@@ -98,7 +123,10 @@ def draw_bar(B, w, h, fill_px, t, rev, now):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 def hit(B, now, h):
-    B.hit = now; B.v += 3.2; rnd = random.Random(int(now * 100))
+    if B.hit is not None and now - B.hit < 0.15: return
+    B.hit = now; B.full = False
+    if B.mode != 'out': B.mode = 'out'; B.pos = max(B.pos, 16.0)
+    rnd = random.Random(int(now * 100))
     B.spray = [dict(ts=rnd.random() * 0.06, x0=-(0.5 + rnd.random() * 2), y0=(rnd.random() - 0.5) * h * 0.5,
                     vx=40 + rnd.random() * 110, vy=-(6 + rnd.random() * 20), r=(2.2 + rnd.random() * 1.2) * h / 14) for _ in range(10)]
 
@@ -117,7 +145,7 @@ def render(name, power):
                                                  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
     E1 = enc(f'/home/claude/blood/{name}_zoom.mp4', zw + 20, zh + 46); E2 = enc(f'/home/claude/blood/{name}_actual.mp4', w_ + 20, h_ + 46)
     F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
-    lab = 'AS BUILT (in-game art and logic): blood health + %s' % power
+    lab = globals().get('power_label') or 'AS BUILT: blood states (full bar / hit / vial / heal) + %s' % power
     l1 = Image.new('RGB', (zw + 20, zh + 46), (20, 20, 24)); ImageDraw.Draw(l1).text((10, 10), lab + '  (3x)', fill=(240, 220, 150), font=F)
     l2 = Image.new('RGB', (w_ + 20, h_ + 46), (20, 20, 24)); ImageDraw.Draw(l2).text((10, 10), lab + '  (actual size)', fill=(240, 220, 150), font=F)
     l1, l2 = np.array(l1), np.array(l2)
@@ -132,6 +160,10 @@ def render(name, power):
                 bw, bh = x1 - x0 + 1, y1 - y0 + 1
                 if kind == 'hp':
                     B = bars[bi]; v = FL.target(ev, t)
+                    pv = getattr(B, 'pv', None)
+                    if pv is not None and v > pv + 1e-6: B.healAt = now
+                    if pv is None or abs(v - pv) > 1e-6: B.full = v >= 0.999
+                    B.pv = v
                     for te, ve in ev:                                # a hit when the health drops
                         if abs(t - te) < 0.5 / FPS and ve < FL.target(ev, te - 0.01): hit(B, now, bh)
                     patch = draw_bar(B, bw, bh, hsims[bi][i][0] * bw, t, rev, now)
@@ -158,4 +190,4 @@ def render(name, power):
     for E in (E1, E2): E.stdin.close(); E.wait()
 
 if __name__ == '__main__':
-    render('built_' + sys.argv[1], sys.argv[1])
+    render('built126_6_' + sys.argv[1], sys.argv[1])

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (03:30)
+Last updated: December 22, 2026 (04:05)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1279,11 +1279,16 @@ AetherFrames - player, pet, target and party frames            /af
     levels use Fira Sans Bold (included, under the SIL Open Font
     License), heavier than WoW's own font so they stand out.
   - Liquid bars: each bar is filled with a moving liquid.
-    - Health is blood in a glass tube, about three quarters full, gently
-      sloshing end to end. When a hit lands it shakes hard and surges
-      toward the full end while a few drops fly off the end where your
-      health now stops. The target's blood sloshes when you hit it.
-    - Mana is a slow, rolling blue energy; rage is flames rising from
+    - Health is blood in a glass vial. At full health the bar is solid
+      bright red, rocking very slightly. When a hit lands, the blood is
+      struck at the end where your health now stops: it slams toward
+      the full end, a few drops fly, and it settles back into a vial
+      that thins to a fine line at that end. Healing rocks it a little
+      quicker, and reaching full health fills it back into the solid
+      bar. Nothing moves on its own beyond the gentle rocking. The
+      target's blood is struck when you hit it.
+    - Mana is a slow, rolling blue energy that drifts gently out of
+      combat and flows at full speed in combat; rage is flames rising from
       the bar (a fireball rolls to the end when rage comes in); energy
       is lightning over gold plasma, with a full-length strike on each
       regen tick; focus (pets) is amber honey. These four don't stop at

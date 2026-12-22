@@ -5,8 +5,9 @@ in mock/ (frames_blood_health.py, frames_mana.py, frames_resources.py,
 frames_options.py, frames_slosh2.py) are the reference, and the art here is
 cut from the same sources:
 
-  liq_blood   the liquid of the user's own Gemini tube GIF (ref/blood_tube.gif,
-              smoothed to 60 fps as ref/blood_tube_60.mp4), left side only
+  liq_blood   the user's own Gemini tube GIF (ref/blood_tube.gif, smoothed to
+              60 fps as ref/blood_tube_60.mp4), all of it in order: the calm
+              vial, then the strike that slams the blood left (85 cells)
   liq_mana    Pixabay 150765 (Pixabay Content License; the user's 1920x1080
               download, ref/mana_energy_hd.mp4, middle band at 30 fps) in
               Aether mana blue
@@ -15,8 +16,7 @@ cut from the same sources:
   liq_energy  dark gold plasma;  liq_bolts: forked lightning strikes;
               liq_bolt_big: the regen tick's full-length strike
   liq_focus   amber honey
-  liq_air     the blood's surface: what sits above the liquid, by tilt and
-              wave (15 tilts x 8 waves); liq_glass the tube's streaks;
+  liq_glass   the tube's streaks;
               liq_rim the tube's glass end; liq_drop a droplet
   liq_end_NN  the mana bar's long ending as a mask (32 frames, + liq_endm_NN
               mirrored); liq_endh the blood's hard tube end
@@ -40,7 +40,7 @@ REF = os.path.join(HERE, '..', 'mock', 'ref')
 CW, CH, COLS = 256, 16, 8
 EDGE = 238                       # where the value sits in the 256-px ending mask
 FIRE_LOOP, ENERGY_LOOP, FOCUS_LOOP = 1.6, 2.0, 6.0
-NF = {'liq_blood': 128, 'liq_mana': 128, 'liq_rage': 48, 'liq_energy': 64, 'liq_bolts': 64, 'liq_focus': 64}
+NF = {'liq_blood': 85, 'liq_blood_full': 17, 'liq_mana': 128, 'liq_rage': 48, 'liq_energy': 64, 'liq_bolts': 64, 'liq_focus': 64}
 
 def atlas(cells):
     n = len(cells); rows = (n + COLS - 1) // COLS
@@ -77,20 +77,41 @@ X = (xx + .5) / SS; Y = (yy + .5) / SS                       # cell pixels
 C = lambda *v: np.array(v, np.float32)
 
 # ---- blood: the user's tube ------------------------------------------------
-def blood():
+# The whole clip, in order (user Dec 22 03:26: "understand what it
+# represents"): a calm, sealed vial (cells 0-16), then something strikes its
+# right end: the blood is slammed left toward the rounded end and the right
+# side empties while it churns (to cell 65, the emptiest). Two cuts (user
+# Dec 22 03:43, takes in mock/frames_blood_takes.py):
+#   liq_blood       the vial (take C's band, ending just past the blood's
+#                   tip): the calm vial thinning to a fine line at the value
+#                   end, and the strike; brightened to take A's red, the
+#                   empty glass dimmed to smoke (user 03:49: the cap)
+#   liq_blood_full  the full bar at rest (take A: the calm vial's body,
+#                   brightened), the calm cells only
+BLOOD_CROP, BLOOD_FULL_CROP = (75, 205, 565, 272), (70, 218, 530, 262)   # the vial ends just past the blood's tip (user 03:49: the cap)
+def _tube():
     raw = __import__('subprocess').run(['ffmpeg', '-v', 'error', '-i', os.path.join(REF, 'blood_tube_60.mp4'),
                                         '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
-    SM = np.frombuffer(raw, np.uint8).reshape(-1, 360, 640, 3)
-    fr = []
-    for k in range(48, len(SM)):            # leveled (4.3 deg) and cut to the band the liquid fills
-        im = Image.fromarray(SM[k]).rotate(-4.3, resample=Image.BICUBIC, center=(320, 180))
-        fr.append(np.array(im.crop((200, 205, 620, 272))).astype(np.float32))
-    fr = loopfade(fr, 15)                   # 106 frames = 3.53 s at 30 fps
-    n = NF['liq_blood']; out = []
-    for c in range(n):
-        p = c / n * len(fr); a = int(p); w = p - a
-        out.append(u8(down(fr[a % len(fr)] * (1 - w) + fr[(a + 1) % len(fr)] * w)))
-    return out, len(fr) / 30.0
+    return np.frombuffer(raw, np.uint8).reshape(-1, 360, 640, 3)
+def _level(f): return Image.fromarray(f).rotate(-4.3, resample=Image.BICUBIC, center=(320, 180))
+def _redden(c, gain, glass=0.5):
+    """brighten the blood (red-dominant pixels); dim the empty glass to a
+    dark smoke so the vial's empty end doesn't read as a bright cap"""
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    dom = np.clip((r - np.maximum(g, b) * 1.4) / 25.0, 0, 1)[..., None]
+    return np.clip(c * (glass + (gain - glass) * dom), 0, 255)
+def blood():
+    SM = _tube(); out = []
+    for k in range(0, len(SM), 2):        # 60 fps smoothed -> 30 cells a second
+        c = down(np.array(_level(SM[k]).crop(BLOOD_CROP)).astype(np.float32))
+        out.append(u8(_redden(c, 1.9)))
+    return out, len(out) / 30.0
+def blood_full():
+    SM = _tube(); out = []
+    for k in range(0, 34, 2):             # the calm cells
+        c = down(np.array(_level(SM[k]).crop(BLOOD_FULL_CROP)).astype(np.float32)) * 1.9
+        out.append(u8(c))
+    return out, len(out) / 30.0
 
 # ---- mana: Pixabay 150765 in Aether blue -----------------------------------
 BLUE = ((4, 14, 48), (35, 113, 205), (170, 210, 255))
@@ -208,27 +229,8 @@ def focus():
         fr.append(down(col))
     return [u8(f) for f in loopfade(fr, m)], FOCUS_LOOP
 
-# ---- the blood's surface, glass, rim, drop ----------------------------------
-TILTS, WAVES, FILL = 15, 8, 0.75
-def air():
-    out = []; HI = C(235, 70, 60)
-    for ti in range(TILTS):
-        s = -1 + 2 * ti / (TILTS - 1)
-        for wv in range(WAVES):
-            ph = wv / WAVES * 2 * np.pi
-            u = X / CW
-            rest = CH * (1 - FILL)
-            surf = rest + s * CH * 0.38 * (u - 0.5) + 0.6 * np.sin(ph + X * 0.09) + 0.35 * np.sin(2 * ph - X * 0.21)
-            surf = surf - 0.5 * np.exp(-np.clip(X, 0, 50) / 0.9)                  # the meniscus at the full end
-            surf = np.clip(surf, 0.3, CH - 1.0)
-            d = Y - surf
-            above = np.clip(-d * SS * 0.5 + 0.5, 0, 1)
-            empty = C(22, 14, 16) + (np.exp(-((Y - rest * 0.45) / 1.0) ** 2) * 18)[..., None]
-            line = np.exp(-(d / 0.6) ** 2) * (d > -0.2) * 0.65
-            a = np.clip(above + line * (1 - above), 0, 1)
-            rgb = (empty * above[..., None] + HI * (line * (1 - above))[..., None]) / np.maximum(a[..., None], 1e-3)
-            out.append(u8(down(np.dstack([rgb, a * 255]))))
-    return out
+# ---- the tube's glass, rim, drop ------------------------------------------------
+FILL = 0.75                              # the rim: silver above, red below
 def glass():
     a = np.exp(-((Y - 1.6) / 0.85) ** 2) * 0.9 + np.exp(-((Y - (CH - 1.3)) / 0.55) ** 2) * 0.12
     return u8(down(np.dstack([np.broadcast_to(C(255, 235, 235), Y.shape + (3,)), a * 255])))
@@ -313,12 +315,11 @@ def coin():
 
 if __name__ == '__main__':
     loops = {}
-    for name, fn in (('liq_blood', blood), ('liq_mana', mana), ('liq_rage', rage), ('liq_energy', energy), ('liq_focus', focus)):
+    for name, fn in (('liq_blood', blood), ('liq_blood_full', blood_full), ('liq_mana', mana), ('liq_rage', rage), ('liq_energy', energy), ('liq_focus', focus)):
         cells, loop = fn(); loops[name] = loop
         write_rgba(os.path.join(MEDIA, name + '.tga'), atlas(cells)); print('ok', name, len(cells), 'cells, loop %.2f s' % loop)
     b, big = bolts()
     write_rgba(os.path.join(MEDIA, 'liq_bolts.tga'), atlas(b)); write_rgba(os.path.join(MEDIA, 'liq_bolt_big.tga'), atlas(big))
-    write_rgba(os.path.join(MEDIA, 'liq_air.tga'), atlas(air()))
     write_rgba(os.path.join(MEDIA, 'liq_glass.tga'), Image.fromarray(glass(), 'RGBA'))
     write_rgba(os.path.join(MEDIA, 'liq_rim.tga'), Image.fromarray(rim(), 'RGBA'))
     write_rgba(os.path.join(MEDIA, 'liq_drop.tga'), Image.fromarray(drop(), 'RGBA'))

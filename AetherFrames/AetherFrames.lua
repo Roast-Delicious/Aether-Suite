@@ -743,6 +743,7 @@ local function Build(name, spec)
         sb:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
         if f.mirror and sb.SetReverseFill then sb:SetReverseFill(true) end
         Place(f, sb, P0, y + 1, P1 - P0, b.h - 2)
+        bar.sbw = P1 - P0
         sb:SetMinMaxValues(0, 1)
         sb:SetValue(1)
         local fillTex = sb:GetStatusBarTexture()
@@ -797,9 +798,12 @@ end
 -- status bar, now invisible: the liquid is drawn full width under two masks,
 -- the bar's shape and an ending anchored to the fill's edge, so it follows
 -- the value even when the game hides the numbers in combat.
---   blood   sloshes (a spring picks the surface's tilt from 15 pre-drawn
---           tilts x 8 waves); on a hit (UNIT_COMBAT) it shakes and surges
---           toward the full end while droplets fly off the value end
+--   blood   the user's tube, in order: a calm vial rocking gently at rest;
+--           when health is lost (UNIT_COMBAT, or a readable drop) the
+--           strike plays: the blood is slammed toward the full end, the
+--           value end empties, droplets fly off it; then it plays back and
+--           the blood pools back in
+--   mana    drifts slowly out of combat, flows in it (eases between)
 --   mana, rage, energy, focus   the mana bar's long ending: the fade starts
 --           14 px before the value, strands run up to 18 px past it
 --   rage    a fireball rolls from the full end to the value when rage comes in
@@ -809,7 +813,8 @@ THR.LQ = {}
 do
 local LQ = THR.LQ
 LQ.ART = {   -- atlas, cells, loop (s), atlas height
-    blood  = { "liq_blood", 128, 3.53, 256 },
+    blood  = { "liq_blood", 85, 2.83, 256 },
+    full   = { "liq_blood_full", 17, 0.57, 64 },  -- the blood's full bar at rest
     mana   = { "liq_mana", 128, 8.93, 256 },
     rage   = { "liq_rage", 48, 1.6, 128 },
     energy = { "liq_energy", 64, 2.0, 128 },
@@ -845,7 +850,7 @@ function LQ.Make(f, bar, sb, fillTex, shape, h)
         return t
     end
     L.a, L.b = T("ARTWORK", 2, true), T("ARTWORK", 3, true)          -- the liquid: a frame and the next fading in
-    L.x1, L.x2 = T("ARTWORK", 4, true), T("ARTWORK", 5, true)        -- blood: the surface (two tilts); energy: bolts
+    L.x1, L.x2 = T("ARTWORK", 4, true), T("ARTWORK", 5, true)        -- energy: bolts; blood: the full bar
     L.glass = T("ARTWORK", 6, true); L.glass:SetTexture(ART .. "liq_glass")
     L.big = T("ARTWORK", 7, true); L.big:SetTexture(ART .. "liq_bolt_big")
     L.ball = T("OVERLAY", 1, true); L.ball:SetTexture(ART .. "liq_fireball"); L.ball:ClearAllPoints()
@@ -861,6 +866,13 @@ function LQ.Make(f, bar, sb, fillTex, shape, h)
             d:Hide(); L.drops[i] = d
         end
     end
+    if bar.kind == "health" then           -- the vial's struck end rides the value's edge (its full end runs back under the crest)
+        local w = bar.sbw or 190
+        for _, t in ipairs({ L.a, L.b, L.x1, L.x2 }) do
+            t:ClearAllPoints(); t:SetSize(w, h)
+            if f.mirror then t:SetPoint("LEFT", fillTex, "LEFT", 0, 0) else t:SetPoint("RIGHT", fillTex, "RIGHT", 0, 0) end
+        end
+    end
     bar.liq = L
     LQ.SetKind(bar, bar.kind == "health" and "blood" or "mana")
 end
@@ -870,8 +882,8 @@ function LQ.SetKind(bar, kind)
     L.kind = kind
     local art = LQ.ART[kind]
     L.a:SetTexture(ART .. art[1]); L.b:SetTexture(ART .. art[1])
-    if kind == "blood" then L.x1:SetTexture(ART .. "liq_air"); L.x2:SetTexture(ART .. "liq_air")
-    elseif kind == "energy" then L.x1:SetTexture(ART .. "liq_bolts") end
+    if kind == "energy" then L.x1:SetTexture(ART .. "liq_bolts")
+    elseif kind == "blood" then L.x1:SetTexture(ART .. "liq_blood_full"); L.x2:SetTexture(ART .. "liq_blood_full") end
     L.endIdx = nil
     if kind == "blood" then L.endMask:SetTexture(ART .. (L.mirror and "liq_endhm" or "liq_endh"), CLAMP, CLAMP) end
     L.glass:SetAlpha(kind == "blood" and 1 or 0.6)
@@ -884,7 +896,7 @@ function LQ.Show(bar, on)
     L.shown = on
     L.fill:SetAlpha(on and 0 or 1)
     L.a:SetShown(on); L.b:SetShown(on); L.glass:SetShown(on)
-    L.x1:SetShown(on and (L.kind == "blood" or L.kind == "energy")); L.x2:SetShown(on and L.kind == "blood")
+    L.x1:SetShown(on and (L.kind == "energy" or L.kind == "blood")); L.x2:SetShown(on and L.kind == "blood")
     L.rim:SetShown(on and L.kind == "blood")
     if not on then
         L.big:Hide(); L.ball:Hide()
@@ -892,45 +904,89 @@ function LQ.Show(bar, on)
     end
 end
 -- after SetValues: show or hide, and notice rage and energy coming in
-function LQ.Value(bar, cur, empty)
+function LQ.Value(bar, cur, empty, max)
     local L = bar.liq
     if not L then return end
     local zero = empty or (not IsSecret(cur) and (cur == nil or cur <= 0))
     LQ.Show(bar, LQ.On() and not zero and not bar.plain)
     if IsSecret(cur) or cur == nil then L.prev = nil; return end
+    if L.kind == "blood" then
+        if L.shown and L.prev and cur < L.prev then LQ.Kick(L, false) end     -- health lost
+        if L.prev and cur > L.prev then L.healAt = GetTime() end              -- healed: the blood pools in
+        if max ~= nil and not IsSecret(max) then L.atFull = cur >= max end    -- full: the full bar again
+    end
     if L.prev and cur > L.prev then
         if L.kind == "rage" then L.ballAt = GetTime()
         elseif L.kind == "energy" then L.tickAt = GetTime(); L.bigCell = math.random(0, 3) end
     end
     L.prev = cur
 end
+-- the blood is the user's tube, played in order (user Dec 22 03:26: "EXAMINE
+-- the blood animation and understand what it represents"): a calm, sealed
+-- vial (cells 0-16) until something strikes its value end; then the blood
+-- is slammed toward the full end and the value end empties (to cell PEAK).
+-- At rest the frames rock gently through the calm vial; health lost plays
+-- the strike forward to PEAK and back, so the blood pools back in.
+LQ.CALM, LQ.PEAK, LQ.CPS = 16, 65, 30
+function LQ.Kick(L, crit)
+    local now = GetTime()
+    if L.hitAt and now - L.hitAt < 0.15 then return end          -- one hit, one kick
+    L.hitAt = now; L.atFull = false
+    if L.mode ~= "out" then L.mode = "out"; L.pos = math.max(L.pos or 0, LQ.CALM) end
+    L.out = crit and 1.8 or 1.4
+    L.spray = {}
+    for i = 1, #L.drops do                                     -- a few drops fly off the value end
+        L.spray[i] = { ts = math.random() * 0.06, x0 = -(0.5 + math.random() * 2), y0 = (math.random() - 0.5) * L.h * 0.5,
+            vx = 40 + math.random() * 110, vy = -(6 + math.random() * 20), r = (2.2 + math.random() * 1.2) * L.h / 14 }
+    end
+end
 function LQ.Hit(f, action, flag)
     if not f or not f.bars or not LQ.On() then return end
     if not IsSecret(action) and action ~= "WOUND" then return end
     local L = f.bars[1] and f.bars[1].liq
     if not L or not L.shown or L.kind ~= "blood" then return end
-    local crit = not IsSecret(flag) and flag == "CRITICAL"
-    L.hitAt = GetTime(); L.v = L.v + (crit and 4.5 or 3.2)      -- the liquid surges toward the full end
-    L.spray = {}
-    for i = 1, #L.drops do                                     -- and a few drops fly off the value end
-        L.spray[i] = { ts = math.random() * 0.06, x0 = -(0.5 + math.random() * 2), y0 = (math.random() - 0.5) * L.h * 0.5,
-            vx = 40 + math.random() * 110, vy = -(6 + math.random() * 20), r = (2.2 + math.random() * 1.2) * L.h / 14 }
-    end
+    LQ.Kick(L, not IsSecret(flag) and flag == "CRITICAL")
 end
-function LQ.Slosh(L, now, clock)
-    local dt = math.min(0.05, now - (L.last or now)); L.last = now
-    local rest = 0.22 * math.sin(clock * 0.9 + L.seed)              -- a slow sway, end to end
-    L.v = L.v + (28 * (rest - L.s) - 5 * L.v) * dt
-    L.s = L.s + L.v * dt
-    if L.s > 1 then L.s, L.v = 1, 0 elseif L.s < -1 then L.s, L.v = -1, 0 end
-    local age = L.hitAt and (now - L.hitAt) or 9
-    local shake = age < 1.2 and math.exp(-age * 3.5) or 0             -- shakes hard right after a hit
-    local s = math.max(-1, math.min(1, L.s + shake * 0.35 * math.sin(age * 40)))
-    local wave = math.floor(clock * 2.7 * (1 + 4 * shake)) % 8
-    local ft = (s + 1) / 2 * 14
-    local t0 = math.min(13, math.floor(ft))
-    LQ.Cell(L.x1, t0 * 8 + wave, 256, L.mirror); LQ.Cell(L.x2, (t0 + 1) * 8 + wave, 256, L.mirror)
-    L.x1:SetAlpha(1); L.x2:SetAlpha(ft - t0)
+function LQ.InCombat(u)
+    if u and UnitAffectingCombat then
+        local ok, c = pcall(UnitAffectingCombat, u)
+        if ok and not IsSecret(c) then return c and true or false end
+    end
+    return InCombatLockdown and InCombatLockdown() or false
+end
+-- the blood's states (user Dec 22 03:43):
+--   full, at rest     the full bright bar (liq_blood_full), rocking gently
+--   hit               the strike plays forward and back and settles into the
+--                     partially empty vial (its glass tip empty at the value)
+--   below full, rest  that vial, rocking gently
+--   healed            the blood pools in (the vial rocks quicker a moment);
+--                     back to full, the vial fills into the full bar
+function LQ.Blood(L, now, dt)
+    L.pos = L.pos or 8.5
+    local heal = L.healAt and (now - L.healAt) < 1.2 and (1.2 - (now - L.healAt)) or 0
+    if L.mode == "out" then                                    -- the strike: slammed left, the end empties
+        L.pos = L.pos + dt * LQ.CPS * L.out
+        if L.pos >= LQ.PEAK then L.pos, L.mode = LQ.PEAK, "back" end
+    elseif L.mode == "back" then                               -- settling into the vial
+        L.pos = L.pos - dt * LQ.CPS * 1.8
+        if L.pos <= LQ.CALM then L.pos, L.mode, L.restT = LQ.CALM, nil, math.pi end
+    else                                                       -- at rest: rocking gently
+        L.restT = (L.restT or 0) + dt * (1 + 3 * heal)
+        L.pos = 8.5 + 7.5 * math.sin(L.restT * 0.5)
+    end
+    local art = LQ.ART.blood
+    local f0 = math.min(art[2] - 2, math.floor(L.pos))
+    LQ.Cell(L.a, f0, art[4], L.mirror); LQ.Cell(L.b, f0 + 1, art[4], L.mirror)
+    L.a:SetAlpha(1); L.b:SetAlpha(math.max(0, math.min(1, L.pos - f0)))
+    -- the full bar over the vial: fades out at once on a hit, fills back in over 0.8 s when full
+    local want = (L.atFull ~= false and L.mode == nil) and 1 or 0
+    L.fullA = L.fullA or want
+    if want > L.fullA then L.fullA = math.min(1, L.fullA + dt / 0.8) elseif want < L.fullA then L.fullA = math.max(0, L.fullA - dt / 0.12) end
+    local fa = LQ.ART.full
+    local fp = math.min(16, math.max(0, L.pos))
+    local g0 = math.min(fa[2] - 2, math.floor(fp))
+    LQ.Cell(L.x1, g0, fa[4], L.mirror); LQ.Cell(L.x2, g0 + 1, fa[4], L.mirror)
+    L.x1:SetAlpha(L.fullA); L.x2:SetAlpha(L.fullA * math.max(0, math.min(1, fp - g0)))
     for i, d in ipairs(L.drops) do
         local p = L.spray and L.spray[i]
         local tt = p and (now - L.hitAt - p.ts) or -1
@@ -964,14 +1020,20 @@ function LQ.Tick(bar, now, clock)
     local L = bar.liq
     if not L or not L.shown then return end
     local art = LQ.ART[L.kind]
+    local dt = math.min(0.05, now - (L.flowLast or now)); L.flowLast = now
+    if L.kind == "blood" then
+        LQ.Blood(L, now, dt)
+        return
+    elseif L.kind == "mana" then                                   -- mana drifts out of combat, flows in it (user 03:25)
+        local want = LQ.InCombat(L.f.unit) and 1 or 0.12
+        L.speed = (L.speed or want) + (want - (L.speed or want)) * math.min(1, dt * 1.5)
+        L.flow = (L.flow or 0) + dt * L.speed
+        clock = L.flow
+    end
     local pos = (clock / art[3] % 1) * art[2]
     local f0 = math.floor(pos)
     LQ.Cell(L.a, f0, art[4], L.mirror); LQ.Cell(L.b, (f0 + 1) % art[2], art[4], L.mirror)
     L.a:SetAlpha(1); L.b:SetAlpha(pos - f0)
-    if L.kind == "blood" then
-        LQ.Slosh(L, now, clock)
-        return
-    end
     local k = math.floor(clock / LQ.ENDSTEP) % 32
     if k ~= L.endIdx then
         L.endIdx = k
@@ -1111,7 +1173,7 @@ local function SetValues(bar, cur, max, pctFn, empty)
     end
     bar.sb:SetMinMaxValues(0, max)
     bar.sb:SetValue(cur)
-    THR.LQ.Value(bar, cur, false)
+    THR.LQ.Value(bar, cur, false, max)
     if not bar.pctFS then return end
     if not IsSecret(cur) and not IsSecret(max) then
         bar.valFS:SetText(Thousands(cur))
