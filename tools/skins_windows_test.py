@@ -184,8 +184,12 @@ expect("Game Menu: diamond-metal border and header art gone, our frame and title
 expect("Friends not skinned while closed", E(W + '.skinned[FRIENDS] == nil'), True)
 L.execute('FRIENDS.shown = true; FRIENDS.scripts.OnShow(FRIENDS)')
 expect("Friends skinned when it opens", E(W + '.skinned[FRIENDS] == true and FBTN.Left.alpha == 0'), True)
-L.execute('COMBAT = true; ShowUIPanel(PROGRESS); if PROGRESS.scripts.OnShow then PROGRESS.scripts.OnShow(PROGRESS) end')
-expect("a window opened in combat waits", E(W + '.skinned[PROGRESS] == nil'), True)
+L.execute('PROGRESS.protected = true; COMBAT = true; ShowUIPanel(PROGRESS); if PROGRESS.scripts.OnShow then PROGRESS.scripts.OnShow(PROGRESS) end')
+expect("a protected window opened in combat waits", E(W + '.skinned[PROGRESS] == nil'), True)
+# Skins 1.29.11 (user Dec 22, clip 04:07): the first loot window, opened as
+# the kill ended combat, showed Blizzard's wooden frame; it doesn't wait now
+L.execute('LOOTW = WINDOW("LootFrame", false); ' + W + '.Watch(LOOTW); LOOTW.shown = true; LOOTW.scripts.OnShow(LOOTW)')
+expect("the loot window (not protected) is skinned at once in combat", E(W + '.skinned[LOOTW] == true and LOOTW.NineSlice.alpha == 0'), True)
 L.execute('COMBAT = false')
 fire("PLAYER_REGEN_ENABLED")
 expect("...and is skinned right after combat (found via ShowUIPanel)", E(W + '.skinned[PROGRESS] == true'), True)

@@ -641,7 +641,14 @@ end
 
 function W.Skin(f)
     if not Enabled() or not W.IsWindow(f) then return false end
-    if InCombatLockdown and InCombatLockdown() then pending[f] = true; return false end
+    -- Only a protected window has to wait for combat to end. The loot
+    -- window (and most others) can be styled in combat; before 1.29.11
+    -- the first loot of a session, opened as the kill ends combat, showed
+    -- Blizzard's own frame until combat ended (user's clip, Dec 22 04:07)
+    if InCombatLockdown and InCombatLockdown() then
+        local okp, prot = pcall(f.IsProtected, f)
+        if not okp or prot then pending[f] = true; return false end
+    end
     if not W.skinned[f] then
         W.skinned[f] = true
         local chrome = (not T(f, "NineSlice") and T(f, "BorderFrame")) or f
