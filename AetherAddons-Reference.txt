@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (08:55)
+Last updated: December 22, 2026 (09:00)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -483,12 +483,13 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     waypoint.
   - Find an NPC: a window to search every NPC Pathfinder knows (built in
     and learned, your faction, and mailboxes) by name or job: "stable",
-    "Jen'shan", "arrows" (finds bowyers). Or pick a type: Your trainers,
-    Stable master, Flight master, Innkeeper, Mailbox, Repair, Bank,
-    Auction house, Ammo, General goods. The 8 nearest show, with where
-    they are and the trip AetherLedger would plan ("Walk ~1 min", "Fly
-    to Astranaar ~8 min"); others on another continent come last. The
-    list shows at once by distance; the trips fill in a moment later.
+    "Jen'shan", "arrows" (finds bowyers), "wine". Vendors no map type
+    covers (a hatter, a florist) are found too, with no icon. Or pick a
+    type: Your trainers, Stable master, Flight master, Innkeeper,
+    Mailbox, Repair, Bank, Auction house, Ammo, General goods. The 8
+    nearest show, with where they are and the trip AetherLedger would
+    plan ("Walk ~1 min", "Fly to Astranaar ~8 min"); others on another
+    continent come last. The list shows at once by distance; the trips fill in a moment later.
     The window is as tall as what it found, and opens level with the
     top of the world map. Directions starts the trip, puts a gold star
     on the NPC (gone when you get there or close the directions) and
