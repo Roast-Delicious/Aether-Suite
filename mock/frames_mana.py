@@ -1,0 +1,94 @@
+"""Mana bar from a Pixabay clip (user Dec 21 18:15, "can we use this for
+mana?"; Pixabay license: free use, modified into new works; no standalone
+redistribution). A teal rolling energy surface, 10 s, 640x360, 24 fps.
+Cut into the mana bar's shape, looped seamlessly (the last second
+cross-fades into the first), moving with the bar's fill.
+  A its own teal, the clip's aspect kept (a thin slice)
+  B recolored to our mana blue, same slice
+  C blue, three times as much of the clip squeezed in (bigger swells)"""
+import numpy as np, subprocess, sys
+from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, '/home/claude/aether-suite/mock')
+import frames_crisp as FC, frames_liquid as FL
+BOX = FC.BOX; FPS = 24; K = 3
+CLIP = '/home/claude/aether-suite/mock/ref/mana_energy.mp4'
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', CLIP, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+SRC = np.frombuffer(raw, np.uint8).reshape(-1, 360, 640, 3)
+N = len(SRC); FADE = 24
+LOOP = [SRC[i].astype(np.float32) * (i / FADE) + SRC[N - FADE + i].astype(np.float32) * (1 - i / FADE) if i < FADE else SRC[i].astype(np.float32)
+        for i in range(N - FADE)]
+NL = len(LOOP)
+BLUE = ((4, 14, 48), (35, 113, 205), (170, 210, 255))
+
+def recolor(img):
+    L = np.clip(img.max(-1) / 255.0 * 1.15, 0, 1)
+    lo, mid, hi = (np.array(c, np.float32) for c in BLUE)
+    return np.where((L < 0.55)[..., None], lo + (mid - lo) * (L / 0.55)[..., None], mid + (hi - mid) * ((L - 0.55) / 0.45)[..., None])
+
+# the mana bars (FC.BARS index 1 = yours, 3 = the target's), script: 78% -> 60% -> 78%
+EV = [(0, 0.78), (2.0, 0.60), (5.5, 0.78)]
+def fill_at(t, p=[None], v=[0.0]):
+    return FL.target(EV, t)
+
+def bar(style, w, h, fill, fi, rev):
+    frame = LOOP[fi % NL]
+    if style == 'C': band = 360                               # the whole height, squeezed
+    else: band = int(round(640 * h / w))                      # the clip's own aspect
+    y0 = (360 - band) // 2
+    crop = frame[y0:y0 + band]
+    img = np.array(Image.fromarray(crop.astype(np.uint8)).resize((w * K, h * K), Image.LANCZOS)).astype(np.float32)
+    if style != 'A': img = recolor(img)
+    yy, xx = np.mgrid[0:h * K, 0:w * K].astype(np.float32)
+    x = (xx + .5) / K; y = (yy + .5) / K
+    if rev: x = w - x
+    inside = np.clip((fill * w - x) * K * 0.6, 0, 1)[..., None]
+    shade = (1.18 - 0.40 * y / h)[..., None]                     # lit from above, like the bevel
+    edge = (np.exp(-((y - 0.6) / 0.5) ** 2) * 60)[..., None]
+    empty = np.array([8, 8, 14], np.float32)
+    out = empty * (1 - inside) + np.clip(img * shade + edge, 0, 255) * inside
+    tip = np.clip(1 - np.abs(x - fill * w) / 0.7, 0, 1)[..., None] * (fill > 0)   # a bright leading edge
+    out = out + tip * 90
+    return np.array(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS))
+
+if __name__ == '__main__':
+    full = FC.load()
+    base = np.array(FC.coins(FC.draw_text(Image.fromarray(FC.bevel_bars(FC.clear_text(full))).crop(BOX))))
+    h, w = base.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    meds = [np.hypot(xx + BOX[0] + .5 - bx, yy + BOX[1] + .5 - by) < br for bx, by, br in ((892.5, 1083.5, 13.5), (931.5, 1196.5, 10.5))]
+    src = full[BOX[1]:BOX[3], BOX[0]:BOX[2]]
+    VAR = [('A  the clip\'s own teal', 'A'), ('B  our mana blue', 'B'), ('C  blue, bigger swells', 'C')]
+    F = ImageFont.truetype(FC.FIRA % 'SemiBold', 18)
+    ZC = (40, 40, 340, 130); Z = 3; zw, zh = (ZC[2] - ZC[0]) * Z, (ZC[3] - ZC[1]) * Z
+    ZW, ZH = zw + 20, 3 * (zh + 34) + 10
+    RW, RH = w + 20, 3 * (h + 30) + 10
+    enc = lambda path, W, H: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+        '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15',
+        '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
+    E1 = enc('/home/claude/mana/mana_zoom.mp4', ZW, ZH); E2 = enc('/home/claude/mana/mana_actual.mp4', RW, RH)
+    l1 = Image.new('RGB', (ZW, ZH), (20, 20, 24)); d1 = ImageDraw.Draw(l1)
+    l2 = Image.new('RGB', (RW, RH), (20, 20, 24)); d2 = ImageDraw.Draw(l2)
+    for j, (lab, _s) in enumerate(VAR):
+        d1.text((10, 8 + j * (zh + 34)), lab + '  (3x)', fill=(240, 220, 150), font=F)
+        d2.text((10, 6 + j * (h + 30)), lab + '  (actual size)', fill=(240, 220, 150), font=F)
+    l1, l2 = np.array(l1), np.array(l2)
+    sims = FL.simulate(EV, 70, 10)          # the fill moves smoothly to each new value
+    for i in range(int(8.0 * FPS)):
+        t = i / FPS; c1, c2 = l1.copy(), l2.copy()
+        si = min(int(t * FL.FPS), len(sims) - 1); fill = sims[si][0]
+        for j, (lab, style) in enumerate(VAR):
+            img = base.copy(); items = []
+            for idx, f_ in ((1, fill), (3, 0.0)):
+                y0, y1, x0, x1, lt, rt, lx, rx, pct, rev, _c = FC.BARS[idx]
+                img[y0 - BOX[1]:y1 + 1 - BOX[1], x0 - BOX[0]:x1 + 1 - BOX[0]] = bar(style, x1 - x0 + 1, y1 - y0 + 1, f_, i, rev)
+                v = FL.target(EV, t) if idx == 1 else 0.0; mx = 1370 if idx == 1 else 0
+                cy = (y0 + y1 + 1) / 2 - BOX[1]
+                pc, num = '%d%%' % round(v * 100), '%d' % round(v * mx)
+                a, b = (num, pc) if rev else (pc, num)
+                items += [(lx - BOX[0], cy, a, 'lm', 14), (rx - BOX[0], cy, b, 'rm', 14)]
+            for m in meds: img[m] = src[m]
+            im = Image.fromarray(img).convert('RGBA'); im.alpha_composite(FL.text_layer((w, h), items)); im = np.array(im.convert('RGB'))
+            c2[30 + j * (h + 30):30 + j * (h + 30) + h, 10:10 + w] = im
+            c1[34 + j * (zh + 34):34 + j * (zh + 34) + zh, 10:10 + zw] = np.array(Image.fromarray(im[ZC[1]:ZC[3], ZC[0]:ZC[2]]).resize((zw, zh), Image.LANCZOS))
+        E1.stdin.write(c1.tobytes()); E2.stdin.write(c2.tobytes())
+    for E in (E1, E2): E.stdin.close(); E.wait()
