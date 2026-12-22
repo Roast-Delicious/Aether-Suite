@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (09:00)
+Last updated: December 22, 2026 (09:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -488,19 +488,20 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     type: Your trainers, Stable master, Flight master, Innkeeper, Mailbox,
     Repair, Bank, Auction house, Ammo, General goods. The 8 nearest show,
     with where they are and the trip AetherLedger would plan ("Walk ~1
-    min", "Fly to Astranaar ~8 min"); others on another continent come
-    last. The list shows at once by distance; the trips fill in a moment
-    later. The window is as tall as what it found, and opens level with
-    the top of the world map. Directions starts the trip, puts a gold star
-    on the NPC (gone when you get there or close the directions) and
-    closes the window; the directions say "To Arnold Leland · Fishing
-    Trainer". Show on map opens their map. Open it with the Find button
-    beside NPCs on the world map, /pfm find (or /pfm find stable), the top
-    of the NPCs menu, the Find an NPC... button in AetherHub (Map &
-    Waypoints), or the Aether minimap button's right-click shortcuts. The
-    map's own Search Quest Log box only knows quests: when it finds
-    nothing, a "Find an NPC" button under its "No results found" opens
-    this window with your words. Esc closes it.
+    min", "Fly to Astranaar ~8 min", or "Right here" within 40 yards);
+    others on another continent come last. The list shows at once by
+    distance; the trips fill in a moment later. The window is as tall as
+    what it found, and opens level with the top of the world map.
+    Directions starts the trip, puts a gold star on the NPC (gone when you
+    get there or close the directions) and closes the window; the
+    directions say "To Arnold Leland · Fishing Trainer". Show on map opens
+    their map. Open it with the Find button beside NPCs on the world map,
+    /pfm find (or /pfm find stable), the top of the NPCs menu, the Find an
+    NPC... button in AetherHub (Map & Waypoints), or the Aether minimap
+    button's right-click shortcuts. The map's own Search Quest Log box
+    only knows quests: when it finds nothing, a "Find an NPC" button under
+    its "No results found" opens this window with your words. Esc closes
+    it.
   - Flight masters you haven't discovered yet have a red ring and
     blink. Open the flight map at any flight master once on each
     continent, on each character, and the ones you already know stop
@@ -724,10 +725,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     using it, and turns solid while your mouse is over it, and for a few
     seconds when you click it or a step is done. When you click the quest
     giver (or come within 40 yards), "You're there!" and their name flash
-    in big letters in the upper middle of the screen, the waypoint comes
-    off your map and the window closes. Directions keep one star of their
-    own on your map: new directions replace it, and stars left from an
-    earlier session are cleared when you log in. Waypoints you set
+    in big letters in the upper middle of the screen (over the world map
+    too), the waypoint comes off your map and the window closes. Asked for
+    directions when you're already within 40 yards, the star stays on them
+    for 30 seconds, so you can pick them out. Directions keep one star of
+    their own on your map: new directions replace it, and stars left from
+    an earlier session are cleared when you log in. Waypoints you set
     yourself are never touched. Numbered stop markers clear when you're
     within 40 yards.
   - When a walk crosses into other zones, the directions go zone by
@@ -1280,7 +1283,9 @@ AetherFrames - player, pet, target and party frames            /af
     License), heavier than WoW's own font so they stand out.
   - Liquid bars: each bar is filled with a moving liquid.
     - Health is blood in a glass vial. At full health the bar is solid
-      bright red, rocking very slightly. When a hit lands, the blood is
+      bright red, rocking very slightly, its blood settled at the
+      bottom at the sealed end (the right on your and your pet's bars;
+      the target's is the mirror image). When a hit lands, the blood is
       struck at the end where your health now stops: it slams toward
       the full end, a few drops fly, and it settles back into a vial
       that thins to a fine line at that end. Healing rocks it a little
