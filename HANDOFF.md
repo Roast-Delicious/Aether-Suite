@@ -361,8 +361,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the top (it read as the border, so blood looked outside the bar); a
   soft reflection centred on row 4.9 (0.16 peak). Old liq_glass and the
   64 liq_end_NN/liq_endm_NN in art-archive/2026-12-22_AetherFrames-1.27.3.
-  The 64 old files are STILL on the user's disk (AetherHub/Media),
-  unused; deleting them needs the user's OK (asked).
+  The 64 old files were deleted from the user's disk (AetherHub/Media)
+  with the user's OK (09:52 "yes"); liq_endh, liq_endhm, liq_ends remain.
 - RELEASED Dec 22 09:15 (user "yes"): Frames 1.27.3, Ledger 1.28.5,
   Pathfinder 1.21.9, installed and md5-verified. Full blood bar at rest:
   LQ.Cell(..., not L.mirror, true): player and pet = the "Full bar fixed"
