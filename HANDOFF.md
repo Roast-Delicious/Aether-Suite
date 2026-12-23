@@ -391,6 +391,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   visit no longer times out after 30 min without a kill. /reload isn't a
   new visit. UNVERIFIED in game: GUIDs readable in dungeons (the other two
   signs don't need them); the reset message's wording for party members.
+- Mockup out, awaiting a pick (Dec 23 08:47: "replacing our scheme for elite
+  and rare designation (gold leaves) with a skull and cross bones sitting
+  centered on the top of the unit frame circle"): mock/skull_marks.py on the
+  07:58 clip. Looks: A bone, B gold, C hex medallion, D bones along the ring,
+  E ivory skull with gold bones (my pick). Ranks: elite as E, rare silver
+  with blue eyes, rare elite silver with gold bones, boss crown and red eyes.
+  About 46 screen px across. The target's threat gem has to move from about
+  one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
+  mark_crown; NEW ART, so a full restart.
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
