@@ -339,6 +339,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Powderfuse Port's flight masters left out: Wowhead and WoW Handbook list
   none; finalboss.io gives A 76.8 53.0 / H 79.0 52.3; games.gg and
   epiccarry say no usable routes. The other three zones are still empty.
+- Mockup out, awaiting a pick (Dec 23 05:36; user: "I like the size of the
+  smaller shields better ... Blank, small shield for no quests. green question
+  mark for in progress. standard question mark for available quests.
+  Thoughts?"): mock/zone_marks12.py on their windowed-map shot. All shields
+  62%, marks instead of numbers: A as asked (no mark for ready quests), B
+  gold "!" pick up, green "?" in progress, gold "?" hand in, side by side,
+  C (my pick) as B with one mark: hand in, else pick up, else in progress;
+  counts move to the hover.
+- OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
+  clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
+  Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
+  cursor ends on it), or Wisp's blink. Waiting for them to say where and when.
 - RELEASED Dec 23 04:56 (user "go ahead with 2" 04:53): Coords 1.11.0, Hub
   1.63.1, Ledger 1.28.7, Skins 1.29.16, installed and md5-verified, old banners deleted
   from the disk. Code only (existing art): /reload is enough. "Why are we using two icons when we could use one?": every zone gets
