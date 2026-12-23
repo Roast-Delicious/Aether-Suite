@@ -329,6 +329,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 23 02:25, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
 
+- READY, NOT BUILT (Dec 23 02:38, user's 02:37 clip: "found a problem with
+  a container, quiver, getting equipped"): branch claude/quiver-swap, for
+  Pack 1.12.7 (code only). Right-clicking a Heavy Quiver (14) with full
+  bag slots offered the Small Silk Pack (10, smallest) instead of the worn
+  12-slot quiver, then failed on room after Replace. Now: SwapTarget sends
+  ammo bags to the worn ammo bag (same size allowed; plain bags never get
+  its slot); EmptyPlan (shared by offer and swap) combines loose stacks
+  first and the offer says how many slots are missing up front; after the
+  swap AetherPack_Tidy(target) puts ammo/shards into the new bag. Test:
+  tools/pack_quiver_swap_test.py. Reference text done; version, README
+  stamps and zip at the go.
 - RELEASED Dec 23 02:25 (user "go" 02:15): Frames 1.28.1, Hub 1.62.1, installed
   and md5-verified
   (code only: /reload is enough). (02:09 user clip "the target unit frame circle
@@ -340,7 +351,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the target and target of target (you, pet, party never run that line).
   crestBlue and HitRing are removed; crest80_blue/crest58_blue archived
   and deleted from the user's disk (user approved). Mock:
-  mock/target_old_ring_gone.py. NOT YET SEEN IN GAME. frames_portrait_test was failing on main
+  mock/target_old_ring_gone.py. CONFIRMED in game (user 02:38
+  "frames look good"). frames_portrait_test was failing on main
   (it expected the pre-1.28.0 look); updated.
 - Same clip, not decided: the target's 3D model is a 56.6 square inside a
   64 face since 1.28.0, so big mobs show flat cut edges (top, right), and

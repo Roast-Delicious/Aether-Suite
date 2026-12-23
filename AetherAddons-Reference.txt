@@ -1093,10 +1093,15 @@ AetherPack - your bags, sorted into sections                    /pack
     AetherPack. It asks to replace the right one: a reagent bag goes in
     the reagent slot; a soul bag goes there too when a reagent bag (or a
     smaller soul bag) sits in it, so your four regular slots stay for
-    ordinary bags; anything else replaces your smallest regular bag (the
-    one with the fewest things in it, on a tie). It never offers the same
-    bag or one at least as big; if none is smaller, chat says so. It says
-    when the new bag only holds soul shards, ammo, or crafting reagents.
+    ordinary bags; a quiver or ammo pouch replaces the one you're wearing;
+    anything else replaces your smallest regular bag (the one with the
+    fewest things in it, on a tie), never your quiver. It never offers the
+    same bag or a bigger one, or one the same size (except a quiver, which
+    can be faster); if there's none to replace, chat says so. If there
+    isn't room to empty the old bag, chat says how many slots to free up.
+    Loose stacks combine on the way, and ammo or soul shards go into the
+    new quiver, pouch, or soul bag once it's on. It says when the new bag
+    only holds soul shards, ammo, or crafting reagents.
     Not at a vendor, the bank, the mailbox, a trade, or the auction house.
   - Tidy: when something in your ordinary bags could go in a bag made for
     it, a Tidy button shows at the bottom of the pack (also Tidy Bags on

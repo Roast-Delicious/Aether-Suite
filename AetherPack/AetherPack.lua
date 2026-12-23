@@ -1839,6 +1839,55 @@ local function InvSlot(bag)
     return ok and slot or nil
 end
 
+-- How to empty a bag: a list of moves, and how many free slots are missing.
+-- Loose stacks of the same thing in it combine first (103 + 8 arrows), so
+-- they need one slot, not two; then each thing goes to a free slot in
+-- another bag that takes it.
+local function EmptyPlan(target)
+    local moves, items = {}, {}
+    local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    for _, it in ipairs(UsedSlots(target)) do
+        local _, count = SlotInfo(target, it.slot)
+        local okM, most = pcall(function() return (select(8, get(it.id))) end)      -- how many stack
+        if not okM or type(most) ~= "number" or IsSecret(most) then most = nil end
+        if type(count) ~= "number" or IsSecret(count) then count = nil end
+        local onto
+        if most and count and count < most then
+            for _, o in ipairs(items) do
+                if o.id == it.id and o.count and o.count + count <= most then onto = o; break end
+            end
+        end
+        if onto then
+            onto.count = onto.count + count
+            moves[#moves + 1] = { from = it.slot, to = { bag = target, slot = onto.slot }, id = it.id }
+        else
+            items[#items + 1] = { slot = it.slot, id = it.id, count = count }
+        end
+    end
+    local free = {}
+    for _, bag in ipairs(BAGS) do
+        if bag ~= target and not IsReagentBag(bag) and NumSlots(bag) > 0 then
+            for slot = 1, NumSlots(bag) do
+                if not SlotInfo(bag, slot) then free[#free + 1] = { bag = bag, slot = slot } end
+            end
+        end
+    end
+    local used, missing = {}, 0
+    for _, it in ipairs(items) do
+        local dest
+        for i, f in ipairs(free) do
+            if not used[i] and (BagType(f.bag) == 0 or SpecialBagTakes(f.bag, it.id)) then dest = i; break end
+        end
+        if dest then
+            used[dest] = true
+            moves[#moves + 1] = { from = it.slot, to = free[dest], id = it.id }
+        else
+            missing = missing + 1
+        end
+    end
+    return moves, missing
+end
+
 -- Does the old bag need emptying first? (a bag on the cursor, an equipped
 -- bag that still holds something). Returns true when the swap was started
 -- (or refused with a message); false lets the game handle the drop.
@@ -1862,28 +1911,7 @@ function AetherPack_SwapInto(target, from)
     if #items == 0 then return false end                     -- empty: the game swaps it itself
     if InCombatLockdown() then SwapSay("Bags can't be swapped in combat.", true); return true end
     if not nb then return false end
-    -- plan: each item to a free slot in another bag that takes it
-    local free = {}
-    for _, bag in ipairs(BAGS) do
-        if bag ~= target and not IsReagentBag(bag) and NumSlots(bag) > 0 then
-            for slot = 1, NumSlots(bag) do
-                if not SlotInfo(bag, slot) then free[#free + 1] = { bag = bag, slot = slot } end
-            end
-        end
-    end
-    local moves, used, missing = {}, {}, 0
-    for _, it in ipairs(items) do
-        local dest
-        for i, f in ipairs(free) do
-            if not used[i] and (BagType(f.bag) == 0 or SpecialBagTakes(f.bag, it.id)) then dest = i; break end
-        end
-        if dest then
-            used[dest] = true
-            moves[#moves + 1] = { from = it.slot, to = free[dest], id = it.id }
-        else
-            missing = missing + 1
-        end
-    end
+    local moves, missing = EmptyPlan(target)
     if missing > 0 then
         SwapSay(string.format("Need %d more free slot%s to empty %s.", missing, missing == 1 and "" or "s", BagName(target)), true)
         return true                                          -- the bag stays on your cursor
@@ -1913,6 +1941,12 @@ function AetherPack_SwapInto(target, from)
                 Finish(false, "That bag can't go in that slot. " .. oldName .. "'s things are in your other bags.")
             else
                 Finish(true, "Swapped " .. oldName .. " for " .. BagName(target) .. ".")
+                -- a new quiver, ammo pouch or soul bag: its ammo or shards go in
+                C_Timer.After(SWAP_STEP * 2, function()      -- once the game has the new bag's slots
+                    if BagType(target) ~= 0 and not IsReagentBag(target) and AetherPack_TidyCount(target) > 0 then
+                        AetherPack_Tidy(target)
+                    end
+                end)
             end
         end)
     end
@@ -1995,15 +2029,21 @@ end
 -- four regular slots stay for ordinary bags; otherwise a regular slot.
 -- Never the same bag, and never one at least as big (a Woolen Bag for a
 -- Woolen Bag was swapped before). Smallest first, fewest things on a tie.
+-- A quiver or ammo pouch replaces the one you wear (user, Dec 23 02:37
+-- video: a Heavy Quiver was offered the Small Silk Pack's slot), one as big
+-- counts too (it can be faster); and no other bag is offered its slot.
 local function SwapTarget(newID, kind, size)
     local function Equipped(bag)
         local inv = InvSlot(bag)
         return inv and GetInventoryItemID and GetInventoryItemID("player", inv) or nil
     end
+    local ammoOn = false
+    for bag = 1, 4 do if NumSlots(bag) > 0 and IsAmmoBag(bag) then ammoOn = true end end
     local function Better(bag)
         local n = NumSlots(bag)
         if n == 0 or Equipped(bag) == newID then return false end
-        return size == nil or n < size
+        if ammoOn and bag >= 1 and bag <= 4 and IsAmmoBag(bag) ~= (kind == "ammo") then return false end
+        return size == nil or n < size or (n == size and ammoOn and kind == "ammo")
     end
     if REAGENT_BAG and NumSlots(REAGENT_BAG) > 0 then
         if kind == "reagent" then
@@ -2023,7 +2063,7 @@ local function SwapTarget(newID, kind, size)
             if not best or n < bestN or (n == bestN and used < bestUsed) then best, bestN, bestUsed = bag, n, used end
         end
     end
-    return best, bestN, false
+    return best, bestN, false, ammoOn and kind == "ammo"
 end
 
 local function ItemNameAt(bag, slot)
@@ -2079,15 +2119,26 @@ function AetherPack_OfferSwap(bag, slot)
     C_Timer.After(0.2, function()                         -- still in its slot = the game couldn't put it on
         local _, _, _, _, _, now = SlotInfo(bag, slot)
         if now ~= id or (CursorHasItem and CursorHasItem()) or swapping then return end
-        local target, n, reagentSlot = SwapTarget(id, kind, size)
+        local target, n, reagentSlot, forAmmo = SwapTarget(id, kind, size)
+        if not target and forAmmo then
+            SwapSay("The ammo bag you're wearing is as good as " .. name .. " or bigger. To replace a bag anyway, drag " .. name .. " onto it on the bag bar.", true)
+            return
+        end
         if not target then
             SwapSay("None of your bags is smaller than " .. name .. ". To replace one anyway, drag " .. name .. " onto it on the bag bar.", true)
+            return
+        end
+        local _, missing = EmptyPlan(target)
+        if missing > 0 then                                -- say so now, not after Replace
+            SwapSay(string.format("Free up %d more bag slot%s to swap %s for %s: its things need somewhere to go first.",
+                missing, missing == 1 and "" or "s", BagName(target), name), true)
             return
         end
         local d = { bag = bag, slot = slot, id = id, target = target, oldName = BagName(target), newName = name }
         local text = "Your bag slots are full.\n\nReplace " .. d.oldName .. " (" .. n .. " slots)"
             .. (reagentSlot and " in the reagent slot" or "") .. " with " .. name
-            .. (size and (" (" .. size .. " slots)") or "") .. "?\nIts things move to your other bags first."
+            .. (size and (" (" .. size .. " slots)") or "") .. "?\nIts things move to your other bags first"
+            .. ((forAmmo or kind == "soul") and ", then what fits goes in the new one." or ".")
         local only = OnlyHolds(id)
         if kind == "reagent" then only = "crafting reagents" end
         if only then text = text .. "\n\n" .. name .. " only holds " .. only .. "." end
@@ -2106,10 +2157,11 @@ end
 -- crafting reagents into the reagent bag, herbs and the like into their
 -- bags. Nothing comes out of those bags and nothing else moves. One item at
 -- a time, each checked, like the bag swap.
-local function TidyPlan()
+-- only: just into this bag (after a swap put a new quiver on).
+local function TidyPlan(only)
     local free = {}
     for _, bag in ipairs(BAGS) do
-        if bag ~= 0 and NumSlots(bag) > 0 and (IsReagentBag(bag) or BagType(bag) ~= 0) then
+        if bag ~= 0 and (only == nil or bag == only) and NumSlots(bag) > 0 and (IsReagentBag(bag) or BagType(bag) ~= 0) then
             for slot = 1, NumSlots(bag) do
                 if not SlotInfo(bag, slot) then free[#free + 1] = { bag = bag, slot = slot, reagent = IsReagentBag(bag) } end
             end
@@ -2140,12 +2192,12 @@ local function TidyPlan()
     end
     return moves
 end
-AetherPack_TidyCount = function() return #TidyPlan() end
+AetherPack_TidyCount = function(only) return #TidyPlan(only) end
 
-function AetherPack_Tidy()
+function AetherPack_Tidy(only)
     if swapping then return false end
     if InCombatLockdown() then SwapSay("Bags can't be tidied in combat.", true); return false end
-    local moves = TidyPlan()
+    local moves = TidyPlan(only)
     if #moves == 0 then SwapSay("Nothing to tidy: everything is already in the bag made for it."); return false end
     if CursorHasItem and CursorHasItem() then ClearCursor() end
     swapping = true
