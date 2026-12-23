@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (04:56)
+Last updated: December 23, 2026 (05:56)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -676,6 +676,8 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class & profession quests: on AetherHub's Quests & Mobs page, right
     under Your route, every class and profession quest you can pick up
     now, with its profession (in blue), giver, place and a Go button.
+    The quest for your next Fishing, Cooking, or First Aid rank shows
+    5 points early, with the skill it opens at.
   - Rewards: rest the mouse on a quest in the quest tracker (a moment, so
     swiping past doesn't count) and a card opens beside it: experience,
     money, the items you get or choose from (in their quality color), and
@@ -786,7 +788,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     it tells you which rank to train and the nearest trainer who
     teaches it. Expert and Artisan crafting are only taught by some
     trainers ("Artisan" and "Master" titles), and for Cooking, First
-    Aid and Fishing those ranks come from a book or quest.
+    Aid and Fishing those ranks come from a book or quest: for
+    Artisan it names the quest and who gives it, with a Go button.
   - Quest tracker: the objectives list on your screen follows where you
     are. In a zone it shows that zone's quests, lowest level at the top,
     plus quests ready to hand in there (a finished quest shows up in the
