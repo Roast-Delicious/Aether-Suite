@@ -327,11 +327,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 04:22, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
+## Where things stand (Dec 23 04:36, Pathfinder 1.21.10, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
-- READY, NOT BUILT (Dec 23 04:30, user: "No NPCs show up on map" with the
-  Riverglades map): branch claude/riverglades-npcs, for Pathfinder 1.21.10
-  (code only). QuestieDB's Forever file (still 8f7fcc9, Sep 21) maps the new
+- RELEASED Dec 23 04:36 (user "go" 04:35): Pathfinder 1.21.10 (code only:
+  /reload is enough). User 04:30: "No NPCs show up on map" with the
+  Riverglades map. QuestieDB's Forever file (still 8f7fcc9, Sep 21) maps the new
   zones but has 0 spawns in them: Riverglades, Zephras Isle, Shen'dralas,
   Darkspear Islands. EXTRA_NPCS[2548] adds what several guides agree on
   (Gretchen Mayberry 60.6 81.6, inns, stable, enchanter, Rog'mar).
@@ -7812,3 +7812,4 @@ changes).
 - Frames 1.28.1, Hub 1.62.1 (Dec 23 ~02:25, Claude, user "go"): the old thin level-colored ring removed (it showed gold over the water ring on the target and target of target: SetVertexColor's 4th value reset its opacity). 160/160.
 - Pack 1.12.7 (Dec 23 ~02:47, Claude, user "yes"): a new quiver or ammo pouch replaces the worn one; room needed is said up front; loose stacks combine; ammo and shards go into the new bag after the swap. 161/161.
 - Coords 1.10.0, Hub 1.63.0 (Dec 23 ~04:22, Claude, user "go for it"): one marker per zone on the continent map: quest shield, crossed axes, and a flag in the level color; small war banners elsewhere; Alliance or Horde art by faction. 161/161.
+- Pathfinder 1.21.10 (Dec 23 ~04:36, Claude, user "go"): Riverglades' flight masters, inns, stable master, and enchanting trainer built in (QuestieDB has nobody there). 162/162.
