@@ -363,6 +363,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   named in one on Dec 21 (RunMacroText, its Reload button; see that WATCH).
   Asked for Help & Debug > Show Error Report. Offered, not approved: a chat
   line when that popup names an Aether addon ("press Ignore, not Disable").
+- Mockup out, awaiting a pick (Dec 23 07:15, "mana animation ... seems very
+  slow. can we speed it up a bit?"): mock/mana_speed.py, out-of-combat speed
+  now 0.12 (a 74 s loop; fight 1 = 8.9 s): A 0.25, B 0.40 (my pick), C 0.60.
+  One number, LQ.Tick in AetherFrames.lua (`and 1 or 0.12`). Code only.
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
