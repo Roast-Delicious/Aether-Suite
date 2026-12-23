@@ -105,6 +105,9 @@ was done well too.
   frame above it (Dec 21: the portrait rim; 1.23.3's strata move alone
   didn't help; the user's red-square /run test showed a child frame
   one level up covers it).
+- Retiring a texture: remove it, don't hide it with SetAlpha(0).
+  SetVertexColor(r, g, b, 1) sets the texture's opacity, so a later color
+  change brings it back (Dec 23: the old gold ring over the target's water).
 - Scrolling textures: wrap the offset into 0..1 (% 1) before SetTexCoord.
   GetTime() is the PC's uptime, so a clock-driven offset grows past
   SetTexCoord's range after a day or two and errors every frame (Dec 21:

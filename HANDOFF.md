@@ -327,25 +327,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 18:20, Frames 1.28.0, Hub 1.62.0, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
+## Where things stand (Dec 23 02:25, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
 
-- READY, NOT BUILT (Dec 23 02:09 user clip "the target unit frame circle
-  doesn't look right. are there multiple layers overlapping?"): branch
-  claude/target-ring-fix, for Frames 1.28.1 + Hub (Media only). Yes: the
+- RELEASED Dec 23 02:25 (user "go" 02:15): Frames 1.28.1, Hub 1.62.1
+  (code only: /reload is enough). (02:09 user clip "the target unit frame circle
+  doesn't look right. are there multiple layers overlapping?"): 
+  Yes: the
   old thin crestBlue ring was only made invisible (alpha 0) in 1.28.0, and
   UpdateInfo's f.crestBlue:SetVertexColor(r, g, b, 1) for a mob's level
   color put its opacity back to 1, so it drew gold over the water ring on
   the target and target of target (you, pet, party never run that line).
   crestBlue and HitRing are removed; crest80_blue/crest58_blue archived
-  (delete them from the user's disk at release). Mock:
-  mock/target_old_ring_gone.py. Version bumps, README/Reference stamps and
-  the zip still to do at the go. frames_portrait_test was failing on main
+  (and to be deleted from the user's disk). Mock:
+  mock/target_old_ring_gone.py. NOT YET SEEN IN GAME. frames_portrait_test was failing on main
   (it expected the pre-1.28.0 look); updated.
 - Same clip, not decided: the target's 3D model is a 56.6 square inside a
   64 face since 1.28.0, so big mobs show flat cut edges (top, right), and
   a flying buzzard flaps out of the circle and leaves it empty. The pet
   frame's camera (CAM.pet = 1.25) holds the same kind of bird fine.
-  Offered: the same pull-back for mobs on the target frame.
+  Offered: the same pull-back for mobs on the target frame; the user can
+  try /af portraits zoom target 1.25 live. NOT in 1.28.1.
 - RELEASED Dec 22 18:20 (user "yes" 18:18): Ledger 1.28.6, Skins 1.29.15,
   installed and md5-verified (code only: /reload is enough); suite 160/160.
   (1) Ledger "Soloable now" card (user 17:18 screenshot, "Also soloable
@@ -7726,3 +7727,4 @@ changes).
 - Skins 1.29.8, Hub 1.58.8, Coords 1.9.8 (Dec 21 ~10:00, Claude, user "yes @ 24. go ahead with all changes"): plasma arcs + eruptions removed; zone shields/axes on their own land (ZoneSpot, SPOT_FIX Felwood/Darkshore); runed iron axes (128 px) at 24. 156/156. Installed; arc files deleted from the user's disk.
 - Skins 1.29.9, Hub 1.58.9, Frames 1.23.4 (Dec 21 ~10:20, Claude, user "yes"): clock-driven texture scrolling wrapped into 0..1 (rain mist SetTexCoord out of range after ~2 days of PC uptime; clouds, window mist, cast smoke too). 156/156. Installed.
 - Frames 1.23.5 (Dec 21 ~11:35, Claude, user "yes"): crest rim, rings, marks and hit number on a cover frame above the 3D model (the model drew over its own frame's art; 1.23.3's strata move alone didn't trim it). 156/156. Installed.
+- Frames 1.28.1, Hub 1.62.1 (Dec 23 ~02:25, Claude, user "go"): the old thin level-colored ring removed (it showed gold over the water ring on the target and target of target: SetVertexColor's 4th value reset its opacity). 160/160.
