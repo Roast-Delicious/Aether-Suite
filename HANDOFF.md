@@ -329,7 +329,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 23 02:47, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
-- RELEASED Dec 23 02:47 (user "yes" 02:45): Pack 1.12.7 (code only:
+- RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
+  Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a
   container, quiver, getting equipped". Right-clicking a Heavy Quiver (14) with full
   bag slots offered the Small Silk Pack (10, smallest) instead of the worn
