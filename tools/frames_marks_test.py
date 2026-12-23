@@ -18,7 +18,7 @@ def show(cls, player=False, lvl=None):
     L.execute('EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED"); for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end')
     m = T.marks
     return (bool(m.wings.shown), bool(m.upright.shown), bool(m.crown.shown), bool(T.badge.skull.shown))
-def ring(): return tuple(round(v, 2) for v in list(T.crestBlue.vc.values())[:3])
+def ring(): return tuple(round(v, 2) for v in list(T.ringColor.values())[:3])
 def disc(): return tuple(round(v, 2) for v in list(T.badge.disc.vc.values())[:3])
 
 me = L.eval('UNITS.player.lvl')

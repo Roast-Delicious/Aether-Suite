@@ -405,13 +405,12 @@ local function Build(name, spec)
         return xc + math.sqrt(r * r - dy * dy)
     end
 
-    -- The crest: dark disc, blue ring, gold ring, portrait, chevron accents.
+    -- The crest: dark disc, gold ring, portrait (the ring around it: f.tring).
     local inner = S - (S > 60 and 14 or 10)
     f.crestDark = Art(f, "ARTWORK", 0, "crest" .. S .. "_dark", DARK, 1, true, cx - R, cy - R, S, S)
     -- With a 3D portrait: the same disc with a hole for the face, over the model.
     f.crestRim = Art(f, "ARTWORK", 0, "crest" .. S .. "_rim", DARK, 1, true, cx - R, cy - R, S, S)
     f.crestRim:Hide()
-    f.crestBlue = Art(f, "ARTWORK", 2, "crest" .. S .. "_blue", BLUE, 1, true, cx - R, cy - R, S, S)
     f.crestGold = Art(f, "ARTWORK", 2, "crest" .. S .. "_gold", GOLD, 1, true, cx - inner / 2, cy - inner / 2, inner, inner)
     -- With a 3D portrait the rim's hole sits a unit inside the model's square,
     -- so its corners never show (a ghost's glow, a warlock's pet), and this
@@ -511,15 +510,16 @@ local function Build(name, spec)
     cover:SetFrameLevel(f:GetFrameLevel() + 1)
     cover:EnableMouse(false)
     f.cover = cover
-    for _, t in ipairs({ f.crestRim, f.crestBlue, f.crestGold, f.crestGold3d, f.hitNumber }) do   -- (crestDark stays: it's behind the flat face)
+    for _, t in ipairs({ f.crestRim, f.crestGold, f.crestGold3d, f.hitNumber }) do   -- (crestDark stays: it's behind the flat face)
         if t then t:SetParent(cover) end
     end
     for _, t in pairs(f.marks or {}) do t:SetParent(cover) end
     -- The threat ring: water, warm amber and fire flipbooks on the cover
     -- frame, so they hide the 3D model's corners (it's a square; its corners
     -- reach the crest's edge, under the ring). Two textures each, cross-
-    -- fading frame to frame. A gold line rings the face. The old dark band
-    -- and blue ring retire here; the badges sit over it all. On every crest
+    -- fading frame to frame. A gold line rings the face. The badges sit over
+    -- it all. (The old thin colored ring is gone: until 1.28.1 it was only
+    -- made invisible, and coloring it for a mob's level made it show again.) On every crest
     -- from 1.28.0 (Dec 22 14:23-14:40): the target's shows your threat on it,
     -- the target-of-target's stays calm water; a mob's level color moved to
     -- its two hex badges (and its name), off the old thin ring.
@@ -537,7 +537,6 @@ local function Build(name, spec)
         local gd = 2 * R * THR.RING_IN / 0.97        -- the gold art's ring sits at 97% of its box
         f.ringGold = Art(f, "ARTWORK", 4, "crest" .. S .. "_gold", GOLD, 1, false, cx - gd / 2, cy - gd / 2, gd, gd)
         f.ringGold:SetParent(cover); f.ringGold:Hide()
-        f.crestBlue.baseAlpha = 0; f.crestBlue:SetAlpha(0)   -- retired here (the soft list keeps it at its base: 0); hits show in the red halo
     end
     -- The threat hex (target only; user Dec 22 05:09-06:08, E of
     -- mock/badges_hires.py): your threat on it as a %, at about 1 o'clock,
@@ -1625,16 +1624,15 @@ local function UpdateInfo(f, poll)
         f.badge.warnRing:Hide()
         f.badge.warnHole:Hide()
         f.levelColor = known and Difficulty(lvl) or DIFF.red
-        -- a mob: the ring in its level color, and its marks
+        -- a mob: its level color on the hexes' rims, and its marks
         if f.marks then
             local okP, isPlayer = pcall(UnitIsPlayer, u)
             local mob = not (okP and not IsSecret(isPlayer) and isPlayer)
             local cl = (ok and not IsSecret(class) and mob) and class or "normal"
             local boss = cl == "worldboss"
             local ring = (not mob and BLUE) or (boss and DIFF.red) or f.levelColor
-            f.crestBlue:SetVertexColor(ring[1], ring[2], ring[3], 1)
             f.ringColor = ring
-            f.badge.disc:SetVertexColor(ring[1], ring[2], ring[3], 1)     -- the level hex's rim matches the ring
+            f.badge.disc:SetVertexColor(ring[1], ring[2], ring[3], 1)     -- the level hex's rim
             if f.threatGem then f.threatGem.ring:SetVertexColor(ring[1], ring[2], ring[3], 1) end   -- and the threat hex's
             local elite = cl == "elite" or cl == "rareelite" or boss
             f.marks.wings:SetShown(elite)
@@ -2257,16 +2255,11 @@ end
 -- ==========================================
 -- UNIT_COMBAT (still open to addons under the 12.0 restrictions) says when
 -- you, your pet or a party member takes a hit (WOUND; misses, dodges and
--- the like don't count). The crest flashes red, the halo and the blue ring
--- both: full red for 0.1 s, then fading out over 0.25 s. (The first try,
+-- the like don't count). The crest's halo flashes red:
+-- full red for 0.1 s, then fading out over 0.25 s. (The first try,
 -- 0.3 s easing out, showed real red for only about 0.1 s in game.) With db.hitNumbers the damage floats up over the portrait
 -- (the amount may be hidden from addons; the game still shows it).
 local HIT_HOLD, HIT_FADE, HIT_TEXT = 0.1, 0.25, 0.8
-local function HitRing(f, k)       -- the blue ring, k of the way to red
-    local r = f.crestBlue
-    -- no alpha argument: the color's alpha is the texture's alpha, which the fading owns
-    if r then r:SetVertexColor(BLUE[1] + (HIT[1] - BLUE[1]) * k, BLUE[2] + (HIT[2] - BLUE[2]) * k, BLUE[3] + (HIT[3] - BLUE[3]) * k) end
-end
 local function OnHit(f, action, flag, amount)
     if not f or not f.hitGlow then return end
     if not IsSecret(action) and action ~= "WOUND" then return end
@@ -2285,10 +2278,10 @@ local function UpdateHits()
     for _, f in pairs(frames) do
         if f.hitAt then
             local u = (now - f.hitAt - HIT_HOLD) / HIT_FADE
-            if u >= 1 then f.hitAt = nil; f.hitGlow:SetAlpha(0); HitRing(f, 0)
+            if u >= 1 then f.hitAt = nil; f.hitGlow:SetAlpha(0)
             else
                 local k = u <= 0 and 1 or (1 - u * u)    -- hold, then fade (quicker at the end)
-                f.hitGlow:SetAlpha(k); HitRing(f, k)
+                f.hitGlow:SetAlpha(k)
             end
         end
         if f.hitTextAt then

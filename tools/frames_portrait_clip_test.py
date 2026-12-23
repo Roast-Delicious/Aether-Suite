@@ -58,7 +58,7 @@ check(L.eval(T + '.model.strata') == "BACKGROUND" and L.eval(T + '.portraitBack.
 for n in ["AetherFramesPlayer", "AetherFramesPet", "AetherFramesTarget"]:
     cov = L.eval(n + '.cover')
     check(cov is not None and L.eval(n + '.cover.parent == ' + n), "%s: a cover frame on the unit frame (the mock has no levels)" % n)
-    check(all(L.eval('%s.%s.parent == %s.cover' % (n, k, n)) for k in ("crestRim", "crestBlue", "crestGold", "crestGold3d")),
+    check(all(L.eval('%s.%s.parent == %s.cover' % (n, k, n)) for k in ("crestRim", "crestGold", "crestGold3d")),
           "%s: rim and rings on the cover (over the model)" % n)
     check(not L.eval('%s.crestDark.parent == %s.cover' % (n, n)), "%s: the dark disc stays under the flat face" % n)
 check(all(L.eval('AetherFramesTarget.marks.%s.parent == AetherFramesTarget.cover' % k) for k in ("wings", "upright", "crown")),

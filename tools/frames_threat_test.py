@@ -64,7 +64,7 @@ L.execute('TH={player=0, pet=3, T=0}; PCT=40; STEP(0.5)')
 check(state(P) == "safe" and rng(P, "amber") == (0, 0) and rng(P, "red") == (0, 0), "40%: safe, calm water")
 check(state(PET) == "aggro" and rng(PET, "red") == (1, 1), "Steve tanking: his ring in flames")
 check(E(T + '.threatGem.shown') and E(T + '.threatGem.text.text') == "40", "gem shows your % (40)")
-rc, cb = list(E(T + '.threatGem.ring.vc').values())[:3], list(E(T + '.crestBlue.vc').values())[:3]
+rc, cb = list(E(T + '.threatGem.ring.vc').values())[:3], list(E(T + '.ringColor').values())[:3]
 check([round(v, 3) for v in rc] == [round(v, 3) for v in cb], "the threat hex's rim matches the target's ring (%s)" % [round(v, 2) for v in rc])
 
 # close: slow amber pulse
@@ -133,7 +133,13 @@ L.execute('SlashCmdList.AETHERFRAMES("threat on")')
 # shows your threat on it, the target-of-target's stays calm water
 TT = 'AetherFramesTargetTarget'
 check(E(P + '.tring ~= nil') and E(PET + '.tring ~= nil') and E(T + '.tring ~= nil') and E(TT + '.tring ~= nil'), "you, your pet, the target and its target all get the ring")
-check(E(P + '.crestBlue.alpha') == 0 and E(T + '.crestBlue.alpha') == 0, "the old blue ring retires everywhere (a mob's level color: its hex badges)")
+# Dec 23 (user's clip): the old thin ring, only made invisible in 1.28.0, came
+# back gold over the water on the target: SetVertexColor's 4th value is the
+# texture's opacity. After a new target nothing may show it, on any crest.
+L.execute('''EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED"); STEP(0.5)
+function OLDRING(f) for _, t in ipairs(f.soft or {}) do if type(t.tex)=="string" and t.tex:find("crest%d+_blue") and (t.alpha or 1) > 0 then return true end end return false end''')
+check(not any(E('OLDRING(%s)' % f) for f in (P, PET, T, TT)), "a new target: the old thin ring shows on no crest")
+check(rng(T, "water") == (1, 1), "... and the water ring is there")
 check(abs(E(T + '.portraitBack.w') - 2 * 40 * 0.80) < 0.01, "the target's face fills out to the ring like yours")
 L.execute('AetherFramesTarget.shown=true; TH={T=3}; PCT=100; STEP(0.5)')
 check(state(T) == "aggro" and rng(T, "red") == (1, 1), "it's on you: the target's ring is fire (%s)" % state(T))

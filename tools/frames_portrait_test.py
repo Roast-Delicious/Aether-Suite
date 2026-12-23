@@ -38,12 +38,12 @@ def check(c, m):
     print(("ok   " if c else "FAIL ") + m); ok = ok and c
 T = 'AetherFramesTarget'
 check(L.eval(T + '.faceMode') == "3d" and L.eval(T + '.model.file') != 0, "a target with a model: 3D (%s)" % L.eval(T + '.faceMode'))
-# look B (user, Dec 15 14:29): in 3D the gold ring hugs the face, sized to the model's square
-check(L.eval(T + '.crestGold3d.shown') and not L.eval(T + '.crestGold.shown') and L.eval(T + '.crestRim.shown'),
-      "3D: the hugging gold ring and the rim show, the usual gold ring hides")
+# since 1.28.0 the target has the water ring: its gold line rings the bigger face (was look B, Dec 15 14:29)
+check(L.eval(T + '.ringGold.shown') and not any(L.eval(T + '.%s.shown' % k) for k in ('crestGold', 'crestGold3d', 'crestRim')),
+      "3D: only the ring's own gold line shows, no older rim or gold ring")
 f = 'AetherFramesTarget'
-check(abs(L.eval(f + '.crestGold3d.w') - L.eval(f + '.model.w')) < 0.01 and abs(L.eval(f + '.portraitBack.w') - L.eval(f + '.model.w')) < 0.01,
-      "Target: gold ring and glow are the model's square (%.1f)" % L.eval(f + '.model.w'))
+check(abs(L.eval(f + '.portraitBack.w') - 64) < 0.01 and abs(L.eval(f + '.ringGold.w') * 0.97 - 64) < 0.01,
+      "Target: the glow fills the face, the gold line sits on its edge (64)")
 # Dec 21 (the threat ring): your pet's face glow fills out to the ring (0.80 of the radius since 15:09)
 f = 'AetherFramesPet'
 S = 2 * L.eval(f + '.R')

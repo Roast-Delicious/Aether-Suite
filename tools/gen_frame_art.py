@@ -63,7 +63,6 @@ def crest(S):
     inner = S - (14 if S > 60 else 10)
     c = S / 2
     d = lambda X, Y: np.hypot(X - c, Y - c)
-    render('crest%d_blue' % S, 0, 0, S, S, lambda X, Y: (d(X, Y) <= R) & (d(X, Y) >= R - 2))
     render('crest%d_dark' % S, 0, 0, S, S, lambda X, Y: d(X, Y) <= R - 1.25)
     ci = inner / 2
     di = lambda X, Y: np.hypot(X - ci, Y - ci)

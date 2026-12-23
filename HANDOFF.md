@@ -329,6 +329,23 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 22 18:20, Frames 1.28.0, Hub 1.62.0, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
 
+- READY, NOT BUILT (Dec 23 02:09 user clip "the target unit frame circle
+  doesn't look right. are there multiple layers overlapping?"): branch
+  claude/target-ring-fix, for Frames 1.28.1 + Hub (Media only). Yes: the
+  old thin crestBlue ring was only made invisible (alpha 0) in 1.28.0, and
+  UpdateInfo's f.crestBlue:SetVertexColor(r, g, b, 1) for a mob's level
+  color put its opacity back to 1, so it drew gold over the water ring on
+  the target and target of target (you, pet, party never run that line).
+  crestBlue and HitRing are removed; crest80_blue/crest58_blue archived
+  (delete them from the user's disk at release). Mock:
+  mock/target_old_ring_gone.py. Version bumps, README/Reference stamps and
+  the zip still to do at the go. frames_portrait_test was failing on main
+  (it expected the pre-1.28.0 look); updated.
+- Same clip, not decided: the target's 3D model is a 56.6 square inside a
+  64 face since 1.28.0, so big mobs show flat cut edges (top, right), and
+  a flying buzzard flaps out of the circle and leaves it empty. The pet
+  frame's camera (CAM.pet = 1.25) holds the same kind of bird fine.
+  Offered: the same pull-back for mobs on the target frame.
 - RELEASED Dec 22 18:20 (user "yes" 18:18): Ledger 1.28.6, Skins 1.29.15,
   installed and md5-verified (code only: /reload is enough); suite 160/160.
   (1) Ledger "Soloable now" card (user 17:18 screenshot, "Also soloable
