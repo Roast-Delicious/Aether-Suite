@@ -346,6 +346,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (gray) ones (my pick). Goes with: a hover line on those flags, "No quests
   for you yet. N open at level L" (Riverglades: all Alliance quests need 36+;
   the user is 35).
+  04:44 user, on those flags: "the big shield already has a flag. Why are
+  we using two icons when we could use one?" So the plain flags are out;
+  mock/zone_one_icon11.py: the shipped shield for every zone, 1 the same
+  size, 2 (my pick) 62% without quests and nothing on outgrown zones
+  without quests. Code only (the zm_banner art would retire). Awaiting pick.
   Seen on the same shot, to fix: (1) maximized map: the round map crest
   covers "World" in the breadcrumb bar, and its top is cut off by the
   screen edge (Skins); (2) Alterac and Hillsbrad's shields touch (about 50
