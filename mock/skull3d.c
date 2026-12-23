@@ -21,6 +21,8 @@ static F jaw=.2f;static int sigil=0;static int mat=0,bmat=0,eyes=0,horns=0,bones
 static V rot(V p,F a){return v(p.x*cosf(a)-p.y*sinf(a),p.x*sinf(a)+p.y*cosf(a),p.z);}
 static V tilt(V p){F a=.16f;return v(p.x,p.y*cosf(a)+p.z*sinf(a),-p.y*sinf(a)+p.z*cosf(a));}
 static F tooth(V p,V c,V r,F rd){V q=sb(p,c);F x=fabsf(q.x)-r.x,y=fabsf(q.y)-r.y,z=fabsf(q.z)-r.z;return ln(v(mx(x,0),mx(y,0),mx(z,0)))+mn(mx(x,mx(y,z)),0)-rd;}
+// one tooth of an arch: at angle a on a circle R about z0, turned to face out, narrower toward its tip (tp) which points down
+static F tth(V p,F a,F R,F z0,F y,F l,F tp){V q=sb(p,v(R*sinf(a),y,z0+R*cosf(a)));F c=cosf(a),s=sinf(a);q=v(q.x*c-q.z*s,q.y,q.x*s+q.z*c);F t=cl(-q.y/l,-1,1),w=1-tp*.5f*(t+.4f);if(w<.25f)w=.25f;q.x/=w;q.z-=.012f*t;return tooth(q,v(0,0,0),v(.032f,l-.015f,.020f),.015f)*.7f;}
 static F skull(V P){V p=v(fabsf(P.x),P.y,P.z);
  F d=el(p,v(0,.42f,-.12f),v(.80f,.72f,.92f));
  d=su(d,el(p,v(0,.24f,.42f),v(.60f,.34f,.36f)),.18f);
@@ -34,12 +36,14 @@ static F skull(V P){V p=v(fabsf(P.x),P.y,P.z);
  V n=sb(p,v(.075f,-.40f,.85f));n=rot(n,.30f);d=ss(d,el(n,v(0,0,0),v(.075f,.175f,.34f)),.03f);   // nose
  d=ss(d,el(p,v(.60f,-.68f,.42f),v(.17f,.26f,.34f)),.10f);
  d=su(d,el(p,v(0,-.12f,.10f),v(.56f,.44f,.34f)),.03f);                                    // hollow cheeks
- for(int i=0;i<5;i++){F a=.11f+i*.225f,X=.46f*sinf(a),Z=.34f+.42f*cosf(a);F l=i==2?.135f:.10f;d=su(d,tooth(p,v(X,-.87f-(i==2?.03f:0),Z),v(.026f,l,.03f),.020f),.012f);}
+ d=su(d,el(p,v(0,-.70f,.42f),v(.395f,.155f,.345f)),.07f);                                    // the gum the teeth sit in
+ for(int i=0;i<5;i++)d=su(d,tth(p,.137f+i*.272f,.372f,.385f,-.850f,i==2?.140f:i>2?.090f:.112f,i==2?.85f:.22f),.016f);
  F J=-.06f-jaw*.34f;V j=v(p.x,p.y-J,p.z+jaw*.10f);
  F m=el(j,v(0,-1.19f,.52f),v(.27f,.15f,.20f));
  m=su(m,cap(j,v(.20f,-1.17f,.54f),v(.56f,-.92f,.02f),.115f,.11f),.09f);
  m=su(m,cap(v(p.x,p.y,p.z),v(.56f,-.92f+J,.02f-jaw*.1f),v(.66f,-.26f,-.10f),.10f,.075f),.08f);
- for(int i=0;i<4;i++){F a=.10f+i*.235f,X=.42f*sinf(a),Z=.32f+.38f*cosf(a);m=su(m,tooth(j,v(X,-1.02f,Z),v(.024f,.085f,.028f),.018f),.014f);}
+ m=su(m,el(j,v(0,-1.075f,.42f),v(.36f,.10f,.325f)),.07f);
+ for(int i=0;i<5;i++)m=su(m,tth(v(j.x,-j.y,j.z),.128f+i*.262f,.338f,.385f,.965f,i==2?.115f:.090f,i==2?.7f:.18f),.014f);
  d=mn(d,m);
  if(horns){V a=v(.48f,.74f,.25f),b=v(.98f,.98f,.22f),c=v(1.26f,1.34f,.28f),e=v(1.20f,1.86f,.46f);F h=su(cap(p,a,b,.20f,.145f),su(cap(p,b,c,.145f,.095f),cap(p,c,e,.095f,.012f),.05f),.07f);h+=.012f*sinf(26*(p.x+p.y*.6f));d=su(d,h,.07f);}
  return d+.018f*(fb(mu(P,4))-.45f)+.006f*(ns(mu(P,24))-.5f);}

@@ -410,6 +410,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mock/skull_pulse.py (two textures, K's alpha pulses over M): slow burn 3 s
   (my pick) or a heartbeat 2 s. Awaiting the pick and the go; also asked: a
   Hub switch for the star.
+  10:01 "the teeth ... don't quite fit in the skull's mouth": re-sculpted
+  (gums, teeth on the jaw's arch, tapered, longer canines); all four re-rendered.
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.

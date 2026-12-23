@@ -5,7 +5,7 @@ import sys, os, math, subprocess, numpy as np, cv2
 out = sys.argv[2]; sys.argv = [sys.argv[0], sys.argv[1]]
 import skull_marks as S
 from PIL import Image, ImageDraw, ImageFont
-m, k = S.render('m1', .5, 2, 2, 2, 0, 3), S.render('r1', .5, 2, 2, 2, 0, 1)
+m, k = S.render('m1', .4, 2, 2, 2, 0, 3), S.render('r1', .4, 2, 2, 2, 0, 1)
 W, HH = 760, 1130; FPS = 30; f, f2 = ImageFont.truetype(S.FB, 40), ImageFont.truetype(S.FB, 25)
 cx0 = round((S.CX - 104) * S.Z); fw = S.A.shape[1] * S.Z - cx0; fh = S.A.shape[0] * S.Z; s = 640 / fw
 def cell(im):

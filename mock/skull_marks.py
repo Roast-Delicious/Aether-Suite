@@ -128,10 +128,10 @@ elif __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] == 'star':    
     o.convert('RGB').save(sys.argv[3])
 elif __name__ == '__main__' and len(sys.argv) > 4:            # "scary/less cartoony" (08:51)
     now = rgb(up(A)).convert('RGB'); S3 = 64
-    old, scream, iron, ember, ghost, ghost2, horn = [render(*q) for q in (('old', .15, 0, 0, 0, 0), ('scream', .95, 0, 0, 1, 0), ('iron', .40, 1, 3, 1, 0), ('ember', .5, 0, 3, 1, 0), ('ghost', .5, 2, 2, 2, 0), ('ghost2', .5, 2, 3, 2, 0), ('horn', .6, 0, 3, 3, 1))]
+    old, scream, iron, ember, ghost, ghost2, horn = [render(*q) for q in (('old', .15, 0, 0, 0, 0), ('scream', .95, 0, 0, 1, 0), ('iron', .40, 1, 3, 1, 0), ('ember', .4, 0, 3, 1, 0), ('ghost', .4, 2, 2, 2, 0, 3), ('ghost2', .4, 2, 3, 2, 0, 3), ('horn', .5, 0, 3, 3, 1))]
     sheet([('Now', 'gold leaves', now), ('F  Old bone', 'hollow eyes, cracked', place(old, S3, 2)), ('G  Screamer', 'jaw wide open, ember eyes', place(scream, S3, 3)), ('H  Black iron', 'gold bones, ember eyes', place(iron, S3, 2)),
            ('I  Ember', 'bone skull, gold bones, ember eyes', place(ember, S3, 2)), ('J  Horned', 'red eyes', place(horn, S3, 4))], sys.argv[2], 2)
-    sheet([('Elite', 'bone, gold bones, ember eyes', place(ember, S3, 2)), ('Rare', 'pale as a ghost, blue eyes', place(ghost, S3, 2)), ('Rare elite', 'ghost with gold bones', place(ghost2, S3, 2)), ('Boss', 'horns and red eyes', place(horn, S3 + 6, 5))], sys.argv[3], 2)
+    sheet([('Elite', 'bone, gold bones, ember eyes', place(ember, S3, 2)), ('Rare', 'pale ghost, blue eyes, blood star', place(ghost, S3, 2)), ('Rare elite', 'ghost with gold bones', place(ghost2, S3, 2)), ('Boss', 'horns and red eyes', place(horn, S3 + 6, 5))], sys.argv[3], 2)
 elif __name__ == '__main__':
     now = rgb(up(A)).convert('RGB')
     sheet([('Now', 'gold leaves', now), ('A  Bone', 'ivory, crossed bones behind', place(cross('bone'), 46, 2)), ('B  Gold', 'same shape in Aether gold', place(cross('gold'), 46, 2)),
