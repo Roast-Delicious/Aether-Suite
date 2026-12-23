@@ -61,7 +61,7 @@ for n in ["AetherFramesPlayer", "AetherFramesPet", "AetherFramesTarget"]:
     check(all(L.eval('%s.%s.parent == %s.cover' % (n, k, n)) for k in ("crestRim", "crestGold", "crestGold3d")),
           "%s: rim and rings on the cover (over the model)" % n)
     check(not L.eval('%s.crestDark.parent == %s.cover' % (n, n)), "%s: the dark disc stays under the flat face" % n)
-check(all(L.eval('AetherFramesTarget.marks.%s.parent == AetherFramesTarget.cover' % k) for k in ("wings", "upright", "crown")),
-      "target's marks on the cover too (the crown stays over the rings)")
+check(all(L.eval('AetherFramesTarget.marks.%s.parent == AetherFramesTarget.cover' % k) for k in ("elite", "rare", "rareelite", "worldboss", "glow")),
+      "target's marks on the cover too (the skull stays over the rings)")
 check(L.eval('AetherFramesPlayer.hitNumber.parent == AetherFramesPlayer.cover'), "hit number over the rim")
 print("ALL OK" if not bad else "%d FAILED" % bad)

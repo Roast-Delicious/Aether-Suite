@@ -327,7 +327,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 08:24, Pathfinder 1.21.11, Hub 1.63.5, Ledger 1.28.10, Frames 1.28.2, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 23 10:50, Frames 1.29.0, Hub 1.63.6, Pathfinder 1.21.11, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+
+- RELEASED Dec 23 10:50 (user 10:38 "go go go"): Frames 1.29.0, Hub 1.63.6.
+  NEW ART: a FULL game restart. The gold leaves are gone; a mob's mark is a
+  skull and crossbones on top of the crest (THR.MARK in AetherFrames.lua):
+  elite, rare, rareelite, worldboss, on the target and the target of target
+  (half-size _s files). The rares' blood star burns and cools: mark_rareglow
+  over mark_rare, alpha THR.StarGlow, slow burn 3 s (my pick; they said go
+  without choosing). Hub switch "Glowing star on rare mobs' skulls", /af
+  rareglow. Threat hex at 2 o'clock (52 degrees from noon). Art:
+  tools/gen_unit_marks.py renders mock/skull3d.c (about 2 minutes);
+  mock/skull_check.py puts the shipped files on the user's frame. Not yet
+  seen in game.
 
 - RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
   1.21.10 (code only:
@@ -408,7 +420,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   09:34 "I like M"; 09:35 "any chance we could have the pentagram glow? ...
   M increasing in intensity until reaching K, then reverting back to M?":
   mock/skull_pulse.py (two textures, K's alpha pulses over M): slow burn 3 s
-  (my pick) or a heartbeat 2 s. Awaiting the pick and the go; also asked: a
+  (my pick) or a heartbeat 2 s. BUILT, see the top entry; also asked: a
   Hub switch for the star.
   10:01 "the teeth ... don't quite fit in the skull's mouth": re-sculpted
   (gums, teeth on the jaw's arch, tapered, longer canines); all four re-rendered.
@@ -7926,3 +7938,4 @@ changes).
 - Ledger 1.28.9, Hub 1.63.4 (Dec 23 ~06:41, Claude, user "yes"): End Trip takes Directions off the tracker too; the Hub and /ledger dir still bring the trip back. 164/164.
 - Frames 1.28.2, Ledger 1.28.10 (Dec 23 ~08:02, Claude, user "love B. we will go with it"): mana rolls faster out of combat; the target of target keeps its flat face when a dungeon gives no 3D model; a dungeon reset starts a new boss run. 164/164.
 - Pathfinder 1.21.11, Hub 1.63.5 (Dec 23 ~08:24, Claude, user "both"): Zephras Isle and Shen'dralas NPCs built in; a chat line says Ignore when the game's blocked popup names an Aether addon. 165/165.
+- Frames 1.29.0, Hub 1.63.6 (Dec 23 ~10:50, Claude, user "go go go"): skull and crossbones marks for elites, rares, rare elites, and bosses in place of the gold leaves; the rares' star glows and fades (Hub switch); threat hex at 2 o'clock. 164/164.

@@ -657,7 +657,7 @@ BUILDERS.Frames = function(p)
         { "Test PvP Swords", function() Run("AETHERFRAMES", "pvptest") end,
             "Shows the swords with a 5:00 countdown, without flagging you. Click again to stop (/af pvptest)." },
     })
-    AddMore(p, "portraits", 5, function()
+    AddMore(p, "portraits", 6, function()
         g, s = onoff("threat", "threat")
         AddCheck(p, "Show threat on the rims and the target's hex", g, s, nil, nil, nil,
             "The dark ring around your face (your pet's, your party's) shows where you stand: a slow amber pulse when you're close to pulling, a fast amber-to-red pulse when the next hit may come your way, one bright flash and solid red when it's on you, a dark-red pulse when you're losing it, and a blue flash when it's gone. The hex by your target's face fills with your threat and shows it as a percent.")
@@ -667,6 +667,9 @@ BUILDERS.Frames = function(p)
         g, s = onoff("levelGlow", "levelglow")
         AddCheck(p, "Color an enemy's portrait glow by its level", g, s, nil, nil, nil,
             "When you target an enemy, its portrait glow shows its level color.")
+        g, s = onoff("rareGlow", "rareglow")
+        AddCheck(p, "Glowing star on rare mobs' skulls", g, s, nil, nil, nil,
+            "The blood star on a rare's skull slowly heats up until it burns, then cools again. Off: it stays painted.")
         g, s = onoff("hitGlow", "hits")
         AddCheck(p, "Red flash when hit", g, s, 0, true, nil,
             "A quick red flash around a crest when that unit is hit.")

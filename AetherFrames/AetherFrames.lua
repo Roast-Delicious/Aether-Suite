@@ -1,5 +1,5 @@
 -- AetherFrames: player, pet, target and party frames in the Aether look.
--- A round portrait crest (blue ring, gold ring; a mob's ring in its level color, with wings, a crown or a skull for elites, rares and bosses) with a capsule
+-- A round portrait crest (blue ring, gold ring; a mob's ring in its level color, with a skull and crossbones for elites, rares and bosses) with a capsule
 -- of bars that slides out from behind it; the capsule, bars and gold name line
 -- are notched to follow the ring. Frames fade out of combat (text and faces
 -- stay solid), and work like Blizzard's: click to target, right-click menu.
@@ -202,15 +202,23 @@ end
 
 
 
--- Marks around a mob's crest (user, Dec 1 06:21; mockups mock/elite_frames2.py
--- and mock/rare_crown.py; art from tools/gen_unit_marks.py). The chevrons
--- are gone from every frame (same day); the target's ring takes its level
--- color instead, and the shape around it says what kind of mob it is:
--- elite gold wings + an upright feather at noon, rare a gold crown with a
--- navy jewel, rare elite the wings with the crown at noon, boss the wings
--- and upright with a skull for its level. Full-color art, MARK_SCALE x the
--- crest, centered on it.
-local MARK_SCALE = 2.0
+-- A mob's mark: a skull and crossbones centered on top of its crest (user,
+-- Dec 23 08:47-10:38; mockups mock/skull_marks.py and mock/skull_pulse.py,
+-- art from tools/gen_unit_marks.py). Elite: a bone skull, gold bones, ember
+-- eyes. Rare: a pale ghost with blue eyes and a blood star on its brow,
+-- which heats up until it burns and cools again (THR.StarGlow). Rare elite:
+-- the same with gold bones. Boss: horns and red eyes. SIZE and UP (how far
+-- its middle sits above the crest's) are of the crest's size. (Until 1.28.2:
+-- gold wings, a feather, and a crown.)
+THR.MARK = {
+    elite = { "mark_elite", 0.685, 0.546 },
+    rare = { "mark_rare", 0.685, 0.546 },
+    rareelite = { "mark_rareelite", 0.685, 0.546 },
+    worldboss = { "mark_boss", 0.75, 0.577 },
+    glow = { "mark_rareglow", 0.685, 0.546 },
+}
+THR.MARKED = { "target", "targettarget" }
+THR.STAR_LOOP = 3           -- seconds from blood to burning and back ("slow burn")
 -- Class glyphs (original Aether designs), by the game's class tokens.
 local CLASS_GLYPH = {
     HUNTER = "hunter", MAGE = "mage", WARRIOR = "warrior", ROGUE = "rogue", PRIEST = "priest",
@@ -488,17 +496,17 @@ local function Build(name, spec)
         back:Hide(); m:Hide()
         f.portraitBack, f.model = back, m
     end
-    -- a mob's marks (target and target of target): wings and the upright
-    -- feather sit behind the rings, the crown over them
+    -- a mob's marks (target and target of target): a skull over the ring at
+    -- noon, one per kind, and the rares' burning star over its blood one
     if spec.unit == "target" or spec.unit == "targettarget" then
-        local box = S * MARK_SCALE
-        local x0, y0 = cx - box / 2, cy - box / 2
-        f.marks = {
-            wings = Art(f, "BORDER", 6, "mark_wings", { 1, 1, 1 }, 1, true, x0, y0, box, box),
-            upright = Art(f, "BORDER", 7, "mark_upright", { 1, 1, 1 }, 1, true, x0, y0, box, box),
-            crown = Art(f, "OVERLAY", 4, "mark_crown", { 1, 1, 1 }, 1, true, x0, y0, box, box),
-        }
-        for _, t in pairs(f.marks) do t:Hide() end
+        f.marks = {}
+        for k, m in pairs(THR.MARK) do
+            local box = S * m[2]
+            f.marks[k] = Art(f, "OVERLAY", k == "glow" and 5 or 4, m[1] .. (S > 60 and "" or "_s"), { 1, 1, 1 }, 1, false,
+                cx - box / 2, cy - S * m[3] - box / 2, box, box)
+            f.marks[k]:Hide()
+        end
+        f.marks.glow:SetAlpha(0)
     end
     -- The crest's rim, rings, marks and hit number on their own frame just
     -- above this one: a 3D model draws over its parent frame's own art, even
@@ -539,16 +547,16 @@ local function Build(name, spec)
         f.ringGold:SetParent(cover); f.ringGold:Hide()
     end
     -- The threat hex (target only; user Dec 22 05:09-06:08, E of
-    -- mock/badges_hires.py): your threat on it as a %, at about 1 o'clock,
-    -- up and away from the bars, clear of the crown and wings at noon and
-    -- the PvP swords below. Its rim takes the target ring's color; inside,
+    -- mock/badges_hires.py): your threat on it as a %, at about 2 o'clock
+    -- (1 o'clock until 1.28.2), up and away from the bars, clear of the
+    -- skull at noon and the PvP swords below. Its rim takes the target ring's color; inside,
     -- it fills from the bottom with your threat like the bars fill: gray,
     -- amber when you're close, the blood's red when it's on you. (Until
     -- 1.27.0: a round gem in the state's color.)
     if spec.unit == "target" then
         local GR = 24
-        local a = math.rad(60)
-        local gx, gy = cx - (R + 1) * math.cos(a), cy - (R + 1) * math.sin(a)   -- mirrored: up and outward
+        local a = math.rad(38)
+        local gx, gy = cx - R * math.cos(a), cy - R * math.sin(a)   -- mirrored: up and outward
         local gm = CreateFrame("Frame", nil, f)
         gm:SetFrameLevel(f:GetFrameLevel() + 4)
         gm:SetSize(GR, GR)
@@ -1663,10 +1671,8 @@ local function UpdateInfo(f, poll)
             f.ringColor = ring
             f.badge.disc:SetVertexColor(ring[1], ring[2], ring[3], 1)     -- the level hex's rim
             if f.threatGem then f.threatGem.ring:SetVertexColor(ring[1], ring[2], ring[3], 1) end   -- and the threat hex's
-            local elite = cl == "elite" or cl == "rareelite" or boss
-            f.marks.wings:SetShown(elite)
-            f.marks.upright:SetShown(cl == "elite" or boss)
-            f.marks.crown:SetShown(cl == "rare" or cl == "rareelite")
+            for k in pairs(THR.MARK) do f.marks[k]:SetShown(k == cl) end
+            f.marks.glow:SetShown((cl == "rare" or cl == "rareelite") and db.rareGlow ~= false)
             if f.badge.skull then
                 f.badge.skull:SetShown(boss)
                 if boss then
@@ -2192,6 +2198,10 @@ end
 
 local glowClock, modeTick = 0, 0
 THR.Clock = function() return glowClock end
+-- The rares' star, blood to burning and back: 0 to 1 over STAR_LOOP seconds.
+function THR.StarGlow(clock)
+    return (0.5 - 0.5 * math.cos(2 * math.pi * (clock % THR.STAR_LOOP) / THR.STAR_LOOP)) ^ 1.25
+end
 local function UpdateThreat(dt)
     glowClock = glowClock + dt
     local now = GetTime()
@@ -2241,6 +2251,10 @@ local function UpdateThreat(dt)
                 THR.PaintRing(f, THR.Look(state, glowClock, f.pulledAt and (now - f.pulledAt), f.lostAt and (now - f.lostAt)))
             end
         end
+    end
+    for _, u in ipairs(THR.MARKED) do
+        local f = frames[u]
+        if f and f:IsShown() and f.marks.glow:IsShown() then f.marks.glow:SetAlpha(THR.StarGlow(glowClock)) end
     end
     -- the target's threat hex: your % on it, filled in the state's color
     local tf = frames.target
@@ -4334,6 +4348,10 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         db.levelGlow = (val ~= "off")
         if frames.target and UnitExists("target") then UpdateInfo(frames.target) end
         Print("Color an enemy's portrait glow by its level: " .. OnOff(db.levelGlow))
+    elseif cmd == "rareglow" then
+        db.rareGlow = (val ~= "off")
+        for _, u in ipairs(THR.MARKED) do if frames[u] and UnitExists(u) then UpdateInfo(frames[u]) end end
+        Print("Glowing star on rare mobs' skulls: " .. OnOff(db.rareGlow))
     elseif cmd == "classglow" then
         db.classGlow = (val ~= "off")
         for _, f in pairs(frames) do if UnitExists(f.unit) then UpdateInfo(f) end end

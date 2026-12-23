@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (08:24)
+Last updated: December 23, 2026 (10:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1266,9 +1266,13 @@ AetherFrames - player, pet, target and party frames            /af
     moving water (the threat ring, below). No chevrons.
   - Mobs: the rims of a mob's level badge and threat hex take the color of
     its level (how hard it is for you), and a mark shows what kind it is:
-    elites get flat gold wings with an upright feather on top, rares a
-    gold crown with a navy jewel, rare elites the wings with the crown on
-    top, and bosses red rims, the wings and a skull for their level.
+    a skull and crossbones on top of the circle. Elites get a bone skull
+    with gold bones and ember eyes. Rares get a pale one with blue eyes
+    and a red star on its brow that slowly heats up until it burns, then
+    cools again. Rare elites get the pale one with gold bones. Bosses get
+    a horned one with red eyes, red rims, and a skull for their level. To
+    keep the star from glowing: "Glowing star on rare mobs' skulls" on the
+    Hub's Unit Frames page (or /af rareglow off).
     Players you target keep blue rims.
   - Class medallion on the far side of the crest from the bars, centered
     on the middle of the ring: for player characters (you, and players you
@@ -1422,7 +1426,7 @@ AetherFrames - player, pet, target and party frames            /af
     water. The level badge and the class medallion sit over the ring. If
     the game hides threat from addons in a fight, the ring still follows
     the danger (amber and flames) but can't warn you at 80% or flash.
-  - Threat hex: by your target's portrait (up and to the outer side), your
+  - Threat hex: by your target's portrait (at about 2 o'clock), your
     threat on it as a percent. Its rim shows the target's difficulty, like
     its level badge, and it fills from the bottom with your threat, the
     way the bars fill: gray while you're safe, amber when you're close,
@@ -1520,12 +1524,12 @@ AetherFrames - player, pet, target and party frames            /af
   - Turning it off brings Blizzard's frames back after a /reload.
   - Commands: /af alpha 0-1, faces on|off, buffs on|off, threat on|off,
     mybuffs on|off, aggro on|off, combatalpha 0-1, hits on|off, hitnumbers
-    on|off, levelglow on|off, classglow on|off, party on|off, tot on|off,
-    petpower on|off|auto, scale 0.6-1.6, portraits 3d|2d, unlock, lock,
-    lineup [center], center, petreset, reset, defaults (every setting back
-    to its default, positions kept), on|off, auras (a report of what the
-    game tells the addon about your auras and hawk timers, for tracking
-    down problems).
+    on|off, levelglow on|off, classglow on|off, rareglow on|off, party
+    on|off, tot on|off, petpower on|off|auto, scale 0.6-1.6,
+    portraits 3d|2d, unlock, lock, lineup [center], center, petreset,
+    reset, defaults (every setting back to its default, positions kept),
+    on|off, auras (a report of what the game tells the addon about your
+    auras and hawk timers, for tracking down problems).
 
 
 AetherSkins - the Aether look for Blizzard's windows           /skins
