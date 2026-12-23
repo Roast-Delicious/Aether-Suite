@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 06:11, Coords 1.12.0, Hub 1.63.3, Ledger 1.28.8, Skins 1.29.16, Pathfinder 1.21.10, Frames 1.28.1, Pack 1.12.7)
+## Where things stand (Dec 23 06:41, Ledger 1.28.9, Hub 1.63.4, Coords 1.12.0, Skins 1.29.16, Pathfinder 1.21.10, Frames 1.28.1, Pack 1.12.7)
 
 - RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
   1.21.10 (code only:
@@ -346,9 +346,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   else green "?" in progress, else blank (ZoneMark). Hover: a count line,
   then the quests. Legend has a row for each mark. PlaceMarks as before.
   UNVERIFIED in game: the mark's look and place on the shield.
-- READY for the next build, not shipped (Dec 23 06:35 report "end trip doesn't
-  seem to work, it only hides the trip"), branch claude/end-trip (Ledger, one
-  Hub tooltip, Reference; needs version bumps and README): the trip did end,
+- RELEASED Dec 23 06:41 (user "yes" 06:41): Ledger 1.28.9, Hub 1.63.4,
+  installed, code only (/reload is enough). Report 06:35 "end trip doesn't
+  seem to work, it only hides the trip": the trip did end,
   but the tracker's "Directions" came back half a second later, as for a
   hidden one, and re-planned it. Now an ended trip (End Trip, or its star
   removed) leaves the tracker; the Hub's Directions and /ledger dir still
@@ -7861,3 +7861,4 @@ changes).
 - Coords 1.11.0, Hub 1.63.1, Ledger 1.28.7, Skins 1.29.16 (Dec 23 ~04:56, Claude, user "go ahead with 2"): one shield for every zone, small and blank without quests (hover says when they open); close shields step apart either way; no round map icon over "World" in full screen. 163/163.
 - Ledger 1.28.8, Hub 1.63.2 (Dec 23 ~05:58, Claude, user "Let's go with the fix"): the Fishing/Cooking/First Aid rank reminder names the artisan quest with a Go button, 5 points early; the Hub lists it, also at 35-39. 164/164.
 - Coords 1.12.0, Hub 1.63.3 (Dec 23 ~06:11, Claude, user "go ahead", C): small zone shields with one mark (gold ? hand in, gold ! pick up, green ? in progress) instead of numbers; counts in the hover. 164/164.
+- Ledger 1.28.9, Hub 1.63.4 (Dec 23 ~06:41, Claude, user "yes"): End Trip takes Directions off the tracker too; the Hub and /ledger dir still bring the trip back. 164/164.
