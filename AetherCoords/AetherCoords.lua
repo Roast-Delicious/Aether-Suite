@@ -61,7 +61,7 @@ local defaults = {
     minimap  = true,  -- show the readout under the minimap
     popup    = true,  -- show the cursor popup on the world map
     badges   = true,  -- quest counts per zone on the continent map (Dec 4)
-    zoneLevels = true, -- a colored axe per zone on the continent map (Dec 7)
+    zoneLevels = true, -- each zone's level color on the continent map (Dec 7)
     -- saved position of the minimap readout (nil = under the minimap)
 }
 local db
@@ -744,6 +744,57 @@ local function TopLevel(canvas)
 end
 
 -- ==========================================
+-- ZONE LEVELS ON THE CONTINENT MAP (user, Dec 7)
+-- ==========================================
+-- Each zone's levels as a color for yours: gray = you've outleveled it,
+-- green = you're in its range, gold = it starts 1-4 levels above you, red =
+-- 5 or more above. Ranges: Wowhead's WoW Forever map (the game's own zone
+-- levels, Dec 7); Moonglade and Mount Hyjal from the Forever guides.
+local ZONE_LEVELS = {
+    [1426] = { 4, 12 }, [1429] = { 5, 10 }, [1420] = { 5, 12 }, [1436] = { 9, 18 }, [1432] = { 10, 18 },
+    [1421] = { 10, 20 }, [1433] = { 15, 25 }, [1431] = { 19, 30 }, [1437] = { 20, 30 }, [1424] = { 20, 31 },
+    [1416] = { 27, 39 }, [1417] = { 30, 40 }, [1434] = { 30, 44 }, [1418] = { 36, 45 }, [1435] = { 36, 43 },
+    [2548] = { 36, 44 }, [1425] = { 41, 49 }, [1427] = { 43, 48 }, [1419] = { 46, 55 }, [1422] = { 46, 57 },
+    [1428] = { 50, 59 }, [1430] = { 50, 60 }, [1423] = { 54, 59 },                       -- Eastern Kingdoms
+    [1411] = { 5, 10 }, [1412] = { 5, 10 }, [1438] = { 5, 11 }, [1413] = { 10, 25 }, [1439] = { 11, 19 },
+    [1442] = { 15, 25 }, [1440] = { 19, 30 }, [1441] = { 24, 35 }, [1443] = { 30, 39 }, [1445] = { 36, 43 },
+    [1444] = { 40, 50 }, [1446] = { 40, 50 }, [1447] = { 42, 55 }, [1448] = { 47, 54 }, [1449] = { 48, 55 },
+    [1451] = { 55, 59 }, [1452] = { 55, 60 }, [1450] = { 55, 60 }, [2482] = { 55, 60 }, -- Kalimdor
+    [2521] = { 3, 12 },                                                                  -- Zephras Isle
+}
+local ZONE_COLOR = { gray = { 0.59, 0.59, 0.63 }, green = { 0.14, 0.66, 0.28 }, gold = WP_GOLD, red = { 0.9, 0.25, 0.25 } }
+-- Dec 8 (user: new players won't guess what the colors mean): the hover
+-- says what the color means. Off: AetherHubDB.markTips = false.
+local ZONE_MEANS = { gray = "Gray: you've outleveled it", green = "Green: your level range",
+                    gold = "Gold: starts 1-4 levels above you", red = "Red: starts 5 or more levels above you" }
+local function Explain() return not (AetherHubDB and AetherHubDB.markTips == false) end
+local function ZoneKind(lo, hi, me)
+    if hi < me then return "gray" end
+    if lo <= me then return "green" end
+    if lo <= me + 4 then return "gold" end
+    return "red"
+end
+AetherCoords_ZoneKind = ZoneKind         -- for tests
+-- A zone's levels for a marker, or nil (a city, or zone levels turned off).
+local function ZoneRange(zoneID)
+    local r = db.zoneLevels ~= false and ZONE_LEVELS[zoneID]
+    if not r then return nil end
+    local me = UnitLevel and UnitLevel("player") or 1
+    return { lo = r[1], hi = r[2], me = me, kind = ZoneKind(r[1], r[2], me) }
+end
+local function RangeLines(z)            -- its tooltip lines
+    local c = ZONE_COLOR[z.kind]
+    GameTooltip:AddLine(string.format("Levels %d–%d  |cffb0b0b8(you: %d)|r", z.lo, z.hi, z.me), c[1], c[2], c[3])
+    if Explain() and ZONE_MEANS[z.kind] then GameTooltip:AddLine(ZONE_MEANS[z.kind], 0.85, 0.87, 0.9) end
+end
+-- The markers' art (Dec 23, mock/zone_banner9.py, tools/gen_zone_banners.py):
+-- skulls for a Horde character, blue and gold for anyone else.
+local function MarkerArt(what, kind)
+    local horde = UnitFactionGroup and UnitFactionGroup("player") == "Horde"
+    return WP_MEDIA .. "zm_" .. what .. (horde and "_h_" or "_a_") .. kind
+end
+
+-- ==========================================
 -- QUEST COUNTS ON THE CONTINENT MAP (user, Dec 4)
 -- ==========================================
 -- One shield per zone at the zone's middle (Dec 4, 12:06: mockup M; navy
@@ -753,10 +804,14 @@ end
 -- (difficulty colour) and Elite / Dungeon tags. Click: that zone's map.
 -- Counted by the journal's zone headers (AetherLedger_API.JournalZones);
 -- dungeons on the zone with their entrance.
+-- Dec 23 (user 04:16, "all in one"): crossed axes behind the shield and a flag
+-- in the zone's level color hanging from it, so a zone has one marker.
 local zoneBadges = {}
 local SHIELD_H = 30                     -- shield height on the map
-local SHIELD_ART = 73                   -- shield height inside mq_shield.tga
+local SHIELD_ART = 73                   -- shield height inside the art
 local SHIELD_TEX_W, SHIELD_TEX_H = 117, 128
+local ZM_W, ZM_H = 148, 168             -- zm_shield_*.tga: its art (of 256 px), and the pin's place in it
+local ZM_X, ZM_Y = 74 - 58.3, 72 - 62.75
 local SHIELD_X, SHIELD_Y, SHIELD_W = 27.9, 26.25, 60.83   -- shield face inside the art, px
 local WP_WHITE = { 0.96, 0.97, 0.99 }
 local badgesReadAt = -10      -- reading the journal opens/closes collapsed zones: its own events are ignored for a moment
@@ -781,8 +836,9 @@ local function MakeBadge(canvas)
     local k = SHIELD_H / SHIELD_ART
     pin:SetSize(SHIELD_TEX_W * k, SHIELD_TEX_H * k)
     local art = pin:CreateTexture(nil, "ARTWORK")
-    art:SetAllPoints(); art:SetTexture(WP_MEDIA .. "mq_shield")
-    art:SetTexCoord(0, SHIELD_TEX_W / 128, 0, SHIELD_TEX_H / 128)
+    art:SetSize(ZM_W * k, ZM_H * k); art:SetPoint("TOPLEFT", pin, "TOPLEFT", -ZM_X * k, ZM_Y * k)
+    art:SetTexCoord(0, ZM_W / 256, 0, ZM_H / 256)
+    pin:SetHitRectInsets(0, 0, 0, -22 * k)          -- the flag counts too
     pin.art = art
     local function Num(fx, fy, col)
         local fs = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -797,6 +853,8 @@ local function MakeBadge(canvas)
     pin.avail = Num(0.50, 0.72, WP_WHITE)
     function pin:Set(z)
         self.zone = z
+        self.range = ZoneRange(z.map)
+        self.art:SetTexture(MarkerArt("shield", self.range and self.range.kind or "city"))
         for _, part in ipairs({ { self.ready, #z.ready }, { self.open, #z.open }, { self.avail, #(z.avail or {}) } }) do
             local fs, n = part[1], part[2]
             fs:SetText(n > 0 and CountText(n) or "")
@@ -811,6 +869,7 @@ local function MakeBadge(canvas)
         local z = self.zone; if not z then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(z.name, WP_GOLD[1], WP_GOLD[2], WP_GOLD[3])
+        if self.range then RangeLines(self.range) end
         for _, part in ipairs({ { z.ready, "Ready to turn in:" }, { z.open, "In progress:" },
                                 { z.avail or {}, "Available to pick up:" } }) do
             if #part[1] > 0 then
@@ -836,21 +895,20 @@ local function IsContinent(mapID)
     local continent = (Enum and Enum.UIMapType and Enum.UIMapType.Continent) or 2
     return info and info.mapType == continent
 end
--- Where a zone's shield and axe go on a continent map: the middle of the
+-- Where a zone's marker goes on a continent map: the middle of the
 -- zone's map area, unless that lands on another zone (Darkshore, a thin coast,
 -- had its middle in Felwood; user Dec 21 08:48 "Axes are misaligned"). Then the
 -- spot of the zone's own land nearest the middle of that land, found once on a
 -- grid and kept.
 local zoneSpots = {}
 local SPOT_GRID = 15
--- Placed by hand where the game's own map data is wrong or the zone is too
--- thin for the shield and the axe side by side: [continent][zone] = { x, y,
--- axe dx, axe dy }. Read off the user's screenshot (Dec 21 09:00, Kalimdor):
+-- Placed by hand where the game's own map data is wrong:
+-- [continent][zone] = { x, y }. Read off the user's screenshot (Dec 21 09:00, Kalimdor):
 -- Felwood's middle is drawn as Mount Hyjal (Forever's Hyjal; the game still
 -- calls that spot Felwood, so the check below can't see it), and Darkshore is
--- a thin coast, so its axe goes under its shield instead of beside it.
+-- a thin coast.
 local SPOT_FIX = {
-    [1414] = { [1448] = { 0.4815, 0.3211 }, [1439] = { 0.4599, 0.3103, 0, -28 } },
+    [1414] = { [1448] = { 0.4815, 0.3211 }, [1439] = { 0.4599, 0.3103 } },
 }
 AetherCoords_SpotFix = SPOT_FIX          -- for tests
 local function InZone(mapID, x, y, zoneID)
@@ -892,7 +950,7 @@ local function ZoneSpot(zoneID, mapID)
     return x, y
 end
 AetherCoords_ZoneSpot = ZoneSpot         -- for tests
-local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
+local function LayoutBadges(canvas, mapID, pinScale, w, h, marks)
     local used, shielded = 0, {}
     local api = AetherLedger_API
     if db.badges ~= false and api and api.JournalZones and IsContinent(mapID) then
@@ -906,10 +964,7 @@ local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
                     zoneBadges[used] = pin
                     pin:Set(z)
                     pin:SetScale(pinScale)
-                    pin:SetFrameLevel(level)
-                    pin:ClearAllPoints()
-                    pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale, -y * h / pinScale)
-                    pin:Show()
+                    marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, shield = true }
                     shielded[z.map] = true
                 end
             end
@@ -919,94 +974,86 @@ local function LayoutBadges(canvas, mapID, pinScale, level, w, h)
     return shielded
 end
 
--- ==========================================
--- ZONE LEVELS ON THE CONTINENT MAP (user, Dec 7)
--- ==========================================
--- A small battle axe on each zone, colored for your level (user 08:06 idea,
--- 08:57 picked A2 of mock/zone_axes2.py): gray = you've outleveled it, green
--- = you're in its range, gold = it starts 1-4 levels above you, red = 5 or
--- more above. Hover: the zone's range. A zone with a quest shield gets its
--- axe beside the shield. Ranges: Wowhead's WoW Forever map (the game's own
--- zone levels, Dec 7); Moonglade and Mount Hyjal from the Forever guides.
-local ZONE_LEVELS = {
-    [1426] = { 4, 12 }, [1429] = { 5, 10 }, [1420] = { 5, 12 }, [1436] = { 9, 18 }, [1432] = { 10, 18 },
-    [1421] = { 10, 20 }, [1433] = { 15, 25 }, [1431] = { 19, 30 }, [1437] = { 20, 30 }, [1424] = { 20, 31 },
-    [1416] = { 27, 39 }, [1417] = { 30, 40 }, [1434] = { 30, 44 }, [1418] = { 36, 45 }, [1435] = { 36, 43 },
-    [2548] = { 36, 44 }, [1425] = { 41, 49 }, [1427] = { 43, 48 }, [1419] = { 46, 55 }, [1422] = { 46, 57 },
-    [1428] = { 50, 59 }, [1430] = { 50, 60 }, [1423] = { 54, 59 },                       -- Eastern Kingdoms
-    [1411] = { 5, 10 }, [1412] = { 5, 10 }, [1438] = { 5, 11 }, [1413] = { 10, 25 }, [1439] = { 11, 19 },
-    [1442] = { 15, 25 }, [1440] = { 19, 30 }, [1441] = { 24, 35 }, [1443] = { 30, 39 }, [1445] = { 36, 43 },
-    [1444] = { 40, 50 }, [1446] = { 40, 50 }, [1447] = { 42, 55 }, [1448] = { 47, 54 }, [1449] = { 48, 55 },
-    [1451] = { 55, 59 }, [1452] = { 55, 60 }, [1450] = { 55, 60 }, [2482] = { 55, 60 }, -- Kalimdor
-    [2521] = { 3, 12 },                                                                  -- Zephras Isle
-}
--- Dec 21 (user 09:42 "yes @ 24"): the runed iron axes (F, mock/zone_axes5.py,
--- tools/gen_zone_axes.py), 128 px art shown at 24 (was 20, flat A2 of Dec 7).
-local AXE_SIZE = 24
-local AXE_COLOR = { gray = { 0.59, 0.59, 0.63 }, green = { 0.14, 0.66, 0.28 }, gold = WP_GOLD, red = { 0.9, 0.25, 0.25 } }
--- Dec 8 (user: new players won't guess what the colors mean): the hover
--- says what this axe's color means. Off: AetherHubDB.markTips = false.
-local AXE_MEANS = { gray = "Gray: you've outleveled it", green = "Green: your level range",
-                    gold = "Gold: starts 1-4 levels above you", red = "Red: starts 5 or more levels above you" }
-local function Explain() return not (AetherHubDB and AetherHubDB.markTips == false) end
-local zoneAxes = {}
-local function AxeKind(lo, hi, me)
-    if hi < me then return "gray" end
-    if lo <= me then return "green" end
-    if lo <= me + 4 then return "gold" end
-    return "red"
-end
-AetherCoords_AxeKind = AxeKind           -- for tests
-local function MakeAxe(canvas)
+-- A small war banner on each zone without a quest shield, its flag in the
+-- zone's level color; outleveled zones step back, smaller and fainter
+-- (Dec 23; was an axe beside the shield since Dec 7).
+local BANNER_SIZE, BANNER_GRAY, BANNER_FADE = 32, 26, 0.65
+local zoneBanners = {}
+local function MakeBanner(canvas)
     local pin = CreateFrame("Frame", nil, canvas)
     pin.isAetherPin = true
-    pin:SetSize(AXE_SIZE, AXE_SIZE)
     pin:EnableMouse(true)
     pin.tex = pin:CreateTexture(nil, "ARTWORK")
     pin.tex:SetAllPoints()
+    pin.tex:SetTexCoord(0, 96 / 128, 0, 96 / 128)
     pin:SetScript("OnEnter", function(self)
         local z = self.zone; if not z then return end
-        local c = AXE_COLOR[z.kind]
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(z.name, 1, 1, 1)
-        GameTooltip:AddLine(string.format("Levels %d–%d  |cffb0b0b8(you: %d)|r", z.lo, z.hi, z.me), c[1], c[2], c[3])
-        if Explain() and AXE_MEANS[z.kind] then GameTooltip:AddLine(AXE_MEANS[z.kind], 0.85, 0.87, 0.9) end
+        RangeLines(z)
         GameTooltip:Show()
     end)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return pin
 end
-local function LayoutAxes(canvas, mapID, pinScale, level, w, h, shielded)
+local function LayoutBanners(canvas, mapID, pinScale, w, h, marks, shielded)
     local used = 0
     if db.zoneLevels ~= false and IsContinent(mapID) then
-        local me = UnitLevel and UnitLevel("player") or 1
-        for zoneID, r in pairs(ZONE_LEVELS) do
-            local x, y = ZoneSpot(zoneID, mapID)
+        for zoneID in pairs(ZONE_LEVELS) do
+            local x, y
+            if not shielded[zoneID] then x, y = ZoneSpot(zoneID, mapID) end
             if x then
                 used = used + 1
-                local pin = zoneAxes[used] or MakeAxe(canvas)
-                zoneAxes[used] = pin
+                local pin = zoneBanners[used] or MakeBanner(canvas)
+                zoneBanners[used] = pin
                 local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zoneID)
-                local kind = AxeKind(r[1], r[2], me)
-                pin.zone = { id = zoneID, name = info and info.name or "", lo = r[1], hi = r[2], me = me, kind = kind }
-                pin.tex:SetTexture(WP_MEDIA .. "zl_axe_" .. kind)
+                local z = ZoneRange(zoneID)
+                z.id, z.name = zoneID, info and info.name or ""
+                pin.zone = z
+                local gray = z.kind == "gray"
+                local size = gray and BANNER_GRAY or BANNER_SIZE
+                pin:SetSize(size, size); pin:SetAlpha(gray and BANNER_FADE or 1)
+                pin.tex:SetTexture(MarkerArt("banner", z.kind))
                 pin:SetScale(pinScale)
-                pin:SetFrameLevel(math.max(1, level - 1))
-                pin:ClearAllPoints()
-                -- beside the zone's quest shield (lower right of it), else on the zone's middle
-                local dx, dy = 0, 0
-                if shielded and shielded[zoneID] then
-                    local fix = SPOT_FIX[mapID] and SPOT_FIX[mapID][zoneID]
-                    if fix and fix[3] then dx, dy = fix[3], fix[4] else dx, dy = 24, -8 end
-                end
-                pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w / pinScale + dx, -y * h / pinScale + dy)
-                pin:Show()
+                marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale }
             end
         end
     end
-    for i = used + 1, #zoneAxes do zoneAxes[i]:Hide() end
+    for i = used + 1, #zoneBanners do zoneBanners[i]:Hide() end
 end
-AetherCoords_ZoneAxes = zoneAxes         -- for tests
+-- Shields too close together (a city in its zone: Ironforge and Dun Morogh)
+-- step apart sideways, so neither covers the other's numbers; the upper one
+-- is drawn over the lower one's axes. y grows downward here.
+local NUDGE_MAX = 16
+local function PlaceMarks(canvas, marks, level)
+    for _, m in ipairs(marks) do m.x0, m.level = m.x, m.shield and level or level - 1 end
+    for _ = 1, 4 do
+        for i, a in ipairs(marks) do
+            for j = i + 1, #marks do
+                local b = marks[j]
+                if a.shield or b.shield then
+                    local both = a.shield and b.shield
+                    local dx, dy = b.x - a.x, math.abs(b.y - a.y)
+                    local need = (dy < 8 and 44) or (both and 28 or 30)
+                    if dy < 50 and math.abs(dx) < need then
+                        local step = (need - math.abs(dx)) / 2
+                        if dx < 0 then step = -step end
+                        a.x = math.max(a.x0 - NUDGE_MAX, math.min(a.x0 + NUDGE_MAX, a.x - step))
+                        b.x = math.max(b.x0 - NUDGE_MAX, math.min(b.x0 + NUDGE_MAX, b.x + step))
+                        if both then (a.y > b.y and a or b).level = level - 1 end
+                    end
+                end
+            end
+        end
+    end
+    for _, m in ipairs(marks) do
+        m.pin:SetFrameLevel(math.max(1, m.level))
+        m.pin:ClearAllPoints()
+        m.pin:SetPoint("CENTER", canvas, "TOPLEFT", m.x, -m.y)
+        m.pin:Show()
+    end
+end
+AetherCoords_ZoneBanners = zoneBanners   -- for tests
 AetherCoords_ZoneBadges = zoneBadges     -- for tests
 
 -- Your journal changed while the map is open: count again (once, shortly).
@@ -1077,8 +1124,10 @@ LayoutWorldPins = function()
         end
     end
     for i = used + 1, #routeWorldPins do routeWorldPins[i]:Hide() end
-    local shielded = LayoutBadges(canvas, mapID, pinScale, level - 1, w, h)
-    LayoutAxes(canvas, mapID, pinScale, level - 1, w, h, shielded)
+    local marks = {}
+    local shielded = LayoutBadges(canvas, mapID, pinScale, w, h, marks)
+    LayoutBanners(canvas, mapID, pinScale, w, h, marks, shielded)
+    PlaceMarks(canvas, marks, level - 1)
 end
 
 -- Minimap pins: follow you, turn with "Rotate Minimap", scale with zoom.
@@ -1365,7 +1414,7 @@ SlashCmdList.AETHERCOORDS = function(input)
     elseif cmd == "levels" then
         db.zoneLevels = (val ~= "off"); waypointsDirty = true
         if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
-        Print("Zone level axes on the continent map " .. (db.zoneLevels and "on" or "off"))
+        Print("Zone level flags on the continent map " .. (db.zoneLevels and "on" or "off"))
     elseif cmd == "defaults" then
         -- settings back to how they started; waypoints and the readout's spot are kept
         for k, v in pairs(defaults) do db[k] = v end
@@ -1380,7 +1429,7 @@ SlashCmdList.AETHERCOORDS = function(input)
         print("  /mc minimap on|off   readout under the minimap")
         print("  /mc popup on|off     cursor popup on the world map")
         print("  /mc badges on|off    quest counts per zone on the continent map")
-        print("  /mc levels on|off    zone level axes on the continent map")
+        print("  /mc levels on|off    zone level flags on the continent map")
         print("  /mc reset            move the readout back under the minimap")
         print("  /mc defaults         settings back to their defaults (waypoints kept)")
         print("  Shift-drag the readout to move it.")

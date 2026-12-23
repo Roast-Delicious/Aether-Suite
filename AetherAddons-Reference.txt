@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (02:47)
+Last updated: December 23, 2026 (04:22)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -163,7 +163,7 @@ AETHERHUB, TAB BY TAB
     Every mark in the suite with its real picture and what it means
       (Bobby stands in for the item in the bag samples):
       bag marks (quality frames, the soulbound line, the red tint, the
-      padlock, R, the recipe check and red number), the map's zone axes
+      padlock, R, the recipe check and red number), the map's zone flags
       and quest shields, the quest tracker's icons and glow, and the PvP
       swords.
 
@@ -367,32 +367,35 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     to the NPC it leads to. Stars are nearly solid so they stand out
     (a little fainter on the minimap's edge); point at one for its
     details.
-  - Quest shields on the continent map: each zone with quests for you
-    shows a small navy shield, crossed swords behind it, at its
-    middle:
+  - Zone markers on the continent map: one marker per zone. The art goes
+    with your character: blue and gold, or iron and skulls for the Horde.
+  - Quest shields: each zone with quests for you shows a shield with
+    crossed axes behind it, at its middle:
       gold number (top left)   quests ready to turn in
       blue number (top right)  quests still in progress
       white number (bottom)    quests you can pick up there, within
                                2 levels of yours
     An empty panel means none; 10 or more shows 9+. Quests count under
     their journal zone; dungeon quests count on the zone with the
-    dungeon's entrance. Point at a shield for each quest with its
-    level (in difficulty colour) and Elite or Dungeon tags; click it
-    for that zone's map. Collapsed zones in your journal are read too
-    (they stay collapsed). Turn it off with "Quest shields on the
-    continent map" (Map & Waypoints) or /mc badges off.
-  - Zone levels on the continent map: a runed iron battle axe on each
-    zone, its runes and edge glowing in a color for your level:
-      gray    you're above its levels (the runes gone dull)
+    dungeon's entrance. Point at a shield for the zone's levels, and each
+    quest with its level (in difficulty color) and Elite or Dungeon tags;
+    click it for that zone's map. Collapsed zones in your journal are
+    read too (they stay collapsed). Two shields too close together (a
+    city in its zone) step apart, so you can read both. Turn it off with
+    "Quest shields on the continent map" (Map & Waypoints) or /mc badges
+    off.
+  - Zone levels: the flag hanging from a zone's shield shows its levels
+    against yours. A zone without quests gets a small war banner with the
+    same flag:
+      gray    you're above its levels (a banner is smaller and fainter)
       green   your level is in its range
       gold    it starts 1 to 4 levels above you
       red     it starts 5 or more levels above you
-    Point at an axe for the zone's levels. A zone with a quest shield has
-    its axe just below and right of the shield (under it on a thin coast
-    like Darkshore). Shields and axes sit on the zone's own land. Levels
-    are the game's own WoW Forever zone levels. Turn it off with "Zone
-    levels on the continent map" (Map & Waypoints) or /mc levels off.
-  - Your arrow stays on top of the shields, axes and NPC icons, so you
+    Cities have no level range, so theirs is a plain flag. Point at a
+    marker for the zone's levels, which are the game's own WoW Forever
+    zone levels. Turn it off with "Zone levels on the continent map"
+    (Map & Waypoints) or /mc levels off; the shields keep a plain flag.
+  - Your arrow stays on top of the shields, banners and NPC icons, so you
     can always see where you are.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
@@ -1051,7 +1054,7 @@ AetherPack - your bags, sorted into sections                    /pack
     padlock. Hub: Bags & Items, or /pack marks on|off.
   - Hover an item to see what its marks mean: a short line for each,
     like "Blue inner line: soulbound" or "Gray check: you already know
-    this". The map's zone level axes ("Green: your level range"),
+    this". The map's zone level flags ("Green: your level range"),
     quest shields (what the numbers are) and the quest tracker's
     icons (dots, ?, check, gold glow, and what a click does) explain
     themselves the same way. One switch for all: Hub, Bags & Items,

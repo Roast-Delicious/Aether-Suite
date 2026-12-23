@@ -138,7 +138,7 @@ def ground(clean, s):
          ((204, 1420), (1, 0, 3)), ((452, 1787), (0, 1, 0)), ((965, 1750), (0, 0, 6))]
     k = 30 / 73 * U; w, h = round(SW), round(SH)
     Q = [(200 * s + x / Z - CX * k, 260 * s + y / Z - CY * k, n) for (x, y), n in Q]
-    old = Image.open(os.path.join(H, '..', 'AetherHub', 'Media', 'mq_shield.tga')).convert('RGBA').crop((0, 0, W, HT))
+    old = Image.open(os.path.join(H, '..', 'art-archive', '2026-12-23_AetherCoords-1.9.8', 'mq_shield.tga')).convert('RGBA').crop((0, 0, W, HT))
     oa = cv2.dilate((np.asarray(fit(old, w, h))[..., 3] > 8).astype(np.uint8) * 255, np.ones((5, 5), np.uint8)); m = np.zeros((clean.height, clean.width), np.uint8)
     for x, y, _ in Q: x, y = int(round(x)), int(round(y)); m[y:y + h, x:x + w] |= oa
     ground = Image.fromarray(cv2.inpaint(np.asarray(clean.convert('RGB')), m, 5, cv2.INPAINT_TELEA)).convert('RGBA')

@@ -327,8 +327,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 02:47, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
+## Where things stand (Dec 23 04:22, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
+- RELEASED Dec 23 04:22 (user "awesome! go for it" 04:16): Coords 1.10.0,
+  Hub 1.63.0. NEW ART: needs a full game restart. One marker per zone on
+  the continent map (6 of mock/zone_banner9.py; art from
+  tools/gen_zone_banners.py, zm_shield_* and zm_banner_*): the quest shield
+  with crossed axes behind it and a flag in the zone's level color; zones
+  without quests get a small war banner (32 units; gray 26 at 65%); cities
+  a plain flag. Horde art for a Horde character, Alliance art for anyone
+  else (MarkerArt). One tooltip: levels, then quests. PlaceMarks steps
+  shields apart sideways when they're too close (28 units, at most 16 each
+  way), the upper one drawn over the lower one's axes. Old art in
+  art-archive/2026-12-23_AetherCoords-1.9.8; gen_quest_shield.py and
+  gen_zone_axes.py removed. Tests: coords_banners_test.py (was
+  coords_axes_test). As-built render: mock/zone_banner_asbuilt.py runs the
+  real map code over the user's shot. NOT YET SEEN IN GAME: Kalimdor's
+  markers close together (Darkshore, Felwood, the cities).
+  How we got there:
 - Mockups out, awaiting a pick (user Dec 23 03:49: "it's difficult to tell
   the axes apart when they're not red"): mock/zone_axes6.py on the 03:49
   shot. The runed iron axes carry the level color only in a glow and thin
@@ -7785,3 +7801,4 @@ changes).
 - Frames 1.23.5 (Dec 21 ~11:35, Claude, user "yes"): crest rim, rings, marks and hit number on a cover frame above the 3D model (the model drew over its own frame's art; 1.23.3's strata move alone didn't trim it). 156/156. Installed.
 - Frames 1.28.1, Hub 1.62.1 (Dec 23 ~02:25, Claude, user "go"): the old thin level-colored ring removed (it showed gold over the water ring on the target and target of target: SetVertexColor's 4th value reset its opacity). 160/160.
 - Pack 1.12.7 (Dec 23 ~02:47, Claude, user "yes"): a new quiver or ammo pouch replaces the worn one; room needed is said up front; loose stacks combine; ammo and shards go into the new bag after the swap. 161/161.
+- Coords 1.10.0, Hub 1.63.0 (Dec 23 ~04:22, Claude, user "go for it"): one marker per zone on the continent map: quest shield, crossed axes, and a flag in the level color; small war banners elsewhere; Alliance or Horde art by faction. 161/161.

@@ -56,5 +56,5 @@ check(L.eval('#Badges()') == 1, "/mc badges on: back")
 import os
 src = open('/home/claude/brand/AetherCoords/AetherCoords.lua').read()
 check("local ARRIVE_YARDS, HUB_YARDS = 30, 40" in src, "markers clear within 30 yards (waypoints) and 40 (quest stops)")
-check(os.path.exists('/home/claude/brand/AetherHub/Media/mq_shield.tga'), "the shield art ships in AetherHub/Media")
+check(os.path.exists('/home/claude/brand/AetherHub/Media/zm_shield_a_green.tga'), "the shield art ships in AetherHub/Media")
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
