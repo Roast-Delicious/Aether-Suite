@@ -1040,7 +1040,7 @@ local function BuildWindow()
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
             GameTooltip:AddLine("End Trip", 1, 0.69, 0)
-            GameTooltip:AddLine("Stops these directions and takes their waypoints off the map. Directions in the quest tracker plans them again. Closing the window (X) only hides them.", 0.85, 0.87, 0.9, true)
+            GameTooltip:AddLine("Stops these directions and takes their waypoints off the map. To get them back, use Directions in the Hub (Quests & Mobs) or /ledger dir. Closing the window (X) only hides them.", 0.85, 0.87, 0.9, true)
             GameTooltip:Show()
         end
     end)
@@ -1391,12 +1391,23 @@ function DirKeep.Save(dest)
     AetherLedgerDB.lastDir[DirKeep.Key()] = dest and { name = dest.name, sub = dest.sub, map = dest.map, x = dest.x, y = dest.y,
         qid = dest.qid, choice = dest.choice, wp = wp and { wp[1], wp[2], wp[3], wp[4], wp[5] } or nil } or nil
 end
+-- Trips you ended (user Dec 23 06:35: "end trip doesn't seem to work, it only
+-- hides the trip": the tracker's Directions came right back, just as for a
+-- hidden one). Ended: no Directions on the tracker; the Hub's Directions and
+-- /ledger dir still bring the last trip back. Kept through a reload.
+function DirKeep.SetEnded()
+    DirKeep.Load()
+    if lastDest then lastDest.ended = true end
+    local all = type(AetherLedgerDB) == "table" and AetherLedgerDB.lastDir
+    local d = all and all[DirKeep.Key()]
+    if d then d.ended = true end
+end
 function DirKeep.Load()
     if lastDest then return lastDest end
     local all = type(AetherLedgerDB) == "table" and AetherLedgerDB.lastDir
     local d = all and all[DirKeep.Key()]
     if type(d) ~= "table" or not (d.map and d.x and d.y) then return nil end
-    lastDest = { name = d.name, sub = d.sub, map = d.map, x = d.x, y = d.y, qid = d.qid, choice = d.choice }
+    lastDest = { name = d.name, sub = d.sub, map = d.map, x = d.x, y = d.y, qid = d.qid, choice = d.choice, ended = d.ended }
     if d.wp and not AetherLedger_LastWaypoint then AetherLedger_LastWaypoint = d.wp end
     return lastDest
 end
@@ -1414,6 +1425,7 @@ function AetherLedger_Travel.Start(dest)
     local sameDest = trip and trip.dest and trip.dest.map == dest.map
         and math.abs((trip.dest.x or -1) - (dest.x or -2)) < 0.002 and math.abs((trip.dest.y or -1) - (dest.y or -2)) < 0.002
     lastDest = dest
+    dest.ended = nil
     DirKeep.Save(dest)
     dest.route = RouteOf(dest)
     local steps, why, target = Plan(dest)
@@ -1511,7 +1523,8 @@ function AetherLedger_Travel.Reopen()
     AetherLedger_Travel.Start(lastDest)
     return true
 end
-AetherLedger_Travel.HasDirections = function() return DirKeep.Load() ~= nil end
+-- (for the tracker's Directions: not once you've ended them)
+AetherLedger_Travel.HasDirections = function() local d = DirKeep.Load(); return d ~= nil and not d.ended end
 AetherLedger_Travel.IsOpen = function() return win ~= nil and win:IsShown() and true or false end
 
 function AetherLedger_Travel.Close()
@@ -1528,10 +1541,11 @@ end
 AetherLedger_Travel.IsHidden = function() return userHid end
 -- End Trip: the directions and their waypoints end. The last directions
 -- you asked for are still remembered (user Dec 18 06:38: "the directions
--- window should remember the last set of requested directions"): the
--- tracker's "Directions" plans them again from where you are.
+-- window should remember the last set of requested directions"): the Hub's
+-- Directions and /ledger dir plan them again from where you are.
 function AetherLedger_Travel.End()
     AetherLedger_Travel.Close()
+    DirKeep.SetEnded()
     if AetherLedger_Tracker and AetherLedger_Tracker.Apply then AetherLedger_Tracker.Apply() end
 end
 -- You placed a waypoint yourself (AetherCoords, Pathfinder's NPC mark):
@@ -1562,6 +1576,7 @@ function AetherLedger_Travel.WaypointRemoved(wp)
     if wp == nil or Near(wp) then
         print(PREFIX .. "waypoint removed: directions stopped.")
         AetherLedger_Travel.Close()
+        DirKeep.SetEnded()
         return true
     end
     if stepWp and wp == stepWp then

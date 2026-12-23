@@ -128,6 +128,13 @@ L.execute('AetherLedger_Travel.Hide(); AetherLedger_Travel.Start({ name = "Elsew
 expect("hidden, then directions somewhere else: shown", L.eval(W + '.shown'), True)
 L.execute('AetherLedger_Travel.End()')
 # 06:38: "the directions window should remember the last set of requested directions"
-expect("End Trip: trip over, waypoint removed, still remembered for Directions", (L.eval('AetherLedger_Travel.Current()'), L.eval('REMOVED'), L.eval('AetherLedger_Travel.HasDirections()'), L.eval(W + '.shown')), (None, "wp2", True, False))
+# Dec 23 06:35: "end trip doesn't seem to work, it only hides the trip": no Directions on the tracker after it
+expect("End Trip: trip over, waypoint removed, no Directions on the tracker", (L.eval('AetherLedger_Travel.Current()'), L.eval('REMOVED'), L.eval('AetherLedger_Travel.HasDirections()'), L.eval(W + '.shown')), (None, "wp2", False, False))
+expect("... kept that way through a reload", L.eval('(function() for _, d in pairs(AetherLedgerDB.lastDir) do return d.ended end end)()'), True)
+L.execute('AetherLedger_Travel.Reopen()')
+expect("Hub's Directions, /ledger dir: still brings the last trip back", (L.eval('AetherLedger_Travel.Current() ~= nil'), L.eval(W + '.shown'), L.eval('AetherLedger_Travel.DestMap()')), (True, True, 102))
+L.execute('AetherLedger_Travel.Hide()')
+expect("... and hiding that one offers Directions again", L.eval('AetherLedger_Travel.HasDirections()'), True)
+L.execute('AetherLedger_Travel.End()')
 expect("arrival: within 40 yards", "local ARRIVED_YARDS = 40" in src, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
