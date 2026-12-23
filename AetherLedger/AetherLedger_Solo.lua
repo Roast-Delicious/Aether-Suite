@@ -104,12 +104,19 @@ local function Build()
     if AetherHub_B3Button then AetherHub_B3Button(card.close, "x", 16) end
     card.name = FS(card, "SemiBold", 17, TXT)
     card.name:SetPoint("TOPLEFT", 12, -34)
-    card.name:SetPoint("RIGHT", card, "RIGHT", -12, 0)
+    card.name:SetWidth(W - 24)                       -- (as the body: a long dungeon name wraps, not cut)
+    card.name:SetWordWrap(true)
     card.levels = FS(card, "Regular", 12, GRAY)
     card.levels:SetPoint("TOPLEFT", card.name, "BOTTOMLEFT", 0, -4)
     card.body = FS(card, "Regular", 12, TXT)
     card.body:SetPoint("TOPLEFT", card.levels, "BOTTOMLEFT", 0, -10)
-    card.body:SetPoint("RIGHT", card, "RIGHT", -12, 0)
+    -- a width of its own and wrapping on: the card is sized before it has a
+    -- place on screen, when a width taken from anchors isn't known yet, so a
+    -- long line was measured as one and cut short with "..." (Dec 22 17:18)
+    card.body:SetWidth(W - 24)
+    card.body:SetWordWrap(true)
+    if card.body.SetNonSpaceWrap then card.body:SetNonSpaceWrap(true) end
+    if card.body.SetMaxLines then card.body:SetMaxLines(0) end
     card.body:SetSpacing(3)
     card.track = Button(card, "Track Quests", GOLD, GOLD)
     card.map = Button(card, "Show on Map", { 0.29, 0.34, 0.44 }, { 0.79, 0.82, 0.88 })
@@ -179,7 +186,7 @@ local function Show(name, also)
         lines[#lines + 1] = "|cff9aa3b5Also soloable now: " .. table.concat(also, ", ") .. " (Hub > Quests & Mobs)|r"
     end
     card.body:SetText(table.concat(lines, "\n"))
-    local y = 34 + 21 + 18 + 10 + (card.body:GetStringHeight() or 40) + 12
+    local y = 34 + (card.name:GetStringHeight() or 21) + 4 + 18 + 10 + (card.body:GetStringHeight() or 40) + 12
     local hasMap = AetherLedger_DungeonEntrances and AetherLedger_DungeonEntrances[n] and true or false
     card.track:ClearAllPoints(); card.map:ClearAllPoints()
     card.track:SetShown(#quests > 0); card.map:SetShown(hasMap)

@@ -148,4 +148,32 @@ expect("Hub list text", L.eval('%s.ListText()' % S), "Wailing Caverns 15-24  · 
 L.execute('AetherLedger_Tracker.Keep({302, 303}); RUN(); AetherLedgerDB.soloMargin = 20; AetherLedger_Tracker.Apply()')
 s = shown()
 expect("Track Quests keeps them on the tracker even when no longer soloable", 302 in s and 303 in s, True)
+# Ledger 1.28.6 (Dec 22 17:18: "Also soloable now: Ragefire Chasm (Hub >
+# Que..." cut short): the body has a width of its own and wraps, and the card
+# grows with it, because it's sized before it has a place on screen
+L.execute('''
+local card = AetherLedgerSoloCard
+if card and card.body then
+  local b = card.body
+  BODY = { w = b.w, wrap = b.wrap }
+end''')
+L.execute('''
+local cf = CreateFrame
+CreateFrame = function(kind, name, ...) local f = cf(kind, name, ...)
+  if name then _G[name] = f end
+  f.SetWidth = function(self, w) self.w = w end; f.SetWordWrap = function(self, v) self.wrap = v end
+  f.SetHeight = function(self, h) self.h = h end
+  f.GetStringHeight = function(self) local n = 1; for _ in tostring(self.txt or ""):gmatch("\\n") do n = n + 1 end
+    if self.w and #tostring(self.txt or "") > 0 then n = n + math.floor(#tostring(self.txt) / 80) end
+    return n * 15 end
+  return f end
+AetherLedgerSoloCard = nil''')
+L.execute(open(B + 'AetherLedger_Solo.lua').read())
+L.execute('UnitLevel = function() return 35 end; AetherLedger_Solo.Show("Wailing Caverns", {"Ragefire Chasm", "The Deadmines", "Shadowfang Keep"})')
+expect("the notice's text has its own width (300 - 24) and wraps", (L.eval('AetherLedgerSoloCard.body.w'), L.eval('AetherLedgerSoloCard.body.wrap')), (276, True))
+h_long = L.eval('AetherLedgerSoloCard.h')
+expect("the whole also-list is in the text, uncut", 'Shadowfang Keep (Hub > Quests & Mobs)' in str(L.eval('AetherLedgerSoloCard.body.txt') or ''), True)
+L.execute('AetherLedger_Solo.Show("Wailing Caverns", nil)')
+h_short = L.eval('AetherLedgerSoloCard.h')
+expect("a longer note makes a taller card (%s > %s)" % (h_long, h_short), h_long is not None and h_short is not None and h_long > h_short, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
