@@ -397,6 +397,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   07:58 clip. Looks: A bone, B gold, C hex medallion, D bones along the ring,
   E ivory skull with gold bones (my pick). Ranks: elite as E, rare silver
   with blue eyes, rare elite silver with gold bones, boss crown and red eyes.
+  08:51 "any chance for something scary/less cartoony?": mock/skull3d.c, a
+  sculpted ray-marched skull (skull_marks.py ... scary puts it on the frame):
+  F old bone, G screamer, H black iron, I ember (my pick), J horned. Ranks:
+  elite I, rare a pale ghost with blue eyes, rare elite ghost with gold
+  bones, boss J.
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
