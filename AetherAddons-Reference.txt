@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 22, 2026 (14:55)
+Last updated: December 22, 2026 (18:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -833,7 +833,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     count. When you level up into one, a notice opens left of the tracker,
     once per dungeon and character: its levels, your quests there, Track
     Quests (keeps them on the tracker wherever you are) and Show on Map (a
-    waypoint at the entrance). Close it with x; Show Again on the Hub
+    waypoint at the entrance). Long lines wrap and the notice grows to
+    fit, so nothing is cut off. Close it with x; Show Again on the Hub
     brings it back. /ledger solo lists the dungeons you can solo now.
   - Dungeon maps: open the map (M) inside a dungeon and it shows the
     dungeon instead: the real layout (from the game's own floor data;
@@ -1549,12 +1550,15 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     points or learnable now, gray for locked.
   - Vendors: flat repair, guild repair and sell junk buttons. When there's
     nothing to repair or sell, their tooltips say so.
+  - Auction house: the gold, silver and copper boxes end a small gap
+    before the Bid button, so their rounded ends don't cover it.
   - Close, maximize and minimize are just the gold symbol, no box; under
     the mouse it lights up over a soft gold glow. Every window, Aether's
     and Blizzard's, has the same close button. The window's blue edge
     and gold corners stay on top of its own panes, so nothing cuts them
     off.
-  - Blizzard's own art is only faded out, never removed or moved, so every
+  - Blizzard's own art is only faded out, never removed, and nothing is
+    moved except the auction house's money boxes, so every
     window works as usual. Windows get the look even when they open in
     combat (like the loot window as a kill ends the fight); only the
     few that Blizzard protects in combat wait until the fight is over.
