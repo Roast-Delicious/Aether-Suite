@@ -17,7 +17,7 @@ static F ns(V p){int X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z);F a=p.x-X,b=p.y-Y
 #define H(i,j,k) hs(X+i,Y+j,Z+k)
 return mixf(mixf(mixf(H(0,0,0),H(1,0,0),a),mixf(H(0,1,0),H(1,1,0),a),b),mixf(mixf(H(0,0,1),H(1,0,1),a),mixf(H(0,1,1),H(1,1,1),a),b),c);}
 static F fb(V p){return .5f*ns(p)+.25f*ns(mu(p,2.03f))+.125f*ns(mu(p,4.1f))+.0625f*ns(mu(p,8.3f));}
-static F jaw=.2f;static int mat=0,bmat=0,eyes=0,horns=0,bones=1;static __thread int part;
+static F jaw=.2f;static int sigil=0;static int mat=0,bmat=0,eyes=0,horns=0,bones=1;static __thread int part;
 static V rot(V p,F a){return v(p.x*cosf(a)-p.y*sinf(a),p.x*sinf(a)+p.y*cosf(a),p.z);}
 static V tilt(V p){F a=.16f;return v(p.x,p.y*cosf(a)+p.z*sinf(a),-p.y*sinf(a)+p.z*cosf(a));}
 static F tooth(V p,V c,V r,F rd){V q=sb(p,c);F x=fabsf(q.x)-r.x,y=fabsf(q.y)-r.y,z=fabsf(q.z)-r.z;return ln(v(mx(x,0),mx(y,0),mx(z,0)))+mn(mx(x,mx(y,z)),0)-rd;}
@@ -48,7 +48,9 @@ static F mp(V P){V T=tilt(P);F a=skull(T);part=0;F thr=el(T,v(0,-.80f-jaw*.12f,-
 static V nrm(V p){F e=.0025f;return nm(v(mp(v(p.x+e,p.y,p.z))-mp(v(p.x-e,p.y,p.z)),mp(v(p.x,p.y+e,p.z))-mp(v(p.x,p.y-e,p.z)),mp(v(p.x,p.y,p.z+e))-mp(v(p.x,p.y,p.z-e))));}
 static F sh(V o,V d){F r=1,t=.03f;for(int i=0;i<40&&t<3;i++){F h=mp(ad(o,mu(d,t)));if(h<.001f)return 0;r=mn(r,9*h/t);t+=cl(h,.02f,.2f);}return r;}
 static F ao(V p,V n){F o=0,s=1;for(int i=1;i<=6;i++){F h=.045f*i;o+=(h-mp(ad(p,mu(n,h))))*s;s*=.82f;}return cl(1-1.5f*o,0,1);}
-int main(int c,char**a){int N=atoi(a[2]);jaw=atof(a[3]);mat=atoi(a[4]);bmat=atoi(a[5]);eyes=atoi(a[6]);horns=atoi(a[7]);bones=atoi(a[8]);
+// an upside-down pentagram on the forehead: 1 glowing, 2 glowing in a circle, 3 painted blood (Dec 23 09:30)
+static F star(V t){F x=t.x,y=t.y-.60f,R=.40f,b=9;if(t.z<0)return 9;for(int k=0;k<5;k++){F a=-1.5707963f+k*1.2566371f,e=a+2.5132741f;F ax=R*cosf(a),ay=R*sinf(a),bx=R*cosf(e)-ax,by=R*sinf(e)-ay,h=cl(((x-ax)*bx+(y-ay)*by)/(bx*bx+by*by),0,1);b=mn(b,hypotf(x-ax-bx*h,y-ay-by*h));}if(sigil==2)b=mn(b,fabsf(hypotf(x,y)-R*1.02f));return b;}
+int main(int c,char**a){int N=atoi(a[2]);jaw=atof(a[3]);mat=atoi(a[4]);bmat=atoi(a[5]);eyes=atoi(a[6]);horns=atoi(a[7]);bones=atoi(a[8]);if(c>9)sigil=atoi(a[9]);
  unsigned char*O=calloc(N*N,4);V ec=eyes==1?v(1,.42f,.06f):eyes==2?v(.22f,.62f,1):v(1,.08f,.05f);
 #pragma omp parallel for schedule(dynamic,4)
  for(int y=0;y<N;y++)for(int x=0;x<N;x++){F A=0;V S=v(0,0,0);for(int k=0;k<4;k++){F u=((x+.25f+.5f*(k&1))/N-.5f)*4.3f,w=(.5f-(y+.25f+.5f*(k>>1))/N)*4.3f-.12f;V ro=v(u*.86f,w*.86f-.12f,5),rd=nm(v(u*.028f,w*.028f+.012f,-1));F t=2.5f;int hit=0;for(int i=0;i<320;i++){F h=mp(ad(ro,mu(rd,t)));if(h<.0009f){hit=1;break;}t+=h*.42f;if(t>8)break;}
@@ -62,6 +64,8 @@ int main(int c,char**a){int N=atoi(a[2]);jaw=atof(a[3]);mat=atoi(a[4]);bmat=atoi
   V hv=nm(sb(L1,rd));F s1=powf(mx(dt(n,hv),0),gl)*sp*sh(ad(p,mu(n,.01f)),L1);
   V C=v(al.x*(d1*1.75f+.045f*oc+d2*.40f*oc),al.y*(d1*1.62f+.055f*oc+d2*.55f*oc),al.z*(d1*1.38f+.085f*oc+d2*.95f*oc));C=ad(C,mu(v(1,.93f,.8f),s1));if(M==1)C=ad(C,mu(v(.45f,.55f,.75f),d2*.38f*oc));
   if(eyes&&!pt)for(int s=-1;s<=1;s+=2){V E=v(s*.33f,-.16f,.50f);V l=sb(E,p);F r=ln(l);V tp=tilt(p);F q=ln(v((fabsf(tp.x)-.335f)/.20f,(tp.y+.075f)/.15f,0));F in=(tp.z<.70f)?1-sm(.10f,.95f,q):0;C=ad(C,mu(ec,in*in*1.1f));F core=(tp.z<.70f)?1-sm(.12f,.46f,q):0;C=ad(C,mu(ad(ec,v(.35f,.30f,.18f)),core*2.2f));C=ad(C,v(al.x*ec.x*.016f/(r*r+.03f),al.y*ec.y*.016f/(r*r+.03f),al.z*ec.z*.016f/(r*r+.03f)));}
+  if(sigil&&!pt){V t2=tilt(p);F q=star(t2)+.016f*(ns(mu(p,sigil==3?17:9))-.5f);if(sigil==3){F k=1-sm(.034f,.056f,q);for(int i=0;i<4;i++){F X=(i-1.5f)*.17f+.03f,L=.10f+.10f*hs(i,3,1);F tp=.60f-.22f+fabsf(X)*.5f;F dr=fabsf(t2.x-X)-.017f;if(t2.z>0&&t2.y<tp&&t2.y>tp-L)k=mx(k,1-sm(0,.02f,dr));}F li=.30f*d1+.05f+.10f*d2;C=mixv(C,v(.80f*li,.004f*li,.004f*li),k);C=ad(C,mu(v(1,.7f,.6f),k*s1*1.2f));}
+   else{F k=1-sm(.030f,.050f,q),co=1-sm(.0f,.026f,q),gw=expf(-mx(q-.035f,0)*13);F bu=1-sm(.040f,.105f,q);C=mu(C,1-.72f*bu);C=mixv(C,v(.02f,0,0),k);C=ad(C,v(.92f*k+.6f*co+.10f*gw,.004f*k+.035f*co,.004f*k+.018f*co));}}
   C=v(C.x/(1+.35f*C.x),C.y/(1+.35f*C.y),C.z/(1+.35f*C.z));S=ad(S,v(powf(cl(C.x,0,1),.4545f),powf(cl(C.y,0,1),.4545f),powf(cl(C.z,0,1),.4545f)));A+=1;}
   unsigned char*q=O+4*(y*N+x);if(A>0){q[0]=255*S.x/A;q[1]=255*S.y/A;q[2]=255*S.z/A;q[3]=255*A/4;}}
  FILE*f=fopen(a[1],"wb");fwrite(O,4,N*N,f);fclose(f);return 0;}

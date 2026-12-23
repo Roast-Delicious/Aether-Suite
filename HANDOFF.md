@@ -402,6 +402,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   F old bone, G screamer, H black iron, I ember (my pick), J horned. Ranks:
   elite I, rare a pale ghost with blue eyes, rare elite ghost with gold
   bones, boss J.
+  09:30 "can you put a red, upsidedown pentagram on the rare skulls?":
+  skull_marks.py ... star: K glowing (my pick), L in a circle, M blood; the
+  rare elite is K with gold bones.
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.

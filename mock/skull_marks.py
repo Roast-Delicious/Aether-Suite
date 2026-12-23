@@ -106,15 +106,21 @@ def sheet(cells, out, cols=2):
         I.paste(im.crop(crop).resize((W, Hh), Image.LANCZOS), (x, y + T)); small = im.resize((round(A.shape[1] * 1.111), round(A.shape[0] * 1.111)), Image.LANCZOS)
         c = small.crop((round((CX - 62) * 1.111), 0, small.width, small.height)); I.paste(c, (x + 8, y + T + Hh - c.height - 8)); d.rectangle((x + 7, y + T + Hh - c.height - 9, x + 8 + c.width, y + T + Hh - 8), outline=(90, 100, 125))
     I.save(out); print(out, I.size)
-def render(name, jaw, mat, bmat, eyes, horns, N=768):      # mock/skull3d.c, the sculpted ones
+def render(name, jaw, mat, bmat, eyes, horns, sigil=0, N=768):      # mock/skull3d.c, the sculpted ones
     import subprocess, tempfile
     d = os.path.join(tempfile.gettempdir(), 'skull3d'); os.makedirs(d, exist_ok=True); exe = os.path.join(d, 's'); raw = os.path.join(d, name + '.raw')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(os.path.join(H, 'skull3d.c')): subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', os.path.join(H, 'skull3d.c'), '-o', exe, '-lm'])
-    subprocess.check_call([exe, raw] + [str(v) for v in (N, jaw, mat, bmat, eyes, horns, 1)])
+    subprocess.check_call([exe, raw] + [str(v) for v in (N, jaw, mat, bmat, eyes, horns, 1, sigil)])
     a = np.fromfile(raw, np.uint8).reshape(N, N, 4); al = a[..., 3].astype(np.float32); sh = cv2.GaussianBlur(cv2.dilate(al, np.ones((9, 9), np.uint8)), (0, 0), 11) * .92      # a soft dark edge lifts it off the ring
     k = al[..., None] / 255; o = np.dstack([a[..., :3] * k, np.maximum(al, sh)]); o[..., :3] = np.where(o[..., 3:] > 0, o[..., :3] / np.maximum(o[..., 3:] / 255, 1e-3), 0)
     return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
-if __name__ == '__main__' and len(sys.argv) > 4:            # "scary/less cartoony" (08:51)
+if __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] == 'star':       # a red, upside-down pentagram on the rares (09:30)
+    r1, r2, r3, e1 = [render(*q) for q in (('r1', .5, 2, 2, 2, 0, 1), ('r2', .5, 2, 2, 2, 0, 2), ('r3', .5, 2, 2, 2, 0, 3), ('e1', .5, 2, 3, 2, 0, 1))]
+    sheet([('K  Burning', 'rare: glowing star', place(r1, 64, 2)), ('L  In a circle', 'rare: glowing star and ring', place(r2, 64, 2)), ('M  Blood', 'rare: painted, dripping', place(r3, 64, 2)), ('Rare elite', 'K with gold bones', place(e1, 64, 2))], sys.argv[2], 2)
+    f = ImageFont.truetype(FB, 34); o = Image.new('RGBA', (1800, 660), (24, 24, 26, 255)); d = ImageDraw.Draw(o)
+    for i, (k, t) in enumerate(((r1, 'K  Burning'), (r2, 'L  In a circle'), (r3, 'M  Blood'))): o.alpha_composite(k.resize((640, 640), Image.LANCZOS), (i * 600 - 20, 10)); d.text((i * 600 + 24, 20), t, font=f, fill=(255, 176, 0))
+    o.convert('RGB').save(sys.argv[3])
+elif __name__ == '__main__' and len(sys.argv) > 4:            # "scary/less cartoony" (08:51)
     now = rgb(up(A)).convert('RGB'); S3 = 64
     old, scream, iron, ember, ghost, ghost2, horn = [render(*q) for q in (('old', .15, 0, 0, 0, 0), ('scream', .95, 0, 0, 1, 0), ('iron', .40, 1, 3, 1, 0), ('ember', .5, 0, 3, 1, 0), ('ghost', .5, 2, 2, 2, 0), ('ghost2', .5, 2, 3, 2, 0), ('horn', .6, 0, 3, 3, 1))]
     sheet([('Now', 'gold leaves', now), ('F  Old bone', 'hollow eyes, cracked', place(old, S3, 2)), ('G  Screamer', 'jaw wide open, ember eyes', place(scream, S3, 3)), ('H  Black iron', 'gold bones, ember eyes', place(iron, S3, 2)),
