@@ -135,5 +135,14 @@ L.execute('for i = 1, 60 do ERRH("Interface\\\\AddOns\\\\AetherBars\\\\b.lua:" .
 check(L.eval('AetherHub_Errors.Count()') == 50, "errors: only the last 50 are kept")
 # Nov 30: the Aether logo as the Hub's corner crest; the title moves right of it
 check(L.eval('AetherHubFrame.crest ~= nil'), "Hub: corner crest made")
+# Dec 23 07:09/08:21: the game's "Disable / Ignore" popup turned all of Aether off on one character
+L.execute("""SAID = {}; local P = print; print = function(m) SAID[#SAID + 1] = tostring(m) end; TNOW = 5000; GetTime = function() return TNOW end
+function FORBID(a, e) for _, o in ipairs(FR) do if rawget(o, "ev") and o.ev.ADDON_ACTION_BLOCKED and rawget(o, "OnEvent") then o.OnEvent(o, e or "ADDON_ACTION_FORBIDDEN", a, "RunMacroText()") end end end
+FORBID("AetherHub"); FORBID("AetherHub")""")
+said = list(L.eval('SAID').values())
+check(len(said) == 1 and "press |cffffb000Ignore|r" in said[0] and "all of Aether" in said[0], "the popup names the Hub: chat says Ignore, once: %s" % said)
+L.execute('SAID = {}; TNOW = TNOW + 61; FORBID("AetherLedger"); FORBID("SomeoneElse"); FORBID("AetherBars", "ADDON_ACTION_BLOCKED")')
+said = list(L.eval('SAID').values())
+check(len(said) == 1 and "AetherLedger" in said[0] and "that addon" in said[0], "another Aether addon: named; other addons and quiet blocks: nothing")
 print("ALL OK" if ok else "SOME FAILED")
 raise SystemExit(0 if ok else 1)

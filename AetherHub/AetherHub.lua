@@ -3477,10 +3477,21 @@ do
     local f = CreateFrame("Frame")
     f:RegisterEvent("ADDON_ACTION_BLOCKED")
     f:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+    local warnedAt
     f:SetScript("OnEvent", function(_, event, addon, what)
         if type(addon) == "string" and addon:find("^Aether") then
             RecordError(event == "ADDON_ACTION_FORBIDDEN" and "Forbidden action" or "Blocked action",
                 addon .. ": " .. tostring(what or "?"))
+            -- The game asks "Disable / Ignore" then, and Disable turns that
+            -- addon off for this character; the Hub's takes all of Aether with
+            -- it (user Dec 23 07:09: Roast had no Aether). Said at most once a
+            -- minute, never by touching the game's popup.
+            local now = GetTime and GetTime() or 0
+            if event == "ADDON_ACTION_FORBIDDEN" and now - (warnedAt or -60) >= 60 then
+                warnedAt = now
+                print("|cff4da6ffAetherHub:|r If the game asks about " .. addon .. ", press |cffffb000Ignore|r. Disable turns off "
+                    .. (addon == "AetherHub" and "all of Aether" or "that addon") .. " on this character. (To turn it back on: Esc, AddOns, tick " .. addon .. ", Reload UI.)")
+            end
         end
     end)
 end

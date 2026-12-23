@@ -1428,7 +1428,82 @@ local EXTRA_NPCS = {
                { "Innkeeper Zizplink", "Innkeeper", 3, 0.788, 0.540 },             -- Powderfuse Port
                { "Grakna", "Wind Rider Master", 2, 0.596, 0.450 },                 -- Rog'mar
                { "Innkeeper Toka", "Innkeeper", 2, 0.580, 0.450 } },
+    -- Zephras Isle and Shen'dralas: the same gap (user Dec 23 08:21, "both").
+    -- Trainers and inns: two or more guides agree within half a point (Wowhead,
+    -- wowforeverinfo, Warcraft Tavern, wowforever.be, magicgameworld). Bank,
+    -- auction house, and stable: MMONerds, Izoate, ConquestCapped, and the
+    -- client's own building signs (warcraftmaps). Vendors' spots: Out of Games,
+    -- their towns confirmed by Fextralife. Neither zone has a flight master.
+    -- Darkspear Islands is a battleground: nobody to list. A 6th value is the
+    -- category, for titles that don't say it. Everyone here serves both sides.
+    [2521] = {
+        -- Thendal Village (class trainers teach up to level 6)
+        { "Xyton Silverwind", "Druid Trainer", 3, 0.417, 0.234 },
+        { "Tai'ree Farsight", "Hunter Trainer", 3, 0.425, 0.237 },
+        { "Dorii Brightwhisper", "Mage Trainer", 3, 0.416, 0.237 },
+        { "Akeri Duskblade", "Rogue Trainer", 3, 0.437, 0.243 },
+        { "Windshaper Boro", "Shaman Trainer", 3, 0.428, 0.236 },
+        { "Blademaster Ren", "Warrior Trainer", 3, 0.437, 0.242 },
+        { "Fevrath Skyhammer", "Armorer & Shieldcrafter", 3, 0.434, 0.234 },
+        -- Shen'dar Village
+        { "Coriella Calmbreeze", "Innkeeper", 3, 0.431, 0.433 },
+        { "Naeluna Swiftmend", "Druid Trainer", 3, 0.452, 0.443 },
+        { "Elayaa Easewind", "Hunter Trainer", 3, 0.452, 0.443 },
+        { "Shenaan Spellwind", "Mage Trainer", 3, 0.451, 0.459 },
+        { "Miriaan Mistblade", "Rogue Trainer", 3, 0.431, 0.433 },
+        { "Aarnor Galestrike", "Shaman Trainer", 3, 0.435, 0.449 },
+        { "Corsan Earthrazer", "Warrior Trainer", 3, 0.449, 0.452 },
+        { "Nyassa Swiftdraught", "Alchemy Trainer", 3, 0.438, 0.436 },
+        { "Aedi Thriceforged", "Blacksmithing Trainer", 3, 0.448, 0.444 },
+        { "Nasalanna Windsinger", "Enchanting Trainer", 3, 0.432, 0.432 },
+        { "Indari Sunseam", "Leatherworking Trainer", 3, 0.446, 0.445 },
+        { "Taleen Shimmerthread", "Tailoring Trainer", 3, 0.448, 0.442 },
+        { "Halassa Fernbreeze", "Herbalism Trainer", 3, 0.430, 0.436 },
+        { "Messana Crestwind", "Mining Trainer", 3, 0.448, 0.445 },
+        { "Mendalass Tattermend", "Skinning Trainer", 3, 0.432, 0.435 },
+        { "Zerril Softbreeze", "Cooking Trainer", 3, 0.438, 0.438 },
+        { "Naleeia Tattermend", "First Aid Trainer", 3, 0.430, 0.462 },
+        { "Fenn Fairweather", "Fishing Trainer", 3, 0.450, 0.484 },
+        -- Valanaar
+        { "Donaal Downbreeze", "Innkeeper", 3, 0.622, 0.728 },
+        { "Baelann Favorbreeze", "Banker", 3, 0.580, 0.769 },
+        { "Zelena Favorbreeze", "Auctioneer", 3, 0.578, 0.770 },
+        { "Genn Fairweather", "Stable Master", 3, 0.538, 0.812 },
+        { "Antelariaa Cloudgaze", "General Goods", 3, 0.630, 0.778 },
+        { "Iallion Featherfall", "Trade Supplies", 3, 0.590, 0.756 },
+        { "Elaria Anvilwind", "Artisan Armorsmith", 3, 0.595, 0.761, "repair" },
+        { "Lotheluum Starbreeze", "Druid Trainer", 3, 0.640, 0.751 },
+        { "Quel'ana Quickgale", "Hunter Trainer", 3, 0.596, 0.727 },
+        { "Quel'dora Quickgale", "Pet Trainer", 3, 0.596, 0.725 },
+        { "Anathamaas Aetherwind", "Mage Trainer", 3, 0.659, 0.805 },
+        { "Eltheen Nightbreeze", "Rogue Trainer", 3, 0.599, 0.725 },
+        { "Sessaria Skystride", "Shaman Trainer", 3, 0.583, 0.786 },
+        { "Seena Skybreaker", "Warrior Trainer", 3, 0.598, 0.729 },
+        { "Iaadaria Bitterwind", "Alchemy Trainer", 3, 0.662, 0.796 },
+        { "Valiena Swiftgale", "Alchemy Trainer", 3, 0.592, 0.762 },
+        { "Daeann Steelwind", "Blacksmithing Trainer", 3, 0.654, 0.802 },
+        { "Eaysaa Brightgust", "Enchanting Trainer", 3, 0.592, 0.763 },
+        { "Emerii Tallgust", "Leatherworking Trainer", 3, 0.637, 0.807 },
+        { "Othesia Evengale", "Tailoring Trainer", 3, 0.644, 0.811 },
+        { "Syriel Nightrain", "Herbalism Trainer", 3, 0.578, 0.754 },
+        { "Halavuul Cragwind", "Mining Trainer", 3, 0.654, 0.804 },
+        { "Ishlee Breezewhisper", "Skinning Trainer", 3, 0.596, 0.760 },
+        { "Nyalah Brightfire", "Cooking Trainer", 3, 0.606, 0.726 },
+        { "Melasa Fairmend", "First Aid Trainer", 3, 0.630, 0.726 },
+        { "Baelann Swiftcurrent", "Fishing Trainer", 3, 0.632, 0.756 },
+        -- Shadowgale Forest
+        { "Strange Hermit", "Engineering Trainer", 3, 0.540, 0.390 },
+    },
+    [2652] = {      -- Shen'dralas: the temple's ghosts
+        { "Adarien", "Innkeeper", 3, 0.426, 0.701 },
+        { "Naria", "Food Vendor", 3, 0.515, 0.724 },
+        { "Arondel", "Drink Vendor", 3, 0.516, 0.724 },
+        { "Kerelle", "Spirit Spirits", 3, 0.519, 0.737, "food" },
+        { "Maralus", "Trade Goods", 3, 0.429, 0.788 },
+    },
 }
+-- Forever has Zephras Isle twice, with the same bounds: 2665 is the other map.
+local EXTRA_SAME = { [2665] = 2521 }
 local extraCache = {}
 
 -- Fishing spots by skill range: name, x, y, from skill, to skill. From the
@@ -1702,7 +1777,7 @@ local function ForEachNPC(mapID, fn, opts)
         end
     end
     if not (opts and opts.find) then ForEachFishingSpot(mapID, fn) end
-    local extra = db and db.useSeed and mapID and EXTRA_NPCS[mapID]
+    local extra = db and db.useSeed and mapID and EXTRA_NPCS[EXTRA_SAME[mapID] or mapID]
     if extra then
         local mine = MyFactionCode()
         for _, entry in ipairs(extra) do
@@ -1712,8 +1787,9 @@ local function ForEachNPC(mapID, fn, opts)
             if not met and (faction == 3 or faction == mine or db.otherFaction) then
                 local obj = extraCache[entry]
                 if not obj then
-                    local key = Classify(sub)
-                    obj = key and { id = "extra:" .. name, name = name, sub = sub, cats = { [key] = true },
+                    local key, class = Classify(sub)
+                    key = entry[6] or key
+                    obj = key and { forClass = class, id = "extra:" .. name, name = name, sub = sub, cats = { [key] = true },
                                     x = x, y = y, exact = true, seed = true, faction = faction } or false
                     extraCache[entry] = obj
                 end

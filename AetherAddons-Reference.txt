@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (08:02)
+Last updated: December 23, 2026 (08:24)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -147,6 +147,10 @@ AETHERHUB, TAB BY TAB
 
   Help & Debug
     Errors: Show Error Report, Clear Errors....
+    If the game says an Aether addon "has been blocked", press Ignore:
+    Disable turns that addon off for this character, and the Hub's turns
+    off all of Aether. A chat line reminds you. To turn it back on: Esc,
+    AddOns, tick it, then Reload UI.
     Your setups: Copy from, Copy Settings..., Save This Setup...,
       Delete Saved Setup.... More options: what new characters start
       with, Restore Aether Default Settings..., your Edit Mode layout
@@ -515,8 +519,10 @@ AetherPathfinder - service NPCs on your maps                   /pfm
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
     NPC you talk to or hover (from up to about 28 yards away; the spot
     sharpens when you get closer or talk to it) and every mailbox you
-    open. New WoW Forever areas, like the starter islands, have nothing
-    built in, so walk through town and hover the NPCs once.
+    open. For WoW Forever's new zones, the innkeepers, trainers, and
+    main services of Riverglades, Zephras Isle, and Shen'dralas are built
+    in (Zephras Isle and Shen'dralas have no flight master). Walk through
+    town and hover the others once.
   - Learned NPCs are shared by all your characters, but each character
     only sees its own faction's (and neutral ones), unless you turn on
     the other faction.

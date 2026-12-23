@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 08:02, Ledger 1.28.10, Frames 1.28.2, Hub 1.63.4, Coords 1.12.0, Skins 1.29.16, Pathfinder 1.21.10, Pack 1.12.7)
+## Where things stand (Dec 23 08:24, Pathfinder 1.21.11, Hub 1.63.5, Ledger 1.28.10, Frames 1.28.2, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
 - RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
   1.21.10 (code only:
@@ -363,6 +363,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   named in one on Dec 21 (RunMacroText, its Reload button; see that WATCH).
   Asked for Help & Debug > Show Error Report. Offered, not approved: a chat
   line when that popup names an Aether addon ("press Ignore, not Disable").
+- RELEASED Dec 23 08:24 (user 08:21 "both"): Pathfinder 1.21.11, Hub 1.63.5,
+  installed, code only (/reload is enough).
+  (1) Hub: when ADDON_ACTION_FORBIDDEN names an Aether addon, a chat line says
+  to press Ignore, not Disable (at most once a minute; the popup itself is
+  never touched). See the WATCH entry (Roast, 07:09).
+  (2) EXTRA_NPCS: Zephras Isle (2521, and its twin map 2665 via EXTRA_SAME;
+  2991 is its continent, not a map) 52 people, Shen'dralas (2652) 5. Sources
+  in the comment there. No flight masters on either (warcraftmaps, WoW
+  Handbook, endgametools). Darkspear Islands is a battleground (vi.ki, from
+  Blizzard's Oct 7 post): nothing to add. Left out: Shen'dralas' Vindael,
+  Jarael, and Melanori (no word on whether they train), vendors without a
+  spot (Uualia Suncrest, Tephri and Railee Thriceforged), mailboxes. A 6th
+  value in an entry sets its category. UNVERIFIED in game.
 - RELEASED Dec 23 08:02 (user 07:59 "love B. we will go with it" + two issues
   for the same release): Frames 1.28.2, Ledger 1.28.10, installed, code only
   (/reload is enough).
@@ -7888,3 +7901,4 @@ changes).
 - Coords 1.12.0, Hub 1.63.3 (Dec 23 ~06:11, Claude, user "go ahead", C): small zone shields with one mark (gold ? hand in, gold ! pick up, green ? in progress) instead of numbers; counts in the hover. 164/164.
 - Ledger 1.28.9, Hub 1.63.4 (Dec 23 ~06:41, Claude, user "yes"): End Trip takes Directions off the tracker too; the Hub and /ledger dir still bring the trip back. 164/164.
 - Frames 1.28.2, Ledger 1.28.10 (Dec 23 ~08:02, Claude, user "love B. we will go with it"): mana rolls faster out of combat; the target of target keeps its flat face when a dungeon gives no 3D model; a dungeon reset starts a new boss run. 164/164.
+- Pathfinder 1.21.11, Hub 1.63.5 (Dec 23 ~08:24, Claude, user "both"): Zephras Isle and Shen'dralas NPCs built in; a chat line says Ignore when the game's blocked popup names an Aether addon. 165/165.
