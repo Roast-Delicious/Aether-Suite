@@ -352,7 +352,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
   cursor ends on it), or Wisp's blink. Waiting for them to say where and when.
 - RELEASED Dec 23 05:58 (user 05:56 "Let's go with the fix"): Ledger 1.28.8,
-  Hub 1.63.2, code only (/reload is enough). The map marks (C) were NOT part
+  Hub 1.63.2, installed, code only (/reload is enough). The map marks (C) were NOT part
   of that go. At Fishing 220 the reminder named no quest, its only button
   opened the leveling route, and the Hub said "None open for you right now".
   (1) From 5 points below the cap it names the artisan quest (6607 fishing,
