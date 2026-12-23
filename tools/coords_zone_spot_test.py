@@ -2,7 +2,7 @@
 # land. Darkshore's map-area middle was in Felwood (user 08:48: "Axes are
 # misaligned"; their /run: "Darkshore -> Felwood", every other zone right).
 import sys
-src = open('coords_banners_test.py').read()
+src = open('coords_zone_levels_test.py').read()
 exec(src.split("ok = True")[0])
 L.execute('''
 CALLS = 0
@@ -19,8 +19,8 @@ def check(c, msg):
     global ok
     print(("ok   " if c else "FAIL ") + msg); ok = ok and c
 L.execute('WorldMapFrame:Show(); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
-pt = L.eval('Banners()[1].point')
-check(pt[4] < 400, "the banner moves onto the zone's own land (x %.1f < 400; was 500)" % pt[4])
+pt = L.eval('Badges()[1].point'); pt = {4: pt[4] * 0.62}      # (a blank shield: offsets in its own scale)
+check(pt[4] < 400, "the shield moves onto the zone's own land (x %.1f < 400; was 500)" % pt[4])
 x, y = L.eval('AetherCoords_ZoneSpot(1441, 50)')
 check(L.eval('C_Map.GetMapInfoAtPosition(50, %r, %r).mapID' % (x, y)) == 1441, "its spot is inside the zone (%.3f, %.3f)" % (x, y))
 L.execute('SHIELD = true; SlashCmdList.AETHERCOORDS("badges on"); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')

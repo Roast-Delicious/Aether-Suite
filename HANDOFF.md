@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 04:36, Pathfinder 1.21.10, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
+## Where things stand (Dec 23 04:56, Coords 1.11.0, Hub 1.63.1, Ledger 1.28.7, Skins 1.29.16, Pathfinder 1.21.10, Frames 1.28.1, Pack 1.12.7)
 
 - RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
   1.21.10 (code only:
@@ -339,22 +339,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Powderfuse Port's flight masters left out: Wowhead and WoW Handbook list
   none; finalboss.io gives A 76.8 53.0 / H 79.0 52.3; games.gg and
   epiccarry say no usable routes. The other three zones are still empty.
-- Mockup out, awaiting a pick (Dec 23 04:43; the user asked three times what
-  the two marker kinds mean): mock/zone_flags10.py on their full-map shot.
-  Zones without quests get a plain flag on a pole instead of the war banner
-  (which reads as a mini shield): A all of them, B without the outgrown
-  (gray) ones (my pick). Goes with: a hover line on those flags, "No quests
-  for you yet. N open at level L" (Riverglades: all Alliance quests need 36+;
-  the user is 35).
-  04:44 user, on those flags: "the big shield already has a flag. Why are
-  we using two icons when we could use one?" So the plain flags are out;
-  mock/zone_one_icon11.py: the shipped shield for every zone, 1 the same
-  size, 2 (my pick) 62% without quests and nothing on outgrown zones
-  without quests. Code only (the zm_banner art would retire). Awaiting pick.
-  Seen on the same shot, to fix: (1) maximized map: the round map crest
-  covers "World" in the breadcrumb bar, and its top is cut off by the
-  screen edge (Skins); (2) Alterac and Hillsbrad's shields touch (about 50
-  units apart, just past PlaceMarks' dy < 50).
+- RELEASED Dec 23 04:56 (user "go ahead with 2" 04:53): Coords 1.11.0, Hub
+  1.63.1, Ledger 1.28.7, Skins 1.29.16. Code only (existing art): /reload is
+  enough. "Why are we using two icons when we could use one?": every zone gets
+  the shield (2 of mock/zone_one_icon11.py). Quests: full size, numbers. None:
+  BLANK_SIZE 62%, blank; an outgrown (gray) zone without quests gets nothing.
+  Hovering a blank one says when quests open (AetherLedger_API.ComingQuests,
+  same rule as the numbers), or that there are none; with quest shields off it
+  makes no claim. PlaceMarks steps shields apart the shorter way, sideways or
+  up and down (Alterac over Hillsbrad). War banners retired
+  (art-archive/2026-12-23_AetherHub-1.63.0). Skins: P3.MapCrest fades the round
+  map icon out while the map is full screen (it covered "World").
+  Tests: coords_zone_levels_test (was coords_banners_test),
+  ledger_coming_quests_test, skins_pass2_test. 163/163.
+  UNVERIFIED in game: WorldMapFrame:IsMaximized exists in Forever (without it
+  the icon just stays); a blank shield's hover; Kalimdor.
 - CONFIRMED in game (04:43 shot): the new zone markers on Eastern Kingdoms;
   Kalimdor not seen yet.
 - RELEASED Dec 23 04:22 (user "awesome! go for it" 04:16): Coords 1.10.0,
@@ -7832,3 +7831,4 @@ changes).
 - Pack 1.12.7 (Dec 23 ~02:47, Claude, user "yes"): a new quiver or ammo pouch replaces the worn one; room needed is said up front; loose stacks combine; ammo and shards go into the new bag after the swap. 161/161.
 - Coords 1.10.0, Hub 1.63.0 (Dec 23 ~04:22, Claude, user "go for it"): one marker per zone on the continent map: quest shield, crossed axes, and a flag in the level color; small war banners elsewhere; Alliance or Horde art by faction. 161/161.
 - Pathfinder 1.21.10 (Dec 23 ~04:36, Claude, user "go"): Riverglades' flight masters, inns, stable master, and enchanting trainer built in (QuestieDB has nobody there). 162/162.
+- Coords 1.11.0, Hub 1.63.1, Ledger 1.28.7, Skins 1.29.16 (Dec 23 ~04:56, Claude, user "go ahead with 2"): one shield for every zone, small and blank without quests (hover says when they open); close shields step apart either way; no round map icon over "World" in full screen. 163/163.

@@ -773,7 +773,7 @@ BUILDERS.Map = function(p)
         AddCheck(p, "Zone levels on the continent map",
             function() return db().zoneLevels ~= false end,
             function(v) Run("AETHERCOORDS", "levels " .. (v and "on" or "off")) end,
-            nil, nil, nil, "A flag on each zone, colored for your level: gray = below you, green = your level, gold = 1 to 4 levels up, red = 5 or more up. It hangs from the zone's quest shield, or from a small banner. Hover for the zone's levels.")
+            nil, nil, nil, "A flag on each zone, colored for your level: gray = below you, green = your level, gold = 1 to 4 levels up, red = 5 or more up. It hangs from the zone's shield; a zone without quests for you gets a small blank one. Hover for the zone's levels.")
         AddMore(p, "coords", 1, function()
             AddChoice(p, "Decimal places",
                 { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },
@@ -1284,9 +1284,9 @@ BUILDERS.Bags = function(p)
             function() return db().markTips ~= false end,
             function(v)
                 Run("AETHERPACK", "marktips " .. (v and "on" or "off"))
-                HubDB().markTips = (not v) and false or nil       -- the map's shields and banners, the tracker's icons (Dec 8)
+                HubDB().markTips = (not v) and false or nil       -- the map's shields, the tracker's icons (Dec 8)
             end, nil, nil, nil,
-            "Hover a marked item, a zone's banner, a quest shield, or a quest's icon: a short line says what its colors and marks mean.")
+            "Hover a marked item, a zone's shield, or a quest's icon: a short line says what its colors and marks mean.")
         AddButtons(p, {
             { "Open Bags", function() Run("AETHERPACK", "") end, "Open or close the AetherPack bag window." },
             { "Tidy Bags", function() Run("AETHERPACK", "tidy") end, "Moves soul shards, ammo, and crafting reagents into free slots of the bags made for them (soul bags, quivers and ammo pouches, your reagent bag). Nothing else moves. The pack shows a Tidy button when there's something to move." },
@@ -1617,17 +1617,17 @@ BUILDERS.Legend = function(p)
 
     AddBand(p, "Maps (AetherCoords)")
     local side = UnitFactionGroup and UnitFactionGroup("player") == "Horde" and "h" or "a"
-    for _, a in ipairs({ { "gray", "|cff9d9d9dGray flag:|r a zone you've outleveled." }, { "green", "|cff1eff00Green flag:|r a zone in your level range." },
+    for _, a in ipairs({ { "gray", "|cff9d9d9dGray flag:|r a zone you've outleveled (it only shows while you have quests there)." }, { "green", "|cff1eff00Green flag:|r a zone in your level range." },
                          { "gold", "|cffffb000Gold flag:|r a zone that starts 1-4 levels above you." }, { "red", "|cffff5959Red flag:|r a zone that starts 5 or more levels above you." } }) do
         LegendRow(p, function(f, T)
-            local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_banner_" .. side .. "_" .. a[1])
-            t:SetTexCoord(0, 0.75, 0, 0.75); t:SetSize(32, 32); t:SetPoint("CENTER")
+            local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_shield_" .. side .. "_" .. a[1])
+            t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
         end, a[2])
     end
     LegendRow(p, function(f, T)
         local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_shield_" .. side .. "_city")
         t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
-    end, "Quest shield on a zone: |cffffb000gold|r number, ready to turn in; |cff4da6ffblue|r, in progress; white, quests you can pick up there. Its flag is the zone's level color; a city's is plain.")
+    end, "Quest shield on a zone: |cffffb000gold|r number, ready to turn in; |cff4da6ffblue|r, in progress; white, quests you can pick up there. Its flag is the zone's level color; a city's is plain. Small and blank: no quests for you there.")
 
     AddBand(p, "Quest tracker (AetherLedger)")
     LegendRow(p, function(f, T) TrackerIcon(f, T, "trk_dots") end, "Dots: in progress. Click for directions to the quest's area.")

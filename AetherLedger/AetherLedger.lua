@@ -598,6 +598,25 @@ AvailableByZone = function()
     return by
 end
 local function ForgetAvailable() availCache = nil end
+-- A zone with nothing for you yet: the level when it has something, and how
+-- many (the map's hover, Dec 23: Riverglades at 35, "16 open at level 36").
+-- By the same rule as the map's numbers. nil: nothing coming.
+local TOP_LEVEL = 60
+local function ComingQuests(map)
+    local level = UnitLevel("player")
+    if not completed then LoadCompleted() end
+    local raceID, classID, side = Me()
+    local log = LogQuests()
+    local there = {}
+    for id, d in pairs(DATA) do if d[MAP] == map and not d[KIND] then there[id] = d end end
+    for at = level + 1, TOP_LEVEL do
+        local n = 0
+        for id, d in pairs(there) do
+            if Available(id, d, at, raceID, classID, side, log, AVAIL_BAND, AVAIL_BAND) then n = n + 1 end
+        end
+        if n > 0 then return at, n end
+    end
+end
 
 local function Profile()
     return AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
@@ -2225,6 +2244,10 @@ AetherLedger_API = {
     MarkersHidden = function() return MarkersHidden() end,
     -- The continent map's quest counts (AetherCoords draws them, Dec 4).
     JournalZones = function() local ok, list = pcall(JournalZones); return ok and list or {} end,
+    ComingQuests = function(map)
+        local ok, at, n = pcall(ComingQuests, map)
+        if ok then return at, n end
+    end,
     -- Nearest / Most quests (Dec 4): re-sorts the stops you have, no re-plan.
     Order = function() return AetherLedger_Planner and AetherLedger_Planner.OrderMode() or "nearest" end,
     SetOrder = function(mode)

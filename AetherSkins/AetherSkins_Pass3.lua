@@ -322,6 +322,22 @@ local function FaceCrest(win)
 end
 P3.FaceCrest = FaceCrest
 
+-- The full-screen map has no corner for the round icon: it covered "World" in
+-- the bar below and ran off the screen's top (user Dec 23 04:43). It steps
+-- aside there, and comes back with the small map.
+function P3.MapCrest(win, pc)
+    if Forbidden(pc) then return end
+    local function Fit()
+        local ok, big = pcall(function() return win:IsMaximized() end)
+        if ok and type(big) == "boolean" then pc:SetAlpha(big and 0 or 1) end
+    end
+    Fit()
+    if win.HookScript and Once(win, "mapcrest") then
+        win:HookScript("OnShow", Fit)
+        win:HookScript("OnSizeChanged", function() Fit(); if C_Timer then C_Timer.After(0, Fit) end end)
+    end
+end
+
 function P3.Crest(win)
     local name = win.GetName and win:GetName()
     if not name then return end
@@ -358,6 +374,7 @@ function P3.Crest(win)
     end
     portrait:SetAlpha(0)
     c.glyph:SetTexture(MEDIA .. kind)
+    if name == "WorldMapFrame" and pc then P3.MapCrest(win, pc) end
     -- Guild & Communities: our banner always (user 17:03, "our icon
     -- forever"): Blizzard's guild tabard over the portrait is faded too
     if kind == "gl_banner" then

@@ -319,6 +319,13 @@ L.execute('AetherSkinsDB = {}; GetCursorPosition = function() return 0, 0 end; W
 expect("corner grip made (not on quest windows)", E('(function() for _, k in ipairs({WIN:GetChildren()}) do if k.scripts and k.scripts.OnMouseDown then return true end end return false end)()'), True)
 L.execute('AetherSkins_Windows.Contents(MAP)')
 expect("world map crest: portrait faded, flat gold map", (E('MAP.BorderFrame.PortraitContainer.portrait.alpha'), has_tex('MAP.BorderFrame.PortraitContainer', 'gl_map')), (0, True))
+# Dec 23 04:43: full screen, the round icon covered "World" in the breadcrumb bar
+L.execute("""MHOOK = {}; MAP.HookScript = function(s, ev, fn) MHOOK[ev] = fn end; BIG = false; MAP.IsMaximized = function() return BIG end
+local pc = MAP.BorderFrame.PortraitContainer; AetherSkins_Windows.P3.MapCrest({ HookScript = MAP.HookScript, IsMaximized = MAP.IsMaximized }, pc)""")
+PC = 'MAP.BorderFrame.PortraitContainer.alpha'
+expect("small map: the round icon shows", E(PC), 1)
+L.execute('BIG = true; MHOOK.OnSizeChanged()'); expect("full screen: it steps aside", E(PC), 0)
+L.execute('BIG = false; MHOOK.OnSizeChanged()'); expect("... and comes back", E(PC), 1)
 L.execute('GUILDW = kid(UIParent, "Frame", "CommunitiesFrame"); GUILDW.NineSlice = kid(GUILDW, "Frame"); GUILDW.PortraitContainer = kid(GUILDW, "Frame"); GUILDW.PortraitContainer.portrait = tex(GUILDW.PortraitContainer); GUILDW.PortraitOverlay = kid(GUILDW, "Frame"); GUILDW.PortraitOverlay.alpha = 1; GUILDW.PortraitOverlay.SetAlpha = function(s, a) s.alpha = a end; AetherSkins_Windows.P3.Crest(GUILDW)')
 expect("guild tabard over the portrait faded: our banner stays (user 17:03)", E('GUILDW.PortraitOverlay.alpha'), 0)
 expect("guild window crest: the gold banner (user 17:01, A)", (E('GUILDW.PortraitContainer.portrait.alpha'), has_tex('GUILDW.PortraitContainer', 'gl_banner')), (0, True))

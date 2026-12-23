@@ -3,7 +3,7 @@
 #   cd tools; python3 ../mock/zone_banner_asbuilt.py <shot.png> <out.png>
 import sys, os
 SHOT, OUT = sys.argv[1:3]
-exec(open('coords_banners_test.py').read().split("ok = True")[0])
+exec(open('coords_zone_levels_test.py').read().split("ok = True")[0])
 sys.path.insert(0, '../mock')
 import quest_shield8 as S
 from zone_axes6 import scene, FONT
@@ -22,18 +22,14 @@ tiles = []; box = [int(v * s) for v in (232, 262, 672, 918)]
 for fac in ("Alliance", "Horde"):
     L.execute('FACTION = "%s"; SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()' % fac); p = ground.copy()
     med = lambda t: Image.open('../AetherHub/Media/' + t.split('\\')[-1] + '.tga').convert('RGBA')
-    items = [(0, b) for b in L.eval('Banners()').values()] + sorted([(1, b) for b in L.eval('Badges()').values()], key=lambda t: (t[1].point[5]))
-    print(fac, len([1 for a, _ in items if a == 0]), 'banners', len([1 for a, _ in items if a]), 'shields')
-    for kind, b in items:
-        x, y = b.point[4] * U, -b.point[5] * U
-        if kind == 0:
-            px = round(b.GetWidth(b) * U); im = S.fit(med(b.tex.texture).crop((0, 0, 96, 96)), px, px)
-            if b.zone.kind == 'gray': im.putalpha(im.getchannel('A').point(lambda v: int(v * .65)))
-            im2 = Image.new('RGBA', p.size, (0, 0, 0, 0)); im2.paste(im, (round(x - px / 2), round(y - px / 2))); p.alpha_composite(im2)
-        else:
-            im = S.fit(med(b.art.texture).crop((0, 0, 148, 168)), round(148 * k), round(168 * k)); tx, ty = x - 117 * k / 2, y - 64 * k
-            im2 = Image.new('RGBA', p.size, (0, 0, 0, 0)); im2.paste(im, (round(tx - 15.7 * k), round(ty - 9.25 * k))); p.alpha_composite(im2)
-            S.numbers(p, tx, ty, k, [b.ready.text or 0, b.open.text or 0, b.avail.text or 0])
+    items = sorted(L.eval('Badges()').values(), key=lambda b: (b.scale, b.point[5] * b.scale))
+    big = max(b.scale for b in items)
+    print(fac, len([b for b in items if b.scale == big]), 'with numbers', len([b for b in items if b.scale < big]), 'blank')
+    for b in items:
+        z = b.scale / big; kk = k * z; x, y = b.point[4] * z * U, -b.point[5] * z * U
+        im = S.fit(med(b.art.texture).crop((0, 0, 148, 168)), round(148 * kk), round(168 * kk)); tx, ty = x - 117 * kk / 2, y - 64 * kk
+        im2 = Image.new('RGBA', p.size, (0, 0, 0, 0)); im2.paste(im, (round(tx - 15.7 * kk), round(ty - 9.25 * kk))); p.alpha_composite(im2)
+        if not b.zone.blank: S.numbers(p, tx, ty, kk, [b.ready.text or 0, b.open.text or 0, b.avail.text or 0])
     tiles.append((fac, p.convert('RGB').crop(box)))
 bw, bh = tiles[0][1].size; G = 16; f = ImageFont.truetype(FONT, 34); B = Image.new('RGB', (4 * bw + 3 * G, 2 * bh + 70), (11, 14, 22)); d = ImageDraw.Draw(B)
 for i, (n, im) in enumerate(tiles): x = G + i * (2 * bw + G); d.text((x, 8), n, font=f, fill=(255, 176, 0)); B.paste(im.resize((2 * bw, 2 * bh), Image.LANCZOS), (x, 56))

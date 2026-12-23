@@ -789,9 +789,9 @@ local function RangeLines(z)            -- its tooltip lines
 end
 -- The markers' art (Dec 23, mock/zone_banner9.py, tools/gen_zone_banners.py):
 -- skulls for a Horde character, blue and gold for anyone else.
-local function MarkerArt(what, kind)
+local function MarkerArt(kind)
     local horde = UnitFactionGroup and UnitFactionGroup("player") == "Horde"
-    return WP_MEDIA .. "zm_" .. what .. (horde and "_h_" or "_a_") .. kind
+    return WP_MEDIA .. "zm_shield" .. (horde and "_h_" or "_a_") .. kind
 end
 
 -- ==========================================
@@ -806,8 +806,12 @@ end
 -- dungeons on the zone with their entrance.
 -- Dec 23 (user 04:16, "all in one"): crossed axes behind the shield and a flag
 -- in the zone's level color hanging from it, so a zone has one marker.
+-- 04:53 ("why are we using two icons when we could use one?"): a zone without
+-- quests for you gets the same shield, blank and smaller; one you've
+-- outleveled gets none then. (Was a small war banner in 1.10.0.)
 local zoneBadges = {}
 local SHIELD_H = 30                     -- shield height on the map
+local BLANK_SIZE = 0.62                 -- of that, in a zone without quests
 local SHIELD_ART = 73                   -- shield height inside the art
 local SHIELD_TEX_W, SHIELD_TEX_H = 117, 128
 local ZM_W, ZM_H = 148, 168             -- zm_shield_*.tga: its art (of 256 px), and the pin's place in it
@@ -854,7 +858,7 @@ local function MakeBadge(canvas)
     function pin:Set(z)
         self.zone = z
         self.range = ZoneRange(z.map)
-        self.art:SetTexture(MarkerArt("shield", self.range and self.range.kind or "city"))
+        self.art:SetTexture(MarkerArt(self.range and self.range.kind or "city"))
         for _, part in ipairs({ { self.ready, #z.ready }, { self.open, #z.open }, { self.avail, #(z.avail or {}) } }) do
             local fs, n = part[1], part[2]
             fs:SetText(n > 0 and CountText(n) or "")
@@ -870,6 +874,18 @@ local function MakeBadge(canvas)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(z.name, WP_GOLD[1], WP_GOLD[2], WP_GOLD[3])
         if self.range then RangeLines(self.range) end
+        if z.blank then
+            local api = AetherLedger_API
+            if db.badges ~= false and api and api.JournalZones then      -- (quest shields off: nothing was counted)
+                local at, n
+                if api.ComingQuests then at, n = api.ComingQuests(z.map) end
+                GameTooltip:AddLine(at and string.format("No quests for you yet. %d open%s at level %d.", n, n == 1 and "s" or "", at)
+                    or "No quests for you here right now.", 0.96, 0.97, 0.99, true)
+            end
+            GameTooltip:AddLine("Click: open this zone's map", 0.59, 0.61, 0.67)
+            GameTooltip:Show()
+            return
+        end
         for _, part in ipairs({ { z.ready, "Ready to turn in:" }, { z.open, "In progress:" },
                                 { z.avail or {}, "Available to pick up:" } }) do
             if #part[1] > 0 then
@@ -964,83 +980,61 @@ local function LayoutBadges(canvas, mapID, pinScale, w, h, marks)
                     zoneBadges[used] = pin
                     pin:Set(z)
                     pin:SetScale(pinScale)
-                    marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, shield = true }
+                    marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, size = 1 }
                     shielded[z.map] = true
                 end
             end
         end
     end
-    for i = used + 1, #zoneBadges do zoneBadges[i]:Hide() end
-    return shielded
-end
-
--- A small war banner on each zone without a quest shield, its flag in the
--- zone's level color; outleveled zones step back, smaller and fainter
--- (Dec 23; was an axe beside the shield since Dec 7).
-local BANNER_SIZE, BANNER_GRAY, BANNER_FADE = 32, 26, 0.65
-local zoneBanners = {}
-local function MakeBanner(canvas)
-    local pin = CreateFrame("Frame", nil, canvas)
-    pin.isAetherPin = true
-    pin:EnableMouse(true)
-    pin.tex = pin:CreateTexture(nil, "ARTWORK")
-    pin.tex:SetAllPoints()
-    pin.tex:SetTexCoord(0, 96 / 128, 0, 96 / 128)
-    pin:SetScript("OnEnter", function(self)
-        local z = self.zone; if not z then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(z.name, 1, 1, 1)
-        RangeLines(z)
-        GameTooltip:Show()
-    end)
-    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    return pin
-end
-local function LayoutBanners(canvas, mapID, pinScale, w, h, marks, shielded)
-    local used = 0
-    if db.zoneLevels ~= false and IsContinent(mapID) then
+    if db.zoneLevels ~= false and IsContinent(mapID) then      -- the zones without quests
         for zoneID in pairs(ZONE_LEVELS) do
+            local z = not shielded[zoneID] and ZoneRange(zoneID)
             local x, y
-            if not shielded[zoneID] then x, y = ZoneSpot(zoneID, mapID) end
+            if z and z.kind ~= "gray" then x, y = ZoneSpot(zoneID, mapID) end
             if x then
                 used = used + 1
-                local pin = zoneBanners[used] or MakeBanner(canvas)
-                zoneBanners[used] = pin
+                local pin = zoneBadges[used] or MakeBadge(canvas)
+                zoneBadges[used] = pin
                 local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zoneID)
-                local z = ZoneRange(zoneID)
-                z.id, z.name = zoneID, info and info.name or ""
-                pin.zone = z
-                local gray = z.kind == "gray"
-                local size = gray and BANNER_GRAY or BANNER_SIZE
-                pin:SetSize(size, size); pin:SetAlpha(gray and BANNER_FADE or 1)
-                pin.tex:SetTexture(MarkerArt("banner", z.kind))
-                pin:SetScale(pinScale)
-                marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale }
+                pin:Set({ map = zoneID, name = info and info.name or "", ready = {}, open = {}, avail = {}, blank = true })
+                pin:SetScale(pinScale * BLANK_SIZE)
+                marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, size = BLANK_SIZE }
             end
         end
     end
-    for i = used + 1, #zoneBanners do zoneBanners[i]:Hide() end
+    for i = used + 1, #zoneBadges do zoneBadges[i]:Hide() end
 end
--- Shields too close together (a city in its zone: Ironforge and Dun Morogh)
--- step apart sideways, so neither covers the other's numbers; the upper one
--- is drawn over the lower one's axes. y grows downward here.
+
+-- Shields too close together step apart, whichever way is shorter: sideways
+-- (a city in its zone: Ironforge and Dun Morogh), so neither covers the
+-- other's numbers, or up and down (Alterac over Hillsbrad), so a flag clears
+-- the next shield. The upper one is drawn over the lower one's axes. Sizes in
+-- full-size units; y grows downward here.
 local NUDGE_MAX = 16
+local FLAG_DOWN, GEM_UP = 37, 23        -- a shield's middle to its flag's point, and to its gem's top
+local function Nudge(m, dx, dy)
+    m.x = math.max(m.x0 - NUDGE_MAX, math.min(m.x0 + NUDGE_MAX, m.x + dx))
+    m.y = math.max(m.y0 - NUDGE_MAX, math.min(m.y0 + NUDGE_MAX, m.y + dy))
+end
 local function PlaceMarks(canvas, marks, level)
-    for _, m in ipairs(marks) do m.x0, m.level = m.x, m.shield and level or level - 1 end
+    for _, m in ipairs(marks) do m.x0, m.y0, m.level = m.x, m.y, m.size == 1 and level or level - 1 end
     for _ = 1, 4 do
         for i, a in ipairs(marks) do
             for j = i + 1, #marks do
                 local b = marks[j]
-                if a.shield or b.shield then
-                    local both = a.shield and b.shield
-                    local dx, dy = b.x - a.x, math.abs(b.y - a.y)
-                    local need = (dy < 8 and 44) or (both and 28 or 30)
-                    if dy < 50 and math.abs(dx) < need then
-                        local step = (need - math.abs(dx)) / 2
-                        if dx < 0 then step = -step end
-                        a.x = math.max(a.x0 - NUDGE_MAX, math.min(a.x0 + NUDGE_MAX, a.x - step))
-                        b.x = math.max(b.x0 - NUDGE_MAX, math.min(b.x0 + NUDGE_MAX, b.x + step))
-                        if both then (a.y > b.y and a or b).level = level - 1 end
+                local up, low = a, b
+                if a.y > b.y then up, low = b, a end
+                local dx, dy = low.x - up.x, low.y - up.y
+                local wide = (dy < 8 and 22 or 14) * (up.size + low.size)
+                local tall = FLAG_DOWN * up.size + GEM_UP * low.size
+                if dy < tall and math.abs(dx) < wide then
+                    local sx, sy = (wide - math.abs(dx)) / 2, (tall - dy) / 2
+                    if sy < sx then
+                        Nudge(up, 0, -sy); Nudge(low, 0, sy)
+                    else
+                        if dx < 0 then sx = -sx end
+                        Nudge(up, -sx, 0); Nudge(low, sx, 0)
+                        if low.size <= up.size then low.level = level - 1 end
                     end
                 end
             end
@@ -1049,11 +1043,10 @@ local function PlaceMarks(canvas, marks, level)
     for _, m in ipairs(marks) do
         m.pin:SetFrameLevel(math.max(1, m.level))
         m.pin:ClearAllPoints()
-        m.pin:SetPoint("CENTER", canvas, "TOPLEFT", m.x, -m.y)
+        m.pin:SetPoint("CENTER", canvas, "TOPLEFT", m.x / m.size, -m.y / m.size)      -- (offsets are in the pin's own scale)
         m.pin:Show()
     end
 end
-AetherCoords_ZoneBanners = zoneBanners   -- for tests
 AetherCoords_ZoneBadges = zoneBadges     -- for tests
 
 -- Your journal changed while the map is open: count again (once, shortly).
@@ -1125,8 +1118,7 @@ LayoutWorldPins = function()
     end
     for i = used + 1, #routeWorldPins do routeWorldPins[i]:Hide() end
     local marks = {}
-    local shielded = LayoutBadges(canvas, mapID, pinScale, w, h, marks)
-    LayoutBanners(canvas, mapID, pinScale, w, h, marks, shielded)
+    LayoutBadges(canvas, mapID, pinScale, w, h, marks)
     PlaceMarks(canvas, marks, level - 1)
 end
 

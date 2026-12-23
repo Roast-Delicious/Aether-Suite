@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (04:36)
+Last updated: December 23, 2026 (04:56)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -380,14 +380,14 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     dungeon's entrance. Point at a shield for the zone's levels, and each
     quest with its level (in difficulty color) and Elite or Dungeon tags;
     click it for that zone's map. Collapsed zones in your journal are
-    read too (they stay collapsed). Two shields too close together (a
-    city in its zone) step apart, so you can read both. Turn it off with
+    read too (they stay collapsed). Shields too close together step
+    apart, so you can read each one. Turn it off with
     "Quest shields on the continent map" (Map & Waypoints) or /mc badges
     off.
   - Zone levels: the flag hanging from a zone's shield shows its levels
-    against yours. A zone without quests gets a small war banner with the
-    same flag:
-      gray    you're above its levels (a banner is smaller and fainter)
+    against yours. A zone without quests for you gets the same shield,
+    small and blank; point at it to see at what level quests open there:
+      gray    you're above its levels (shown only while it has quests)
       green   your level is in its range
       gold    it starts 1 to 4 levels above you
       red     it starts 5 or more levels above you
@@ -395,7 +395,7 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     marker for the zone's levels, which are the game's own WoW Forever
     zone levels. Turn it off with "Zone levels on the continent map"
     (Map & Waypoints) or /mc levels off; the shields keep a plain flag.
-  - Your arrow stays on top of the shields, banners and NPC icons, so you
+  - Your arrow stays on top of the shields and NPC icons, so you
     can always see where you are.
   - Tip: when a guide gives you coordinates, paste them into /way so you
     can follow the star on your minimap.
