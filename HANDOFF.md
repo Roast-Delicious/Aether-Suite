@@ -341,6 +341,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   no game emblems: D Alliance shield (my pick), E Alliance lion, F Horde
   skull; level color in the blade panels, gray at 80% size and 65%. Idea
   offered: D for Alliance characters, F for Horde, by faction. Awaiting pick.
+  04:01 user: "so far, I like F best. Before we proceed, however, what can
+  you do with these?" + two references (crossed swords; a shield with
+  swords). mock/quest_shield8.py redraws the map's quest shields (numbers
+  keep their places and colors), shown with the F axes: G Alliance hilts
+  up, H Alliance blades up, I Horde skull (my pick with F; or G/I and D/F
+  by faction). NOT a go. If built: a new mq_shield texture at 256 px (the
+  Hub's Pages use mq_shield too), and nudge the axe about 2 units right of
+  a shield (dx 24 -> 26) since the new shield is a little wider.
 - RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
   Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a
