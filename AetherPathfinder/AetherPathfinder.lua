@@ -1416,6 +1416,18 @@ local EXTRA_NPCS = {
     [1453] = { { "Fyrenz Vishonar", "Transmogrifier", 1, 0.480, 0.845 } },       -- Stormwind, Mage Quarter
     [1454] = { { "Mon'ye", "Transmogrifier", 2, 0.462, 0.535 } },                -- Orgrimmar, Cleft of Shadow
     [1416] = { { "Spellweaver Thaldris", "Transmogrifier", 1, 0.178, 0.605 } },  -- Dalaran, Alterac Mountains
+    -- Riverglades: QuestieDB has the zone but nobody in it (user, Dec 23 04:30:
+    -- "No NPCs show up on map"). Spots two or more guides agree on (Wowhead,
+    -- warcraft.wiki.gg, WoW Handbook, KingBoost, Warcraft Tavern). Powderfuse
+    -- Port's flight masters are left out: the guides disagree about them, and
+    -- those that list them say they have no routes.
+    [2548] = { { "Gretchen Mayberry", "Gryphon Master", 1, 0.606, 0.816 },         -- Farholde Keep
+               { "Barracks Master Harlan", "Innkeeper", 1, 0.646, 0.842 },
+               { "Wheatley", "Stable Master", 1, 0.635, 0.850 },
+               { "Melanie Sable", "Expert Enchanter", 1, 0.662, 0.832 },
+               { "Innkeeper Zizplink", "Innkeeper", 3, 0.788, 0.540 },             -- Powderfuse Port
+               { "Grakna", "Wind Rider Master", 2, 0.596, 0.450 },                 -- Rog'mar
+               { "Innkeeper Toka", "Innkeeper", 2, 0.580, 0.450 } },
 }
 local extraCache = {}
 
@@ -2419,6 +2431,7 @@ end
 local function AllMapIDs()
     local maps = {}
     for mapID in pairs(db.npcs) do maps[mapID] = true end
+    if db.useSeed then for mapID in pairs(EXTRA_NPCS) do maps[mapID] = true end end
     if db.useSeed and AetherPathfinder_Seed then
         for mapID in pairs(AetherPathfinder_Seed) do maps[mapID] = true end
     end

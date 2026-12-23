@@ -329,6 +329,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 23 04:22, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
+- READY, NOT BUILT (Dec 23 04:30, user: "No NPCs show up on map" with the
+  Riverglades map): branch claude/riverglades-npcs, for Pathfinder 1.21.10
+  (code only). QuestieDB's Forever file (still 8f7fcc9, Sep 21) maps the new
+  zones but has 0 spawns in them: Riverglades, Zephras Isle, Shen'dralas,
+  Darkspear Islands. EXTRA_NPCS[2548] adds what several guides agree on
+  (Gretchen Mayberry 60.6 81.6, inns, stable, enchanter, Rog'mar).
+  Powderfuse Port's flight masters left out: Wowhead and WoW Handbook list
+  none; finalboss.io gives A 76.8 53.0 / H 79.0 52.3; games.gg and
+  epiccarry say no usable routes. The other three zones are still empty.
 - RELEASED Dec 23 04:22 (user "awesome! go for it" 04:16): Coords 1.10.0,
   Hub 1.63.0, installed and md5-verified, old art deleted from the disk.
   NEW ART: needs a full game restart. One marker per zone on
@@ -398,8 +407,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   its slot); EmptyPlan (shared by offer and swap) combines loose stacks
   first and the offer says how many slots are missing up front; after the
   swap AetherPack_Tidy(target) puts ammo/shards into the new bag. Test:
-  tools/pack_quiver_swap_test.py. NOT YET SEEN IN GAME: the
-  stack combining and the arrows going into the new quiver after the swap.
+  tools/pack_quiver_swap_test.py. CONFIRMED in game (user
+  04:31 "Heavy quiver swap worked").
 - RELEASED Dec 23 02:25 (user "go" 02:15): Frames 1.28.1, Hub 1.62.1, installed
   and md5-verified
   (code only: /reload is enough). (02:09 user clip "the target unit frame circle

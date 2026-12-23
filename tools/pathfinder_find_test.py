@@ -86,6 +86,8 @@ E = L.eval
 check(E('AetherPathfinder_API ~= nil and AetherPathfinder_API.ForEachFindable ~= nil'), "the addon loads, with the finder's API")
 
 # ---------- B: Find an NPC ----------
+# Riverglades' built-in people (1.21.10) aren't in this mock world
+L.execute('local all = AetherPathfinder_API.ForEachFindable; AetherPathfinder_API.ForEachFindable = function(fn) all(function(npc, m) if m ~= 2548 then fn(npc, m) end end) end')
 def search(q, chip=None):
     L.execute('AetherPathfinder_FindTest.SetQuery(%r); AetherPathfinder_FindTest.SetChip(%s)' % (q, repr(chip) if chip else 'nil'))
     L.execute('RES, TOT = AetherPathfinder_FindTest.Search(); AetherPathfinder_FindTest.Trips()')
