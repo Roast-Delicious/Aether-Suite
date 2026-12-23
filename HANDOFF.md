@@ -405,6 +405,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   09:30 "can you put a red, upsidedown pentagram on the rare skulls?":
   skull_marks.py ... star: K glowing (my pick), L in a circle, M blood; the
   rare elite is K with gold bones.
+  09:34 "I like M"; 09:35 "any chance we could have the pentagram glow? ...
+  M increasing in intensity until reaching K, then reverting back to M?":
+  mock/skull_pulse.py (two textures, K's alpha pulses over M): slow burn 3 s
+  (my pick) or a heartbeat 2 s. Awaiting the pick and the go; also asked: a
+  Hub switch for the star.
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.

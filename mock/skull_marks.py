@@ -114,7 +114,13 @@ def render(name, jaw, mat, bmat, eyes, horns, sigil=0, N=768):      # mock/skull
     a = np.fromfile(raw, np.uint8).reshape(N, N, 4); al = a[..., 3].astype(np.float32); sh = cv2.GaussianBlur(cv2.dilate(al, np.ones((9, 9), np.uint8)), (0, 0), 11) * .92      # a soft dark edge lifts it off the ring
     k = al[..., None] / 255; o = np.dstack([a[..., :3] * k, np.maximum(al, sh)]); o[..., :3] = np.where(o[..., 3:] > 0, o[..., :3] / np.maximum(o[..., 3:] / 255, 1e-3), 0)
     return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
-if __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] == 'star':       # a red, upside-down pentagram on the rares (09:30)
+if __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] == 'blood':      # M picked (09:34): fresher blood, so it reads at game size
+    m1, m2, m3 = [render(*q) for q in (('m1', .5, 2, 2, 2, 0, 3), ('m2', .5, 2, 2, 2, 0, 4), ('m3', .5, 2, 3, 2, 0, 4))]
+    sheet([('M  as you saw it', 'rare', place(m1, 64, 2)), ('M2  Fresh blood', 'rare: brighter, thicker, longer drips', place(m2, 64, 2)), ('M2  Rare elite', 'gold bones', place(m3, 64, 2)), ('M2  20% bigger', 'rare', place(m2, 77, 5))], sys.argv[2], 2)
+    f = ImageFont.truetype(FB, 34); o = Image.new('RGBA', (1800, 660), (24, 24, 26, 255)); d = ImageDraw.Draw(o)
+    for i, (k, t) in enumerate(((m1, 'M  as you saw it'), (m2, 'M2  Fresh blood'), (m3, 'M2  Rare elite'))): o.alpha_composite(k.resize((640, 640), Image.LANCZOS), (i * 600 - 20, 10)); d.text((i * 600 + 24, 20), t, font=f, fill=(255, 176, 0))
+    o.convert('RGB').save(sys.argv[3])
+elif __name__ == '__main__' and len(sys.argv) > 4 and sys.argv[4] == 'star':       # a red, upside-down pentagram on the rares (09:30)
     r1, r2, r3, e1 = [render(*q) for q in (('r1', .5, 2, 2, 2, 0, 1), ('r2', .5, 2, 2, 2, 0, 2), ('r3', .5, 2, 2, 2, 0, 3), ('e1', .5, 2, 3, 2, 0, 1))]
     sheet([('K  Burning', 'rare: glowing star', place(r1, 64, 2)), ('L  In a circle', 'rare: glowing star and ring', place(r2, 64, 2)), ('M  Blood', 'rare: painted, dripping', place(r3, 64, 2)), ('Rare elite', 'K with gold bones', place(e1, 64, 2))], sys.argv[2], 2)
     f = ImageFont.truetype(FB, 34); o = Image.new('RGBA', (1800, 660), (24, 24, 26, 255)); d = ImageDraw.Draw(o)
