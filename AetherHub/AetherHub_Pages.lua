@@ -909,7 +909,7 @@ BUILDERS.Quests = function(p)
             { "Show Route Now", function() if api().Check then api().Check() end end,
               "Plans right away and shows the route window, with the plans you can pick: the fastest-leveling zones on any continent (travel time not counted)." },
             { "Directions", function() if api().Directions then api().Directions() end end,
-              "Brings back the directions window. Closed ones are planned again from where you are. Also the Directions button on the quest tracker, or /ledger dir." },
+              "Brings back the directions window. Finished or ended ones are planned again from where you are. Also /ledger dir, or Directions on the quest tracker (until you end the trip)." },
         })
         AddJump(p, "Class and profession quests, rank reminders, and skinning spots follow your character, on Your Character.")
         AddMore(p, "route", nil, function()

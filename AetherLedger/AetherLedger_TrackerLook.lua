@@ -872,7 +872,8 @@ end
 -- there needs to be a way to recall the directions window")
 -- ------------------------------------------
 -- A small gold "Directions" on the Quests header, left of its fold button:
--- shown once you've had directions and their window isn't open. Click:
+-- shown once you've had directions, their window isn't open, and you haven't
+-- ended them. Click:
 -- the window again (re-planned from where you are when it was closed).
 local dirBtn
 local function DirectionsButton()
