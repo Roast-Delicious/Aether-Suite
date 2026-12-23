@@ -336,6 +336,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   blades with a dark rim; B = A with outgrown (gray) zones at 29/37 size
   and 60% (my pick); C = the level range instead of the axe. New art, so a
   full restart when it ships (gen_zone_axes.py would use painted()).
+  03:55 the user sent four detailed axes (two Alliance, two Horde; prefers
+  Alliance, open to both). mock/zone_axes7.py: our own simplified versions,
+  no game emblems: D Alliance shield (my pick), E Alliance lion, F Horde
+  skull; level color in the blade panels, gray at 80% size and 65%. Idea
+  offered: D for Alliance characters, F for Horde, by faction. Awaiting pick.
 - RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
   Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a

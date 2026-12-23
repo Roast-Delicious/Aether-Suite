@@ -40,9 +40,12 @@ def painted(col, N=768):
     im = Image.fromarray((np.dstack([np.clip(out, 0, 1), out_a]) * 255 + .5).astype(np.uint8), 'RGBA')
     return Z.shrink(im, 128, 0.5)
 
-if __name__ == "__main__":
-    shot = Image.open(sys.argv[1]).convert('RGB'); s = shot.size[0] / 2419
-    K = 1620 / (540 * s); OX, OY = 200 * s, 260 * s; PX = 37
+PX = 37                                 # 24 UI units on the user's screen
+
+def scene(path):
+    """The shot, the same with its axes painted out, and where they go."""
+    shot = Image.open(path).convert('RGB'); s = shot.size[0] / 2419
+    K = 1620 / (540 * s); OX, OY = 200 * s, 260 * s
     # blade centres, read off a zoom of the shot; the zones' levels (you: 35)
     P = [((557, 18), GRAY, "20–31"), ((903, 533), GRAY, "20–30"), ((966, 838), GRAY, "10–20"), ((580, 892), GRAY, "4–12"), ((395, 1505), GRAY, "5–10"),
          ((856, 1541), GRAY, "15–25"), ((131, 1770), GRAY, "10–18"), ((553, 1812), GRAY, "19–30"), ((941, 138), GREEN, "30–40"),
@@ -56,6 +59,10 @@ if __name__ == "__main__":
         x0, y0 = int(round(x - PX / 2)) - 4, int(round(y - PX / 2)) - 4
         m[y0:y0 + om.shape[0], x0:x0 + om.shape[1]] |= om
     clean = Image.fromarray(cv2.inpaint(np.asarray(shot), m, 5, cv2.INPAINT_TELEA)).convert('RGBA')
+    return shot, clean, spots, s
+
+if __name__ == "__main__":
+    shot, clean, spots, s = scene(sys.argv[1])
     tex = {c: painted(c) for c in PAINT}; now = {c: texture(c) for c in PAINT}
     def axes(dim):
         p = clean.copy()
