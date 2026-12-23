@@ -330,7 +330,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 ## Where things stand (Dec 23 04:22, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
 - RELEASED Dec 23 04:22 (user "awesome! go for it" 04:16): Coords 1.10.0,
-  Hub 1.63.0. NEW ART: needs a full game restart. One marker per zone on
+  Hub 1.63.0, installed and md5-verified, old art deleted from the disk.
+  NEW ART: needs a full game restart. One marker per zone on
   the continent map (6 of mock/zone_banner9.py; art from
   tools/gen_zone_banners.py, zm_shield_* and zm_banner_*): the quest shield
   with crossed axes behind it and a flag in the zone's level color; zones
