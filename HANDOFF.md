@@ -367,6 +367,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   banner; cities (no level range) a plain navy flag. If 6 is built: the
   shield's pin also carries the level tooltip lines, and the pin must
   work with quest shields or zone levels turned off alone.
+  04:14 user: "I love the idea of combining the shields with the axes. I
+  love 6 and 7, faction based" = 6 PICKED, by faction (there was no 7; read
+  as 6's Alliance and Horde versions). Design approved, NOT a go: asked.
+  Also in it: nudge the Ironforge and Dun Morogh shields apart.
 - RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
   Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a
