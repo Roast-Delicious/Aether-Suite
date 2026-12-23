@@ -339,6 +339,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Powderfuse Port's flight masters left out: Wowhead and WoW Handbook list
   none; finalboss.io gives A 76.8 53.0 / H 79.0 52.3; games.gg and
   epiccarry say no usable routes. The other three zones are still empty.
+- Mockup out, awaiting a pick (Dec 23 04:43; the user asked three times what
+  the two marker kinds mean): mock/zone_flags10.py on their full-map shot.
+  Zones without quests get a plain flag on a pole instead of the war banner
+  (which reads as a mini shield): A all of them, B without the outgrown
+  (gray) ones (my pick). Goes with: a hover line on those flags, "No quests
+  for you yet. N open at level L" (Riverglades: all Alliance quests need 36+;
+  the user is 35).
+  Seen on the same shot, to fix: (1) maximized map: the round map crest
+  covers "World" in the breadcrumb bar, and its top is cut off by the
+  screen edge (Skins); (2) Alterac and Hillsbrad's shields touch (about 50
+  units apart, just past PlaceMarks' dy < 50).
+- CONFIRMED in game (04:43 shot): the new zone markers on Eastern Kingdoms;
+  Kalimdor not seen yet.
 - RELEASED Dec 23 04:22 (user "awesome! go for it" 04:16): Coords 1.10.0,
   Hub 1.63.0, installed and md5-verified, old art deleted from the disk.
   NEW ART: needs a full game restart. One marker per zone on
