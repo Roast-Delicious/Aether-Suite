@@ -240,5 +240,25 @@ expect("strip edge lines above the window's highest pane", E('LVline > 30'), Tru
 expect("crest above the strip's edge lines", E('(LV.PortraitContainer.level or 0) > LVline'), True)
 # the strip's 5 lines, and since Dec 22 08:44 the trim too: 4 edge lines + 4 x 4 corner bars
 expect("the lines are on that lifted frame (strip and trim)", E('(function() local n = 0 for _, r in ipairs(AetherSkins_Windows.lines[LV].regs) do n = n + 1 end return n end)()'), 25)
+# AetherSkins 1.29.15 (user, Dec 22 17:34): the Auction House's money pills
+# ran over the Bid button; it now starts 8 px after the copper pill
+L.execute(r'''
+AH = WINDOW("AuctionHouseFrame", true)
+AH.ItemBuyFrame = CreateFrame("Frame", nil, AH)
+local bf = CreateFrame("Frame", nil, AH.ItemBuyFrame); AH.ItemBuyFrame.BidFrame = bf
+bf.BidAmount = CreateFrame("Frame", nil, bf); bf.BidAmount:SetWidth(130)
+bf.BidAmount.CopperBox = CreateFrame("EditBox", nil, bf.BidAmount)
+bf.BidButton = BUTTON(bf)
+bf.BidButton:SetPoint("LEFT", bf.BidAmount, "RIGHT", 0, 0)
+AetherSkins_Windows.Watch(AH); AH:Show(); AetherSkins_Windows.Skin(AH)''')
+B = 'AH.ItemBuyFrame.BidFrame'
+expect("Bid button stays where Blizzard had it: the boxes' width (130) into the bid frame",
+       (E('#%s.BidButton.points' % B), E('%s.BidButton.points[1][1]' % B), E('%s.BidButton.points[1][2] == %s' % (B, B)), E('%s.BidButton.points[1][4]' % B)), (1, "LEFT", True, 130))
+expect("money boxes end gap + spill (8 + 8 unmeasured) before the Bid button",
+       (E('%s.BidAmount.points[1][1]' % B), E('%s.BidAmount.points[1][2] == %s.BidButton' % (B, B)), E('%s.BidAmount.points[1][3]' % B), E('%s.BidAmount.points[1][4]' % B)),
+       ("RIGHT", True, "LEFT", -16))
+L.execute("local a = AH.ItemBuyFrame.BidFrame.BidAmount; a.GetRight = function() return 500 end; a.CopperBox.GetRight = function() return 495 end; local g = a.CopperBox:CreateTexture(); g.GetRight = function() return 511 end")
+expect("spill measured from the pill art past the boxes' edge", E('AetherSkins_Windows.BidSpill(AH.ItemBuyFrame.BidFrame.BidAmount)'), 11)
+expect("no buy frame (yet): nothing breaks", E('AetherSkins_Windows.BidGap({})'), False)
 print("ALL OK" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)
