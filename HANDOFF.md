@@ -351,6 +351,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
   cursor ends on it), or Wisp's blink. Waiting for them to say where and when.
+- READY for the next build, not shipped (Dec 23 05:53 report), branch
+  claude/rank-quest (Ledger, one Hub line; needs version bumps, README,
+  Reference): at Fishing 220 the reminder named no quest, its only button
+  opened the leveling route, and the Hub said "None open for you right now".
+  (1) From 5 points below the cap it names the artisan quest (6607 fishing,
+  6610 cooking, 6622/6624 first aid), with its own Go and "opens at Fishing
+  225 (you're at 221)", said again once when it opens. (2) Those quests are
+  level 45, open from 35: the +5 level band hid them until 40, now +10.
+  Test: ledger_rank_quest_test.
 - RELEASED Dec 23 04:56 (user "go ahead with 2" 04:53): Coords 1.11.0, Hub
   1.63.1, Ledger 1.28.7, Skins 1.29.16, installed and md5-verified, old banners deleted
   from the disk. Code only (existing art): /reload is enough. "Why are we using two icons when we could use one?": every zone gets
