@@ -327,7 +327,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 10:50, Frames 1.29.0, Hub 1.63.6, Pathfinder 1.21.11, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 23 16:35, Frames 1.29.0, Hub 1.63.6, Pathfinder 1.21.12, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+
+- RELEASED Dec 23 16:35 (user 16:28 "you have my go"): Pathfinder 1.21.12.
+  Elu (Freewind Post, "Wind Rider Apprentice", quest giver, Horde) showed on
+  Sauce's map as an undiscovered flight master: learned by Jay without a
+  faction, and "wind rider" in a title meant flight master. Apprentices no
+  longer count (`without` on the category; MigrateClassFilters cleans
+  saved data; AetherPathfinder.lua is AT Lua's 200-local limit), and AetherPathfinder_Sides (end of AetherPathfinder_Data.lua) gives
+  405 more one-sided NPCs their faction. /reload is enough.
+- OPEN, no go ("let's not delay anything yet", 12:37): Pathfinder's Build
+  step (~0.1 s at login) could be skipped when the download is the bundled
+  version: both lists are identical (1,552). The user is checking startup
+  freezes (a stutter to 5+ s); where they happen is still unknown.
 
 - RELEASED Dec 23 10:50 (user 10:38 "go go go"): Frames 1.29.0, Hub 1.63.6.
   NEW ART: a FULL game restart. The gold leaves are gone; a mob's mark is a
@@ -7939,3 +7951,4 @@ changes).
 - Frames 1.28.2, Ledger 1.28.10 (Dec 23 ~08:02, Claude, user "love B. we will go with it"): mana rolls faster out of combat; the target of target keeps its flat face when a dungeon gives no 3D model; a dungeon reset starts a new boss run. 164/164.
 - Pathfinder 1.21.11, Hub 1.63.5 (Dec 23 ~08:24, Claude, user "both"): Zephras Isle and Shen'dralas NPCs built in; a chat line says Ignore when the game's blocked popup names an Aether addon. 165/165.
 - Frames 1.29.0, Hub 1.63.6 (Dec 23 ~10:50, Claude, user "go go go"): skull and crossbones marks for elites, rares, rare elites, and bosses in place of the gold leaves; the rares' star glows and fades (Hub switch); threat hex at 2 o'clock. 164/164.
+- Pathfinder 1.21.12 (Dec 23 ~16:35, Claude, user "you have my go"): apprentices aren't flight masters (Elu); 405 more NPCs know their faction, so old Horde entries stay off Alliance maps. 164/164.

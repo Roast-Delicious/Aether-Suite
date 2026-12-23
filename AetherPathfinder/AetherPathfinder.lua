@@ -118,7 +118,9 @@ local CATEGORIES = {
       -- Black marker: a white ring keeps it visible, and its name in menus
       -- and tooltips is written in light gray so it can be read.
       ring = { 1, 1, 1 }, text = { 0.85, 0.85, 0.85 },
-      words = { "flight master", "wind rider", "gryphon master", "hippogryph master", "bat handler" } },
+      words = { "flight master", "wind rider", "gryphon master", "hippogryph master", "bat handler" },
+      -- Elu, "Wind Rider Apprentice", only gives a quest (user, Dec 23)
+      without = { "apprentice" } },
     { keep = true, key = "mail",    label = "Mailbox",            color = { 0.30, 0.55, 1.00 }, on = true },
     { key = "repair",  label = "Repair",             color = { 0.75, 0.75, 0.80 }, on = false,
       words = { "armorer", "weapon merchant", "blacksmithing supplies" } },
@@ -241,7 +243,7 @@ local function Classify(subtitle)
     if isTrainer and ContainsAny(s, PROFESSIONS) then return "prof" end
 
     for _, cat in ipairs(CATEGORIES) do
-        if cat.words and ContainsAny(s, cat.words) then return cat.key end
+        if cat.words and ContainsAny(s, cat.words) and not (cat.without and ContainsAny(s, cat.without)) then return cat.key end
     end
     return nil
 end
@@ -387,6 +389,17 @@ local function MigrateClassFilters(merged)
                 elseif hadPet then
                     cats.classpet, npc.forClass = true, "HUNTER"
                 end
+            end
+        end
+    end
+    -- Learned as flight masters by their title before 1.21.12: apprentices,
+    -- who fly nobody (user, Dec 23: Elu on Sauce's map). One with no other
+    -- job goes. (In here: this file is at Lua's 200-local limit.)
+    for _, list in pairs(merged.npcs) do
+        for id, npc in pairs(list) do
+            if npc.cats and npc.cats.flight and type(npc.sub) == "string" and npc.sub:lower():find("apprentice", 1, true) then
+                npc.cats.flight = nil
+                if not next(npc.cats) then list[id] = nil end
             end
         end
     end
@@ -1734,7 +1747,8 @@ end
 
 -- Faction of each built-in NPC by id, for learned NPCs saved before they
 -- kept their own faction (learned NPCs are account-wide, so Jay's Horde
--- NPCs showed on Soup's map; user, Nov 28: Krak in Brackenwall).
+-- NPCs showed on Soup's map; user, Nov 28: Krak in Brackenwall). Others by
+-- AetherPathfinder_Sides, at the end of AetherPathfinder_Data.lua.
 local seedFaction
 local function SeedFaction(id)
     if not seedFaction then
@@ -1745,7 +1759,7 @@ local function SeedFaction(id)
             end
         end
     end
-    return seedFaction[id]
+    return seedFaction[id] or (AetherPathfinder_Sides and AetherPathfinder_Sides[id])
 end
 
 -- Calls fn(npc) for every NPC to show on a map: learned ones, then built-in
