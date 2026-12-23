@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 06:41, Ledger 1.28.9, Hub 1.63.4, Coords 1.12.0, Skins 1.29.16, Pathfinder 1.21.10, Frames 1.28.1, Pack 1.12.7)
+## Where things stand (Dec 23 08:02, Ledger 1.28.10, Frames 1.28.2, Hub 1.63.4, Coords 1.12.0, Skins 1.29.16, Pathfinder 1.21.10, Pack 1.12.7)
 
 - RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
   1.21.10 (code only:
@@ -363,10 +363,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   named in one on Dec 21 (RunMacroText, its Reload button; see that WATCH).
   Asked for Help & Debug > Show Error Report. Offered, not approved: a chat
   line when that popup names an Aether addon ("press Ignore, not Disable").
-- Mockup out, awaiting a pick (Dec 23 07:15, "mana animation ... seems very
-  slow. can we speed it up a bit?"): mock/mana_speed.py, out-of-combat speed
-  now 0.12 (a 74 s loop; fight 1 = 8.9 s): A 0.25, B 0.40 (my pick), C 0.60.
-  One number, LQ.Tick in AetherFrames.lua (`and 1 or 0.12`). Code only.
+- RELEASED Dec 23 08:02 (user 07:59 "love B. we will go with it" + two issues
+  for the same release): Frames 1.28.2, Ledger 1.28.10, installed, code only
+  (/reload is enough).
+  (1) Mana out of combat 0.12 -> 0.40 (B of mock/mana_speed.py).
+  (2) Target of target's empty blue face (07:58 clip, Wailing Caverns): no
+  model there and a hidden id, so SetFace's twice-a-second poll retried 3D
+  forever, 0.75 s blank each time. f.noModel: the flat face stays; a new
+  unit is tried behind it (f.trying, model at alpha 0) and 3D takes over only
+  if a model loads. Same for the target. Cleared on PLAYER_ENTERING_WORLD.
+  (3) Dungeon runs end on a reset: "<name> has been reset.", a mob GUID's
+  zone UID (5th part) differs from this run's, or a boss killed before you
+  came in is alive or dies again (FreshCopy keeps this visit's kills). A
+  visit no longer times out after 30 min without a kill. /reload isn't a
+  new visit. UNVERIFIED in game: GUIDs readable in dungeons (the other two
+  signs don't need them); the reset message's wording for party members.
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
@@ -7876,3 +7887,4 @@ changes).
 - Ledger 1.28.8, Hub 1.63.2 (Dec 23 ~05:58, Claude, user "Let's go with the fix"): the Fishing/Cooking/First Aid rank reminder names the artisan quest with a Go button, 5 points early; the Hub lists it, also at 35-39. 164/164.
 - Coords 1.12.0, Hub 1.63.3 (Dec 23 ~06:11, Claude, user "go ahead", C): small zone shields with one mark (gold ? hand in, gold ! pick up, green ? in progress) instead of numbers; counts in the hover. 164/164.
 - Ledger 1.28.9, Hub 1.63.4 (Dec 23 ~06:41, Claude, user "yes"): End Trip takes Directions off the tracker too; the Hub and /ledger dir still bring the trip back. 164/164.
+- Frames 1.28.2, Ledger 1.28.10 (Dec 23 ~08:02, Claude, user "love B. we will go with it"): mana rolls faster out of combat; the target of target keeps its flat face when a dungeon gives no 3D model; a dungeon reset starts a new boss run. 164/164.

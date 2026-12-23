@@ -58,4 +58,18 @@ check(L.eval(T + '.crestGold.shown') and not L.eval(T + '.crestGold3d.shown'), "
 # a mob with a model again
 L.execute('NOMODEL.target = nil; GUIDS.target = "Creature-3"; EV.scripts.OnEvent(EV,"PLAYER_TARGET_CHANGED"); NOWT = NOWT + 1; for i=1,4 do EV.scripts.OnUpdate(EV,0.1) end')
 check(L.eval(T + '.faceMode') == "3d" and L.eval(T + '.model.shown'), "next target with a model: 3D again")
+# Dec 23 07:59: target of target in a dungeon (the game hides the unit's id and has no model): the
+# twice-a-second check tried 3D again and again, an empty blue disc 0.75 s of every second
+O = 'AetherFramesTargetTarget'
+L.execute("""NOMODEL.targettarget = true; NOMODEL.target = true; GUIDS.targettarget = nil; UNITS.targettarget = UNITS.targettarget or UNITS.target
+%s.shown = true; EV.scripts.OnEvent(EV, "PLAYER_TARGET_CHANGED")
+function RUNFOR(n) local blank = 0; for i = 1, n do NOWT = NOWT + 0.1; EV.scripts.OnUpdate(EV, 0.1); if not %s.face.shown and %s.model.file == 0 then blank = blank + 1 end end return blank end""" % (O, O, O))
+L.execute('FIRST = RUNFOR(10)')
+check(L.eval(O + '.faceMode') == "2d" and L.eval(O + '.face.shown'), "target of target, no model: the flat face")
+check(L.eval('RUNFOR(100)') == 0, "... and it stays: never empty in the next 10 s")
+L.execute('EV.scripts.OnEvent(EV, "UNIT_TARGET", "target")')
+check(L.eval('RUNFOR(20)') == 0, "it switches to someone else without a model: still never empty")
+L.execute('NOMODEL.targettarget = nil; EV.scripts.OnEvent(EV, "UNIT_TARGET", "target")')
+check(L.eval(O + '.face.shown') and L.eval(O + '.model.alpha') == 0, "someone with a model: tried behind the flat face")
+check(L.eval('RUNFOR(10)') == 0 and L.eval(O + '.faceMode') == "3d" and L.eval(O + '.model.alpha') == 1 and not L.eval(O + '.face.shown'), "... then 3D takes over")
 print("ALL OK" if ok else "FAILED")

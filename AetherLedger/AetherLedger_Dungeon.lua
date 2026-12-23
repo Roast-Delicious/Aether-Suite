@@ -70,18 +70,79 @@ local function Learned(inst)
 end
 -- This character's run: the bosses killed since you came in
 local RUN_GAP = 30 * 60      -- away longer than this: a new run
+-- A reset starts a new run too (user Dec 23 07:59: the last run's bosses
+-- stayed checked). Three signs, any of them:
+--   the game says "<dungeon> has been reset." (whoever sees that message);
+--   a mob's GUID names another copy of the dungeon (its zone UID, the 5th
+--   part) than this run's mobs did (when the game lets us read it);
+--   a boss killed before you came in is alive.
+-- r.uid: this run's copy; r.at: when each boss died; r.entered: when you came
+-- in; r.name: the dungeon's name in the game's language.
+local visit                  -- the run you're inside now: it can't time out
+local function EndRun(r)     -- the run that ended teaches its kill order
+    if r and r.inst and r.order and #r.order >= 2 and D.LearnOn() then Learned(r.inst).order = r.order end
+end
 local function Run(inst)
     local db = DB()
     db.dungeonRun = db.dungeonRun or {}
     local k = CharKey()
     local r = db.dungeonRun[k]
+    if inst and r and r == visit and r.inst == inst then r.last = Now(); return r end
     if inst and (not r or r.inst ~= inst or Now() - (r.last or 0) > RUN_GAP) then
-        -- the run that ended teaches its kill order
-        if r and r.inst and r.order and #r.order >= 2 and D.LearnOn() then Learned(r.inst).order = r.order end
+        EndRun(r)
         r = { inst = inst, last = Now(), killed = {}, order = {} }
         db.dungeonRun[k] = r
     end
     return r
+end
+-- You're in a fresh copy: what died since you came in stays, the rest goes.
+local function FreshCopy(inst, uid)
+    local old = Run(inst)
+    local at, r = old.at or {}, { inst = inst, last = Now(), killed = {}, order = {}, at = {}, uid = uid, entered = old.entered, name = old.name }
+    for _, n in ipairs(old.order or {}) do
+        if old.entered and (at[n] or 0) >= old.entered then r.killed[n] = true; r.order[#r.order + 1] = n; r.at[n] = at[n] end
+    end
+    if #r.order == 0 then EndRun(old) end
+    DB().dungeonRun[CharKey()] = r
+    visit = r
+    D.target, D.cleared = nil, nil
+    if D.Retrack then pcall(D.Retrack) end
+    if D.Refresh then pcall(D.Refresh) end
+end
+-- A mob you see: is it in the copy this run is about?
+local function CheckCopy(unit)
+    local inst = D.Current()
+    if not inst then return end
+    local r = Run(inst)
+    local ok, guid = pcall(UnitGUID, unit)
+    if ok and type(guid) == "string" and not IsSecret(guid) then
+        local kind, map, uid = guid:match("^(%a+)%-%d+%-%d+%-(%d+)%-(%d+)%-")
+        if (kind == "Creature" or kind == "Vehicle") and tonumber(map) == inst then
+            if r.uid and r.uid ~= uid then FreshCopy(inst, uid); return end
+            r.uid = uid
+        end
+    end
+    local okN, name = pcall(UnitName, unit)
+    if not okN or type(name) ~= "string" or IsSecret(name) or not r.killed[name] then return end
+    if not r.entered or ((r.at or {})[name] or 0) >= r.entered then return end     -- died on this visit (some bosses are raised again)
+    local okD, dead = pcall(UnitIsDead, unit)
+    if okD and not IsSecret(dead) and dead == false then FreshCopy(inst, r.uid) end
+end
+D.CheckCopy = CheckCopy
+-- "Wailing Caverns has been reset."
+local function ResetMessage(msg)
+    if type(msg) ~= "string" or IsSecret(msg) or type(INSTANCE_RESET_SUCCESS) ~= "string" then return end
+    local runs = DB().dungeonRun
+    local r = runs and runs[CharKey()]
+    if not r or D.Current() then return end
+    local data = AetherLedger_DungeonBosses and AetherLedger_DungeonBosses[r.inst]
+    for _, name in ipairs({ r.name or false, data and data.name or false }) do
+        if name and msg == string.format(INSTANCE_RESET_SUCCESS, name) then
+            EndRun(r)
+            runs[CharKey()] = nil
+            return
+        end
+    end
 end
 
 -- ------------------------------------------
@@ -182,8 +243,13 @@ local function Kill(name)
     if not (inst and type(name) == "string" and name ~= "") then return end
     local r = Run(inst)
     r.last = Now()
+    if r.killed[name] and r.entered and ((r.at or {})[name] or 0) < r.entered then
+        FreshCopy(inst, r.uid)           -- dead again: it was the last run's kill
+        r = Run(inst)
+    end
     if r.killed[name] then return end
     r.killed[name] = true
+    r.at = r.at or {}; r.at[name] = Now()
     r.order[#r.order + 1] = name
     if D.LearnOn() then
         local L = Learned(inst)
@@ -1159,7 +1225,8 @@ end
 -- ------------------------------------------
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_ENABLED",
-                     "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA", "QUEST_LOG_UPDATE" }) do
+                     "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA", "QUEST_LOG_UPDATE",
+                     "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED", "CHAT_MSG_SYSTEM" }) do
     pcall(events.RegisterEvent, events, e)
 end
 events:SetScript("OnEvent", function(_, event, a1, a2, _, _, a5)
@@ -1171,11 +1238,25 @@ events:SetScript("OnEvent", function(_, event, a1, a2, _, _, a5)
         pcall(Kill, a2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         pcall(TargetCheck)
+    elseif event == "PLAYER_TARGET_CHANGED" then
+        pcall(CheckCopy, "target")
+    elseif event == "UPDATE_MOUSEOVER_UNIT" then
+        pcall(CheckCopy, "mouseover")
+    elseif event == "NAME_PLATE_UNIT_ADDED" then
+        if type(a1) == "string" and not IsSecret(a1) then pcall(CheckCopy, a1) end
+    elseif event == "CHAT_MSG_SYSTEM" then
+        pcall(ResetMessage, a1)
     elseif event == "PLAYER_ENTERING_WORLD" then
         local inst = D.Current()
         lastArea = nil
+        visit = nil
         if inst then
-            Run(inst).last = Now()
+            local r = Run(inst)
+            r.last = Now()
+            if not a2 or not r.entered then r.entered = Now() end      -- (a2: only a /reload)
+            local okI, name = pcall(GetInstanceInfo)
+            if okI and type(name) == "string" and not IsSecret(name) then r.name = name end
+            visit = r
             if D.hidden and D.hidden ~= inst then D.hidden = nil end
             if D.here and D.here.inst ~= inst then D.here = nil; if D.from == "here" then D.from = nil end end
         end

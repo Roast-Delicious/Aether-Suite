@@ -1103,7 +1103,7 @@ function LQ.Tick(bar, now, clock)
         LQ.Blood(L, now, dt)
         return
     elseif L.kind == "mana" then                                   -- mana drifts out of combat, flows in it (user 03:25)
-        local want = LQ.InCombat(L.f.unit) and 1 or 0.12
+        local want = LQ.InCombat(L.f.unit) and 1 or 0.40          -- (0.12 until Dec 23: "seems very slow"; B of mock/mana_speed.py)
         L.speed = (L.speed or want) + (want - (L.speed or want)) * math.min(1, dt * 1.5)
         L.flow = (L.flow or 0) + dt * L.speed
         clock = L.flow
@@ -1509,7 +1509,15 @@ local function Show2D(f, why)
     THR.Crest3D(f, false)
     f.face:Show()
     SetPortraitTexture(f.face, f.unit)
-    f.faceMode, f.modelCheck = "2d", nil
+    f.faceMode, f.modelCheck, f.trying = "2d", nil, nil
+end
+-- The 3D face in place of the flat one.
+function THR.Show3D(f)
+    f.faceMode, f.faceWhy, f.trying, f.noModel = "3d", nil, nil, nil
+    f.model:SetAlpha(1)
+    f.face:Hide(); THR.Crest3D(f, true)
+    PortraitStrata(f)   -- a strata change on the frame would pull them back up
+    f.portraitBack:Show(); f.model:Show()
 end
 
 -- force: reload the model even if it's the same unit (its look changed, or
@@ -1534,6 +1542,15 @@ local function SetFace(f, force, poll)
         if key and key == f.faceKey then return end
         if not key and poll then return end
     end
+    -- No model last time (user Dec 23 07:59, Wailing Caverns: the target of
+    -- target's face was an empty blue disc most of the time: the twice-a-second
+    -- check tried 3D again and again, 0.75 s of nothing each time). The flat
+    -- face stays: the same unit isn't tried again, and a new one is tried
+    -- behind the flat face, which gives way only to a model that loaded.
+    if not force and f.noModel and f.faceMode == "2d" then
+        if key and key == f.faceKey then return end
+        if not key and poll then SetPortraitTexture(f.face, u); return end
+    end
     f.modelLoaded = false
     -- Empty the model first (user, Dec 1 02:56: in dungeons enemy portraits
     -- showed "random humans, dwarves": the game wouldn't give a mob's model
@@ -1548,20 +1565,32 @@ local function SetFace(f, force, poll)
     -- model that never shows up.
     if not portraitTest and not ok then Show2D(f, "SetUnit " .. f.setUnitResult); return end
     FitCamera(m, u)
-    f.faceKey, f.faceMode, f.faceWhy = key, "3d", nil
+    f.faceKey = key
+    if f.noModel and not portraitTest then
+        Show2D(f, f.faceWhy or "no model last time")
+        f.trying = true
+        m:SetAlpha(0); m:Show()
+    else
+        local again = f.noModel
+        THR.Show3D(f)
+        f.noModel = again
+    end
     f.modelCheck = not portraitTest and (GetTime() + 0.75) or nil   -- still no model by then: back to 2D
-    f.face:Hide(); THR.Crest3D(f, true)
-    PortraitStrata(f)   -- a strata change on the frame would pull them back up
-    f.portraitBack:Show(); m:Show()
 end
 
 -- Called from the frames' update tick.
 local function CheckModel(f)
+    if f.trying and f.modelLoaded then f.modelCheck = nil; THR.Show3D(f); return end
     if not f.modelCheck or GetTime() < f.modelCheck then return end
     f.modelCheck = nil
+    if f.trying then
+        local ok, id = pcall(f.model.GetModelFileID, f.model)
+        if ok and not IsSecret(id) and id ~= nil and id ~= 0 then THR.Show3D(f) else f.trying = nil; f.model:Hide(); f.model:SetAlpha(1) end
+        return
+    end
     if f.modelLoaded or not f.model or not f.model.GetModelFileID then return end
     local ok, id = pcall(f.model.GetModelFileID, f.model)
-    if ok and not IsSecret(id) and (id == nil or id == 0) then Show2D(f, "no model file " .. tostring(id) .. " after 0.75 s") end
+    if ok and not IsSecret(id) and (id == nil or id == 0) then f.noModel = true; Show2D(f, "no model file " .. tostring(id) .. " after 0.75 s") end
 end
 
 -- For /af auras: why each portrait is what it is.
@@ -3925,7 +3954,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     if not db or not db.enabled or not frames.player then return end
     if event == "PLAYER_ENTERING_WORLD" then
         HideBlizzard(); Cast.HideBlizzard(); AttachTotems()
-        for _, f in pairs(frames) do UpdateAll(f) end
+        for _, f in pairs(frames) do f.noModel = nil; UpdateAll(f) end     -- a new place may have models
         UpdateBuffs(); UpdateHappiness()
     elseif event == "UNIT_COMBAT" then
         THR.LQ.Hit(frames[arg1], arg2, arg3)                   -- the blood sloshes, the target's too

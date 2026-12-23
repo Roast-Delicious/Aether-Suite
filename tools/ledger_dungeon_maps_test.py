@@ -298,4 +298,38 @@ expect("...a kill brings them back (to the next boss)", E('D_.Track() ~= nil'), 
 # --- forget
 L.execute('INST = { "Wailing Caverns", "party", 1, "Normal", 5, 0, false, 43 }; AetherLedger_Dungeon.Forget()')
 expect("Clear Dungeon Learning forgets the learned data", E('next(AetherLedgerDB.dungeonData)'), None)
+# --- Dec 23 07:59: a reset starts a new run (the last run's bosses stayed checked)
+L.execute(r"""
+NOWR = 1000000; time = function() return NOWR end; issecretvalue = nil; INSTANCE_RESET_SUCCESS = "%s has been reset."
+U = {}; UnitGUID = function(u) return U[u] and U[u].guid end; UnitName = function(u) if U[u] then return U[u].name end return "Roast" end
+UnitIsDead = function(u) return U[u] and U[u].dead or false end; GetRealmName = function() return "Forever" end
+AetherLedgerDB.dungeonRun = {}
+function OUT() INST = { "Westfall", "none", 0, "", 0, 0, false, 0 }; FIRE("PLAYER_ENTERING_WORLD", false, false) end
+function IN() INST = { "Wailing Caverns", "party", 1, "Normal", 5, 0, false, 43 }; FIRE("PLAYER_ENTERING_WORLD", false, false) end
+function SEE(name, copy, dead) U.mouseover = { name = name, guid = copy and ("Creature-0-51-43-" .. copy .. "-3670-0000AB") or nil, dead = dead or false }; FIRE("UPDATE_MOUSEOVER_UNIT") end
+function DONE() local r = AetherLedgerDB.dungeonRun["Roast-Forever"]; return r and table.concat(r.order, ",") or "none" end
+""")
+L.execute('IN(); SEE("Deviate Ravager", 11); FIRE("BOSS_KILL", 1, "Skum"); NOWR = NOWR + 60; FIRE("BOSS_KILL", 2, "Lord Serpentis")')
+expect("two bosses killed", E('DONE()'), "Skum,Lord Serpentis")
+L.execute('NOWR = NOWR + 60; OUT(); NOWR = NOWR + 60; IN(); SEE("Deviate Ravager", 11)')
+expect("out and back in the same copy (a corpse run): still killed", E('DONE()'), "Skum,Lord Serpentis")
+L.execute('NOWR = NOWR + 60; OUT(); NOWR = NOWR + 60; IN(); SEE("Deviate Ravager", 12)')
+expect("another copy (a mob's id says so): a new run", E('DONE()'), "")
+L.execute('FIRE("BOSS_KILL", 1, "Skum"); NOWR = NOWR + 60; OUT(); FIRE("CHAT_MSG_SYSTEM", "The Deadmines has been reset.")')
+expect("another dungeon's reset: kept", E('DONE()'), "Skum")
+L.execute('FIRE("CHAT_MSG_SYSTEM", "Wailing Caverns has been reset.")')
+expect("the game's reset message: gone", E('DONE()'), "none")
+L.execute('IN(); FIRE("BOSS_KILL", 1, "Skum"); FIRE("BOSS_KILL", 2, "Lord Serpentis"); NOWR = NOWR + 60; OUT(); NOWR = NOWR + 60; IN(); NOWR = NOWR + 60; FIRE("BOSS_KILL", 3, "Kresh"); SEE("Lord Serpentis", nil, false)')
+expect("no ids to read: last run's boss alive: a new run, this visit's kill kept", E('DONE()'), "Kresh")
+L.execute('NOWR = NOWR + 60; SEE("Kresh", nil, false)')
+expect("a boss killed on this visit and raised again: no reset", E('DONE()'), "Kresh")
+L.execute('NOWR = NOWR + 60; OUT(); NOWR = NOWR + 60; IN(); NOWR = NOWR + 60; FIRE("BOSS_KILL", 3, "Kresh")')
+expect("the same boss killed again on a later visit: a new run with it", (E('DONE()'), E('AetherLedgerDB.dungeonRun["Roast-Forever"].at.Kresh') == E('NOWR')), ("Kresh", True))
+L.execute('NOWR = NOWR + 45 * 60; FIRE("BOSS_KILL", 4, "Skum")')
+expect("45 minutes between bosses, never left: the same run", E('DONE()'), "Kresh,Skum")
+L.execute('NOWR = NOWR + 60; FIRE("PLAYER_ENTERING_WORLD", false, true); SEE("Kresh", nil, false)')
+expect("a /reload isn't a new visit", E('DONE()'), "Kresh,Skum")
+L.execute('issecretvalue = function(v) return true end; SEE("Kresh", 99, false); FIRE("CHAT_MSG_SYSTEM", "Wailing Caverns has been reset."); issecretvalue = nil')
+expect("hidden values: left alone", E('DONE()'), "Kresh,Skum")
+
 sys.exit(0 if ok else 1)
