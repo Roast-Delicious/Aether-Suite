@@ -346,6 +346,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   else green "?" in progress, else blank (ZoneMark). Hover: a count line,
   then the quests. Legend has a row for each mark. PlaceMarks as before.
   UNVERIFIED in game: the mark's look and place on the shield.
+- READY for the next build, not shipped (Dec 23 06:35 report "end trip doesn't
+  seem to work, it only hides the trip"), branch claude/end-trip (Ledger, one
+  Hub tooltip, Reference; needs version bumps and README): the trip did end,
+  but the tracker's "Directions" came back half a second later, as for a
+  hidden one, and re-planned it. Now an ended trip (End Trip, or its star
+  removed) leaves the tracker; the Hub's Directions and /ledger dir still
+  bring it back (user Dec 18: remember the last ones). travel_replan_test.
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
