@@ -270,6 +270,11 @@ local NAME, REQ, LEVEL, MAP, X, Y, GIVER, SIDE, RACES, CLASSES, TOP, LEN, PRE_AN
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 local KIND, SKILL, SKILL_MIN = 16, 17, 18      -- "c" class quest / "p" profession quest
 local SPECIAL_LOW = 10                         -- class/profession quests up to 10 levels below you still count
+-- Artisan fishing, cooking and first aid come from a quest (level 45, open
+-- from 35). The reminder at 220 named no quest and its button opened the
+-- leveling route; the Hub said "None open" (user Dec 23 05:53).
+local RANK_QUESTS = { [6607] = true, [6610] = true, [6622] = true, [6624] = true }
+local rankSoon = {}                            -- quest -> "opens at Fishing 225 (you're at 221)"
 
 -- Quest givers who walk a route (AetherLedger_Routes, from QuestieDB): their
 -- one spot in DATA is only somewhere on the way, so say they're on the move.
@@ -335,6 +340,7 @@ local function SpecialInfo(id)
     if place and place ~= zone then place = place .. ", " .. zone else place = zone end
     if AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[id] then place = place .. "; done in a dungeon" end
     return { id = id, level = d[LEVEL], name = d[NAME], kind = d[KIND], what = what, giver = GiverText(id), place = place,
+             soon = rankSoon[id],
              dungeon = (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[id]) or nil }
 end
 
@@ -740,6 +746,11 @@ local function Check(level)
     local skills = SkillRanks(profile)
     local wantClass, wantProf = Wants("classQuests"), Wants("profQuests")
     local special = {}
+    local rankUps, nearRank = RankUps(profile), {}      -- skill -> its reminder, for the ranks a quest teaches
+    for _, item in ipairs(rankUps) do
+        if item.next.fromBook and item.prof.max == 225 then nearRank[item.prof.id] = item end
+    end
+    rankSoon = {}
     local zones = {}
     local function Zone(map)
         local z = zones[map]
@@ -756,8 +767,15 @@ local function Check(level)
             -- Class and profession quests: listed on their own, not counted toward zones.
             local wanted = (kind == "c" and wantClass and d[CLASSES] ~= 0)
                 or (kind == "p" and wantProf and skills[d[SKILL]] and skills[d[SKILL]] >= (d[SKILL_MIN] or 0))
-            if wanted and Available(id, d, level, raceID, classID, side, log, SPECIAL_LOW, 5) then
-                special[#special + 1] = id
+            local near = RANK_QUESTS[id] and nearRank[d[SKILL]]
+            if (wanted or near) and Available(id, d, level, raceID, classID, side, log, SPECIAL_LOW, RANK_QUESTS[id] and 10 or 5) then
+                if wantProf or kind == "c" then special[#special + 1] = id end
+                if near then
+                    near.quest = id
+                    if near.prof.rank < d[SKILL_MIN] then
+                        rankSoon[id] = string.format("opens at %s %d (you're at %d)", near.prof.name, d[SKILL_MIN], near.prof.rank)
+                    end
+                end
             end
         elseif not (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[id])     -- Dec 8: no dungeon quests
                 and Available(id, d, level, raceID, classID, side, log) then
@@ -796,7 +814,7 @@ local function Check(level)
     table.sort(special, function(a, b) return DATA[a][LEVEL] < DATA[b][LEVEL] end)
     local current = CurrentZone()
     local report = { level = level, current = current, zones = list, here = zones[current], special = special,
-                     rankUps = RankUps(profile), skinning = SkinningSpots(profile, level) }
+                     rankUps = rankUps, skinning = SkinningSpots(profile, level) }
     local best = list[1]
     local hereScore = report.here and report.here.score or 0
     if best and best.map ~= current and best.score >= MIN_SCORE and best.score >= hereScore * 1.5 + 2 then
@@ -869,6 +887,11 @@ RankUpText = function(item, level)
     local prof, nextRank = item.prof, item.next
     local text = string.format("%s %d/%d: train %s", prof.name, prof.rank, prof.max, nextRank.name)
     if level < nextRank.level then text = text .. " once you're level " .. nextRank.level end
+    local q = item.quest and DATA[item.quest]
+    if q then
+        return text .. string.format(". It comes from a quest: \"%s\", from %s in %s (%.0f, %.0f)%s.", q[NAME], q[GIVER], MapName(q[MAP]), q[X], q[Y],
+            rankSoon[item.quest] and (", which " .. rankSoon[item.quest]) or "")
+    end
     if nextRank.fromBook then
         return text .. ". For " .. prof.name .. ", " .. nextRank.name .. " comes from a book or quest, not a trainer."
     end
@@ -1730,15 +1753,16 @@ local function Suggest(force, level, picked)
     -- Class quests always pop up, dungeon or not (user, Dec 8 18:45: "I
     -- still want a pop up for all class quests"); a dungeon one is marked.
     for _, id in ipairs(report.special or {}) do
-        if not told["q:" .. id] then new[#new + 1] = id end
-        told["q:" .. id] = true
+        local tag = "q:" .. id .. (rankSoon[id] and ":soon" or "")      -- (told again once it opens)
+        if not told[tag] then new[#new + 1] = id end
+        told[tag] = true
     end
     if force then list = report.special or {} else list = new end
     local specialRows, rowsHeader = {}, nil
     for i = 1, math.min(3, #list) do
         local q = SpecialInfo(list[i])
         if q then
-            specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)", q.level, q.name, q.what, q.place),
+            specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)%s", q.level, q.name, q.what, q.place, q.soon and ("; " .. q.soon) or ""),
                 action = function() GoToQuest(q.id) end }
         end
     end

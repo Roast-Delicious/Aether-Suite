@@ -1143,7 +1143,7 @@ BUILDERS.Quests = function(p)
                     if q then
                         row.lv:SetText("[" .. q.level .. "]")
                         row.name:SetText("|cffffffff" .. q.name .. "|r  |cff4da6ff" .. q.what .. "|r")
-                        row.where:SetText(q.giver .. ", " .. q.place)
+                        row.where:SetText(q.giver .. ", " .. q.place .. (q.soon and ("  |cffffb000" .. q.soon .. "|r") or ""))
                     end
                 end
                 local shown = math.min(#list, SPECIAL_ROWS)
