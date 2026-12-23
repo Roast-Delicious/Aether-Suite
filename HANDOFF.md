@@ -329,16 +329,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 23 02:25, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
 
-- RELEASED Dec 23 02:25 (user "go" 02:15): Frames 1.28.1, Hub 1.62.1
+- RELEASED Dec 23 02:25 (user "go" 02:15): Frames 1.28.1, Hub 1.62.1, installed
+  and md5-verified
   (code only: /reload is enough). (02:09 user clip "the target unit frame circle
-  doesn't look right. are there multiple layers overlapping?"): 
+  doesn't look right. are there multiple layers overlapping?"):
   Yes: the
   old thin crestBlue ring was only made invisible (alpha 0) in 1.28.0, and
   UpdateInfo's f.crestBlue:SetVertexColor(r, g, b, 1) for a mob's level
   color put its opacity back to 1, so it drew gold over the water ring on
   the target and target of target (you, pet, party never run that line).
   crestBlue and HitRing are removed; crest80_blue/crest58_blue archived
-  (and to be deleted from the user's disk). Mock:
+  and deleted from the user's disk (user approved). Mock:
   mock/target_old_ring_gone.py. NOT YET SEEN IN GAME. frames_portrait_test was failing on main
   (it expected the pre-1.28.0 look); updated.
 - Same clip, not decided: the target's 3D model is a 56.6 square inside a
@@ -5367,7 +5368,7 @@ changes).
   the objective line (SelectQuestLogEntry + GetQuestLogQuestText, selection
   restored, cached) and skips the giver fallback when it names another zone
   of Kalimdor/EK; Learn also learns finished quests' hand-in spots from
-  GetQuestsOnMap on every zone of the continent. Flight glow: wp_glow + 
+  GetQuestsOnMap on every zone of the continent. Flight glow: wp_glow +
   wp_ring in Aether gold, pulse 0.9 s to 35% (like waypoint stars); chat
   "fly to" name in gold; "your stop glows gold". Tests +3 planner, +1 learn.
   Also from the user: route markers faded by default, solid on hover, with
