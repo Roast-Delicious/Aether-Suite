@@ -327,7 +327,32 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 22 ~09:00, Frames 1.27.2, Hub 1.61.4, Skins 1.29.14, Ledger 1.28.4, Pack 1.12.6)
+## Where things stand (Dec 22 18:20, Frames 1.28.0, Hub 1.62.0, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
+
+- RELEASED Dec 22 18:20 (user "yes" 18:18): Ledger 1.28.6, Skins 1.29.15,
+  installed and md5-verified (code only: /reload is enough); suite 160/160.
+  (1) Ledger "Soloable now" card (user 17:18 screenshot, "Also soloable
+  now: Ragefire Chasm (Hub > Que..." cut off): the card is sized in Show()
+  before Place() gives it a spot, so a width taken from RIGHT anchors
+  wasn't known and the line was measured as one and truncated. name and
+  body now SetWidth(W - 24) + SetWordWrap(true) (+ NonSpaceWrap,
+  MaxLines 0); height uses name and body GetStringHeight. Test in
+  ledger_solo_test. Mock sent: soloable_card_zoom/full_text.
+  (2) Skins, auction house buy view (user 17:34): Blizzard anchors
+  BidFrame.BidButton LEFT to BidAmount RIGHT, x 0 (Shared
+  AuctionHouseSharedTemplates.xml); the money pills spill ~8 px past the
+  boxes and covered the Bid button. W.BidGap (Windows, run on the AH's
+  first skin and again on ItemBuyFrame OnShow, next frame): BidButton
+  pinned to BidFrame LEFT + BidAmount's width (where Blizzard had it),
+  BidAmount hangs off its LEFT by W.BID_GAP (8) + W.BidSpill (measured
+  from the boxes' regions' GetRight, 8 if unmeasurable, max 40). Moved the
+  boxes, not the button: Bid and Buyout are ~17 UI px apart in Forever.
+  NOT YET SEEN IN GAME. Reference updated ("nothing is moved except the
+  auction house's money boxes").
+- Open question to the user (Dec 22 ~17:00 clip): the target's large
+  level-colored gold face background may be loud; options: darker level
+  color, or blue behind the face with the level color only on the hexes.
+  No answer yet.
 
 - Mockups sent Dec 22 ~08:10, awaiting picks: (1) the gray strip above
   the character (user 07:54) = Blizzard's PaperDollFrame
