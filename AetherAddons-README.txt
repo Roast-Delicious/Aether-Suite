@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 23, 2026 (02:25)
+Last updated: December 23, 2026 (02:47)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -34,7 +34,7 @@ every color and mark the addons use.
                                hover it
   AetherLedger       1.28.6    Plans your quest route, tells you where
                                to train and skin, and maps dungeons
-  AetherPack         1.12.6    Your bags in one window, sorted into
+  AetherPack         1.12.7    Your bags in one window, sorted into
                                sections
   AetherChat         1.1.6     Chat with the Aether look, fitted beside
                                your bars

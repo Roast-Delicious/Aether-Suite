@@ -327,19 +327,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 02:25, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.6)
+## Where things stand (Dec 23 02:47, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
-- READY, NOT BUILT (Dec 23 02:38, user's 02:37 clip: "found a problem with
-  a container, quiver, getting equipped"): branch claude/quiver-swap, for
-  Pack 1.12.7 (code only). Right-clicking a Heavy Quiver (14) with full
+- RELEASED Dec 23 02:47 (user "yes" 02:45): Pack 1.12.7 (code only:
+  /reload is enough). User's 02:37 clip: "found a problem with a
+  container, quiver, getting equipped". Right-clicking a Heavy Quiver (14) with full
   bag slots offered the Small Silk Pack (10, smallest) instead of the worn
   12-slot quiver, then failed on room after Replace. Now: SwapTarget sends
   ammo bags to the worn ammo bag (same size allowed; plain bags never get
   its slot); EmptyPlan (shared by offer and swap) combines loose stacks
   first and the offer says how many slots are missing up front; after the
   swap AetherPack_Tidy(target) puts ammo/shards into the new bag. Test:
-  tools/pack_quiver_swap_test.py. Reference text done; version, README
-  stamps and zip at the go.
+  tools/pack_quiver_swap_test.py. NOT YET SEEN IN GAME: the
+  stack combining and the arrows going into the new quiver after the swap.
 - RELEASED Dec 23 02:25 (user "go" 02:15): Frames 1.28.1, Hub 1.62.1, installed
   and md5-verified
   (code only: /reload is enough). (02:09 user clip "the target unit frame circle
@@ -7741,3 +7741,4 @@ changes).
 - Skins 1.29.9, Hub 1.58.9, Frames 1.23.4 (Dec 21 ~10:20, Claude, user "yes"): clock-driven texture scrolling wrapped into 0..1 (rain mist SetTexCoord out of range after ~2 days of PC uptime; clouds, window mist, cast smoke too). 156/156. Installed.
 - Frames 1.23.5 (Dec 21 ~11:35, Claude, user "yes"): crest rim, rings, marks and hit number on a cover frame above the 3D model (the model drew over its own frame's art; 1.23.3's strata move alone didn't trim it). 156/156. Installed.
 - Frames 1.28.1, Hub 1.62.1 (Dec 23 ~02:25, Claude, user "go"): the old thin level-colored ring removed (it showed gold over the water ring on the target and target of target: SetVertexColor's 4th value reset its opacity). 160/160.
+- Pack 1.12.7 (Dec 23 ~02:47, Claude, user "yes"): a new quiver or ammo pouch replaces the worn one; room needed is said up front; loose stacks combine; ammo and shards go into the new bag after the swap. 161/161.
