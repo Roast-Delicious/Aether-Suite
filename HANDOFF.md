@@ -349,6 +349,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   by faction). NOT a go. If built: a new mq_shield texture at 256 px (the
   Hub's Pages use mq_shield too), and nudge the axe about 2 units right of
   a shield (dx 24 -> 26) since the new shield is a little wider.
+  04:04 user: "can we use both G and I, based on character faction?"
+  (yes), "the shields look a lot better than the axes. Let's try a few
+  more axe ideas". 04:05: "Jay is no more. We're alliance only" (their
+  own characters; Aether is still shared, so asked whether Horde players
+  should get I + a skull axe). mock/zone_axes8.py: axes in the shields'
+  style at 28 units (axe(look, horde, color) draws both factions): 1 bold
+  double (my pick), 2 big single blade, 3 crossed pair, 4 just the head.
+  Beside a shield the axe sits about 3 units farther out. Awaiting pick
+  and go.
 - RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
   Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a

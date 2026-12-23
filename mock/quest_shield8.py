@@ -131,8 +131,9 @@ def numbers(im, x, y, k, nums):
     for n, (fx, fy), col in zip(nums, ((.30, .33), (.70, .33), (.50, .72)), COLS):
         if n: d.text((x + (27.9 + fx * 60.83) * k, y + (26.25 + fy * 73) * k), str(n), font=f, fill=col, anchor='mm')
 
-if __name__ == "__main__":
-    shot, clean, spots, s = scene(sys.argv[1]); OUT = sys.argv[2]; Z = 1620 / (540 * s)
+def ground(clean, s):
+    """The map without its shields, and where they go."""
+    Z = 1620 / (540 * s)
     Q = [((455, -3), (0, 0, 7)), ((839, 117), (1, 5, 1)), ((801, 512), (1, 2, 0)), ((477, 870), (0, 1, 0)), ((559, 747), (0, 0, 3)), ((957, 1085), (0, 0, 5)),
          ((204, 1420), (1, 0, 3)), ((452, 1787), (0, 1, 0)), ((965, 1750), (0, 0, 6))]
     k = 30 / 73 * U; w, h = round(SW), round(SH)
@@ -141,6 +142,11 @@ if __name__ == "__main__":
     oa = cv2.dilate((np.asarray(fit(old, w, h))[..., 3] > 8).astype(np.uint8) * 255, np.ones((5, 5), np.uint8)); m = np.zeros((clean.height, clean.width), np.uint8)
     for x, y, _ in Q: x, y = int(round(x)), int(round(y)); m[y:y + h, x:x + w] |= oa
     ground = Image.fromarray(cv2.inpaint(np.asarray(clean.convert('RGB')), m, 5, cv2.INPAINT_TELEA)).convert('RGBA')
+    return ground, Q, k, w, h
+
+if __name__ == "__main__":
+    shot, clean, spots, s = scene(sys.argv[1]); OUT = sys.argv[2]
+    ground, Q, k, w, h = globals()["ground"](clean, s)
     T = {l: shield(l) for l in "GHI"}; axes = {c: A.axe(c, "F") for c in A.FILL}
     def put(l):
         p = ground.copy()
