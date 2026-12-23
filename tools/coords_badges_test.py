@@ -1,5 +1,5 @@
 # Quest shields on the continent map (AetherCoords 1.8.0, Dec 4): one shield
-# per zone at its middle: gold ready, navy in progress, white available
+# per zone at its middle: one mark: gold ? hand in, gold ! pick up, green ? in progress
 # (empty panel = 0, 10+ = 9+); hover lists each quest with its level and
 # Elite / Dungeon tags; click opens the zone's map. Same mock as coords_test.
 import sys
@@ -31,20 +31,21 @@ L.execute('WorldMapFrame:Show(); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 n = L.eval('#Badges()')
 check(n == 1, "continent map: one badge (Thousand Needles; a zone not on this map is skipped): %d" % n)
 if n == 1:
-    pt = L.eval('Badges()[1].point')
+    k = L.eval('Badges()[1].scale'); pt = L.eval('Badges()[1].point'); pt = {4: pt[4] * 0.62, 5: pt[5] * 0.62}      # (offsets in the pin's own scale)
     check(abs(pt[4] - 500) < 0.5 and abs(pt[5] + 350) < 0.5, "at the zone's middle on the continent (500, -350): %s, %s" % (pt[4], pt[5]))
-    got = (L.eval('Badges()[1].ready.text'), L.eval('Badges()[1].open.text'), L.eval('Badges()[1].avail.text'))
-    check(got == ("2", "1", "9+"), "numbers: gold 2 ready, navy 1 in progress, white 9+ (11 available): %s" % (got,))
+    check(L.eval('Badges()[1].mark.text') == "?", "2 ready, 1 in progress, 11 to pick up: the hand-in mark wins")
     L.execute('LINES = {}; local p = Badges()[1]; p.scripts.OnEnter(p)')
     lines = [x for x in L.eval('LINES').values()]
     check(lines[:1] == ["Thousand Needles"] and "  [30] Hand It In" in lines
           and "Ready to turn in:" in lines and "In progress:" in lines and "Available to pick up:" in lines,
           "hover: the zone, then ready, in progress and available: %s" % lines[:6])
     check(any("Also Done" in x and "Elite" in x for x in lines), "hover: Elite tag on an elite quest")
-    check(any(x.startswith("Shield numbers:") for x in lines), "hover says what the numbers are (Dec 8)")
+    check(any("something to hand in" in x for x in lines), "hover says what the marks mean (Dec 8)")
+    check(any("2 to hand in" in x and "1 in progress" in x and "11 to pick up" in x for x in lines), "hover: how many of each")
     check(any("Still Going" in x and "Dungeon: Razorfen Downs" in x for x in lines), "hover: Dungeon tag with the dungeon's name")
-    L.execute('local p = Badges()[1]; p:Set({ map = 100, name = "X", ready = {}, open = { 1 }, avail = {} })')
-    check(L.eval('Badges()[1].ready.text') == "" and L.eval('Badges()[1].avail.text') == "", "zero: that panel stays empty")
+    for r, o, a, want, green in ((1, 4, 9, "?", 0), (0, 4, 9, "!", 0), (0, 0, 3, "!", 0), (0, 4, 0, "?", 1), (0, 0, 0, "", 0)):
+        L.execute('local function q(n) local t = {} for i = 1, n do t[i] = { title = "q" } end return t end; local p = Badges()[1]; p.mark.SetTextColor = function(s, r, g, b) s.col = r < 0.5 and 1 or 0 end; p.mark.col = 0; p:Set({ map = 100, name = "X", ready = q(%d), open = q(%d), avail = q(%d) })' % (r, o, a))
+        check((L.eval('Badges()[1].mark.text'), L.eval('Badges()[1].mark.col')) == (want, green), "%d ready, %d in progress, %d to pick up: %s%s" % (r, o, a, "green " if green else "", want or "blank"))
     L.execute('local p = Badges()[1]; p.scripts.OnClick(p)')
     check(L.eval('SHOWNMAP') == 100, "click: the zone's map opens (SetMapID 100)")
 L.execute('SHOWNMAP = 100; Tick()')

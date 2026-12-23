@@ -797,29 +797,42 @@ end
 -- ==========================================
 -- QUEST COUNTS ON THE CONTINENT MAP (user, Dec 4)
 -- ==========================================
--- One shield per zone at the zone's middle (Dec 4, 12:06: mockup M; navy
--- panels 12:30): gold number top left = ready to turn in, blue top right = in progress, white at
--- the bottom = quests you can pick up there within 2 levels of yours. An
--- empty panel is zero; 10 or more shows 9+. Hover: each quest with its level
--- (difficulty colour) and Elite / Dungeon tags. Click: that zone's map.
+-- One shield per zone at the zone's middle, with one mark, the most useful
+-- (Dec 23 05:36 and 06:10, C of mock/zone_marks12.py; numbers before that):
+-- gold "?" something to hand in, else gold "!" quests to pick up within 2
+-- levels of yours, else green "?" only quests in progress; blank, none.
+-- Hover: the counts, then each quest with its level (difficulty colour) and
+-- Elite / Dungeon tags. Click: that zone's map.
 -- Counted by the journal's zone headers (AetherLedger_API.JournalZones);
 -- dungeons on the zone with their entrance.
 -- Dec 23 (user 04:16, "all in one"): crossed axes behind the shield and a flag
 -- in the zone's level color hanging from it, so a zone has one marker.
 -- 04:53 ("why are we using two icons when we could use one?"): a zone without
--- quests for you gets the same shield, blank and smaller; one you've
--- outleveled gets none then. (Was a small war banner in 1.10.0.)
+-- quests for you gets the same shield, blank; one you've outleveled gets
+-- none then. 05:36 ("I like the size of the smaller shields better"): all small. (Was a small war banner in 1.10.0.)
 local zoneBadges = {}
-local SHIELD_H = 30                     -- shield height on the map
-local BLANK_SIZE = 0.62                 -- of that, in a zone without quests
+local SHIELD_H = 30                     -- shield height, before SHIELD_SIZE
+local SHIELD_SIZE = 0.62                -- their size on the map
+local MARK_GREEN = { 40 / 255, 215 / 255, 85 / 255 }
 local SHIELD_ART = 73                   -- shield height inside the art
 local SHIELD_TEX_W, SHIELD_TEX_H = 117, 128
 local ZM_W, ZM_H = 148, 168             -- zm_shield_*.tga: its art (of 256 px), and the pin's place in it
 local ZM_X, ZM_Y = 74 - 58.3, 72 - 62.75
 local SHIELD_X, SHIELD_Y, SHIELD_W = 27.9, 26.25, 60.83   -- shield face inside the art, px
-local WP_WHITE = { 0.96, 0.97, 0.99 }
 local badgesReadAt = -10      -- reading the journal opens/closes collapsed zones: its own events are ignored for a moment
-local function CountText(n) return n >= 10 and "9+" or tostring(n) end
+-- A zone's mark and its color (nil: blank), and its counts in words.
+local function ZoneMark(ready, open, avail)
+    if ready > 0 then return "?", WP_GOLD end
+    if avail > 0 then return "!", WP_GOLD end
+    if open > 0 then return "?", MARK_GREEN end
+end
+local function CountLine(ready, open, avail)
+    local t = {}
+    if ready > 0 then t[#t + 1] = "|cffffb000" .. ready .. " to hand in|r" end
+    if open > 0 then t[#t + 1] = "|cff28d755" .. open .. " in progress|r" end
+    if avail > 0 then t[#t + 1] = "|cffffb000" .. avail .. " to pick up|r" end
+    return table.concat(t, ", ")
+end
 -- A journal line: a table { level, title, elite, dungeon } (or older plain text).
 local function QuestLineOf(q)
     if type(q) ~= "table" then return tostring(q), 1, 1, 1 end
@@ -844,26 +857,19 @@ local function MakeBadge(canvas)
     art:SetTexCoord(0, ZM_W / 256, 0, ZM_H / 256)
     pin:SetHitRectInsets(0, 0, 0, -22 * k)          -- the flag counts too
     pin.art = art
-    local function Num(fx, fy, col)
-        local fs = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        if AetherSetFont then AetherSetFont(fs, "Bold", 10) end
-        fs:SetShadowOffset(0, 0)                    -- no shadow under the numbers (12:31)
-        fs:SetTextColor(col[1], col[2], col[3])
-        fs:SetPoint("CENTER", pin, "TOPLEFT", (SHIELD_X + fx * SHIELD_W) * k, -(SHIELD_Y + fy * SHIELD_ART) * k)
-        return fs
-    end
-    pin.ready = Num(0.30, 0.33, WP_GOLD)
-    pin.open = Num(0.70, 0.33, { 0.3, 0.65, 1 })   -- Aether blue on the navy panels (12:30)
-    pin.avail = Num(0.50, 0.72, WP_WHITE)
+    local mark = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    if AetherSetFont then AetherSetFont(mark, "Bold", 0.72 * SHIELD_H, true) end
+    mark:SetShadowOffset(0, 0)
+    mark:SetPoint("CENTER", pin, "TOPLEFT", (SHIELD_X + 0.5 * SHIELD_W) * k, -(SHIELD_Y + 0.39 * SHIELD_ART) * k)
+    pin.mark = mark
     function pin:Set(z)
         self.zone = z
         self.range = ZoneRange(z.map)
         self.art:SetTexture(MarkerArt(self.range and self.range.kind or "city"))
-        for _, part in ipairs({ { self.ready, #z.ready }, { self.open, #z.open }, { self.avail, #(z.avail or {}) } }) do
-            local fs, n = part[1], part[2]
-            fs:SetText(n > 0 and CountText(n) or "")
-            fs:SetShown(n > 0)
-        end
+        local text, c = ZoneMark(#z.ready, #z.open, #(z.avail or {}))
+        self.mark:SetText(text or "")
+        if c then self.mark:SetTextColor(c[1], c[2], c[3]) end
+        self.mark:SetShown(text ~= nil)
     end
     pin:RegisterForClicks("LeftButtonUp")
     pin:SetScript("OnClick", function(self)
@@ -886,6 +892,7 @@ local function MakeBadge(canvas)
             GameTooltip:Show()
             return
         end
+        GameTooltip:AddLine(CountLine(#z.ready, #z.open, #(z.avail or {})), 0.96, 0.97, 0.99, true)
         for _, part in ipairs({ { z.ready, "Ready to turn in:" }, { z.open, "In progress:" },
                                 { z.avail or {}, "Available to pick up:" } }) do
             if #part[1] > 0 then
@@ -896,9 +903,9 @@ local function MakeBadge(canvas)
                 end
             end
         end
-        -- Dec 8: what the shield's numbers are
+        -- Dec 8: what the shield's mark means
         if not (AetherHubDB and AetherHubDB.markTips == false) then
-            GameTooltip:AddLine("Shield numbers: |cffffb000gold|r ready to turn in, |cff4da6ffblue|r in progress, white available", 0.85, 0.87, 0.9, true)
+            GameTooltip:AddLine("|cffffb000?|r something to hand in, |cffffb000!|r quests to pick up, |cff28d755?|r only quests in progress", 0.85, 0.87, 0.9, true)
         end
         GameTooltip:AddLine("Click: open this zone's map", 0.59, 0.61, 0.67)
         GameTooltip:Show()
@@ -979,8 +986,8 @@ local function LayoutBadges(canvas, mapID, pinScale, w, h, marks)
                     local pin = zoneBadges[used] or MakeBadge(canvas)
                     zoneBadges[used] = pin
                     pin:Set(z)
-                    pin:SetScale(pinScale)
-                    marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, size = 1 }
+                    pin:SetScale(pinScale * SHIELD_SIZE)
+                    marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, size = SHIELD_SIZE }
                     shielded[z.map] = true
                 end
             end
@@ -997,8 +1004,8 @@ local function LayoutBadges(canvas, mapID, pinScale, w, h, marks)
                 zoneBadges[used] = pin
                 local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zoneID)
                 pin:Set({ map = zoneID, name = info and info.name or "", ready = {}, open = {}, avail = {}, blank = true })
-                pin:SetScale(pinScale * BLANK_SIZE)
-                marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, size = BLANK_SIZE }
+                pin:SetScale(pinScale * SHIELD_SIZE)
+                marks[#marks + 1] = { pin = pin, x = x * w / pinScale, y = y * h / pinScale, size = SHIELD_SIZE, blank = true }
             end
         end
     end
@@ -1007,7 +1014,7 @@ end
 
 -- Shields too close together step apart, whichever way is shorter: sideways
 -- (a city in its zone: Ironforge and Dun Morogh), so neither covers the
--- other's numbers, or up and down (Alterac over Hillsbrad), so a flag clears
+-- other's mark, or up and down (Alterac over Hillsbrad), so a flag clears
 -- the next shield. The upper one is drawn over the lower one's axes. Sizes in
 -- full-size units; y grows downward here.
 local NUDGE_MAX = 16
@@ -1017,7 +1024,7 @@ local function Nudge(m, dx, dy)
     m.y = math.max(m.y0 - NUDGE_MAX, math.min(m.y0 + NUDGE_MAX, m.y + dy))
 end
 local function PlaceMarks(canvas, marks, level)
-    for _, m in ipairs(marks) do m.x0, m.y0, m.level = m.x, m.y, m.size == 1 and level or level - 1 end
+    for _, m in ipairs(marks) do m.x0, m.y0, m.level = m.x, m.y, m.blank and level - 1 or level end
     for _ = 1, 4 do
         for i, a in ipairs(marks) do
             for j = i + 1, #marks do
@@ -1034,7 +1041,7 @@ local function PlaceMarks(canvas, marks, level)
                     else
                         if dx < 0 then sx = -sx end
                         Nudge(up, -sx, 0); Nudge(low, sx, 0)
-                        if low.size <= up.size then low.level = level - 1 end
+                        if low.blank or not up.blank then low.level = level - 1 end
                     end
                 end
             end

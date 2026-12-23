@@ -25,7 +25,7 @@ x, y = L.eval('AetherCoords_ZoneSpot(1441, 50)')
 check(L.eval('C_Map.GetMapInfoAtPosition(50, %r, %r).mapID' % (x, y)) == 1441, "its spot is inside the zone (%.3f, %.3f)" % (x, y))
 L.execute('SHIELD = true; SlashCmdList.AETHERCOORDS("badges on"); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 b = [p for p in L.eval('AetherCoords_ZoneBadges').values() if p.shown]
-check(len(b) == 1 and b[0].point[4] < 400, "the quest shield moves with it")
+check(len(b) == 1 and b[0].point[4] * 0.62 < 400, "the quest shield moves with it")
 n = L.eval('CALLS')
 L.execute('SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 check(L.eval('CALLS') == n, "worked out once, then kept (no new lookups: %d)" % (L.eval('CALLS') - n))

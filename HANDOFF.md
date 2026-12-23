@@ -327,7 +327,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 05:58, Ledger 1.28.8, Hub 1.63.2, Coords 1.11.0, Skins 1.29.16, Pathfinder 1.21.10, Frames 1.28.1, Pack 1.12.7)
+## Where things stand (Dec 23 06:11, Coords 1.12.0, Hub 1.63.3, Ledger 1.28.8, Skins 1.29.16, Pathfinder 1.21.10, Frames 1.28.1, Pack 1.12.7)
 
 - RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
   1.21.10 (code only:
@@ -339,14 +339,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Powderfuse Port's flight masters left out: Wowhead and WoW Handbook list
   none; finalboss.io gives A 76.8 53.0 / H 79.0 52.3; games.gg and
   epiccarry say no usable routes. The other three zones are still empty.
-- Mockup out, awaiting a pick (Dec 23 05:36; user: "I like the size of the
-  smaller shields better ... Blank, small shield for no quests. green question
-  mark for in progress. standard question mark for available quests.
-  Thoughts?"): mock/zone_marks12.py on their windowed-map shot. All shields
-  62%, marks instead of numbers: A as asked (no mark for ready quests), B
-  gold "!" pick up, green "?" in progress, gold "?" hand in, side by side,
-  C (my pick) as B with one mark: hand in, else pick up, else in progress;
-  counts move to the hover.
+- RELEASED Dec 23 06:11 (user 06:10 "shield fix with your suggested ! ... go
+  ahead"): Coords 1.12.0, Hub 1.63.3, installed, code only (/reload is
+  enough). C of mock/zone_marks12.py: every shield 62% (SHIELD_SIZE), one
+  mark instead of three numbers: gold "?" hand in, else gold "!" pick up,
+  else green "?" in progress, else blank (ZoneMark). Hover: a count line,
+  then the quests. Legend has a row for each mark. PlaceMarks as before.
+  UNVERIFIED in game: the mark's look and place on the shield.
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
@@ -7854,3 +7853,4 @@ changes).
 - Pathfinder 1.21.10 (Dec 23 ~04:36, Claude, user "go"): Riverglades' flight masters, inns, stable master, and enchanting trainer built in (QuestieDB has nobody there). 162/162.
 - Coords 1.11.0, Hub 1.63.1, Ledger 1.28.7, Skins 1.29.16 (Dec 23 ~04:56, Claude, user "go ahead with 2"): one shield for every zone, small and blank without quests (hover says when they open); close shields step apart either way; no round map icon over "World" in full screen. 163/163.
 - Ledger 1.28.8, Hub 1.63.2 (Dec 23 ~05:58, Claude, user "Let's go with the fix"): the Fishing/Cooking/First Aid rank reminder names the artisan quest with a Go button, 5 points early; the Hub lists it, also at 35-39. 164/164.
+- Coords 1.12.0, Hub 1.63.3 (Dec 23 ~06:11, Claude, user "go ahead", C): small zone shields with one mark (gold ? hand in, gold ! pick up, green ? in progress) instead of numbers; counts in the hover. 164/164.

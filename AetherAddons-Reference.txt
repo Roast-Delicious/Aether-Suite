@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (05:56)
+Last updated: December 23, 2026 (06:11)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -369,13 +369,13 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     details.
   - Zone markers on the continent map: one marker per zone. The art goes
     with your character: blue and gold, or iron and skulls for the Horde.
-  - Quest shields: each zone with quests for you shows a shield with
-    crossed axes behind it, at its middle:
-      gold number (top left)   quests ready to turn in
-      blue number (top right)  quests still in progress
-      white number (bottom)    quests you can pick up there, within
-                               2 levels of yours
-    An empty panel means none; 10 or more shows 9+. Quests count under
+  - Quest shields: each zone has a shield with crossed axes behind it,
+    at its middle. Its mark is the most useful thing there:
+      gold ?    something to hand in
+      gold !    quests you can pick up, within 2 levels of yours
+      green ?   only quests still in progress
+      blank     no quests for you
+    Point at it for how many there are of each. Quests count under
     their journal zone; dungeon quests count on the zone with the
     dungeon's entrance. Point at a shield for the zone's levels, and each
     quest with its level (in difficulty color) and Elite or Dungeon tags;
@@ -385,8 +385,8 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     "Quest shields on the continent map" (Map & Waypoints) or /mc badges
     off.
   - Zone levels: the flag hanging from a zone's shield shows its levels
-    against yours. A zone without quests for you gets the same shield,
-    small and blank; point at it to see at what level quests open there:
+    against yours. Point at a blank shield to see at what level quests
+    open there:
       gray    you're above its levels (shown only while it has quests)
       green   your level is in its range
       gold    it starts 1 to 4 levels above you

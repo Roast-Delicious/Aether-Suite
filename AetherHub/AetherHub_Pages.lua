@@ -769,11 +769,11 @@ BUILDERS.Map = function(p)
         AddCheck(p, "Quest shields on the continent map",
             function() return db().badges ~= false end,
             function(v) Run("AETHERCOORDS", "badges " .. (v and "on" or "off")) end,
-            nil, nil, nil, "A shield on each zone: gold = ready to turn in, blue = in progress, white = quests you can pick up there (within 2 levels). Hover for each quest's level and Elite or Dungeon tags; click for the zone's map.")
+            nil, nil, nil, "A mark on each zone's shield, the most useful one: gold ? = something to hand in, gold ! = quests to pick up (within 2 levels of yours), green ? = only quests in progress. Hover for how many and each quest; click for the zone's map.")
         AddCheck(p, "Zone levels on the continent map",
             function() return db().zoneLevels ~= false end,
             function(v) Run("AETHERCOORDS", "levels " .. (v and "on" or "off")) end,
-            nil, nil, nil, "A flag on each zone, colored for your level: gray = below you, green = your level, gold = 1 to 4 levels up, red = 5 or more up. It hangs from the zone's shield; a zone without quests for you gets a small blank one. Hover for the zone's levels.")
+            nil, nil, nil, "A flag on each zone, colored for your level: gray = below you, green = your level, gold = 1 to 4 levels up, red = 5 or more up. It hangs from the zone's shield; a blank shield has no quests for you. Hover for the zone's levels.")
         AddMore(p, "coords", 1, function()
             AddChoice(p, "Decimal places",
                 { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },
@@ -1624,10 +1624,18 @@ BUILDERS.Legend = function(p)
             t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
         end, a[2])
     end
-    LegendRow(p, function(f, T)
-        local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_shield_" .. side .. "_city")
-        t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
-    end, "Quest shield on a zone: |cffffb000gold|r number, ready to turn in; |cff4da6ffblue|r, in progress; white, quests you can pick up there. Its flag is the zone's level color; a city's is plain. Small and blank: no quests for you there.")
+    for _, a in ipairs({ { "?", 1, 0.69, 0, "|cffffb000Gold ?:|r something to hand in there. It comes first; hover for everything else. (A city's flag is plain.)" },
+                         { "!", 1, 0.69, 0, "|cffffb000Gold !:|r quests to pick up there, within 2 levels of yours." },
+                         { "?", 40 / 255, 215 / 255, 85 / 255, "|cff28d755Green ?:|r only quests in progress there." },
+                         { "", 1, 1, 1, "Blank shield: no quests for you there. Hover it to see when they open." } }) do
+        LegendRow(p, function(f, T)
+            local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_shield_" .. side .. "_city")
+            t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
+            local m = f.top:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
+            local file = m:GetFont(); if file then pcall(m.SetFont, m, file, 12, "OUTLINE") end
+            m:SetPoint("CENTER", f, "CENTER", 0, 4.5); m:SetTextColor(a[2], a[3], a[4]); m:SetText(a[1])
+        end, a[5])
+    end
 
     AddBand(p, "Quest tracker (AetherLedger)")
     LegendRow(p, function(f, T) TrackerIcon(f, T, "trk_dots") end, "Dots: in progress. Click for directions to the quest's area.")
