@@ -75,11 +75,11 @@ def iron(c, k=1.0):
     c.move_to(X(-24), Y(-36)); c.curve_to(X(-10), Y(-31), X(10), Y(-31), X(24), Y(-36)); c.curve_to(X(32), Y(-22), X(34), Y(-4), X(28), Y(14)); c.curve_to(X(22), Y(28), X(12), Y(36), X(0), Y(42))
     c.curve_to(X(-12), Y(36), X(-22), Y(28), X(-28), Y(14)); c.curve_to(X(-34), Y(-4), X(-32), Y(-22), X(-24), Y(-36)); c.close_path()
 
-def shield(look):
+def shield(look, bare=False):            # bare: no swords or pennant (zone_banner9.py)
     s, c = new(); up = look == "H"
-    for sd in (1, -1): sword(c, sd, up, look)
+    for sd in (() if bare else (1, -1)): sword(c, sd, up, look)
     horde = look == "I"
-    if not up:                                  # a pennant (hide, for the Horde) under the point
+    if not up and not bare:                                  # a pennant (hide, for the Horde) under the point
         cl = NAVY if not horde else (.42, .07, .06); tr = AG if not horde else (.24, .15, .09)
         poly(c, [(-13, 20), (13, 20), (11, 47), (6, 50), (0, 61), (-6, 50), (-11, 47)]); c.set_source_rgb(*INK); c.set_line_width(5); c.stroke_preserve(); c.set_source_rgb(*tr); c.set_line_width(3); c.stroke_preserve(); c.set_source(lin(0, 82, 0, 124, ((0, mul(cl, .5)), (1, mix(cl, (1, 1, 1), .1))))); c.fill()
     shp = iron if horde else heater

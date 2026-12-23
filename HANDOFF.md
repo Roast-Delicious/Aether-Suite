@@ -358,6 +358,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   double (my pick), 2 big single blade, 3 crossed pair, 4 just the head.
   Beside a shield the axe sits about 3 units farther out. Awaiting pick
   and go.
+  04:12 user sent four more references (crossed axes; shields with axes)
+  and: "we can use the horde ones with the flag, with the flag indicating
+  the zone color, or something like it". mock/zone_banner9.py (both
+  factions): 5 war banner beside the shield; 6 ALL IN ONE (my pick): the
+  crossed axes behind the quest shield and the level-colored flag hanging
+  from it, one marker per zone; zones without quests get the small war
+  banner; cities (no level range) a plain navy flag. If 6 is built: the
+  shield's pin also carries the level tooltip lines, and the pin must
+  work with quest shields or zone levels turned off alone.
 - RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
   Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a
