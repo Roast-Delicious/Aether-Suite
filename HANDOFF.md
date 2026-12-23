@@ -353,6 +353,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hidden one, and re-planned it. Now an ended trip (End Trip, or its star
   removed) leaves the tracker; the Hub's Directions and /ledger dir still
   bring it back (user Dec 18: remember the last ones). travel_replan_test.
+- WATCH (Dec 23 07:09, clip 07:06): on Roast the whole suite was off:
+  AetherHub unticked in the AddOn List (that character only), the other 12
+  "Dependency disabled". The user ticked it, Reload UI, all back. Our code
+  has no DisableAddOn/EnableAddOn. Likely cause (NOT proven): the game's
+  ADDON_ACTION_FORBIDDEN popup ("AetherHub has been blocked ... Disable /
+  Ignore"); its Disable runs C_AddOns.DisableAddOn(data) + ReloadUI()
+  (Forever's GameDialogDefs.lua:718), current character only. The Hub was
+  named in one on Dec 21 (RunMacroText, its Reload button; see that WATCH).
+  Asked for Help & Debug > Show Error Report. Offered, not approved: a chat
+  line when that popup names an Aether addon ("press Ignore, not Disable").
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
