@@ -329,7 +329,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 23 04:36, Pathfinder 1.21.10, Coords 1.10.0, Hub 1.63.0, Frames 1.28.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
-- RELEASED Dec 23 04:36 (user "go" 04:35): Pathfinder 1.21.10 (code only:
+- RELEASED Dec 23 04:36 (user "go" 04:35), installed and md5-verified: Pathfinder
+  1.21.10 (code only:
   /reload is enough). User 04:30: "No NPCs show up on map" with the
   Riverglades map. QuestieDB's Forever file (still 8f7fcc9, Sep 21) maps the new
   zones but has 0 spawns in them: Riverglades, Zephras Isle, Shen'dralas,
