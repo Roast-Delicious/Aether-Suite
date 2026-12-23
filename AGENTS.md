@@ -76,6 +76,9 @@ was done well too.
 
 ## Lessons learned (checklist before you call anything done)
 
+- Release with `sh tools/run_suite.sh || exit 1` before the commit: it
+  exits 1 on a failure. (Dec 23: a loop that only printed "FAIL" let a
+  release go to GitHub with a test failing.)
 - Run the whole suite, not a subset. (Dec 11: Ledger 1.24.4 was checked
   with the tracker and AetherSkins tests only; ledger_sticky_test broke.)
 - One commit per version. (Dec 11: Ledger 1.24.0 to 1.24.4 landed as one
