@@ -329,6 +329,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 23 02:47, Frames 1.28.1, Hub 1.62.1, Skins 1.29.15, Ledger 1.28.6, Pack 1.12.7)
 
+- Mockups out, awaiting a pick (user Dec 23 03:49: "it's difficult to tell
+  the axes apart when they're not red"): mock/zone_axes6.py on the 03:49
+  shot. The runed iron axes carry the level color only in a glow and thin
+  runes; gold and green vanish on the gold and green map. A = color in the
+  blades with a dark rim; B = A with outgrown (gray) zones at 29/37 size
+  and 60% (my pick); C = the level range instead of the axe. New art, so a
+  full restart when it ships (gen_zone_axes.py would use painted()).
 - RELEASED Dec 23 02:47 (user "yes" 02:45), installed and md5-verified:
   Pack 1.12.7 (code only:
   /reload is enough). User's 02:37 clip: "found a problem with a
