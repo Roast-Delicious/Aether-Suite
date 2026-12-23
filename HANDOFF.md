@@ -340,8 +340,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   none; finalboss.io gives A 76.8 53.0 / H 79.0 52.3; games.gg and
   epiccarry say no usable routes. The other three zones are still empty.
 - RELEASED Dec 23 04:56 (user "go ahead with 2" 04:53): Coords 1.11.0, Hub
-  1.63.1, Ledger 1.28.7, Skins 1.29.16. Code only (existing art): /reload is
-  enough. "Why are we using two icons when we could use one?": every zone gets
+  1.63.1, Ledger 1.28.7, Skins 1.29.16, installed and md5-verified, old banners deleted
+  from the disk. Code only (existing art): /reload is enough. "Why are we using two icons when we could use one?": every zone gets
   the shield (2 of mock/zone_one_icon11.py). Quests: full size, numbers. None:
   BLANK_SIZE 62%, blank; an outgrown (gray) zone without quests gets nothing.
   Hovering a blank one says when quests open (AetherLedger_API.ComingQuests,
