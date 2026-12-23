@@ -608,6 +608,55 @@ function W.IsWindow(f)
     return (bf and T(bf, "NineSlice") and T(bf, "TitleContainer")) and true or false
 end
 
+-- The money boxes end BID_GAP px before the Bid button. Their pill art
+-- spills past the boxes' own edge (by ~8 px in the user's shot), so the
+-- spill is measured from the art and the boxes move left by it; the Bid
+-- button stays where Blizzard put it, clear of the Buyout button.
+W.BID_GAP = 8
+local function RightOf(o)
+    local ok, r = pcall(o.GetRight, o)
+    if ok and type(r) == "number" and not (issecretvalue and issecretvalue(r)) then return r end
+end
+function W.BidSpill(amt)
+    local edge, own = nil, RightOf(amt)
+    if not own then return 8 end
+    local function Look(o)
+        local r = RightOf(o)
+        if r and (not edge or r > edge) then edge = r end
+        if o.GetRegions then for _, g in ipairs({ o:GetRegions() }) do local rr = RightOf(g); if rr and (not edge or rr > edge) then edge = rr end end end
+    end
+    for _, k in ipairs({ "GoldBox", "SilverBox", "CopperBox" }) do local b = T(amt, k); if b then Look(b) end end
+    if not edge then return 8 end
+    return math.max(0, math.min(40, edge - own))
+end
+function W.BidGap(ah)
+    local buy = T(ah, "ItemBuyFrame")
+    local bf = buy and T(buy, "BidFrame")
+    local btn, amt = bf and T(bf, "BidButton"), bf and T(bf, "BidAmount")
+    if not (btn and amt) then return false end
+    local function Lay()
+        -- exactly where Blizzard had it (just after the boxes' own width),
+        -- now pinned to the bid frame so the boxes can hang off it
+        local okw, w = pcall(amt.GetWidth, amt)
+        btn:ClearAllPoints()
+        if okw and type(w) == "number" and w > 0 and not (issecretvalue and issecretvalue(w)) then
+            btn:SetPoint("LEFT", bf, "LEFT", w, 0)
+        else
+            btn:SetPoint("RIGHT", bf, "RIGHT", 0, 0)
+        end
+        amt:ClearAllPoints(); amt:SetPoint("RIGHT", btn, "LEFT", -(W.BID_GAP + W.BidSpill(amt)), 0)
+    end
+    Lay()
+    -- measured again once the frame is on screen and its art has a place
+    if not W.bidHooked and buy.HookScript then
+        W.bidHooked = true
+        buy:HookScript("OnShow", function()
+            if C_Timer and C_Timer.After then C_Timer.After(0, function() Caught("bid gap", Lay) end) else Caught("bid gap", Lay) end
+        end)
+    end
+    return true
+end
+
 function W.Skin(f)
     if not Enabled() or not W.IsWindow(f) then return false end
     -- Only a protected window has to wait for combat to end. The loot
@@ -625,6 +674,10 @@ function W.Skin(f)
         Fade(T(f, "Background")); Fade(T(chrome, "Underlay"))
         local nm = f.GetName and f:GetName()
         if nm and _G[nm .. "Bg"] then Fade(_G[nm .. "Bg"]) end
+        -- Auction House: the Bid button sits flush against the money boxes,
+        -- whose rounded pills then ran over its left end (user, Dec 22
+        -- 17:34). It now starts a clear gap after the copper pill.
+        if f == _G.AuctionHouseFrame then Caught("bid gap", W.BidGap, f) end
         -- Game Menu: Blizzard's diamond-metal border and header go; our own
         -- title in the strip shows the same words (user, Nov 25 13:04)
         if f == _G.GameMenuFrame then
