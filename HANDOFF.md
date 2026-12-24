@@ -338,6 +338,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   frames_pet_camera_test.py; 167/167. Version bump and docs at release.
   UNVERIFIED in game: that UnitIsUnit or the GUIDs are readable in combat
   (if both are hidden, it looks as it does today).
+- Mockup out, awaiting a pick (Dec 24 06:25): a dead pet's portrait
+  (mock/dead_pet.py on the user's clips). Today it keeps flapping. The user
+  would love Johnson lying down. Tested live by the user: animation 1
+  (Death; no 6) drops straight down and holds at the end; at zoom 3, shift
+  -20 30 shows all of him, a bit low, so about -20 38 (the command's limit is
+  30; a fixed dead shift isn't bound by it). A lying, in color; B lying, gray
+  (my pick for Johnson); C holds still, gray (my pick for every other pet).
+  Dead only, never written to portraitTune/portraitPose. To check in game:
+  Model:SetDesaturation and PlayerModel:FreezeAnimation in Forever.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
