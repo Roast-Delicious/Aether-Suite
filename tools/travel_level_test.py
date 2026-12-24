@@ -130,7 +130,7 @@ E('GO(35)'); expect("no safe way: no tabs, the step warns", (E('TABS()'), "(mobs
 L.execute('AetherLedger_Exits[4] = { 104, 99, 50, 103, 1, 50 }; AetherLedger_Exits[3] = { 101, 2, 99, 104, 2, 1 }; AetherLedger_Travel_ForgetCrossings(); GroundSpeedWas = 1')
 # speed (user, Dec 24 09:11: a 0.3 s freeze every 10 s on a trip): once
 # planned, a check from a few steps on measures only the runs from where you are
-L.execute('FMS = {}; for i = 1, 20 do FMS[i] = { name="F"..i, map=100 + i % 4 + 1, x=0.05 * (i % 19), y=0.04 * i } end; PLAYER = { map = 101, x = 0.5, y = 0.5 }')
+L.execute('FMS = {}; for i = 1, 20 do FMS[i] = { name="F"..i, map=({ 101, 102, 104 })[i % 3 + 1], x=0.05 * (i % 19), y=0.04 * i } end; PLAYER = { map = 101, x = 0.5, y = 0.5 }')
 E('GO(35)'); n = E('AetherLedger_Travel_RunsMeasured()'); L.execute('PLAYER.x = 0.51; AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 })')
 expect("a check a few steps on: at most 2 new runs (of %d)" % n, E('AetherLedger_Travel_RunsMeasured()') - n <= 2 and n > 5, True)
 L.execute('AetherLedger_Travel_ForgetCrossings(); LVL = 60; AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 })'); expect("new crossings: everything's measured again", E('AetherLedger_Travel_RunsMeasured()') > 2, True)
