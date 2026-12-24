@@ -353,6 +353,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Lakeshire, about a 9 min run. Then add it to Exits for everyone.
 - His "sent me to a totally different location" (08:47) is probably 1.28.10's
   "Walk to ... Eastern Kingdoms (57, 74)", fixed in 1.28.11.
+- CONFIRMED in game (08:52 screenshot): storm clouds in the party frames (a
+  Warrior, 3D, tan clouds, 0 rage) and Rogue yellow on a target. Still
+  unseen: a flat portrait (someone in the party but far away).
 - User on 1.29.0's gates in game (08:20-08:22): "otherwise, great!", and the
   eyes "do blink!" (he'd missed it at first: 0.1 s, every 4.2 s). Left as is.
   A slower blink was tried and dropped, not shipped. Size not commented on.
