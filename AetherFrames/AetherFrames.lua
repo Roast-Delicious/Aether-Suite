@@ -252,10 +252,24 @@ end
 -- same size everywhere (user, Dec 6: the target's was bigger and cut off at
 -- the bottom), pulled back a little and raised so the shoulders sit inside
 -- the ring. Mobs and NPCs keep their own framing.
+-- Your pet gets its own frame's camera and pose everywhere too (user's clip,
+-- Dec 24 03:09: the target of target showed Johnson at the tot zoom, 1.3,
+-- without his Walk pose, and he flew out of the circle).
 local PLAYER_PULLBACK, PLAYER_RAISE = 1.12, 2
+function THR.IsMyPet(unit)
+    if unit == "pet" then return true end
+    if unit == "player" then return false end
+    local ok, same = pcall(UnitIsUnit, unit, "pet")
+    if ok and not IsSecret(same) then return same and true or false end
+    local okA, a = pcall(UnitGUID, unit)            -- hidden: compare the ids
+    local okB, b = pcall(UnitGUID, "pet")
+    if not (okA and okB) or IsSecret(a) or IsSecret(b) then return false end
+    return a ~= nil and a == b
+end
 local function CameraGroup(unit)
     if unit == "player" then return "player" end
-    if unit ~= "pet" and UnitIsPlayer and UnitExists and UnitExists(unit) then
+    if THR.IsMyPet(unit) then return "pet" end
+    if UnitIsPlayer and UnitExists and UnitExists(unit) then
         local ok, isPlayer = pcall(UnitIsPlayer, unit)
         if ok and isPlayer == true then return "player" end
     end
@@ -278,7 +292,7 @@ function Pose.Of(unit)
     local t = AetherFramesDB and AetherFramesDB.portraitPose
     if not t then return nil end
     local g = TuneGroup(unit)
-    if g ~= "pet" then return t[g] end
+    if g ~= "pet" and not THR.IsMyPet(unit) then return t[g] end
     local name = Pose.PetName()
     if not name then return nil end
     t.pets = t.pets or {}

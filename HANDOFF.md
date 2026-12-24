@@ -327,7 +327,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 18:25, Frames 1.29.0, Hub 1.63.7, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 05:45, Frames 1.29.0, Hub 1.63.7, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+
+- READY, NO GO YET (Dec 24 05:45), branch claude/tot-pet-camera: AetherFrames
+  only, code only (/reload). User's clip, Dec 24 03:09: Johnson flew out of
+  the target of target's circle. His pet frame has zoom 3 and the Walk pose
+  (portraitTune.pet, portraitPose.pets); the target of target used the tot
+  zoom (1.3) and no pose. THR.IsMyPet: your pet now gets the pet frame's
+  camera and pose in the target and target of target too. Test:
+  frames_pet_camera_test.py; 167/167. Version bump and docs at release.
+  UNVERIFIED in game: that UnitIsUnit or the GUIDs are readable in combat
+  (if both are hidden, it looks as it does today).
+- CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
+  the elite skull on a level 38 elite, with the threat hex clear of it
+  (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
 
 - RELEASED Dec 23 18:25 (user 18:15 "go for it"): Pathfinder 1.21.13, Hub
   1.63.7. (1) Hunter Trainer unticked itself at every reload: `db.mine`
