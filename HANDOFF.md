@@ -338,6 +338,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the trip. No go. 07:42 "I like the gateway, but let's make it a bit more
   'gatey'": mock/route_gates.py: C1 stone arch with a raised portcullis (my
   pick), C2 gatehouse, C3 open iron gates. NEW ART (full restart).
+  07:54 "I like C1 but can we make the blue entry way look a bit more
+  mysterious?": mock/route_gates_spooky.py, moving, portcullis higher: S1
+  swirling portal (could read as a real portal), S2 fog and a far light, S3
+  the same with ember eyes. My pick: S2, and S3's eyes only for zones above
+  your level. Awaiting a pick; no go.
 - CONFIRMED in game (07:39 clip): Ledger 1.28.12's Walk and fly first, with
   the flight master's star. Its hidden-window fix isn't seen yet.
 - RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
