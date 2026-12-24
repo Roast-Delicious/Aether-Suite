@@ -86,17 +86,17 @@ t = E('GO(60, 103, 0.02, 0.02)'); expect("level 60: land at Bob, the shortest ru
 t = E('GO(35, 103, 0.02, 0.02)'); expect("level 35: land at Dee, not past B's mobs", "(Dee)" in t, True)
 # times shown stay real: no half hour of risk in them
 L.execute('FMS = {}; table.remove(AetherLedger_Exits, 4); AetherLedger_Travel_ForgetCrossings(); PLAYER = { map = 101, x = 0.9, y = 0.9 }; LVL = 35')
-a = E('(AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 }))'); L.execute('LVL = 39'); b = E('(AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 }))'); L.execute('LEVELS[102] = nil'); c = E('(AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 }))')
+a = E('(AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 }))'); L.execute('LVL = 39'); b = E('(AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 }))'); L.execute('LEVELS[102] = nil; AetherLedger_Travel_ForgetCrossings()'); c = E('(AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 }))')
 expect("the trip's time is the walk's, risky or not", (round(a), round(b)), (round(c), round(c)))
 # no levels to go by: as before
-L.execute('LEVELS[102] = { 50, 60 }; AetherLedger_Exits[4] = { 104, 99, 50, 103, 1, 50 }; AetherLedger_Travel_ForgetCrossings(); AetherCoords_API.ZoneLevels = nil')
+L.execute('LEVELS[102] = { 50, 60 }; AetherLedger_Exits[4] = { 104, 99, 50, 103, 1, 50 }; AetherLedger_Travel_ForgetCrossings(); AetherCoords_API.ZoneLevels = nil; AetherLedger_Travel_ForgetCrossings()')
 expect("without Coords' levels: the short way", "to Zone B" in E('GO(35)'), True)
 L.execute('AetherCoords_API.ZoneLevels = function(m) local r = LEVELS[m]; if r then return r[1], r[2] end end; UnitLevel = function() return nil end')
 expect("level unreadable: the short way, no error", "to Zone B" in E('(function() AetherLedger_Travel.Stop(); AetherLedger_Travel.Start({ name = "Gus", map = 103, x = 0.1, y = 0.1 }); return TEXTS() end)()'), True)
 
 # ---- the choice (08:50 "ledger should give the user a choice", A 08:53) ----
 L.execute(r"""
-AetherLedger_Travel.Stop(); UnitLevel = function() return LVL end
+AetherLedger_Travel.Stop(); UnitLevel = function() return LVL end; AetherLedger_Travel_ForgetCrossings()      -- (the levels came back)
 TIP = {}; GameTooltip = setmetatable({ AddLine = function(_, t) TIP[#TIP+1] = t end, SetOwner = function() TIP = {} end }, { __index = function() return function() end end })
 function TABS() local o = {} for _, n in ipairs({ "Walk", "Risk", "Hearth" }) do local b = AetherLedgerTravel["tab" .. n]
   if b and b.shown then o[#o+1] = b.name.text .. " / " .. b.time.text .. (b.note.text ~= "" and " / " .. b.note.text or "") .. (b.line.on and " *" or "") end end return table.concat(o, " | ") end
@@ -128,6 +128,13 @@ L.execute('table.remove(AetherLedger_Exits, 4); AetherLedger_Travel_ForgetCrossi
 E('GO(35)'); expect("no safe way: no tabs, the step warns", (E('TABS()'), "(mobs 50-60)" in E('TEXTS()')), ("", True))
 # however long the way round is, it's there
 L.execute('AetherLedger_Exits[4] = { 104, 99, 50, 103, 1, 50 }; AetherLedger_Exits[3] = { 101, 2, 99, 104, 2, 1 }; AetherLedger_Travel_ForgetCrossings(); GroundSpeedWas = 1')
+# speed (user, Dec 24 09:11: a 0.3 s freeze every 10 s on a trip): once
+# planned, a check from a few steps on measures only the runs from where you are
+L.execute('FMS = {}; for i = 1, 20 do FMS[i] = { name="F"..i, map=100 + i % 4 + 1, x=0.05 * (i % 19), y=0.04 * i } end; PLAYER = { map = 101, x = 0.5, y = 0.5 }')
+E('GO(35)'); n = E('AetherLedger_Travel_RunsMeasured()'); L.execute('PLAYER.x = 0.51; AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 })')
+expect("a check a few steps on: at most 2 new runs (of %d)" % n, E('AetherLedger_Travel_RunsMeasured()') - n <= 2 and n > 5, True)
+L.execute('AetherLedger_Travel_ForgetCrossings(); LVL = 60; AetherLedger_Travel.Trip(nil, { map = 103, x = 0.1, y = 0.1 })'); expect("new crossings: everything's measured again", E('AetherLedger_Travel_RunsMeasured()') > 2, True)
+L.execute('PLAYER = { map = 101, x = 0.9, y = 0.9 }; FMS = {}'); expect("your level goes up mid-session: nothing old is used", ("Zone D" in E('GO(45)'), "to Zone B" in E('GO(46)')), (True, True))
 # landing in a zone above your level counts too: Bob in B (next to C) or Dee in D
 L.execute('FMS = { { name="Ann", map=101, x=0.1, y=0.1 }, { name="Bob", map=102, x=0.05, y=0.97 }, { name="Dee", map=104, x=0.9, y=0.5 } }; PLAYER = { map = 101, x = 0.1, y = 0.12 }')
 t = E('GO(35, 103, 0.05, 0.05)'); expect("landing inside B is a risk: Dee first", "(Dee)" in t, True)

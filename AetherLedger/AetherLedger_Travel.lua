@@ -327,6 +327,7 @@ end
 -- can be crossed anywhere: that step aims at the next exit (or the end).
 -- The waypoint follows the step you're on (SyncStepWaypoint).
 local zoneSet, crossings
+local byZone, runs, runsN = {}, {}, 0      -- the crossings out of each zone; runs already measured (RunYards)
 local LEARNED_REPLACES = 250      -- yards: a recorded crossing this close to a built-in one replaces it
 local function Learned()
     local db = AetherLedgerDB
@@ -339,6 +340,7 @@ end
 local function Crossings()
     if crossings then return crossings end
     crossings, zoneSet = {}, {}
+    byZone, runs, runsN = {}, {}, 0
     local function Add(id, za, ax, ay, zb, bx, by, learned, mobs)
         za, zb = ZoneID(za), ZoneID(zb)
         if not (za and zb) then return end
@@ -410,6 +412,10 @@ local function Crossings()
                 end
             end
         end
+    end
+    for _, c in ipairs(crossings) do
+        byZone[c.za] = byZone[c.za] or {}
+        table.insert(byZone[c.za], c)
     end
     return crossings
 end
@@ -576,7 +582,7 @@ end
 -- nil when it's one zone, or no chain of crossings joins them.
 local function ExitPath(fromW, fromZone, toW, toZone)
     if not (fromW and toW and fromZone and toZone) or fromZone == toZone or fromW.inst ~= toW.inst then return nil end
-    local list = Crossings()
+    Crossings()
     local lvl = MyLevel()
     local red = {}
     local function Red(zone)
@@ -602,8 +608,8 @@ local function ExitPath(fromW, fromZone, toW, toZone)
         if node.z == toZone then
             Offer("goal", { goal = true, cost = node.cost + Dist(node.w, toW), pen = node.pen, prev = node })
         end
-        for _, c in ipairs(list) do
-            if c.za == node.z then
+        for _, c in ipairs(byZone[node.z] or {}) do
+            do
                 local risk = Red(c.zb) and DANGER or 0
                 if c.open then
                     Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, pen = node.pen + risk, prev = node, via = c })
@@ -640,12 +646,24 @@ RunYards = function(fromW, fromMap, toW, toMap)
     if not (fromW and toW) or fromW.inst ~= toW.inst then return math.huge end
     local fz, tz = fromMap and ZoneOf(fromMap), toMap and ZoneOf(toMap)
     if fz and tz and fz ~= tz then
-        local _, yards, risk, via = ExitPath(fromW, fz, toW, tz)
-        if yards then return yards, risk, via end
+        -- Remembered (user, Dec 24 09:11: a 0.3 s hitch every 10 s): flight
+        -- masters and docks don't move, so on a trip only the run from where
+        -- you stand is new. Forgotten when the crossings change.
+        local key = string.format("%d:%.0f:%.0f:%d:%.0f:%.0f:%s:%s:%s", fz, fromW.x, fromW.y, tz, toW.x, toW.y,
+            tostring(avoid), tostring(goalZone), tostring(MyLevel()))
+        local r = runs[key]
+        if not r then
+            local _, yards, risk, via = ExitPath(fromW, fz, toW, tz)
+            r = { yards or false, risk, via }
+            if runsN >= 1500 then runs, runsN = {}, 0 end
+            runs[key] = r; runsN = runsN + 1
+        end
+        if r[1] then return r[1], r[2], r[3] end
     end
     return Dist(fromW, toW), 0
 end
-AetherLedger_Travel_RunYards = function(...) return RunYards(...) end   -- for tests      -- for tests
+AetherLedger_Travel_RunYards = function(...) return RunYards(...) end   -- for tests
+AetherLedger_Travel_RunsMeasured = function() return runsN end           -- for tests
 
 -- A crossing's two ends as { map, x, y } (0-1), each on its own zone's map:
 -- where you leave c.za, and where you come out in c.zb (user Dec 24 07:40:
