@@ -329,6 +329,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 07:35, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.12, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
+- Mockup out, awaiting a pick (Dec 24 07:45). User 07:40: "entry/exit didn't
+  show up in the swamp of sorrows. do we not have the data?" We do (Deadwind
+  58, 41 <-> Swamp 6, 61); only the current step gets a star.
+  mock/route_entry_marks.py on his map: A blue double chevrons at the entry
+  (my pick), B with a dotted line, C a gateway. Also offered: "coming in at
+  6, 61" in the step's text, and the entry and exit on every zone's map along
+  the trip. No go.
+- CONFIRMED in game (07:39 clip): Ledger 1.28.12's Walk and fly first, with
+  the flight master's star. Its hidden-window fix isn't seen yet.
 - RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
   (/reload is enough). (1) user's clip 07:28: after the X hid the
   directions, clicking the same quest never showed them again (sameDest kept
