@@ -338,6 +338,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Levels from AetherCoords_API.ZoneLevels. Test: travel_level_test. On his
   trip (Nat Pagle from the Riverglades, level 35) it still goes through
   Deadwind, now with the warning, until a pass from Redridge is known.
+- Then (08:50) "I think ledger should give the user a choice. risk a high
+  level zone, or trek for 30 min": so that branch is NOT to ship as it is.
+  mock/route_choice.py: A tabs Play it safe (picked first) | Risk it |
+  Hearthstone, with the mobs' levels (my pick), B asks once before the trip,
+  C a checkbox. Only shown when both ways exist. No go.
 - OPEN: that pass (user 08:42 "Is there no path south from Redridge mountains
   to the Swamp of Sorrows?"). Forever sources: bytetavern (from Leatrix Maps
   1.60.36) puts "Redridge Pass" at Redridge 96.5, 70.1; games.gg and
@@ -348,6 +353,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Lakeshire, about a 9 min run. Then add it to Exits for everyone.
 - His "sent me to a totally different location" (08:47) is probably 1.28.10's
   "Walk to ... Eastern Kingdoms (57, 74)", fixed in 1.28.11.
+- CONFIRMED in game (08:52 screenshot): storm clouds in the party frames (a
+  Warrior, 3D, tan clouds, 0 rage) and Rogue yellow on a target. Still
+  unseen: a flat portrait (someone in the party but far away).
 - User on 1.29.0's gates in game (08:20-08:22): "otherwise, great!", and the
   eyes "do blink!" (he'd missed it at first: 0.1 s, every 4.2 s). Left as is.
   A slower blink was tried and dropped, not shipped. Size not commented on.
