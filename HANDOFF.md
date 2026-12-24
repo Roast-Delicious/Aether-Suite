@@ -336,6 +336,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 10:13, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
+- MOCKUP OUT, no go yet (user Dec 24 13:36: "the warlock color is a bit
+  subdued ... checking the tooltip to confirm whether I'm looking at a warlock
+  or mage. anything we can do?"): mock/warlock_clouds.py on his target
+  portrait. W1 same color, brighter; W2 violet .56 .34 1 (lift 1.15); W3 deep
+  purple .66 .25 .95 (lift 1.1; my pick, furthest from Mage, Shaman, and his
+  own blue); W4 fel green (too close to Hunter). Clouds only, in TintGlow's
+  class colors (AetherFrames, near CLASS_LIFT); /reload is enough.
 - RELEASED Dec 24 09:51 (user 09:47 "go"): Ledger 1.31.0, code only (/reload is
   enough). (1) Exits: 20 of Carbonite's points replaced by the exact borders
   Ledger recorded on the user's walks ([G] in AetherLedger_Exits), Duskwood-
