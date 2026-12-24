@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 24, 2026 (07:35)
+Last updated: December 24, 2026 (08:25)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -120,7 +120,8 @@ AETHERHUB, TAB BY TAB
       in directions, a quest's rewards when you point at it, Clean Up
       Quest Log. More options: soloable dungeons (on or off, how many
       levels above a dungeon, the ones you can solo now, Show Again), keep
-      the tracker on your zone, its Aether look, tooltips left of the
+      the tracker on your zone, its Aether look, gates where your trip
+      enters and leaves a zone, tooltips left of the
       meter, Sort Tracker Now, Stop Directions.
     Mob names: quest and rare colors, Rare Radar. More options: the
       rare alert, other mobs' names with Rare Radar on.
@@ -713,6 +714,16 @@ AetherLedger - where to quest, train and skin next             /ledger
     a marker's middle takes the mouse, so icons around it stay easy to
     point at. Turn them all off with "Number your quest stops on the
     map" (Quests & Mobs) or /ledger markers.
+  - Gates: while you follow directions, each zone's map on the way has a
+    small stone gate where you come in and where you leave. Point at one
+    to see which ("You come in here from Deadwind Pass"). Glowing eyes
+    in a gate mean the zone it leads to starts above your level. The
+    gold star still marks where to go now; a gate at the same spot
+    stands beside it. The steps say where you come in too ("coming in at
+    6, 61"). The gates go when the trip ends, and an open border (cross
+    anywhere) has none. Turn them off with "Show gates where your trip
+    enters and leaves a zone" (Quests & Mobs, under the quest tracker's
+    More options) or /ledger gates.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with the
     most of your quests, and opens a small directions window: the zeppelin
     or boat to take, the flight master to fly from (one whose path you
@@ -1033,7 +1044,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
     directions, on or off), /ledger hearth (the Hearthstone route in
-    directions, on or off), /ledger markers (the numbered hubs, on or
+    directions, on or off), /ledger gates (the map's gates, on
+    or off), /ledger markers (the numbered hubs, on or
     off), /ledger rewards (the reward card, on or off), /ledger solo
     (dungeons you can solo now; on, off, margin <5-25>, show), /ledger
     dungeon (map, list or learn on|off, forget, show), /ledger

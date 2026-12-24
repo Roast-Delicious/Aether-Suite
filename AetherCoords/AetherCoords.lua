@@ -1490,6 +1490,14 @@ AetherCoords_API = {
         end
         return n
     end,
+    -- A zone's levels: lowest, highest (nil for a city or a zone not listed).
+    ZoneLevels = function(map)
+        local r = map and ZONE_LEVELS[map]
+        if r then return r[1], r[2] end
+    end,
+    -- The frame level the stars use on the world map's canvas (AetherLedger's
+    -- gates go just under them).
+    MapLevel = function(canvas) return TopLevel(canvas) end,
     -- A copy of the waypoint list (to read; change them through this API).
     List = function()
         local t = {}

@@ -87,6 +87,7 @@ for label, want in [("Show your target's target (needs a reload)", "AETHERFRAMES
                     ("Show threat on the rims and the target's hex", "AETHERFRAMES threat off"),
                     ("Click a quest's icon in the tracker for directions", "AETHERLEDGER turnin off"),
                     ("Suggest your Hearthstone in directions", "AETHERLEDGER hearth off"),
+                    ("Show gates where your trip enters and leaves a zone", "AETHERLEDGER gates off"),
                     ("Show tooltips beside the meter, not in the corner", "AETHERLEDGER tooltip"),
                     ("Show a drop slot", "AETHERPACK deposit off")]:
     L.execute('AetherHub_Toggle(%r)' % PAGE_OF[want.split()[0]])

@@ -327,9 +327,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 07:35, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.12, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 08:25, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.29.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
-- Mockup out, awaiting a pick (Dec 24 07:45). User 07:40: "entry/exit didn't
+- RELEASED Dec 24 08:25 (user 08:09 "let's boogie with U1. Full restart"):
+  Ledger 1.29.0, Hub 1.65.0, Coords 1.12.1. NEW ART and a new file: a FULL
+  game restart. Gates (AetherLedger_Gates.lua) on each zone's map where the
+  trip enters and leaves the zone; gate_eyes when the zone it leads to starts
+  above your level (Coords' ZONE_LEVELS through AetherCoords_API.ZoneLevels);
+  under the stars (API.MapLevel), beside a star at the same spot; hover text;
+  clicks go through to the map. Steps say "coming in at x, y" (Travel's
+  Ends()). AetherLedger_Travel.Gates() is the list. Art: tools/
+  gen_gate_art.py (gate.tga, gate_eyes.tga, 128 frames, 8.4 s loop). Off:
+  Quests & Mobs > Quest tracker > More options, /ledger gates; two Legend
+  rows. A re-plan inside a zone drops the gate you came in by. Unverified in
+  game: all of it (size, how the hover feels, one-sided crossings' far spot).
+- How the gates' design came about (Dec 24 07:45-08:09). User 07:40: "entry/exit didn't
   show up in the swamp of sorrows. do we not have the data?" We do (Deadwind
   58, 41 <-> Swamp 6, 61); only the current step gets a star.
   mock/route_entry_marks.py on his map: A blue double chevrons at the entry
@@ -349,7 +361,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   ideas" (four photos of old walls: ideas only, nothing copied into art): same
   script with "more": U1 granite with pale mortar and rusty blocks (my pick;
   a tiny red heart in the mortar, as in his photo), U2 castle stone, U3
-  sunlit ruin, U4 pitted with warm mortar. Awaiting a pick; no go.
+  sunlit ruin, U4 pitted with warm mortar. Picked U1 08:09.
 - CONFIRMED in game (07:39 clip): Ledger 1.28.12's Walk and fly first, with
   the flight master's star. Its hidden-window fix isn't seen yet.
 - RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
@@ -8043,3 +8055,4 @@ changes).
 - Frames 1.30.0, Hub 1.64.0 (Dec 24 ~07:15, Claude, user "let's light this candle"): storm clouds behind the portraits, storm wings and an eclipse halo when your pet dies, and your pet keeps its zoom and pose in the target frames. 168/168.
 - Ledger 1.28.11 (Dec 24 ~07:25, Claude, user "let's go with the fix"): a quest shown only on the continent's map gets directions zone by zone (Nat Pagle, Angler Extreme, from the Riverglades). 169/169.
 - Ledger 1.28.12 (Dec 24 ~07:35, Claude, user "both, please"): asking again for hidden directions shows them; the Hearthstone is picked first only when it saves 3 minutes. 169/169.
+- Ledger 1.29.0, Hub 1.65.0, Coords 1.12.1 (Dec 24 ~08:25, Claude, user "let's boogie with U1"): stone gates on the map where your trip enters and leaves each zone, with eyes when the zone is above your level; the steps say where you come in. 169/169.

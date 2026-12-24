@@ -63,7 +63,8 @@ def steps():
     return n
 L.execute('''function STEPS() local t = AetherLedger_Travel_Debug and AetherLedger_Travel_Debug() end''')
 # expose the trip through Render: the window rows hold the step texts
-L.execute('''function TEXTS() local o = {} for i, r in ipairs(AetherLedgerTravel.rows or {}) do if r.text.shown then o[#o+1] = r.text.text end end return o end''')
+# (without where you come in, ledger_gates_test checks that)
+L.execute('''function TEXTS() local o = {} for i, r in ipairs(AetherLedgerTravel.rows or {}) do if r.text.shown then o[#o+1] = (r.text.text:gsub(", coming in at %d+, %d+", "")) end end return o end''')
 
 # 1) from A to C: through B, then into C
 L.execute('AetherLedger_Travel.Start({ name = "Gus", map = 103, x = 0.5, y = 0.5 })')

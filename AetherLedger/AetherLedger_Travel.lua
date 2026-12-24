@@ -339,9 +339,11 @@ local function Crossings()
         end
         -- ax, ay are on map "on": the exit's own zone, or (one-sided, coming
         -- the other way) the zone across the border
-        crossings[#crossings + 1] = { id = id .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs }
+        crossings[#crossings + 1] = { id = id .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs,
+                                      bx = bx or ax, by = by or ay, bon = bx and zb or za }
         crossings[#crossings + 1] = { id = id .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
-                                      on = bx and zb or za, open = open, learned = learned, mobs = mobs }
+                                      on = bx and zb or za, open = open, learned = learned, mobs = mobs,
+                                      bx = ax, by = ay, bon = za }
     end
     -- A crossing you walked between two zones that have a built-in one, far
     -- from it, needs walking twice (user Dec 16 07:58: one step on the
@@ -578,7 +580,7 @@ local function ExitPath(fromW, fromZone, toW, toZone)
     local n = goal.prev
     while n and n.via do
         table.insert(path, 1, { from = n.via.za, to = n.via.zb, w = (not n.via.open) and n.via.wa or nil,
-                                x = n.via.ax, y = n.via.ay, on = n.via.on, mobs = n.via.mobs })
+                                x = n.via.ax, y = n.via.ay, on = n.via.on, mobs = n.via.mobs, c = n.via })
         n = n.prev
     end
     return #path > 0 and path or nil, goal.cost
@@ -597,6 +599,27 @@ RunYards = function(fromW, fromMap, toW, toMap)
     return Dist(fromW, toW)
 end
 AetherLedger_Travel_RunYards = function(...) return RunYards(...) end   -- for tests      -- for tests
+
+-- A crossing's two ends as { map, x, y } (0-1), each on its own zone's map:
+-- where you leave c.za, and where you come out in c.zb (user Dec 24 07:40:
+-- "entry/exit didn't show up in the swamp of sorrows"). A one-sided crossing
+-- has one spot written down; the other map's comes from the world position.
+-- Either is nil when the game can't place it on that map.
+local function Ends(c)
+    if not c or c.open then return nil end
+    local function End(zone, on, x, y, w)
+        if on == zone then return { map = zone, x = x / 100, y = y / 100 } end
+        if not (w and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return nil end
+        local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, w.inst, CreateVector2D(w.x, w.y), zone)
+        if not ok or not pos then return nil end
+        local mx, my = pos:GetXY()
+        if not mx or not my or (issecretvalue and issecretvalue(mx)) then return nil end
+        if mx < -0.02 or mx > 1.02 or my < -0.02 or my > 1.02 then return nil end
+        return { map = zone, x = math.max(0, math.min(1, mx)), y = math.max(0, math.min(1, my)) }
+    end
+    return End(c.za, c.on, c.ax, c.ay, c.wa), End(c.zb, c.bon, c.bx, c.by, c.wb)
+end
+AetherLedger_Travel_Ends = Ends      -- for tests
 
 -- The exit steps on a walk (not the walk's last step).
 local function AddExits(steps, fromW, fromMap, toW, toMap)
@@ -619,8 +642,11 @@ local function AddExits(steps, fromW, fromMap, toW, toMap)
         else
             text = string.format("%s: head %s into %s", MapName(t.from), Direction(prev, aim), MapName(t.to))
         end
+        local out, into = Ends(t.c)
+        if into then text = text .. string.format(", coming in at %.0f, %.0f", into.x * 100, into.y * 100) end
         if t.mobs then text = text .. string.format(" (mobs %d+)", t.mobs) end
         steps[#steps + 1] = { kind = "walk", w = aim, exit = true, after = after, text = text,
+                              gate = (out or into) and { from = t.from, to = t.to, out = out, into = into } or nil,
                               wp = t.w and { map = t.on, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
         prev = t.w or prev
     end
@@ -1475,6 +1501,19 @@ function AetherLedger_Travel.Choose(choice)
     trip.dest.choice = choice
     AetherLedger_Travel.Start(trip.dest)
 end
+
+-- The zone borders on this trip, for the map's gates (AetherLedger_Gates):
+-- a list of { from, to, out = {map, x, y}, into = {map, x, y} }. The same
+-- table until the trip changes; nil with no trip (or you've arrived).
+function AetherLedger_Travel.Gates()
+    if not trip or trip.doneAt then return nil end
+    if not trip.gates then
+        trip.gates = {}
+        for _, s in ipairs(trip.steps) do if s.gate then trip.gates[#trip.gates + 1] = s.gate end end
+    end
+    return trip.gates
+end
+function AetherLedger_Travel.StepWaypoint() return stepWp end
 
 -- Where the trip goes (Ledger 1.27.2: re-aimed when a quest's next objective is elsewhere).
 function AetherLedger_Travel.Current()

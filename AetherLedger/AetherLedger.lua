@@ -2000,6 +2000,11 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         AetherLedgerDB.routeMarkers = on
         PushMarkers()
         print(PREFIX .. "numbered markers on your next quest hubs: " .. (on and "on" or "off"))
+    elseif cmd == "gates" or cmd == "gates on" or cmd == "gates off" then
+        local on = AetherLedgerDB.gates ~= false
+        if cmd == "gates" then on = not on else on = (cmd == "gates on") end
+        AetherLedgerDB.gates = on
+        print(PREFIX .. "gates on the map where your trip enters and leaves a zone: " .. (on and "on" or "off"))
     elseif cmd == "crossings" or cmd == "crossings forget" then
         -- zone crossings you've walked (Dec 4): the directions use them first
         local T = AetherLedger_Travel
@@ -2023,6 +2028,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         -- Ledger's own switches (the suggestion interests live in AetherHub)
         AetherLedgerDB.suggest = true
         AetherLedgerDB.routeMarkers = nil
+        AetherLedgerDB.gates = nil
         AetherLedgerDB.routeOrder = nil
         AetherLedgerDB.rewardCard = nil
         AetherLedgerDB.turnInDirections = nil
@@ -2122,6 +2128,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         print("  /ledger turnin    click a finished quest's tracker icon for directions to turn in, on or off")
         print("  /ledger hearth    suggest your Hearthstone in directions (a second route to pick), on or off")
         print("  /ledger markers   numbered markers on your next three quest hubs (map and minimap), on or off")
+        print("  /ledger gates     gates on the map where your trip enters and leaves a zone, on or off")
         print("  /ledger rewards   a quest's rewards when you point at it in the tracker, on or off")
         print("  /ledger dungeon   dungeon maps and the boss checklist: map, list, learn on|off, forget, show")
         print("  /ledger learned   quests learned by your characters (missing from Ledger's data)")
