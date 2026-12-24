@@ -205,13 +205,15 @@ expect("level 30: not over Scalding Ridge", any("(67, 68)" in s for s in t), Fal
 expect("level 30: through the Barrens", any("to The Barrens" in s for s in t), True)
 expect("level 30: then the walk in Thousand Needles", any(s.startswith("Walk to Quest: Tome of the Cabal in Thousand Needles") for s in t), True)
 expect("level 30: not the old southwest 'exit' (42, 78)", any("(42, 78)" in s for s in t), False)
-L.execute("""UnitLevel = function() return 45 end
+# (from further south: with the exact Barrens border, Dec 24, the two ways are 30 yards apart from Theramore)
+L.execute("""UnitLevel = function() return 45 end; PLAYER.y = 0.58
 AetherLedger_Travel.Stop()
 AetherLedger_Travel.Start({ name = "Quest: Tome of the Cabal", map = 1441, x = 0.434, y = 0.327 })""")
 t = list(L.eval('TEXTS()').values())
 print("   level 45:", t)
 expect("level 45: south to Scalding Ridge, with the warning", t[0] if t else None, "Dustwallow Marsh: head south to Thousand Needles (67, 68) (mobs 40+)")
 expect("level 45: then the walk in Thousand Needles", any(s.startswith("Walk to Quest: Tome of the Cabal in Thousand Needles") for s in t), True)
+L.execute('PLAYER.y = 0.45')
 # the only way: below 40 it's still used, with the warning
 L.execute("""UnitLevel = function() return 30 end
 SAVED_EXITS = AetherLedger_Exits

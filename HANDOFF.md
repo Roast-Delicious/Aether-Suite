@@ -334,8 +334,27 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 09:15, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.30.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 09:51, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
+- RELEASED Dec 24 09:51 (user 09:47 "go"): Ledger 1.31.0, code only (/reload is
+  enough). (1) Exits: 20 of Carbonite's points replaced by the exact borders
+  Ledger recorded on the user's walks ([G] in AetherLedger_Exits), Duskwood-
+  Redridge now at Redridge's bottom left (09:15 "out of place"), Burning
+  Steppes read off his map. (2) AetherLedger_Pieces: Redridge is two places
+  (zone and zone + 0.5; Piece()), split along the mountains; crossings have
+  za/zb (parts) and ma/mb (maps). (3) Redridge Pass: Riverglades 25.4, 73.1 -
+  Redridge 66.6, 18.0 (walked 09:08) and Redridge 96.5, 70.1 - Swamp (Leatrix;
+  the south end isn't recorded yet, though he had the fish by 09:25). (4) The
+  recorder missed borders just off the next map's edge (the Swamp's map starts
+  a few steps after its border): BLIND_GAP 15 s, BLIND_STEP 120 yards.
+  Faster than 1.30.1 on his trip (plan 26 against 102 ms, check under 1 ms).
+  Tests: ledger_pass_test (real map bounds and exits). STILL Carbonite's:
+  Plaguelands, Hinterlands, Badlands, Searing Gorge, Blasted Lands, Tanaris,
+  Un'Goro, Silithus, Felwood, Winterspring, Moonglade, Azshara, Mulgore: their
+  two ends are 90-1,100 yards apart, on the road but not at the border.
+- OLD BUG SEEN (his Hub's error list, 08:59, 8 times in combat; Roast had 138
+  on Dec 17 already): "Blocked action: AetherLedger: Button:
+  SetPassThroughButtons()", when the map opens in combat. Not looked into.
 - RELEASED Dec 24 09:15 (user 09:14 "yes"): Ledger 1.30.1, code only (/reload
   is enough). 1.30.0 froze the game about 0.3 s every 10 s on a trip (his
   09:08 clip: 4.4 s, 14.5 s) and about half a second on a Directions click.
@@ -359,35 +378,6 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   tabs with hover text. Tests: travel_level_test, travel_tabs_test (draws the
   window: /tmp/tabs_*.png). Unverified in game. Trip()'s third value is the
   risk; planner and Find times are the safe way's.
-- FOUND 09:15 (user: "the exit to duskwood ... is out of place"; the gate at
-  Redridge 16.4, 67): right. The road leaves by the bottom left; the Duskwood
-  end (93.75, 11.43) lands at about 5.9, 93 there. Carbonite's Redridge and
-  Stranglethorn points are off (Forever redrew Redridge). /tmp audit of both
-  ends' world spots: Duskwood-Redridge 441 yards apart, Stranglethorn-
-  Duskwood 957, Redridge-Burning Steppes 620, Searing Gorge-Burning Steppes
-  740, Loch Modan-Dun Morogh north 426, Hillsbrad-Hinterlands 417, Searing-
-  Badlands 407, Blasted Lands-Swamp 298 (bounds from Classic: check each).
-  His own walks give good ones: Elwynn 94.1, 72.3 - Redridge 2.5, 71.7;
-  Duskwood 44.6, 87.9 - Stranglethorn 40.6, 3.1; Redridge 45.4, 7.5 -
-  Riverglades 16.0, 68.4; and the pass's north end, walked today: Riverglades
-  25.4, 73.1 - Redridge 66.6, 18.0. PLAN (no go yet): fix these exits, split
-  Redridge in two, add the pass once its south end is walked. Kalimdor still
-  to audit.
-- FOUND 08:58 (his Redridge map): the Redridge Pass road is its own strip in
-  the east (from 66, 0 past 67, 21 to 96, 70), with mountains and a cliff
-  between it and the rest of Redridge. So it joins the Riverglades (25.3,
-  72.8) and the Swamp, NOT Lakeshire: my "fly to Lakeshire, 9 min run" was
-  wrong. Before adding it to Exits, or once he's walked it (Ledger learns
-  both ends): Redridge must count as two pieces, or directions from
-  Lakeshire will lead into the mountains. No go asked yet.
-- OPEN: that pass (user 08:42 "Is there no path south from Redridge mountains
-  to the Swamp of Sorrows?"). Forever sources: bytetavern (from Leatrix Maps
-  1.60.36) puts "Redridge Pass" at Redridge 96.5, 70.1; games.gg and
-  wowforevertierlist say a climbable pass south of Render's Valley;
-  wowforeverclasses says Deadwind is the only road. About 63, 0 on the
-  Swamp's map (Classic sizes). Not seen in game: asked him to walk it (Ledger
-  records the crossing). In a replay of his trip with it added: fly to
-  Lakeshire, about a 9 min run. Then add it to Exits for everyone.
 - His "sent me to a totally different location" (08:47) is probably 1.28.10's
   "Walk to ... Eastern Kingdoms (57, 74)", fixed in 1.28.11.
 - CONFIRMED in game (08:52 screenshot): storm clouds in the party frames (a
@@ -8125,3 +8115,4 @@ changes).
 - Ledger 1.29.0, Hub 1.65.0, Coords 1.12.1 (Dec 24 ~08:25, Claude, user "let's boogie with U1"): stone gates on the map where your trip enters and leaves each zone, with eyes when the zone is above your level; the steps say where you come in. 169/169.
 - Ledger 1.30.0 (Dec 24 ~08:55, Claude, user "yep, A. Go crazy"): directions go around zones 5+ levels above you, with a Risk it tab for the shorter way. 171/171.
 - Ledger 1.30.1 (Dec 24 ~09:15, Claude, user "yes"): no more freezes while following directions; runs that can't change are remembered. 171/171.
+- Ledger 1.31.0 (Dec 24 ~09:51, Claude, user "go"): zone exits at the real borders, Redridge Pass to the Swamp of Sorrows, Redridge in two parts, borders at a map's edge recorded. 172/172.

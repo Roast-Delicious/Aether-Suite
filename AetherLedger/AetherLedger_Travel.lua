@@ -214,7 +214,7 @@ end
 -- breaks near-ties (runs within RUN_TIE_SECONDS). fs: the flight master
 -- you start from (never a landing). Returns the landing, its run in yards,
 -- and the runner-up { f, yards } (the window says why).
-local RunYards                 -- below, with the zone exits
+local RunYards, ZoneOf         -- below, with the zone exits
 local RUN_TIE_SECONDS = 30
 local function Landing(flights, to, toMap, fs)
     local speed = GroundSpeed()
@@ -297,6 +297,23 @@ local function LandLeg(from, to, flights, toMap, fromMap)
     walkRisk = walkRisk or 0
     local walk = yards * WALK_DETOUR / speed
     local fs, toFs = Nearest(flights, from)
+    -- In a zone with a cut-off part, the nearest flight master can be behind
+    -- the mountains: the one with the shortest run instead.
+    local zone = AetherLedger_Pieces and fromMap and ZoneOf(fromMap)
+    if fs and zone and AetherLedger_Pieces[zone] then
+        local near = {}
+        for _, f in ipairs(flights) do
+            if f.w and f.w.inst == from.inst then near[#near + 1] = { f = f, d = Dist(f.w, from) } end
+        end
+        table.sort(near, function(a, b) return a.d < b.d end)
+        local best
+        for i = 1, math.min(4, #near) do
+            if best and near[i].d >= best then break end
+            local run, risk = RunYards(from, fromMap, near[i].f.w, near[i].f.map)
+            local cost = run + (risk or 0)
+            if not best or cost < best then best, fs, toFs = cost, near[i].f, run end
+        end
+    end
     if fs then
         local ft, fromFt, alt, risk = Landing(flights, to, toMap, fs)
         if ft then
@@ -337,6 +354,26 @@ local function ZoneID(z)
     if type(z) == "string" then return MapByName(z) end
     return z
 end
+-- The part of a zone a spot is in: the zone itself, or zone + 0.5 for the part
+-- behind the mountains (AetherLedger_Pieces).
+local function Piece(zone, w)
+    local line = zone and AetherLedger_Pieces and AetherLedger_Pieces[zone]
+    if not (line and w and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return zone end
+    local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, w.inst, CreateVector2D(w.x, w.y), zone)
+    if not ok or not pos then return zone end
+    local x, y = pos:GetXY()
+    if not x or not y or (issecretvalue and issecretvalue(x)) then return zone end
+    x, y = x * 100, y * 100
+    local at = line[1][2]
+    for i = 1, #line do
+        local a, b = line[i], line[i + 1]
+        if y >= a[1] then
+            at = b and y < b[1] and a[2] + (b[2] - a[2]) * (y - a[1]) / (b[1] - a[1]) or a[2]
+        end
+    end
+    return x > at and zone + 0.5 or zone
+end
+AetherLedger_Travel_Piece = Piece      -- for tests
 local function Crossings()
     if crossings then return crossings end
     crossings, zoneSet = {}, {}
@@ -353,11 +390,12 @@ local function Crossings()
             wb = bx and World(zb, bx / 100, by / 100) or wa
             if not (wa and wb) then return end
         end
+        local pa, pb = Piece(za, wa), Piece(zb, wb)
         -- ax, ay are on map "on": the exit's own zone, or (one-sided, coming
         -- the other way) the zone across the border
-        crossings[#crossings + 1] = { id = id .. "a", za = za, zb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs,
+        crossings[#crossings + 1] = { id = id .. "a", za = pa, zb = pb, ma = za, mb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs,
                                       bx = bx or ax, by = by or ay, bon = bx and zb or za }
-        crossings[#crossings + 1] = { id = id .. "b", za = zb, zb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
+        crossings[#crossings + 1] = { id = id .. "b", za = pb, zb = pa, ma = zb, mb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
                                       on = bx and zb or za, open = open, learned = learned, mobs = mobs,
                                       bx = ax, by = ay, bon = za }
     end
@@ -428,6 +466,10 @@ AetherLedger_Travel_ForgetCrossings = function() crossings = nil end   -- after 
 -- nearby, it's averaged in. These replace the built-in crossings near them.
 -- ==========================================
 local RECORD_GAP, RECORD_STEP, RECORD_MERGE, RECORD_MAX = 1.5, 40, 60, 400
+-- Some borders lie just off the next zone's map (Redridge Pass comes into the
+-- Swamp of Sorrows above its map's top edge): for a few steps the game gives
+-- no position. The crossing still counts when you turn up again soon, close by.
+local BLIND_GAP, BLIND_STEP = 15, 120
 local TURN_BACK = 90        -- seconds: back over the same border this soon undoes the crossing
 -- The zone-level map you're in (not a town or cave map inside it).
 local zoneLevel = {}
@@ -478,16 +520,21 @@ local rec
 local function RecordTick()
     local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     local inside = IsInInstance and IsInInstance()
-    if not map or inside or (UnitOnTaxi and UnitOnTaxi("player")) then rec = nil; return end
+    if inside or (UnitOnTaxi and UnitOnTaxi("player")) then rec = nil; return end
+    local function Blind()          -- no position here: remember where you were, for a while
+        if rec and GetTime() - rec.t <= BLIND_GAP then rec.blind = true else rec = nil end
+    end
+    if not map then Blind(); return end
     local zone = ZoneLevel(map)
     local pos = zone and C_Map.GetPlayerMapPosition(zone, "player")
-    if not pos then rec = nil; return end
+    if not pos then Blind(); return end
     local x, y = pos:GetXY()
-    if not x or (x == 0 and y == 0) or (issecretvalue and issecretvalue(x)) then rec = nil; return end
+    if not x or (issecretvalue and issecretvalue(x)) or (x == 0 and y == 0) then Blind(); return end
     local w = World(zone, x, y)
     if not w then rec = nil; return end
     local now = GetTime()
-    if rec and rec.zone ~= zone and now - rec.t <= RECORD_GAP and Dist(rec.w, w) <= RECORD_STEP then
+    if rec and rec.zone ~= zone and now - rec.t <= (rec.blind and BLIND_GAP or RECORD_GAP)
+            and Dist(rec.w, w) <= (rec.blind and BLIND_STEP or RECORD_STEP) then
         local back = AetherLedger_Travel.lastCross
         if back and back.c[1] and back.to == rec.zone and back.from == zone and now - back.t <= TURN_BACK
                 and Dist(back.w, w) <= RECORD_MERGE then
@@ -533,7 +580,7 @@ function AetherLedger_Travel.ForgetCrossings()
 end
 
 -- The zone (one with crossings) a map belongs to: itself or a parent.
-local function ZoneOf(map)
+ZoneOf = function(map)
     if type(map) == "string" then map = MapByName(map) end
     Crossings()
     for _ = 1, 6 do
@@ -610,7 +657,7 @@ local function ExitPath(fromW, fromZone, toW, toZone)
         end
         for _, c in ipairs(byZone[node.z] or {}) do
             do
-                local risk = Red(c.zb) and DANGER or 0
+                local risk = Red(c.mb) and DANGER or 0
                 if c.open then
                     Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, pen = node.pen + risk, prev = node, via = c })
                 else
@@ -627,12 +674,13 @@ local function ExitPath(fromW, fromZone, toW, toZone)
     local path = {}
     local n = goal.prev
     while n and n.via do
-        table.insert(path, 1, { from = n.via.za, to = n.via.zb, w = (not n.via.open) and n.via.wa or nil,
+        table.insert(path, 1, { from = n.via.ma, to = n.via.mb, piece = n.via.zb, w = (not n.via.open) and n.via.wa or nil,
                                 x = n.via.ax, y = n.via.ay, on = n.via.on, mobs = n.via.mobs, c = n.via })
         n = n.prev
     end
     -- its risk (starting out in a zone like that counts too), and the first such zone
-    local out = avoid and RedZone(fromZone, lvl) and fromZone or nil
+    local start = math.floor(fromZone)
+    local out = avoid and RedZone(start, lvl) and start or nil
     local via = out
     for _, t in ipairs(path) do if not via and Red(t.to) then via = t.to end end
     return #path > 0 and path or nil, goal.cost, goal.pen + (out and DANGER or 0), via
@@ -644,12 +692,12 @@ AetherLedger_Travel_ExitPath = ExitPath
 -- Also the risk (in DANGERs), and the first zone that's too high for you.
 RunYards = function(fromW, fromMap, toW, toMap)
     if not (fromW and toW) or fromW.inst ~= toW.inst then return math.huge end
-    local fz, tz = fromMap and ZoneOf(fromMap), toMap and ZoneOf(toMap)
+    local fz, tz = Piece(fromMap and ZoneOf(fromMap), fromW), Piece(toMap and ZoneOf(toMap), toW)
     if fz and tz and fz ~= tz then
         -- Remembered (user, Dec 24 09:11: a 0.3 s hitch every 10 s): flight
         -- masters and docks don't move, so on a trip only the run from where
         -- you stand is new. Forgotten when the crossings change.
-        local key = string.format("%d:%.0f:%.0f:%d:%.0f:%.0f:%s:%s:%s", fz, fromW.x, fromW.y, tz, toW.x, toW.y,
+        local key = string.format("%.1f:%.0f:%.0f:%.1f:%.0f:%.0f:%s:%s:%s", fz, fromW.x, fromW.y, tz, toW.x, toW.y,
             tostring(avoid), tostring(goalZone), tostring(MyLevel()))
         local r = runs[key]
         if not r then
@@ -679,21 +727,21 @@ local function Ends(c)
         if not ok or not pos then return nil end
         local mx, my = pos:GetXY()
         if not mx or not my or (issecretvalue and issecretvalue(mx)) then return nil end
-        if mx < -0.02 or mx > 1.02 or my < -0.02 or my > 1.02 then return nil end
+        if mx < -0.05 or mx > 1.05 or my < -0.05 or my > 1.05 then return nil end
         return { map = zone, x = math.max(0, math.min(1, mx)), y = math.max(0, math.min(1, my)) }
     end
-    return End(c.za, c.on, c.ax, c.ay, c.wa), End(c.zb, c.bon, c.bx, c.by, c.wb)
+    return End(c.ma, c.on, c.ax, c.ay, c.wa), End(c.mb, c.bon, c.bx, c.by, c.wb)
 end
 AetherLedger_Travel_Ends = Ends      -- for tests
 
 -- The exit steps on a walk (not the walk's last step).
 local function AddExits(steps, fromW, fromMap, toW, toMap)
-    local path = ExitPath(fromW, ZoneOf(fromMap), toW, ZoneOf(toMap))
+    local path = ExitPath(fromW, Piece(ZoneOf(fromMap), fromW), toW, Piece(ZoneOf(toMap), toW))
     if not path then return end
     local prev = fromW
     for i, t in ipairs(path) do
         local after = {}
-        for j = i, #path do after[path[j].to] = true end
+        for j = i, #path do after[path[j].piece] = true end
         local aim = t.w
         if not aim then                          -- open border: toward the next exit, or the end
             for j = i + 1, #path do if path[j].w then aim = path[j].w; break end end
@@ -1938,7 +1986,7 @@ function AetherLedger_Travel.Update()
         return
     end
     -- Skip ahead past every step that's done.
-    local zoneNow = ZoneOf(C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player"))
+    local zoneNow = Piece(ZoneOf(C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")), here)
     local advanced = true
     while advanced and trip.at <= #trip.steps do
         advanced = false
