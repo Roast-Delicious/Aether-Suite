@@ -355,8 +355,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the clouds behind you, your pet, the target, and the target of target; Test
   Storm Wings: the storm covers the model fully, the flash, and Johnson back
   as he was. Still to see: a real pet death in combat, your pet in the target
-  of target, level and class colors, and a flat portrait (the user plans a
+  of target, level colors, and a flat portrait (the user plans a
   dungeon later today and will send a shot).
+- CONFIRMED in game Dec 24 07:18 (clip, Riverglades): class-color clouds on
+  the target: Druid, Warrior, Shaman, and Mage.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
