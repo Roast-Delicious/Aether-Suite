@@ -353,6 +353,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (angel wings that flop, Aether gold halo, a spirit light), 2 Menacing (bat
   wings, a pale skull whose jaw drops, embers). Works for every pet, no
   camera. Would be NEW ART (full restart). Awaiting a pick; no go.
+  06:36 "I like both, but the animations may be a bit at odds stylistically
+  with the rest of the unit frame" + three wing clips (realistic, backlit,
+  moody sky; wings only). mock/dead_wings.py, our own painted wings, a
+  3.6 s beat: 1 Dusk (white, gold light behind, halo; my pick), 2 Storm
+  (gray, lightning), 3 Dark (black, drooping, ember eyes, falling
+  feathers). Awaiting a pick; no go.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
