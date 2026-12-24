@@ -327,22 +327,21 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 08:25, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.29.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 08:55, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.30.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
-- READY, NOT SHIPPED (branch claude/level-aware-routes, 170/170; needs a go,
-  /reload is enough): directions consider your level (user 08:47 "ledger
-  should consider character level when giving directions"). A zone starting 5+
-  levels above you counts as 30 min more (RISK_SECONDS) when routes, landings,
-  rides, and the Hearthstone are compared; shown times stay real; the zone
-  you're headed to is exempt; no way round: the step says "(mobs 50-60)".
-  Levels from AetherCoords_API.ZoneLevels. Test: travel_level_test. On his
-  trip (Nat Pagle from the Riverglades, level 35) it still goes through
-  Deadwind, now with the warning, until a pass from Redridge is known.
-- Then (08:50) "I think ledger should give the user a choice. risk a high
-  level zone, or trek for 30 min": so that branch is NOT to ship as it is.
-  mock/route_choice.py: A tabs Play it safe (picked first) | Risk it |
-  Hearthstone, with the mobs' levels (my pick), B asks once before the trip,
-  C a checkbox. Only shown when both ways exist. No go.
+- RELEASED Dec 24 08:55 (user 08:53 "yep, A. Go crazy"): Ledger 1.30.0, code
+  only (/reload is enough). Directions consider your level (user 08:47), and
+  you choose (08:50 "risk a high level zone, or trek for 30 min"): tabs Play
+  it safe (first) | Risk it | Hearthstone, design A of mock/route_choice.py.
+  A zone starting 5+ levels above yours (RedZone, Coords' ZoneLevels) is gone
+  round at any length: risk counts in DANGERs, fewest first, then time
+  (Beats). Risky(Plan) plans the short way (avoid = false). Risk it shows only
+  when it's at least a minute shorter and passes more such zones. The final
+  zone (goalZone) is exempt; docks and flight masters on the way aren't.
+  dest.choice = "risk" survives re-plans; asking again starts safe. Three-line
+  tabs with hover text. Tests: travel_level_test, travel_tabs_test (draws the
+  window: /tmp/tabs_*.png). Unverified in game. Trip()'s third value is the
+  risk; planner and Find times are the safe way's.
 - OPEN: that pass (user 08:42 "Is there no path south from Redridge mountains
   to the Swamp of Sorrows?"). Forever sources: bytetavern (from Leatrix Maps
   1.60.36) puts "Redridge Pass" at Redridge 96.5, 70.1; games.gg and
@@ -8086,3 +8085,4 @@ changes).
 - Ledger 1.28.11 (Dec 24 ~07:25, Claude, user "let's go with the fix"): a quest shown only on the continent's map gets directions zone by zone (Nat Pagle, Angler Extreme, from the Riverglades). 169/169.
 - Ledger 1.28.12 (Dec 24 ~07:35, Claude, user "both, please"): asking again for hidden directions shows them; the Hearthstone is picked first only when it saves 3 minutes. 169/169.
 - Ledger 1.29.0, Hub 1.65.0, Coords 1.12.1 (Dec 24 ~08:25, Claude, user "let's boogie with U1"): stone gates on the map where your trip enters and leaves each zone, with eyes when the zone is above your level; the steps say where you come in. 169/169.
+- Ledger 1.30.0 (Dec 24 ~08:55, Claude, user "yep, A. Go crazy"): directions go around zones 5+ levels above you, with a Risk it tab for the shorter way. 171/171.

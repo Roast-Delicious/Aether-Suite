@@ -232,7 +232,8 @@ local function Landing(flights, to, toMap, fs)
         if n.straight * WALK_DETOUR / speed > bestRun + RUN_TIE_SECONDS and #list >= 2 then break end
         local yards, risk, via = RunYards(n.f.w, n.f.map, to, toMap)
         if yards and yards < math.huge then
-            local c = { f = n.f, yards = yards, risk = risk or 0, via = via, run = yards * WALK_DETOUR / speed + (risk or 0),
+            local c = { f = n.f, yards = yards, risk = risk or 0, via = via, run = yards * WALK_DETOUR / speed + (risk or 0),      -- (its risk counts)
+                       
                         fly = fs and Dist(fs.w, n.f.w) or 0 }
             list[#list + 1] = c
             if c.run < bestRun then bestRun = c.run end
@@ -289,7 +290,7 @@ end
 -- walking all the way. Walks are measured along the zone crossings.
 -- Returns the seconds it takes, and if it flies: the two flight masters
 -- (plus the yards to the first) and the runner-up landing. The last value
--- is its risk in seconds (RISK_SECONDS): add it to compare, not to show.
+-- is its risk (in DANGERs).
 local function LandLeg(from, to, flights, toMap, fromMap)
     local speed = GroundSpeed()
     local yards, walkRisk = RunYards(from, fromMap, to, toMap)
@@ -305,10 +306,15 @@ local function LandLeg(from, to, flights, toMap, fromMap)
     end
     return walk, nil, nil, nil, nil, nil, walkRisk
 end
--- Seconds to compare by: the time and its risk.
-local function LegCost(...)
+local function LegTime(...)           -- just the seconds and the risk
     local t, _, _, _, _, _, risk = LandLeg(...)
-    return t + risk
+    return t, risk
+end
+-- Is a way (seconds, risk) better than the best so far? The least risk
+-- first; then under ratio of its time.
+local function Beats(t, risk, bestT, bestRisk, ratio)
+    if not bestT then return true end
+    return risk < bestRisk or (risk == bestRisk and t < bestT * ratio)
 end
 
 -- ==========================================
@@ -537,19 +543,22 @@ end
 -- Scalding Ridge, "bit of a death run, all nearby mobs are lvl 40+") is
 -- taken only when no other way joins the zones. The yards stay real.
 local DANGER = 1e6
+local goalZone                 -- the trip's own destination (not a dock or flight master on the way)
+local avoid = true             -- planning the safe way (false: the risky one, see Risky)
 local function Danger(c, lvl)
-    if not c.mobs or (lvl and lvl >= c.mobs) then return 0 end
+    if not avoid or not c.mobs or (lvl and lvl >= c.mobs) then return 0 end
     return DANGER
 end
--- Your level counts (user, Dec 24 08:42-08:47: "[Deadwind Pass] is a lvl
--- 50-60 area" ... "ledger should consider character level when giving
--- directions"): a zone that starts RED or more levels above you (red on
--- AetherCoords' continent map) is one to go round. Each one a route passes
--- through counts as RISK_SECONDS more when routes, landings, and rides are
--- compared; the times you're shown stay real. The zone you're headed to
--- doesn't count: you asked to go there. No way round: it goes through, and
--- the step says "(mobs 50-60)".
-local RED, RISK_SECONDS = 5, 1800
+-- Your level counts (user, Dec 24 08:42-08:53: "[Deadwind Pass] is a lvl
+-- 50-60 area" ... "ledger should give the user a choice. risk a high level
+-- zone, or trek for 30 min", design A of mock/route_choice.py): a zone that
+-- starts RED or more levels above you (red on AetherCoords' continent map)
+-- is gone round however long that takes. When a shorter way goes through it,
+-- the window has a tab for each: Play it safe (picked first) and Risk it.
+-- The zone you're headed to doesn't count: you asked to go there. No way
+-- round: it goes through, and the step says "(mobs 50-60)". Risks are in
+-- DANGERs, only for comparing: fewest first, then the shortest.
+local RED = 5
 local function MyLevel()
     local lvl = UnitLevel and UnitLevel("player")
     if type(lvl) ~= "number" or (issecretvalue and issecretvalue(lvl)) then return nil end
@@ -569,10 +578,9 @@ local function ExitPath(fromW, fromZone, toW, toZone)
     if not (fromW and toW and fromZone and toZone) or fromZone == toZone or fromW.inst ~= toW.inst then return nil end
     local list = Crossings()
     local lvl = MyLevel()
-    local through = RISK_SECONDS * GroundSpeed() / WALK_DETOUR       -- the risk, in yards
     local red = {}
     local function Red(zone)
-        if red[zone] == nil then red[zone] = zone ~= toZone and RedZone(zone, lvl) ~= nil end
+        if red[zone] == nil then red[zone] = avoid and zone ~= goalZone and RedZone(zone, lvl) ~= nil end
         return red[zone]
     end
     local best, done = {}, {}
@@ -596,7 +604,7 @@ local function ExitPath(fromW, fromZone, toW, toZone)
         end
         for _, c in ipairs(list) do
             if c.za == node.z then
-                local risk = Red(c.zb) and through or 0
+                local risk = Red(c.zb) and DANGER or 0
                 if c.open then
                     Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, pen = node.pen + risk, prev = node, via = c })
                 else
@@ -617,23 +625,23 @@ local function ExitPath(fromW, fromZone, toW, toZone)
                                 x = n.via.ax, y = n.via.ay, on = n.via.on, mobs = n.via.mobs, c = n.via })
         n = n.prev
     end
-    -- the zones on the way that are too high for you (and one you start in)
-    local risks = {}
-    if RedZone(fromZone, lvl) then risks[1] = fromZone end
-    for _, t in ipairs(path) do if Red(t.to) then risks[#risks + 1] = t.to end end
-    return #path > 0 and path or nil, goal.cost, risks
+    -- its risk (starting out in a zone like that counts too), and the first such zone
+    local out = avoid and RedZone(fromZone, lvl) and fromZone or nil
+    local via = out
+    for _, t in ipairs(path) do if not via and Red(t.to) then via = t.to end end
+    return #path > 0 and path or nil, goal.cost, goal.pen + (out and DANGER or 0), via
 end
 AetherLedger_Travel_ExitPath = ExitPath
 
 -- Yards on foot from one spot to another: along the chain of zone crossings
 -- when they're in different zones, else (or with no chain known) straight.
--- Also the risk, in seconds, and the first zone that's too high for you.
+-- Also the risk (in DANGERs), and the first zone that's too high for you.
 RunYards = function(fromW, fromMap, toW, toMap)
     if not (fromW and toW) or fromW.inst ~= toW.inst then return math.huge end
     local fz, tz = fromMap and ZoneOf(fromMap), toMap and ZoneOf(toMap)
     if fz and tz and fz ~= tz then
-        local _, yards, risks = ExitPath(fromW, fz, toW, tz)
-        if yards then return yards, #risks * RISK_SECONDS, risks[1] end
+        local _, yards, risk, via = ExitPath(fromW, fz, toW, tz)
+        if yards then return yards, risk, via end
     end
     return Dist(fromW, toW), 0
 end
@@ -683,10 +691,21 @@ local function AddExits(steps, fromW, fromMap, toW, toMap)
         end
         local out, into = Ends(t.c)
         if into then text = text .. string.format(", coming in at %.0f, %.0f", into.x * 100, into.y * 100) end
-        local lo, hi = RedZone(t.to, MyLevel())
+        local lvl = MyLevel()
+        local lo, hi = RedZone(t.to, lvl)
         if lo then text = text .. string.format(" (mobs %d-%d)", lo, hi)
         elseif t.mobs then text = text .. string.format(" (mobs %d+)", t.mobs) end
+        -- what the tabs warn about: not the zone you're headed to, but one
+        -- you set out from (where you land) too
+        local danger = {}
+        if i == 1 and t.from ~= goalZone then
+            local a, b = RedZone(t.from, lvl)
+            if a then danger[1] = { lo = a, hi = b, map = t.from } end
+        end
+        if lo and t.to ~= goalZone then danger[#danger + 1] = { lo = lo, hi = hi, map = t.to }
+        elseif not lo and t.mobs and lvl and lvl < t.mobs then danger[#danger + 1] = { lo = t.mobs, map = t.to } end
         steps[#steps + 1] = { kind = "walk", w = aim, exit = true, after = after, text = text,
+                              danger = danger[1] and danger or nil,
                               gate = (out or into) and { from = t.from, to = t.to, out = out, into = into } or nil,
                               wp = t.w and { map = t.on, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
         prev = t.w or prev
@@ -752,6 +771,7 @@ local function Plan(dest, start)
     if not here then return nil, "couldn't tell where you are (try again outside)" end
     local target = World(dest.map, dest.x, dest.y)
     if not target then return nil, "couldn't place " .. dest.name .. " on the map" end
+    goalZone = ZoneOf(dest.map)
     local flights = KnownFlights()
     local steps = {}
     local label = string.format("Walk to %s in %s (%.0f, %.0f)", dest.name, MapName(dest.map), dest.x * 100, dest.y * 100)
@@ -760,14 +780,16 @@ local function Plan(dest, start)
             dest.name, MapName(dest.map), dest.x * 100, dest.y * 100)
     end
     local sameLand = here.inst == target.inst
-    local bestCost = sameLand and LegCost(here, target, flights, dest.map, hereMap) or nil
+    local bestCost, bestRisk
+    if sameLand then bestCost, bestRisk = LegTime(here, target, flights, dest.map, hereMap) end
     local best
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == here.inst and r.toW.inst == target.inst then
-            local cost = LegCost(here, r.fromW, flights, nil, hereMap) + RideTime(r.t) + LegCost(r.toW, target, flights, dest.map, r.to[1])
+            local t1, k1 = LegTime(here, r.fromW, flights, nil, hereMap)
+            local t2, k2 = LegTime(r.toW, target, flights, dest.map, r.to[1])
+            local cost, risk = t1 + RideTime(r.t) + t2, k1 + k2
             -- on the same continent a ride must clearly win (FLY_RATIO), like a flight
-            local beats = not bestCost or (sameLand and cost < bestCost * FLY_RATIO) or (not sameLand and cost < bestCost)
-            if beats then best, bestCost = r, cost end
+            if Beats(cost, risk, bestCost, bestRisk, sameLand and FLY_RATIO or 1) then best, bestCost, bestRisk = r, cost, risk end
         end
     end
     if not best then
@@ -892,6 +914,30 @@ AetherLedger_Travel.BindSpot = BindSpot
 -- The Hearthstone route to dest, when it makes sense: its steps, its time
 -- (without the wait), the seconds left on the stone. normalT: the normal
 -- trip's time (nil when there isn't one).
+-- Run a planning function for the risky way: zones above your level count
+-- like any other. (The first three values it returns.)
+local function Risky(fn, ...)
+    avoid = false
+    local ok, a, b, c = pcall(fn, ...)
+    avoid = true
+    if not ok then error(a, 0) end
+    return a, b, c
+end
+-- The mobs above your level on a plan: how many zones, the lowest and
+-- highest level (nil for "40+"), and the zones' names.
+local function Dangers(steps)
+    local n, lo, hi, names = 0, nil, nil, {}
+    for _, s in ipairs(steps or {}) do
+        for _, d in ipairs(s.danger or {}) do
+            n = n + 1
+            if not lo or d.lo < lo then lo = d.lo end
+            if d.hi and (not hi or d.hi > hi) then hi = d.hi end
+            names[#names + 1] = MapName(d.map)
+        end
+    end
+    if n == 0 then return nil end
+    return { n = n, names = names, text = hi and string.format("mobs %d-%d", lo, hi) or string.format("mobs %d+", lo) }
+end
 local function HearthPlan(dest, target, normalT, normalRisk)
     if AetherLedgerDB and AetherLedgerDB.hearth == false then return nil end
     local cd = HearthCooldown()
@@ -1011,7 +1057,15 @@ end
 
 -- Dec 7 (mockup B): the two route tabs, "Walk and fly" | "Hearthstone".
 -- The one you're on: navy, white name, gold underline; the other dimmer.
-local TAB_H = 32
+local TAB_H, TAB_H3 = 32, 49       -- two lines; three when there's a risky way
+-- What a tab means, when there's a risky way: title, text.
+local function TabTip(key)
+    local d, lvl = trip.alt.danger[key], MyLevel()
+    local through = d and string.format("Goes through %s, %s (you: %s).", table.concat(d.names, " and "), d.text, tostring(lvl or "?"))
+    if key == "risk" then return { "Risk it", (through or "") .. " Stay on the road!" } end
+    if key == "hearth" then return { "Hearthstone", through or "Goes around zones far above your level." } end
+    return { "Play it safe", through and (through .. " There's no way around it.") or "Goes around zones that start 5 or more levels above you." }
+end
 local function RouteTab(key)
     local b = CreateFrame("Button", nil, win, "BackdropTemplate")
     b:SetHeight(TAB_H)
@@ -1027,22 +1081,35 @@ local function RouteTab(key)
     b.time = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")
     b.time:SetPoint("TOPLEFT", 8, -18)
     b.time:SetJustifyH("LEFT")
+    b.note = b:CreateFontString(nil, "OVERLAY", "AetherFontHighlightSmall")      -- a third line, with Risk it
+    b.note:SetPoint("TOPLEFT", 8, -31)
+    b.note:SetJustifyH("LEFT")
     b.line = b:CreateTexture(nil, "OVERLAY")
     b.line:SetColorTexture(1, 0.69, 0, 1)                 -- Aether gold
     b.line:SetHeight(2)
     b.line:SetPoint("BOTTOMLEFT", 6, 1); b.line:SetPoint("BOTTOMRIGHT", -6, 1)
     b:SetScript("OnClick", function() Wake(); AetherLedger_Travel.Choose(key) end)
-    b:SetScript("OnEnter", function() hovered = true; ApplyAlpha() end)
+    b:SetScript("OnEnter", function(self)
+        hovered = true; ApplyAlpha()
+        local tip = trip and trip.alt and trip.alt.risk and TabTip(key)
+        if tip and GameTooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(tip[1], 1, 0.69, 0)
+            GameTooltip:AddLine(tip[2], 0.85, 0.87, 0.9, true)
+            GameTooltip:Show()
+        end
+    end)
     b:SetScript("OnLeave", function()
         hovered = false
         awakeUntil = math.max(awakeUntil, GetTime() + HOVER_LINGER)
         ApplyAlpha()
+        if GameTooltip then GameTooltip:Hide() end
     end)
     if AetherHub_Round then AetherHub_Round(b, 5) end
     b:Hide()
     return b
 end
-local function SetTab(b, on, name, time)
+local function SetTab(b, on, name, time, note, danger)
     if b.SetBackdropColor then
         if on then
             b:SetBackdropColor(0.07, 0.17, 0.32, 0.95); b:SetBackdropBorderColor(0.3, 0.65, 1, 0.9)
@@ -1050,7 +1117,11 @@ local function SetTab(b, on, name, time)
             b:SetBackdropColor(0.03, 0.09, 0.19, 0.95); b:SetBackdropBorderColor(0.3, 0.65, 1, 0.43)
         end
     end
-    b.name:SetText(name); b.time:SetText(time)
+    b.name:SetText(name); b.time:SetText(time); b.note:SetText(note or "")
+    b:SetHeight(note and TAB_H3 or TAB_H)
+    if danger then b.note:SetTextColor(1, 0.45, 0.3, on and 1 or 0.8)
+    elseif on then b.note:SetTextColor(0.73, 0.73, 0.73)
+    else b.note:SetTextColor(0.59, 0.61, 0.67) end
     if on then
         b.name:SetTextColor(1, 1, 1); b.time:SetTextColor(0.73, 0.73, 0.73)
     else
@@ -1125,7 +1196,7 @@ local function BuildWindow()
         ApplyAlpha()
         if GameTooltip then GameTooltip:Hide() end
     end)
-    win.tabWalk, win.tabHearth = RouteTab("walk"), RouteTab("hearth")
+    win.tabWalk, win.tabRisk, win.tabHearth = RouteTab("walk"), RouteTab("risk"), RouteTab("hearth")
     win:Hide()
 end
 -- The directions run twice a second, window shown or hidden.
@@ -1150,7 +1221,7 @@ local function OneLineWidth(fs, text)
 end
 
 local MIN_W, MAX_W = 280, 430   -- the window grows to fit, up to MAX_W, then wraps
-local TABS_MIN_W = 330          -- with the two route tabs (Dec 7)
+local TABS_MIN_W, TABS_MIN_W3 = 330, 370          -- with the two route tabs (Dec 7)
 local PADX, MARK = 10, 14       -- side padding; the marker column (> or a check)
 
 local function Row(i)
@@ -1186,24 +1257,34 @@ local function Render(extra)
         want = math.max(want, OneLineWidth(win.extra, step.text) + PADX * 2 + MARK + 2)
     end
     if extra then want = math.max(want, OneLineWidth(win.extra, extra) + PADX * 2) end
-    if trip.alt then want = math.max(want, TABS_MIN_W) end
+    if trip.alt then want = math.max(want, trip.alt.risk and trip.alt.hearth and TABS_MIN_W3 or TABS_MIN_W) end
     local width = math.floor(math.min(MAX_W, math.max(MIN_W, want)) + 0.5)
     win:SetWidth(width)
     win.title:SetText(titleText)
 
     local y = -34                    -- just below the title strip (26) and its underline
     if trip.alt and win.tabWalk then
-        local tw = (width - 24) / 2
-        win.tabWalk:ClearAllPoints(); win.tabWalk:SetPoint("TOPLEFT", win, "TOPLEFT", 8, -32); win.tabWalk:SetWidth(tw)
-        win.tabHearth:ClearAllPoints(); win.tabHearth:SetPoint("TOPLEFT", win, "TOPLEFT", 16 + tw, -32); win.tabHearth:SetWidth(tw)
-        SetTab(win.tabWalk, trip.choice ~= "hearth", "Walk and fly",
-            trip.alt.walk and ("about " .. Minutes(trip.alt.walk) .. " min") or "")
-        local cd = HearthCooldown() or 0
-        SetTab(win.tabHearth, trip.choice == "hearth", "Hearthstone",
-            "about " .. Minutes(trip.alt.hearth) .. " min" .. (cd >= 30 and ("  ready in " .. Minutes(cd)) or ""))
-        y = -32 - TAB_H - 10
+        local alt, three = trip.alt, trip.alt.risk ~= nil and trip.alt.risk ~= false
+        local cd = alt.hearth and HearthCooldown() or 0
+        local ready = cd >= 30 and ("ready in " .. Minutes(cd) .. " min") or nil
+        local function About(t) return t and ("about " .. Minutes(t) .. " min") or "" end
+        local list = { { win.tabWalk, "walk", three and "Play it safe" or "Walk and fly", About(alt.walk),
+                         three and (Minutes(alt.walk) - Minutes(alt.risk)) .. " min longer" } }
+        if three then list[#list + 1] = { win.tabRisk, "risk", "Risk it", About(alt.risk) } end
+        if alt.hearth then
+            list[#list + 1] = { win.tabHearth, "hearth", "Hearthstone",
+                About(alt.hearth) .. (ready and not three and ("  ready in " .. Minutes(cd)) or ""), three and (ready or "a safe way") }
+        end
+        win.tabWalk:Hide(); win.tabRisk:Hide(); win.tabHearth:Hide()
+        local tw = (width - 16 - 8 * (#list - 1)) / #list
+        for i, t in ipairs(list) do
+            local b, d = t[1], three and alt.danger[t[2]] or nil
+            b:ClearAllPoints(); b:SetPoint("TOPLEFT", win, "TOPLEFT", 8 + (i - 1) * (tw + 8), -32); b:SetWidth(tw)
+            SetTab(b, trip.choice == t[2], t[3], t[4], d and d.text or t[5] or nil, d ~= nil)
+        end
+        y = -32 - (three and TAB_H3 or TAB_H) - 10
     elseif win.tabWalk then
-        win.tabWalk:Hide(); win.tabHearth:Hide()
+        win.tabWalk:Hide(); win.tabRisk:Hide(); win.tabHearth:Hide()
     end
     local textW = width - PADX * 2 - MARK
     for i, step in ipairs(trip.steps) do
@@ -1362,6 +1443,7 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
     -- the map you start on, as Plan has it: walks are measured the same way
     -- (Dec 14: they weren't, and "faster from here" planned again every 10 s)
     local aMap = from and from.map or (not from and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")) or nil
+    goalZone = ZoneOf(to.map)
     flights = flights or KnownFlights()
     local sameLand = a.inst == b.inst
     local best, bestWords, bestRisk
@@ -1371,8 +1453,7 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
             local t1, w1, k1 = LandTime(a, r.fromW, flights, nil, nil, aMap)
             local t2, w2, k2 = LandTime(r.toW, b, flights, to.map, toName, r.to[1])
             local t = t1 + RideTime(r.t) + t2
-            local cost, old = t + k1 + k2, best and best + bestRisk      -- (as in Plan)
-            if not best or (sameLand and cost < old * FLY_RATIO) or (not sameLand and cost < old) then
+            if Beats(t, k1 + k2, best, bestRisk, sameLand and FLY_RATIO or 1) then      -- (as in Plan)
                 best, bestRisk = t, k1 + k2
                 -- every leg, the one to the boat too (user, Nov 29: "Boat to
                 -- Menethil Harbor" from Ratchet left out the flight to Auberdine)
@@ -1520,18 +1601,35 @@ function AetherLedger_Travel.Start(dest)
         print(PREFIX .. "no directions: " .. why .. ". The waypoint is on your map.")
         return
     end
+    -- The risky way, when it's shorter and goes past more mobs above your
+    -- level than the safe one (Dec 24 08:53, tabs: Play it safe | Risk it).
+    local rSteps, riskT
+    if steps and tgt and normalT then
+        rSteps = Risky(Plan, dest)
+        riskT = rSteps and Risky(AetherLedger_Travel.Trip, nil, { w = tgt, map = dest.map }, dest.name)
+        local more, less = Dangers(rSteps), Dangers(steps)
+        if not (riskT and more and more.n > (less and less.n or 0)
+                and Minutes(riskT) < Minutes(normalT)) then rSteps = nil end
+    end
     local choice = dest.choice
-    if not hSteps then choice = "walk"
+    local risk = choice == "risk"                  -- your pick, kept for this trip
+    if risk and rSteps then choice = "risk"
+    elseif not hSteps or risk then choice = "walk"
     elseif not steps then choice = "hearth"
     elseif not choice then
         choice = (not safer and normalT and cd + hearthT + AetherLedger_Travel.HEARTH_SAVES > normalT) and "walk" or "hearth"
     end
-    dest.choice = (hSteps and steps) and choice or dest.choice
+    if not risk then dest.choice = (hSteps and steps) and choice or dest.choice end
+    local alt
+    if steps and (hSteps or rSteps) then
+        alt = { walk = normalT, hearth = hSteps and hearthT, risk = rSteps and riskT, danger = {
+            walk = Dangers(steps), hearth = Dangers(hSteps), risk = rSteps and Dangers(rSteps) } }
+    end
     local here = PlayerWorld()
     -- the step waypoint stays until the new plan's is known (SyncStepWaypoint)
-    trip = { dest = dest, steps = (choice == "hearth") and hSteps or steps, at = 1, target = tgt,
+    trip = { dest = dest, steps = (choice == "hearth" and hSteps) or (choice == "risk" and rSteps) or steps, at = 1, target = tgt,
              inst = here and here.inst, started = GetTime(), choice = choice,
-             alt = (hSteps and steps) and { walk = normalT, hearth = hearthT } or nil }
+             alt = alt }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
     if userHid and not (sameDest and replan) then
         userHid = false
@@ -1875,7 +1973,10 @@ function AetherLedger_Travel.Update()
         if cur and not trip.noFaster and now - (trip.checked or trip.started or now) >= RECHECK_SECONDS then
             trip.checked = now
             local left = TimeLeft(here)
-            local fresh = left and AetherLedger_Travel.Trip(nil, { w = trip.target, map = trip.dest.map }, trip.dest.name)
+            local to = { w = trip.target, map = trip.dest.map }
+            local fresh
+            if left and trip.dest.choice == "risk" then fresh = Risky(AetherLedger_Travel.Trip, nil, to, trip.dest.name)
+            elseif left then fresh = AetherLedger_Travel.Trip(nil, to, trip.dest.name) end
             if fresh and fresh < left * FASTER_RATIO then Replan("faster from here"); return end
         end
     end

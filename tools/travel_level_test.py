@@ -93,4 +93,43 @@ L.execute('LEVELS[102] = { 50, 60 }; AetherLedger_Exits[4] = { 104, 99, 50, 103,
 expect("without Coords' levels: the short way", "to Zone B" in E('GO(35)'), True)
 L.execute('AetherCoords_API.ZoneLevels = function(m) local r = LEVELS[m]; if r then return r[1], r[2] end end; UnitLevel = function() return nil end')
 expect("level unreadable: the short way, no error", "to Zone B" in E('(function() AetherLedger_Travel.Stop(); AetherLedger_Travel.Start({ name = "Gus", map = 103, x = 0.1, y = 0.1 }); return TEXTS() end)()'), True)
+
+# ---- the choice (08:50 "ledger should give the user a choice", A 08:53) ----
+L.execute(r"""
+AetherLedger_Travel.Stop(); UnitLevel = function() return LVL end
+TIP = {}; GameTooltip = setmetatable({ AddLine = function(_, t) TIP[#TIP+1] = t end, SetOwner = function() TIP = {} end }, { __index = function() return function() end end })
+function TABS() local o = {} for _, n in ipairs({ "Walk", "Risk", "Hearth" }) do local b = AetherLedgerTravel["tab" .. n]
+  if b and b.shown then o[#o+1] = b.name.text .. " / " .. b.time.text .. (b.note.text ~= "" and " / " .. b.note.text or "") .. (b.line.on and " *" or "") end end return table.concat(o, " | ") end
+function HOVER(n) TIP = {}; AetherLedgerTravel["tab" .. n].OnEnter(AetherLedgerTravel["tab" .. n]); return table.concat(TIP, ": ") end
+""")
+for n in ('Walk', 'Risk', 'Hearth'): L.execute('AetherLedgerTravel.tab%s.line.SetShown = function(s, v) s.on = v end' % n)
+L.execute('PLAYER = { map = 101, x = 0.9, y = 0.9 }; FMS = {}')
+t = E('GO(35)'); tabs = E('TABS()'); print('  ', tabs)
+import re
+m = re.match(r'Play it safe / about (\d+) min / (\d+) min longer \* \| Risk it / about (\d+) min / mobs 50-60$', tabs)
+expect("both ways: two tabs, the safe one picked", m is not None, True)
+expect("...the difference adds up", int(m.group(1)) - int(m.group(3)), int(m.group(2)))
+expect("...the directions are the safe way's", "Zone D" in t, True)
+expect("...hover Risk it", E('HOVER("Risk")'), "Risk it: Goes through Zone B, mobs 50-60 (you: 35). Stay on the road!")
+expect("...hover Play it safe", E('HOVER("Walk")'), "Play it safe: Goes around zones that start 5 or more levels above you.")
+L.execute('AetherLedger_Travel.Choose("risk")'); t = E('TEXTS()')
+expect("Risk it: through B, with the warning", "to Zone B (99, 90), coming in at 1, 90 (mobs 50-60)" in t, True)
+expect("...its tab is lit", E('TABS()').endswith("mobs 50-60 *"), True)
+L.execute('AetherLedger_Travel.Replan("test")'); expect("...and it stays picked when Ledger plans again", "to Zone B" in E('TEXTS()') and E('TABS()').endswith("*"), True)
+L.execute('NOW = 100; AetherLedger_Travel.Update(); NOW = 200; AetherLedger_Travel.Update()'); expect("...the faster-from-here check leaves it alone", "to Zone B" in E('TEXTS()'), True)
+L.execute('PLAYER = { map = 102, x = 0.05, y = 0.9 }; AetherLedger_Travel.Update(); AetherLedger_Travel.Replan("test")')
+expect("in B: on to C, not back out", ("to Zone C" in E('TEXTS()'), "Zone A" in E('TEXTS()')), (True, False))
+L.execute('PLAYER = { map = 101, x = 0.9, y = 0.9 }; AetherLedger_Travel.Stop(); GO(35); AetherLedger_Travel.Choose("risk"); AetherLedger_Travel.Choose("walk")')
+expect("...and back to Play it safe", "Zone D" in E('TEXTS()'), True)
+E('GO(35)'); expect("asked again: safe first", "Zone D" in E('TEXTS()'), True)
+E('GO(60)'); expect("level 60: one way, no tabs", E('TABS()'), "")
+E('GO(35, 102, 0.5, 0.5)'); expect("headed to B itself: no choice to make, no tabs", E('TABS()'), "")
+L.execute('table.remove(AetherLedger_Exits, 4); AetherLedger_Travel_ForgetCrossings()')
+E('GO(35)'); expect("no safe way: no tabs, the step warns", (E('TABS()'), "(mobs 50-60)" in E('TEXTS()')), ("", True))
+# however long the way round is, it's there
+L.execute('AetherLedger_Exits[4] = { 104, 99, 50, 103, 1, 50 }; AetherLedger_Exits[3] = { 101, 2, 99, 104, 2, 1 }; AetherLedger_Travel_ForgetCrossings(); GroundSpeedWas = 1')
+# landing in a zone above your level counts too: Bob in B (next to C) or Dee in D
+L.execute('FMS = { { name="Ann", map=101, x=0.1, y=0.1 }, { name="Bob", map=102, x=0.05, y=0.97 }, { name="Dee", map=104, x=0.9, y=0.5 } }; PLAYER = { map = 101, x = 0.1, y = 0.12 }')
+t = E('GO(35, 103, 0.05, 0.05)'); expect("landing inside B is a risk: Dee first", "(Dee)" in t, True)
+L.execute('AetherLedger_Travel.Choose("risk")'); expect("...Bob with Risk it", ("(Bob)" in E('TEXTS()'), "mobs 50-60" in E('TABS()')), (True, True))
 sys.exit(0 if ok else 1)

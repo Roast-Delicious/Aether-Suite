@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 24, 2026 (08:25)
+Last updated: December 24, 2026 (08:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -714,6 +714,14 @@ AetherLedger - where to quest, train and skin next             /ledger
     a marker's middle takes the mouse, so icons around it stay easy to
     point at. Turn them all off with "Number your quest stops on the
     map" (Quests & Mobs) or /ledger markers.
+  - Play it safe or Risk it: directions go around zones that start 5 or
+    more levels above you. When a shorter way goes through one, the
+    window gets a tab for each: Play it safe (picked first, however long
+    it takes) and Risk it, with the mobs' levels in red. Point at a tab
+    to see which zones. Your pick stays for that trip. When there's no
+    way around, the directions go through and the step warns you, like
+    "(mobs 50-60)". The zone you asked to go to is never avoided. Zone
+    levels come from AetherCoords.
   - Gates: while you follow directions, each zone's map on the way has a
     small stone gate where you come in and where you leave. Point at one
     to see which ("You come in here from Deadwind Pass"). Glowing eyes
