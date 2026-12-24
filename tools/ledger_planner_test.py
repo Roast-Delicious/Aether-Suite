@@ -166,14 +166,14 @@ expect("minutes text", L.eval('AetherLedger_Planner.MinutesText(410)'), "~7 min"
 expect("gray quest share", round(L.eval('AetherLedger_Planner.LevelShare(10, 17)'), 4), round(0.065 * (1 + 0.04 * -7) * 0.6, 4))
 # travel words: a boat (Ratchet -> Booty Bay) between continents
 L.execute("WORLD[1413]={1,0,-8000,4000}; WORLD[1434]={0,-8000,0,4000}")
-t, words = L.eval('AetherLedger_Travel.Trip({map=1413,x=0.6,y=0.4},{map=1434,x=0.3,y=0.7})')
+t, words, _ = L.eval('AetherLedger_Travel.Trip({map=1413,x=0.6,y=0.4},{map=1434,x=0.3,y=0.7})')
 expect("trip across the sea takes the Ratchet boat", words, "Boat to Booty Bay")
 expect("and the ride counts its 4 minutes", t > 240, True)
 # Nov 29 (user): the words left out how you get to the boat ("Boat to
 # Menethil Harbor" from Ratchet, flying to Auberdine first)
 L.execute('''AetherPathfinder_API={FlightMasters=function() return {
   {name="North", map=1413, x=0.30, y=0.05, known=true}, {name="Bragok", map=1413, x=0.63, y=0.37, known=true} } end}''')
-t, words = L.eval('AetherLedger_Travel.Trip({map=1413,x=0.30,y=0.05},{map=1434,x=0.3,y=0.7})')
+t, words, _ = L.eval('AetherLedger_Travel.Trip({map=1413,x=0.30,y=0.05},{map=1434,x=0.3,y=0.7})')
 expect("far from the boat: the flight to it is named first", (words.startswith("Fly to ") and words.endswith(", boat to Booty Bay"), words), (True, words))
 L.execute('AetherPathfinder_API={FlightMasters=function() return {} end}')
 # class/profession quests (Nov 29): new ones once by themselves; all of them

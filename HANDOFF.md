@@ -329,16 +329,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 08:25, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.29.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
-- OPEN, no go (user 08:42: "[Deadwind Pass] is a lvl 50-60 area. Is there no
-  path south from Redridge mountains to the Swamp of Sorrows?"). Exits has
-  only Deadwind and the Blasted Lands into the Swamp. Forever sources:
-  bytetavern (from Leatrix Maps 1.60.36) puts "Redridge Pass" at Redridge
-  96.5, 70.1; games.gg and wowforevertierlist say a climbable pass south of
-  Render's Valley; wowforeverclasses says Deadwind is the only road. By
-  Classic map sizes that's about 63, 0 on the Swamp's map. Not seen in game:
-  asked him to walk it (Ledger records the crossing). To do then: add the
-  crossing, and route round Deadwind below its level (its crossings have no
-  mobs = N; RunYards also ignores the danger when choosing a landing).
+- READY, NOT SHIPPED (branch claude/level-aware-routes, 170/170; needs a go,
+  /reload is enough): directions consider your level (user 08:47 "ledger
+  should consider character level when giving directions"). A zone starting 5+
+  levels above you counts as 30 min more (RISK_SECONDS) when routes, landings,
+  rides, and the Hearthstone are compared; shown times stay real; the zone
+  you're headed to is exempt; no way round: the step says "(mobs 50-60)".
+  Levels from AetherCoords_API.ZoneLevels. Test: travel_level_test. On his
+  trip (Nat Pagle from the Riverglades, level 35) it still goes through
+  Deadwind, now with the warning, until a pass from Redridge is known.
+- OPEN: that pass (user 08:42 "Is there no path south from Redridge mountains
+  to the Swamp of Sorrows?"). Forever sources: bytetavern (from Leatrix Maps
+  1.60.36) puts "Redridge Pass" at Redridge 96.5, 70.1; games.gg and
+  wowforevertierlist say a climbable pass south of Render's Valley;
+  wowforeverclasses says Deadwind is the only road. About 63, 0 on the
+  Swamp's map (Classic sizes). Not seen in game: asked him to walk it (Ledger
+  records the crossing). In a replay of his trip with it added: fly to
+  Lakeshire, about a 9 min run. Then add it to Exits for everyone.
+- His "sent me to a totally different location" (08:47) is probably 1.28.10's
+  "Walk to ... Eastern Kingdoms (57, 74)", fixed in 1.28.11.
 - User on 1.29.0's gates in game (08:20-08:22): "otherwise, great!", and the
   eyes "do blink!" (he'd missed it at first: 0.1 s, every 4.2 s). Left as is.
   A slower blink was tried and dropped, not shipped. Size not commented on.

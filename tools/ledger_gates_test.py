@@ -105,7 +105,7 @@ expect("...B has both, in and out", E('SHOW(102)'), "in 1,20 101>102 | out 50,99
 expect("...C has the way in", E('SHOW(103)'), "in 50,1 102>103")
 expect("...D, not on the way, has none", E('SHOW(104)'), "")
 expect("...the steps say where you come in", [E('AetherLedgerTravel.rows[%d].text.text' % i) for i in (1, 2)],
-       ["Zone A: head east to Zone B (99, 20), coming in at 1, 20", "Zone B: head southeast to Zone C (50, 99), coming in at 50, 1"])
+       ["Zone A: head east to Zone B (99, 20), coming in at 1, 20", "Zone B: head southeast to Zone C (50, 99), coming in at 50, 1 (mobs 36-43)"])
 # on the map: A's exit is the step you're on, so the star's there too
 L.execute('MAP=101; TICK()'); P = 'AetherLedger_Gates.pins[1]'
 expect("map A: one gate", E('UP()'), 1)

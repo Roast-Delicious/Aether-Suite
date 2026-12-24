@@ -230,9 +230,9 @@ local function Landing(flights, to, toMap, fs)
     local list, bestRun = {}, math.huge
     for _, n in ipairs(near) do
         if n.straight * WALK_DETOUR / speed > bestRun + RUN_TIE_SECONDS and #list >= 2 then break end
-        local yards = RunYards(n.f.w, n.f.map, to, toMap)
+        local yards, risk, via = RunYards(n.f.w, n.f.map, to, toMap)
         if yards and yards < math.huge then
-            local c = { f = n.f, yards = yards, run = yards * WALK_DETOUR / speed,
+            local c = { f = n.f, yards = yards, risk = risk or 0, via = via, run = yards * WALK_DETOUR / speed + (risk or 0),
                         fly = fs and Dist(fs.w, n.f.w) or 0 }
             list[#list + 1] = c
             if c.run < bestRun then bestRun = c.run end
@@ -248,7 +248,7 @@ local function Landing(flights, to, toMap, fs)
     for _, c in ipairs(list) do
         if c ~= pick and (not alt or c.run < alt.run) then alt = c end
     end
-    return pick.f, pick.yards, alt and { f = alt.f, yards = alt.yards } or nil
+    return pick.f, pick.yards, alt and { f = alt.f, yards = alt.yards, via = alt.risk > pick.risk and alt.via or nil } or nil, pick.risk
 end
 
 -- Seconds in the air from flight master fs to ft (plus take-off and landing),
@@ -288,19 +288,27 @@ end
 -- known flight master, flying, and walking from the landing clearly beats
 -- walking all the way. Walks are measured along the zone crossings.
 -- Returns the seconds it takes, and if it flies: the two flight masters
--- (plus the yards to the first) and the runner-up landing.
+-- (plus the yards to the first) and the runner-up landing. The last value
+-- is its risk in seconds (RISK_SECONDS): add it to compare, not to show.
 local function LandLeg(from, to, flights, toMap, fromMap)
     local speed = GroundSpeed()
-    local walk = RunYards(from, fromMap, to, toMap) * WALK_DETOUR / speed
+    local yards, walkRisk = RunYards(from, fromMap, to, toMap)
+    walkRisk = walkRisk or 0
+    local walk = yards * WALK_DETOUR / speed
     local fs, toFs = Nearest(flights, from)
     if fs then
-        local ft, fromFt, alt = Landing(flights, to, toMap, fs)
+        local ft, fromFt, alt, risk = Landing(flights, to, toMap, fs)
         if ft then
             local fly = (toFs + fromFt) * WALK_DETOUR / speed + FlightTime(fs, ft)
-            if fly < walk * FLY_RATIO then return fly, fs, toFs, ft, alt, fromFt end
+            if risk < walkRisk or (risk == walkRisk and fly < walk * FLY_RATIO) then return fly, fs, toFs, ft, alt, fromFt, risk end
         end
     end
-    return walk
+    return walk, nil, nil, nil, nil, nil, walkRisk
+end
+-- Seconds to compare by: the time and its risk.
+local function LegCost(...)
+    local t, _, _, _, _, _, risk = LandLeg(...)
+    return t + risk
 end
 
 -- ==========================================
@@ -529,11 +537,29 @@ end
 -- Scalding Ridge, "bit of a death run, all nearby mobs are lvl 40+") is
 -- taken only when no other way joins the zones. The yards stay real.
 local DANGER = 1e6
-local function Danger(c)
-    if not c.mobs then return 0 end
-    local lvl = UnitLevel and UnitLevel("player")
-    if type(lvl) == "number" and not (issecretvalue and issecretvalue(lvl)) and lvl >= c.mobs then return 0 end
+local function Danger(c, lvl)
+    if not c.mobs or (lvl and lvl >= c.mobs) then return 0 end
     return DANGER
+end
+-- Your level counts (user, Dec 24 08:42-08:47: "[Deadwind Pass] is a lvl
+-- 50-60 area" ... "ledger should consider character level when giving
+-- directions"): a zone that starts RED or more levels above you (red on
+-- AetherCoords' continent map) is one to go round. Each one a route passes
+-- through counts as RISK_SECONDS more when routes, landings, and rides are
+-- compared; the times you're shown stay real. The zone you're headed to
+-- doesn't count: you asked to go there. No way round: it goes through, and
+-- the step says "(mobs 50-60)".
+local RED, RISK_SECONDS = 5, 1800
+local function MyLevel()
+    local lvl = UnitLevel and UnitLevel("player")
+    if type(lvl) ~= "number" or (issecretvalue and issecretvalue(lvl)) then return nil end
+    return lvl
+end
+local function RedZone(zone, lvl)          -- its lowest and highest level, or nil
+    local api = AetherCoords_API
+    if not (zone and lvl and api and api.ZoneLevels) then return nil end
+    local lo, hi = api.ZoneLevels(zone)
+    if lo and lo >= lvl + RED then return lo, hi end
 end
 
 -- The zones to walk through from (fromW in fromZone) to (toW in toZone):
@@ -542,6 +568,13 @@ end
 local function ExitPath(fromW, fromZone, toW, toZone)
     if not (fromW and toW and fromZone and toZone) or fromZone == toZone or fromW.inst ~= toW.inst then return nil end
     local list = Crossings()
+    local lvl = MyLevel()
+    local through = RISK_SECONDS * GroundSpeed() / WALK_DETOUR       -- the risk, in yards
+    local red = {}
+    local function Red(zone)
+        if red[zone] == nil then red[zone] = zone ~= toZone and RedZone(zone, lvl) ~= nil end
+        return red[zone]
+    end
     local best, done = {}, {}
     local start = { z = fromZone, w = fromW, pid = "s", cost = 0, pen = 0 }
     best[fromZone .. ":s"] = start
@@ -563,13 +596,14 @@ local function ExitPath(fromW, fromZone, toW, toZone)
         end
         for _, c in ipairs(list) do
             if c.za == node.z then
+                local risk = Red(c.zb) and through or 0
                 if c.open then
-                    Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, pen = node.pen, prev = node, via = c })
+                    Offer(c.zb .. ":" .. node.pid, { z = c.zb, w = node.w, pid = node.pid, cost = node.cost, pen = node.pen + risk, prev = node, via = c })
                 else
                     local d = Dist(node.w, c.wa)
                     if d < math.huge then
                         Offer(c.zb .. ":" .. c.id, { z = c.zb, w = c.wb, pid = c.id, prev = node, via = c,
-                                                    cost = node.cost + d + Dist(c.wa, c.wb), pen = node.pen + Danger(c) })
+                                                    cost = node.cost + d + Dist(c.wa, c.wb), pen = node.pen + Danger(c, lvl) + risk })
                     end
                 end
             end
@@ -583,20 +617,25 @@ local function ExitPath(fromW, fromZone, toW, toZone)
                                 x = n.via.ax, y = n.via.ay, on = n.via.on, mobs = n.via.mobs, c = n.via })
         n = n.prev
     end
-    return #path > 0 and path or nil, goal.cost
+    -- the zones on the way that are too high for you (and one you start in)
+    local risks = {}
+    if RedZone(fromZone, lvl) then risks[1] = fromZone end
+    for _, t in ipairs(path) do if Red(t.to) then risks[#risks + 1] = t.to end end
+    return #path > 0 and path or nil, goal.cost, risks
 end
 AetherLedger_Travel_ExitPath = ExitPath
 
 -- Yards on foot from one spot to another: along the chain of zone crossings
 -- when they're in different zones, else (or with no chain known) straight.
+-- Also the risk, in seconds, and the first zone that's too high for you.
 RunYards = function(fromW, fromMap, toW, toMap)
     if not (fromW and toW) or fromW.inst ~= toW.inst then return math.huge end
     local fz, tz = fromMap and ZoneOf(fromMap), toMap and ZoneOf(toMap)
     if fz and tz and fz ~= tz then
-        local _, yards = ExitPath(fromW, fz, toW, tz)
-        if yards then return yards end
+        local _, yards, risks = ExitPath(fromW, fz, toW, tz)
+        if yards then return yards, #risks * RISK_SECONDS, risks[1] end
     end
-    return Dist(fromW, toW)
+    return Dist(fromW, toW), 0
 end
 AetherLedger_Travel_RunYards = function(...) return RunYards(...) end   -- for tests      -- for tests
 
@@ -644,7 +683,9 @@ local function AddExits(steps, fromW, fromMap, toW, toMap)
         end
         local out, into = Ends(t.c)
         if into then text = text .. string.format(", coming in at %.0f, %.0f", into.x * 100, into.y * 100) end
-        if t.mobs then text = text .. string.format(" (mobs %d+)", t.mobs) end
+        local lo, hi = RedZone(t.to, MyLevel())
+        if lo then text = text .. string.format(" (mobs %d-%d)", lo, hi)
+        elseif t.mobs then text = text .. string.format(" (mobs %d+)", t.mobs) end
         steps[#steps + 1] = { kind = "walk", w = aim, exit = true, after = after, text = text,
                               gate = (out or into) and { from = t.from, to = t.to, out = out, into = into } or nil,
                               wp = t.w and { map = t.on, x = t.x / 100, y = t.y / 100, note = "Exit to " .. MapName(t.to) } or nil }
@@ -669,9 +710,10 @@ local function OverLand(steps, from, to, toLabel, flights, toMap, fromMap)
         local speed = GroundSpeed()
         local function Min(yards) return math.max(1, math.floor(yards * WALK_DETOUR / speed / 60 + 0.5)) end
         if run then     -- why this landing (user, Dec 9): the shortest run, and the next best
-            text = text .. string.format(": the shortest run, about %d min", Min(run))
+            text = text .. string.format(alt and alt.via and ": the safest run, about %d min" or ": the shortest run, about %d min", Min(run))
             if alt then
-                text = text .. string.format(" (%s, %s: about %d min)", MapName(alt.f.map), alt.f.name, Min(alt.yards))
+                text = text .. string.format(" (%s, %s: about %d min%s)", MapName(alt.f.map), alt.f.name, Min(alt.yards),
+                    alt.via and ", through " .. MapName(alt.via) or "")
             end
         end
         steps[#steps + 1] = { kind = "fly", w = ft.w, flight = ft, from = fs, text = text }
@@ -718,11 +760,11 @@ local function Plan(dest, start)
             dest.name, MapName(dest.map), dest.x * 100, dest.y * 100)
     end
     local sameLand = here.inst == target.inst
-    local bestCost = sameLand and LandLeg(here, target, flights, dest.map, hereMap) or nil
+    local bestCost = sameLand and LegCost(here, target, flights, dest.map, hereMap) or nil
     local best
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == here.inst and r.toW.inst == target.inst then
-            local cost = LandLeg(here, r.fromW, flights, nil, hereMap) + RideTime(r.t) + LandLeg(r.toW, target, flights, dest.map, r.to[1])
+            local cost = LegCost(here, r.fromW, flights, nil, hereMap) + RideTime(r.t) + LegCost(r.toW, target, flights, dest.map, r.to[1])
             -- on the same continent a ride must clearly win (FLY_RATIO), like a flight
             local beats = not bestCost or (sameLand and cost < bestCost * FLY_RATIO) or (not sameLand and cost < bestCost)
             if beats then best, bestCost = r, cost end
@@ -850,7 +892,7 @@ AetherLedger_Travel.BindSpot = BindSpot
 -- The Hearthstone route to dest, when it makes sense: its steps, its time
 -- (without the wait), the seconds left on the stone. normalT: the normal
 -- trip's time (nil when there isn't one).
-local function HearthPlan(dest, target, normalT)
+local function HearthPlan(dest, target, normalT, normalRisk)
     if AetherLedgerDB and AetherLedgerDB.hearth == false then return nil end
     local cd = HearthCooldown()
     if not cd then return nil end
@@ -858,15 +900,18 @@ local function HearthPlan(dest, target, normalT)
     if not inn then return nil end
     local here = PlayerWorld()
     if here and Dist(here, inn.w) <= AT_INN_YARDS then return nil end
-    local legT = AetherLedger_Travel.Trip({ w = inn.w }, { w = target, map = dest.map }, dest.name)
+    local legT, _, risk = AetherLedger_Travel.Trip({ w = inn.w, map = inn.map }, { w = target, map = dest.map }, dest.name)
     if not legT then return nil end
     local t = HEARTH_SECONDS + legT
-    if normalT and t >= normalT * HEARTH_RATIO then return nil end
+    -- a hearth trip past mobs above your level isn't offered when the normal
+    -- one is safe; a safe one is, when the normal one isn't
+    risk = (risk or 0) - (normalRisk or 0)
+    if normalT and (risk > 0 or (risk == 0 and t >= normalT * HEARTH_RATIO)) then return nil end
     local rest = Plan(dest, { w = inn.w, map = inn.map })
     if not rest then return nil end
     local steps = { { kind = "hearth", inst = inn.w.inst, w = inn.w, text = "Use your Hearthstone: " .. inn.name } }
     for _, st in ipairs(rest) do steps[#steps + 1] = st end
-    return steps, t, cd
+    return steps, t, cd, risk < 0
 end
 
 local function Minutes(seconds) return math.max(1, math.floor(seconds / 60 + 0.5)) end
@@ -1305,9 +1350,9 @@ AetherLedger_Travel.World = function(map, x, y) return World(map, x, y) end
 AetherLedger_Travel.Flights = function() return KnownFlights() end
 
 local function LandTime(from, to, flights, toMap, toName, fromMap)
-    local t, fs, _, ft = LandLeg(from, to, flights, toMap, fromMap)
-    if fs then return t, "fly to " .. Short(PlaceName(ft.map, ft.x, ft.y, toName or MapName(ft.map))) end
-    return t, nil
+    local t, fs, _, ft, _, _, risk = LandLeg(from, to, flights, toMap, fromMap)
+    if fs then return t, "fly to " .. Short(PlaceName(ft.map, ft.x, ft.y, toName or MapName(ft.map))), risk end
+    return t, nil, risk
 end
 
 function AetherLedger_Travel.Trip(from, to, toName, flights)
@@ -1319,15 +1364,16 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
     local aMap = from and from.map or (not from and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")) or nil
     flights = flights or KnownFlights()
     local sameLand = a.inst == b.inst
-    local best, bestWords
-    if sameLand then best, bestWords = LandTime(a, b, flights, to.map, toName, aMap) end
+    local best, bestWords, bestRisk
+    if sameLand then best, bestWords, bestRisk = LandTime(a, b, flights, to.map, toName, aMap) end
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == a.inst and r.toW.inst == b.inst then
-            local t1, w1 = LandTime(a, r.fromW, flights, nil, nil, aMap)
-            local t2, w2 = LandTime(r.toW, b, flights, to.map, toName, r.to[1])
+            local t1, w1, k1 = LandTime(a, r.fromW, flights, nil, nil, aMap)
+            local t2, w2, k2 = LandTime(r.toW, b, flights, to.map, toName, r.to[1])
             local t = t1 + RideTime(r.t) + t2
-            if not best or (sameLand and t < best * FLY_RATIO) or (not sameLand and t < best) then
-                best = t
+            local cost, old = t + k1 + k2, best and best + bestRisk      -- (as in Plan)
+            if not best or (sameLand and cost < old * FLY_RATIO) or (not sameLand and cost < old) then
+                best, bestRisk = t, k1 + k2
                 -- every leg, the one to the boat too (user, Nov 29: "Boat to
                 -- Menethil Harbor" from Ratchet left out the flight to Auberdine)
                 local words = {}
@@ -1340,7 +1386,7 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
     end
     if not best then return nil end
     bestWords = bestWords and (bestWords:gsub("^%l", string.upper)) or "Walk"
-    return best, bestWords
+    return best, bestWords, bestRisk
 end
 
 -- A quest giver on the move (AetherLedger_Routes): his route on the map, as
@@ -1463,9 +1509,10 @@ function AetherLedger_Travel.Start(dest)
     -- Dec 7: the Hearthstone route, when it makes sense (and when there's
     -- no other way at all). dest.choice keeps your pick through re-plans.
     local tgt = target or World(dest.map, dest.x, dest.y)
-    local normalT = steps and tgt and AetherLedger_Travel.Trip(nil, { w = tgt, map = dest.map }, dest.name) or nil
-    local hSteps, hearthT, cd
-    if tgt then hSteps, hearthT, cd = HearthPlan(dest, tgt, normalT) end
+    local normalT, normalRisk, _
+    if steps and tgt then normalT, _, normalRisk = AetherLedger_Travel.Trip(nil, { w = tgt, map = dest.map }, dest.name) end
+    local hSteps, hearthT, cd, safer
+    if tgt then hSteps, hearthT, cd, safer = HearthPlan(dest, tgt, normalT, normalRisk) end
     if not steps and not hSteps then
         -- Dec 4: a failed request left the OLD route on screen (the user, in
         -- Stormwind, saw a route that started in Ashenvale). Close it.
@@ -1477,7 +1524,7 @@ function AetherLedger_Travel.Start(dest)
     if not hSteps then choice = "walk"
     elseif not steps then choice = "hearth"
     elseif not choice then
-        choice = (normalT and cd + hearthT + AetherLedger_Travel.HEARTH_SAVES > normalT) and "walk" or "hearth"
+        choice = (not safer and normalT and cd + hearthT + AetherLedger_Travel.HEARTH_SAVES > normalT) and "walk" or "hearth"
     end
     dest.choice = (hSteps and steps) and choice or dest.choice
     local here = PlayerWorld()
