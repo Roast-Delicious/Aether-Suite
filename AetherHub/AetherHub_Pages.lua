@@ -361,8 +361,14 @@ BUILDERS.Character = function(p)
             function() return pp.IsAuto() end,
             function() pp.Set(nil); NeedReload() end, nil,
             "Makes the pet's mana or focus bar taller with its number on it. Auto: on for warlocks.")
+        AddCheck(p, "Storm wings when your pet dies",
+            function() return (AetherFramesDB or {}).petStorm ~= false end,
+            function(v) Run("AETHERFRAMES", "petstorm " .. (v and "on" or "off")) end, nil, nil, nil,
+            "When your pet dies, gray wings under a dark halo take its place in the portrait, with a flash of lightning now and then. Revive it and it's back. Off: the portrait stays as it is (/af petstorm).")
         if AetherFrames_PoseWindow then
             AddButtons(p, {
+                { "Test Storm Wings", function() Run("AETHERFRAMES", "petstorm test") end,
+                  "Shows them in your pet's portrait for 10 seconds. Your pet is fine (/af petstorm test)." },
                 { "Pet Portrait Pose...", function() AetherFrames_PoseWindow() end,
                   "See every animation your pet's portrait can play, side by side, and pick the one it shows. Each pet keeps its own (/af portraits pose)." },
             })
@@ -649,7 +655,7 @@ BUILDERS.Frames = function(p)
         { { true, "3D" }, { false, "Flat" } },
         function() return db().portrait3d ~= false end,
         function(v) Run("AETHERFRAMES", "portraits " .. (v and "3d" or "2d")) end,
-        "Live 3D faces on a soft blue glow, or the game's flat portraits.")
+        "Live 3D faces on drifting storm clouds, or the game's flat portraits on still ones.")
     g, s = onoff("pvp", "pvp")
     AddCheck(p, "Show the PvP swords and time left", g, s, nil, nil, nil,
         "While you're flagged for PvP, the minimap's flame swords sit by your portrait. When the flag is wearing off, the time left shows in front of them. A flagged player you target gets the swords too.")
@@ -663,10 +669,10 @@ BUILDERS.Frames = function(p)
             "The dark ring around your face (your pet's, your party's) shows where you stand: a slow amber pulse when you're close to pulling, a fast amber-to-red pulse when the next hit may come your way, one bright flash and solid red when it's on you, a dark-red pulse when you're losing it, and a blue flash when it's gone. The hex by your target's face fills with your threat and shows it as a percent.")
         g, s = onoff("classGlow", "classglow")
         AddCheck(p, "Class color behind players' portraits", g, s, nil, nil, nil,
-            "Players and friendly NPCs (target, target of target, party) get their class color behind the face.")
+            "Players and friendly NPCs (target, target of target, party) get clouds in their class color behind the face.")
         g, s = onoff("levelGlow", "levelglow")
-        AddCheck(p, "Color an enemy's portrait glow by its level", g, s, nil, nil, nil,
-            "When you target an enemy, its portrait glow shows its level color.")
+        AddCheck(p, "Color the clouds behind an enemy by its level", g, s, nil, nil, nil,
+            "When you target an enemy, the clouds behind its portrait take its level color.")
         g, s = onoff("rareGlow", "rareglow")
         AddCheck(p, "Glowing star on rare mobs' skulls", g, s, nil, nil, nil,
             "The blood star on a rare's skull slowly heats up until it burns, then cools again. Off: it stays painted.")

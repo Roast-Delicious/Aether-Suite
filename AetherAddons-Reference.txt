@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 23, 2026 (18:25)
+Last updated: December 24, 2026 (07:06)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -54,7 +54,8 @@ AETHERHUB, TAB BY TAB
     Key stats in item tooltips: which stats show in gold, how much each
       counts, Reset to My Class's Stats.
     Your pet (hunters and warlocks): numbers on your pet's mana or focus
-      bar.
+      bar, storm wings when it dies (and Test Storm Wings), and Pet
+      Portrait Pose.
     Everything here starts on Auto, worked out from your class and
       professions, and changes by itself when you learn or drop a
       profession; one line in chat says what changed (only you see it,
@@ -89,7 +90,7 @@ AETHERHUB, TAB BY TAB
       More options: frame size (pet resource numbers are on Your
       Character).
     Portraits: 3D or flat. Show the PvP swords and time left, and Test
-      PvP Swords. More options: threat glow, class color, level glow,
+      PvP Swords. More options: threat glow, class color, level color,
       red flash when hit, and damage numbers.
     Fading: how solid frames are out of combat and in it.
 
@@ -1433,16 +1434,16 @@ AetherFrames - player, pet, target and party frames            /af
     and the same red as the blood in your health bar when it's on you.
     When the game hides the number, the hex fills all the way in its
     color. /af threat off turns the ring and the hex off (plain water).
-  - Portraits: live 3D models on a soft glow in Aether blue, brightest in
-    the middle and fading to navy at the gold ring, so dark pets and
-    targets (a black wolf, say) stand out. On every crest the face fills
-    out to the threat ring, with a gold line between them; the model's
-    straight bottom edge (it's drawn as a square) shows inside the circle,
-    and nothing spills over the ring. Your pet's camera sits a bit farther
-    back so more of the glow shows. Where the game won't give a model (a
-    unit out of sight, some units in dungeons and raids, or an offline
-    party member, shown in gray), the frame uses the game's flat portrait,
-    with its black background, instead. /af portraits 2d switches to the
+  - Portraits: live 3D models in front of slowly drifting storm clouds,
+    brightest in the middle, so dark pets and targets (a black wolf, say)
+    stand out. On every crest the face fills out to the threat ring, with
+    a gold line between them; the model's straight bottom edge (it's drawn
+    as a square) shows inside the circle, and nothing spills over the
+    ring. Your pet's camera sits a bit farther back so more of the clouds
+    show. Where the game won't give a model (a unit out of sight, some
+    units in dungeons and raids, or an offline party member, shown in
+    gray), the frame uses the game's flat portrait instead: its edge fades
+    out, with still clouds around it. /af portraits 2d switches to the
     flat portraits everywhere; /af portraits 3d brings the models back.
     /af portraits test shows models on every frame with no fallbacks
     (until /reload), and /af auras lists each portrait and why it's flat,
@@ -1464,11 +1465,19 @@ AetherFrames - player, pet, target and party frames            /af
     In chat instead: /af portraits pose next (or prev) steps through
     them and names each; pose 71 picks one by number; pose off puts
     the usual back. Put player, target, tot or party after pose for
-    those portraits.
-  - Portrait colors: the glow behind a portrait is shaded, the color
-    itself in the middle and darker at the rim. An enemy mob as your
-    target gets the color of its level badge (gray, green, gold, orange
-    or red; red for "??"). Player characters (friendly or not) and
+    those portraits. In the target and target of target frames, your pet
+    keeps the zoom and pose of its own frame.
+  - When your pet dies, a flash trades its portrait for gray storm wings
+    under a dark, glowing halo, with lightning now and then. Revive it and
+    a second flash brings it back as it was. The same shows in the target
+    and target of target frames while your dead pet is there. Turn it off
+    with "Storm wings when your pet dies" on AetherHub's Your Character
+    page (or /af petstorm off); Test Storm Wings (/af petstorm test) plays
+    it for 10 seconds.
+  - Portrait colors: the storm clouds behind a portrait take a color,
+    bright on the clouds and dark in the sky between them. An enemy mob as
+    your target gets the color of its level badge (gray, green, gold,
+    orange or red; red for "??"). Player characters (friendly or not) and
     friendly NPCs get their class color, the game's own, on your target,
     the target of target and the party frames. You (even as your own
     target) and your pet always keep the Aether blue. /af levelglow off
@@ -1524,12 +1533,12 @@ AetherFrames - player, pet, target and party frames            /af
   - Turning it off brings Blizzard's frames back after a /reload.
   - Commands: /af alpha 0-1, faces on|off, buffs on|off, threat on|off,
     mybuffs on|off, aggro on|off, combatalpha 0-1, hits on|off, hitnumbers
-    on|off, levelglow on|off, classglow on|off, rareglow on|off, party
-    on|off, tot on|off, petpower on|off|auto, scale 0.6-1.6,
-    portraits 3d|2d, unlock, lock, lineup [center], center, petreset,
-    reset, defaults (every setting back to its default, positions kept),
-    on|off, auras (a report of what the game tells the addon about your
-    auras and hawk timers, for tracking down problems).
+    on|off, levelglow on|off, classglow on|off, rareglow on|off, petstorm
+    on|off|test, party on|off, tot on|off, petpower on|off|auto, scale
+    0.6-1.6, portraits 3d|2d, unlock, lock, lineup [center], center,
+    petreset, reset, defaults (every setting back to its default,
+    positions kept), on|off, auras (a report of what the game tells the
+    addon about your auras and hawk timers, for tracking down problems).
 
 
 AetherSkins - the Aether look for Blizzard's windows           /skins

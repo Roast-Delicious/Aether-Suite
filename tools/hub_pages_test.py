@@ -81,7 +81,7 @@ for t in ["Animate new mail", "Mail reminder glow every 20 minutes", "Play Mail 
 PAGE_OF = {"AETHERFRAMES": "Frames", "AETHERLEDGER": "Quests", "AETHERPACK": "Bags"}
 for label, want in [("Show your target's target (needs a reload)", "AETHERFRAMES tot off"),
                     ("Class color behind players' portraits", "AETHERFRAMES classglow off"),
-                    ("Color an enemy's portrait glow by its level", "AETHERFRAMES levelglow off"),
+                    ("Color the clouds behind an enemy by its level", "AETHERFRAMES levelglow off"),
                     ("Red flash when hit", "AETHERFRAMES hits off"),
                     ("Damage numbers", "AETHERFRAMES hitnumbers on"),
                     ("Show threat on the rims and the target's hex", "AETHERFRAMES threat off"),

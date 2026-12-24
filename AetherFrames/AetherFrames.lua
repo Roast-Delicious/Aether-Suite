@@ -70,10 +70,11 @@ local defaults = {
     threat      = true,   -- threat on the rim (you, your pet, party) and the target's gem (Dec 21)
     party       = true,   -- party frames in the Aether look (Blizzard's hidden; reload)
     tot         = true,   -- target of target, under the target frame (reload)
-    portrait3d  = true,   -- live 3D portraits on a soft Aether-blue glow (off: the game's flat ones)
+    portrait3d  = true,   -- live 3D portraits on storm clouds (off: the game's flat ones)
     hitGlow     = true,   -- a quick red flash around a crest when that unit is hit (not the target)
     hitNumbers  = false,  -- the damage, floating up over the portrait
     levelGlow   = true,   -- an enemy mob as your target: its portrait glow in its level color
+    petStorm    = true,   -- storm wings and a dark halo in your pet's portrait when it dies (Dec 24)
     classGlow   = true,   -- players and friendly NPCs (target, target of target, party): class color
     castStrip   = true,   -- a flame over your frame and your target's while casting (Blizzard's cast bar hidden; reload)
     pvp         = true,   -- the minimap's flame swords by your crest while you're PvP flagged (time left in front), and on a flagged player you target
@@ -88,7 +89,6 @@ local GOLD   = { 1.00, 0.69, 0.00 }
 local DARK   = { 0.043, 0.051, 0.071 }   -- inside the rings
 local PANEL  = { 0.051, 0.051, 0.051 }   -- capsule fill (AetherMeter's window color)
 local BARBG  = { 0.024, 0.039, 0.071 }
-local NAVY   = { 0.075, 0.157, 0.29 }
 -- Threat (Dec 21): its constants and helpers live in one table (THR), so the
 -- file stays under Lua's 200 top-level locals (WoW's limit too).
 local THR = {}
@@ -360,6 +360,108 @@ local function FitCamera(m, unit)
 end
 
 -- ==========================================
+-- STORM CLOUDS AND THE PET'S STORM
+-- ==========================================
+-- User, Dec 24 06:54-07:01 ("I really like the background behind the storm
+-- wings"): drifting storm clouds behind every portrait, in the color the glow
+-- had (level, class, Aether blue; TintGlow); a flat portrait gets them still.
+-- And when your pet dies, 2B of mock/dead_wings.py takes its model's place:
+-- gray wings under an eclipse halo, with lightning. Only the pet's death does
+-- it; its own pose and camera aren't touched. Art: tools/gen_storm_art.py.
+THR.STORMY = { pet = true, target = true, targettarget = true }      -- where your pet can show
+THR.STORM = {
+    beat = 3.6,                                          -- seconds for one beat of the wings
+    swap = 0.8,                                          -- the flash that trades model and storm
+    bolt = 4.3,                                          -- seconds between lightning strikes
+    sky = { lo = { 0.078, 0.10, 0.14 }, hi = { 0.55, 0.63, 0.70 } },   -- storm gray: the dark sky, the clouds
+}
+-- The two cloud layers over a dark disc, all inside the face's circle.
+function THR.CloudSky(f, back)
+    local function Tex(sub, file, wrap)
+        local t = back:CreateTexture(nil, "ARTWORK", nil, sub)
+        if wrap then t:SetTexture(file, "REPEAT", "CLAMP") else t:SetTexture(file) end
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        t:SetAllPoints(back)
+        return t
+    end
+    f.portraitDisc = Tex(1, CIRCLE)
+    f.clouds = { Tex(2, ART .. "storm_cloud", true), Tex(3, ART .. "storm_cloud", true) }
+    if back.CreateMaskTexture then
+        local mask = back:CreateMaskTexture()
+        mask:SetTexture(ART .. "storm_mask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetAllPoints(back)
+        for _, t in ipairs(f.clouds) do if t.AddMaskTexture then t:AddMaskTexture(mask) end end
+    end
+    THR.cloudN = (THR.cloudN or 0) + 1
+    f.cloudAt = (THR.cloudN * 0.37) % 1                  -- no two portraits show the same sky
+    THR.DriftClouds(f, 0)
+end
+-- The clouds at a time: the art repeats sideways, a face shows half of it;
+-- the second layer is upside down and faster. Offsets stay in 0..1.
+function THR.DriftClouds(f, clock)
+    local a = (f.cloudAt + clock * 0.025) % 1
+    local b = (f.cloudAt * 2 + clock * 0.047) % 1
+    f.clouds[1]:SetTexCoord(a, a + 0.5, 0, 1)
+    f.clouds[2]:SetTexCoord(b, b + 0.5, 1, 0)
+end
+function THR.TintSky(f, lo, hi)
+    f.portraitDisc:SetVertexColor(lo[1], lo[2], lo[3], 1)
+    f.clouds[1]:SetVertexColor(hi[1], hi[2], hi[3], 1)
+    f.clouds[2]:SetVertexColor(hi[1], hi[2], hi[3], 0.55)
+end
+-- The storm over a dead pet: every piece fills the face's square.
+function THR.BuildStorm(f, size, cx, cy)
+    local st = CreateFrame("Frame", nil, f)
+    st:SetFrameStrata("BACKGROUND")
+    st:SetFrameLevel(f:GetFrameLevel())                  -- over the model, under the rings (LOW)
+    st:SetSize(size, size)
+    st:SetPoint("CENTER", f, "TOPLEFT", f.mirror and (f.w - cx) or cx, -cy)
+    st:EnableMouse(false)
+    local function Piece(sub, file, add)
+        local t = st:CreateTexture(nil, "ARTWORK", nil, sub)
+        t:SetTexture(file == CIRCLE and file or (ART .. file), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        if add then t:SetBlendMode("ADD") end
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        t:SetAllPoints(st)
+        return t
+    end
+    st.light = Piece(0, "storm_glow", true); st.light:SetVertexColor(0.51, 0.65, 0.76, 0.55)
+    st.bolt = Piece(1, "storm_glow", true); st.bolt:SetVertexColor(0.75, 0.85, 1, 0)
+    st.corona = { Piece(2, "storm_corona_1", true), Piece(2, "storm_corona_2", true) }
+    st.halo = Piece(3, "storm_halo")
+    st.wings = Piece(4, "storm_wings")
+    st.flash = Piece(5, CIRCLE); st.flash:SetVertexColor(0.80, 0.88, 0.96, 0)
+    st:Hide()
+    f.storm = st
+end
+-- How bright the lightning is, 0 to 1: a strike and its echo.
+function THR.Bolt(clock)
+    local q = clock % THR.STORM.bolt
+    if q >= 1 then return 0 end
+    return math.max(math.exp(-q * 9), q > 0.22 and 0.8 * math.exp(-(q - 0.22) * 10) or 0)
+end
+function THR.PaintStorm(f, clock)
+    local st = f.storm
+    local n = math.floor((clock / THR.STORM.beat % 1) * 100)          -- 10 x 10 cells of 102 px in 1024
+    if st.cell ~= n then
+        st.cell = n
+        local x, y = (n % 10) * 102, math.floor(n / 10) * 102
+        st.wings:SetTexCoord((x + 0.5) / 1024, (x + 101.5) / 1024, (y + 0.5) / 1024, (y + 101.5) / 1024)
+    end
+    local bolt = THR.Bolt(clock + 1.5)
+    st.bolt:SetAlpha(bolt)
+    local w = 0.82 + 0.18 * bolt
+    st.wings:SetVertexColor(w, w, w, 1)
+    local d = 0.011 * math.sin(clock * 2 * math.pi / THR.STORM.beat)  -- the halo floats a little
+    st.halo:SetTexCoord(0, 1, -d, 1 - d)
+    local k = 0.5 + 0.5 * math.sin(clock * 1.3)
+    for i, t in ipairs(st.corona) do
+        t:SetTexCoord(0, 1, -d, 1 - d)
+        t:SetAlpha((i == 1 and k or 1 - k) * (0.8 + 0.2 * bolt))
+    end
+end
+
+-- ==========================================
 -- BUILDING A FRAME
 -- ==========================================
 -- spec: unit, mirror, S (ring size), capW (capsule length from the ring's
@@ -373,7 +475,7 @@ end
 -- (LOW) draw over it; windows (MEDIUM) still cover all of it.
 local PORTRAIT_STRATA = "BACKGROUND"
 local function PortraitStrata(f)
-    for _, fr in ipairs({ f.faceBacking, f.portraitBack, f.model }) do
+    for _, fr in ipairs({ f.faceBacking, f.portraitBack, f.model, f.storm }) do
         if fr and fr.GetFrameStrata and fr:GetFrameStrata() ~= PORTRAIT_STRATA then fr:SetFrameStrata(PORTRAIT_STRATA) end
     end
 end
@@ -461,7 +563,9 @@ local function Build(name, spec)
     PlaceCenter(f, face, cx, cy)
     if face.AddMaskTexture and f.CreateMaskTexture then
         local mask = f:CreateMaskTexture()
-        mask:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        -- a soft edge, so the storm clouds show around the flat picture: the
+        -- game bakes a dark background into it (user Dec 24 06:56)
+        mask:SetTexture(ART .. "storm_facemask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
         mask:SetAllPoints(face)
         face:AddMaskTexture(mask)
     end
@@ -490,14 +594,7 @@ local function Build(name, spec)
         back:SetSize(fd, fd)
         PlaceCenter(f, back, cx, cy)
         back:EnableMouse(false)
-        for i, look in ipairs({ { CIRCLE, NAVY }, { ART .. "portrait_glow", BLUE } }) do
-            local t = back:CreateTexture(nil, "ARTWORK", nil, i)
-            t:SetTexture(look[1])
-            t:SetVertexColor(look[2][1], look[2][2], look[2][3], 1)
-            if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-            t:SetAllPoints(back)
-            if i == 1 then f.portraitDisc = t else f.portraitGlow = t end   -- rim and middle colors
-        end
+        THR.CloudSky(f, back)
         m:SetFrameStrata(PORTRAIT_STRATA)
         m:SetFrameLevel(math.max(0, f:GetFrameLevel() - 1))
         local side = S / math.sqrt(2)
@@ -509,6 +606,7 @@ local function Build(name, spec)
         end
         back:Hide(); m:Hide()
         f.portraitBack, f.model = back, m
+        if THR.STORMY[spec.unit] then THR.BuildStorm(f, fd, cx, cy) end
     end
     -- a mob's marks (target and target of target): a skull over the ring at
     -- noon, one per kind, and the rares' burning star over its blood one
@@ -1359,8 +1457,7 @@ local function Difficulty(lvl)
     return DIFF.gray
 end
 
--- The portrait glow's color: shaded, the color itself in the middle, a
--- darker shade (x0.35) at the rim.
+-- The color behind a portrait (storm clouds since Dec 24, a glow before):
 --   Enemy mob on the target frame: its level color (the badge's), so the
 --     danger shows out of the corner of your eye.
 --   Player characters (friendly or not) and friendly NPCs, on the target,
@@ -1379,6 +1476,7 @@ local function ClassColor(u)
     if not c and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token] then
         local col = RAID_CLASS_COLORS[token]; c = { col.r, col.g, col.b }
     end
+    if c then c.lift = THR.CLASS_LIFT[token] end
     return c
 end
 local function Ask(fn, ...)                -- a plain true/false answer, or nil if hidden or failed
@@ -1401,17 +1499,25 @@ local function GlowColor(f, levelColor)
     if isPlayer or not Ask(UnitPlayerControlled, u) then return ClassColor(u) end
     return nil                               -- someone else's pet or guardian
 end
+-- The storm clouds take it: bright clouds over a dark sky, both in the color.
+-- Shaman blue and Warrior brown turn muddy as clouds, so those are lifted.
+THR.SKY_BLUE = { 0.30, 0.65, 1.00 }                      -- yours and your pet's: Aether blue, a touch deeper (it turns teal as clouds)
+THR.CLASS_LIFT = { SHAMAN = 1.6, WARRIOR = 1.35 }
 local function TintGlow(f, c)
-    local t, g = f.portraitDisc, f.portraitGlow
-    if not t then return end
-    if c then
-        t:SetVertexColor(c[1] * 0.35, c[2] * 0.35, c[3] * 0.35, 1)
-        if g then g:SetVertexColor(c[1], c[2], c[3], 1) end
-    else
-        t:SetVertexColor(NAVY[1], NAVY[2], NAVY[3], 1)
-        if g then g:SetVertexColor(BLUE[1], BLUE[2], BLUE[3], 1) end
-    end
+    if not f.portraitDisc then return end
     f.glowColor = c
+    if f.storm and f.storm.sky then return end           -- a dead pet's sky stays storm gray
+    local v, up = c or THR.SKY_BLUE, c and c.lift or 1
+    -- Scaled as a whole when it's too bright, never channel by channel: a cut
+    -- red would turn Aether gold into lemon yellow.
+    local top = math.max(v[1], v[2], v[3]) * 0.98 + 0.165
+    local k = math.min(1, 0.86 * up / math.max(1, top))
+    local lo, hi = {}, {}
+    for i = 1, 3 do
+        lo[i] = math.min(1, (v[i] * 0.24 + 0.025) * up)
+        hi[i] = math.min(1, (v[i] * 0.98 + 0.165) * k)
+    end
+    THR.TintSky(f, lo, hi)
 end
 
 local function NameColor(unit)
@@ -1515,20 +1621,20 @@ local portraitTest = false      -- /af portraits test: 3D everywhere, no fallbac
 -- threat ring (you, pet, party) the ring itself hides the model's corners
 -- and its gold line rings the bigger face; elsewhere the dark rim and the
 -- gold ring hugging its hole do (Dec 15 look B).
-function THR.Crest3D(f, on)
+function THR.Crest3D(f, on, sky)
     if f.tring then
         f.crestRim:Hide(); f.crestGold3d:Hide()
         f.ringGold:SetShown(on); f.crestGold:SetShown(not on)
     else
         f.crestRim:SetShown(on); f.crestGold3d:SetShown(on); f.crestGold:SetShown(not on)
     end
-    f.crestDark:SetShown(not on)
+    f.crestDark:SetShown(not on and not sky)      -- it would cover the clouds behind a flat face
 end
 AetherFrames_Crest3DTest = THR.Crest3D   -- for tests
 local function Show2D(f, why)
     f.faceWhy = why
-    if f.model then f.model:Hide(); f.portraitBack:Hide() end
-    THR.Crest3D(f, false)
+    if f.model then f.model:Hide(); f.portraitBack:Show() end
+    THR.Crest3D(f, false, f.model ~= nil)
     f.face:Show()
     SetPortraitTexture(f.face, f.unit)
     f.faceMode, f.modelCheck, f.trying = "2d", nil, nil
@@ -1697,7 +1803,7 @@ local function UpdateInfo(f, poll)
     else
         f.levelFS:SetText(u == "pet" and "" or text)
     end
-    TintGlow(f, GlowColor(f, f.levelColor or DIFF.red))
+    TintGlow(f, off and DIFF.gray or GlowColor(f, f.levelColor or DIFF.red))
     SetFace(f, false, poll)
 end
 
@@ -1744,6 +1850,75 @@ AetherFrames_PvPTest = function(on)
     pvpTestUntil = on and (GetTime() + 300) or nil
     UpdatePvP(frames.player)
     return pvpTestUntil ~= nil
+end
+
+-- Your pet's storm (see STORM CLOUDS): is this frame showing your dead pet?
+function THR.PetDead(f)
+    if f.stormTest then
+        if GetTime() < f.stormTest then return true end
+        f.stormTest = nil
+    end
+    if db.petStorm == false or not UnitExists(f.unit) or not THR.IsMyPet(f.unit) then return false end
+    return Ask(UnitIsDeadOrGhost, f.unit) == true
+end
+-- Checked ten times a second. A pet that dies or comes back while you watch
+-- gets the flash; anything else (a new target, a new pet) switches at once.
+function THR.CheckStorm(f)
+    local st, now = f.storm, GetTime()
+    if not st then return end
+    local on = THR.PetDead(f)
+    local watched = st.seen and now - st.seen < 0.5 and (f.stormTest or st.testing or (st.wasPet and THR.IsMyPet(f.unit)))
+    st.seen, st.wasPet, st.testing = now, THR.IsMyPet(f.unit), f.stormTest ~= nil
+    if on ~= (st.on or false) then
+        st.on = on
+        st.from = watched and now or (now - THR.STORM.swap)
+        if on then st.start = THR.Clock() end
+    end
+end
+-- Every frame while there's a storm: how much of it shows, and the flash.
+function THR.StormFrame(f)
+    local st = f.storm
+    local q = math.min(1, (GetTime() - (st.from or 0)) / THR.STORM.swap)
+    if not st.on and q >= 1 then
+        if st:IsShown() then
+            st:Hide(); st.sky = nil
+            TintGlow(f, f.glowColor)
+            f.face:SetAlpha(1)
+            if f.model then f.model:SetAlpha(f.trying and 0 or 1) end
+        end
+        return
+    end
+    local k = math.max(0, math.min(1, q * 1.5 - 0.25)); k = k * k * (3 - 2 * k)
+    if not st.on then k = 1 - k end
+    local sky = k >= 0.5
+    if sky ~= (st.sky or false) then                     -- the sky turns under the flash
+        st.sky = sky or nil
+        if sky then
+            THR.TintSky(f, THR.STORM.sky.lo, THR.STORM.sky.hi)
+        else TintGlow(f, f.glowColor) end
+    end
+    THR.PaintStorm(f, THR.Clock() - (st.start or 0))
+    local show = sky and 1 or 0                          -- under the flash the pieces trade places
+    st.light:SetAlpha(0.55 * show); st.halo:SetAlpha(show); st.wings:SetAlpha(show)
+    if not sky then st.bolt:SetAlpha(0); for _, t in ipairs(st.corona) do t:SetAlpha(0) end end
+    st.flash:SetAlpha(math.sin(math.pi * q) * 0.95)
+    f.face:SetAlpha(1 - show)
+    if f.model then f.model:SetAlpha((sky or f.trying) and 0 or 1) end
+    st:Show()
+end
+-- The sky moves about 30 times a second: 3D portraits and storms, not flat
+-- faces (the user: "for the flat, let's have a static version").
+function THR.Sky(dt)
+    THR.skyTick = (THR.skyTick or 0) + dt
+    local move = THR.skyTick >= 0.03
+    if move then THR.skyTick = 0 end
+    for _, f in pairs(frames) do
+        if f.clouds and f:IsShown() then
+            local storm = f.storm and (f.storm.on or f.storm:IsShown())
+            if move and (storm or f.faceMode == "3d") then THR.DriftClouds(f, THR.Clock()) end
+            if storm then THR.StormFrame(f) end
+        end
+    end
 end
 
 local function UpdateAll(f)
@@ -4031,6 +4206,7 @@ local tick, happyTick, totTick = 0, 0, 0
 ev:SetScript("OnUpdate", function(_, dt)
     if not db or not frames.player then return end
     UpdateThreat(dt)                 -- every frame, so the pulse is smooth
+    THR.Sky(dt)                      -- the storm clouds, and your pet's storm
     UpdateHits()
     THR.LQ.Update(dt)                -- the liquid bars and the combo gems
     tick = tick + dt
@@ -4043,6 +4219,7 @@ ev:SetScript("OnUpdate", function(_, dt)
             -- its own signal now (the rim and the target's gem).
             ApplyAlpha(f, 1)
             CheckModel(f)
+            THR.CheckStorm(f)
             -- Party members out of range (about 40 yards) fade to half.
             if IsParty(f.unit) then
                 local ok, inRange = pcall(UnitInRange, f.unit)
@@ -4361,15 +4538,25 @@ SlashCmdList["AETHERFRAMES"] = function(input)
     elseif cmd == "levelglow" then
         db.levelGlow = (val ~= "off")
         if frames.target and UnitExists("target") then UpdateInfo(frames.target) end
-        Print("Color an enemy's portrait glow by its level: " .. OnOff(db.levelGlow))
+        Print("Color the clouds behind an enemy's portrait by its level: " .. OnOff(db.levelGlow))
     elseif cmd == "rareglow" then
         db.rareGlow = (val ~= "off")
         for _, u in ipairs(THR.MARKED) do if frames[u] and UnitExists(u) then UpdateInfo(frames[u]) end end
         Print("Glowing star on rare mobs' skulls: " .. OnOff(db.rareGlow))
+    elseif cmd == "petstorm" then
+        if val == "test" then
+            local f = frames.pet
+            if not (f and f:IsShown() and f.storm) then Print("Call your pet first: the storm plays in its portrait."); return end
+            f.stormTest = GetTime() + 10
+            Print("Storm wings test: 10 seconds in your pet's portrait. Your pet is fine.")
+        else
+            db.petStorm = (val ~= "off")
+            Print("Storm wings when your pet dies: " .. OnOff(db.petStorm))
+        end
     elseif cmd == "classglow" then
         db.classGlow = (val ~= "off")
         for _, f in pairs(frames) do if UnitExists(f.unit) then UpdateInfo(f) end end
-        Print("Players' and friendly NPCs' portrait glow in their class color: " .. OnOff(db.classGlow))
+        Print("Clouds behind players and friendly NPCs in their class color: " .. OnOff(db.classGlow))
     elseif cmd == "hits" then
         db.hitGlow = (val ~= "off")
         Print("Red flash when you, your pet or the party take a hit: " .. OnOff(db.hitGlow))
@@ -4466,7 +4653,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
             f.faceMode = nil
             if UnitExists(f.unit) then SetFace(f, true) end
         end
-        Print("Portraits: " .. (db.portrait3d and "3D, on an Aether glow" or "flat (the game's own)"))
+        Print("Portraits: " .. (db.portrait3d and "3D, on storm clouds" or "flat (the game's own)"))
     elseif cmd == "lineup" then
         local center = (val == "center" or val == "centre")
         local ok, why = LineUp(center)
@@ -4491,8 +4678,9 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af buffs on|off     buff row (now " .. OnOff(db.buffs) .. ")")
         print("  /af mybuffs on|off   your own buffs in your frame too (now " .. OnOff(db.myBuffs) .. ")")
         print("  /af liquid on|off    liquid health and power bars (now " .. OnOff(db.liquidBars ~= false) .. ")")
-        print("  /af levelglow on|off an enemy target's portrait glow takes its level color at the rim (now " .. OnOff(db.levelGlow ~= false) .. ")")
+        print("  /af levelglow on|off the clouds behind an enemy target take its level color (now " .. OnOff(db.levelGlow ~= false) .. ")")
         print("  /af classglow on|off players and friendly NPCs get their class color behind the portrait (now " .. OnOff(db.classGlow ~= false) .. ")")
+        print("  /af petstorm on|off|test  storm wings in your pet's portrait when it dies (now " .. OnOff(db.petStorm ~= false) .. ")")
         print("  /af hits on|off      red flash around a crest when that unit is hit (now " .. OnOff(db.hitGlow ~= false) .. ")")
         print("  /af cast on|off  a flame over your frame and your target's while casting, in the spell's color (now " .. OnOff(db.castStrip ~= false) .. "; reload)")
         print("  /af hitnumbers on|off  the damage floating over the portrait (now " .. OnOff(db.hitNumbers) .. ")")
@@ -4505,7 +4693,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         print("  /af tot on|off       target of target under the target frame (now " .. OnOff(db.tot) .. ")")
         print("  /af scale 0.6-1.6    frame size (now " .. db.scale .. ")")
         print("  /af unlock | lock    move the frames (or Move Frames & Meter at the bottom of AetherHub; Done to finish)")
-        print("  /af portraits 3d|2d  live 3D portraits on a soft blue glow, or the game's flat ones (now " .. (db.portrait3d and "3d" or "2d") .. ")")
+        print("  /af portraits 3d|2d  live 3D portraits on storm clouds, or the game's flat ones (now " .. (db.portrait3d and "3d" or "2d") .. ")")
         print("  /af portraits zoom [who] 0.5-3 | shift [who] x y | tune [reset]   fit the 3D faces (who: all, player, pet, target, tot, party)")
         print("  /af lineup [center]  line up your, your pet's and your target's frames where they are (and center them)")
         print("  /af center           center your, your pet's and your target's frames, lined up")

@@ -327,55 +327,30 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 05:45, Frames 1.29.0, Hub 1.63.7, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 07:07, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
-- READY, NO GO YET (Dec 24 05:45), branch claude/tot-pet-camera: AetherFrames
-  only, code only (/reload). User's clip, Dec 24 03:09: Johnson flew out of
-  the target of target's circle. His pet frame has zoom 3 and the Walk pose
-  (portraitTune.pet, portraitPose.pets); the target of target used the tot
-  zoom (1.3) and no pose. THR.IsMyPet: your pet now gets the pet frame's
-  camera and pose in the target and target of target too. Test:
-  frames_pet_camera_test.py; 167/167. Version bump and docs at release.
-  UNVERIFIED in game: that UnitIsUnit or the GUIDs are readable in combat
-  (if both are hidden, it looks as it does today).
-- Mockup out, awaiting a pick (Dec 24 06:25): a dead pet's portrait
-  (mock/dead_pet.py on the user's clips). Today it keeps flapping. The user
-  would love Johnson lying down. Tested live by the user: animation 1
-  (Death; no 6) drops straight down and holds at the end; at zoom 3, shift
-  -20 30 shows all of him, a bit low, so about -20 38 (the command's limit is
-  30; a fixed dead shift isn't bound by it). A lying, in color; B lying, gray
-  (my pick for Johnson); C holds still, gray (my pick for every other pet).
-  Dead only, never written to portraitTune/portraitPose. To check in game:
-  Model:SetDesaturation and PlayerModel:FreezeAnimation in Forever.
-  06:28 the user asked instead for our own animation in place of the 3D model
-  on death: "two flopping wings with a halo, if we want to keep things light,
-  or something a bit more menacing". mock/dead_spirit.py (a video): 1 Light
-  (angel wings that flop, Aether gold halo, a spirit light), 2 Menacing (bat
-  wings, a pale skull whose jaw drops, embers). Works for every pet, no
-  camera. Would be NEW ART (full restart). Awaiting a pick; no go.
-  06:36 "I like both, but the animations may be a bit at odds stylistically
-  with the rest of the unit frame" + three wing clips (realistic, backlit,
-  moody sky; wings only). mock/dead_wings.py, our own painted wings, a
-  3.6 s beat: 1 Dusk (white, gold light behind, halo; my pick), 2 Storm
-  (gray, lightning), 3 Dark (black, drooping, ember eyes, falling
-  feathers). Awaiting a pick; no go.
-  06:52 "how about storm, but with the entire wings visible, and a dark
-  halo": dead_wings.py ... storm: 2A black iron halo, 2B eclipse halo (a
-  black ring in a pale corona, like the minimap's moon; my pick). Awaiting
-  a pick; no go.
-- PICKED (Dec 24 06:56 "I love 2B!"): Storm with the whole wings and the
-  eclipse halo, for a dead pet. Not a go. Still open: whether Dusk and Dark
-  come along as Hub choices.
-- Mockup out, awaiting a look (Dec 24 06:56): storm clouds behind the 3D
-  portraits (f.portraitDisc, f.portraitGlow), tinted by level, class, or
-  Aether blue as today ("I would like to maintain the class colors, so
-  tinting is a great idea"); flat portraits get a static version. The flat
-  picture's background is baked in, so its edge would fade (a soft mask)
-  and the clouds show around it. mock/portrait_clouds.py. No lightning on
-  living portraits. To check in game: how a real flat portrait looks so.
-  07:00 "love it" (the clouds as shown), then "what about class colors?":
-  portrait_clouds_classes.py, all nine; Shaman x1.6 and Warrior x1.35
-  brighter, or they turn muddy. Not a go.
+- RELEASED Dec 24 07:07 (user 07:01 "love it! let's light this candle"):
+  Frames 1.30.0, Hub 1.64.0. NEW ART: a FULL game restart.
+  (1) Storm clouds behind every portrait, in the glow's old colors (level,
+  class, Aether blue; "I stay blue but I still get clouds, right?" yes).
+  THR.CloudSky / DriftClouds / TintSky; two layers of storm_cloud under a
+  mask over a dark disc. TintGlow scales a bright color as a whole, never
+  per channel (a clipped red turned Aether gold lemon). Shaman and Warrior
+  are lifted (THR.CLASS_LIFT). Flat faces: still clouds, and the picture's
+  edge fades (storm_facemask), since the game bakes its background in.
+  (2) Your pet dies: storm wings under an eclipse halo (2B of
+  mock/dead_wings.py ... storm) replace the model in the pet, target, and
+  target of target frames: THR.BuildStorm, CheckStorm (10 a second),
+  StormFrame. Hub: Your Character > Your pet, a switch and Test Storm Wings;
+  /af petstorm on|off|test. Dusk and Dark were not picked.
+  (3) THR.IsMyPet: your pet keeps its own frame's zoom and pose in the target
+  and target of target (03:09 clip: Johnson flew out of the circle).
+  Art: tools/gen_storm_art.py. mock/storm_asbuilt.py runs the real Lua and
+  draws it over the user's clip. Test: frames_storm_test, frames_pet_camera_
+  test; 168/168.
+  UNVERIFIED in game: the storm frame draws over the model (same strata, one
+  level up); masks on scrolling clouds; UnitIsDeadOrGhost("pet") readable in
+  combat (hidden: no storm); a real flat portrait's fade (asked for a shot).
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
@@ -8015,3 +7990,4 @@ changes).
 - Frames 1.29.0, Hub 1.63.6 (Dec 23 ~10:50, Claude, user "go go go"): skull and crossbones marks for elites, rares, rare elites, and bosses in place of the gold leaves; the rares' star glows and fades (Hub switch); threat hex at 2 o'clock. 164/164.
 - Pathfinder 1.21.12 (Dec 23 ~16:35, Claude, user "you have my go"): apprentices aren't flight masters (Elu); 405 more NPCs know their faction, so old Horde entries stay off Alliance maps. 164/164.
 - Pathfinder 1.21.13, Hub 1.63.7 (Dec 23 ~18:25, Claude, user "go for it"): each character's NPC type choices survive a reload; two overlapping Hub checkboxes get their own lines. 165/165.
+- Frames 1.30.0, Hub 1.64.0 (Dec 24 ~07:15, Claude, user "let's light this candle"): storm clouds behind the portraits, storm wings and an eclipse halo when your pet dies, and your pet keeps its zoom and pose in the target frames. 168/168.
