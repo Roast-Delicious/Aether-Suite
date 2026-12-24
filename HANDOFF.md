@@ -338,6 +338,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Levels from AetherCoords_API.ZoneLevels. Test: travel_level_test. On his
   trip (Nat Pagle from the Riverglades, level 35) it still goes through
   Deadwind, now with the warning, until a pass from Redridge is known.
+- Then (08:50) "I think ledger should give the user a choice. risk a high
+  level zone, or trek for 30 min": so that branch is NOT to ship as it is.
+  mock/route_choice.py: A tabs Play it safe (picked first) | Risk it |
+  Hearthstone, with the mobs' levels (my pick), B asks once before the trip,
+  C a checkbox. Only shown when both ways exist. No go.
 - OPEN: that pass (user 08:42 "Is there no path south from Redridge mountains
   to the Swamp of Sorrows?"). Forever sources: bytetavern (from Leatrix Maps
   1.60.36) puts "Redridge Pass" at Redridge 96.5, 70.1; games.gg and
