@@ -902,8 +902,10 @@ local tick = 0
 -- You closed the window (user Dec 18 06:36: "Directions should be hidden
 -- when the window is closed and should be brought back when the directions
 -- text is clicked in the tracker"): the trip keeps going, its waypoints
--- stay; re-plans for the same place keep it hidden; asking for directions
--- somewhere else, or the tracker's "Directions", shows it again.
+-- stay; Ledger's own re-plans keep it hidden; asking for directions, or the
+-- tracker's "Directions", shows it again. Asking for the same place too (user's
+-- clip Dec 24 07:28: Nat Pagle's icon clicked again and again, nothing
+-- came up): a re-plan hands Start the trip's own dest, a click a new one.
 local userHid = false
 
 -- Fades like AetherMeter (and uses its opacity settings when it's installed):
@@ -1424,6 +1426,7 @@ function AetherLedger_Travel.Start(dest)
     end
     local sameDest = trip and trip.dest and trip.dest.map == dest.map
         and math.abs((trip.dest.x or -1) - (dest.x or -2)) < 0.002 and math.abs((trip.dest.y or -1) - (dest.y or -2)) < 0.002
+    local replan = trip ~= nil and trip.dest == dest      -- Ledger's own, not a click
     lastDest = dest
     dest.ended = nil
     DirKeep.Save(dest)
@@ -1455,7 +1458,7 @@ function AetherLedger_Travel.Start(dest)
              inst = here and here.inst, started = GetTime(), choice = choice,
              alt = (hSteps and steps) and { walk = normalT, hearth = hearthT } or nil }
     if AetherLedger_SavedPos then AetherLedger_SavedPos(win, "travel") end
-    if userHid and not sameDest then
+    if userHid and not (sameDest and replan) then
         userHid = false
     end
     if not userHid then win:Show(); win:Raise() end

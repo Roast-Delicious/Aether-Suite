@@ -503,7 +503,10 @@ local function StyleIcon(block)
             local qid = self.questID or (self.GetQuestID and self:GetQuestID())
             -- ready: to its turn-in; unfinished: to its area (Nov 27). The
             -- world map's picks go the same way (AetherLedger_FollowQuest).
-            if qid and AetherLedger_FollowQuest then pcall(AetherLedger_FollowQuest, qid) end
+            if qid and AetherLedger_FollowQuest then
+                local ok, err = pcall(AetherLedger_FollowQuest, qid)
+                if not ok and AetherHub_RecordError then pcall(AetherHub_RecordError, "Caught error", "AetherLedger, directions from the tracker: " .. tostring(err)) end
+            end
         end)
     end
     if not o then

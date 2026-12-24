@@ -47,4 +47,8 @@ L.execute('SHOWN = { [1415] = { 0.572, 0.735 } }; AetherLedger_Travel.Start = RE
 L.execute('T = {}; for _, r in ipairs(AetherLedgerTravel.rows or {}) do if r.text.shown then T[#T + 1] = r.text.text end end')
 t = list(L.eval('T').values()); print("     " + "\n     ".join(re.sub(r'\|c........|\|r', '', str(q)) for q in t))
 j = " ".join(map(str, t)); check(len(t) >= 4 and "Eastern Kingdoms" not in j and "Swamp of Sorrows" in j and "Redridge" in j, "the trip goes zone by zone")
+# hidden with the X, then the quest's icon again (clip 07:28): the window comes back
+L.execute('AetherLedger_Travel.Hide()'); check(not L.eval('AetherLedgerTravel.shown'), "the X hides the directions")
+L.execute('AetherLedger_Travel.Replan("test")'); check(not L.eval('AetherLedgerTravel.shown'), "Ledger's own re-plan keeps them hidden")
+L.execute('AetherLedger_GoToQuest(6607)'); check(L.eval('AetherLedgerTravel.shown') and not L.eval('AetherLedger_Travel.IsHidden()'), "clicking the quest again shows them")
 print("ALL OK" if ok else "FAILED")
