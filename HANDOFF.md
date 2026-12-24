@@ -373,6 +373,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   picture's background is baked in, so its edge would fade (a soft mask)
   and the clouds show around it. mock/portrait_clouds.py. No lightning on
   living portraits. To check in game: how a real flat portrait looks so.
+  07:00 "love it" (the clouds as shown), then "what about class colors?":
+  portrait_clouds_classes.py, all nine; Shaman x1.6 and Warrior x1.35
+  brighter, or they turn muddy. Not a go.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
