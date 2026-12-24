@@ -327,14 +327,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 07:25, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.11, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 07:35, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.12, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
-- READY, NO GO YET (Dec 24 07:40), branch claude/hidden-directions, Ledger only,
-  code only, two commits: (1) user's clip 07:28: after the X hid the
+- RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
+  (/reload is enough). (1) user's clip 07:28: after the X hid the
   directions, clicking the same quest never showed them again (sameDest kept
   userHid). Now only Ledger's own re-plan (same dest table) stays hidden.
   The tracker's click also swallowed its errors; now they reach Hub > Errors.
-  (2) NEEDS ITS OWN YES: 07:33 "suggested route ... seems to have changed":
+  (2) 07:33 "suggested route ... seems to have changed":
   Hearthstone about 13 min picked over walk and fly about 14. Now it's picked
   first only when it saves 3 minutes (HEARTH_SAVES); the tab stays.
   1.28.11's Swamp route is confirmed by his 07:32 shot.
@@ -8019,3 +8019,4 @@ changes).
 - Pathfinder 1.21.13, Hub 1.63.7 (Dec 23 ~18:25, Claude, user "go for it"): each character's NPC type choices survive a reload; two overlapping Hub checkboxes get their own lines. 165/165.
 - Frames 1.30.0, Hub 1.64.0 (Dec 24 ~07:15, Claude, user "let's light this candle"): storm clouds behind the portraits, storm wings and an eclipse halo when your pet dies, and your pet keeps its zoom and pose in the target frames. 168/168.
 - Ledger 1.28.11 (Dec 24 ~07:25, Claude, user "let's go with the fix"): a quest shown only on the continent's map gets directions zone by zone (Nat Pagle, Angler Extreme, from the Riverglades). 169/169.
+- Ledger 1.28.12 (Dec 24 ~07:35, Claude, user "both, please"): asking again for hidden directions shows them; the Hearthstone is picked first only when it saves 3 minutes. 169/169.
