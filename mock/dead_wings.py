@@ -1,7 +1,8 @@
 # Dead pet: painted wings in the circle (user, Dec 24 06:36: the flat ones
 # were "a bit at odds stylistically with the rest of the unit frame"; three
 # reference clips for the mood only, nothing is taken from them).
-# python3 dead_wings.py <dir with base.png up*.png> <out dir>
+# python3 dead_wings.py <dir with base.png up*.png> <out dir> [storm]
+# storm: "storm, but with the entire wings visible, and a dark halo" (06:52)
 import sys, os, glob, math, cv2, numpy as np, cairocffi as cairo
 D, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
 FPS, Z, S, SS = 30, 4, 224, 448
@@ -42,9 +43,10 @@ JIT = rng.normal(0, 1, (5, 32, 3))
 def lead(P, s):
     p0, (p1, p2, p3) = np.array((.045, .16)), [np.array(q) for q in P[:3]]
     return (1 - s) ** 3 * p0 + 3 * (1 - s) ** 2 * s * p1 * 1.0 + 3 * (1 - s) * s * s * p2 * 1.12 + s ** 3 * p3
+G = 1.0                                                     # the whole drawing's scale
 def wing(posefn, tex, size=.80):
     s_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, SS, SS); c = cairo.Context(s_)
-    c.translate(SS / 2, SS / 2); c.scale(SS / 2, SS / 2)
+    c.translate(SS / 2, SS / 2); c.scale(SS / 2 * G, SS / 2 * G)
     for n, ln, wd, row in ROWS:
         for i in range(n - 1, -1, -1):                      # the outer ones lie under
             s = i / (n - 1); A, B, k = posefn(s)
@@ -114,6 +116,33 @@ def dark(t):
     for sx in (-1, 1):
         ex, ey = (rx - sx * .066), (ry + .07 - sx * rx * .35 + .0); e += np.exp(-((ex / .036) ** 2 + (ey / max(.004, .024 * op)) ** 2))
     e *= op; return im + e[..., None] * rgb(255, 120, 60) + cv2.GaussianBlur(e, (0, 0), 6)[..., None] * rgb(330, 45, 15)
+# ---- storm again: the whole wings inside the circle, and a dark halo ----
+def fit(W, R, dy=.0):                                       # every frame of the beat inside radius R
+    u = np.max([w[..., 3] for w in W], 0); pts = np.argwhere(u > 24)[:, ::-1].astype(np.float32)
+    (x, y), q = cv2.minEnclosingCircle(pts); k = R * S / 2 / q
+    m = np.float32([[k, 0, S / 2 - k * x], [0, k, S / 2 * (1 + dy) - k * y]])
+    return [cv2.warpAffine(w, m, (S, S), flags=cv2.INTER_AREA) for w in W], k
+def bakebig(A, B, lag, tex, size):                          # drawn smaller, so no tip leaves the sheet
+    global G; G = .70; W = bake(A, B, lag, tex, size); G = 1.0; return W
+W4, K4 = fit(bakebig(OPEN, UP, 1.0, T_STORM, .84), .93, .06)
+def ring(cy, a, b, w):                                      # soft-edged ellipse ring, and which side faces us
+    d = np.abs(np.hypot(rx / a, (ry - cy) / b) - 1) * np.hypot(rx, (ry - cy)) / np.maximum(np.hypot(rx / a, (ry - cy) / b), .05)
+    return np.clip((w - d) * S / 2 + .5, 0, 1)
+def storm2(t, kind):
+    c = clouds(t, 13); f = bolt(t + 2.6); im = mix(rgb(20, 26, 36), rgb(140, 160, 178), np.clip((c - .24) * 1.7, 0, 1))
+    im = im + (glow(0, -.30, .85) * (.40 + .5 * c))[..., None] * rgb(130, 165, 195) + (f * (.22 + c) * glow(0, -.4, 1.6, 1))[..., None] * rgb(180, 205, 245)
+    im = finish(im, W4[int(t * FPS) % NF] * np.array((1 + .3 * f,) * 3 + (1,), np.float32), rgb(215, 232, 245), .35, 1 + .8 * f)
+    y = -.50 + .022 * math.sin(t * 2 * math.pi / P); a, b = .27, .092
+    if kind == 0:                                           # black iron, lit from behind
+        o = ring(y, a, b, .040); i = ring(y + .006, a, b, .026); e = cv2.GaussianBlur(o, (0, 0), 4)
+        im = im + e[..., None] * rgb(120, 150, 175) * (.5 + f); im = im * (1 - o[..., None]) + o[..., None] * rgb(150, 175, 200) * (.75 + .5 * f)
+        im = im * (1 - i[..., None]) + i[..., None] * rgb(8, 9, 14)
+    else:                                                   # an eclipse: a black ring in a pale corona
+        o = ring(y, a, b, .034); an = np.arctan2((ry - y) / b, rx / a); fl = .72 + .28 * np.sin(an * 5 + t * 1.3) * np.sin(an * 3 - t * .9)
+        e = np.clip(cv2.GaussianBlur(ring(y, a, b, .055), (0, 0), 3.5) * 1.3 + cv2.GaussianBlur(ring(y, a, b, .06), (0, 0), 11) * 1.1, 0, 1.5) * fl
+        e = e * np.where(np.hypot(rx / a, (ry - y) / b) < 1, .30, 1)     # the light is around it, not in it
+        im = im + e[..., None] * rgb(190, 215, 245) * (1 + .5 * f); im = im * (1 - o[..., None]) + o[..., None] * rgb(4, 4, 9)
+    return im
 # ---- on the user's frame ----
 def pet(i):
     h = S // Z // 2; return cv2.resize(ups[min(i, len(ups) - 1)][CY - h:CY + h, CX - h:CX + h], (S, S), interpolation=cv2.INTER_CUBIC).astype(np.float32)
@@ -124,16 +153,18 @@ M1, MZ = mask(1), mask(Z); BZ = cv2.resize(base, None, fx=Z, fy=Z, interpolation
 def frame(face):
     h = S // Z // 2; a = base.astype(np.float32); f1 = np.zeros_like(a); f1[CY - h:CY + h, CX - h:CX + h] = cv2.resize(face, (S // Z,) * 2, interpolation=cv2.INTER_AREA)
     b = np.zeros_like(BZ); b[(CY - h) * Z:(CY + h) * Z, (CX - h) * Z:(CX + h) * Z] = face; return a * (1 - M1) + f1 * M1, BZ * (1 - MZ) + b * MZ
+LOOKS = len(sys.argv) > 3 and (("2  Storm, before", storm, rgb(205, 225, 245)), ("2A  Black iron halo", lambda t: storm2(t, 0), rgb(205, 225, 245)),
+    ("2B  Eclipse halo", lambda t: storm2(t, 1), rgb(205, 225, 245)))
 ALIVE, SWAP = 1.0, .8; n = int((ALIVE + P * 2.5) * FPS)
 for i in range(n):
     t = i / FPS; sheet = np.full((580, 1200, 3), (24, 20, 16), np.uint8)
-    for col, (title, fn, fc) in enumerate((("1  Dusk", dusk, rgb(255, 225, 170)), ("2  Storm", storm, rgb(205, 225, 245)), ("3  Dark", dark, rgb(20, 40, 46)))):
+    for col, (title, fn, fc) in enumerate(LOOKS or (("1  Dusk", dusk, rgb(255, 225, 170)), ("2  Storm", storm, rgb(205, 225, 245)), ("3  Dark", dark, rgb(20, 40, 46)))):
         q = (t - ALIVE) / SWAP
         if q <= 0: face = pet(i)
         else:
             k = ease(q * 1.5 - .4); face = pet(int(ALIVE * FPS)) * (1 - k) + fn(t - ALIVE) * k; fl = max(0, math.sin(math.pi * min(1, q))) * .85; face = face * (1 - fl) + fc * fl
         a, b = frame(np.clip(face, 0, 255)); x = 25 + col * 395
-        cv2.putText(sheet, title, (x, 42), cv2.FONT_HERSHEY_SIMPLEX, .95, (240, 240, 240), 2, cv2.LINE_AA)
+        cv2.putText(sheet, title, (x, 42), cv2.FONT_HERSHEY_SIMPLEX, .85, (240, 240, 240), 2, cv2.LINE_AA)
         sheet[60:420, x:x + 360] = np.clip(b[36:396, 34:394], 0, 255); sheet[440:540, x:x + 330] = np.clip(a, 0, 255)
         cv2.putText(sheet, "actual size", (x, 565), cv2.FONT_HERSHEY_SIMPLEX, .5, (170, 170, 170), 1, cv2.LINE_AA)
     cv2.imwrite('%s/f%04d.jpg' % (OUT, i), sheet, [cv2.IMWRITE_JPEG_QUALITY, 96])

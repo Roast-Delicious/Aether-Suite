@@ -359,6 +359,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   3.6 s beat: 1 Dusk (white, gold light behind, halo; my pick), 2 Storm
   (gray, lightning), 3 Dark (black, drooping, ember eyes, falling
   feathers). Awaiting a pick; no go.
+  06:52 "how about storm, but with the entire wings visible, and a dark
+  halo": dead_wings.py ... storm: 2A black iron halo, 2B eclipse halo (a
+  black ring in a pale corona, like the minimap's moon; my pick). Awaiting
+  a pick; no go.
+- IDEA (Dec 24 06:54): the user really likes the storm's cloud background and
+  asked whether we control the 3D portraits' background. We do: it's our own
+  two textures behind the model (f.portraitDisc, f.portraitGlow in
+  AetherFrames.lua), colored by level, class, or Aether blue. Clouds would go
+  there, tinted the same way. Flat 2D portraits have theirs baked in.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
