@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 09:51, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 10:13, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
 - RELEASED Dec 24 09:51 (user 09:47 "go"): Ledger 1.31.0, code only (/reload is
   enough). (1) Exits: 20 of Carbonite's points replaced by the exact borders
@@ -352,8 +352,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Plaguelands, Hinterlands, Badlands, Searing Gorge, Blasted Lands, Tanaris,
   Un'Goro, Silithus, Felwood, Winterspring, Moonglade, Azshara, Mulgore: their
   two ends are 90-1,100 yards apart, on the road but not at the border.
-- FOUND, READY, NOT SHIPPED (user 10:01 "yes, please"; branch claude/map-taint,
-  172/172, /reload is enough, needs a go): "Blocked action ... AetherLedger:
+- RELEASED Dec 24 10:13 (user 10:13 "yes, please"): Ledger 1.31.1, code only
+  (/reload is enough, and clears a map already affected). "Blocked action ... AetherLedger:
   Button:SetPassThroughButtons()" (Roast x138 Dec 14, Sauce Dec 16 and Dec 24
   08:59). Cause, from the game's source (github.com/Gethe/wow-ui-source, branch
   forever, 1.60.1.71619): QUEST_WATCH_LIST_CHANGED is a SynchronousEvent. With
@@ -8129,3 +8129,4 @@ changes).
 - Ledger 1.30.0 (Dec 24 ~08:55, Claude, user "yep, A. Go crazy"): directions go around zones 5+ levels above you, with a Risk it tab for the shorter way. 171/171.
 - Ledger 1.30.1 (Dec 24 ~09:15, Claude, user "yes"): no more freezes while following directions; runs that can't change are remembered. 171/171.
 - Ledger 1.31.0 (Dec 24 ~09:51, Claude, user "go"): zone exits at the real borders, Redridge Pass to the Swamp of Sorrows, Redridge in two parts, borders at a map's edge recorded. 172/172.
+- Ledger 1.31.1 (Dec 24 ~10:13, Claude, user "yes, please"): the quest tracker is sorted when the map closes, not while it's open (blocked SetPassThroughButtons in combat). 172/172.
