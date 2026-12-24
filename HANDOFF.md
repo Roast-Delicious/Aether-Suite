@@ -363,11 +363,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   halo": dead_wings.py ... storm: 2A black iron halo, 2B eclipse halo (a
   black ring in a pale corona, like the minimap's moon; my pick). Awaiting
   a pick; no go.
-- IDEA (Dec 24 06:54): the user really likes the storm's cloud background and
-  asked whether we control the 3D portraits' background. We do: it's our own
-  two textures behind the model (f.portraitDisc, f.portraitGlow in
-  AetherFrames.lua), colored by level, class, or Aether blue. Clouds would go
-  there, tinted the same way. Flat 2D portraits have theirs baked in.
+- PICKED (Dec 24 06:56 "I love 2B!"): Storm with the whole wings and the
+  eclipse halo, for a dead pet. Not a go. Still open: whether Dusk and Dark
+  come along as Hub choices.
+- Mockup out, awaiting a look (Dec 24 06:56): storm clouds behind the 3D
+  portraits (f.portraitDisc, f.portraitGlow), tinted by level, class, or
+  Aether blue as today ("I would like to maintain the class colors, so
+  tinting is a great idea"); flat portraits get a static version. The flat
+  picture's background is baked in, so its edge would fade (a soft mask)
+  and the clouds show around it. mock/portrait_clouds.py. No lightning on
+  living portraits. To check in game: how a real flat portrait looks so.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
