@@ -329,6 +329,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 08:25, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.29.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
+- User on 1.29.0's gates in game (08:20-08:22): "otherwise, great!", and the
+  eyes "do blink!" (he'd missed it at first: 0.1 s, every 4.2 s). Left as is.
+  A slower blink was tried and dropped, not shipped. Size not commented on.
 - RELEASED Dec 24 08:25 (user 08:09 "let's boogie with U1. Full restart"):
   Ledger 1.29.0, Hub 1.65.0, Coords 1.12.1. NEW ART and a new file: a FULL
   game restart. Gates (AetherLedger_Gates.lua) on each zone's map where the
