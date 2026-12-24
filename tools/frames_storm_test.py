@@ -15,7 +15,7 @@ SAME = {}; UnitIsUnit = function(a, b) return a == b or SAME[a] == b end
 ISP = { player = true }; UnitIsPlayer = function(u) return ISP[u] == true end
 UnitCanAttack = function(_, u) return not ISP[u] end
 CLASS = "HUNTER"; UnitClass = function(u) return CLASS, CLASS end
-CCOL = { HUNTER = {r=.67,g=.83,b=.45}, SHAMAN = {r=0,g=.44,b=.87}, ROGUE = {r=1,g=.96,b=.41} }
+CCOL = { HUNTER = {r=.67,g=.83,b=.45}, SHAMAN = {r=0,g=.44,b=.87}, WARLOCK = {r=.53,g=.53,b=.93}, MAGE = {r=.25,g=.78,b=.92}, ROGUE = {r=1,g=.96,b=.41} }
 C_ClassColor = { GetClassColor = function(t) return CCOL[t] end }
 P, T, O, ME = AetherFramesPet, AetherFramesTarget, AetherFramesTargetTarget, AetherFramesPlayer
 P.shown, ME.shown, O.shown = true, true, false
@@ -39,6 +39,9 @@ check(abs(y[1] / y[0] - .69) < .06 and y[2] < .2, "your level: Aether gold, not 
 L.execute('ISP.target = true; RETARGET()'); h = hi('T')
 check(h[1] > h[0] > h[2], "a player: their class color (Hunter)")
 L.execute('CLASS = "SHAMAN"; RETARGET()'); sh = E('(function() return LO(T) end)()'); check(hi('T')[2] > .95 and sh[2] > .3, "Shaman blue is lifted, not muddy")
+L.execute('CLASS = "WARLOCK"; RETARGET()'); w, wl = hi('T'), E('(function() return LO(T) end)()')
+check(abs(w[0] - .701) < .02 and abs(w[1] - .354) < .02 and w[2] > .9 and wl[0] > 2 * wl[1], "a warlock: deep purple, as in the mockup (W3): %s" % (tuple(round(v, 2) for v in w),))
+L.execute('CLASS = "MAGE"; RETARGET()'); mg = hi('T'); check(mg[1] > 1.5 * mg[0] and w[0] > 1.8 * w[1], "...nothing like a mage's"); L.execute('CLASS = "SHAMAN"; RETARGET()')
 L.execute('SlashCmdList.AETHERFRAMES("classglow off")'); check(hi('T') == b, "class color off: Aether blue"); L.execute('SlashCmdList.AETHERFRAMES("classglow on"); ISP.target = nil; RETARGET()')
 # it drifts, and never leaves the texture's range (the PC's uptime bug, Dec 21)
 L.execute('LAST = P.clouds[1].tc[1]; RUN(2)'); check(E('P.clouds[1].tc[1] ~= LAST'), "the clouds drift")

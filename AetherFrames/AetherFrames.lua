@@ -1462,7 +1462,7 @@ end
 --     danger shows out of the corner of your eye.
 --   Player characters (friendly or not) and friendly NPCs, on the target,
 --     the target of target and party frames: their class color (the game's
---     own class colors).
+--     own class colors, but a deeper purple for warlocks: CLASS_CLOUD).
 --   You (even as your own target) and your pet: always Aether blue, and so
 --     is anything the game won't tell us about.
 local function ClassColor(u)
@@ -1476,6 +1476,8 @@ local function ClassColor(u)
     if not c and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token] then
         local col = RAID_CLASS_COLORS[token]; c = { col.r, col.g, col.b }
     end
+    local own = c and THR.CLASS_CLOUD[token]
+    if own then c = { own[1], own[2], own[3] } end
     if c then c.lift = THR.CLASS_LIFT[token] end
     return c
 end
@@ -1502,7 +1504,11 @@ end
 -- The storm clouds take it: bright clouds over a dark sky, both in the color.
 -- Shaman blue and Warrior brown turn muddy as clouds, so those are lifted.
 THR.SKY_BLUE = { 0.30, 0.65, 1.00 }                      -- yours and your pet's: Aether blue, a touch deeper (it turns teal as clouds)
-THR.CLASS_LIFT = { SHAMAN = 1.6, WARRIOR = 1.35 }
+THR.CLASS_LIFT = { SHAMAN = 1.6, WARRIOR = 1.35, WARLOCK = 1.1 }
+-- The warlock's own pale blue-violet turns grayish as clouds and passes for a
+-- mage's (user, Dec 24 13:36). W3 of mock/warlock_clouds.py: about twice as
+-- far from the mage's, and clear of the shaman's, yours, and the paladin's.
+THR.CLASS_CLOUD = { WARLOCK = { 0.66, 0.25, 0.95 } }
 local function TintGlow(f, c)
     if not f.portraitDisc then return end
     f.glowColor = c

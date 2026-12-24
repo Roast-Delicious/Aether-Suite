@@ -334,15 +334,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 10:13, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 16:31, Frames 1.30.1, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
-- MOCKUP OUT, no go yet (user Dec 24 13:36: "the warlock color is a bit
-  subdued ... checking the tooltip to confirm whether I'm looking at a warlock
-  or mage. anything we can do?"): mock/warlock_clouds.py on his target
-  portrait. W1 same color, brighter; W2 violet .56 .34 1 (lift 1.15); W3 deep
-  purple .66 .25 .95 (lift 1.1; my pick, furthest from Mage, Shaman, and his
-  own blue); W4 fel green (too close to Hunter). Clouds only, in TintGlow's
-  class colors (AetherFrames, near CLASS_LIFT); /reload is enough.
+- RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
+  (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
+  (THR.CLASS_CLOUD, lift 1.1), not the game's pale blue-violet (user 13:36:
+  "checking the tooltip to confirm whether I'm looking at a warlock or mage").
+  W3 of mock/warlock_clouds.py. Clouds only. Unverified in game.
 - RELEASED Dec 24 09:51 (user 09:47 "go"): Ledger 1.31.0, code only (/reload is
   enough). (1) Exits: 20 of Carbonite's points replaced by the exact borders
   Ledger recorded on the user's walks ([G] in AetherLedger_Exits), Duskwood-
@@ -8137,3 +8135,4 @@ changes).
 - Ledger 1.30.1 (Dec 24 ~09:15, Claude, user "yes"): no more freezes while following directions; runs that can't change are remembered. 171/171.
 - Ledger 1.31.0 (Dec 24 ~09:51, Claude, user "go"): zone exits at the real borders, Redridge Pass to the Swamp of Sorrows, Redridge in two parts, borders at a map's edge recorded. 172/172.
 - Ledger 1.31.1 (Dec 24 ~10:13, Claude, user "yes, please"): the quest tracker is sorted when the map closes, not while it's open (blocked SetPassThroughButtons in combat). 172/172.
+- Frames 1.30.1 (Dec 24 ~16:31, Claude, user "go with W3"): a warlock's portrait clouds are deep purple, not to be taken for a mage's. 172/172.

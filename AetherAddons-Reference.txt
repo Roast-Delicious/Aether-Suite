@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 24, 2026 (10:13)
+Last updated: December 24, 2026 (16:31)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1498,7 +1498,8 @@ AetherFrames - player, pet, target and party frames            /af
     bright on the clouds and dark in the sky between them. An enemy mob as
     your target gets the color of its level badge (gray, green, gold,
     orange or red; red for "??"). Player characters (friendly or not) and
-    friendly NPCs get their class color, the game's own, on your target,
+    friendly NPCs get their class color, the game's own (warlocks a
+    deeper purple, so they don't look like mages), on your target,
     the target of target and the party frames. You (even as your own
     target) and your pet always keep the Aether blue. /af levelglow off
     and /af classglow off turn either back to blue.
