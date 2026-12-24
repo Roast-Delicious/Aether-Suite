@@ -345,7 +345,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   your level. 08:03 "love s3! Anything we can do to improve the stone
   somewhat?" (eyes on every gate, or only above your level: asked).
   mock/route_gates_stone.py, carved and lit blocks: T1 cut stone (my pick),
-  T2 old and mossy, T3 black stone. Awaiting a pick; no go.
+  T2 old and mossy, T3 black stone. 08:05 "more texture
+  ideas" (four photos of old walls: ideas only, nothing copied into art): same
+  script with "more": U1 granite with pale mortar and rusty blocks (my pick;
+  a tiny red heart in the mortar, as in his photo), U2 castle stone, U3
+  sunlit ruin, U4 pitted with warm mortar. Awaiting a pick; no go.
 - CONFIRMED in game (07:39 clip): Ledger 1.28.12's Walk and fly first, with
   the flight master's star. Its hidden-window fix isn't seen yet.
 - RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
