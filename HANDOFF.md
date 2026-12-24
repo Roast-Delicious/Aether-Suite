@@ -335,7 +335,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mock/route_entry_marks.py on his map: A blue double chevrons at the entry
   (my pick), B with a dotted line, C a gateway. Also offered: "coming in at
   6, 61" in the step's text, and the entry and exit on every zone's map along
-  the trip. No go.
+  the trip. No go. 07:42 "I like the gateway, but let's make it a bit more
+  'gatey'": mock/route_gates.py: C1 stone arch with a raised portcullis (my
+  pick), C2 gatehouse, C3 open iron gates. NEW ART (full restart).
 - CONFIRMED in game (07:39 clip): Ledger 1.28.12's Walk and fly first, with
   the flight master's star. Its hidden-window fix isn't seen yet.
 - RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
