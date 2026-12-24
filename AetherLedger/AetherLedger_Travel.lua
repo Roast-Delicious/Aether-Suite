@@ -740,6 +740,7 @@ end
 local HEARTH_ITEM, HEARTH_SPELL = 6948, 8690
 local HEARTH_SECONDS = 30      -- the 10 second cast plus the loading screen
 local HEARTH_RATIO = 0.9       -- the hearth trip must take under 90% of the normal one
+local HEARTH_SAVES = 180        -- and it's only picked first when it saves this many seconds, the wait counted
 local INN_YARDS = 400          -- an innkeeper this close counts as your inn's (when you're in its place)
 local AT_INN_YARDS = 150       -- already this close to your inn: no hearth
 
@@ -816,6 +817,7 @@ local function LearnFromPlace()
     end
     if best and bestD <= INN_YARDS then RememberInn(map, best.x, best.y) end
 end
+AetherLedger_Travel.HEARTH_SAVES = HEARTH_SAVES
 AetherLedger_Travel.LearnInn = LearnFromPlace
 AetherLedger_Travel.BindSpot = BindSpot
 
@@ -1449,7 +1451,7 @@ function AetherLedger_Travel.Start(dest)
     if not hSteps then choice = "walk"
     elseif not steps then choice = "hearth"
     elseif not choice then
-        choice = (normalT and cd + hearthT >= normalT) and "walk" or "hearth"
+        choice = (normalT and cd + hearthT + AetherLedger_Travel.HEARTH_SAVES > normalT) and "walk" or "hearth"
     end
     dest.choice = (hSteps and steps) and choice or dest.choice
     local here = PlayerWorld()

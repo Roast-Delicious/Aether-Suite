@@ -135,6 +135,11 @@ L.execute('AetherLedger_Travel.Stop()')
 L.execute('AetherLedgerDB.hearth = false; AetherLedger_Travel.Start(%s)' % DEST)
 expect("switched off: no tabs", bool(tabs()), False)
 L.execute('AetherLedgerDB.hearth = nil; AetherLedger_Travel.Stop()')
+# a minute or so saved isn't worth the stone (user's shot, Dec 24 07:32: 14 min by
+# air or 13 with the Hearthstone): still a tab, but the normal route is picked
+L.execute('AetherLedgerDB.innSpots = { Duskhaven = { 102, 0.95, 0.5 } }; CD = 0; PLAYER.map = 101; PLAYER.x = 0.10; AetherLedger_Travel.HEARTH_SAVES = 1e5; AetherLedger_Travel.Start(%s)' % DEST)
+expect("saves too little: both tabs, the normal route first", (bool(tabs()), row(1).startswith("Go to Ann")), (True, True))
+L.execute('AetherLedger_Travel.Stop(); AetherLedger_Travel.HEARTH_SAVES = 180')
 # a capital: its own innkeeper, nothing to learn
 L.execute('AetherLedgerDB.innSpots = {}; BIND = "Other Continent"')
 expect("bind named like a city map: its innkeeper", L.eval('AetherLedger_Travel.BindSpot() and AetherLedger_Travel.BindSpot().name'), "Other Continent")
