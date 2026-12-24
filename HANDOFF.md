@@ -347,6 +347,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (my pick for Johnson); C holds still, gray (my pick for every other pet).
   Dead only, never written to portraitTune/portraitPose. To check in game:
   Model:SetDesaturation and PlayerModel:FreezeAnimation in Forever.
+  06:28 the user asked instead for our own animation in place of the 3D model
+  on death: "two flopping wings with a halo, if we want to keep things light,
+  or something a bit more menacing". mock/dead_spirit.py (a video): 1 Light
+  (angel wings that flop, Aether gold halo, a spirit light), 2 Menacing (bat
+  wings, a pale skull whose jaw drops, embers). Works for every pet, no
+  camera. Would be NEW ART (full restart). Awaiting a pick; no go.
 - CONFIRMED in game Dec 24: Hunter Trainer stays ticked (the user, 05:35);
   the elite skull on a level 38 elite, with the threat hex clear of it
   (03:09 clip). Not seen yet: rare, rare elite, and boss marks.
