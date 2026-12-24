@@ -55,7 +55,7 @@ def blocks(kind):
     inner = np.exp(-np.clip(r - RIN, 0, 9) / 1.5) * np.clip(1 - (np.where(up, 0, Y - CY)) * .02, .5, 1); face = np.clip(-(nx * np.sign(X) * np.where(up, np.cos(ang), 1)) + ny * np.where(up, np.sin(ang), 0), 0, 1)
     col += (inner * (.10 + .75 * face))[..., None] * np.array((1.0, .60, .24))                                                                  # its light on the inner faces
     if kind == 4:                                             # the little painted heart in the mortar of his first photo
-        ux, uy = (hx - 25.7) / .62, -(hy - 24.95) / .62; he = np.clip(-((ux ** 2 + uy ** 2 - 1) ** 3 - ux ** 2 * uy ** 3) * 9, 0, 1)[..., None]; col = col * (1 - he) + np.array((.10, .08, .90)) * he
+        ux, uy = (hx - 25.7) / .60, -(hy - 24.85) / .60; he = np.clip(-((ux ** 2 + uy ** 2 - 1) ** 3 - ux ** 2 * uy ** 3) * 300, 0, 1)[..., None]; col = col * (1 - he) + np.array((.10, .08, .90)) * he
     ink = np.clip((np.where(key, kd, np.where(up, np.minimum(r - RIN, out - r), np.minimum(side, FOOT - Y))) + .42) * Q / 32 / 1.6, 0, 1)        # a thin dark edge all round
     gapc = np.broadcast_to(np.array((.075, .05, .035)), col.shape)
     if st and st['mortar']:                                   # mortar, set back: shaded by the block above it
