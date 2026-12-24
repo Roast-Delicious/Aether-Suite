@@ -359,6 +359,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   tabs with hover text. Tests: travel_level_test, travel_tabs_test (draws the
   window: /tmp/tabs_*.png). Unverified in game. Trip()'s third value is the
   risk; planner and Find times are the safe way's.
+- FOUND 09:15 (user: "the exit to duskwood ... is out of place"; the gate at
+  Redridge 16.4, 67): right. The road leaves by the bottom left; the Duskwood
+  end (93.75, 11.43) lands at about 5.9, 93 there. Carbonite's Redridge and
+  Stranglethorn points are off (Forever redrew Redridge). /tmp audit of both
+  ends' world spots: Duskwood-Redridge 441 yards apart, Stranglethorn-
+  Duskwood 957, Redridge-Burning Steppes 620, Searing Gorge-Burning Steppes
+  740, Loch Modan-Dun Morogh north 426, Hillsbrad-Hinterlands 417, Searing-
+  Badlands 407, Blasted Lands-Swamp 298 (bounds from Classic: check each).
+  His own walks give good ones: Elwynn 94.1, 72.3 - Redridge 2.5, 71.7;
+  Duskwood 44.6, 87.9 - Stranglethorn 40.6, 3.1; Redridge 45.4, 7.5 -
+  Riverglades 16.0, 68.4; and the pass's north end, walked today: Riverglades
+  25.4, 73.1 - Redridge 66.6, 18.0. PLAN (no go yet): fix these exits, split
+  Redridge in two, add the pass once its south end is walked. Kalimdor still
+  to audit.
 - FOUND 08:58 (his Redridge map): the Redridge Pass road is its own strip in
   the east (from 66, 0 past 67, 21 to 96, 70), with mountains and a cliff
   between it and the rest of Redridge. So it joins the Riverglades (25.3,
