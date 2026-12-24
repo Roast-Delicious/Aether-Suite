@@ -38,6 +38,13 @@ tests and art generators; `mock/` has the mockup scripts.
   they explicitly say go. Approving a design ("I like it", "save it",
   "go with A") is not a go. Once they say go, build exactly what they
   approved, nothing more.
+- PERFORMANCE IS KEY (user Dec 24 09:14: "performance is key. We cannot have
+  freezes/stuttering/other, similar issues"). Before a release, time what
+  changed against the last version, with realistic data (his 21 flight
+  points, full quest log): anything on a timer, on an event, or on a click.
+  A frame is 16 ms; nothing on a timer may cost more than a few ms in game.
+  Work that's bigger gets remembered or spread over frames. A slower time
+  than the last release is a bug, even with every test passing.
 - Bugs: work out the fix, ready and tested on a branch, then say it's
   ready for the next build. Don't ship until the go.
 - Before any recommendation or diagnosis, check it against what's
@@ -327,8 +334,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 08:55, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.30.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 09:15, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.30.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
+- RELEASED Dec 24 09:15 (user 09:14 "yes"): Ledger 1.30.1, code only (/reload
+  is enough). 1.30.0 froze the game about 0.3 s every 10 s on a trip (his
+  09:08 clip: 4.4 s, 14.5 s) and about half a second on a Directions click.
+  Cause: every flight master's run was routed again each time, and the safe
+  and risky plans doubled that. Fix: RunYards remembers runs (runs table,
+  cleared with the crossings; the key has the level, the destination's zone,
+  and safe or risky), ExitPath looks only at a zone's own crossings (byZone).
+  Here: check 143 -> 2-8 ms, plan again 761 -> 9-16 ms (1.29.0: 40 and 184).
+  400 random trips give the same routes. One 0.2 s hitch in his clip after
+  the second reload, on entering a new area, isn't explained.
 - RELEASED Dec 24 08:55 (user 08:53 "yep, A. Go crazy"): Ledger 1.30.0, code
   only (/reload is enough). Directions consider your level (user 08:47), and
   you choose (08:50 "risk a high level zone, or trek for 30 min"): tabs Play
@@ -8093,3 +8110,4 @@ changes).
 - Ledger 1.28.12 (Dec 24 ~07:35, Claude, user "both, please"): asking again for hidden directions shows them; the Hearthstone is picked first only when it saves 3 minutes. 169/169.
 - Ledger 1.29.0, Hub 1.65.0, Coords 1.12.1 (Dec 24 ~08:25, Claude, user "let's boogie with U1"): stone gates on the map where your trip enters and leaves each zone, with eyes when the zone is above your level; the steps say where you come in. 169/169.
 - Ledger 1.30.0 (Dec 24 ~08:55, Claude, user "yep, A. Go crazy"): directions go around zones 5+ levels above you, with a Risk it tab for the shorter way. 171/171.
+- Ledger 1.30.1 (Dec 24 ~09:15, Claude, user "yes"): no more freezes while following directions; runs that can't change are remembered. 171/171.
