@@ -488,6 +488,18 @@ local applying = false     -- true while we change the tracker (so it isn't take
 local lastAccepted          -- the quest you just accepted (to say why a red one left the tracker)
 local elsewhereZone = {}    -- questID -> name of the zone it's handed in, for finished quests from here
 local pending, waitingForCombat = false, false
+-- The tracker isn't changed while the map is open (Dec 24: "Blocked action
+-- ... AetherLedger: Button:SetPassThroughButtons()"). QUEST_WATCH_LIST_CHANGED
+-- is a synchronous event: with the map open, the game makes its quest pins
+-- anew inside our AddQuestWatch call, and they stay marked as ours until a
+-- reload; the next time the map refreshes in combat, they're blocked and
+-- dropped. In combat or not makes no difference to that. (Game source, 1.60.1:
+-- QuestLogDocumentation, QuestDataProvider:OnEvent, MapCanvas:AcquirePin.)
+local waitingForMap = false
+local function MapOpen()
+    local map = _G.WorldMapFrame
+    return map and map.IsShown and map:IsShown() and true or false
+end
 
 local function Watch(q, on)
     if MODERN then
@@ -715,6 +727,13 @@ local function Apply()
     end
     local currentOrder = WatchOrder(byIndex)
     if wantKey == lastWantKey and table.concat(currentOrder, ",") == lastReadKey then
+        CountTracked(currentOrder)
+        Repaint()
+        return
+    end
+
+    if MapOpen() then            -- when it closes (HookMap)
+        waitingForMap = true
         CountTracked(currentOrder)
         Repaint()
         return
@@ -1393,8 +1412,9 @@ if not MODERN and hooksecurefunc and AddQuestWatch and RemoveQuestWatch then
 end
 
 -- Opening the world map ends the "just accepted" stay: the tracker goes back
--- to your zone's quests (user, Nov 28). The map loads on demand, so this
--- hooks it at login and again when Blizzard's map addon loads.
+-- to your zone's quests (user, Nov 28), when you close it (Dec 24: not
+-- while it's open, see MapOpen). The map loads on demand, so this hooks it
+-- at login and again when Blizzard's map addon loads.
 local mapHooked
 local function HookMap()
     if mapHooked or not (WorldMapFrame and WorldMapFrame.HookScript) then return end
@@ -1403,8 +1423,11 @@ local function HookMap()
         local manual = Manual()
         if next(manual.fresh) then
             for id in pairs(manual.fresh) do manual.fresh[id] = nil end
-            ApplySoon(0)
+            waitingForMap = true
         end
+    end)
+    WorldMapFrame:HookScript("OnHide", function()
+        if waitingForMap then waitingForMap = false; ApplySoon(0) end
     end)
 end
 

@@ -70,8 +70,12 @@ L.execute(r'''
 L.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Data.lua').read())
 L.execute("""AetherLedger_Zones[33]={1429,1429}; AetherLedger_Zones[11]={1429,1429}; AetherLedger_Zones[64]={1436,1436}; AetherLedger_Zones[990001]=nil""")
 L.execute("""HOOKS={}; hooksecurefunc=function(name, fn) local orig=_G[name]; _G[name]=function(...) local r=orig(...); fn(...); return r end end""")
-L.execute("""WorldMapFrame = { shown=false, HookScript=function(s,n,fn) s.onShow=fn end }
-function OpenMap() WorldMapFrame.shown=true; if WorldMapFrame.onShow then WorldMapFrame.onShow(WorldMapFrame) end; WorldMapFrame.shown=false end""")
+L.execute("""WorldMapFrame = { shown=false, scripts={}, HookScript=function(s,n,fn) s.scripts[n]=fn end, IsShown=function(s) return s.shown end }
+TOUCHED = 0          -- tracker changes made while the map is open: each would leave the map's pins blocked in combat
+for _, n in ipairs({ "AddQuestWatch", "RemoveQuestWatch" }) do local f = C_QuestLog[n]; C_QuestLog[n] = function(id) if WorldMapFrame.shown and not YOU then TOUCHED = TOUCHED + 1 end; return f(id) end end
+function MapUp() WorldMapFrame.shown=true; if WorldMapFrame.scripts.OnShow then WorldMapFrame.scripts.OnShow(WorldMapFrame) end end
+function MapDown() WorldMapFrame.shown=false; if WorldMapFrame.scripts.OnHide then WorldMapFrame.scripts.OnHide(WorldMapFrame) end end
+function OpenMap() MapUp(); Fire(); MapDown() end""")
 L.execute(open('/home/claude/brand/AetherLedger/AetherLedger_Tracker.lua').read())
 L.execute('for _,f in ipairs(FR) do if f.ev.QUEST_ACCEPTED then EV=f end end')
 ok=True
@@ -112,4 +116,17 @@ expect("a red quest you just took still leaves", "[16] Too Hard" in shown(), Fal
 # reload: the tracker is sorted while the loading screen is up, not 1.5 s later
 L.execute('WATCH={}; TIMERS={}; NOW=100; EV.OnEvent(EV,"PLAYER_LOGIN"); EV.OnEvent(EV,"PLAYER_ENTERING_WORLD")')
 expect("reload: sorted at PLAYER_ENTERING_WORLD, before any timer runs", "[6] Wolves Across the Border" in shown(), True)
+# Dec 24: "Blocked action ... AetherLedger: Button:SetPassThroughButtons()": the
+# tracker isn't touched while the map is open, in combat or not; when it closes
+L.execute('Fire(); TOUCHED = 0; HERE = 1436; MapUp(); NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
+expect("a new zone with the map open: nothing is touched yet", L.eval('TOUCHED'), 0)
+expect("...the tracker still has the old zone's quests", "[6] Wolves Across the Border" in shown(), True)
+L.execute('MapDown(); Fire()')
+expect("...the map closes: the new zone's quests", ("[9] The Forgotten Heirloom" in shown(), "[6] Wolves Across the Border" in shown()), (True, False))
+L.execute('MapUp(); COMBAT = true; HERE = 1429; NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire(); COMBAT = false; EV.OnEvent(EV,"PLAYER_REGEN_ENABLED"); Fire()')
+expect("a fight ends with the map open: still waits", ("[9] The Forgotten Heirloom" in shown(), L.eval('TOUCHED')), (True, 0))
+L.execute('COMBAT = true; MapDown(); Fire()'); expect("the map closes in a fight: waits for its end", "[9] The Forgotten Heirloom" in shown(), True)
+L.execute('COMBAT = false; EV.OnEvent(EV,"PLAYER_REGEN_ENABLED"); Fire()'); expect("...then your zone's quests", "[6] Wolves Across the Border" in shown(), True)
+expect("never touched with the map open", L.eval('TOUCHED'), 0)
 print("ALL OK" if ok else "FAILED")
+sys.exit(0 if ok else 1)
