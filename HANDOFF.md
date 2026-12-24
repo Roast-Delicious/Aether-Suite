@@ -327,16 +327,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 07:07, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 24 07:25, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.11, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
-- READY, NO GO YET (Dec 24 07:30), branch claude/quest-continent-spot: Ledger
-  only, code only (/reload). User 07:22 "zone exit/entry waypoints are not
+- RELEASED Dec 24 07:25 (user 07:25 "let's go with the fix"): Ledger 1.28.11,
+  code only (/reload is enough). User 07:22 "zone exit/entry waypoints are not
   working for the lvl 300 fishing quest": in the Riverglades, quest 6607's
   directions went to "Eastern Kingdoms (57, 74)". FindSpot took the
   continent map's marker before our own spot (Swamp 88.8, 73.2). Now an
   objective's own spot comes first, and any spot on a continent is turned
   into its zone's (ZoneSpot). ledger_continent_spot_test reproduces the
-  message; 169/169. Version and docs at release.
+  message; 169/169. UNVERIFIED in game: the trip from the Riverglades.
   LATER: 6607 has no rows in ObjectiveSpots, so someone who still needs one
   of the other three fish is sent to the Swamp too.
 - RELEASED Dec 24 07:07 (user 07:01 "love it! let's light this candle"):
@@ -8009,3 +8009,4 @@ changes).
 - Pathfinder 1.21.12 (Dec 23 ~16:35, Claude, user "you have my go"): apprentices aren't flight masters (Elu); 405 more NPCs know their faction, so old Horde entries stay off Alliance maps. 164/164.
 - Pathfinder 1.21.13, Hub 1.63.7 (Dec 23 ~18:25, Claude, user "go for it"): each character's NPC type choices survive a reload; two overlapping Hub checkboxes get their own lines. 165/165.
 - Frames 1.30.0, Hub 1.64.0 (Dec 24 ~07:15, Claude, user "let's light this candle"): storm clouds behind the portraits, storm wings and an eclipse halo when your pet dies, and your pet keeps its zoom and pose in the target frames. 168/168.
+- Ledger 1.28.11 (Dec 24 ~07:25, Claude, user "let's go with the fix"): a quest shown only on the continent's map gets directions zone by zone (Nat Pagle, Angler Extreme, from the Riverglades). 169/169.
