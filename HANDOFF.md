@@ -352,9 +352,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Plaguelands, Hinterlands, Badlands, Searing Gorge, Blasted Lands, Tanaris,
   Un'Goro, Silithus, Felwood, Winterspring, Moonglade, Azshara, Mulgore: their
   two ends are 90-1,100 yards apart, on the road but not at the border.
-- OLD BUG SEEN (his Hub's error list, 08:59, 8 times in combat; Roast had 138
-  on Dec 17 already): "Blocked action: AetherLedger: Button:
-  SetPassThroughButtons()", when the map opens in combat. Not looked into.
+- FOUND, READY, NOT SHIPPED (user 10:01 "yes, please"; branch claude/map-taint,
+  172/172, /reload is enough, needs a go): "Blocked action ... AetherLedger:
+  Button:SetPassThroughButtons()" (Roast x138 Dec 14, Sauce Dec 16 and Dec 24
+  08:59). Cause, from the game's source (github.com/Gethe/wow-ui-source, branch
+  forever, 1.60.1.71619): QUEST_WATCH_LIST_CHANGED is a SynchronousEvent. With
+  the map open, our Add/RemoveQuestWatch runs QuestDataProvider:RefreshAllData
+  inside our call; its quest pins stay tainted by Ledger until a reload, and
+  AcquirePin's SetPassThroughButtons is blocked the next time in combat. The
+  tracker sort ran with the map open on zone changes, and on purpose when the
+  map opened after accepting a quest. Now it waits for the map to close
+  (MapOpen, waitingForMap, OnHide in HookMap). QUEST_LOG_UPDATE and
+  SUPER_TRACKING_CHANGED aren't synchronous, so headers and following a quest
+  are fine. Test: tracker_mapclear_test (fails on the old code). STILL
+  POSSIBLE, never seen: opening the map from our code (ToggleWorldMap in
+  Ledger's dungeon view, OpenWorldMap in Solo and Pathfinder's Find, SetMapID
+  in Coords' zone flags) and dropping quests with the map open.
 - RELEASED Dec 24 09:15 (user 09:14 "yes"): Ledger 1.30.1, code only (/reload
   is enough). 1.30.0 froze the game about 0.3 s every 10 s on a trip (his
   09:08 clip: 4.4 s, 14.5 s) and about half a second on a Directions click.
