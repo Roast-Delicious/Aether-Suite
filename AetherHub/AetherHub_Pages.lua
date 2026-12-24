@@ -831,9 +831,9 @@ BUILDERS.Map = function(p)
                 if api then api.Refresh() end
             end end
             AddCheck(p, "NPCs you haven't met yet (built-in list)", function() return opt("useSeed") end,
-                setOpt("useSeed"), 0, true, nil, "About 1,550 NPCs from QuestieDB, so markers show before you've met them.")
+                setOpt("useSeed"), nil, nil, nil, "About 1,550 NPCs from QuestieDB, so markers show before you've met them.")
             AddCheck(p, "Show the other faction's NPCs", function() return opt("otherFaction") end,
-                setOpt("otherFaction"), 210, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
+                setOpt("otherFaction"), nil, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
             AddCheck(p, "Show NPC markers on the minimap", function() return opt("minimap") end,
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
         end)

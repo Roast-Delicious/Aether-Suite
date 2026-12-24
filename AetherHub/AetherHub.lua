@@ -1336,6 +1336,7 @@ local function FinishCopy()
                 end
             end
         end
+        if snap.data.AetherPathfinder and AetherPathfinder_API and AetherPathfinder_API.UseFilters then AetherPathfinder_API.UseFilters() end
         print(PREFIX .. (p.auto and "new character: " or "") .. "settings copied from " .. WhoOf(p.from) .. ".")
         -- key bindings: a moment after login (they load around now), out of combat
         local binds, layout, who = snap.binds, snap.editMode, WhoOf(p.from)
@@ -1510,6 +1511,7 @@ end
 local function FinishDefaults()
     if hubDB and hubDB.defaultsPending then
         local all = hubDB.defaultsPending == true
+        if Restoring("AetherPathfinder") and AetherPathfinder_API and AetherPathfinder_API.UseFilters then AetherPathfinder_API.UseFilters() end
         hubDB.defaultsPending = nil
         print(PREFIX .. (all and "Aether default settings restored." or "this page's settings are back to the Aether defaults."))
     end

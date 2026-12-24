@@ -327,7 +327,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 23 16:35, Frames 1.29.0, Hub 1.63.6, Pathfinder 1.21.12, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 23 18:25, Frames 1.29.0, Hub 1.63.7, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
+
+- RELEASED Dec 23 18:25 (user 18:15 "go for it"): Pathfinder 1.21.13, Hub
+  1.63.7. (1) Hunter Trainer unticked itself at every reload: `db.mine`
+  (per-character NPC types), the class trainers' class, and `allTypes` were
+  saved but LoadData never read them back, so MyChoices rebuilt them from
+  the shared filters. Now read back, the account's table first. Copy a setup
+  and Restore defaults leaned on that rebuild: they call
+  AetherPathfinder_API.UseFilters now. (2) "NPCs you haven't met yet" and
+  "Show the other faction's NPCs" overlapped: own lines (guard:
+  tools/hub_two_columns_test.py). /reload is enough. The user has to tick
+  Hunter Trainer (or Back to Auto) once more: "off" is what's saved.
 
 - RELEASED Dec 23 16:35 (user 16:28 "you have my go"): Pathfinder 1.21.12.
   Elu (Freewind Post, "Wind Rider Apprentice", quest giver, Horde) showed on
@@ -7952,3 +7963,4 @@ changes).
 - Pathfinder 1.21.11, Hub 1.63.5 (Dec 23 ~08:24, Claude, user "both"): Zephras Isle and Shen'dralas NPCs built in; a chat line says Ignore when the game's blocked popup names an Aether addon. 165/165.
 - Frames 1.29.0, Hub 1.63.6 (Dec 23 ~10:50, Claude, user "go go go"): skull and crossbones marks for elites, rares, rare elites, and bosses in place of the gold leaves; the rares' star glows and fades (Hub switch); threat hex at 2 o'clock. 164/164.
 - Pathfinder 1.21.12 (Dec 23 ~16:35, Claude, user "you have my go"): apprentices aren't flight masters (Elu); 405 more NPCs know their faction, so old Horde entries stay off Alliance maps. 164/164.
+- Pathfinder 1.21.13, Hub 1.63.7 (Dec 23 ~18:25, Claude, user "go for it"): each character's NPC type choices survive a reload; two overlapping Hub checkboxes get their own lines. 165/165.

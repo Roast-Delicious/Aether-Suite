@@ -539,6 +539,18 @@ local function LoadData()
     local merged = { filters = {}, npcs = {} }
     MergeInto(merged, AetherPathfinderCharDB)
     MergeInto(merged, AetherPathfinderDB)
+    -- Each character's NPC type choices, and "every type" (until 1.21.13 they
+    -- were saved but not read back, so MyChoices made them again from the
+    -- shared filters at every login; user, Dec 23 18:13: Hunter Trainer
+    -- unticked itself). The account's table wins: it's the newest.
+    local char, account = AetherPathfinderCharDB, AetherPathfinderDB
+    merged.mine = {}
+    for _, src in ipairs({ type(char) == "table" and char or {}, type(account) == "table" and account or {} }) do
+        for guid, choices in pairs(type(src.mine) == "table" and src.mine or {}) do
+            if type(choices) == "table" then merged.mine[guid] = choices end
+        end
+    end
+    merged.allTypes = (type(account) == "table" and account or type(char) == "table" and char or {}).allTypes
     MigrateClassFilters(merged)
     for _, cat in ipairs(CATEGORIES) do
         if merged.filters[cat.key] == nil then merged.filters[cat.key] = cat.on end
@@ -2979,6 +2991,16 @@ AetherPathfinder_API = {
     IsAuto         = IsAuto,
     SetAuto        = SetAuto,
     AutoOn         = AutoOn,
+    -- After the Hub copied a setup or restored its defaults: the types that
+    -- don't follow your class take the new shared choices; the rest stay.
+    UseFilters     = function()
+        local mine = Mine()
+        if not mine then return end
+        for _, cat in ipairs(CATEGORIES) do
+            if not AUTO_KEYS[cat.key] and db.filters[cat.key] ~= nil then mine[cat.key] = db.filters[cat.key] and true or false end
+        end
+        pinsDirty = true
+    end,
     Fits           = Fits,
     AllTypes       = function() return db and db.allTypes and true or false end,
     SetAllTypes    = function(v) if db then db.allTypes = v and true or nil; pinsDirty = true end end,

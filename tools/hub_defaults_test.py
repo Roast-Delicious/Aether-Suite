@@ -43,6 +43,18 @@ check(E('AetherHub_Defaults.editModeName') == "MAIN" and len(E('AetherHub_Defaul
 for a, k in (("AetherPack", "locked"), ("AetherPathfinder", "fishSpots"), ("AetherItemID", "statWeights")):
     check(E(D + '.' + a + '.' + k) is None, "defaults leave out personal %s.%s" % (a, k))
 
+# Pathfinder's per-character types follow a restore and a copy (Dec 23)
+L.execute(r"""USED=0; AetherPathfinder_API={UseFilters=function() USED=USED+1 end}
+FRESH(); AetherHubDB={size={500,500}, defaultsPending={addons={AetherFrames=true}, hub={}}}; AetherPathfinderDB={filters={}}
+SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")""")
+check(E('USED') == 0, "another page's restore leaves the map's types alone")
+L.execute(r"""AetherHubDB.defaultsPending=true; SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")""")
+check(E('USED') == 1, "restore defaults: the map's types follow")
+L.execute(r"""AetherHubCharsDB.chars["Other-X"]={t=1,data={AetherPathfinder={filters={food=true}}}}; AetherHubCharsDB.pending={from="Other-X"}
+SESSION(); for _,a in ipairs(ALL) do LOADED(a) end; EVENT("PLAYER_LOGIN")""")
+check(E('USED') == 2, "copied setup: the map's types follow")
+L.execute('AetherPathfinder_API=nil')
+
 # 2. existing settings untouched
 L.execute(r'''
 FRESH(); AetherFramesDB={scale=1.3}; AetherBarsDB={size=40}; AetherHubDB={size={500,500}}

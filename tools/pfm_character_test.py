@@ -99,4 +99,27 @@ chk(E('AetherPathfinderDB.mine["Player-1-0001"].stable') is True, "the warlock's
 # a new hunter (no flight paths yet) starts on Auto
 L.execute('ME = "Player-1-0003"; AetherPathfinder_API.ForgetKnown()')
 chk("Bowy" in names() and E(API + '.IsAuto("ammo")') is True, "new hunter: ammo on Auto (on)")
+# choices survive a reload (user, Dec 23 18:13: Hunter Trainer unticked itself)
+def relog(): L.execute(API + '.LoadData()')
+L.execute('ME = "Player-1-0002"; AetherPathfinderDB.mine[ME] = nil; AetherPathfinderDB.filters.mytrainer = false; AetherPathfinder_API.ForgetKnown()')
+chk(E(API + '.Shown("mytrainer")') is False, "an old shared 'off' for the class trainer")
+L.execute(API + '.SetShown("mytrainer", true)'); relog()
+chk(E(API + '.Shown("mytrainer")') is True, "ticked: still on after a reload")
+L.execute(API + '.SetAuto("mytrainer")'); relog()
+chk(E(API + '.IsAuto("mytrainer")') is True, "Back to Auto: still Auto after a reload")
+L.execute(API + '.SetShown("classpet", false) ' + API + '.SetShown("profall", false) ' + API + '.SetShown("food", true) ' + API + '.SetAllTypes(true) ' + API + '.SetClassChoice("MAGE")'); relog()
+chk(E(API + '.Shown("classpet")') is False and E(API + '.Shown("profall")') is False and E(API + '.Shown("food")') is True, "...and so are the other types")
+chk(E(API + '.AllTypes()') is True and E(API + '.GetClassChoice()') == "MAGE", "...every type, and the class trainers' class")
+L.execute(API + '.SetAllTypes(false)'); relog()
+chk(E(API + '.AllTypes()') is False, "...every type off again")
+chk(E('AetherPathfinderDB.mine["Player-1-0001"].stable') is True, "another character's choices are kept")
+# another character's older per-character table doesn't undo newer choices
+L.execute("""AetherPathfinderCharDB = { npcs = {}, filters = {}, allTypes = true, mine = { ["Player-1-0002"] = { classpet = true } } }"""); relog()
+chk(E(API + '.Shown("classpet")') is False and E(API + '.AllTypes()') is False, "the account's table wins over an older per-character one")
+L.execute("AetherPathfinderCharDB = AetherPathfinderDB; AetherPathfinderDB = nil"); relog()
+chk(E(API + '.Shown("classpet")') is False, "no account table: read from the per-character one")
+# the Hub copied a setup: only the types that don't follow your class change
+L.execute('AetherPathfinderDB.filters.food = false; AetherPathfinderDB.filters.classpet = true; ' + API + '.UseFilters()')
+chk(E(API + '.Shown("food")') is False and E(API + '.Shown("classpet")') is False and E(API + '.IsAuto("mytrainer")') is True, "a copied setup: its everyday types, your own class ones")
+
 sys.exit(bad)
