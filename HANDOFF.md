@@ -342,6 +342,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   tabs with hover text. Tests: travel_level_test, travel_tabs_test (draws the
   window: /tmp/tabs_*.png). Unverified in game. Trip()'s third value is the
   risk; planner and Find times are the safe way's.
+- FOUND 08:58 (his Redridge map): the Redridge Pass road is its own strip in
+  the east (from 66, 0 past 67, 21 to 96, 70), with mountains and a cliff
+  between it and the rest of Redridge. So it joins the Riverglades (25.3,
+  72.8) and the Swamp, NOT Lakeshire: my "fly to Lakeshire, 9 min run" was
+  wrong. Before adding it to Exits, or once he's walked it (Ledger learns
+  both ends): Redridge must count as two pieces, or directions from
+  Lakeshire will lead into the mountains. No go asked yet.
 - OPEN: that pass (user 08:42 "Is there no path south from Redridge mountains
   to the Swamp of Sorrows?"). Forever sources: bytetavern (from Leatrix Maps
   1.60.36) puts "Redridge Pass" at Redridge 96.5, 70.1; games.gg and
