@@ -329,6 +329,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 07:07, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.10, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
+- READY, NO GO YET (Dec 24 07:30), branch claude/quest-continent-spot: Ledger
+  only, code only (/reload). User 07:22 "zone exit/entry waypoints are not
+  working for the lvl 300 fishing quest": in the Riverglades, quest 6607's
+  directions went to "Eastern Kingdoms (57, 74)". FindSpot took the
+  continent map's marker before our own spot (Swamp 88.8, 73.2). Now an
+  objective's own spot comes first, and any spot on a continent is turned
+  into its zone's (ZoneSpot). ledger_continent_spot_test reproduces the
+  message; 169/169. Version and docs at release.
+  LATER: 6607 has no rows in ObjectiveSpots, so someone who still needs one
+  of the other three fish is sent to the Swamp too.
 - RELEASED Dec 24 07:07 (user 07:01 "love it! let's light this candle"):
   Frames 1.30.0, Hub 1.64.0. NEW ART: a FULL game restart.
   (1) Storm clouds behind every portrait, in the glow's old colors (level,

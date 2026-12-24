@@ -1344,7 +1344,40 @@ local function ObjectiveSpot(qid)
 end
 AetherLedger_ObjectiveSpot = ObjectiveSpot
 
-local function TurnInSpot(qid, homeFirst)
+-- A spot on a continent's map, as a spot in the zone it's in (user's clip, Dec
+-- 24 07:20: from the Riverglades, Nat Pagle's quest sent him to "Eastern
+-- Kingdoms (57, 74)": one long walk, no zone exits, no flights, because
+-- directions go zone by zone and a continent isn't one). The zones whose map
+-- has the spot: one that shows the quest first, then the one the continent's
+-- map names there, then the one it's deepest inside. Anything else comes
+-- back as it was.
+local function ZoneSpot(qid, map, x, y)
+    local info = map and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    if not (info and info.mapType and info.mapType <= 2 and C_Map.GetMapChildrenInfo
+            and C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return map, x, y end
+    local ok, inst, world = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x, y))
+    local okC, zones = pcall(C_Map.GetMapChildrenInfo, map, 3, true)
+    if not (ok and inst and world and okC and type(zones) == "table") then return map, x, y end
+    local okA, at = false, nil
+    if C_Map.GetMapInfoAtPosition then okA, at = pcall(C_Map.GetMapInfoAtPosition, map, x, y) end
+    local under = okA and type(at) == "table" and at.mapID
+    local best, bx, by, score
+    for _, z in ipairs(zones) do
+        local okP, _, pos = pcall(C_Map.GetMapPosFromWorldPos, inst, world, z.mapID)
+        if okP and pos then
+            local zx, zy = pos:GetXY()
+            local inside = zx and math.min(zx, 1 - zx, zy, 1 - zy) or -1
+            if inside > 0 then
+                local n = inside + (z.mapID == under and 1 or 0) + (OnMap(qid, z.mapID) and 2 or 0)
+                if not best or n > score then best, bx, by, score = z.mapID, zx, zy, n end
+            end
+        end
+    end
+    if best then return best, bx, by end
+    return map, x, y
+end
+
+local function FindSpot(qid, homeFirst)
     local Q = C_QuestLog
     if homeFirst then
         local m, x, y = ObjectiveSpot(qid)
@@ -1366,10 +1399,17 @@ local function TurnInSpot(qid, homeFirst)
         return OnMap(qid, map)
     end
     local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local continent
     for _ = 1, 4 do
+        local info = here and C_Map.GetMapInfo(here)
+        if info and info.mapType and info.mapType <= 2 then
+            -- a continent shows quests anywhere on it: for an objective our
+            -- own spot (below) is better, so it waits until nothing else is known
+            continent = info.mapType == 2 and here or nil
+            if homeFirst then break end
+        end
         local m, x, y = Try(here)
         if m then return m, x, y end
-        local info = here and C_Map.GetMapInfo(here)
         here = info and info.parentMapID
         if not here or (info.mapType and info.mapType <= 2) then break end
     end
@@ -1404,6 +1444,11 @@ local function TurnInSpot(qid, homeFirst)
         m, x, y = Try(b ~= 0 and b or nil)
         if m then return m, x, y end
     end
+    return Try(continent)
+end
+local function TurnInSpot(qid, homeFirst)
+    local m, x, y = FindSpot(qid, homeFirst)
+    if m then return ZoneSpot(qid, m, x, y) end
 end
 
 -- Click an unfinished quest's tracker icon: a waypoint to the quest's area
