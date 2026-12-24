@@ -329,6 +329,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 07:25, Frames 1.30.0, Hub 1.64.0, Pathfinder 1.21.13, Ledger 1.28.11, Coords 1.12.0, Skins 1.29.16, Pack 1.12.7)
 
+- READY, NO GO YET (Dec 24 07:40), branch claude/hidden-directions, Ledger only,
+  code only, two commits: (1) user's clip 07:28: after the X hid the
+  directions, clicking the same quest never showed them again (sameDest kept
+  userHid). Now only Ledger's own re-plan (same dest table) stays hidden.
+  The tracker's click also swallowed its errors; now they reach Hub > Errors.
+  (2) NEEDS ITS OWN YES: 07:33 "suggested route ... seems to have changed":
+  Hearthstone about 13 min picked over walk and fly about 14. Now it's picked
+  first only when it saves 3 minutes (HEARTH_SAVES); the tab stays.
+  1.28.11's Swamp route is confirmed by his 07:32 shot.
 - RELEASED Dec 24 07:25 (user 07:25 "let's go with the fix"): Ledger 1.28.11,
   code only (/reload is enough). User 07:22 "zone exit/entry waypoints are not
   working for the lvl 300 fishing quest": in the Riverglades, quest 6607's
