@@ -329,6 +329,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 24 08:25, Frames 1.30.0, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.29.0, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
 
+- OPEN, no go (user 08:42: "[Deadwind Pass] is a lvl 50-60 area. Is there no
+  path south from Redridge mountains to the Swamp of Sorrows?"). Exits has
+  only Deadwind and the Blasted Lands into the Swamp. Forever sources:
+  bytetavern (from Leatrix Maps 1.60.36) puts "Redridge Pass" at Redridge
+  96.5, 70.1; games.gg and wowforevertierlist say a climbable pass south of
+  Render's Valley; wowforeverclasses says Deadwind is the only road. By
+  Classic map sizes that's about 63, 0 on the Swamp's map. Not seen in game:
+  asked him to walk it (Ledger records the crossing). To do then: add the
+  crossing, and route round Deadwind below its level (its crossings have no
+  mobs = N; RunYards also ignores the danger when choosing a landing).
 - User on 1.29.0's gates in game (08:20-08:22): "otherwise, great!", and the
   eyes "do blink!" (he'd missed it at first: 0.1 s, every 4.2 s). Left as is.
   A slower blink was tried and dropped, not shipped. Size not commented on.
