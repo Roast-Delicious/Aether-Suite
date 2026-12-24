@@ -342,7 +342,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mysterious?": mock/route_gates_spooky.py, moving, portcullis higher: S1
   swirling portal (could read as a real portal), S2 fog and a far light, S3
   the same with ember eyes. My pick: S2, and S3's eyes only for zones above
-  your level. Awaiting a pick; no go.
+  your level. 08:03 "love s3! Anything we can do to improve the stone
+  somewhat?" (eyes on every gate, or only above your level: asked).
+  mock/route_gates_stone.py, carved and lit blocks: T1 cut stone (my pick),
+  T2 old and mossy, T3 black stone. Awaiting a pick; no go.
 - CONFIRMED in game (07:39 clip): Ledger 1.28.12's Walk and fly first, with
   the flight master's star. Its hidden-window fix isn't seen yet.
 - RELEASED Dec 24 07:35 (user 07:35 "both, please"): Ledger 1.28.12, code only
