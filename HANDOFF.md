@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 25 13:35, Frames 1.30.1, Hub 1.67.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
+## Where things stand (Dec 25 13:50, Frames 1.30.2, Hub 1.67.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,8 +613,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- READY, NOT RELEASED (Dec 25 13:50, branch claude/party-dim-flicker, Frames
-  1.30.2; waiting for the user's go): user 13:35 "mana bar for party members who
+- RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only. User 13:35 "mana bar for party members who
   are far away with unit frames dimmed have the manna bar flashing". A liquid
   picture faded in over an opaque one; at 45% frame alpha both are see-through,
   so the bar swung 45%-70% with every picture (~6 a second). LQ.Alpha gives each
@@ -8251,3 +8250,4 @@ changes).
 - Ledger 1.33.0 (Dec 25 ~09:15, Claude, user "go ahead with tracker"): the quest you click stays on the tracker in every zone and hands over to the next one in its chain; pinned quests show only in their own zones; holding Shift no longer pins. 174/174.
 - Hub 1.66.1 (Dec 25 ~12:20, Claude, user "rock the mic"): Ironforge's gate has black smoke over glowing coals and Thunder Bluff's is turquoise, so both stand out on yellow maps.
 - Hub 1.67.0 (Dec 25 ~13:35, Claude, user "let's fix this"): Roast's setup can be installed from Copy from by anyone, new players included, and it is the one picked first.
+- Frames 1.30.2 (Dec 25 ~13:50, Claude, user "yes"): the mana and health bars of party members who are too far away no longer flicker. 176/176.
