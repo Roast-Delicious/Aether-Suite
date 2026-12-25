@@ -613,7 +613,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only. User 13:35 "mana bar for party members who
+- RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
+  md5-verified, unverified in game. User 13:35 "mana bar for party members who
   are far away with unit frames dimmed have the manna bar flashing". A liquid
   picture faded in over an opaque one; at 45% frame alpha both are see-through,
   so the bar swung 45%-70% with every picture (~6 a second). LQ.Alpha gives each
