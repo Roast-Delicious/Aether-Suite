@@ -613,6 +613,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- READY, NOT RELEASED (Dec 25 13:50, branch claude/party-dim-flicker, Frames
+  1.30.2; waiting for the user's go): user 13:35 "mana bar for party members who
+  are far away with unit frames dimmed have the manna bar flashing". A liquid
+  picture faded in over an opaque one; at 45% frame alpha both are see-through,
+  so the bar swung 45%-70% with every picture (~6 a second). LQ.Alpha gives each
+  layer a (near, far) pair through SetAlphaFromBoolean (f.inRange may be
+  secret: never test it). Health had it too. tools/frames_dim_test.py. RULE: a
+  crossfade over an opaque layer is only steady while the frame is opaque.
 - RELEASED Dec 25 ~13:35 (user 13:09 "let's fix this, use roast as default (Jay
   showing as default on my machine), and allow them to install"; a friend saw no
   Copy from list): Hub 1.67.0, code only. Copy from always has "Roast's setup

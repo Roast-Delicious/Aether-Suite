@@ -1150,6 +1150,31 @@ end
 --   below full, rest  that vial, rocking gently
 --   healed            the blood pools in (the vial rocks quicker a moment);
 --                     back to full, the vial fills into the full bar
+-- A party member too far away: the whole frame is see-through (LQ.DIM), and
+-- a picture fading in over the last one no longer covers it, it adds to it:
+-- the bar swung from 45% to 70% solid with every picture, about 6 times a
+-- second (user Dec 25 13:35: "mana bar flashing/blinking"). So while a frame
+-- can be dimmed, the lower picture fades out just as much as the upper one
+-- fades in. The game may hide how far they are, so it picks (near, far)
+-- itself: never test f.inRange here.
+LQ.DIM = 0.45
+local canPick = nil                                            -- textures have SetAlphaFromBoolean
+function LQ.Alpha(L, t, near, far)
+    local f = L.f
+    if not f.canDim or canPick == false then t:SetAlpha(near); return end
+    if t.SetAlphaFromBoolean then
+        canPick = pcall(t.SetAlphaFromBoolean, t, f.inRange, near, far)
+        if canPick then return end
+    else
+        canPick = false
+    end
+    if not IsSecret(f.inRange) and f.inRange == false then near = far end
+    t:SetAlpha(near)
+end
+-- two pictures, the upper one `up` in (0-1)
+function LQ.Fade(L, a, b, up)
+    LQ.Alpha(L, a, 1, (1 - up) / (1 - LQ.DIM * up)); LQ.Alpha(L, b, up, up)
+end
 function LQ.Blood(L, now, dt)
     L.pos = L.pos or 8.5
     local heal = L.healAt and (now - L.healAt) < 1.2 and (1.2 - (now - L.healAt)) or 0
@@ -1166,7 +1191,7 @@ function LQ.Blood(L, now, dt)
     local art = LQ.ART.blood
     local f0 = math.min(art[2] - 2, math.floor(L.pos))
     LQ.Cell(L.a, f0, art[4], L.mirror); LQ.Cell(L.b, f0 + 1, art[4], L.mirror)
-    L.a:SetAlpha(1); L.b:SetAlpha(math.max(0, math.min(1, L.pos - f0)))
+    local up = math.max(0, math.min(1, L.pos - f0))
     -- the full bar over the vial: fades out at once on a hit, fills back in over 0.8 s when full
     local want = (L.atFull ~= false and L.mode == nil) and 1 or 0
     L.fullA = L.fullA or want
@@ -1180,7 +1205,11 @@ function LQ.Blood(L, now, dt)
     -- left. The art has that end on the left, hanging from the top.
     local fm = not L.mirror
     LQ.Cell(L.x1, g0, fa[4], fm, true); LQ.Cell(L.x2, g0 + 1, fa[4], fm, true)
-    L.x1:SetAlpha(L.fullA); L.x2:SetAlpha(L.fullA * math.max(0, math.min(1, fp - g0)))
+    local up2, g, D = math.max(0, math.min(1, fp - g0)), L.fullA, LQ.DIM
+    -- far away: each of the four gets its share, seen through the ones above it
+    local w1, w2, w3, w4 = (1 - g) * (1 - up), (1 - g) * up, g * (1 - up2), g * up2
+    LQ.Alpha(L, L.a, 1, w1 / (1 - D * (w2 + w3 + w4))); LQ.Alpha(L, L.b, up, w2 / (1 - D * (w3 + w4)))
+    LQ.Alpha(L, L.x1, g, w3 / (1 - D * w4)); LQ.Alpha(L, L.x2, g * up2, w4)
     if not L.sprayLive then return end                         -- no drops in the air (most frames)
     local live = false
     for i, d in ipairs(L.drops) do
@@ -1231,7 +1260,7 @@ function LQ.Tick(bar, now, clock)
     local pos = (clock / art[3] % 1) * art[2]
     local f0 = math.floor(pos)
     LQ.Cell(L.a, f0, art[4], L.mirror); LQ.Cell(L.b, (f0 + 1) % art[2], art[4], L.mirror)
-    L.a:SetAlpha(1); L.b:SetAlpha(pos - f0)
+    LQ.Fade(L, L.a, L.b, pos - f0)
     local k = math.floor(clock / LQ.ENDSTEP) % 32
     if k ~= L.endIdx then
         L.endIdx = k
@@ -4229,10 +4258,12 @@ ev:SetScript("OnUpdate", function(_, dt)
             -- Party members out of range (about 40 yards) fade to half.
             if IsParty(f.unit) then
                 local ok, inRange = pcall(UnitInRange, f.unit)
+                local dim = THR.LQ.DIM
+                f.canDim = false                               -- the liquid's fades follow (LQ.Alpha)
                 if not ok or not UnitExists(f.unit) or Offline(f.unit) or not db.locked then f:SetAlpha(1)
                 elseif f.SetAlphaFromBoolean then
-                    if not pcall(f.SetAlphaFromBoolean, f, inRange, 1, 0.45) then f:SetAlpha(1) end
-                elseif not IsSecret(inRange) then f:SetAlpha(inRange == false and 0.45 or 1) end
+                    if pcall(f.SetAlphaFromBoolean, f, inRange, 1, dim) then f.canDim, f.inRange = true, inRange else f:SetAlpha(1) end
+                elseif not IsSecret(inRange) then f:SetAlpha(inRange == false and dim or 1); f.canDim, f.inRange = true, inRange end
             end
         end
     end
