@@ -620,6 +620,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   F2 (the shine at full), F3 (the ring at full); asked which it looks like. Fix
   offered, no go: paint the color and opacity into the art (NEW ART, full
   restart), so there's nothing to lose. Why the game would drop it: unknown.
+- MOCKUP, no go yet (Dec 25 04:41, branch claude/city-gates, mock/city_gates.py):
+  capital cities get their own gate and critter, since he took the empty
+  Undercity gate for a broken zone gate. G1 the city's light, G2 + gold trim and
+  a gem, G3 + two towers with pennants (my pick). Bat, calf, wolf pup, lion cub,
+  badger, owl: our own art, always home (friendly); the amber slits stay the
+  "above your level" warning. New art = full game restart.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
