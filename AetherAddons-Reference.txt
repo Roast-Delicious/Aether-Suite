@@ -830,10 +830,16 @@ AetherLedger - where to quest, train and skin next             /ledger
     orange; when one you just accepted goes, a chat line says why.
   - A quest you just accepted stays on the tracker even if it belongs
     to another zone, until you next open the world map; then the
-    tracker goes back to your zone's quests. Quests you shift-click or
-    tick in the quest log stay on until you take them off. When the
-    game tracks a quest by itself (say you click its pin on the map),
-    that doesn't count as yours.
+    tracker goes back to your zone's quests. When the game tracks a
+    quest by itself (say you make progress), that isn't a pin, even if
+    you're holding Shift.
+  - Your selected quest: click a quest's icon on the tracker, or pick it
+    on the world map, and it stays at the top with a gold glow in every
+    zone, on every continent, and after a reload, until you pick another,
+    untrack it, drop it, or hand it in. When you hand it in, the next
+    quest of its chain takes its place as soon as you accept it. For a
+    quest Ledger doesn't know, that's one from the same NPC within a
+    minute.
   - Class and profession quests stay on the tracker from the moment
     you take them until you hand them in, whatever zone you're in and
     whatever their level (Forever's own ones too: the quest log files
@@ -922,9 +928,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     an automatic quest stop. Tracker filtering never abandons quests.
   - It switches after you've been in a new zone for 5 seconds (no
     flicker along borders), and waits while you're flying or fighting.
-    Quests you track yourself (shift-click or tick in the quest log) stay
-    pinned in every zone until you untrack or finish them; quests you
-    untrack stay hidden. A quest that's ready to hand in shows even if
+    Quests you pin (shift-click or tick in the quest log) stay pinned
+    until you untrack or finish them, and show where you got them, where
+    you do them, and where you hand them in, even red, elite, and dungeon
+    ones (those by the entrance and inside). Pin one from another zone and
+    you see it until you leave the zone you're in. Quests you untrack stay
+    hidden. A quest that's ready to hand in shows even if
     it was red, since there's nothing left to fight. If WoW adds a quest
     to the tracker on its own (it does when you make progress), Ledger
     puts the list back a second later.

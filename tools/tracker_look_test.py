@@ -137,7 +137,7 @@ expect("complete quest icon shows ?", (L.eval('AetherLedger_TrackerIconFor(B1.po
 expect("in-progress icon shows dots", (L.eval('AetherLedger_TrackerIconFor(B2.poiButton).mark.shown'), L.eval('AetherLedger_TrackerIconFor(B2.poiButton).dots.shown')), (False, True))
 il2 = lambda b: [t for t in (L.eval('AetherLedger_TrackerIconLines(AetherLedger_TrackerIconFor(%s.poiButton))' % b) or {}).values()]
 expect("ready icon explained (Dec 8)", il2("B1"), ["|cffffb000?:|r ready to turn in", "Click: directions to the turn-in"])
-expect("in-progress, followed icon explained", il2("B2"), ["|cffffb000Dots:|r in progress", "|cffffb000Gold glow:|r the quest you're following", "Click: directions to the quest's area"])
+expect("in-progress, followed icon explained", il2("B2"), ["|cffffb000Dots:|r in progress", "|cffffb000Gold glow:|r your selected quest: it stays here in every zone", "Click: directions to the quest's area"])
 L.execute('''
 UnitClass = function() return "Hunter", "HUNTER" end
 C_ClassColor = { GetClassColor = function(token) if token == "HUNTER" then return {r=0.67,g=0.83,b=0.45} end end }

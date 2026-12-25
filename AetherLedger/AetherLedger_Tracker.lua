@@ -297,8 +297,16 @@ end
 -- when the game knows, else where the quest log files it.
 local function ZonesOf(q)
     local z = AetherLedger_Zones and AetherLedger_Zones[q.id]
+    -- Forever's own quests are often missing from the zone list, though we
+    -- know where they're done, given and handed in (Love Thy Neighbor, a
+    -- Riverglades quest, counted as "no zone known": shown everywhere, Dec 25).
+    -- Not for dungeon quests: theirs is the giver's zone, not where they're done.
+    local known = not (AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id])
+    local d = known and AetherLedger_Data and AetherLedger_Data[q.id]
+    local p = known and AetherLedger_Plan and AetherLedger_Plan[q.id]
     local home = ObjectiveZone(q) or (z and z[1] ~= 0 and z[1]) or ZoneByName(q.header)
-    local turnIn = (z and z[2] ~= 0 and z[2]) or home
+        or (p and p[2] and p[2] ~= 0 and p[2]) or (d and d[4] and d[4] ~= 0 and d[4]) or nil
+    local turnIn = (z and z[2] ~= 0 and z[2]) or (p and p[5] and p[5] ~= 0 and p[5]) or home
     return home, turnIn
 end
 
@@ -484,6 +492,102 @@ local soloOf, soloQuests = {}, {}          -- questID -> dungeon; dungeon -> { {
 -- (user, Dec 6: "always want profession and class quests at the top").
 local KIND_RANK = { c = 1, p = 2 }
 
+-- ==========================================
+-- YOUR SELECTED QUEST, AND WHERE PINS SHOW (user, Dec 25 07:12-07:21)
+-- ==========================================
+-- Selected: the quest you last clicked, on the tracker or the world map (the
+-- same click that starts directions: AetherLedger_FollowQuest). One at a
+-- time, saved per character. On top of the tracker in every zone until you
+-- pick another, untrack it, drop it or hand it in; then the next quest of its
+-- chain takes its place when you accept it ("it would be super confusing if
+-- ... it continues to disappear between zones").
+-- Pinned (shift-click or tick): "pinning should be persistent, but display
+-- should still be zone specific": shown where you got it, where you do it and
+-- where you hand it in, even red, elite and dungeon ones.
+local SAME_NPC_SECONDS = 60
+local Sel = { talk = nil, dropped = nil }  -- talk: who you're talking to; dropped: just off the tracker (may be a hand-in)
+function Sel.Get() return Manual().selected end
+function Sel.Set(id)
+    local m = Manual()
+    m.selected, m.after = id, nil
+    if id then m.hide[id] = nil end
+end
+function Sel.Talk()
+    for _, unit in ipairs({ "questnpc", "npc" }) do
+        local ok, name = pcall(UnitName, unit)
+        if ok and type(name) == "string" and not (issecretvalue and issecretvalue(name)) and name ~= "" then
+            Sel.talk = { name = name, t = GetTime() }
+            return
+        end
+    end
+    Sel.talk = nil
+end
+function Sel.With()                        -- the NPC you're talking to, or just were
+    return Sel.talk and GetTime() - Sel.talk.t < 5 * 60 and Sel.talk.name or nil
+end
+function Sel.TurnedIn(id)
+    local m, d = Manual(), Sel.dropped
+    -- the game may take it off the tracker a moment before it says so
+    if m.selected ~= id and not (d and d.id == id and GetTime() - d.t < 5) then return end
+    m.selected, m.after = nil, { id = id, npc = Sel.With() }
+    Sel.after = GetTime()
+end
+-- Is this new quest the next one after the selected quest you handed in? Our
+-- data says so; for a quest it doesn't know (Forever's own), the same NPC
+-- offering it right after you handed one in.
+function Sel.Accepted(id)
+    local m = Manual()
+    local a = m.after
+    if not a or m.selected or type(id) ~= "number" then return end
+    local I = AetherLedger_Internal
+    local d = I and I.DATA and I.F and I.DATA[id]
+    if d then
+        for _, k in ipairs({ I.F.PRE_ANY, I.F.PRE_ALL }) do
+            for _, pre in ipairs(k and type(d[k]) == "table" and d[k] or {}) do
+                if pre == a.id then return Sel.Set(id) end
+            end
+        end
+        -- a quest that came with our data: it isn't in this chain
+        local L = AetherLedger_Learn and AetherLedger_Learn._internal
+        if not (L and L.seed and not L.seed.data[id]) then return end
+    end
+    if a.npc and a.npc == Sel.With() and Sel.after and GetTime() - Sel.after <= SAME_NPC_SECONDS then Sel.Set(id) end
+end
+-- A quest you pin while its zone is elsewhere stays in sight until you leave
+-- the zone you're in: you just asked for it.
+function Sel.Pinned(id)
+    local m = Manual()
+    local _, zone = Here()
+    m.pinnedIn = m.pinnedIn or {}
+    m.pinnedIn[id] = zone
+end
+-- Does a pinned quest show in these maps? True too when we know no zone for it.
+function Sel.PinFits(q, set)
+    local known = false
+    local function In(map)
+        if type(map) ~= "number" or map == 0 then return false end
+        known = true
+        return set[map] or set[ZoneLevel(map) or 0] or false
+    end
+    local dungeon = IsDungeon(q) and (DungeonOf(q) or (AetherLedger_QuestDungeon and AetherLedger_QuestDungeon[q.id]))
+    if dungeon then
+        local ok, name, kind = pcall(GetInstanceInfo or function() end)
+        if ok and kind and kind ~= "none" and (name == dungeon or DUNGEON_ALIAS[name or ""] == dungeon) then return true end
+        local e = AetherLedger_DungeonEntrances and AetherLedger_DungeonEntrances[dungeon]
+        if e and In(e[1]) then return true end
+    end
+    if q.complete and In(TurnInOf(q)) then return true end
+    if In((ZonesOf(q))) then return true end
+    local d = AetherLedger_Data and AetherLedger_Data[q.id]
+    if d and In(d[4]) then return true end                             -- where you got it
+    for _, s in ipairs(AetherLedger_ObjectiveSpots and AetherLedger_ObjectiveSpots[q.id] or {}) do
+        if In(s[2]) then return true end
+    end
+    local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
+    if plan and In(plan[2]) then return true end                       -- where you do it
+    return not known
+end
+
 local applying = false     -- true while we change the tracker (so it isn't taken as you doing it)
 local lastAccepted          -- the quest you just accepted (to say why a red one left the tracker)
 local elsewhereZone = {}    -- questID -> name of the zone it's handed in, for finished quests from here
@@ -540,6 +644,13 @@ local function Apply()
     local manual = Manual()
     local inLog, byIndex = {}, {}
     for _, q in ipairs(quests) do inLog[q.id] = true; byIndex[q.index] = q end
+    if manual.selected and not inLog[manual.selected] then manual.selected = nil end     -- dropped
+    do
+        local now, zone = Here()
+        for id, z in pairs(manual.pinnedIn or {}) do
+            if not manual.keep[id] or not inLog[id] or (zone and not now[z]) then manual.pinnedIn[id] = nil end
+        end
+    end
     for id in pairs(manual.keep) do if not inLog[id] then manual.keep[id] = nil end end
     for id in pairs(manual.hide) do if not inLog[id] then manual.hide[id] = nil end end
     for id in pairs(manual.fresh) do if not inLog[id] then manual.fresh[id] = nil end end
@@ -571,12 +682,15 @@ local function Apply()
     end
     local function Hideable(q)
         return not showGroup and not Done(q) and GroupKind(q) ~= nil and not ClassOrProfession(q)
-            and not manual.keep[q.id] and not manual.fresh[q.id]
+            and not manual.keep[q.id] and not manual.fresh[q.id] and manual.selected ~= q.id
     end
     local count = 0
     -- Quests to hand in here don't count: with nothing else to do, you still
     -- get asked (they stay on the tracker either way).
-    for _, q in ipairs(quests) do if not q.complete and Fits(q, here) and not Hideable(q) then count = count + 1 end end
+    for _, q in ipairs(quests) do
+        if not q.complete and not manual.hide[q.id] and manual.keep[q.id] and Sel.PinFits(q, here) then count = count + 1
+        elseif not q.complete and Fits(q, here) and not Hideable(q) then count = count + 1 end
+    end
     local focus, focusMap, why = here, hereZone, ""
     local function CountIn(map)
         local n, set = 0, { [map] = true }
@@ -620,7 +734,8 @@ local function Apply()
             local list = {}
             for z, n in pairs(tally) do list[#list + 1] = { zone = z, n = n, name = MapName(z) or "?" } end
             table.sort(list, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.name < b.name end)
-            if #list > 0 and ZP.Show then C_Timer.After(0, function() ZP.Show(list, hereZone, lvl) end) end
+            -- not while you're on your way with a quest you selected
+            if #list > 0 and ZP.Show and not manual.selected then C_Timer.After(0, function() ZP.Show(list, hereZone, lvl) end) end
         end
     end
 
@@ -637,7 +752,8 @@ local function Apply()
     end
     local want = {}
     for _, q in ipairs(quests) do
-        if not manual.hide[q.id] and (manual.keep[q.id] or manual.fresh[q.id] or ClassOrProfession(q)
+        if not manual.hide[q.id] and (manual.selected == q.id or manual.fresh[q.id] or ClassOrProfession(q)
+            or (manual.keep[q.id] and ((manual.pinnedIn and manual.pinnedIn[q.id]) or Sel.PinFits(q, here) or Sel.PinFits(q, focus)))
             or (Fits(q, focus) and not Hideable(q)) or (q.complete and Fits(q, here) and not Hideable(q))) then
             want[#want + 1] = q
         end
@@ -658,7 +774,7 @@ local function Apply()
         end
         local kind = GroupKind(q)
         if kind and not Done(q) and not manual.hide[q.id] and not ClassOrProfession(q)
-                and not manual.keep[q.id] and not manual.fresh[q.id]
+                and not manual.keep[q.id] and not manual.fresh[q.id] and manual.selected ~= q.id
                 and (not home or focus[home] or here[home]) then
             local list = groupHidden[kind]
             list[#list + 1] = { id = q.id, title = q.title, level = level }
@@ -676,7 +792,7 @@ local function Apply()
         end
     end
     local rank = {}
-    for _, q in ipairs(want) do rank[q] = KIND_RANK[ClassOrProfession(q) or ""] or 3 end
+    for _, q in ipairs(want) do rank[q] = q.id == manual.selected and 0 or KIND_RANK[ClassOrProfession(q) or ""] or 3 end
     table.sort(want, function(a, b)
         if rank[a] ~= rank[b] then return rank[a] < rank[b] end
         return ByLevel(a, b)
@@ -689,7 +805,11 @@ local function Apply()
     for _, q in ipairs(want) do inWant[q.id] = true end
     for k in pairs(elsewhereZone) do elsewhereZone[k] = nil end
     for _, q in ipairs(quests) do
-        if q.complete and not inWant[q.id] and not manual.hide[q.id] and not Hideable(q) then
+        if q.complete and q.id == manual.selected then            -- on top, and it says where too
+            local turnIn = TurnInOf(q)
+            if turnIn and not here[turnIn] then elsewhereZone[q.id] = MapName(turnIn) end
+        elseif q.complete and not inWant[q.id] and not manual.hide[q.id] and not Hideable(q)
+                and not (manual.keep[q.id] and not showGroup and not Done(q) and GroupKind(q)) then
             local turnIn = TurnInOf(q)
             if turnIn and not here[turnIn] then
                 elsewhere[#elsewhere + 1] = q
@@ -705,7 +825,7 @@ local function Apply()
     -- off; say why, once (user's pick 2, Nov 25).
     if lastAccepted then
         for _, q in ipairs(quests) do
-            if q.id == lastAccepted and not inWant[q.id] and not manual.keep[q.id] and not manual.fresh[q.id] and Difficulty(q.level) == "red" then
+            if q.id == lastAccepted and not inWant[q.id] and manual.selected ~= q.id and not manual.keep[q.id] and not manual.fresh[q.id] and Difficulty(q.level) == "red" then
                 print(PREFIX .. tostring(q.title) .. " is red for you right now (level " .. tostring(q.level)
                     .. "), so it's off the tracker until you level up. Shift-click it in your quest log to keep it on.")
             end
@@ -859,7 +979,9 @@ end
 -- though the user never tracked it: the game tracks a quest by itself, e.g.
 -- when you click its pin on the map, and the map being open was taken as
 -- you doing it. Now only a shift-click or a click on a check box counts.
-local lastBoxClick, seesClicks = -100, false
+-- Shift counts only with a click on a quest (Dec 25: Shift is on the user's
+-- key bindings, and the game tracks quests by itself in the middle of a fight).
+local lastBoxClick, lastShiftClick, seesClicks = -100, -100, false
 local BOX_SECONDS = 1
 local function ClickedBox()
     local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
@@ -875,10 +997,31 @@ local function ClickedBox()
     end
     return false
 end
+local QUEST_FRAMES = { "QuestMapFrame", "QuestLogFrame", "QuestLogDetailFrame", "WorldMapFrame", "ObjectiveTrackerFrame", "QuestWatchFrame" }
+local function OnQuestFrame()
+    local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
+    for _, f in ipairs(foci or {}) do
+        local ok, on = pcall(function()
+            for _ = 1, 15 do
+                if not f then return false end
+                for _, name in ipairs(QUEST_FRAMES) do if _G[name] == f then return true end end
+                f = f.GetParent and f:GetParent()
+            end
+            return false
+        end)
+        if ok and on then return true end
+    end
+    return false
+end
+local function ShiftHeld()
+    return (IsShiftKeyDown and IsShiftKeyDown()) or (IsModifiedClick and IsModifiedClick("QUESTWATCHTOGGLE")) or false
+end
 local function YourClick()
-    if IsShiftKeyDown and IsShiftKeyDown() then return true end
-    if IsModifiedClick and IsModifiedClick("QUESTWATCHTOGGLE") then return true end
-    if seesClicks then return GetTime() - lastBoxClick <= BOX_SECONDS end
+    if seesClicks then
+        local now = GetTime()
+        return now - lastBoxClick <= BOX_SECONDS or now - lastShiftClick <= BOX_SECONDS
+    end
+    if ShiftHeld() then return true end
     return LogOpen()   -- no mouse events in this client: the old rule (log or map open)
 end
 local function YouChanged(questID, added)
@@ -896,9 +1039,14 @@ local function YouChanged(questID, added)
     if added then
         manual.hide[questID] = nil
         manual.keep[questID] = true
+        Sel.Pinned(questID)
     else
         manual.keep[questID] = nil
         manual.hide[questID] = true
+        if manual.selected == questID then
+            manual.selected = nil
+            Sel.dropped = { id = questID, t = GetTime() }
+        end
     end
 end
 
@@ -1190,10 +1338,19 @@ function AetherLedger_Tracker.SoloableDungeons(level)
     table.sort(out, function(a, b) if a.top ~= b.top then return a.top < b.top end return a.name < b.name end)
     return out
 end
+-- The quest you clicked (nil: none), and picking one.
+function AetherLedger_Tracker.Selected() return Sel.Get() end
+function AetherLedger_Tracker.Select(id)
+    id = tonumber(id)
+    if not id or id <= 0 or Sel.Get() == id then return end
+    Sel.Set(id)
+    lastWantKey = nil
+    ApplySoon(0)
+end
 -- Keep these quests on the tracker, as if you'd tracked them yourself (Track Quests).
 function AetherLedger_Tracker.Keep(ids)
     local manual = Manual()
-    for _, id in ipairs(ids or {}) do manual.hide[id] = nil; manual.keep[id] = true end
+    for _, id in ipairs(ids or {}) do manual.hide[id] = nil; manual.keep[id] = true; Sel.Pinned(id) end
     lastWantKey = nil
     ApplySoon(0)
 end
@@ -1376,7 +1533,8 @@ function AetherLedger_Tracker.Explain()
         if q.complete then why[#why + 1] = "ready, hand in: " .. tostring(MapName(turnIn) or "?") end
         why[#why + 1] = (ObjectiveZone(q) and "objectives in: " or "zone: ") .. tostring(MapName(home) or "?")
         if not q.complete and not ObjectiveZone(q) then why[#why + 1] = "(the map shows no objective area)" end
-        if manual.keep[q.id] then why[#why + 1] = "pinned by you" end
+        if manual.selected == q.id then why[#why + 1] = "selected by you (shown in every zone)" end
+        if manual.keep[q.id] then why[#why + 1] = "pinned by you (shown in its own zones)" end
         if manual.fresh[q.id] then why[#why + 1] = "just accepted (until you open the map)" end
         if manual.hide[q.id] then why[#why + 1] = "hidden by you" end
         local kind = GroupKind(q)
@@ -1433,19 +1591,26 @@ end
 
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "PLAYER_LEVEL_UP",
-    "PLAYER_REGEN_ENABLED", "QUEST_WATCH_LIST_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_CONTROL_GAINED" }) do
+    "PLAYER_REGEN_ENABLED", "QUEST_WATCH_LIST_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_CONTROL_GAINED",
+    "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "QUEST_GREETING", "GOSSIP_SHOW" }) do
     pcall(events.RegisterEvent, events, event)
 end
 seesClicks = pcall(events.RegisterEvent, events, "GLOBAL_MOUSE_DOWN") and true or false
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "GLOBAL_MOUSE_DOWN" then
         if ClickedBox() then lastBoxClick = GetTime() end
+        if ShiftHeld() and OnQuestFrame() then lastShiftClick = GetTime() end
         return
     end
     if event == "ADDON_LOADED" then
         HookMap()
         return
     end
+    if event == "QUEST_DETAIL" or event == "QUEST_PROGRESS" or event == "QUEST_COMPLETE" or event == "QUEST_GREETING" or event == "GOSSIP_SHOW" then
+        Sel.Talk()
+        return
+    end
+    if event == "QUEST_TURNED_IN" then Sel.TurnedIn(tonumber(arg1)) end
     if event == "PLAYER_LOGIN" then
         HookMap()
         quietUntil = GetTime() + 10
@@ -1472,6 +1637,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         end)
     elseif event == "QUEST_ACCEPTED" then
         lastAccepted = tonumber(arg2) or tonumber(arg1)     -- (questID) newer, (logIndex, questID) older
+        Sel.Accepted(lastAccepted)
         quietUntil = GetTime() + 2
         ApplySoon(1.5)   -- after the game's own auto-tracking of the new quest
         C_Timer.After(1, function() pcall(AetherLedger_Tracker.NearFull) end)

@@ -1545,6 +1545,8 @@ function AetherLedger_FollowQuest(qid)
     local now = GetTime and GetTime() or 0
     if lastPick.id == qid and now - (lastPick.t or -9) < 0.5 then return false end
     lastPick.id, lastPick.t = qid, now
+    -- your selected quest from now on: on the tracker in every zone (Dec 25)
+    if AetherLedger_Tracker and AetherLedger_Tracker.Select then pcall(AetherLedger_Tracker.Select, qid) end
     local Q = C_QuestLog
     local ready = Q and ((Q.ReadyForTurnIn and Q.ReadyForTurnIn(qid)) or (Q.IsComplete and Q.IsComplete(qid)))
     if ready then return AetherLedger_GoToTurnIn(qid) end

@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 25 06:00, Frames 1.30.1, Hub 1.66.0, Pathfinder 1.21.13, Ledger 1.32.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
+## Where things stand (Dec 25 09:15, Frames 1.30.1, Hub 1.66.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,15 +613,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- OPEN, no go (user Dec 25 07:06, Sauce in Riverglades: "not quite sure why the
-  quests shown in the tracker are there given my location"). Three Desolace
-  quests (6134, 1373, 261) are in manualWatch["Sauce-"].keep, so they show in
-  every zone; the two finished ones show everywhere by his Nov 25 ask. How they
-  got pinned is unknown. Two weak spots in AetherLedger_Tracker.lua: (1)
-  YourClick counts ANY held Shift, so a Shift keybind while the game tracks a
-  quest by itself would pin it; (2) there's no way back to automatic: a tick
-  is keep, an untick is hide, both for every zone. Offered: a pin ends when he
-  leaves the zone he made it in, a pin mark on pinned quests, or as is.
+- RELEASED Dec 25 ~09:15 (user 08:59 "go ahead with tracker"): Ledger 1.33.0,
+  code only, /reload. The tracker's rules (AetherLedger_Tracker.lua, Sel.*):
+  SELECTED = the last quest clicked (AetherLedger_FollowQuest calls
+  Tracker.Select), manualWatch[key].selected; on top in every zone, through
+  reloads; on hand-in m.after waits for the chain's next quest (PRE_ANY,
+  PRE_ALL; for quests not in our own data, the same NPC within 60 s). PINNED =
+  manualWatch.keep, shown only in its zones (Sel.PinFits: giver, objectives,
+  turn-in, dungeon entrance and inside), or in the zone you pinned it from until
+  you leave (pinnedIn). Shift counts only with a click on a quest frame. ZonesOf
+  now falls back on Plan and Data (quests missing from AetherLedger_Zones, like
+  Love Thy Neighbor, showed everywhere). No "which zone?" window while a quest
+  is selected. tools/tracker_select_test.py. 174/174. Unverified in game.
 - RELEASED Dec 25 ~06:00 (user 05:55 "snoop dawg go"): Ledger 1.32.0, Hub
   1.66.0, Skins 1.29.17. NEW ART: FULL game restart. Gates in N1 stone (many
   small stones), 36 units (was 24; my 50% pick, he didn't name a size), the
@@ -8220,3 +8223,4 @@ changes).
 - Ledger 1.31.1 (Dec 24 ~10:13, Claude, user "yes, please"): the quest tracker is sorted when the map closes, not while it's open (blocked SetPassThroughButtons in combat). 172/172.
 - Frames 1.30.1 (Dec 24 ~16:31, Claude, user "go with W3"): a warlock's portrait clouds are deep purple, not to be taken for a mage's. 172/172.
 - Ledger 1.32.0, Hub 1.66.0, Skins 1.29.17 (Dec 25 ~06:00, Claude, user "snoop dawg go"): gates of many small stones, half again as big, something in every one, and each capital with its own mist and eyes; no more white flash round the minimap at dawn, dusk, and in changing weather. 173/173.
+- Ledger 1.33.0 (Dec 25 ~09:15, Claude, user "go ahead with tracker"): the quest you click stays on the tracker in every zone and hands over to the next one in its chain; pinned quests show only in their own zones; holding Shift no longer pins. 174/174.

@@ -290,7 +290,7 @@ function AetherLedger_TrackerIconLines(o)
     if not o or (AetherHubDB and AetherHubDB.markTips == false) then return nil end
     local lines = { ICON_MEANS[o.state or "open"] }
     if o.className then lines[#lines + 1] = "Class-colored inset: " .. o.className .. " quest" end
-    if o.followed then lines[#lines + 1] = "|cffffb000Gold glow:|r the quest you're following" end
+    if o.followed then lines[#lines + 1] = "|cffffb000Gold glow:|r your selected quest: it stays here in every zone" end
     if not (AetherLedgerDB and AetherLedgerDB.turnInDirections == false) then
         lines[#lines + 1] = (o.state == "open") and "Click: directions to the quest's area" or "Click: directions to the turn-in"
     end
@@ -573,9 +573,14 @@ local function StyleIcon(block)
     o.dots:SetShown(not done)
     o.mark:SetShown(done and not away)
     o.check:SetShown(away)
-    o.glow:SetShown(block.poiIsSuperTracked and true or false)   -- the quest you're following
+    -- your selected quest (the game's own pick when you've none: a waypoint
+    -- or a reload takes the game's away)
+    local sel = AetherLedger_Tracker and AetherLedger_Tracker.Selected and AetherLedger_Tracker.Selected()
+    local followed
+    if sel then followed = sel == qid else followed = block.poiIsSuperTracked and true or false end
+    o.glow:SetShown(followed)
     o.state = away and "away" or (done and "ready" or "open")
-    o.followed = block.poiIsSuperTracked and true or false
+    o.followed = followed
     o:Show()
 end
 
@@ -806,6 +811,7 @@ local function PaintModule(module)
             if bottom and (not lowestBottom or bottom < lowestBottom) then lowest, lowestBottom = block, bottom end
         end
         if id and AetherLedger_Tracker and AetherLedger_Tracker.ElsewhereZone and AetherLedger_Tracker.ElsewhereZone(id)
+            and not (AetherLedger_Tracker.Selected and AetherLedger_Tracker.Selected() == id)     -- on top, above the line
             and block.IsShown and block:IsShown() then
             local top = block.GetTop and block:GetTop()
             if top and (not firstTop or top > firstTop) then firstElsewhere, firstTop = block, top end

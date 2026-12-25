@@ -102,7 +102,8 @@ L.execute('NOW=NOW+10; EV.OnEvent(EV,"ZONE_CHANGED_NEW_AREA"); Fire()')
 expect("...and it doesn't come back on the next sort", "[8] Westfall Stew" in shown(), False)
 # a quest you track yourself (shift-click with the log open) stays, map or not.
 # (Ledger 1.27.6: the log being open no longer counts by itself, so the shift key is held here.)
-L.execute('QuestLogFrame={IsVisible=function() return true end}; IsShiftKeyDown=function() return true end; NOW=NOW+10; C_QuestLog.AddQuestWatch(64); IsShiftKeyDown=nil; QuestLogFrame=nil; Fire(); NOW=NOW+10; OpenMap(); Fire()')
+L.execute('QuestLogFrame={IsVisible=function() return true end}; IsShiftKeyDown=function() return true end; GetMouseFoci=function() return {QuestLogFrame} end; NOW=NOW+10; EV.OnEvent(EV,"GLOBAL_MOUSE_DOWN","LeftButton"); GetMouseFoci=nil; C_QuestLog.AddQuestWatch(64); IsShiftKeyDown=nil; QuestLogFrame=nil; Fire(); NOW=NOW+10; OpenMap(); Fire()')
+expect("a quest you track yourself is pinned", L.eval('(function() for _, m in pairs(AetherLedgerDB.manualWatch) do if m.keep[64] then return true end end return false end)()'), True)
 expect("a quest you track yourself stays after opening the map", "[9] The Forgotten Heirloom" in shown(), True)
 # old saves: quests the old version pinned for good become 'just accepted' once
 L.execute('local m = AetherLedgerDB.manualWatch["Jay-"]; m.keep[11]=true; m.freshMoved=nil; m.keep[64]=nil')

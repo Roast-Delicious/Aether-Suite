@@ -124,10 +124,17 @@ NOW = NOW + 20; EV.OnEvent(EV, "GLOBAL_MOUSE_DOWN", "LeftButton"); NOW = NOW + 0
 C_QuestLog.AddQuestWatch(631); GetMouseFoci = nil; Fire()''')
 expect("clicking a map pin doesn't pin the quest", L.eval('AetherLedgerDB.manualWatch["Roast-"].keep[631]'), None)
 expect("...and the elite stays off", 631 in ids(), False)
-# Shift-click still pins, with or without a window open.
+# Shift alone doesn't (Dec 25: Shift key bindings), a shift-click on a quest does.
 L.execute('IsShiftKeyDown = function() return true end; NOW = NOW + 20; C_QuestLog.AddQuestWatch(631); IsShiftKeyDown = nil; Fire()')
+expect("Shift held while the game tracks a quest isn't a pin", L.eval('AetherLedgerDB.manualWatch["Roast-"].keep[631]'), None)
+L.execute('''ObjectiveTrackerFrame = {}; QROW = { GetParent = function() return ObjectiveTrackerFrame end, GetObjectType = function() return "Button" end }
+IsShiftKeyDown = function() return true end; GetMouseFoci = function() return { QROW } end
+NOW = NOW + 20; EV.OnEvent(EV, "GLOBAL_MOUSE_DOWN", "LeftButton"); NOW = NOW + 0.1
+C_QuestLog.AddQuestWatch(631); IsShiftKeyDown = nil; GetMouseFoci = nil; Fire()''')
 expect("shift-click pins it (even an elite)", L.eval('AetherLedgerDB.manualWatch["Roast-"].keep[631]'), True)
-expect("...and it shows", 631 in ids(), True)
+L.execute('SAVEHERE = C_Map.GetBestMapForUnit; C_Map.GetBestMapForUnit = function() return 1437 end; NOW = NOW + 10; AetherLedger_Tracker.Apply()')
+expect("...and it shows in its zone, elite or not", 631 in ids(), True)
+L.execute('C_Map.GetBestMapForUnit = SAVEHERE; NOW = NOW + 10; AetherLedger_Tracker.Apply()')
 expect("a pin made now isn't cleared again (once only)", L.eval('AetherLedgerDB.manualWatch["Roast-"].groupPinsCleared'), True)
 # Taking one off still counts from anywhere.
 L.execute('WorldMapFrame = nil; NOW = NOW + 20; C_QuestLog.RemoveQuestWatch(98230); Fire()')
