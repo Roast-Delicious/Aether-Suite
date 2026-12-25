@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 25 09:15, Frames 1.30.1, Hub 1.66.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
+## Where things stand (Dec 25 12:20, Frames 1.30.1, Hub 1.66.1, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,11 +613,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- MOCKUP, no go yet (user Dec 25 11:58, Ironforge's gate on its yellow map:
-  "brown on yellow doesn't read very well"; the gates DO show in game).
-  mock/gate_contrast.py: A black smoke and coals (my pick), B red-brown (close
-  to Orgrimmar's red), C steel white / turquoise; Thunder Bluff has the same
-  problem. New art over old files = full restart.
+- RELEASED Dec 25 ~12:20 (user 12:16 "sounds good. rock the mic"): Hub 1.66.1.
+  Ironforge's and Thunder Bluff's gates, which melted into the yellow city maps
+  (user 11:58 "brown on yellow doesn't read very well"; the gates DO show in
+  game): black smoke and coals, and turquoise. Only gate_ironforge.tga and
+  gate_thunder.tga; full game restart. Mockup mock/gate_contrast.py.
 - RELEASED Dec 25 ~09:15 (user 08:59 "go ahead with tracker"): Ledger 1.33.0,
   code only, /reload. The tracker's rules (AetherLedger_Tracker.lua, Sel.*):
   SELECTED = the last quest clicked (AetherLedger_FollowQuest calls
@@ -8230,3 +8230,4 @@ changes).
 - Frames 1.30.1 (Dec 24 ~16:31, Claude, user "go with W3"): a warlock's portrait clouds are deep purple, not to be taken for a mage's. 172/172.
 - Ledger 1.32.0, Hub 1.66.0, Skins 1.29.17 (Dec 25 ~06:00, Claude, user "snoop dawg go"): gates of many small stones, half again as big, something in every one, and each capital with its own mist and eyes; no more white flash round the minimap at dawn, dusk, and in changing weather. 173/173.
 - Ledger 1.33.0 (Dec 25 ~09:15, Claude, user "go ahead with tracker"): the quest you click stays on the tracker in every zone and hands over to the next one in its chain; pinned quests show only in their own zones; holding Shift no longer pins. 174/174.
+- Hub 1.66.1 (Dec 25 ~12:20, Claude, user "rock the mic"): Ironforge's gate has black smoke over glowing coals and Thunder Bluff's is turquoise, so both stand out on yellow maps.

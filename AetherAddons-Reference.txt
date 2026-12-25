@@ -726,9 +726,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     small stone gate where you come in and where you leave. Point at one
     to see which ("You come in here from Deadwind Pass"). Blue mist in
     the gate means a zone; each capital has its own color: green for
-    Undercity, brown for Thunder Bluff, red for Orgrimmar, gray for
-    Stormwind, orange for Ironforge, and violet for Darnassus. Something
-    in there is watching; it means no harm. For a zone's level, look at
+    Undercity, turquoise for Thunder Bluff, red for Orgrimmar, gray for
+    Stormwind, black smoke over glowing coals for Ironforge, and violet
+    for Darnassus. Something in there is watching; it means no harm. For a zone's level, look at
     its shield or banner on the continent map. The gold star still marks
     where to go now; a gate at the same spot stands beside it. The steps
     say where you come in too ("coming in at 6, 61"). The gates go when the trip ends, and an open border (cross

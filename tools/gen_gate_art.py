@@ -115,7 +115,8 @@ def gate(t, eyes):                                          # BGR, premultiplied
     a[..., 3] = np.maximum(a[..., 3], SHADE * (1 - a[..., 3] / 255) + a[..., 3]); return np.clip(a, 0, 255) * np.clip(EDGE * 2, 0, 1)[..., None]
 # --- the capitals (user, Dec 25 05:22-05:41; mock/city_mist.py): each has its
 # own mist, and its own way of watching you. No outlines: you only know
-# something's alive in there because it blinks.
+# something's alive in there because it blinks. No tan or orange mist: city maps
+# are yellow (11:58, "brown on yellow doesn't read very well").
 def over(a, b): return b + a * (1 - b[..., 3:] / 255)
 def tint(front, L):                                     # the stone's own light, turned from blue to the city's
     f = front.copy(); a = f[..., 3:]; blue = np.clip(f[..., 0] - np.maximum(f[..., 1], f[..., 2]) * 1.02, 0, 255)[..., None]; f[..., :3] = np.clip(f[..., :3] - blue * np.array((1, .55, .2)) + blue * np.array(L)[::-1] * 1.7, 0, 255); return f
@@ -133,10 +134,10 @@ def ironforge(t): return [(-.53, .38, .66, bl(t, 1.2, 6.0)), (.02, .14, .66, bl(
 def darnassus(t): return [(0, .16, .95, (bl(t, 3.0, 7.0), bl(t, 3.0, 7.0), bl(t, 3.45, 5.2)))]        # and a third, above
 C6 = dict(                                              # light, its two mists, eyes; the look in words
     undercity=('Undercity', 'low, and one eye blinks before the other', (.16, .80, .26), (.20, .46, .20), (.52, .82, .42), (1, .80, .25), undercity),
-    thunder=('Thunder Bluff', 'high up, wide apart, a slow blink', (.72, .42, .17), (.42, .27, .15), (.80, .62, .42), (1, .66, .28), thunder),
+    thunder=('Thunder Bluff', 'high up, wide apart, a slow blink', (.10, .72, .68), (.06, .32, .32), (.42, .86, .80), (1, .80, .35), thunder),
     orgrimmar=('Orgrimmar', 'three of them, never blinking together', (.86, .12, .06), (.44, .10, .08), (.80, .36, .28), (1, .78, .34), orgrimmar),
     stormwind=('Stormwind', 'shuts its eyes, opens them somewhere else', (.60, .70, .84), (.38, .42, .50), (.84, .88, .94), (1, .70, .28), stormwind),
-    ironforge=('Ironforge', 'three pairs, blinking down the line', (.95, .44, .07), (.44, .22, .08), (.86, .58, .30), (1, .93, .70), ironforge),
+    ironforge=('Ironforge', 'three pairs, blinking down the line', (1, .30, .02), (.10, .05, .04), (.24, .13, .10), (1, .80, .30), ironforge),
     darnassus=('Darnassus', 'three eyes, and the third has its own mind', (.50, .24, .95), (.30, .17, .50), (.72, .56, .92), (.82, .95, 1), darnassus))
 def mist(t, i):
     sp, amt = ((.035, .7), (-.055, .9))[i]
