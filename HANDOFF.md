@@ -633,6 +633,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   watching (Undercity low, one eye then the other; Thunder Bluff high, wide,
   slow; Orgrimmar three pairs; Stormwind moves between blinks; Ironforge a row
   of small ones; Darnassus three eyes). In the current gate. No go yet.
+- City mists: LIKED (user Dec 25 05:28 "all of those are awesome"; Ironforge:
+  I suggested fewer, bigger pairs, no answer). Then: "increase the number of
+  stones" and a bit larger on the map. mock/gate_masonry.py: N1 thin wedges and
+  stacked legs, N2 two rings (my pick), N3 rubble; shown at 30 units (was 24).
+  The painted heart needs a new mortar joint in N1/N2. No go yet.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
