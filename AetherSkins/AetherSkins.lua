@@ -368,7 +368,7 @@ function AetherSkins_MakeGlow(r)
             -- rain (Dec 19, R3): mist drifting through the wet shadow, in the night corona's shape
             g.mist = {}
             for i = 1, 2 do
-                local t = T("mm_mist", 2, { 0.58, 0.63, 0.69 }, true); t:SetBlendMode("BLEND"); t:AddMaskTexture(m); t:Hide()
+                local t = T("mm_mist", 2, { 0.58, 0.63, 0.69 }, true); t:SetBlendMode("BLEND"); t:AddMaskTexture(m); t:SetAlpha(0); t:Hide()
                 g.mist[i] = t
             end
         end)
@@ -377,7 +377,13 @@ function AetherSkins_MakeGlow(r)
     -- rain's dark, wet shadow round the map (under the mist)
     g.wet = T("mm_rain_shadow", -1, { 0.05, 0.07, 0.10 }); g.wet:SetBlendMode("BLEND"); g.wet:Hide()
     g.t, g.fade = 0, 1
-    g:SetScript("OnUpdate", function(self, e)
+    -- Paint sets every layer's strength. It runs each frame, and again right
+    -- after anything recolors or shows the layers: in game a color set with
+    -- SetVertexColor carries its own alpha (1), so until the next frame's
+    -- SetAlpha the sun's glow and heat drew at full strength, a bright flash
+    -- all round the map for one frame, once a minute through dawn and dusk
+    -- and as the weather changed (user Dec 25, caught on video).
+    g.Paint = function(self, e)
         self.t = self.t + e
         local t, f = self.t, (self.fade or 1) * (self.wxDim or 1)
         local W = self:GetWidth() or 0
@@ -390,7 +396,8 @@ function AetherSkins_MakeGlow(r)
             self.day:SetAlpha(0.35 * flicker * fd)
         end
         if sw < 1 then AetherSkins_Moon(self, t, W, f * (1 - sw)) end
-    end)
+    end
+    g:SetScript("OnUpdate", g.Paint)
     r.glow = g
     AetherSkins_GlowState(true)
 end
@@ -431,6 +438,7 @@ function AetherSkins_GlowState(day)
     g.day:SetShown(d)
     for _, L in ipairs(g.heatZ or {}) do L.t:SetShown(d) end
     for _, L in ipairs(g.moon or {}) do L.t:SetShown(n) end
+    if g.Paint then g:Paint(0) end           -- just shown: at their own strength from the first frame
 end
 
 -- ==========================================
@@ -626,6 +634,7 @@ local function UpdateTwilight()
     if sunButton and sunButton.wx then
         if wxKind then sunButton.wx:SetTexture(MEDIA .. "ico_wx_" .. wxKind); sunButton.wx:Show() else sunButton.wx:Hide() end
     end
+    if g and g.Paint then g:Paint(0) end     -- just recolored: put their strengths back before they're drawn
     if AetherSkins_WeatherFx then AetherSkins_WeatherFx(wxKind, wxStr) end
 end
 AetherSkins_UpdateTwilight = UpdateTwilight
@@ -992,6 +1001,7 @@ function AetherSkins_Clouds(kind)
     local a, b = AetherSkins_CloudDecks(kind)
     clouds.storm = (kind == "rain")
     if clouds.slots.a then SetDeck(clouds.slots.a, on and a or nil); SetDeck(clouds.slots.b, on and b or nil) end
+    AetherSkins_CloudsUpdate(clouds, clouds.t or 0)   -- colored and placed before they're first drawn
 end
 function AetherSkins_CloudsUpdate(c, t)
     local R = (Minimap:GetWidth() or 140) / 2

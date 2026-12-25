@@ -613,13 +613,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- Night flash, narrowed (user Dec 25 04:26: "bright, white, all around the
-  minimap", in the last 10 s of a clip; 27 fps again, not on it). Suspect:
-  mm_moon_sky is a WHITE picture tinted near black by SetVertexColor (MOON_SKY);
-  one frame without the tint is just that. mock/night_flash.py draws F1 (that),
-  F2 (the shine at full), F3 (the ring at full); asked which it looks like. Fix
-  offered, no go: paint the color and opacity into the art (NEW ART, full
-  restart), so there's nothing to lose. Why the game would drop it: unknown.
+- READY, NOT RELEASED (Dec 25, branch claude/night-flash, Skins 1.29.17;
+  waiting for the user's go): the one-frame flash round the minimap. CAUGHT on
+  his clip 04-27-49, one frame at 53.52 s. It was dawn on the realm clock (his
+  shown clock is an hour behind it), and the flash is the SUN's glow + 6 heat
+  layers at full strength: UpdateTwilight's TintFlat calls SetVertexColor(..., 1),
+  which IS the layer's alpha in game, and the glow's OnUpdate put it back only
+  the next frame. Once a minute through dawn and dusk, and when rain/snow/sand
+  changes strength by day. Brightness and rose tint match the art's sum. Fix:
+  g.Paint(0) right after any recolor or show; mist starts at 0; clouds are
+  painted before their first frame. tools/skins_flash_test.py plays all 1440
+  minutes x 4 weathers (old code: 60 at dawn, 60 at dusk). RULE: after
+  SetVertexColor on a layer whose alpha is animated, set its alpha again in the
+  same step. NOTE: ring.lit:SetAlpha(1) likewise overrides RING_LIGHT's
+  strength; that's the look he knows, so it's left alone. 173/173.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
