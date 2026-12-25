@@ -617,7 +617,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Ironforge's and Thunder Bluff's gates, which melted into the yellow city maps
   (user 11:58 "brown on yellow doesn't read very well"; the gates DO show in
   game): black smoke and coals, and turquoise. Only gate_ironforge.tga and
-  gate_thunder.tga; full game restart. Mockup mock/gate_contrast.py.
+  gate_thunder.tga; full game restart. Installed, md5-verified. Mockup mock/gate_contrast.py.
 - RELEASED Dec 25 ~09:15 (user 08:59 "go ahead with tracker"): Ledger 1.33.0,
   code only, /reload. The tracker's rules (AetherLedger_Tracker.lua, Sel.*):
   SELECTED = the last quest clicked (AetherLedger_FollowQuest calls
