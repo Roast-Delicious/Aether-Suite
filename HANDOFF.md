@@ -613,6 +613,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
+  that morning, never in the videos ("if the flash is a single frame, it's
+  missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
+  the Dec 24 ones 60), vsync on, so a one-frame flash is usually missed.
+  Scanned that clip for frames unlike both neighbors: only his own walking.
+  Read the night code (Moon, clouds, UpdateTwilight): nothing jumps for one
+  frame on paper. Suggested: cap the game at 30 fps and record, or film the
+  screen with a phone in slow motion. Offered, no go: a recorder in Skins that
+  keeps the last seconds of the glow's values and saves them on a command.
 - OPEN (Dec 23 05:04): the user sees flashing by the minimap in their 04:58
   clip. Not the debuff icon left of it (Blizzard's 1.5 s fade), they say.
   Other suspects: a day-white cloud over the ring at 10 o'clock (20-24 s,
