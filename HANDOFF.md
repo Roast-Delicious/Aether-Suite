@@ -623,7 +623,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   here shows "Install a setup" to a first character. Defaults refreshed from
   Roast's snapshot (liquid bars, storm clouds, bag spots; his pets' portrait
   settings left out). Confirm box grows with its text. Test
-  tools/hub_install_setup_test.py. Unverified in game.
+  tools/hub_install_setup_test.py. Installed, md5-verified. Unverified in game.
 - RELEASED Dec 25 ~12:20 (user 12:16 "sounds good. rock the mic"): Hub 1.66.1.
   Ironforge's and Thunder Bluff's gates, which melted into the yellow city maps
   (user 11:58 "brown on yellow doesn't read very well"; the gates DO show in
