@@ -624,7 +624,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   you leave (pinnedIn). Shift counts only with a click on a quest frame. ZonesOf
   now falls back on Plan and Data (quests missing from AetherLedger_Zones, like
   Love Thy Neighbor, showed everywhere). No "which zone?" window while a quest
-  is selected. tools/tracker_select_test.py. 174/174. Unverified in game.
+  is selected. tools/tracker_select_test.py. 174/174. Installed,
+  md5-verified (4 files). Unverified in game.
 - RELEASED Dec 25 ~06:00 (user 05:55 "snoop dawg go"): Ledger 1.32.0, Hub
   1.66.0, Skins 1.29.17. NEW ART: FULL game restart. Gates in N1 stone (many
   small stones), 36 units (was 24; my 50% pick, he didn't name a size), the
