@@ -613,6 +613,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- Night flash, narrowed (user Dec 25 04:26: "bright, white, all around the
+  minimap", in the last 10 s of a clip; 27 fps again, not on it). Suspect:
+  mm_moon_sky is a WHITE picture tinted near black by SetVertexColor (MOON_SKY);
+  one frame without the tint is just that. mock/night_flash.py draws F1 (that),
+  F2 (the shine at full), F3 (the ring at full); asked which it looks like. Fix
+  offered, no go: paint the color and opacity into the art (NEW ART, full
+  restart), so there's nothing to lose. Why the game would drop it: unknown.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
