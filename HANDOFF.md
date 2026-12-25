@@ -620,7 +620,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   1453-1458, CITY in AetherLedger_Gates.lua) have their own mist and eyes in one
   picture each. Art: tools/gen_gate_art.py (the old gate's script is
   mock/gate_art_u1.py). And the minimap's one-frame flash fixed (below).
-  Timed: a frame .76 us, was .72. Unverified in game: all of it. Entries below
+  Timed: a frame .76 us, was .72. Installed and
+  md5-verified (14 files). Unverified in game: all of it. Entries below
   marked "not released" or "no go yet" about gates and the flash led here.
 - READY, NOT RELEASED (Dec 25 04:58, branch claude/gate-critter, holds
   claude/night-flash too): Ledger 1.31.2, Hub 1.65.1, Skins 1.29.17. The
