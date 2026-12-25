@@ -9,6 +9,9 @@ __file__ = os.path.realpath(HERE0 + '/../tools/gen_gate_art.py'); sys.argv = [__
 i, j = SRC.index("    key = np.abs(X) < 1.9"), SRC.index("    rg = np.random.default_rng(7)")
 B0 = SRC[SRC.index("def blocks(kind):"):SRC.index("def iron():")]; B0 = B0.replace(SRC[i:j], "    key, kd, ids, d, side, out = lay(X, Y, up, r, ang)\n").replace("prop[i][k])(ids)", "prop[i][k])(ids)")
 B0 = B0.replace("j % 4 == 2", "(j * 5) % 7 == 2").replace("np.array(st['odd'])", "np.array(st['odd']) * (.88 + .24 * ((j * 13) % 5) / 4)")
+_i = B0.index("    if kind == 4:"); _j = B0.index("    ink = np.clip("); B0 = B0[:_i] + B0[_j:]                    # the heart goes on last, so no joint cuts it
+_k = B0.index("; a = np.dstack([np.clip(col, 0, 1)"); B0 = B0[:_k] + "\n    ux, uy = (hx - HEART[0]) / .62, -(hy - HEART[1]) / .62; he = np.clip(-((ux ** 2 + uy ** 2 - 1) ** 3 - ux ** 2 * uy ** 3) * 300, 0, 1)[..., None]; col = col * (1 - he) + np.array((.10, .08, .90)) * he * (.75 + .35 * lit[..., None])\n    " + B0[_k + 2:]
+HEART = (25.15, 23.95)
 STYLE[4].update(gap=.20, bev=.48, rough=1.15); WOB = noise(1, 7, .13) + noise(2, 3, .06); WOB2 = noise(3, 7, .13) + noise(4, 3, .06)
 def keystone(X, Y, w, lo, hi): h = w + (CY - Y - 7) * .11; kd = np.minimum(np.minimum(h - np.abs(X), CY - lo - Y), Y - (CY - hi)); return kd > 0, kd
 def wedge(X, Y, up, r, ang, n, aK, off=0):                 # n wedges a side: number, distance to the nearest joint

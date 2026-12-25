@@ -638,6 +638,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   stones" and a bit larger on the map. mock/gate_masonry.py: N1 thin wedges and
   stacked legs, N2 two rings (my pick), N3 rubble; shown at 30 units (was 24).
   The painted heart needs a new mortar joint in N1/N2. No go yet.
+- N1 PICKED (user Dec 25 05:41 "I'm thinking N1"); no explicit go yet, size
+  asked (25% or 50% larger). mock/gates_final.py: N1 + the critter + the six
+  cities (Ironforge now three bigger pairs, heart whole). To build on
+  claude/gate-critter: art for 7 gates, city by map ID 1453-1458, full restart.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;

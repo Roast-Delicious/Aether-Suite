@@ -17,14 +17,14 @@ def undercity(t): return [(-.30, .30, .85, (bl(t, 2.6, 6.5), bl(t, 2.95, 6.5)))]
 def thunder(t): return [(.04, -.22, 1.45, bl(t, 3.3, 7.5, w=.20))]
 def orgrimmar(t): return [(-.42, .12, .62, bl(t, 1.6, 5.8)), (.36, -.16, .78, bl(t, 3.1, 7.4)), (.16, .42, .54, bl(t, 2.4, 2.75, 6.7))]
 def stormwind(t): return [(-.34, -.06, .85, show(t, .2, 3.9, .12) * bl(t, 2.2)), (.34, .24, .85, show(t, 4.7, 8.2, .12) * bl(t, 6.4))]
-def ironforge(t): return [(-.54, .36, .46, bl(t, 1.2, 6.0)), (-.17, .24, .46, bl(t, 1.5, 6.9)), (.20, .37, .46, bl(t, 1.8, 4.4)), (.55, .25, .46, bl(t, 2.1, 7.6))]
+def ironforge(t): return [(-.53, .38, .66, bl(t, 1.2, 6.0)), (.02, .14, .66, bl(t, 1.55, 6.35)), (.55, .40, .66, bl(t, 1.9, 6.7))]
 def darnassus(t): return [(0, .16, .95, (bl(t, 3.0, 7.0), bl(t, 3.0, 7.0), bl(t, 3.45, 5.2)))]        # and a third, above
 C6 = dict(                                              # light, its two mists, eyes; the look in words
     undercity=('Undercity', 'low, and one eye blinks before the other', (.16, .80, .26), (.20, .46, .20), (.52, .82, .42), (1, .80, .25), undercity),
     thunder=('Thunder Bluff', 'high up, wide apart, a slow blink', (.72, .42, .17), (.42, .27, .15), (.80, .62, .42), (1, .66, .28), thunder),
     orgrimmar=('Orgrimmar', 'three of them, never blinking together', (.86, .12, .06), (.44, .10, .08), (.80, .36, .28), (1, .78, .34), orgrimmar),
     stormwind=('Stormwind', 'shuts its eyes, opens them somewhere else', (.60, .70, .84), (.38, .42, .50), (.84, .88, .94), (1, .70, .28), stormwind),
-    ironforge=('Ironforge', 'a row of small ones, blinking down the line', (.95, .44, .07), (.44, .22, .08), (.86, .58, .30), (1, .93, .70), ironforge),
+    ironforge=('Ironforge', 'three pairs, blinking down the line', (.95, .44, .07), (.44, .22, .08), (.86, .58, .30), (1, .93, .70), ironforge),
     darnassus=('Darnassus', 'three eyes, and the third has its own mind', (.50, .24, .95), (.30, .17, .50), (.72, .56, .92), (.82, .95, 1), darnassus))
 def mist(t, i):
     sp, amt = ((.035, .7), (-.055, .9))[i]
