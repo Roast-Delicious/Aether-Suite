@@ -108,7 +108,7 @@ expect("...the steps say where you come in", [E('AetherLedgerTravel.rows[%d].tex
 # on the map: A's exit is the step you're on, so the star's there too
 L.execute('MAP=101; TICK()'); P = 'AetherLedger_Gates.pins[1]'
 expect("map A: one gate", E('UP()'), 1)
-expect("...clear of the star, and inside the map", [round(v) for v in list(E(P + '.point').values())[3:]], [round(700 - 12), -round(.2 * 420 - 21)])
+expect("...clear of the star, and inside the map", [round(v) for v in list(E(P + '.point').values())[3:]], [round(700 - 18), -round(.2 * 420 - 27)])
 expect("...the same size at any zoom", round(E(P + '.scale'), 3), round(1 / .7, 3))
 expect("...under the stars", E(P + '.level'), 49)
 expect("...clicks go through to the map", E(P + '.clicks'), False)
@@ -116,7 +116,7 @@ expect("...the critter, though B is below your level", E(P + '.eyes.shown'), Tru
 expect("...hover", E('HOVER(1)'), "You leave here for Zone B / Zone A  99.0, 20.0")
 L.execute('MAP=102; TICK()')
 expect("map B: two gates", E('UP()'), 2)
-expect("...one on its spot (no star there)", [round(v) for v in list(E(P + '.point').values())[3:]], [12, -84])
+expect("...one on its spot (no star there)", [round(v) for v in list(E(P + '.point').values())[3:]], [18, -84])
 expect("...hover, the way in", E('HOVER(1)'), "You come in here from Zone A / Zone B  1.0, 20.0")
 expect("...hover, the way out: where it goes, no levels", E('HOVER(2)'), "You leave here for Zone C / Zone B  50.0, 99.0")
 Q = 'AetherLedger_Gates.pins[2]'
@@ -129,8 +129,15 @@ f = int(2.0 / 8.4 * 128); expect("...the right frame of the loop", fr(), (round(
 L.execute('TICK(6.4)'); expect("...round to the first frame, still open", (fr()[0], fr()[2], E(Q + '.eyes.alpha')), (0, 0, 1))
 L.execute('MAP=103; TICK()'); expect("map C: the way in, with eyes", (E('UP()'), E(P + '.eyes.shown'), E('HOVER(1)')),
        (1, True, "You come in here from Zone B / Zone C  50.0, 1.0"))
-expect("...not cut off by the top edge", E(P + '.point[5]'), -12)
+expect("...not cut off by the top edge", E(P + '.point[5]'), -18)
 L.execute('PLAYER.keep=1; LEVELS={}; MAP=102; TICK(); MAP=103; TICK()'); expect("a city, no levels: the critter's there too", E(P + '.eyes.shown'), True)
+# capitals: their own picture from the first frame, no zone gate underneath
+L.execute("OLDG=AetherLedger_Travel.Gates; ONE={ { from=1420, to=1458, out={map=101,x=.5,y=.5}, into={map=102,x=.5,y=.5} } }; AetherLedger_Travel.Gates=function() return ONE end; MAP=101; TICK()")
+expect("a capital's own gate", (E(P + '.eyes.tex')[-14:], E(P + '.eyes.alpha'), E(P + '.calm.shown')), ("gate_undercity", 1, False))
+L.execute("ONE={ { from=1458, to=1420, out={map=101,x=.5,y=.5} } }; TICK()"); expect("...leaving it for a zone: a zone's gate", (E(P + '.eyes.tex')[-9:], E(P + '.city')), ("gate_eyes", False))
+import os
+for m in range(1453, 1459): L.execute("ONE={ { from=1, to=%d, out={map=101,x=.5,y=.5} } }; TICK()" % m); n = E(P + '.eyes.tex').split(chr(92))[-1]; expect("...%d %s is in the art" % (m, n), n != "gate_eyes" and os.path.exists('/home/claude/aether-suite/AetherHub/Media/%s.tga' % n))
+L.execute("AetherLedger_Travel.Gates=OLDG; MAP=103; TICK()")
 # the switch
 L.execute('AetherLedgerDB = AetherLedgerDB or {}; AetherLedgerDB.gates = false; TICK()'); expect("switched off: none", E('UP()'), 0)
 L.execute('AetherLedgerDB.gates = nil; TICK()'); expect("...and back", E('UP()'), 1)

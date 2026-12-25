@@ -1,9 +1,9 @@
-# The gates where your trip enters and leaves a zone (user, Dec 24 08:09:
-# "let's boogie with U1"; mockups mock/route_gates*.py, U1 in
-# mock/route_gates_stone.py: granite, pale mortar, a tiny heart in it).
-#   gate       512 x 1024, 8 x 16 cells of 64: fog and a far light, 8.4 s,
-#              loops without a seam
-#   gate_eyes  the same, with something in it
+# The gates where your trip enters and leaves a zone (user, Dec 24 08:09, U1;
+# Dec 25 05:41, N1: many smaller stones; mockups mock/gate_masonry.py,
+# mock/gates_final.py). 512 x 1024, 8 x 16 cells of 64, an 8.4 s loop:
+#   gate       a zone, nothing in it yet (while the eyes open)
+#   gate_eyes  a zone, with something in it
+#   gate_undercity, _thunder, _orgrimmar, _stormwind, _ironforge, _darnassus
 # python3 tools/gen_gate_art.py [out dir]
 import sys, os, math, struct, cv2, numpy as np
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -48,19 +48,23 @@ def noise(seed, s, amp=1):
     n = cv2.GaussianBlur(np.random.default_rng(seed).random((Q, Q)).astype(np.float32), (0, 0), s * Q / 576); return (n - n.mean()) / n.std() * amp
 def sm(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 RIN, ROUT, CY, FOOT = 7.0, 12.9, 16.0, 29.8
-WOB = noise(1, 9, .16) + noise(2, 3, .07); WOB2 = noise(3, 9, .16) + noise(4, 3, .07)
+WOB = noise(1, 7, .13) + noise(2, 3, .06); WOB2 = noise(3, 7, .13) + noise(4, 3, .06)
 STYLE = {      # stones: colors a block can have (RGB); stain: patches; mortar; gap: joint width; pit, rough, bevel
-    4: dict(stones=[(.36, .39, .42), (.42, .44, .44), (.30, .33, .37)], odd=(.66, .50, .32), stain=(.72, .42, .16), sa=.45, mortar=(.80, .77, .70), gap=.34, pit=0, rough=1.5, bev=.7)}
+    4: dict(stones=[(.36, .39, .42), (.42, .44, .44), (.30, .33, .37)], odd=(.66, .50, .32), stain=(.72, .42, .16), sa=.45, mortar=(.80, .77, .70), gap=.20, pit=0, rough=1.15, bev=.48)}
+HEART = (25.15, 23.95)
+# N1: a small keystone, 8 thin wedges a side, legs of 7 rows laid like bricks
+def keystone(X, Y, w, lo, hi): h = w + (CY - Y - 7) * .11; kd = np.minimum(np.minimum(h - np.abs(X), CY - lo - Y), Y - (CY - hi)); return kd > 0, kd
+def wedge(X, Y, up, r, ang, n, aK, off=0):                 # n wedges a side: number, distance to the nearest joint
+    fa = np.clip(ang / aK, 0, 1) * n + off; ia = np.floor(fa); return ia.astype(int), np.minimum(fa - ia, ia + 1 - fa) * aK / n * r
+def rows(Y, h): f_ = (Y - CY) / h; q = np.floor(f_); return q.astype(int), np.minimum(f_ - q, q + 1 - f_) * h
+def fin(X, d, ids, side, key, kd): return key, kd, np.where(key, 1, ids + np.where(X > 0, 500, 0)), np.where(key, kd, d), side
+def lay(X, Y, up, r, ang):
+    side = np.minimum(r - RIN, ROUT - r); ia, da = wedge(X, Y, up, r, ang, 8, math.pi / 2 - .12); q, dy = rows(Y, 1.98); cut = np.where(q % 2 == 0, RIN + 2.1, RIN + 3.9); dx = np.abs(r - cut)
+    d = np.where(up, np.minimum(da, side), np.minimum(np.minimum(dy, dx), side)); ids = np.where(up, 10 + ia, 40 + q * 2 + (r > cut)); key, kd = keystone(X, Y, 1.35, RIN - .5, ROUT + 1.2); return *fin(X, d, ids, side, key, kd), ROUT
 def blocks(kind):
     st = STYLE.get(kind)
     X, Y = hx - 16 + WOB, hy + WOB2; up = Y < CY; r = np.where(up, np.hypot(X, Y - CY), np.abs(X)); ang = np.arctan2(CY - Y, np.abs(X))       # 0 at the springing, pi/2 at the top
-    key = np.abs(X) < 1.9 + (CY - Y - 7) * .16                                       # the keystone's wedge
-    key &= (Y < CY - RIN + .6) & (Y > CY - ROUT - 1.5)
-    nA = 4; aK = math.pi / 2 - .17; fa = np.clip(ang / aK, 0, 1) * nA; ia = np.minimum(fa.astype(int), nA - 1); da = np.minimum(fa - ia, ia + 1 - fa) * aK / nA * r
-    joints = [CY, 20.2, 24.9, FOOT]; ic = np.clip(np.digitize(Y, joints) - 1, 0, 2); jl = np.array(joints)[ic]; jh = np.array(joints)[ic + 1]; dl = np.minimum(Y - jl, jh - Y)
-    along = np.where(up, da, dl); out = np.where(up, ROUT, ROUT + np.where(ic == 2, .75, 0)); side = np.minimum(r - RIN, out - r); d = np.minimum(along, side)
-    ids = np.where(up, 10 + ia, 20 + ic) + np.where(X > 0, 50, 0)
-    kd = np.minimum(np.minimum(1.9 + (CY - Y - 7) * .16 - np.abs(X), CY - RIN + .6 - Y), Y - (CY - ROUT - 1.5)); d = np.where(key, kd, d); ids = np.where(key, 1, ids)
+    key, kd, ids, d, side, out = lay(X, Y, up, r, ang)
     rg = np.random.default_rng(7); prop = {i: rg.normal(0, 1, 5) for i in np.unique(ids)}; P = np.stack([np.vectorize(lambda i, k=k: prop[i][k])(ids) for k in range(4)], 0).astype(np.float32)
     old = kind == 2; chip = np.clip(noise(8, 5, .5) + .1, 0, 1) * (.75 if old else .4); bev = st['bev'] if st else .75 if old else .5; gap = st['gap'] if st else .10
     solid = np.clip((d - gap - chip * .35) * Q / 32 / 1.6, 0, 1)                      # the gaps between them
@@ -78,7 +82,7 @@ def blocks(kind):
     base = (.5,) * 3 if st else {1: (.60, .65, .75), 2: (.55, .57, .58), 3: (.25, .27, .35)}[kind]; tone = 1 + P[3] * (.05 if kind == 3 else .085) + noise(12, 14, .05)
     B = np.array(base[::-1], np.float32)
     if st:
-        pal = np.array(st['stones'], np.float32); pick = {i: (np.array(st['odd']) if j % 4 == 2 else pal[(j * 7 + 1) % len(pal)]) for j, i in enumerate(sorted(prop))}
+        pal = np.array(st['stones'], np.float32); pick = {i: (np.array(st['odd']) * (.88 + .24 * ((j * 13) % 5) / 4) if (j * 5) % 7 == 2 else pal[(j * 7 + 1) % len(pal)]) for j, i in enumerate(sorted(prop))}
         B = np.stack([np.vectorize(lambda i, k=k: pick[i][k])(ids) for k in (2, 1, 0)], 2).astype(np.float32); w = (sm(noise(41, 6, .5) + noise(42, 2, .22) - .25) * st['sa'])[..., None]; B = B * (1 - w) + np.array(st['stain'][::-1]) * w
     col = B * tone[..., None] * (.20 + 1.12 * lit[..., None]) + spec[..., None] * (.34 if kind == 3 else .15) * np.array((1, .96, .92))
     col *= (1 - .75 * crack[..., None]) * (.72 + .28 * sm(d / .9))[..., None]                                                               # dirt in the joints
@@ -87,13 +91,13 @@ def blocks(kind):
         m = sm(noise(20, 8, .42) + noise(21, 2, .14) + (hy - 21.5) / 11 + np.clip(-ny, 0, 1) * .35 - .12) * .85; g = np.array((.12, .36, .25)) * (.45 + .95 * lit[..., None]) * (1 + noise(22, 1.2, .16))[..., None]; col = col * (1 - m[..., None]) + g * m[..., None]
     inner = np.exp(-np.clip(r - RIN, 0, 9) / 1.5) * np.clip(1 - (np.where(up, 0, Y - CY)) * .02, .5, 1); face = np.clip(-(nx * np.sign(X) * np.where(up, np.cos(ang), 1)) + ny * np.where(up, np.sin(ang), 0), 0, 1)
     col += (inner * (.10 + .75 * face))[..., None] * np.array((1.0, .60, .24))                                                                  # its light on the inner faces
-    if kind == 4:                                             # the little painted heart in the mortar of his first photo
-        ux, uy = (hx - 25.7) / .60, -(hy - 24.85) / .60; he = np.clip(-((ux ** 2 + uy ** 2 - 1) ** 3 - ux ** 2 * uy ** 3) * 300, 0, 1)[..., None]; col = col * (1 - he) + np.array((.10, .08, .90)) * he
     ink = np.clip((np.where(key, kd, np.where(up, np.minimum(r - RIN, out - r), np.minimum(side, FOOT - Y))) + .42) * Q / 32 / 1.6, 0, 1)        # a thin dark edge all round
     gapc = np.broadcast_to(np.array((.075, .05, .035)), col.shape)
     if st and st['mortar']:                                   # mortar, set back: shaded by the block above it
         band = np.clip((np.minimum(r - RIN, out - r) - .22) * 5, 0, 1)[..., None]; sh = .62 + .38 * sm((gap - d) / (gap * .9)); mc = np.array(st['mortar'][::-1]) * (sh * (1 + noise(50, 1.5, .08)) * (.72 + .5 * lit))[..., None]; gapc = gapc * (1 - band) + (mc + (inner * .25)[..., None] * np.array((1.0, .60, .24))) * band
-    col = col * solid[..., None] + gapc * (1 - solid[..., None]); a = np.dstack([np.clip(col, 0, 1) * 255 * ink[..., None], ink * 255]).astype(np.float32); return cv2.resize(a, (R, R), interpolation=cv2.INTER_AREA)
+    col = col * solid[..., None] + gapc * (1 - solid[..., None])
+    ux, uy = (hx - HEART[0]) / .62, -(hy - HEART[1]) / .62; he = np.clip(-((ux ** 2 + uy ** 2 - 1) ** 3 - ux ** 2 * uy ** 3) * 300, 0, 1)[..., None]; col = col * (1 - he) + np.array((.10, .08, .90)) * he * (.75 + .35 * lit[..., None])      # the little painted heart, on a joint
+    a = np.dstack([np.clip(col, 0, 1) * 255 * ink[..., None], ink * 255]).astype(np.float32); return cv2.resize(a, (R, R), interpolation=cv2.INTER_AREA)
 def iron():                                                   # round, rusted bars
     h = np.full((Q, Q), -9., np.float32)
     for k in range(-2, 3): x = 16 + k * 2.7; w = .52 * np.where(hy > 13.2, np.clip((15.6 - hy) / 2.4, 0, 1), 1); h = np.maximum(h, np.where(hy < 15.6, w ** 2 - (hx - x) ** 2, -9))
@@ -109,11 +113,58 @@ def gate(t, eyes):                                          # BGR, premultiplied
     f = FRONT; inside = fog(t, eyes) * (np.clip((yy - 6.5) / 6, .35, 1))[..., None]; a = np.dstack([np.clip(inside, 0, 255) * HOLE, HOLE * 255]); k = f[..., 3:] / 255; a = a * (1 - k) + f
     m, c = spill(t, (240, 205, 150)); a = a * (1 - m) + np.dstack([np.broadcast_to(c, (R, R, 3)), np.full((R, R), 255.)]) * m
     a[..., 3] = np.maximum(a[..., 3], SHADE * (1 - a[..., 3] / 255) + a[..., 3]); return np.clip(a, 0, 255) * np.clip(EDGE * 2, 0, 1)[..., None]
-def cell(t, eyes):                                          # RGBA, straight
-    a = cv2.resize(gate(t, eyes).astype(np.float32), (CELL, CELL), interpolation=cv2.INTER_AREA); al = a[..., 3:]
+# --- the capitals (user, Dec 25 05:22-05:41; mock/city_mist.py): each has its
+# own mist, and its own way of watching you. No outlines: you only know
+# something's alive in there because it blinks.
+def over(a, b): return b + a * (1 - b[..., 3:] / 255)
+def tint(front, L):                                     # the stone's own light, turned from blue to the city's
+    f = front.copy(); a = f[..., 3:]; blue = np.clip(f[..., 0] - np.maximum(f[..., 1], f[..., 2]) * 1.02, 0, 255)[..., None]; f[..., :3] = np.clip(f[..., :3] - blue * np.array((1, .55, .2)) + blue * np.array(L)[::-1] * 1.7, 0, 255); return f
+def bl(t, *at, w=.07):                                  # open, but for blinks at these seconds
+    o = 1.
+    for q in at: d = (t - q + T / 2) % T - T / 2; o *= 1 - math.exp(-(d / w) ** 2)
+    return o
+def show(t, a, b, f=.35): return sm(min((t - a) / f, (b - t) / f)) if a < t < b else 0.      # there from a to b only
+# (across, up/down: -1..1 in the arch, size, how open: one number, or one for each eye)
+def undercity(t): return [(-.30, .30, .85, (bl(t, 2.6, 6.5), bl(t, 2.95, 6.5)))]
+def thunder(t): return [(.04, -.22, 1.45, bl(t, 3.3, 7.5, w=.20))]
+def orgrimmar(t): return [(-.42, .12, .62, bl(t, 1.6, 5.8)), (.36, -.16, .78, bl(t, 3.1, 7.4)), (.16, .42, .54, bl(t, 2.4, 2.75, 6.7))]
+def stormwind(t): return [(-.34, -.06, .85, show(t, .2, 3.9, .12) * bl(t, 2.2)), (.34, .24, .85, show(t, 4.7, 8.2, .12) * bl(t, 6.4))]
+def ironforge(t): return [(-.53, .38, .66, bl(t, 1.2, 6.0)), (.02, .14, .66, bl(t, 1.55, 6.35)), (.55, .40, .66, bl(t, 1.9, 6.7))]
+def darnassus(t): return [(0, .16, .95, (bl(t, 3.0, 7.0), bl(t, 3.0, 7.0), bl(t, 3.45, 5.2)))]        # and a third, above
+C6 = dict(                                              # light, its two mists, eyes; the look in words
+    undercity=('Undercity', 'low, and one eye blinks before the other', (.16, .80, .26), (.20, .46, .20), (.52, .82, .42), (1, .80, .25), undercity),
+    thunder=('Thunder Bluff', 'high up, wide apart, a slow blink', (.72, .42, .17), (.42, .27, .15), (.80, .62, .42), (1, .66, .28), thunder),
+    orgrimmar=('Orgrimmar', 'three of them, never blinking together', (.86, .12, .06), (.44, .10, .08), (.80, .36, .28), (1, .78, .34), orgrimmar),
+    stormwind=('Stormwind', 'shuts its eyes, opens them somewhere else', (.60, .70, .84), (.38, .42, .50), (.84, .88, .94), (1, .70, .28), stormwind),
+    ironforge=('Ironforge', 'three pairs, blinking down the line', (.95, .44, .07), (.44, .22, .08), (.86, .58, .30), (1, .93, .70), ironforge),
+    darnassus=('Darnassus', 'three eyes, and the third has its own mind', (.50, .24, .95), (.30, .17, .50), (.72, .56, .92), (.82, .95, 1), darnassus))
+def mist(t, i):
+    sp, amt = ((.035, .7), (-.055, .9))[i]
+    n = drift(lambda u: tap(F[i], X * .16 + u * sp + i * .4 + .04 * np.sin(Y * 5 + t * W1), Y * .30 + .5 + .03 * math.sin(t * W1 + i)), t); return np.clip((n - .34) * 2.2, 0, 1) * np.clip((Y + .85 - i * .45) * .75, 0, 1) * amt
+def inside(key, t):
+    _, _, L, m1, m2, e, watch = C6[key]; pu = .88 + .12 * math.sin(t * W1 * 2); lamp = np.exp(-((X / .42) ** 2 + ((Y + .12) / .50) ** 2)) * pu; k = np.array(L) * 255
+    im = ramp(np.clip(lamp * .62, 0, 1), (0, tuple(k * .05 + 2)), (.3, tuple(k * .38)), (.62, tuple(k * .92))); lit = (.62 + .38 * np.clip(lamp + (Y + 1) * .4, 0, 1))[..., None]; ds = [mist(t, 0), mist(t, 1)]; cs = [np.array(c, np.float32)[::-1] * 255 for c in (m1, m2)]
+    for d, c in zip(ds, cs): im = im * (1 - d[..., None]) + c * d[..., None] * lit
+    E = np.array(e)[::-1] * 255
+    for (x, y, z, o) in watch(t):
+        o = o if isinstance(o, tuple) else (o, o); dx = x + .05 * math.sin(t * W1) * (1 if z > .6 else .5)
+        spots = [(-.27, 0, o[0]), (.27, 0, o[1])] + ([(0, -.34, o[2])] if len(o) > 2 else [])
+        for q, up, op in spots:
+            u, v = X - dx - q * z, Y - y - up * z; sl = .22 * (1 if q > 0 else -1 if q < 0 else 0)
+            g = np.exp(-((u / (.155 * z)) ** 2 + ((v - sl * (X - dx)) / max(.01, .078 * z * op * 1.05)) ** 2)) * op; h = np.exp(-((u / (.33 * z)) ** 2 + (v / (.2 * z)) ** 2)) * op
+            im = im * (1 - .55 * h[..., None]) + h[..., None] * E * .24 * np.array((.6, .75, 1)) + g[..., None] * E * 1.35
+    v = np.clip(ds[1] * .55, 0, .5)[..., None]; return im * (1 - v) + cs[1] * lit * v     # the near mist drifts across the eyes too
+TF6 = {k: tint(FRONT, v[2]) for k, v in C6.items()}
+def misty(key, t):
+    ins = inside(key, t) * np.clip((yy - 6.5) / 6, .35, 1)[..., None]; a = over(np.dstack([np.clip(ins, 0, 255) * HOLE, HOLE * 255]), TF6[key])
+    m, c = spill(t, np.array(C6[key][4])[::-1] * 240); a = over(a, np.dstack([np.broadcast_to(c, (R, R, 3)), np.full((R, R), 255.)]) * m)
+    a[..., 3] = np.maximum(a[..., 3], SHADE * (1 - a[..., 3] / 255) + a[..., 3]); return np.clip(a, 0, 255) * np.clip(EDGE * 2, 0, 1)[..., None]
+def cell(a):                                                # RGBA, straight
+    a = cv2.resize(a.astype(np.float32), (CELL, CELL), interpolation=cv2.INTER_AREA); al = a[..., 3:]
     return np.dstack([np.clip(a[..., 2::-1] / np.maximum(al, 1) * 255, 0, 255), al])
 if __name__ == '__main__':
-    for name, eyes in (('gate', False), ('gate_eyes', True)):
+    todo = [('gate', lambda t: gate(t, False)), ('gate_eyes', lambda t: gate(t, True))] + [('gate_' + k, lambda t, k=k: misty(k, t)) for k in C6]
+    for name, draw in todo:
         S = np.zeros((ROWS * CELL, COLS * CELL, 4), np.float32)
-        for i in range(NF): y, x = i // COLS * CELL, i % COLS * CELL; S[y:y + CELL, x:x + CELL] = cell(i * T / NF, eyes)
+        for i in range(NF): y, x = i // COLS * CELL, i % COLS * CELL; S[y:y + CELL, x:x + CELL] = cell(draw(i * T / NF))
         write_tga(name, S)

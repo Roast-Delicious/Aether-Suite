@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 24 16:31, Frames 1.30.1, Hub 1.65.0, Pathfinder 1.21.13, Ledger 1.31.1, Coords 1.12.1, Skins 1.29.16, Pack 1.12.7)
+## Where things stand (Dec 25 06:00, Frames 1.30.1, Hub 1.66.0, Pathfinder 1.21.13, Ledger 1.32.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,6 +613,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- RELEASED Dec 25 ~06:00 (user 05:55 "snoop dawg go"): Ledger 1.32.0, Hub
+  1.66.0, Skins 1.29.17. NEW ART: FULL game restart. Gates in N1 stone (many
+  small stones), 36 units (was 24; my 50% pick, he didn't name a size), the
+  critter in every zone gate, no level rule; the six capitals (map IDs
+  1453-1458, CITY in AetherLedger_Gates.lua) have their own mist and eyes in one
+  picture each. Art: tools/gen_gate_art.py (the old gate's script is
+  mock/gate_art_u1.py). And the minimap's one-frame flash fixed (below).
+  Timed: a frame .76 us, was .72. Unverified in game: all of it. Entries below
+  marked "not released" or "no go yet" about gates and the flash led here.
 - READY, NOT RELEASED (Dec 25 04:58, branch claude/gate-critter, holds
   claude/night-flash too): Ledger 1.31.2, Hub 1.65.1, Skins 1.29.17. The
   critter's eyes in EVERY gate (user 04:54 "I love the critter. Let's spread it
@@ -639,6 +648,35 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   SetVertexColor on a layer whose alpha is animated, set its alpha again in the
   same step. NOTE: ring.lit:SetAlpha(1) likewise overrides RING_LIGHT's
   strength; that's the look he knows, so it's left alone. 173/173.
+- Night flash, narrowed (user Dec 25 04:26: "bright, white, all around the
+  minimap", in the last 10 s of a clip; 27 fps again, not on it). Suspect:
+  mm_moon_sky is a WHITE picture tinted near black by SetVertexColor (MOON_SKY);
+  one frame without the tint is just that. mock/night_flash.py draws F1 (that),
+  F2 (the shine at full), F3 (the ring at full); asked which it looks like. Fix
+  offered, no go: paint the color and opacity into the art (NEW ART, full
+  restart), so there's nothing to lose. Why the game would drop it: unknown.
+- MOCKUP, no go yet (Dec 25 04:41, branch claude/city-gates, mock/city_gates.py):
+  capital cities get their own gate and critter, since he took the empty
+  Undercity gate for a broken zone gate. G1 the city's light, G2 + gold trim and
+  a gem, G3 + two towers with pennants (my pick). Bat, calf, wolf pup, lion cub,
+  badger, owl: our own art, always home (friendly); the amber slits stay the
+  "above your level" warning. New art = full game restart.
+- RULE for the gate's critter (user Dec 25 05:22): its body is never visible,
+  it "melts in with the mist, which I love"; you only know it's alive because
+  it blinks. NO outlines, nobody may say "oh, cat gateway" (D1-D3's animals are
+  out). mock/city_mist.py: each capital has its own mist color and way of
+  watching (Undercity low, one eye then the other; Thunder Bluff high, wide,
+  slow; Orgrimmar three pairs; Stormwind moves between blinks; Ironforge a row
+  of small ones; Darnassus three eyes). In the current gate. No go yet.
+- City mists: LIKED (user Dec 25 05:28 "all of those are awesome"; Ironforge:
+  I suggested fewer, bigger pairs, no answer). Then: "increase the number of
+  stones" and a bit larger on the map. mock/gate_masonry.py: N1 thin wedges and
+  stacked legs, N2 two rings (my pick), N3 rubble; shown at 30 units (was 24).
+  The painted heart needs a new mortar joint in N1/N2. No go yet.
+- N1 PICKED (user Dec 25 05:41 "I'm thinking N1"); no explicit go yet, size
+  asked (25% or 50% larger). mock/gates_final.py: N1 + the critter + the six
+  cities (Ironforge now three bigger pairs, heart whole). To build on
+  claude/gate-critter: art for 7 gates, city by map ID 1453-1458, full restart.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
@@ -8171,3 +8209,4 @@ changes).
 - Ledger 1.31.0 (Dec 24 ~09:51, Claude, user "go"): zone exits at the real borders, Redridge Pass to the Swamp of Sorrows, Redridge in two parts, borders at a map's edge recorded. 172/172.
 - Ledger 1.31.1 (Dec 24 ~10:13, Claude, user "yes, please"): the quest tracker is sorted when the map closes, not while it's open (blocked SetPassThroughButtons in combat). 172/172.
 - Frames 1.30.1 (Dec 24 ~16:31, Claude, user "go with W3"): a warlock's portrait clouds are deep purple, not to be taken for a mage's. 172/172.
+- Ledger 1.32.0, Hub 1.66.0, Skins 1.29.17 (Dec 25 ~06:00, Claude, user "snoop dawg go"): gates of many small stones, half again as big, something in every one, and each capital with its own mist and eyes; no more white flash round the minimap at dawn, dusk, and in changing weather. 173/173.

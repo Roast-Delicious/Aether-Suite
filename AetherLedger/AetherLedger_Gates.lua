@@ -1,18 +1,22 @@
 -- ==========================================
 -- GATES ON THE MAP (user, Dec 24 07:40-08:09): where your trip enters and
--- leaves each zone, a stone gate on that zone's map (design U1, mock/
--- route_gates_stone.py; art tools/gen_gate_art.py). Something looks out of
+-- leaves each zone, a stone gate on that zone's map (design N1, mock/
+-- gates_final.py; art tools/gen_gate_art.py). Something looks out of
 -- every one, and blinks (Dec 25 04:54: "I love the critter. Let's spread it
--- around"; levels are the world map's job). The gold star still
+-- around"; levels are the world map's job). Capitals have a mist of their
+-- own and something else in it (05:22: never an outline, only the blink says
+-- it's alive). The gold star still
 -- marks the step you're on: a gate at the same spot stands clear of it.
 -- Off: AetherLedgerDB.gates = false (/ledger gates, Hub: Quests & Mobs).
 -- ==========================================
 local ART = "Interface\\AddOns\\AetherHub\\Media\\"
-local SIZE = 24                      -- UI units, the same however far you zoom
-local STAR = 21                      -- from a star's middle to the gate's
+local SIZE = 36                      -- UI units, the same however far you zoom (24 before Dec 25)
+local STAR = 27                      -- from a star's middle to the gate's
 local COLS, ROWS, LOOP = 8, 16, 8.4  -- the sheets: 8 x 16 frames, 8.4 seconds
 local EYES_AT, EYES_IN = 0.6, 0.8    -- they open this long after the map does, over this long
 local GOLD = { 1, 0.69, 0 }
+local CITY = { [1453] = "gate_stormwind", [1454] = "gate_orgrimmar", [1455] = "gate_ironforge",
+               [1456] = "gate_thunder", [1457] = "gate_darnassus", [1458] = "gate_undercity" }
 local G = {}
 AetherLedger_Gates = G
 local pins, driver = {}, nil
@@ -53,7 +57,6 @@ local function MakePin(canvas)
     pin.calm:SetTexture(ART .. "gate")
     pin.calm:SetAllPoints()
     pin.eyes = pin:CreateTexture(nil, "OVERLAY")
-    pin.eyes:SetTexture(ART .. "gate_eyes")
     pin.eyes:SetAllPoints()
     -- hovering only: clicks go through to the map
     pin:EnableMouse(true)
@@ -89,6 +92,9 @@ local function Layout(sc, map, scale, star)
         local pin = pins[i]
         if not pin then pin = MakePin(canvas); pins[i] = pin end
         pin.entry = e
+        local art = CITY[e.to]
+        if pin.art ~= (art or "gate_eyes") then pin.art = art or "gate_eyes"; pin.eyes:SetTexture(ART .. pin.art) end
+        pin.city = art ~= nil                                -- a city's is one picture: nothing to open
         local atStar = star and star.map == map and math.abs(star.x - e.x) < 0.01 and math.abs(star.y - e.y) < 0.01
         local px, py = G.Place(e.x, e.y, w, h, atStar)
         pin:SetScale(1 / scale)
@@ -127,9 +133,9 @@ function G.Tick(dt)
     for i = 1, shown do
         local p = pins[i]
         p.calm:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)
-        p.calm:SetShown(open < 1)
+        p.calm:SetShown(open < 1 and not p.city)
         p.eyes:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)
-        p.eyes:SetAlpha(open)
+        p.eyes:SetAlpha(p.city and 1 or open)
     end
 end
 G.pins = pins       -- for tests
