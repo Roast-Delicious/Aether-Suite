@@ -613,6 +613,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- OPEN, no go (user Dec 25 13:04, gave the zip to a friend: "no options to copy
+  settings from Jay. I thought we agreed that was default"). As built: Copy from
+  lists only the player's own characters; a new install silently gets Roast's
+  settings (Dec 15) and one popup for the Edit Mode layout, which must be
+  imported by hand (easy to miss: then the bars are Blizzard's). Offered: "The
+  Aether setup" on Start Here with both steps, and refreshed defaults (Roast
+  now has liquidBars and petStorm on; leave out portraitPose.pets). Jay's
+  snapshot is from Dec 7, before most of today's settings.
 - RELEASED Dec 25 ~12:20 (user 12:16 "sounds good. rock the mic"): Hub 1.66.1.
   Ironforge's and Thunder Bluff's gates, which melted into the yellow city maps
   (user 11:58 "brown on yellow doesn't read very well"; the gates DO show in
