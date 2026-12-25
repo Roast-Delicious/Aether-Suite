@@ -613,6 +613,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- OPEN, no go (user Dec 25 07:06, Sauce in Riverglades: "not quite sure why the
+  quests shown in the tracker are there given my location"). Three Desolace
+  quests (6134, 1373, 261) are in manualWatch["Sauce-"].keep, so they show in
+  every zone; the two finished ones show everywhere by his Nov 25 ask. How they
+  got pinned is unknown. Two weak spots in AetherLedger_Tracker.lua: (1)
+  YourClick counts ANY held Shift, so a Shift keybind while the game tracks a
+  quest by itself would pin it; (2) there's no way back to automatic: a tick
+  is keep, an untick is hide, both for every zone. Offered: a pin ends when he
+  leaves the zone he made it in, a pin mark on pinned quests, or as is.
 - RELEASED Dec 25 ~06:00 (user 05:55 "snoop dawg go"): Ledger 1.32.0, Hub
   1.66.0, Skins 1.29.17. NEW ART: FULL game restart. Gates in N1 stone (many
   small stones), 36 units (was 24; my 50% pick, he didn't name a size), the
