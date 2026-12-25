@@ -613,6 +613,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- MOCKUP, no go yet (user Dec 25 11:58, Ironforge's gate on its yellow map:
+  "brown on yellow doesn't read very well"; the gates DO show in game).
+  mock/gate_contrast.py: A black smoke and coals (my pick), B red-brown (close
+  to Orgrimmar's red), C steel white / turquoise; Thunder Bluff has the same
+  problem. New art over old files = full restart.
 - RELEASED Dec 25 ~09:15 (user 08:59 "go ahead with tracker"): Ledger 1.33.0,
   code only, /reload. The tracker's rules (AetherLedger_Tracker.lua, Sel.*):
   SELECTED = the last quest clicked (AetherLedger_FollowQuest calls
