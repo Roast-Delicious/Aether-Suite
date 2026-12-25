@@ -626,6 +626,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   a gem, G3 + two towers with pennants (my pick). Bat, calf, wolf pup, lion cub,
   badger, owl: our own art, always home (friendly); the amber slits stay the
   "above your level" warning. New art = full game restart.
+- RULE for the gate's critter (user Dec 25 05:22): its body is never visible,
+  it "melts in with the mist, which I love"; you only know it's alive because
+  it blinks. NO outlines, nobody may say "oh, cat gateway" (D1-D3's animals are
+  out). mock/city_mist.py: each capital has its own mist color and way of
+  watching (Undercity low, one eye then the other; Thunder Bluff high, wide,
+  slow; Orgrimmar three pairs; Stormwind moves between blinks; Ironforge a row
+  of small ones; Darnassus three eyes). In the current gate. No go yet.
 - OPEN (Dec 25 04:24): the minimap flash again, at night, "100% sure", twice
   that morning, never in the videos ("if the flash is a single frame, it's
   missed?"). Right: his 04:20 clip has only 27 frames a second (38 ms apart;
