@@ -2,7 +2,8 @@
 -- GATES ON THE MAP (user, Dec 24 07:40-08:09): where your trip enters and
 -- leaves each zone, a stone gate on that zone's map (design U1, mock/
 -- route_gates_stone.py; art tools/gen_gate_art.py). Something looks out of
--- it when the zone it leads to is above your level. The gold star still
+-- every one, and blinks (Dec 25 04:54: "I love the critter. Let's spread it
+-- around"; levels are the world map's job). The gold star still
 -- marks the step you're on: a gate at the same spot stands clear of it.
 -- Off: AetherLedgerDB.gates = false (/ledger gates, Hub: Quests & Mobs).
 -- ==========================================
@@ -11,7 +12,7 @@ local SIZE = 24                      -- UI units, the same however far you zoom
 local STAR = 21                      -- from a star's middle to the gate's
 local COLS, ROWS, LOOP = 8, 16, 8.4  -- the sheets: 8 x 16 frames, 8.4 seconds
 local EYES_AT, EYES_IN = 0.6, 0.8    -- they open this long after the map does, over this long
-local GOLD, GRAY, WARN = { 1, 0.69, 0 }, { 0.69, 0.69, 0.72 }, { 1, 0.45, 0.3 }
+local GOLD = { 1, 0.69, 0 }
 local G = {}
 AetherLedger_Gates = G
 local pins, driver = {}, nil
@@ -20,15 +21,6 @@ function G.On() return not (AetherLedgerDB and AetherLedgerDB.gates == false) en
 local function Name(map)
     local info = map and C_Map.GetMapInfo(map)
     return info and info.name or "?"
-end
--- The levels of a zone that starts above yours: lo, hi. Else nil.
-function G.Above(map)
-    local api = AetherCoords_API
-    local lo, hi
-    if api and api.ZoneLevels then lo, hi = api.ZoneLevels(map) end
-    local me = UnitLevel and UnitLevel("player")
-    if not lo or type(me) ~= "number" or (issecretvalue and issecretvalue(me)) or me >= lo then return nil end
-    return lo, hi
 end
 -- The gates on a map: { map, x, y, from, to, into = true where you come in }.
 function G.For(map)
@@ -51,10 +43,6 @@ local function Tip(pin)
     GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
     GameTooltip:AddLine(e.into and ("You come in here from " .. Name(e.from)) or ("You leave here for " .. Name(e.to)), GOLD[1], GOLD[2], GOLD[3])
     GameTooltip:AddLine(string.format("%s  %.1f, %.1f", Name(e.map), e.x * 100, e.y * 100), 1, 1, 1)
-    local lo, hi = G.Above(e.to)
-    if lo then
-        GameTooltip:AddLine(string.format("Mobs %s are above your level (%d-%d)", e.into and "here" or "there", lo, hi), WARN[1], WARN[2], WARN[3])
-    end
     GameTooltip:Show()
 end
 local function MakePin(canvas)
@@ -101,8 +89,6 @@ local function Layout(sc, map, scale, star)
         local pin = pins[i]
         if not pin then pin = MakePin(canvas); pins[i] = pin end
         pin.entry = e
-        pin.warn = G.Above(e.to) ~= nil
-        pin.eyes:SetShown(pin.warn)
         local atStar = star and star.map == map and math.abs(star.x - e.x) < 0.01 and math.abs(star.y - e.y) < 0.01
         local px, py = G.Place(e.x, e.y, w, h, atStar)
         pin:SetScale(1 / scale)
@@ -125,11 +111,10 @@ function G.Tick(dt)
     local T = AetherLedger_Travel
     local map, scale = wm:GetMapID(), Scale(sc)
     local gates, star = T.Gates(), T.StepWaypoint()
-    local me, on = UnitLevel and UnitLevel("player"), G.On()
-    if issecretvalue and issecretvalue(me) then me = seen.me end
-    if seen.map ~= map or seen.scale ~= scale or seen.gates ~= gates or seen.star ~= star or seen.on ~= on or seen.me ~= me then
+    local on = G.On()
+    if seen.map ~= map or seen.scale ~= scale or seen.gates ~= gates or seen.star ~= star or seen.on ~= on then
         if seen.map ~= map then clock = 0 end                -- another map: they open again
-        seen.map, seen.scale, seen.gates, seen.star, seen.on, seen.me = map, scale, gates, star, on, me
+        seen.map, seen.scale, seen.gates, seen.star, seen.on = map, scale, gates, star, on
         shown = Layout(sc, map, scale, star)
         frame = nil
     end
@@ -142,11 +127,9 @@ function G.Tick(dt)
     for i = 1, shown do
         local p = pins[i]
         p.calm:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)
-        p.calm:SetShown(not (p.warn and open >= 1))
-        if p.warn then
-            p.eyes:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)
-            p.eyes:SetAlpha(open)
-        end
+        p.calm:SetShown(open < 1)
+        p.eyes:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)
+        p.eyes:SetAlpha(open)
     end
 end
 G.pins = pins       -- for tests

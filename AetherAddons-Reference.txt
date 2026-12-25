@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 24, 2026 (16:31)
+Last updated: December 25, 2026 (04:58)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -724,11 +724,11 @@ AetherLedger - where to quest, train and skin next             /ledger
     levels come from AetherCoords.
   - Gates: while you follow directions, each zone's map on the way has a
     small stone gate where you come in and where you leave. Point at one
-    to see which ("You come in here from Deadwind Pass"). Glowing eyes
-    in a gate mean the zone it leads to starts above your level. The
-    gold star still marks where to go now; a gate at the same spot
-    stands beside it. The steps say where you come in too ("coming in at
-    6, 61"). The gates go when the trip ends, and an open border (cross
+    to see which ("You come in here from Deadwind Pass"). Something in
+    there is watching; it means no harm. For a zone's level, look at its
+    shield or banner on the continent map. The gold star still marks
+    where to go now; a gate at the same spot stands beside it. The steps
+    say where you come in too ("coming in at 6, 61"). The gates go when the trip ends, and an open border (cross
     anywhere) has none. Turn them off with "Show gates where your trip
     enters and leaves a zone" (Quests & Mobs, under the quest tracker's
     More options) or /ledger gates.

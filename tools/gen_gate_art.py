@@ -3,7 +3,7 @@
 # mock/route_gates_stone.py: granite, pale mortar, a tiny heart in it).
 #   gate       512 x 1024, 8 x 16 cells of 64: fog and a far light, 8.4 s,
 #              loops without a seam
-#   gate_eyes  the same, with something in it (a zone above your level)
+#   gate_eyes  the same, with something in it
 # python3 tools/gen_gate_art.py [out dir]
 import sys, os, math, struct, cv2, numpy as np
 HERE = os.path.dirname(os.path.realpath(__file__))

@@ -1196,7 +1196,7 @@ BUILDERS.Quests = function(p)
             AddCheck(p, "Show gates where your trip enters and leaves a zone",
                 function() return (AetherLedgerDB or {}).gates ~= false end,
                 function(v) Run("AETHERLEDGER", "gates " .. (v and "on" or "off")) end, nil, nil, nil,
-                "While you follow directions, each zone's map has a stone gate where you come in and where you leave. Eyes in a gate: the zone it leads to starts above your level. Point at a gate to see where it goes.")
+                "While you follow directions, each zone's map has a stone gate where you come in and where you leave. Point at a gate to see where it goes.")
             -- Soloable dungeons (Ledger 1.26.0, user Dec 13, design B + C)
             AddCheck(p, "Tell me when a dungeon gets soloable",
                 function() return (AetherLedgerDB or {}).soloDungeons ~= false end,
@@ -1658,13 +1658,10 @@ BUILDERS.Legend = function(p)
         local g = T("BACKGROUND", 0, LEG_MEDIA .. "trk_disc", 1, 0.69, 0, 0.35); g:SetSize(34, 34); g:SetPoint("CENTER"); g:SetBlendMode("ADD")
         TrackerIcon(f, T, "trk_dots")
     end, "Gold glow: the quest you're following.")
-    for _, a in ipairs({ { "gate", "Stone gate on a zone's map: your trip comes into the zone there, or leaves it. Hover it to see which." },
-                         { "gate_eyes", "|cffff7350Eyes in the gate:|r the zone it leads to starts above your level." } }) do
-        LegendRow(p, function(f, T)                       -- one frame of the animation, eyes open
-            local t = T("ARTWORK", 0, LEG_MEDIA .. a[1])
-            t:SetTexCoord(0, 1 / 8, 5 / 16, 6 / 16); t:SetSize(36, 36); t:SetPoint("CENTER")
-        end, a[2])
-    end
+    LegendRow(p, function(f, T)                           -- one frame of the animation, eyes open
+        local t = T("ARTWORK", 0, LEG_MEDIA .. "gate_eyes")
+        t:SetTexCoord(0, 1 / 8, 5 / 16, 6 / 16); t:SetSize(36, 36); t:SetPoint("CENTER")
+    end, "Stone gate on a zone's map: your trip comes into the zone there, or leaves it. Hover it to see which.")
 
     AddBand(p, "Unit frames (AetherFrames)")
     LegendRow(p, function(f, T)

@@ -1,8 +1,7 @@
 # Gates on the map where your trip enters and leaves each zone (Ledger
 # 1.29.0, user Dec 24 07:40 "entry/exit didn't show up in the swamp of
 # sorrows", design U1 08:09). Both ends of every crossing on the way, on
-# their own maps; eyes only when the zone it leads to starts above your
-# level; clear of the star; gone with the trip.
+# their own maps; the critter in every one (Dec 25), no levels; clear of the star; gone with the trip.
 import lupa.lua51 as l, sys
 L = l.LuaRuntime(unpack_returned_tuples=True)
 L.execute(r'''
@@ -113,15 +112,15 @@ expect("...clear of the star, and inside the map", [round(v) for v in list(E(P +
 expect("...the same size at any zoom", round(E(P + '.scale'), 3), round(1 / .7, 3))
 expect("...under the stars", E(P + '.level'), 49)
 expect("...clicks go through to the map", E(P + '.clicks'), False)
-expect("...B starts at 20, you're 30: no eyes", E(P + '.eyes.shown'), False)
+expect("...the critter, though B is below your level", E(P + '.eyes.shown'), True)
 expect("...hover", E('HOVER(1)'), "You leave here for Zone B / Zone A  99.0, 20.0")
 L.execute('MAP=102; TICK()')
 expect("map B: two gates", E('UP()'), 2)
 expect("...one on its spot (no star there)", [round(v) for v in list(E(P + '.point').values())[3:]], [12, -84])
 expect("...hover, the way in", E('HOVER(1)'), "You come in here from Zone A / Zone B  1.0, 20.0")
-expect("...hover, the way out: C starts at 36", E('HOVER(2)'), "You leave here for Zone C / Zone B  50.0, 99.0 / Mobs there are above your level (36-43)")
+expect("...hover, the way out: where it goes, no levels", E('HOVER(2)'), "You leave here for Zone C / Zone B  50.0, 99.0")
 Q = 'AetherLedger_Gates.pins[2]'
-expect("...only that one has eyes", (E(P + '.eyes.shown'), E(Q + '.eyes.shown')), (False, True))
+expect("...the critter's in both", (E(P + '.eyes.shown'), E(Q + '.eyes.shown')), (True, True))
 expect("...closed as the map opens", (E(Q + '.eyes.alpha'), E(Q + '.calm.shown')), (0, True))
 L.execute('TICK(1.0)'); expect("...opening a second in", round(E(Q + '.eyes.alpha'), 2), .5)
 L.execute('TICK(1.0)'); expect("...then open, one picture drawn", (E(Q + '.eyes.alpha'), E(Q + '.calm.shown')), (1, False))
@@ -129,10 +128,9 @@ fr = lambda: tuple(round(v, 4) for v in E(Q + '.eyes.tc').values())
 f = int(2.0 / 8.4 * 128); expect("...the right frame of the loop", fr(), (round(f % 8 / 8, 4), round((f % 8 + 1) / 8, 4), round(f // 8 / 16, 4), round((f // 8 + 1) / 16, 4)))
 L.execute('TICK(6.4)'); expect("...round to the first frame, still open", (fr()[0], fr()[2], E(Q + '.eyes.alpha')), (0, 0, 1))
 L.execute('MAP=103; TICK()'); expect("map C: the way in, with eyes", (E('UP()'), E(P + '.eyes.shown'), E('HOVER(1)')),
-       (1, True, "You come in here from Zone B / Zone C  50.0, 1.0 / Mobs here are above your level (36-43)"))
+       (1, True, "You come in here from Zone B / Zone C  50.0, 1.0"))
 expect("...not cut off by the top edge", E(P + '.point[5]'), -12)
-L.execute('UnitLevel=function() return 36 end; TICK()'); expect("you reach 36: the eyes are gone", E(P + '.eyes.shown'), False)
-L.execute('UnitLevel=function() return 30 end; AetherCoords_API.ZoneLevels=nil; TICK(); MAP=102; TICK(); MAP=103; TICK()'); expect("no levels known: a plain gate", E(P + '.eyes.shown'), False)
+L.execute('PLAYER.keep=1; LEVELS={}; MAP=102; TICK(); MAP=103; TICK()'); expect("a city, no levels: the critter's there too", E(P + '.eyes.shown'), True)
 # the switch
 L.execute('AetherLedgerDB = AetherLedgerDB or {}; AetherLedgerDB.gates = false; TICK()'); expect("switched off: none", E('UP()'), 0)
 L.execute('AetherLedgerDB.gates = nil; TICK()'); expect("...and back", E('UP()'), 1)

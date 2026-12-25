@@ -613,6 +613,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- READY, NOT RELEASED (Dec 25 04:58, branch claude/gate-critter, holds
+  claude/night-flash too): Ledger 1.31.2, Hub 1.65.1, Skins 1.29.17. The
+  critter's eyes in EVERY gate (user 04:54 "I love the critter. Let's spread it
+  around. the axes ... are good indicators ... focus the gate on its original
+  purpose... and make it look cool"): no level rule, no level line in the
+  hover, one Legend row. Code only, /reload. (The level rule was my pick; he
+  was asked and never answered. Don't build an unanswered question.)
+- MOCKUP, dark capital gates (mock/city_gates_dark.py on claude/city-gates),
+  after "These are cute. I don't do cute": D1 the city's light and a black
+  beast with burning eyes, D2 + iron spikes and a burning keystone, D3 +
+  buttresses with fires (my pick). Bat, bull, wolf, lion (mane needs work),
+  bear, owl. Sent Dec 25 04:57, no answer yet. New art = full restart.
 - READY, NOT RELEASED (Dec 25, branch claude/night-flash, Skins 1.29.17;
   waiting for the user's go): the one-frame flash round the minimap. CAUGHT on
   his clip 04-27-49, one frame at 53.52 s. It was dawn on the realm clock (his
