@@ -128,10 +128,12 @@ BUILDERS.Start = function(p)
     if #others == 0 then
         AddNote(p, "Welcome to Aether. These are the settings most people change first; everything else is on the pages at the left.")
     else
-        AddBand(p, "Bring your setup over")
-        AddNote(p, "Already set up another character? Copy its settings.")
+        local alone = #others == 1 and C.IsAether(others[1][1])     -- your first character
+        AddBand(p, alone and "Install a setup" or "Bring your setup over")
+        AddNote(p, alone and "Start with a finished setup: bars, frames, chat, map, and bags, all in place."
+            or "Already set up another character? Copy its settings, or install the setup Aether comes with.")
         local function Has(key) for _, o in ipairs(others) do if o[1] == key then return true end end end
-        if not Has(copyFromSel) then copyFromSel = others[1][1] end
+        if not Has(copyFromSel) then copyFromSel = C.Default() or others[1][1] end
         local function LabelOf(key)
             for _, o in ipairs(C.List(false)) do if o[1] == key then return o[2] end end
             return "None"
@@ -142,10 +144,11 @@ BUILDERS.Start = function(p)
             function() return LabelOf(copyFromSel) end,
             "The character or saved setup whose Aether settings you want here.")
         AddButtons(p, {
-            { "Copy Settings...", function()
-                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings and Edit Mode layout (bar sizes and places) are replaced. Waypoints and learned data stay.",
+            { alone and "Install Setup..." or "Copy Settings...", function()
+                Confirm(C.Ask(copyFromSel),
                     function() C.Start(copyFromSel) end)
-            end, "Copies every Aether setting, the key bindings, and the Edit Mode layout (bar sizes and places) from that character or saved setup (asks first; type /reload to finish). Waypoints, learned NPCs, and quests stay as they are." },
+            end, alone and "Puts every Aether setting in place (asks first; type /reload to finish), then gives you the bar layout for Blizzard's Edit Mode."
+                or "Copies every Aether setting, the key bindings, and the Edit Mode layout (bar sizes and places) from that character or saved setup (asks first; type /reload to finish). Waypoints, learned NPCs, and quests stay as they are." },
         })
         AddNote(p, "|cff9aa0aaCopies bars (with their Edit Mode sizes and places), frames, chat, map, and bag settings. Class and profession choices stay with each character.|r")
     end
@@ -1737,7 +1740,7 @@ BUILDERS.Debug = function(p)
         AddButtons(p, { saveBtn })
     else
         local function Has(key) for _, o in ipairs(others) do if o[1] == key then return true end end end
-        if not Has(copyFromSel) then copyFromSel = others[1][1] end
+        if not Has(copyFromSel) then copyFromSel = C.Default() or others[1][1] end
         local function LabelOf(key, list)
             for _, o in ipairs(list) do if o[1] == key then return o[2] end end
             return "None"
@@ -1753,7 +1756,7 @@ BUILDERS.Debug = function(p)
             "The character or saved setup whose Aether settings you want here.")
         local row = {
             { "Copy Settings...", function()
-                Confirm("Copy all Aether settings and key bindings from " .. C.Who(copyFromSel) .. "? You'll type /reload to finish. Your key bindings and Edit Mode layout (bar sizes and places) are replaced. Waypoints and learned data stay.",
+                Confirm(C.Ask(copyFromSel),
                     function() C.Start(copyFromSel) end)
             end, "Copies every Aether setting, the key bindings, and the Edit Mode layout (bar sizes and places) from that character or saved setup (asks first; type /reload to finish). A layout this account doesn't have opens as text to import. Waypoints, learned NPCs and quests, and your tracker pins stay as they are." },
             saveBtn,

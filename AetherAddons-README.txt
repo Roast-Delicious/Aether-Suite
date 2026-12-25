@@ -1,6 +1,6 @@
 AETHER ADDONS FOR WOW FOREVER
 =============================
-Last updated: December 25, 2026 (12:20)
+Last updated: December 25, 2026 (13:35)
 
 Aether is a set of thirteen addons for World of Warcraft: Forever that
 share one look and one settings window. You get a damage meter, cleaner
@@ -19,7 +19,7 @@ every color and mark the addons use.
 
   Addon              Version   What it does
   -----------------  --------  -----------------------------------------
-  AetherHub          1.66.1    The settings window. The other addons
+  AetherHub          1.67.0    The settings window. The other addons
                                need it, so keep it installed.
   AetherMeter        1.13.16   Damage and healing meter
   AetherBars         1.18.1    Clean action bars, a cooldown glow,
@@ -181,8 +181,13 @@ TOP TIPS
    coordinates.
 5. Drop an item into the first free bag slot. Drag it onto the "No
    swaps. Just drops." slot in your bag window.
-6. Bring your setup to an alt. On the Help & Debug tab, pick your main
-   under "Copy from:" and click Copy Settings....
+6. Install the setup Aether comes with. On the Start here tab, leave
+   "Copy from:" on Roast's setup (default), click Install Setup...
+   (Copy Settings... once you have more characters), and type /reload.
+   Then a window gives you the bar layout: press Ctrl+C, open Esc >
+   Edit Mode > Layout > Import, press Ctrl+V, name it, and save it.
+   Your key bindings stay as they are. To bring your own setup to an
+   alt, pick your main in the same list.
 7. Save a setup you like. Click Save This Setup... on the Help & Debug
    tab to keep a named copy.
 

@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 25 12:20, Frames 1.30.1, Hub 1.66.1, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
+## Where things stand (Dec 25 13:35, Frames 1.30.1, Hub 1.67.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,14 +613,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- OPEN, no go (user Dec 25 13:04, gave the zip to a friend: "no options to copy
-  settings from Jay. I thought we agreed that was default"). As built: Copy from
-  lists only the player's own characters; a new install silently gets Roast's
-  settings (Dec 15) and one popup for the Edit Mode layout, which must be
-  imported by hand (easy to miss: then the bars are Blizzard's). Offered: "The
-  Aether setup" on Start Here with both steps, and refreshed defaults (Roast
-  now has liquidBars and petStorm on; leave out portraitPose.pets). Jay's
-  snapshot is from Dec 7, before most of today's settings.
+- RELEASED Dec 25 ~13:35 (user 13:09 "let's fix this, use roast as default (Jay
+  showing as default on my machine), and allow them to install"; a friend saw no
+  Copy from list): Hub 1.67.0, code only. Copy from always has "Roast's setup
+  (default)" (key "aether:" = AetherHub_Defaults), first in the list. Picked by
+  default: the character named Defaults.from if the account has him, else that.
+  Installing = defaultsPending + aetherLayout: after the /reload it switches to
+  the layout named MAIN or opens its text to import; key bindings stay. Start
+  here shows "Install a setup" to a first character. Defaults refreshed from
+  Roast's snapshot (liquid bars, storm clouds, bag spots; his pets' portrait
+  settings left out). Confirm box grows with its text. Test
+  tools/hub_install_setup_test.py. Unverified in game.
 - RELEASED Dec 25 ~12:20 (user 12:16 "sounds good. rock the mic"): Hub 1.66.1.
   Ironforge's and Thunder Bluff's gates, which melted into the yellow city maps
   (user 11:58 "brown on yellow doesn't read very well"; the gates DO show in
@@ -8239,3 +8242,4 @@ changes).
 - Ledger 1.32.0, Hub 1.66.0, Skins 1.29.17 (Dec 25 ~06:00, Claude, user "snoop dawg go"): gates of many small stones, half again as big, something in every one, and each capital with its own mist and eyes; no more white flash round the minimap at dawn, dusk, and in changing weather. 173/173.
 - Ledger 1.33.0 (Dec 25 ~09:15, Claude, user "go ahead with tracker"): the quest you click stays on the tracker in every zone and hands over to the next one in its chain; pinned quests show only in their own zones; holding Shift no longer pins. 174/174.
 - Hub 1.66.1 (Dec 25 ~12:20, Claude, user "rock the mic"): Ironforge's gate has black smoke over glowing coals and Thunder Bluff's is turquoise, so both stand out on yellow maps.
+- Hub 1.67.0 (Dec 25 ~13:35, Claude, user "let's fix this"): Roast's setup can be installed from Copy from by anyone, new players included, and it is the one picked first.

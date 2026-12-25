@@ -1,5 +1,5 @@
 -- AetherHub: the starting settings for a fresh install of Aether, taken
--- from Roast's own setup (2026-12-15). tools/gen_hub_defaults.py; don't edit by hand.
+-- from Roast's own setup (2026-12-25). tools/gen_hub_defaults.py; don't edit by hand.
 -- Used only for an addon that has no saved settings yet; Hub > Help & Debug
 -- > Restore Aether Default Settings... puts them back. Class and profession
 -- choices and anything the addons set up themselves are left out.
@@ -60,9 +60,11 @@ AetherHub_Defaults = {
             ["hitGlow"] = true,
             ["hitNumbers"] = false,
             ["levelGlow"] = true,
+            ["liquidBars"] = true,
             ["locked"] = true,
             ["myBuffs"] = false,
             ["party"] = true,
+            ["petStorm"] = true,
             ["portrait3d"] = true,
             ["portraitTune"] = {
                 ["all"] = {
@@ -139,9 +141,11 @@ AetherHub_Defaults = {
             ["bagLineup"] = true,
             ["bagLineupV1"] = true,
             ["bagPos"] = {},
+            ["bagStack"] = { 1157.26, 379.83 },
             ["collapsed"] = {
                 ["ammo"] = false,
                 ["empty"] = true,
+                ["other"] = false,
             },
             ["columns"] = 10,
             ["deposit"] = true,
@@ -149,7 +153,7 @@ AetherHub_Defaults = {
             ["locks"] = true,
             ["markTips"] = true,
             ["marks"] = true,
-            ["pos"] = { 1245.63, 610.77 },
+            ["pos"] = { 1198.33, 860.9 },
             ["replace"] = true,
             ["scale"] = 1,
         },

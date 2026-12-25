@@ -24,7 +24,7 @@ SKIP = {
                          # NPC types that follow your class and professions (Auto)
                          "filters.mytrainer", "filters.classpet", "filters.stable", "filters.ammo",
                          "filters.weapons", "filters.prof", "filters.supplies"],
-    "AetherFrames": ["petPower", "petPowerBy"],
+    "AetherFrames": ["petPower", "petPowerBy", "portraitPose", "portraitTune.pet"],   # set for his own pets
     "AetherHub": ["interests", "charState"],
     "AetherChat": ["fontSize"],
     "AetherBars": ["noDim191", "sideFix1134", "alignUndo", "alignXPUndo", "cdLearned", "heldBars"],

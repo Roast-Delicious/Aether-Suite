@@ -807,7 +807,11 @@ local function Confirm(question, action)
         confirmBox.yes:SetPoint("BOTTOM", confirmBox, "BOTTOM", 0, 12)
         confirmBox.yes:SetText(OKAY or "OK"); confirmBox.no:Hide()
     end
+    confirmBox.text:SetWidth(292)
     confirmBox:Show()
+    -- as tall as the question (a long one ran into its buttons at 96)
+    local h = confirmBox.text.GetStringHeight and confirmBox.text:GetStringHeight()
+    confirmBox:SetHeight(math.max(96, (type(h) == "number" and h or 0) + 14 + 46))
 end
 
 -- Forever blocks addons from reloading the interface (AetherHub's own
@@ -1160,8 +1164,13 @@ local function SnapOf(key)
     if name then return Saves()[name] end
     return type(key) == "string" and CharsDB().chars[key] or nil
 end
+-- The setup Aether comes with (AetherHub_Defaults.lua), offered in Copy from
+-- to everyone: a new player has no other character to copy (user, Dec 25
+-- 13:09: "use roast as default ... and allow them to install").
+local AETHER = "aether:"
 -- How to name a key in a sentence: "Jay" or the saved setup "Soup, Nov 30".
 local function WhoOf(key)
+    if key == AETHER then return ((AetherHub_Defaults or {}).from or "Aether") .. "'s setup" end
     local name = SavedName(key)
     if name then return 'the saved setup "' .. name .. '"' end
     return tostring(key):match("^([^-]+)") or tostring(key)
@@ -1380,7 +1389,7 @@ local DEFAULTS_SKIP = {
     AetherItemID = { statPicks = true, statWeights = true },
     AetherPathfinder = { trainerClass = true, mine = true, allTypes = true, fishSpots = true },
     AetherPack = { locked = true },
-    AetherFrames = { petPowerBy = true },
+    AetherFrames = { petPowerBy = true, portraitPose = true },
     AetherChat = { fontSize = true }, AetherMeter = { dockSpot = true },
     AetherBars = { noDim191 = true, sideFix1134 = true, alignUndo = true, alignXPUndo = true },
 }
@@ -1419,6 +1428,7 @@ local function FitDefaults(addon, d)
         for _, t in pairs(d.pos) do xy(t, 1, 2) end
     elseif addon == "AetherPack" then
         xy(d.pos, 1, 2)
+        xy(d.bagStack, 1, 2)
         if type(d.bagPos) == "table" then for _, t in pairs(d.bagPos) do xy(t, 1, 2) end end
     elseif addon == "AetherMeter" and type(d.positions) == "table" then
         for _, t in pairs(d.positions) do xy(t, "left", "top") end
@@ -1724,6 +1734,16 @@ end
 
 -- First login after a fresh install: offer the Aether layout once.
 local function EditModePopupSoon()
+    -- Aether's setup was picked in Copy from: its bar layout too (switched to
+    -- when this account has it, else its text opens to import).
+    if hubDB and hubDB.aetherLayout then
+        hubDB.aetherLayout, hubDB.editModePopup = nil, nil
+        local def = Defaults()
+        if C_Timer and def and (def.editMode or def.editModeName) then
+            C_Timer.After(6, function() UseLayoutFrom(def.editModeName, def.editMode, WhoOf(AETHER)) end)
+        end
+        return
+    end
     if not (hubDB and hubDB.editModePopup) then return end
     hubDB.editModePopup = nil
     if C_Timer then C_Timer.After(6, function()
@@ -1771,6 +1791,8 @@ local function SnapshotList(includeMe)
     for name in pairs(Saves()) do saved[#saved + 1] = name end
     table.sort(saved)
     for _, name in ipairs(saved) do list[#list + 1] = { SAVED .. name, "Saved: " .. name } end
+    -- (not in "New characters start with": includeMe)
+    if not includeMe and Defaults() then table.insert(list, 1, { AETHER, WhoOf(AETHER) .. " (default)" }) end
     return list
 end
 
@@ -1792,10 +1814,36 @@ end
 AetherHub_Copy = {
     Take = function() TakeSnapshot() end,
     List = SnapshotList,
+    -- The one picked until you choose: Roast on the account he's on (as he is
+    -- today), else the setup Aether comes with.
+    Default = function()
+        local def, me = Defaults(), KnownKey()
+        if not def then return nil end
+        for key in pairs(CharsDB().chars) do
+            if key ~= me and key:match("^([^-]+)") == def.from then return key end
+        end
+        return AETHER
+    end,
+    IsAether = function(key) return key == AETHER end,
+    -- The question asked before copying.
+    Ask = function(key)
+        if key == AETHER then
+            return "Install " .. WhoOf(key) .. "? It replaces your Aether settings. You'll type /reload to finish; then you get the bar layout for Edit Mode too. Your key bindings, waypoints, and learned data stay."
+        end
+        return "Copy all Aether settings and key bindings from " .. WhoOf(key) .. "? You'll type /reload to finish. Your key bindings and Edit Mode layout (bar sizes and places) are replaced. Waypoints and learned data stay."
+    end,
     Start = function(from)
+        if from == AETHER then
+            if not (Defaults() and hubDB) then return false end
+            CharsDB().pending = nil                 -- the last pick counts
+            hubDB.defaultsPending, hubDB.aetherLayout = true, true
+            AetherHub_AskReload(WhoOf(from):gsub("^%l", string.upper) .. " is ready to install.")
+            return true
+        end
         if not from or not SnapOf(from) then return false end
         TakeSnapshot()
         CharsDB().pending = { from = from, to = KnownKey() }
+        if hubDB and hubDB.aetherLayout then hubDB.defaultsPending, hubDB.aetherLayout = nil, nil end
         AetherHub_AskReload("The settings from " .. WhoOf(from) .. " are ready to copy.")
         return true
     end,
