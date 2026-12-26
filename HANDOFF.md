@@ -629,7 +629,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Blizzard bag window, and never call ContainerFrameSettingsManager, from an
   addon. Likely also the OPEN Dec 2 case (right-click on an item refused after a
   bank visit: BankPanel.bankType marked). tools/pack_bank_taint_test.py models
-  the rule: 1.12.7 fails, 1.12.8 passes. Unverified in game. Other addons hit
+  the rule: 1.12.7 fails, 1.12.8 passes. Installed, md5-verified; unverified
+  in game. Other addons hit
   it on Forever too (Embolsao PR 18 and 23, ForeverGo PR 25).
 - RELEASED Dec 26 ~05:00 (user 04:55 "W2 it is. Go ahead with the release"):
   Frames 1.31.0, Marks 1.7.1, Hub 1.68.0; NEW ART (mood_friendly, _neutral,
