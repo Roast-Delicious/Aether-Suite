@@ -622,7 +622,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   calls AetherFrames_RefreshTargetName when quests change. Off: /af badge off
   or Hub > Unit Frames. The hostile badge is OUR drawing: the user never said
   where his picture came from. tools/frames_mood_test.py; about 1 us more per
-  refresh. Installed, md5-verified; unverified in game. How we got there: Urs'anah ("a uniquely named quest mob", user 20:00)
+  refresh. Installed, md5-verified.
+  Seen in game Dec 26 13:24 (clip): the hostile badge and white names, 7 mobs,
+  no misses; user "pretty happy with it". Neutral, friendly, and purple not
+  seen yet. Same clip, not asked for: the wolf's 3D face leaves the portrait at
+  ~5 s, 82 s, and 90-94 s (attack animation? not looked into).
+  How we got there: Urs'anah ("a uniquely named quest mob", user 20:00)
   was blue. Item objectives counted as one of a kind only from
   AetherMarks_Unique (older quest data; Forever's own mobs aren't on it). Now a
   0/1 item that names its owner ("Head of X", "X's Head", titles left off) does
