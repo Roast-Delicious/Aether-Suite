@@ -674,6 +674,12 @@ local function NameColor(unit)
     return (rare and COLORS.rare) or (named and COLORS.named) or (quest and COLORS.quest) or nil
 end
 
+-- For AetherFrames' target frame: the color, and "rare", "named" or "quest".
+function AetherMarks_NameColor(unit)
+    local c = NameColor(unit)
+    return c, c and (c == COLORS.rare and "rare" or c == COLORS.named and "named" or "quest") or nil
+end
+
 local function IsTarget(unit)
     local ok, same = pcall(UnitIsUnit, unit, "target")
     return ok and Readable(same) and same or false
@@ -905,6 +911,7 @@ end
 
 local function ColorAllNames()
     for unit in pairs(NAME_TEXT) do ColorName(unit) end
+    if AetherFrames_RefreshTargetName then pcall(AetherFrames_RefreshTargetName) end
 end
 
 -- Mouseover tooltip: recolor the name on its first line.

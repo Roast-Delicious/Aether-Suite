@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 25 13:50, Frames 1.30.2, Hub 1.67.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
+## Where things stand (Dec 26 05:00, Frames 1.31.0, Marks 1.7.1, Hub 1.68.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,8 +613,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- READY, NOT RELEASED (Dec 25 20:10, branch claude/named-by-item, Marks 1.7.1;
-  waiting for the user's go): Urs'anah ("a uniquely named quest mob", user 20:00)
+- RELEASED Dec 26 ~05:00 (user 04:55 "W2 it is. Go ahead with the release"):
+  Frames 1.31.0, Marks 1.7.1, Hub 1.68.0; NEW ART (mood_friendly, _neutral,
+  _hostile.tga; tools/gen_mood_badges.py), so a FULL RESTART. The target's name
+  has AetherMarks' colors (AetherMarks_NameColor; purple lightened to
+  .73 .41 1; white if none), and a badge beside it shows friendly, neutral, or
+  hostile (THR.Mood in AetherFrames; players none; tapped stays gray). Marks
+  calls AetherFrames_RefreshTargetName when quests change. Off: /af badge off
+  or Hub > Unit Frames. The hostile badge is OUR drawing: the user never said
+  where his picture came from. tools/frames_mood_test.py; about 1 us more per
+  refresh. Unverified in game. How we got there: Urs'anah ("a uniquely named quest mob", user 20:00)
   was blue. Item objectives counted as one of a kind only from
   AetherMarks_Unique (older quest data; Forever's own mobs aren't on it). Now a
   0/1 item that names its owner ("Head of X", "X's Head", titles left off) does
@@ -640,8 +648,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the neutral approach": mock/friendly_badge.py (G1 handshake, G2 gold rim, G3
   open hand, G4 olive branch). 04:54 "g3", but tilted into a wave, not
   "stop": mock/friendly_wave.py (W1 20 degrees, W2 35, my pick, W3 with motion
-  lines). If red stays, correct the Reference line "The colors
-  show on your target, target-of-target and focus frames".
+  lines). He picked W2.
 - RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
   md5-verified, unverified in game. User 13:35 "mana bar for party members who
   are far away with unit frames dimmed have the manna bar flashing". A liquid
@@ -8281,3 +8288,4 @@ changes).
 - Hub 1.66.1 (Dec 25 ~12:20, Claude, user "rock the mic"): Ironforge's gate has black smoke over glowing coals and Thunder Bluff's is turquoise, so both stand out on yellow maps.
 - Hub 1.67.0 (Dec 25 ~13:35, Claude, user "let's fix this"): Roast's setup can be installed from Copy from by anyone, new players included, and it is the one picked first.
 - Frames 1.30.2 (Dec 25 ~13:50, Claude, user "yes"): the mana and health bars of party members who are too far away no longer flicker. 176/176.
+- Frames 1.31.0, Marks 1.7.1, Hub 1.68.0 (Dec 26 ~05:00, Claude, user "W2 it is. Go ahead with the release"): your target's name says why it matters (purple, blue, orange, white), and a badge beside it how it feels about you.

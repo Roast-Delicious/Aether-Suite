@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 25, 2026 (04:58)
+Last updated: December 26, 2026 (05:00)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -550,8 +550,12 @@ AetherMarks - quest and rare mob highlights                    /qm
     ordinary mobs drop keeps them baby blue.
   - Orange (like legendary items): rare mobs. The first time you meet
     each rare, a sound plays and an alert shows on screen.
-  - The colors show on your target, target-of-target and focus frames,
-    and at the top of the tooltip when you mouse over a mob.
+  - The colors show on your target's name too, and at the top of the
+    tooltip when you mouse over a mob. On the target frame a badge beside
+    the name says how it feels about you: a waving hand (friendly),
+    scales (neutral, it won't attack first), or crossed swords (hostile).
+    Players get no badge. Turn it off in AetherHub > Unit Frames or with
+    /af badge off: the name is then red for hostile, gold for the rest.
   - Rare Radar (on by default): press V once to turn enemy nameplates
     on, and every mob near you is checked the moment it comes in range,
     without targeting it. A rare gets a pulsing orange beacon over its

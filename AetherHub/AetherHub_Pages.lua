@@ -632,6 +632,9 @@ BUILDERS.Frames = function(p)
     g, s = onoff("buffs", "buffs")
     AddCheck(p, "Show your target's buffs and debuffs", g, s, nil, nil, nil,
         "Under its frame: its debuffs (yours included) and buffs, each with its time left.")
+    g, s = onoff("mobBadge", "badge")
+    AddCheck(p, "Badge by your target's name: how it feels about you", g, s, nil, nil, nil,
+        "A waving hand: friendly. Scales: neutral, it won't attack first. Crossed swords: hostile. The name then says why it matters: purple for a one-of-a-kind quest mob, blue for a quest mob, orange for a rare, white for any other. Off: the name is red for hostile, gold for the rest.")
     AddCheck(p, "Your own buffs in your frame",
         function() return db().myBuffs end,
         function(v) Run("AETHERFRAMES", "mybuffs " .. (v and "on" or "off")) end, nil, nil, nil,
@@ -1670,6 +1673,14 @@ BUILDERS.Legend = function(p)
     end
 
     AddBand(p, "Unit frames (AetherFrames)")
+    for _, a in ipairs({ { "friendly", "Waving hand by your target's name: friendly." }, { "neutral", "Scales: neutral. It won't attack first." }, { "hostile", "Crossed swords: hostile." } }) do
+        LegendRow(p, function(f, T) local t = T("ARTWORK", 0, LEG_MEDIA .. "mood_" .. a[1]); t:SetSize(28, 28); t:SetPoint("CENTER") end, a[2])
+    end
+    LegendRow(p, function(f, T)
+        for i, c in ipairs({ { 0.73, 0.41, 1 }, { 0.54, 0.81, 0.94 }, { 1, 0.5, 0 } }) do
+            local t = f.top:CreateTexture(nil, "ARTWORK"); t:SetColorTexture(c[1], c[2], c[3], 1); t:SetSize(8, 8); t:SetPoint("CENTER", (i - 2) * 11, 0)
+        end
+    end, "Its name: |cffba69ffpurple|r is a one-of-a-kind quest mob, |cff8acff0blue|r a quest mob, |cffff8000orange|r a rare, and white any other.")
     LegendRow(p, function(f, T)
         for i, file in ipairs({ "mm_sword_x_gold", "mm_sword_x_silver" }) do
             local t = T("ARTWORK", i, LEG_MEDIA .. file)

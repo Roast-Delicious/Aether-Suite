@@ -64,6 +64,7 @@ local function Print(msg) print(PREFIX .. msg) end
 local defaults = {
     enabled     = true,   -- replace Blizzard's player, pet and target frames
     buffs       = true,   -- the target's buffs and debuffs under its frame
+    mobBadge    = true,   -- your target: a badge for how it feels about you, its name colored by why it matters (Dec 26)
     myBuffs     = false,  -- your own buffs in your frame (Blizzard shows them top right)
     scale       = 1,
     locked      = true,
@@ -1563,6 +1564,58 @@ local function NameColor(unit)
     return GOLD
 end
 
+-- YOUR TARGET'S NAME (user, Dec 26 04:26-04:55): on a mob or NPC the name
+-- says why it matters, in the colors it has over its head (purple: a one-of-a-
+-- kind quest mob, blue: a quest mob, orange: a rare; white: none of these),
+-- and a badge left of it says how it feels about you: a waving hand
+-- (friendly), scales (neutral), crossed swords (hostile). Players keep the
+-- old colors and get no badge. Art: tools/gen_mood_badges.py.
+THR.Mood = { SIZE = 15, GAP = 4, PURPLE = { 0.73, 0.41, 1 }, WHITE = { 0.91, 0.91, 0.93 } }   -- (a lighter purple than over its head: the bar is black)
+function THR.Mood.Of(u)
+    if db.mobBadge == false then return nil end
+    local ok, player = pcall(UnitIsPlayer, u)
+    if not ok or IsSecret(player) or player then return nil end
+    local okE, enemy = pcall(UnitIsEnemy, "player", u)
+    local okR, r = pcall(UnitReaction, u, "player")
+    if okE and not IsSecret(enemy) and enemy then return "hostile" end
+    if not okR or IsSecret(r) or not r then return nil end
+    return r <= 3 and "hostile" or r == 4 and "neutral" or "friendly"
+end
+function THR.Mood.Color(u)
+    local ok, c, kind
+    if AetherMarks_NameColor then ok, c, kind = pcall(AetherMarks_NameColor, u) end
+    if not (ok and c) then return THR.Mood.WHITE end
+    return kind == "named" and THR.Mood.PURPLE or c
+end
+function THR.Mood.Show(f, mood)
+    local M = THR.Mood
+    if not mood and not f.mood then return end
+    local spec = f.spec
+    local wide = spec.capW - spec.padRight - spec.textInset - (spec.badge == "level" and 0 or 30)
+    if not f.mood then
+        f.mood = f:CreateTexture(nil, "OVERLAY")
+        f.mood:SetSize(M.SIZE, M.SIZE)
+    end
+    f.mood:SetShown(mood ~= nil)
+    f.nameFS:SetWidth(mood and wide - M.SIZE - M.GAP or wide)            -- a long name leaves room for it
+    if not mood then f.mood.kind = nil; return end
+    if f.mood.kind ~= mood then f.mood.kind = mood; f.mood:SetTexture(ART .. "mood_" .. mood) end
+    -- beside the name's first letter; where the game hides the name (and its
+    -- width), at the end of the longest one
+    local w = f.nameFS:GetStringWidth()
+    if IsSecret(w) or type(w) ~= "number" then w = wide - M.SIZE - M.GAP end
+    w = math.min(w, wide - M.SIZE - M.GAP) + M.GAP
+    f.mood:ClearAllPoints()
+    if f.mirror then f.mood:SetPoint("RIGHT", f.nameFS, "RIGHT", -w, 0) else f.mood:SetPoint("LEFT", f.nameFS, "LEFT", w, 0) end
+end
+-- AetherMarks asks for this when your quests change what your target is to you.
+function AetherFrames_RefreshTargetName()
+    local f = db and frames.target
+    if not f or not f:IsShown() or not UnitExists("target") or not THR.Mood.Of("target") or THR.TapDenied("target") then return end
+    local c = THR.Mood.Color("target")
+    f.nameFS:SetTextColor(c[1], c[2], c[3])
+end
+
 local function IsParty(u) return type(u) == "string" and u:match("^party%d$") ~= nil end
 
 -- Offline party members: gray name and bars, "Offline", a gray portrait.
@@ -1591,6 +1644,7 @@ local function TapDenied(u)
     return false
 end
 
+THR.TapDenied = TapDenied
 local TAPPED_BAR, TAPPED_NAME = { 0.5, 0.5, 0.5 }, { 0.6, 0.6, 0.6 }
 
 local function UpdateHealth(f)
@@ -1779,7 +1833,9 @@ local function UpdateInfo(f, poll)
     f.nameFS:SetText(UnitName(u) or "")
     local off = Offline(u)
     local tapped = not off and TapDenied(u)
-    local c = (off or tapped) and TAPPED_NAME or NameColor(u)
+    local mood = u == "target" and THR.Mood.Of(u) or nil
+    if u == "target" then THR.Mood.Show(f, mood) end
+    local c = (off or tapped) and TAPPED_NAME or (mood and THR.Mood.Color(u)) or NameColor(u)
     f.nameFS:SetTextColor(c[1], c[2], c[3])
     if f.face.SetVertexColor then
         local v = tapped and 0.5 or 1                       -- dim the flat portrait, as Blizzard does
@@ -4458,6 +4514,10 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         db.liquidBars = (val ~= "off")
         for _, f in pairs(frames) do UpdateAll(f) end
         Print("Liquid bars: " .. OnOff(db.liquidBars) .. (db.liquidBars and "" or " (plain bars)"))
+    elseif cmd == "badge" then
+        db.mobBadge = (val ~= "off")
+        UpdateAll(frames.target)
+        Print("Badge and quest colors by your target's name: " .. OnOff(db.mobBadge) .. (db.mobBadge and "" or " (the name says hostile or not)"))
     elseif cmd == "pvp" then
         db.pvp = (val ~= "off")
         UpdatePvP(frames.player); UpdatePvP(frames.target)
@@ -4714,6 +4774,7 @@ SlashCmdList["AETHERFRAMES"] = function(input)
         Print("commands:")
         print("  /af buffs on|off     buff row (now " .. OnOff(db.buffs) .. ")")
         print("  /af mybuffs on|off   your own buffs in your frame too (now " .. OnOff(db.myBuffs) .. ")")
+        print("  /af badge on|off     how your target feels about you, by its name (now " .. OnOff(db.mobBadge ~= false) .. ")")
         print("  /af liquid on|off    liquid health and power bars (now " .. OnOff(db.liquidBars ~= false) .. ")")
         print("  /af levelglow on|off the clouds behind an enemy target take its level color (now " .. OnOff(db.levelGlow ~= false) .. ")")
         print("  /af classglow on|off players and friendly NPCs get their class color behind the portrait (now " .. OnOff(db.classGlow ~= false) .. ")")
