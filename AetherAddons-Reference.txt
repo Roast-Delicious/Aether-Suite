@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 26, 2026 (05:00)
+Last updated: December 26, 2026 (14:35)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1200,6 +1200,9 @@ AetherPack - your bags, sorted into sections                    /pack
   - Your free bag slots also show as a small number on the backpack
     button, so you can check without opening anything. It takes the
     place of Blizzard's own count there.
+  - /pack open opens it and never closes it: use that in macros. Don't
+    use /run OpenAllBags(): the game then blocks your bank until you
+    reload.
   - B (or any key you've bound to your bags) and the backpack button
     open AetherPack instead of Blizzard's bags (including Blizzard's
     combined backpack window). Press the key again to close it, along

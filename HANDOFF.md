@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 26 05:00, Frames 1.31.0, Marks 1.7.1, Hub 1.68.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.7)
+## Where things stand (Dec 26 14:35, Frames 1.31.0, Marks 1.7.1, Hub 1.68.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
@@ -613,8 +613,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
-- READY, NOT RELEASED (Dec 26 ~14:45, branch claude/bank-taint, Pack 1.12.8,
-  code only; waiting for the user's go): user 14:20, a level 10 hunter's bank
+- RELEASED Dec 26 ~14:35 (user 14:34 "yes"): Pack 1.12.8, code only. User 14:20, a level 10 hunter's bank
   opened empty, every bag slot locked, "ForceTaint_Strong has been blocked from
   an action only available to the Blizzard UI". A new character's first bank
   slot is free but still a purchase, made by Blizzard's bank as it opens
@@ -8313,3 +8312,4 @@ changes).
 - Hub 1.67.0 (Dec 25 ~13:35, Claude, user "let's fix this"): Roast's setup can be installed from Copy from by anyone, new players included, and it is the one picked first.
 - Frames 1.30.2 (Dec 25 ~13:50, Claude, user "yes"): the mana and health bars of party members who are too far away no longer flicker. 176/176.
 - Frames 1.31.0, Marks 1.7.1, Hub 1.68.0 (Dec 26 ~05:00, Claude, user "W2 it is. Go ahead with the release"): your target's name says why it matters (purple, blue, orange, white), and a badge beside it how it feels about you.
+- Pack 1.12.8 (Dec 26 ~14:35, Claude, user "yes"): a new character's bank no longer opens empty; /pack open for macros.
