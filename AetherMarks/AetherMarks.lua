@@ -137,10 +137,23 @@ end
 -- Purple is for one-of-a-kind quest targets: a "slain: 0/1" objective naming
 -- this mob, or a single item that only this named mob drops. A "0/1" item that
 -- ordinary mobs drop keeps them baby blue.
+-- Forever's own mobs aren't on that list, but the item often names its owner:
+-- "Head of Urs'anah", "Nezzliok's Head" from Nezzliok the Dire (user, Dec 25
+-- 20:00). Checked against the quest database: right for 94 of the 95 it
+-- names (Laughing Sister's Hair is the odd one).
+local function StartsWith(s, x) return s:sub(1, #x) == x end
+local function NamesOwner(item, name)
+    if type(item) ~= "string" or type(name) ~= "string" then return false end
+    for _, n in ipairs({ name, name:match("^(.-) the ") or name:match("^(.-), ") or name }) do
+        if #n >= 3 and (StartsWith(item, n .. "'s ") or StartsWith(item, n .. "' ")
+            or (#item > #n + 4 and item:sub(-(#n + 4)) == " of " .. n)) then return true end
+    end
+    return false
+end
 local function IsUnique(objective, name, key)
     if name and objective then
         local target = objective:gsub("%s+[Ss]lain$", "")
-        if target == name then return true end
+        if target == name or NamesOwner(objective, name) then return true end
     end
     local id = key and tonumber(key)
     return id and AetherMarks_Unique and AetherMarks_Unique[id] and true or false
@@ -293,7 +306,7 @@ local function NeedsFromLog(name, key)
                     local r = questIndex.items[item]
                     if r then
                         needed = true
-                        if r == 1 and IsUnique(nil, nil, k) then named = true end   -- only if no one else drops it
+                        if r == 1 and IsUnique(item, name, k) then named = true end   -- only if no one else drops it
                     end
                 end
             end

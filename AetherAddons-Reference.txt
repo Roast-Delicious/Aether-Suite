@@ -545,8 +545,9 @@ AetherMarks - quest and rare mob highlights                    /qm
     before you turn the quest in.
   - Purple (like epic items): named quest mobs, the one-of-a-kind ones
     a quest asks for, like "Hogger slain: 0/1", or a single item that
-    only that named mob drops ("Fang of Ishamuhale: 0/1"). A single
-    item that ordinary mobs drop keeps them baby blue.
+    only that named mob drops ("Fang of Ishamuhale: 0/1"), or that has
+    the mob's name in it ("Head of Urs'anah: 0/1"). A single item that
+    ordinary mobs drop keeps them baby blue.
   - Orange (like legendary items): rare mobs. The first time you meet
     each rare, a sound plays and an alert shows on screen.
   - The colors show on your target, target-of-target and focus frames,

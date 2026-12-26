@@ -613,6 +613,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- READY, NOT RELEASED (Dec 25 20:10, branch claude/named-by-item, Marks 1.7.1;
+  waiting for the user's go): Urs'anah ("a uniquely named quest mob", user 20:00)
+  was blue. Item objectives counted as one of a kind only from
+  AetherMarks_Unique (older quest data; Forever's own mobs aren't on it). Now a
+  0/1 item that names its owner ("Head of X", "X's Head", titles left off) does
+  too: NamesOwner. tools/marks_named_item_test.py. Also offered: quest and rare
+  name colors on Aether's own target frame (Reference says they show on the
+  target; NameColor in AetherFrames only knows hostile, neutral, friendly).
 - RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
   md5-verified, unverified in game. User 13:35 "mana bar for party members who
   are far away with unit frames dimmed have the manna bar flashing". A liquid
