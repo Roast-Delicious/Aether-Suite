@@ -630,7 +630,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   gem's place (ideas; nothing copied): mock/disposition_icons.py (A heraldic, B
   minimal, C eyes) and mock/disposition_badges.py (D gold-rimmed, E bold, color
   first: my pick; at 18-20 px gold rims hide the green and red). The name area
-  is 22 px tall on his screen. If red stays, correct the Reference line "The colors
+  is 22 px tall on his screen. 04:47 he asked for D friendly and neutral with his
+  picture's hostile badge, a brighter red: mock/disposition_mix.py (his picture,
+  and F, our own drawing of it, my pick: it matches D, and nobody has said where
+  his picture comes from, so don't ship it in a public GPL repo without asking).
+  If red stays, correct the Reference line "The colors
   show on your target, target-of-target and focus frames".
 - RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
   md5-verified, unverified in game. User 13:35 "mana bar for party members who
