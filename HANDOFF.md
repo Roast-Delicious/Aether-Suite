@@ -613,6 +613,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- READY, NOT RELEASED (Dec 26 ~14:45, branch claude/bank-taint, Pack 1.12.8,
+  code only; waiting for the user's go): user 14:20, a level 10 hunter's bank
+  opened empty, every bag slot locked, "ForceTaint_Strong has been blocked from
+  an action only available to the Blizzard UI". A new character's first bank
+  slot is free but still a purchase, made by Blizzard's bank as it opens
+  (BankFrameMixin:PurchaseFirstSlot -> C_Bank.PurchaseBankTab, protected), right
+  after it opens your bags. TWO causes: (1) his "Feed Pet" macro ends in
+  /run OpenAllBags(); ForceTaint_Strong is the game's name for /run code, so
+  that's the one the popup names. It stays until a reload. Not fixable from an
+  addon: he changes the macro (/pack open, new). (2) AetherPack hid Blizzard's
+  VISIBLE bag windows, so their OnHide ran as our code and marked
+  ContainerFrameSettingsManager.bagsShown; it would block the same call by
+  itself, under AetherPack's name. Now they're kept under a hidden frame
+  (ParkBags), so no OnShow/OnHide runs. RULE: never Hide() or Show() a visible
+  Blizzard bag window, and never call ContainerFrameSettingsManager, from an
+  addon. Likely also the OPEN Dec 2 case (right-click on an item refused after a
+  bank visit: BankPanel.bankType marked). tools/pack_bank_taint_test.py models
+  the rule: 1.12.7 fails, 1.12.8 passes. Unverified in game. Other addons hit
+  it on Forever too (Embolsao PR 18 and 23, ForeverGo PR 25).
 - RELEASED Dec 26 ~05:00 (user 04:55 "W2 it is. Go ahead with the release"):
   Frames 1.31.0, Marks 1.7.1, Hub 1.68.0; NEW ART (mood_friendly, _neutral,
   _hostile.tga; tools/gen_mood_badges.py), so a FULL RESTART. The target's name

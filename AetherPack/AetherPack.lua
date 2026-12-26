@@ -2568,7 +2568,68 @@ HideBlizzardBags = function()
     if ContainerFrameCombinedBags and ContainerFrameCombinedBags:IsShown() then ContainerFrameCombinedBags:Hide() end
 end
 
+-- WHERE BLIZZARD'S BAG WINDOWS WAIT (Dec 26; the bank opened empty with
+-- "blocked from an action only available to the Blizzard UI"): hiding a visible
+-- one from here ran its closing code (ContainerFrame_OnHide) as addon code, in
+-- the middle of the bank opening. The rest of the bank then counted as ours,
+-- and the game refuses what only its own code may do: a new character's free
+-- first bank slot (C_Bank.PurchaseBankTab), and using items afterwards. Kept
+-- under a hidden frame, they're never visible, so none of that code runs.
+local Park = {}
+local function ParkBags()
+    if not db or (InCombatLockdown and InCombatLockdown()) then return end      -- (tried again after the fight)
+    if not Park.holder then
+        Park.holder = CreateFrame("Frame", "AetherPackBagHolder", UIParent)
+        Park.holder:SetAllPoints(UIParent)
+        Park.holder:Hide()
+        Park.home = {}
+    end
+    -- With one combined backpack, the single windows only show your keyring:
+    -- those stay where they are.
+    local combined = ContainerFrameCombinedBags ~= nil and GetCVarBool ~= nil and GetCVarBool("combinedBags") and true or false
+    local function Move(f, park)
+        if not f or not f.SetParent or not f.GetParent then return end
+        local held = f:GetParent() == Park.holder
+        if park and not held then
+            Park.home[f] = { f:GetParent(), f.GetFrameStrata and f:GetFrameStrata() }
+            f:SetParent(Park.holder)
+        elseif not park and held and Park.home[f] then
+            f:Hide()                             -- (not visible: runs nothing)
+            f:SetParent(Park.home[f][1])
+            if Park.home[f][2] and f.SetFrameStrata then f:SetFrameStrata(Park.home[f][2]) end
+        end
+    end
+    Move(ContainerFrameCombinedBags, db.replace)
+    for i = 1, (NUM_CONTAINER_FRAMES or 13) do
+        local f = _G["ContainerFrame" .. i]
+        if f and not (Park.out == f and f:IsShown()) then Move(f, db.replace and not combined) end
+    end
+end
+-- The keyring uses one of the single windows: let that one out while it's open.
+local function LetOut(id)
+    if not Park.holder or not db.replace or (InCombatLockdown and InCombatLockdown()) then return end
+    for i = 1, (NUM_CONTAINER_FRAMES or 13) do
+        local f = _G["ContainerFrame" .. i]
+        if f and f:IsShown() and f:GetID() == id and f:GetParent() == Park.holder and Park.home[f] then
+            Park.out = f
+            f:SetParent(Park.home[f][1])
+            return
+        end
+    end
+end
+
 local function HookBags()
+    ParkBags()
+    -- What the windows' own OnShow told us before they were kept hidden: a bag
+    -- opened by something that isn't in the list below.
+    if OpenBag then
+        hooksecurefunc("OpenBag", function(id)
+            if not db.replace then return end
+            if id and (id < 0 or id > 4) and id ~= REAGENT_BAG then return end
+            HideBlizzardBags()
+            Act("open")
+        end)
+    end
     for name, action in pairs({ ToggleAllBags = "toggle", ToggleBackpack = "toggle", ToggleBag = "toggle",
                                 OpenAllBags = "open", OpenBackpack = "open",
                                 CloseAllBags = "close", CloseBackpack = "close" }) do
@@ -2577,7 +2638,7 @@ local function HookBags()
                 HideBlizzardBags()
                 if name == "ToggleBag" then
                     -- Your bags only (0-4 and the reagent bag); the bank and keyring stay Blizzard's.
-                    if id and (id < 0 or id > 4) and id ~= REAGENT_BAG then return end
+                    if id and (id < 0 or id > 4) and id ~= REAGENT_BAG then LetOut(id); return end
                     if IsSingleBag(id) then Act(action, "bag", id); return end
                 end
                 Act(action, "call")
@@ -2623,8 +2684,11 @@ local function HookBags()
         f:HookScript("OnShow", function(self)
             if db.replace and IsCarriedBagFrame(self) then
                 self:Hide()
-                Act("toggle")     -- whatever opened it (a key, a bag button): AetherPack opens or closes instead
+                Act("toggle")     -- (only while it isn't parked: a login in a fight) whatever opened it (a key, a bag button): AetherPack opens or closes instead
             end
+        end)
+        f:HookScript("OnHide", function(self)
+            if Park.out == self then Park.out = nil; ParkBags() end
         end)
     end
 end
@@ -2644,7 +2708,7 @@ for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "BAG_UPDATE_DELAYED", "
 end
 -- Picking up or putting down an item starts or stops the deposit slot's pulse
 -- (CURSOR_CHANGED in newer clients, CURSOR_UPDATE in older ones).
-for _, event in ipairs({ "CURSOR_CHANGED", "CURSOR_UPDATE" }) do pcall(events.RegisterEvent, events, event) end
+for _, event in ipairs({ "CURSOR_CHANGED", "CURSOR_UPDATE", "USE_COMBINED_BAGS_CHANGED" }) do pcall(events.RegisterEvent, events, event) end
 
 local refreshSoon = false
 local function LayoutSoon()
@@ -2704,7 +2768,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
         RefreshAll()                     -- the lock guards go away (Dec 7)
     elseif event == "PLAYER_REGEN_DISABLED" then
         PreLayout()                      -- the last moment before the lockdown
+    elseif event == "USE_COMBINED_BAGS_CHANGED" then
+        C_Timer.After(0, ParkBags)
     elseif event == "PLAYER_REGEN_ENABLED" then
+        ParkBags()                       -- (nothing to do unless you logged in or switched in a fight)
         if layoutPending and win:IsShown() then AetherPack_Layout() end
         if bagLayoutPending then
             bagLayoutPending = false
@@ -2736,6 +2803,8 @@ SlashCmdList["AETHERPACK"] = function(msg)
     local cmd, arg = strlower(strtrim(msg or "")):match("^(%S*)%s*(.-)$")
     if cmd == "" then
         Toggle()
+    elseif cmd == "open" then            -- for macros (/run OpenAllBags() makes the game block the bank)
+        Show()
     elseif cmd == "marktips" then
         db.markTips = (arg == "on") or (arg ~= "off" and db.markTips == false)
         print(PREFIX .. "what the marks mean, in item tooltips: " .. (db.markTips and "|cff33dd66on|r" or "|cffff5555off|r"))
@@ -2766,6 +2835,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         LayoutSoon()
     elseif cmd == "replace" then
         db.replace = (arg == "on") or (arg ~= "off" and not db.replace)
+        ParkBags()
         print(PREFIX .. "opens instead of Blizzard's bags: " .. (db.replace and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "columns" and tonumber(arg) then
         db.columns = math.max(6, math.min(16, math.floor(tonumber(arg))))
@@ -2790,6 +2860,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
     elseif cmd == "defaults" then
         -- settings back to how they started; where the windows sit and folded sections are kept
         for _, k in ipairs({ "replace", "backpackCount", "columns", "scale", "deposit", "depositPulse", "locks", "marks", "markTips", "bagLineup", "bagCols" }) do db[k] = DEFAULTS[k] end
+        ParkBags()
         ForEachBagWindow(function(w) if w:IsShown() then LayoutBagWindow(w) end end)
         PlaceBagWindows()
         -- (your locked items stay locked)
@@ -2831,6 +2902,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
     else
         print(PREFIX .. "your bags, sorted into sections.")
         print("  /pack                 open or close (B opens it too)")
+        print("  /pack open            open it, for macros (don't use /run OpenAllBags(): it can block your bank)")
         print("  Click a bag on the bag bar to open just that bag.")
         print("  /pack replace on|off  open instead of Blizzard's bags")
         print("  /pack columns 6-16    icons per row")

@@ -34,7 +34,7 @@ every color and mark the addons use.
                                hover it
   AetherLedger       1.33.0    Plans your quest route, tells you where
                                to train and skin, and maps dungeons
-  AetherPack         1.12.7    Your bags in one window, sorted into
+  AetherPack         1.12.8    Your bags in one window, sorted into
                                sections
   AetherChat         1.1.6     Chat with the Aether look, fitted beside
                                your bars
