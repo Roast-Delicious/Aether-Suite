@@ -636,7 +636,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   his picture comes from, so don't ship it in a public GPL repo without asking).
   04:49 he picked his picture with the brighter red, "another 15%" brighter
   (disposition_mix.py now shows that). Source of the picture: asked, no answer
-  yet. If red stays, correct the Reference line "The colors
+  yet. 04:52: green doesn't read, white hands; "green & black similar to
+  the neutral approach": mock/friendly_badge.py (G1 handshake, G2 gold rim, G3
+  open hand, my pick, G4 olive branch). If red stays, correct the Reference line "The colors
   show on your target, target-of-target and focus frames".
 - RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
   md5-verified, unverified in game. User 13:35 "mana bar for party members who
