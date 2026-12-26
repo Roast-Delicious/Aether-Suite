@@ -621,6 +621,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   too: NamesOwner. tools/marks_named_item_test.py. Also offered: quest and rare
   name colors on Aether's own target frame (Reference says they show on the
   target; NameColor in AetherFrames only knows hostile, neutral, friendly).
+  User Dec 26 02:30 "Red is better", then 03:41 asked for a mockup of current vs
+  proposed: mock/target_name_colors.py (matching colors, or red + a small gem,
+  my pick). No answer yet. If red stays, correct the Reference line "The colors
+  show on your target, target-of-target and focus frames".
 - RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
   md5-verified, unverified in game. User 13:35 "mana bar for party members who
   are far away with unit frames dimmed have the manna bar flashing". A liquid
