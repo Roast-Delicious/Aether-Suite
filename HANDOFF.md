@@ -634,7 +634,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   picture's hostile badge, a brighter red: mock/disposition_mix.py (his picture,
   and F, our own drawing of it, my pick: it matches D, and nobody has said where
   his picture comes from, so don't ship it in a public GPL repo without asking).
-  If red stays, correct the Reference line "The colors
+  04:49 he picked his picture with the brighter red, "another 15%" brighter
+  (disposition_mix.py now shows that). Source of the picture: asked, no answer
+  yet. If red stays, correct the Reference line "The colors
   show on your target, target-of-target and focus frames".
 - RELEASED Dec 25 ~13:50 (user 13:43 "yes"): Frames 1.30.2, code only; installed,
   md5-verified, unverified in game. User 13:35 "mana bar for party members who

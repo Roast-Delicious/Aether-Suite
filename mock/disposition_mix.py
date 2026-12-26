@@ -15,10 +15,11 @@ def swords(c, m, k):                                     # a thin rim, so the re
         solid(c, lambda c: path(c, [(X(16.9), 1.3), (X(16.4), 3.5), (X(7.2), 12.6), (X(5.8), 11.2), (X(14.8), 1.9)]), (.93, .95, .99), 1.0); path(c, [(X(16.9), 1.3), (X(16.4), 3.5), (X(7.2), 12.6), (X(6.5), 11.9)]); ink(c, (.55, .59, .67)); c.fill()
         for w, q in ((2.3, BLK), (1.3, (1, .74, .22))): line(c, [(X(4.6), 10.6), (X(7.7), 13.7)], w, q); line(c, [(X(5.4), 12.9), (X(2.9), 15.4)], w, q)
 D_ = own(badges, 20); cols = [('friendly', 'Friendly', 'Some friendly NPC', WHITE), ('neutral', 'Neutral', 'Some quest mob', QC), ('hostile', 'Hostile', "Urs'anah", PURP)]
-sets = [('Your mix', 'D, D, and your picture', pic(0)), ('Brighter red', 'the same, red turned up', pic(.45)), ('F  Our own', 'drawn for this size', own(swords, 20))]
-CW, RH, LX = 450, 132, 270; im = Image.new('RGB', (LX + 3 * CW + 6, 96 + 3 * RH + 6), (22, 25, 31)); d = ImageDraw.Draw(im); d.text((22, 14), 'Actual size on your target frame, zoomed in beside it', font=F(24, 'Medium'), fill=GOLD)
+def lift(i, k): a = np.array(i).astype(np.float32); a[..., :3] *= k; return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+sets = [('Brighter red', 'the last one', pic(.45)), ('15% brighter', 'the whole badge (04:49)', lambda m, n: lift(pic(.45)(m, n), 1.15))]
+CW, RH, LX = 450, 132, 270; im = Image.new('RGB', (LX + 3 * CW + 6, 96 + 2 * RH + 6), (22, 25, 31)); d = ImageDraw.Draw(im); d.text((22, 14), 'Actual size on your target frame, zoomed in beside it', font=F(24, 'Medium'), fill=GOLD)
 for i, (m, t, _, _) in enumerate(cols): d.text((LX + i * CW, 56), t, font=F(24, 'Medium'), fill=tuple(int(v * 255) for v in COL[m][1]))
 for r, (n, s, fn) in enumerate(sets):
     y = 92 + r * RH; d.text((22, y + 32), n, font=F(24, 'Medium'), fill=(255, 255, 255)); d.text((22, y + 64), s, font=F(18), fill=(200, 204, 212))
     for i, (m, _, name, col) in enumerate(cols): g = fn if m == 'hostile' else D_; x = LX + i * CW; im.paste(cell2(g(m, 20), name, col).crop((52, 10, 376, 128)), (x, y)); z = g(m, 96); im.paste(z, (x + 334, y + 10), z)
-im.save(sys.argv[2] + '/disposition_mix.png')
+im.save(sys.argv[2] + '/disposition_mix_bright.png')
