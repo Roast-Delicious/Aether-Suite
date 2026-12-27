@@ -334,10 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 27 10:05, Frames 1.31.0, Marks 1.7.2, Hub 1.69.1, Pathfinder 1.24.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
+## Where things stand (Dec 27 10:20, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.1, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
-- READY, NOT RELEASED (Dec 27 ~10:20, branch claude/smaller-map-arrow,
-  Pathfinder 1.24.1, Hub 1.69.2, code only; waiting for his size and go): the
+- RELEASED Dec 27 ~10:20 (user 10:18 "B it is"): Pathfinder 1.24.1, Hub
+  1.69.2, code only (/reload is enough): the
   world map arrow goes from 24 units to 18, the minimap's size and art, so
   pf_arrow_map.tga is retired (delete it from his AddOns folder too). The
   game's silver arrow is made see-through with the pin's SetUnitColor("player",
@@ -8458,3 +8458,4 @@ changes).
 - Pathfinder 1.22.0 (Dec 27 ~03:20, Claude, user "Go ahead"): main NPC pins stay on their spots, lead lines only when an icon is off its spot, General Goods is a main type.
 - Pathfinder 1.23.0, Hub 1.69.0 (Dec 27 ~07:35, Claude, user "let 'er rip"): lightning player arrow over the minimap icons; stacks clear a "!" with their rings and count.
 - Pathfinder 1.24.0, Hub 1.69.1 (Dec 27 ~10:05, Claude, user "yes, please"): the lightning arrow on the world map.
+- Pathfinder 1.24.1, Hub 1.69.2 (Dec 27 ~10:20, Claude, user "B it is"): smaller world map arrow; the game's silver one made see-through there.
