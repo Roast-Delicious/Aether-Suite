@@ -367,6 +367,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Minimap:SetIconScale resizes it with every other blip. mock/player_arrow.py:
   A silver (my pick), B Aether blue, C Aether gold. NEW ART, a full restart.
   GetPlayerFacing can be nil (docs): then hide ours, the game's shows. No go.
+  05:07 user: "can it be animated?" Yes. mock/player_arrow_anim.py (a GIF,
+  silver): 1 pulse (blue glow breathes), 2 glint (light runs to the tip, then
+  rests; my pick, covers no extra pin), 3 mist (strands behind while moving).
+  Waiting for his color, his animation, and a go. Time it before release.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
   overlapped the "!" in the same shot; count them in the pile's size.
   Measured there: "?" is about 7 wide, so SPOT.MARK_W 4 is right.
