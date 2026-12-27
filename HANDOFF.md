@@ -378,6 +378,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   both edges (my pick), B a shield whose point leads (his idea; its direction
   is harder to read at 20 px), C red and blue halves with a glint, no flames.
   Fire ends at Aether gold, never yellow. No go yet.
+  05:33-05:34 user sent two steel pointers with the same flames, the second
+  riveted, with a lion and a glowing red and blue core. mock/
+  player_arrow_steel.py (needs his picture as the 4th argument; it isn't in
+  the repo, source asked): his picture at real size (the lion turns to noise),
+  1 pointer, 2 arrowhead (my pick: direction reads best). ASKED: minimap
+  arrow or mouse pointer? Mouse: SetCursor takes a texture path, but only
+  works over UI windows, not the 3D world (wiki, BetterSetCursor's notes); an
+  addon could draw flames that follow GetCursorPosition. Untested on Forever.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
   overlapped the "!" in the same shot; count them in the pile's size.
   Measured there: "?" is about 7 wide, so SPOT.MARK_W 4 is right.
