@@ -417,6 +417,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   rest stays unlit until the bolt returns. No go yet.
   07:13 user: "thinner outline, slightly faster": lines about 40% thinner, a
   lap every 1.6 seconds (was 2). No go yet.
+  07:15 user: "slight thinner?": another 20% off, glow raised to match. No go
+  yet. In game, check that the thin lines don't shimmer while turning.
   Same message: Omusa Thunderhorn (Camp Taurajo, 44.5, 59.1) is a real Horde
   flight master in Forever (checked online); our data is right.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
