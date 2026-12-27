@@ -410,6 +410,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   its head, green, then blue behind; forks near the head only; the blue edge
   stays at 62% so the shape holds. This replaces the green-blue swing and the
   strikes from the tip. No go yet.
+  07:02 user: "outline should be dark. it should be light up by the traveling
+  bolt. the tail of the bolt should serve as most of the outline, but at
+  least some of it should slip into darkness". Same mock: the edge is dark
+  steel, the tail fades to nothing over 78% of the way around (DARK), and the
+  rest stays unlit until the bolt returns. No go yet.
   Same message: Omusa Thunderhorn (Camp Taurajo, 44.5, 59.1) is a real Horde
   flight master in Forever (checked online); our data is right.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and

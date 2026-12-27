@@ -1,7 +1,8 @@
 # The player arrow: solid black, its outline one bolt of lightning that
 # circles the edge, light green at its head and cooling to blue behind it
 # (06:29: "the light should cycle around the outline ... with the traveling
-# tip of the lightning green as the lighter color"). Replaces the fire
+# tip of the lightning green as the lighter color"). The edge itself is dark;
+# the bolt's tail lights most of it and the last part slips into darkness (07:02). Replaces the fire
 # looks (06:14: "clashing and it doesn't look high def"). All our own drawing.
 # python3 player_arrow_lightning.py <a Ratchet shot> <out dir>
 import sys, os, math, subprocess, numpy as np, cv2
@@ -31,8 +32,10 @@ def lap(n):                                                                     
     return pts, pos, forks
 LAPN = [lap(n) for n in range(LAPS)]
 def tint(age):                                                                   # behind the head: light green, green, then blue
-    return HEAD + (MIDC - HEAD) * min(1, age / .05) if age < .05 else MIDC + (TAIL - MIDC) * min(1, (age - .05) / .28)
-def bright(age): return .62 + .38 * math.exp(-(age / .35) ** 1.6)                 # never fully dark, so the shape stays whole
+    return HEAD + (MIDC - HEAD) * min(1, age / .05) if age < .05 else MIDC + (TAIL - MIDC) * min(1, (age - .05) / .34)
+DARK = .78                                                                       # the tail lights this much of the edge; the rest is dark
+def bright(age):                                                                 # bright at the head, sinking away to nothing at the tail's end
+    k = max(0, 1 - age / DARK); k = k * k * (3 - 2 * k); return (.80 * k ** .75 + .20 * math.exp(-age / .08)) if k else 0
 def arrow(size, length, bearing, f, w=1.0):
     """RGBA float (premultiplied), size x size, the arrow 'length' px long, drawn at 3x."""
     A = 3 if size < 500 else 2; Z = size * A; L = length * A; b = math.radians(bearing); fw = np.array([math.sin(b), -math.cos(b)]); sd = np.array([math.cos(b), math.sin(b)])
@@ -44,6 +47,7 @@ def arrow(size, length, bearing, f, w=1.0):
     put(mask(lambda m: cv2.polylines(m, [sub(OUT)], True, 255, int(L * .13), cv2.LINE_AA, 4), L * .02) * .75, (2, 4, 8))
     put(mask(lambda m: cv2.fillPoly(m, [sub(OUT)], 255, cv2.LINE_AA, 4)), (5, 6, 10))
     put(mask(lambda m: cv2.fillPoly(m, [sub(np.array([(.44, 0), (-.36, .27), (-.21, 0)]))], 255, cv2.LINE_AA, 4)), (20, 24, 33))   # one quiet facet
+    put(mask(lambda m: cv2.polylines(m, [sub(OUT)], True, 255, max(1, round(L * .014 * w)), cv2.LINE_AA, 4)), (30, 35, 48))     # the unlit edge: dark steel
     hd, n = (f % LAP) / LAP, f // LAP % LAPS; E, H, G2 = (np.zeros((Z, Z, 3), np.uint8) for _ in range(3)); jit = np.random.default_rng(f)
     def seg(im_, q, col, th): cv2.polylines(im_, [q], False, tuple(float(v) for v in col), max(1, round(th * L * w)), cv2.LINE_AA, 4)
     segs = []
@@ -51,12 +55,12 @@ def arrow(size, length, bearing, f, w=1.0):
         pts, pos, forks = LAPN[which]; q = sub(pts)
         for i in range(0, len(pts) - 1, 4):
             age = hd - pos[i] + off
-            if 0 <= age < 1: segs.append((age, q[i:min(i + 5, max(i + 2, int(np.searchsorted(pos, hd)) + 1)) if off == 0 else i + 5]))
+            if 0 <= age < DARK: segs.append((age, q[i:min(i + 5, max(i + 2, int(np.searchsorted(pos, hd)) + 1)) if off == 0 else i + 5]))
         for z, at in forks:
             age = hd - at + off
             if 0 <= age < .20: v = (1 - age / .20) ** .8 * jit.uniform(.55, 1); G = sub(z); seg(G2, G, tint(age) * v * .8, .010); (seg(H, G, np.ones(3) * 255 * v * .5, .005) if age < .06 else None)
     for age, q in sorted(segs, key=lambda z: -z[0]):
-        fl = 1 if age < .1 else jit.uniform(.86, 1); seg(E, q, tint(age) * bright(age) * fl, .016 + .012 * math.exp(-age / .12)); hot = math.exp(-(age / .16) ** 2) + .42 * math.exp(-age / .7); seg(H, q, np.ones(3) * 255 * min(1, hot), .009)
+        fl = 1 if age < .1 else jit.uniform(.86, 1); seg(E, q, tint(age) * bright(age) * fl, .016 + .012 * math.exp(-age / .12)); hot = math.exp(-(age / .16) ** 2) + .5 * bright(age) ** 1.5; seg(H, q, np.ones(3) * 255 * min(1, hot), .009 * (.5 + .5 * bright(age)))
     E = np.maximum(E, G2).astype(np.float32); H = H.astype(np.float32); k = int(np.argmin(np.abs(LAPN[n][1] - hd))); hp = to(LAPN[n][0][k:k + 1])[0]
     yy, xx = np.mgrid[0:Z, 0:Z].astype(np.float32); dd = np.hypot(xx - hp[0], yy - hp[1]) / L                         # the head: a bright spark
     E = np.maximum(E, np.exp(-(dd / .040) ** 2)[..., None] * HEAD.astype(np.float32)); H = np.maximum(H, np.exp(-(dd / .021) ** 2)[..., None] * 255)
