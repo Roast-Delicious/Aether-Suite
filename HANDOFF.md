@@ -392,6 +392,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Drawn 24 units long, not 15-20. His picture's source still not answered; if
   it isn't his, redraw the frame ourselves. In game: layers (frame, core,
   a spinning hole texture, a flame flipbook on top), not one big animation.
+  06:14 user, on the fire and black hole looks: "it's clashing and it doesn't
+  look high def. How about a black arrow with the outline made up of
+  lightning which oscillates between green and blue". mock/
+  player_arrow_lightning.py: that, all our own art, 17 units long, a full
+  green-blue swing every 2 seconds. Replaces the fire ideas. In game: a black
+  body, a white-hot bolt flipbook, and a glow tinted by SetVertexColor. Shown,
+  no go yet; the stack-ring fix goes in the same build.
+  Same message: Omusa Thunderhorn (Camp Taurajo, 44.5, 59.1) is a real Horde
+  flight master in Forever (checked online); our data is right.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
   overlapped the "!" in the same shot; count them in the pile's size.
   Measured there: "?" is about 7 wide, so SPOT.MARK_W 4 is right.
