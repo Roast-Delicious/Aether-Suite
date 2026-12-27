@@ -5,8 +5,6 @@
 #   pf_arrow.tga   an 8 x 8 flipbook of 64 px cells: 2 laps of 32 frames, the
 #                  arrow pointing up. The arrow is SPAN of a cell long, so a
 #                  square turned any way stays off the neighboring cells.
-#   pf_arrow_map.tga  the same at 128 px a cell with finer lines, for the world
-#                  map, where the game's arrow (and so ours) is 1.5x bigger.
 # The shape is a little wider than the mock's: Forever has no way to hide or
 # change its own arrow, so ours has to cover it (measured in his 03:06 clip:
 # lit corners 5.7 units out, 4 behind the center).
@@ -81,5 +79,4 @@ def cell(f, size=CELL, weight=W):
 def sheet(size=CELL, weight=W): return np.vstack([np.hstack([cell(r * GRID + k, size, weight) for k in range(GRID)]) for r in range(GRID)])
 if __name__ == '__main__':
     from gen_skins_art import write_rgba
-    for name, size, weight in (('pf_arrow', CELL, W), ('pf_arrow_map', 128, 1.6)):
-        M = os.path.join(HERE, '..', 'AetherHub', 'Media', name + '.tga'); write_rgba(M, Image.fromarray((sheet(size, weight) * 255 + .5).astype(np.uint8), 'RGBA')); print(name, os.path.getsize(M))
+    M = os.path.join(HERE, '..', 'AetherHub', 'Media', 'pf_arrow.tga'); write_rgba(M, Image.fromarray((sheet() * 255 + .5).astype(np.uint8), 'RGBA')); print('pf_arrow.tga', os.path.getsize(M))

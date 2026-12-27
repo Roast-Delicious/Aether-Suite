@@ -18,7 +18,9 @@ T.CreateTexture = function(s) s.art = setmetatable({}, T); return s.art end; T.S
 T.SetTexCoord = function(s, ...) SETS = SETS + 1; s.tc = { ... } end
 GetCVar = function() return ROT end; GetPlayerFacing = function() return FACE end
 AetherPathfinderDB = { arrow = true, arrowLap = 1.3 }
-THEIRS = setmetatable({ pinTemplate = "GroupMembersPinTemplate", up = true }, T); THEIRS.IsShown = function(s) return s.up end; THEIRS.GetFrameLevel = function() return 2300 end
+THEIRS = setmetatable({ pinTemplate = "GroupMembersPinTemplate", up = true }, T); THEIRS.IsShown = function(s) return s.up end; THEIRS.GetFrameLevel = function() return 2300 end; ALPHA = 1
+THEIRS.HookScript = function(s, k, f) HOOK = f end; THEIRS.SetUnitColor = function(s, u, r, g, b, a) if u == "player" then ALPHA = a end end
+GAME = function() ALPHA = 1; if HOOK then HOOK(THEIRS) end end   -- the game's update shows its arrow; our hook runs after it
 CANVAS = setmetatable({}, T); CANVAS.GetChildren = function() return setmetatable({}, T), THEIRS end; CANVAS.GetWidth = function() return 1000 end; CANVAS.GetHeight = function() return 660 end
 ZOOM, MAP, PX, PY, ASKED = 0.7, 52, 100, 200, 0
 WorldMapFrame = { ScrollContainer = { Child = CANVAS, GetCanvasScale = function() return ZOOM end }, GetMapID = function() return MAP end }
@@ -60,9 +62,10 @@ expect("the world map loads later: waits for it, then attaches", (L.eval('EARLY'
 # ---- world map (user 09:05: "world map got no love?")
 w = lambda e=0.0: L.eval('function(e) WORLD.tick(WORLD, e) end')(e); up = lambda: L.eval('WORLD.art.shown')
 w()
-expect("world map: shown, just above the game's own pin, its own finer art", (up(), L.eval('WORLD.level'), os.path.exists('/home/claude/brand/' + L.eval('WORLD.art.path').replace('Interface\\AddOns\\', '').replace('\\', '/'))), (True, 2301, True))
+expect("world map: shown, just above the game's own pin, the minimap's art", (up(), L.eval('WORLD.level'), os.path.exists('/home/claude/brand/' + L.eval('WORLD.art.path').replace('Interface\\AddOns\\', '').replace('\\', '/'))), (True, 2301, True))
 def on_map(): return (round(L.eval('WORLD.at[4]') * L.eval('WORLD.scale'), 3), round(L.eval('WORLD.at[5]') * L.eval('WORLD.scale'), 3))
 expect("...on your spot", on_map(), (427.0, -355.74))
+L.execute('GAME()'); expect("...the game's silver arrow is see-through", L.eval('ALPHA'), 0)
 L.execute('ZOOM = 1.9'); w(); expect("...and still there, the same size, zoomed in", (on_map(), round(L.eval('WORLD.scale') * 1.9, 6)), ((427.0, -355.74), 1.0))
 expect("...turned like the minimap's", [round(v % .125, 6) for v in L.eval('WORLD.art.tc').values()], [round(v % .125, 6) for v in L.eval('MINI.art.tc').values()])
 n = L.eval('ASKED'); p = L.eval('PLACED')
@@ -71,10 +74,10 @@ expect("standing still: position not asked again, not placed again", (L.eval('AS
 L.execute('PX = 101'); w(); expect("moving: asked again", L.eval('ASKED'), n + 1)
 L.execute('THEIRS.up = false'); w(); expect("a map where the game hides its arrow: ours hides too", up(), False)
 L.execute('THEIRS.up = true; MAP = 1; NOPOS = true'); w(); expect("a map you're not on: hidden", up(), False)
-L.execute('MAP = 52; NOPOS = false; PX = nil'); w(); expect("dungeons: hidden", up(), False)
+L.execute('MAP = 52; NOPOS = false; PX = nil'); w(); L.execute('GAME()'); expect("dungeons: hidden, the game's shows", (up(), L.eval('ALPHA')), (False, 1))
 L.execute('PX = 5'); w(); expect("back outside: shown", up(), True)
-L.execute('AetherPathfinderDB.arrow = false'); w(); expect("the same switch turns it off", up(), False)
-expect("nothing was written to the game's pin", L.eval('(function() local n = 0; for k in pairs(THEIRS) do n = n + 1 end; return n end)()'), 4)
+L.execute('AetherPathfinderDB.arrow = false'); w(); L.execute('GAME()'); expect("the same switch turns it off, and the game's arrow is back", (up(), L.eval('ALPHA')), (False, 1))
+expect("nothing was written to the game's pin", L.eval('(function() local n = 0; for k in pairs(THEIRS) do n = n + 1 end; return n end)()'), 6)
 L.execute('AetherPathfinderDB.arrow = true; FACE = 0; collectgarbage(); collectgarbage("stop"); M0 = collectgarbage("count"); for i = 1, 20000 do FACE = i / 1000; TICK(nil, 0.016) end; M1 = collectgarbage("count")')
 print("     memory for 20,000 updates (the test's own texture stub included): %.0f KB" % (L.eval('M1 - M0')))
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

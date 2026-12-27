@@ -336,6 +336,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 27 10:05, Frames 1.31.0, Marks 1.7.2, Hub 1.69.1, Pathfinder 1.24.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- READY, NOT RELEASED (Dec 27 ~10:20, branch claude/smaller-map-arrow,
+  Pathfinder 1.24.1, Hub 1.69.2, code only; waiting for his size and go): the
+  world map arrow goes from 24 units to 18, the minimap's size and art, so
+  pf_arrow_map.tga is retired (delete it from his AddOns folder too). The
+  game's silver arrow is made see-through with the pin's SetUnitColor("player",
+  1, 1, 1, 0) in a HookScript after its OnUpdate: a call to the game, no
+  writes to the map's Lua data; the game undoes it when ours is off. Untested
+  on Forever. Sizes shown (mock/world_map_arrow.py): A 20, B 18 (my pick,
+  built), C 16. The minimap's can't shrink: nothing there hides the silver.
 - RELEASED Dec 27 ~10:05 (user 10:01 "yes, please"): Pathfinder 1.24.0, Hub
   1.69.1. NEW ART, a full restart. User 09:05 "world map got no love?". The lightning arrow on the
   world map, 24 units long, just above the game's GroupMembersPinTemplate pin
@@ -343,8 +352,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   SetPinTexture could swap the picture, but writing to it risks map taint, so
   nothing is written to it. Same switch and lap speed as the minimap's. It
   attaches when Blizzard_WorldMap loads. mock/world_map_arrow.py.
-  Installed, md5-verified; unverified in game. To check: silver peeking out,
-  the arrow's spot while zooming and running, group members' dots.
+  Installed, md5-verified. SEEN IN GAME (10:07 clip, Zephras Isle, windowed
+  and full-size map): works, bits of silver at the edges near pins. User
+  10:08: "I think it looks great, though we may want to make the cursor a bit
+  smaller, thoughts?".
 - RELEASED Dec 27 ~07:35 (user 07:18 "yes, please. let 'er rip"): Pathfinder
   1.23.0, Hub 1.69.0. NEW ART: a full restart, not /reload.
   AetherPathfinder_Arrow.lua: our player arrow at Minimap +8, over the icons

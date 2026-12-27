@@ -10,10 +10,12 @@
 -- Where the game won't say which way you face (dungeons), it hides and the
 -- game's own arrow shows.
 --
--- World map (Dec 27 09:05: "world map got no love?"): the game's arrow there
--- is 1.5x bigger, so ours is too (pf_arrow_map.tga, finer). The map does have
--- a way to swap its arrow's picture, but that writes into the map's own data,
--- which later blocks the map in combat, so this one is laid over it as well.
+-- World map (Dec 27 09:05: "world map got no love?"; 10:08: "a bit smaller"):
+-- the same arrow at the same size. The game's own arrow there is bigger, but
+-- it can be made see-through: after each of its updates we set only your
+-- icon's opacity to 0. That's a call to the game, not a change to the map's
+-- own data (which would later block the map in combat), and the game undoes it
+-- by itself the moment we stop.
 
 local SPAN, SEEN = 1 / 2.1, 1 / 1.42 -- the arrow's share of a frame; the frame's share on screen
 local FRAMES, LAP_FRAMES, GRID = 64, 32, 8
@@ -111,7 +113,15 @@ local function WorldUpdate(self, elapsed)
     lookIn = lookIn - elapsed
     if lookIn <= 0 then
         lookIn = 0.5
-        theirs = theirs or FindTheirs()
+        if not theirs then
+            theirs = FindTheirs()
+            -- runs right after the game's own update, which turns it back on
+            if theirs then
+                theirs:HookScript("OnUpdate", function(pin)
+                    if world.on then pin:SetUnitColor("player", 1, 1, 1, 0) end
+                end)
+            end
+        end
         if theirs then self:SetFrameLevel(theirs:GetFrameLevel() + 1) end
     end
     local mapID = WorldMapFrame:GetMapID()
@@ -137,7 +147,7 @@ wait:SetScript("OnEvent", function(self)
     canvas = scroll and scroll.Child
     if not canvas then return end
     self:UnregisterAllEvents()
-    world = Make(canvas, 24, "pf_arrow_map.tga")
+    world = Make(canvas, 18, "pf_arrow.tga")
     world.isAetherPin = true        -- our icons skip it when they look for room and levels
     world:SetScript("OnUpdate", WorldUpdate)
 end)
