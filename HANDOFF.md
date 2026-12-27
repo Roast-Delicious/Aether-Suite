@@ -345,6 +345,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   writes to the map's Lua data; the game undoes it when ours is off. Untested
   on Forever. Sizes shown (mock/world_map_arrow.py): A 20, B 18 (my pick,
   built), C 16. The minimap's can't shrink: nothing there hides the silver.
+  Installed, md5-verified, pf_arrow_map.tga deleted from his PC; unverified in
+  game: does the silver arrow really vanish on the world map?
 - RELEASED Dec 27 ~10:05 (user 10:01 "yes, please"): Pathfinder 1.24.0, Hub
   1.69.1. NEW ART, a full restart. User 09:05 "world map got no love?". The lightning arrow on the
   world map, 24 units long, just above the game's GroupMembersPinTemplate pin
