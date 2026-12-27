@@ -346,7 +346,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the zeppelin, about 52 min, mobs 20-40; Risk it: Tanaris, about 38 min, mobs
   24-50 (it was shown as the only way). It touched every boat, zeppelin, and
   skyship trip. Test: travel_docks_test (real zone sizes; reproduces his
-  window exactly on the old code).
+  window exactly on the old code). Installed on his PC ~14:05.
+  Not yet seen in game.
 - RELEASED Dec 27 ~10:30 (user 10:27 "yes, please"): Pathfinder 1.24.2, code
   only (/reload is enough): no silver flash
   when the world map zooms, resizes, or opens. The game rebuilds its units
