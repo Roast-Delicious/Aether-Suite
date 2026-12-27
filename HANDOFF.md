@@ -342,6 +342,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   then, and our SetUnitColor only takes on the next frame, so the pin's whole
   layer (SetAlpha 0, group dots included) hides for two frames. Untested: that
   the pin's alpha hides its units on Forever.
+  Installed, md5-verified; unverified in game.
 - RELEASED Dec 27 ~10:20 (user 10:18 "B it is"): Pathfinder 1.24.1, Hub
   1.69.2, code only (/reload is enough): the
   world map arrow goes from 24 units to 18, the minimap's size and art, so
