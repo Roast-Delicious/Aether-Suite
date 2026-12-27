@@ -32,7 +32,7 @@ every color and mark the addons use.
                                you to rares
   AetherItemID       1.3.3     Shows what an item is for when you
                                hover it
-  AetherLedger       1.33.0    Plans your quest route, tells you where
+  AetherLedger       1.33.1    Plans your quest route, tells you where
                                to train and skin, and maps dungeons
   AetherPack         1.12.8    Your bags in one window, sorted into
                                sections

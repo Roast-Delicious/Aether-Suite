@@ -851,7 +851,9 @@ local function Plan(dest, start)
     local best
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == here.inst and r.toW.inst == target.inst then
-            local t1, k1 = LegTime(here, r.fromW, flights, nil, hereMap)
+            -- (the dock's own map too: without it the run there was a straight line
+            -- with no danger in it; user, Dec 27 13:35, sent through Tanaris at 14)
+            local t1, k1 = LegTime(here, r.fromW, flights, r.from[1], hereMap)
             local t2, k2 = LegTime(r.toW, target, flights, dest.map, r.to[1])
             local cost, risk = t1 + RideTime(r.t) + t2, k1 + k2
             -- on the same continent a ride must clearly win (FLY_RATIO), like a flight
@@ -1516,7 +1518,7 @@ function AetherLedger_Travel.Trip(from, to, toName, flights)
     if sameLand then best, bestWords, bestRisk = LandTime(a, b, flights, to.map, toName, aMap) end
     for _, r in ipairs(Rides()) do
         if r.fromW.inst == a.inst and r.toW.inst == b.inst then
-            local t1, w1, k1 = LandTime(a, r.fromW, flights, nil, nil, aMap)
+            local t1, w1, k1 = LandTime(a, r.fromW, flights, r.from[1], nil, aMap)
             local t2, w2, k2 = LandTime(r.toW, b, flights, to.map, toName, r.to[1])
             local t = t1 + RideTime(r.t) + t2
             if Beats(t, k1 + k2, best, bestRisk, sameLand and FLY_RATIO or 1) then      -- (as in Plan)

@@ -336,6 +336,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 27 10:30, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.2, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- READY, NOT RELEASED (Dec 27 ~13:45, branch claude/dock-runs, Ledger 1.33.1,
+  code only; waiting for the user's go): user 13:35 (Toast, 14, the Barrens
+  46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and
+  Tanaris to the Steamwheedle boat): "wouldn't it be faster to take the
+  zeppelin to UC?". Plan and Trip priced the run to a dock without its map
+  (toMap nil), so it was a straight line with no danger: 2 red zones counted,
+  really 4 (the zeppelin way has 3). Now r.from[1] is passed. Play it safe:
+  the zeppelin, about 52 min, mobs 20-40; Risk it: Tanaris, about 38 min, mobs
+  24-50 (it was shown as the only way). It touched every boat, zeppelin, and
+  skyship trip. Test: travel_docks_test (real zone sizes; reproduces his
+  window exactly on the old code).
 - RELEASED Dec 27 ~10:30 (user 10:27 "yes, please"): Pathfinder 1.24.2, code
   only (/reload is enough): no silver flash
   when the world map zooms, resizes, or opens. The game rebuilds its units
