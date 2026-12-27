@@ -350,6 +350,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (B of mock/pin_stay_put.py; the rest still 35%). World map too. The "?"
   width (8) and the map's round markers (10) are estimates, not measured.
   Speed: town 0.03 -> 0.06 ms, city 0.93 -> 0.83, worst case 23 -> 7.
+  User 02:58: General Goods is A main pin, not THE main pin (no priority).
+  Installed (with the README and Reference, which were still Dec 24's on his
+  PC); unverified in game.
   mock/minimap_spread.py and minimap_fluid.py used the old Arrange options.
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
