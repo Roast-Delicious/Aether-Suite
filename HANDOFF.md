@@ -334,10 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 27 10:20, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.1, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
+## Where things stand (Dec 27 10:30, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.2, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
-- READY, NOT RELEASED (Dec 27 ~10:55, branch claude/map-arrow-flash,
-  Pathfinder 1.24.2, code only; waiting for the user's go): no silver flash
+- RELEASED Dec 27 ~10:30 (user 10:27 "yes, please"): Pathfinder 1.24.2, code
+  only (/reload is enough): no silver flash
   when the world map zooms, resizes, or opens. The game rebuilds its units
   then, and our SetUnitColor only takes on the next frame, so the pin's whole
   layer (SetAlpha 0, group dots included) hides for two frames. Untested: that
@@ -8469,3 +8469,4 @@ changes).
 - Pathfinder 1.23.0, Hub 1.69.0 (Dec 27 ~07:35, Claude, user "let 'er rip"): lightning player arrow over the minimap icons; stacks clear a "!" with their rings and count.
 - Pathfinder 1.24.0, Hub 1.69.1 (Dec 27 ~10:05, Claude, user "yes, please"): the lightning arrow on the world map.
 - Pathfinder 1.24.1, Hub 1.69.2 (Dec 27 ~10:20, Claude, user "B it is"): smaller world map arrow; the game's silver one made see-through there.
+- Pathfinder 1.24.2 (Dec 27 ~10:30, Claude, user "yes, please"): no silver arrow flash while the world map zooms.
