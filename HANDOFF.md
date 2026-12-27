@@ -620,7 +620,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   he still had targeted. Now: no fallback when the game names the loot's
   source, once per corpse, and only for items its window held; the first time
   an item comes from a GameObject, mobs learned for it are forgotten. New:
-  /qm forget (target's kind). marks_drops_test +8. Not known: whether Forever
+  /qm forget (target's kind). marks_drops_test +8. Installed, md5-verified; unverified in game.
+  Not known: whether Forever
   gives GetLootSourceInfo. Also seen, not fixed: NeedsForQuest doesn't check
   WHOSE objective line it reads (QuestPlayer lines: a groupmate's progress).
 - RELEASED Dec 26 ~14:35 (user 14:34 "yes"): Pack 1.12.8, code only. User 14:20, a level 10 hunter's bank
