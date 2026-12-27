@@ -334,11 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 27 07:35, Frames 1.31.0, Marks 1.7.2, Hub 1.69.0, Pathfinder 1.23.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
+## Where things stand (Dec 27 10:05, Frames 1.31.0, Marks 1.7.2, Hub 1.69.1, Pathfinder 1.24.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
-- READY, NOT RELEASED (Dec 27 ~09:15, branch claude/worldmap-arrow,
-  Pathfinder 1.24.0, Hub 1.69.1; NEW ART, a full restart; waiting for the
-  user's go): user 09:05 "world map got no love?". The lightning arrow on the
+- RELEASED Dec 27 ~10:05 (user 10:01 "yes, please"): Pathfinder 1.24.0, Hub
+  1.69.1. NEW ART, a full restart. User 09:05 "world map got no love?". The lightning arrow on the
   world map, 24 units long, just above the game's GroupMembersPinTemplate pin
   and covering its silver arrow (pf_arrow_map.tga, 128 px cells). The pin's
   SetPinTexture could swap the picture, but writing to it risks map taint, so
@@ -8445,3 +8444,4 @@ changes).
 - Marks 1.7.2 (Dec 26 ~20:00, Claude, user "yep"): quest items from the ground no longer turn a dead target's kind blue; /qm forget.
 - Pathfinder 1.22.0 (Dec 27 ~03:20, Claude, user "Go ahead"): main NPC pins stay on their spots, lead lines only when an icon is off its spot, General Goods is a main type.
 - Pathfinder 1.23.0, Hub 1.69.0 (Dec 27 ~07:35, Claude, user "let 'er rip"): lightning player arrow over the minimap icons; stacks clear a "!" with their rings and count.
+- Pathfinder 1.24.0, Hub 1.69.1 (Dec 27 ~10:05, Claude, user "yes, please"): the lightning arrow on the world map.
