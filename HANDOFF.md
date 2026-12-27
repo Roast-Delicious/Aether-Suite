@@ -360,6 +360,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   cover his minimap arrow almost completely. Offered, no go: (1) our own copy
   of the arrow above the pins (my pick; needs GetPlayerFacing, not checked in
   dungeons), or (2) main pins fade to about 40% only while right on the arrow.
+  03:15 user (Ratchet shot, arrow under mail, inn, and stable): "can't see the
+  player ... can the player arrow be modified at all, or can it only be
+  layered?" Only layered: Forever has no Minimap:SetPlayerTexture (not in the
+  1.60.1 API docs; removed from Retail in 12.0.7; forever-bugs issue 156);
+  Minimap:SetIconScale resizes it with every other blip. mock/player_arrow.py:
+  A silver (my pick), B Aether blue, C Aether gold. NEW ART, a full restart.
+  GetPlayerFacing can be nil (docs): then hide ours, the game's shows. No go.
+  QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
+  overlapped the "!" in the same shot; count them in the pile's size.
+  Measured there: "?" is about 7 wide, so SPOT.MARK_W 4 is right.
   mock/minimap_spread.py and minimap_fluid.py used the old Arrange options.
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
