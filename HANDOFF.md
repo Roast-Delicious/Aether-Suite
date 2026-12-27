@@ -336,6 +336,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 27 07:35, Frames 1.31.0, Marks 1.7.2, Hub 1.69.0, Pathfinder 1.23.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- READY, NOT RELEASED (Dec 27 ~09:15, branch claude/worldmap-arrow,
+  Pathfinder 1.24.0, Hub 1.69.1; NEW ART, a full restart; waiting for the
+  user's go): user 09:05 "world map got no love?". The lightning arrow on the
+  world map, 24 units long, just above the game's GroupMembersPinTemplate pin
+  and covering its silver arrow (pf_arrow_map.tga, 128 px cells). The pin's
+  SetPinTexture could swap the picture, but writing to it risks map taint, so
+  nothing is written to it. Same switch and lap speed as the minimap's. It
+  attaches when Blizzard_WorldMap loads. mock/world_map_arrow.py.
 - RELEASED Dec 27 ~07:35 (user 07:18 "yes, please. let 'er rip"): Pathfinder
   1.23.0, Hub 1.69.0. NEW ART: a full restart, not /reload.
   AetherPathfinder_Arrow.lua: our player arrow at Minimap +8, over the icons
@@ -354,7 +362,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   wonderful!"). 09:04 clip, Westfall by day, frames sampled: laps cleanly, no
   silver showing, clean at several angles. NOT seen yet: a fast spin, night,
   dungeons, or a "!" near pins or a stack. The world map still has the game's
-  silver arrow; offered to match it, no go.
+  silver arrow.
 - RELEASED Dec 27 ~03:20 (user 02:51 "General goods should main. B is great.
   Go ahead"): Pathfinder 1.22.0, code only (/reload is enough). Main NPCs
   (keep = true; General Goods joined) stay on their spots. User 02:38: "I

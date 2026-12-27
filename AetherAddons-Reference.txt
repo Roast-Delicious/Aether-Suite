@@ -476,12 +476,12 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     NPC's icon with two blue rings behind it and a count, such as 3.
     Hover it for everyone in it; the NPC with your "?" or "!" is on top
     and marked.
-  - Your own arrow on the minimap is black, with lightning running
-    around its edge: green at its head, blue behind it. It sits on top
-    of the NPC icons, so you can always see yourself. Turn it off, or
-    set how fast the lightning goes around, in AetherHub > Map &
-    Waypoints. Where the game won't say which way you face, such as in
-    dungeons, the game's own arrow shows instead.
+  - Your own arrow on the minimap and the world map is black, with
+    lightning running around its edge: green at its head, blue behind
+    it. It sits on top of the NPC icons, so you can always see
+    yourself. Turn it off, or set how fast the lightning goes around,
+    in AetherHub > Map & Waypoints. Where the game won't say which way
+    you face, such as in dungeons, the game's own arrow shows instead.
   - Class trainers follow your character's class. The class pet trainer
     is the Pet Trainer for hunters, Demon Trainer for warlocks and
     Portal Trainer for mages.

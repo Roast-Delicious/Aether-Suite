@@ -5,6 +5,8 @@
 #   pf_arrow.tga   an 8 x 8 flipbook of 64 px cells: 2 laps of 32 frames, the
 #                  arrow pointing up. The arrow is SPAN of a cell long, so a
 #                  square turned any way stays off the neighboring cells.
+#   pf_arrow_map.tga  the same at 128 px a cell with finer lines, for the world
+#                  map, where the game's arrow (and so ours) is 1.5x bigger.
 # The shape is a little wider than the mock's: Forever has no way to hide or
 # change its own arrow, so ours has to cover it (measured in his 03:06 clip:
 # lit corners 5.7 units out, 4 behind the center).
@@ -37,9 +39,9 @@ LAPN = [lap(n) for n in range(LAPS)]
 def tint(a): return HEAD + (MIDC - HEAD) * min(1, a / .05) if a < .05 else MIDC + (TAIL - MIDC) * min(1, (a - .05) / .34)
 def bright(a):
     k = max(0, 1 - a / DARK); k = k * k * (3 - 2 * k); return (.80 * k ** .75 + .20 * math.exp(-a / .08)) if k else 0
-def cell(f, size=CELL):
+def cell(f, size=CELL, weight=W):
     """Frame f as straight-alpha RGBA, 0-1, the arrow pointing up."""
-    A = max(4, 512 // size); Z = size * A; L = size * SPAN * A; w = W
+    A = max(4, 512 // size); Z = size * A; L = size * SPAN * A; w = weight
     to = lambda q: Z / 2 + np.stack([q[:, 1], -q[:, 0]], 1) * L; sub = lambda q: np.int32(np.round((to(q) - .5) * 16))
     c, a = np.zeros((Z, Z, 3), np.float32), np.zeros((Z, Z, 1), np.float32)
     def put(fn, col, blur=0, k=1):
@@ -76,7 +78,8 @@ def cell(f, size=CELL):
     r = cv2.resize(np.dstack([c / 255, a]).astype(np.float32), (size, size), interpolation=cv2.INTER_AREA); al = r[..., 3:]
     fill = cv2.GaussianBlur(r, (0, 0), 2) + 1e-6; rgb = np.where(al > .004, r[..., :3] / np.maximum(al, .004), fill[..., :3] / fill[..., 3:])   # color past the edge, for clean blending
     return np.clip(np.dstack([rgb, al]), 0, 1)
-def sheet(size=CELL): return np.vstack([np.hstack([cell(r * GRID + k, size) for k in range(GRID)]) for r in range(GRID)])
+def sheet(size=CELL, weight=W): return np.vstack([np.hstack([cell(r * GRID + k, size, weight) for k in range(GRID)]) for r in range(GRID)])
 if __name__ == '__main__':
     from gen_skins_art import write_rgba
-    M = os.path.join(HERE, '..', 'AetherHub', 'Media', 'pf_arrow.tga'); write_rgba(M, Image.fromarray((sheet() * 255 + .5).astype(np.uint8), 'RGBA')); print('pf_arrow.tga', os.path.getsize(M))
+    for name, size, weight in (('pf_arrow', CELL, W), ('pf_arrow_map', 128, 1.6)):
+        M = os.path.join(HERE, '..', 'AetherHub', 'Media', name + '.tga'); write_rgba(M, Image.fromarray((sheet(size, weight) * 255 + .5).astype(np.uint8), 'RGBA')); print(name, os.path.getsize(M))

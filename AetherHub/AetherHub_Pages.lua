@@ -850,7 +850,7 @@ BUILDERS.Map = function(p)
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
         end)
         -- Your own arrow (Pathfinder 1.23.0, user Dec 27)
-        AddCheck(p, "Lightning arrow for you on the minimap",
+        AddCheck(p, "Lightning arrow for you on the minimap and world map",
             function() return type(AetherPathfinderDB) ~= "table" or AetherPathfinderDB.arrow ~= false end,
             function(v) if type(AetherPathfinderDB) == "table" then AetherPathfinderDB.arrow = v and true or false end end, nil, nil, nil,
             "A black arrow with lightning running around its edge, on top of the NPC icons so you can always see yourself. Off: the game's own arrow. In dungeons you may see the game's arrow either way.")
