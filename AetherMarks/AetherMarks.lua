@@ -339,6 +339,11 @@ end
 -- turns baby blue, for every character. Where the game doesn't say, the
 -- item counter is the fallback: if it goes up within a few seconds of
 -- looting your (dead) target, your target's type is learned.
+-- Something picked up from the ground isn't a drop (user, Dec 26 19:44: a Dry
+-- Branch taken with a dead Greater Duskbat still targeted made every one of
+-- them blue). So the fallback is only for loot whose source the game hides,
+-- and the first time an item comes from the ground, what mobs were thought to
+-- drop it is forgotten (a real drop is learned again from the next corpse).
 local LOOT_SECONDS = 5
 local lootWatch
 local function CreatureKey(guid)
@@ -354,6 +359,20 @@ local function LootItemName(slot)
     end
     return name
 end
+local function FromGround(item)
+    if db.ground and db.ground[item] then return end
+    db.ground = db.ground or {}
+    db.ground[item] = true
+    local changed = false
+    for mob, items in pairs(db.learned or {}) do
+        if items[item] then
+            items[item] = nil
+            changed = true
+            if next(items) == nil then db.learned[mob] = nil end
+        end
+    end
+    if changed and OnLearned then OnLearned() end
+end
 local function LearnFromLoot()
     if not db or not db.quest then return end
     if questDirty then BuildQuestIndex() end
@@ -361,8 +380,18 @@ local function LearnFromLoot()
     if not Readable(tguid) then tguid = nil end
     local tname = UnitName("target")
     if not Readable(tname) then tname = nil end
-    for slot = 1, (GetNumLootItems and GetNumLootItems()) or 0 do
+    local slots = (GetNumLootItems and GetNumLootItems()) or 0
+    if slots == 0 then return end                        -- (already emptied: nothing new to go by)
+    local names, hidden = {}, false                      -- what this window holds
+    local told = false                                   -- the game says where this loot is from
+    for slot = 1, slots do
         local item = LootItemName(slot)
+        if item then names[item] = true else hidden = true end
+        local from = GetLootSourceInfo and GetLootSourceInfo(slot)
+        if Readable(from) and type(from) == "string" and (item or from ~= tguid) then
+            told = true
+            if item and questIndex.items[item] and from:find("^GameObject") then FromGround(item) end
+        end
         if item and questIndex.items[item] and GetLootSourceInfo then
             local src = { GetLootSourceInfo(slot) }      -- guid, count, guid, count...
             for j = 1, #src, 2 do
@@ -374,18 +403,19 @@ local function LearnFromLoot()
             end
         end
     end
-    -- the counter fallback
-    local dead = tguid and Flag(UnitIsDead, "target")
+    -- the counter fallback: once per corpse, and only for what its window held
+    if not told and lootWatch and tguid and lootWatch.guid == tguid and GetTime() - lootWatch.at > 1 then return end
+    local dead = not told and tguid and Flag(UnitIsDead, "target")
     local before = {}
     for k, v in pairs(questIndex.have or {}) do before[k] = v end
-    lootWatch = dead and { key = CreatureKey(tguid), name = tname, at = GetTime(), before = before } or nil
+    lootWatch = dead and { guid = tguid, names = not hidden and names or nil, key = CreatureKey(tguid), name = tname, at = GetTime(), before = before } or nil
 end
 local function LootCounter()
     local w = lootWatch
     if not w or GetTime() - w.at > LOOT_SECONDS then lootWatch = nil; return end
     BuildQuestIndex()
     for item, have in pairs(questIndex.have or {}) do
-        if have > (w.before[item] or 0) then
+        if have > (w.before[item] or 0) and (not w.names or w.names[item]) then
             if w.key then Learn(w.key, { item }) end
             if w.name then Learn("n:" .. w.name, { item }) end
             w.before[item] = have
@@ -1134,6 +1164,25 @@ SlashCmdList["AETHERMARKS"] = function(msg)
         UpdateAllPlates()
         ColorAllNames()
         print(prefix .. "settings back to their defaults.")
+    elseif command == "forget" then
+        -- wrongly blue? forget what your target's kind was seen to drop (built-in drops stay)
+        local guid, name = UnitGUID("target"), UnitName("target")
+        if not Readable(guid) then guid = nil end
+        if not Readable(name) then name = nil end
+        local key = MobKey(guid, name)
+        if not key then print(prefix .. "target the mob first, then /qm forget."); return end
+        local had = {}
+        for _, k in ipairs({ key, name and ("n:" .. name) or key }) do
+            for item in pairs(db.learned and db.learned[k] or {}) do had[item] = true end
+            if db.learned then db.learned[k] = nil end
+        end
+        local list = {}
+        for item in pairs(had) do list[#list + 1] = item end
+        table.sort(list)
+        print(prefix .. (name or "this mob") .. ": " .. (#list > 0 and ("forgot " .. table.concat(list, ", ")) or "nothing to forget") .. ".")
+        wipe(questCache)
+        UpdateAllPlates()
+        ColorAllNames()
     elseif command == "debug" then
         local function yn(v) return v == nil and "?" or (v and "yes" or "no") end
         local plates = C_NamePlate.GetNamePlates() or {}

@@ -550,6 +550,8 @@ AetherMarks - quest and rare mob highlights                    /qm
     ordinary mobs drop keeps them baby blue.
   - Orange (like legendary items): rare mobs. The first time you meet
     each rare, a sound plays and an alert shows on screen.
+  - A kind of mob stays blue though you don't need it? Target one and
+    type /qm forget: that clears what it was seen to drop.
   - The colors show on your target's name too, and at the top of the
     tooltip when you mouse over a mob. On the target frame a badge beside
     the name says how it feels about you: a waving hand (friendly),

@@ -28,7 +28,7 @@ every color and mark the addons use.
   AetherCoords       1.12.1    Coordinates and your own map waypoints
   AetherPathfinder   1.21.13   Trainers, vendors, flight masters and
                                mailboxes on your maps
-  AetherMarks        1.7.1     Colors quest and rare mobs, and alerts
+  AetherMarks        1.7.2     Colors quest and rare mobs, and alerts
                                you to rares
   AetherItemID       1.3.3     Shows what an item is for when you
                                hover it

@@ -77,4 +77,39 @@ OBJ[4].text = "Late Tooth: 1/5"; NOW = 320
 EV.scripts.OnEvent(EV, "QUEST_LOG_UPDATE")
 ''')
 expect("counter up 20 s later: not learned", L.eval('AetherMarksDB.learned["77777"] ~= nil'), False)
+# from the ground (user, Dec 26 19:44): a Dry Branch with a dead Greater Duskbat targeted
+L.execute(r'''
+OBJ = { {text="Dry Branch: 3/6", type="item", finished=false, numRequired=6}, {text="Weird Gland: 0/5", type="item", finished=false, numRequired=5} }
+NOW = 500; EV.scripts.OnEvent(EV, "QUEST_LOG_UPDATE")
+AetherMarksDB.learned["1553"] = { ["Duskbat Pelt"] = true }
+UNITS.target = {guid="Creature-0-1-2-3-1553-00009", name="Greater Duskbat", dead=true}
+GetNumLootItems = function() return 1 end
+GetLootSlotLink = function(s) return "|cffffffff|Hitem:9:0|h[Dry Branch]|h|r" end
+GetLootSourceInfo = function(s) return "GameObject-0-1-2-3-7777-00001", 1 end
+EV.scripts.OnEvent(EV, "LOOT_READY"); EV.scripts.OnEvent(EV, "LOOT_OPENED")
+OBJ[1].text = "Dry Branch: 4/6"; NOW = 501; EV.scripts.OnEvent(EV, "QUEST_LOG_UPDATE"); EV.scripts.OnEvent(EV, "BAG_UPDATE_DELAYED")
+''')
+BAT = '{guid="Creature-0-1-2-3-1553-00010", name="Greater Duskbat"}'
+expect("a branch from the ground: the dead bat isn't blamed", quest(BAT), False)
+L.execute(r'''AetherMarksDB.ground = nil; for _, k in ipairs({ "1553", "n:Greater Duskbat" }) do AetherMarksDB.learned[k] = { ["Duskbat Pelt"] = true, ["Dry Branch"] = true } end''')
+expect("the wrong entry (as in his file): blue", quest(BAT), True)
+L.execute('NOW = 520; EV.scripts.OnEvent(EV, "LOOT_OPENED")')
+expect("the next branch clears it", quest(BAT), False)
+expect("what the bat really drops is kept", L.eval('AetherMarksDB.learned["1553"]["Duskbat Pelt"]'), True)
+L.execute(r'''GetLootSourceInfo = function() return "Creature-0-1-2-3-1553-00009", 1 end; NOW = 540; EV.scripts.OnEvent(EV, "LOOT_OPENED")''')
+expect("a mob that really drops it is learned again", quest(BAT), True)
+L.execute(r'''GetLootSourceInfo = function() return "GameObject-0-1-2-3-7777-00002", 1 end; NOW = 560; EV.scripts.OnEvent(EV, "LOOT_OPENED")''')
+expect("and then stays learned", quest(BAT), True)
+L.execute('UNITS.target = %s; SlashCmdList.AETHERMARKS("forget")' % BAT)
+expect("/qm forget: not blue", quest(BAT), False)
+# the game hides the source: a corpse looted, then something picked up beside it
+L.execute(r'''
+GetLootSourceInfo = nil; UNITS.target = {guid="Creature-0-1-2-3-66666-00001", name="Plain Beast", dead=true}
+GetLootSlotLink = function(s) return "|cffffffff|Hitem:2:0|h[Broken Fang]|h|r" end
+NOW = 600; EV.scripts.OnEvent(EV, "LOOT_OPENED")
+GetLootSlotLink = function(s) return "|cffffffff|Hitem:9:0|h[Dry Branch]|h|r" end
+NOW = 603; EV.scripts.OnEvent(EV, "LOOT_OPENED")
+OBJ[1].text = "Dry Branch: 5/6"; NOW = 603.5; EV.scripts.OnEvent(EV, "QUEST_LOG_UPDATE")
+''')
+expect("source hidden, corpse looted first: not blamed", quest('{guid="Creature-0-1-2-3-66666-00002", name="Plain Beast"}'), False)
 print("ALL OK" if ok else "FAILED")

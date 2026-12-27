@@ -613,6 +613,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   About 46 screen px across. The target's threat gem has to move from about
   one to two o'clock (52 degrees). Would retire mark_wings, mark_upright,
   mark_crown; NEW ART, so a full restart.
+- READY, NOT RELEASED (Dec 26 ~19:55, branch claude/ground-loot, Marks 1.7.2,
+  code only; waiting for the user's go): user 19:44, quest done, Vampiric
+  Duskbats back to red, Greater Duskbats still blue. His /qm debug: "tooltip
+  no, log yes"; his learned list had Dry Branch (picked up from the ground, 4/6)
+  under Greater Duskbat. LearnFromLoot's counter fallback blamed the dead bat
+  he still had targeted. Now: no fallback when the game names the loot's
+  source, once per corpse, and only for items its window held; the first time
+  an item comes from a GameObject, mobs learned for it are forgotten. New:
+  /qm forget (target's kind). marks_drops_test +8. Not known: whether Forever
+  gives GetLootSourceInfo. Also seen, not fixed: NeedsForQuest doesn't check
+  WHOSE objective line it reads (QuestPlayer lines: a groupmate's progress).
 - RELEASED Dec 26 ~14:35 (user 14:34 "yes"): Pack 1.12.8, code only. User 14:20, a level 10 hunter's bank
   opened empty, every bag slot locked, "ForceTaint_Strong has been blocked from
   an action only available to the Blizzard UI". A new character's first bank
