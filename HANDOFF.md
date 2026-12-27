@@ -334,10 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 27 10:30, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.2, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
+## Where things stand (Dec 27 14:00, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.2, Ledger 1.33.1, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
-- READY, NOT RELEASED (Dec 27 ~13:45, branch claude/dock-runs, Ledger 1.33.1,
-  code only; waiting for the user's go): user 13:35 (Toast, 14, the Barrens
+- RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
+  (/reload is enough). User 13:35 (Toast, 14, the Barrens
   46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and
   Tanaris to the Steamwheedle boat): "wouldn't it be faster to take the
   zeppelin to UC?". Plan and Trip priced the run to a dock without its map
@@ -8482,3 +8482,4 @@ changes).
 - Pathfinder 1.24.0, Hub 1.69.1 (Dec 27 ~10:05, Claude, user "yes, please"): the lightning arrow on the world map.
 - Pathfinder 1.24.1, Hub 1.69.2 (Dec 27 ~10:20, Claude, user "B it is"): smaller world map arrow; the game's silver one made see-through there.
 - Pathfinder 1.24.2 (Dec 27 ~10:30, Claude, user "yes, please"): no silver arrow flash while the world map zooms.
+- Ledger 1.33.1 (Dec 27 ~14:00, Claude, user "yes"): the run to a dock or zeppelin tower counts the zones it crosses and their dangers, so directions no longer send low levels through them unawares. 181/181.
