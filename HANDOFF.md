@@ -350,6 +350,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Speed against 1.22.0: town 0.09 ms both, city 1.23 -> 1.08; the arrow is
   under 1 microsecond a frame, no garbage. compress_tga.py on all of Media
   rewrote 254 old files: run it, then git checkout the ones you didn't make.
+  Installed, md5-verified; unverified in game. To check: does the game's silver
+  arrow peek out, do the thin lines shimmer while turning, dark zones, dungeons.
 - RELEASED Dec 27 ~03:20 (user 02:51 "General goods should main. B is great.
   Go ahead"): Pathfinder 1.22.0, code only (/reload is enough). Main NPCs
   (keep = true; General Goods joined) stay on their spots. User 02:38: "I
