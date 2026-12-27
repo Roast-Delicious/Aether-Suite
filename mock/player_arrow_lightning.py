@@ -7,10 +7,10 @@
 # python3 player_arrow_lightning.py <a Ratchet shot> <out dir>
 import sys, os, math, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-shot, out = sys.argv[1:3]; N, FPS, tau = 64, 20, 2 * math.pi
+shot, out = sys.argv[1:3]; N, FPS, tau = 52, 20, 2 * math.pi
 OUT = np.array([(.50, 0), (-.44, .35), (-.22, 0), (-.44, -.35)])                 # along, across; the tip leads
 HEAD, MIDC, TAIL = np.array([170, 255, 190.]), np.array([40, 240, 130.]), np.array([66, 150, 255.])   # light green, green, blue
-TIP, RC, NO, LC = OUT; LAPS = 2; LAP = N // LAPS                                  # once around every 1.6 seconds
+TIP, RC, NO, LC = OUT; LAPS = 2; LAP = N // LAPS                                  # once around every 1.3 seconds
 def frac(a, b, amp, g, lv=6, hug=False):                                         # a jagged line by halving: big bends, then small ones
     p = np.array([a, b], float)
     for z in range(lv):
