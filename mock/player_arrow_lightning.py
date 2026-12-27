@@ -7,10 +7,10 @@
 # python3 player_arrow_lightning.py <a Ratchet shot> <out dir>
 import sys, os, math, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-shot, out = sys.argv[1:3]; N, FPS, tau = 80, 20, 2 * math.pi
+shot, out = sys.argv[1:3]; N, FPS, tau = 64, 20, 2 * math.pi
 OUT = np.array([(.50, 0), (-.44, .35), (-.22, 0), (-.44, -.35)])                 # along, across; the tip leads
 HEAD, MIDC, TAIL = np.array([170, 255, 190.]), np.array([40, 240, 130.]), np.array([66, 150, 255.])   # light green, green, blue
-TIP, RC, NO, LC = OUT; LAPS = 2; LAP = N // LAPS                                  # once around every 2 seconds
+TIP, RC, NO, LC = OUT; LAPS = 2; LAP = N // LAPS                                  # once around every 1.6 seconds
 def frac(a, b, amp, g, lv=6, hug=False):                                         # a jagged line by halving: big bends, then small ones
     p = np.array([a, b], float)
     for z in range(lv):
@@ -47,7 +47,7 @@ def arrow(size, length, bearing, f, w=1.0):
     put(mask(lambda m: cv2.polylines(m, [sub(OUT)], True, 255, int(L * .13), cv2.LINE_AA, 4), L * .02) * .75, (2, 4, 8))
     put(mask(lambda m: cv2.fillPoly(m, [sub(OUT)], 255, cv2.LINE_AA, 4)), (5, 6, 10))
     put(mask(lambda m: cv2.fillPoly(m, [sub(np.array([(.44, 0), (-.36, .27), (-.21, 0)]))], 255, cv2.LINE_AA, 4)), (20, 24, 33))   # one quiet facet
-    put(mask(lambda m: cv2.polylines(m, [sub(OUT)], True, 255, max(1, round(L * .014 * w)), cv2.LINE_AA, 4)), (30, 35, 48))     # the unlit edge: dark steel
+    put(mask(lambda m: cv2.polylines(m, [sub(OUT)], True, 255, max(1, round(L * .008 * w)), cv2.LINE_AA, 4)), (30, 35, 48))     # the unlit edge: dark steel
     hd, n = (f % LAP) / LAP, f // LAP % LAPS; E, H, G2 = (np.zeros((Z, Z, 3), np.uint8) for _ in range(3)); jit = np.random.default_rng(f)
     def seg(im_, q, col, th): cv2.polylines(im_, [q], False, tuple(float(v) for v in col), max(1, round(th * L * w)), cv2.LINE_AA, 4)
     segs = []
@@ -58,12 +58,12 @@ def arrow(size, length, bearing, f, w=1.0):
             if 0 <= age < DARK: segs.append((age, q[i:min(i + 5, max(i + 2, int(np.searchsorted(pos, hd)) + 1)) if off == 0 else i + 5]))
         for z, at in forks:
             age = hd - at + off
-            if 0 <= age < .20: v = (1 - age / .20) ** .8 * jit.uniform(.55, 1); G = sub(z); seg(G2, G, tint(age) * v * .8, .010); (seg(H, G, np.ones(3) * 255 * v * .5, .005) if age < .06 else None)
+            if 0 <= age < .20: v = (1 - age / .20) ** .8 * jit.uniform(.55, 1); G = sub(z); seg(G2, G, tint(age) * v * .8, .006); (seg(H, G, np.ones(3) * 255 * v * .5, .003) if age < .06 else None)
     for age, q in sorted(segs, key=lambda z: -z[0]):
-        fl = 1 if age < .1 else jit.uniform(.86, 1); seg(E, q, tint(age) * bright(age) * fl, .016 + .012 * math.exp(-age / .12)); hot = math.exp(-(age / .16) ** 2) + .5 * bright(age) ** 1.5; seg(H, q, np.ones(3) * 255 * min(1, hot), .009 * (.5 + .5 * bright(age)))
+        fl = 1 if age < .1 else jit.uniform(.86, 1); seg(E, q, tint(age) * bright(age) * fl, .009 + .008 * math.exp(-age / .12)); hot = math.exp(-(age / .16) ** 2) + .5 * bright(age) ** 1.5; seg(H, q, np.ones(3) * 255 * min(1, hot), .0055 * (.5 + .5 * bright(age)))
     E = np.maximum(E, G2).astype(np.float32); H = H.astype(np.float32); k = int(np.argmin(np.abs(LAPN[n][1] - hd))); hp = to(LAPN[n][0][k:k + 1])[0]
     yy, xx = np.mgrid[0:Z, 0:Z].astype(np.float32); dd = np.hypot(xx - hp[0], yy - hp[1]) / L                         # the head: a bright spark
-    E = np.maximum(E, np.exp(-(dd / .040) ** 2)[..., None] * HEAD.astype(np.float32)); H = np.maximum(H, np.exp(-(dd / .021) ** 2)[..., None] * 255)
+    E = np.maximum(E, np.exp(-(dd / .030) ** 2)[..., None] * HEAD.astype(np.float32)); H = np.maximum(H, np.exp(-(dd / .016) ** 2)[..., None] * 255)
     def lo(x, sg): return cv2.resize(cv2.GaussianBlur(cv2.resize(x, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), max(sg / 4, .3)), (Z, Z), interpolation=cv2.INTER_LINEAR)
     ins = np.zeros((Z, Z), np.uint8); cv2.fillPoly(ins, [sub(OUT * .9 + np.array([-.012, 0]))], 255, cv2.LINE_AA, 4)
     G = (lo(E, L * .055) * 1.7 + lo(E, L * .014) * .8) * (1 - .70 * lo(ins.astype(np.float32) / 255, L * .015))[..., None]      # the center stays black

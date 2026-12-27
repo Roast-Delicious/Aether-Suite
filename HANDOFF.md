@@ -415,6 +415,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   least some of it should slip into darkness". Same mock: the edge is dark
   steel, the tail fades to nothing over 78% of the way around (DARK), and the
   rest stays unlit until the bolt returns. No go yet.
+  07:13 user: "thinner outline, slightly faster": lines about 40% thinner, a
+  lap every 1.6 seconds (was 2). No go yet.
   Same message: Omusa Thunderhorn (Camp Taurajo, 44.5, 59.1) is a real Horde
   flight master in Forever (checked online); our data is right.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
