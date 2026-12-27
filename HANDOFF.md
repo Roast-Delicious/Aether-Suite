@@ -386,6 +386,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   arrow or mouse pointer? Mouse: SetCursor takes a texture path, but only
   works over UI windows, not the 3D world (wiki, BetterSetCursor's notes); an
   addon could draw flames that follow GetCursorPosition. Untested on Forever.
+  05:44 user: "show me mine with the lion removed by a spinning black hole,
+  flames burning over the other layers". mock/pointer_blackhole.py (his
+  picture's frame, our hole and flames; the hole reads even at real size).
+  Drawn 24 units long, not 15-20. His picture's source still not answered; if
+  it isn't his, redraw the frame ourselves. In game: layers (frame, core,
+  a spinning hole texture, a flame flipbook on top), not one big animation.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
   overlapped the "!" in the same shot; count them in the pile's size.
   Measured there: "?" is about 7 wide, so SPOT.MARK_W 4 is right.
