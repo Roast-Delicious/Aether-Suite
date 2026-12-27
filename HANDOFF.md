@@ -404,6 +404,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   down both edges in 0.2 s, split, rejoin, flicker, fade; a dim edge stays so
   the arrow never goes out. Main bolts hug the outline (frac hug=True).
   Nothing is taken from the clip. Still no go.
+  06:29 user: "the light should cycle around the outline of the cursor, with
+  the traveling tip of the lightning green as the lighter color". Same mock,
+  redone: one bolt circles the edge clockwise every 2 seconds, light green at
+  its head, green, then blue behind; forks near the head only; the blue edge
+  stays at 62% so the shape holds. This replaces the green-blue swing and the
+  strikes from the tip. No go yet.
   Same message: Omusa Thunderhorn (Camp Taurajo, 44.5, 59.1) is a real Horde
   flight master in Forever (checked online); our data is right.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and
