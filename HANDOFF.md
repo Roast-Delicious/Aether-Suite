@@ -352,7 +352,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Speed: town 0.03 -> 0.06 ms, city 0.93 -> 0.83, worst case 23 -> 7.
   User 02:58: General Goods is A main pin, not THE main pin (no priority).
   Installed (with the README and Reference, which were still Dec 24's on his
-  PC); unverified in game.
+  PC). SEEN IN GAME (03:06 clip, no comment from him yet; frames sampled):
+  Crossroads minimap and Barrens world map, no lead lines; Barg and Tari'qa
+  one icon, hover "General Goods (2)"; the pile of 3 fine. NOT seen: a nudge
+  off a "!" (none left there) or a "?" on the minimap.
+  Same clip: the bright mailbox (~29-32 s) and flight master (~36 s) pins
+  cover his minimap arrow almost completely. Offered, no go: (1) our own copy
+  of the arrow above the pins (my pick; needs GetPlayerFacing, not checked in
+  dungeons), or (2) main pins fade to about 40% only while right on the arrow.
   mock/minimap_spread.py and minimap_fluid.py used the old Arrange options.
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
