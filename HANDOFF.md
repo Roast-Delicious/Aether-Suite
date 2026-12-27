@@ -399,6 +399,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   green-blue swing every 2 seconds. Replaces the fire ideas. In game: a black
   body, a white-hot bolt flipbook, and a glow tinted by SetVertexColor. Shown,
   no go yet; the stack-ring fix goes in the same build.
+  06:24 user sent a storm clip (no words); taken as how the lightning should
+  look. Same mock, redone: a strike a second, a flash at the tip, bolts race
+  down both edges in 0.2 s, split, rejoin, flicker, fade; a dim edge stays so
+  the arrow never goes out. Main bolts hug the outline (frac hug=True).
+  Nothing is taken from the clip. Still no go.
   Same message: Omusa Thunderhorn (Camp Taurajo, 44.5, 59.1) is a real Horde
   flight master in Forever (checked online); our data is right.
   QUEUED, no go: a pile's rings stick out 4 units up-left of its icon and

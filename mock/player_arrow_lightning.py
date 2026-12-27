@@ -1,23 +1,39 @@
 # The player arrow: solid black, its outline made of lightning that swings
 # between green and blue (user Dec 27 06:14: the fire one is "clashing and it
-# doesn't look high def"). All our own drawing.
+# doesn't look high def"). Real strikes since his storm clip (06:24): each
+# starts with a flash at the tip, races down both sides in fine jagged lines
+# that split and rejoin, flickers, and dies. All our own drawing.
 # python3 player_arrow_lightning.py <a Ratchet shot> <out dir>
 import sys, os, math, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 shot, out = sys.argv[1:3]; N, FPS, tau = 80, 20, 2 * math.pi
 OUT = np.array([(.50, 0), (-.44, .35), (-.22, 0), (-.44, -.35)])                 # along, across; the tip leads
 GREEN, BLUE = np.array([40, 255, 130.]), np.array([60, 150, 255.])
-rng = np.random.default_rng(11)
-def path(n):                                                                    # points evenly along the outline, with normals
-    P = np.vstack([OUT, OUT[:1]]); d = np.hypot(*np.diff(P, axis=0).T); c = np.r_[0, np.cumsum(d)]; s = np.linspace(0, c[-1], n, endpoint=False)
-    p = np.stack([np.interp(s, c, P[:, i]) for i in (0, 1)], 1); i = np.clip(np.searchsorted(c, s, 'right') - 1, 0, 3); t = np.diff(P, axis=0)[i] / d[i][:, None]
-    near = np.min(np.abs((s[:, None] - c[None])), 1) / c[-1]; return p, np.stack([t[:, 1], -t[:, 0]], 1), near
-P0, NRM, NEAR = path(150); BOLT = [rng.uniform(-1, 1, (N // 2, 150)) for _ in range(3)]
-def jag(k, f):                                                                   # a new bolt every 2 frames, rough at several scales
-    r = BOLT[k][f // 2 % (N // 2)]; o = np.zeros(150)
-    for step, amp in ((25, .75), (10, .75), (5, .6), (3, .42)):
-        o += amp * np.interp(np.arange(150), np.r_[np.arange(0, 150, step), 150], np.r_[r[:150:step], r[0]])
-    return o * np.clip(NEAR * 14, .12, 1)                                        # tight at the corners, so the shape stays sharp
+TIP, RC, NO, LC = OUT; STRIKE = 20                                               # a new strike every second; each lives 1.35 s
+def frac(a, b, amp, g, lv=6, hug=False):                                                    # a jagged line by halving: big bends, then small ones
+    p = np.array([a, b], float)
+    for z in range(lv):
+        if hug: amp = (.012, .024, .055, .085, .11, .11)[z]                       # an outline bolt: no big bends, lots of small ones
+        m = (p[1:] + p[:-1]) / 2; d = np.diff(p, axis=0); m += np.stack([d[:, 1], -d[:, 0]], 1) * g.normal(0, amp, (len(m), 1)).clip(-2 * amp, 2 * amp)
+        q = np.empty((len(p) + len(m), 2)); q[::2] = p; q[1::2] = m; p = q
+    return p
+def strike(n):                                                                   # strands: points, when each starts and ends (0-1), weight
+    g = np.random.default_rng(100 + n); o = []
+    for c, sg in ((RC, 1), (LC, -1)):
+        c = np.array(c); main = np.vstack([frac(TIP, c, 0, g, 6, True), frac(c, NO, 0, g, 5, True)[1:]]); o.append((main, 0, 1, 1.0)); k = 65
+        for _ in range(3):                                                       # leaves the main bolt and comes back
+            i = int(g.integers(2, 36)); j = min(i + int(g.integers(14, 28)), k - 1); mid = (main[i] + main[j]) / 2 + np.array([0, sg]) * g.uniform(-.045, .07)
+            o.append((np.vstack([frac(main[i], mid, .13, g, 4), frac(mid, main[j], .13, g, 4)[1:]]), i / 97, j / 97, g.uniform(.35, .6)))
+        for _ in range(4):                                                       # twigs that reach out and back, and end in the air
+            i = int(g.integers(8, 62)); ln = g.uniform(.10, .24); an = g.uniform(.5, 1.15); e = main[i] + ln * np.array([-math.cos(an), sg * math.sin(an)]); t = frac(main[i], e, .13, g, 5)
+            o.append((t, i / 97, min(1, i / 97 + ln * 1.3), g.uniform(.35, .65)))
+            if g.random() < .7: z = t[16]; o.append((frac(z, z + ln * .5 * np.array([-math.cos(an - .7), sg * math.sin(an - .7)]), .13, g, 4), i / 97 + ln * .6, min(1, i / 97 + ln * 1.3), .3))
+    return o
+STR = [strike(n) for n in range(N // STRIKE)]
+def life(age):                                                                   # how far it has run, and how bright it is
+    if age < 0 or age >= 27: return 0, 0
+    fl = 1 - .45 * (math.sin(age * 2.4) * math.sin(age * 5.1 + 1) > .35)
+    return min(1, (age + 1) / 4), (1.0 if age < 5 else .82) * fl * (1 if age < 15 else max(0, 1 - (age - 15) / 12))
 def arrow(size, length, bearing, f, w=1.0):
     """RGBA float (premultiplied), size x size, the arrow 'length' px long, drawn at 3x."""
     A = 3 if size < 500 else 2; Z = size * A; L = length * A; b = math.radians(bearing); fw = np.array([math.sin(b), -math.cos(b)]); sd = np.array([math.cos(b), math.sin(b)])
@@ -33,21 +49,30 @@ def arrow(size, length, bearing, f, w=1.0):
     yy, xx = np.mgrid[0:Z, 0:Z].astype(np.float32); al = ((xx - Z / 2) * fw[0] + (yy - Z / 2) * fw[1]) / L
     s = .5 + .5 * np.sin(tau * t * 2 - 1.1 * al); s = (s * s * (3 - 2 * s))[..., None]; col = GREEN * (1 - s) + BLUE * s
     glow, core = np.zeros((Z, Z), np.float32), np.zeros((Z, Z), np.float32)
-    flick = .82 + .18 * math.sin(tau * t * 9) * math.sin(tau * t * 5 + 1)
-    for k, (amp, wd, br) in enumerate(((.017, .024, 1), (.036, .010, .75), (.055, .007, .5))):
-        q = sub(P0 + NRM * (jag(k, f) * amp)[:, None]); m = np.zeros((Z, Z), np.uint8); cv2.polylines(m, [q], True, 255, max(1, round(L * wd * w)), cv2.LINE_AA, 4)
-        m = m.astype(np.float32) / 255; core = np.maximum(core, m * br); glow += m * br
-        if k == 0: h = np.zeros((Z, Z), np.uint8); cv2.polylines(h, [q], True, 255, max(1, round(L * .010 * w)), cv2.LINE_AA, 4); white = h.astype(np.float32) / 255
-    # forks that jump off the outline
-    for j in range(3):
-        g = np.random.default_rng(f // 3 % (N // 3) * 7 + j); i = g.integers(0, 150); z = [P0[i]]; h = NRM[i] * .055
-        for _ in range(4): z.append(z[-1] + h * g.uniform(.6, 1.2) + g.uniform(-.045, .045, 2))
-        m = np.zeros((Z, Z), np.uint8); cv2.polylines(m, [sub(np.array(z))], False, 255, max(1, round(L * .008)), cv2.LINE_AA, 4); m = m.astype(np.float32) / 255; core = np.maximum(core, m * .7); glow += m * .7
+    white = np.zeros((Z, Z), np.float32); flash = 0
+    def bolt(pts, wd, br, wh):                                                   # thick at the start, thin at the end
+        nonlocal core, glow, white
+        m = np.zeros((Z, Z), np.uint8); h = np.zeros((Z, Z), np.uint8); n = len(pts); q = sub(pts); st = max(4, n // 6)
+        for i in range(0, n - 1, st):
+            th = wd * (1 - .5 * i / n) * L * w; cv2.polylines(m, [q[i:i + st + 1]], False, 255, max(1, round(th)), cv2.LINE_AA, 4); cv2.polylines(h, [q[i:i + st + 1]], False, 255, max(1, round(th * .45)), cv2.LINE_AA, 4)
+        m = m.astype(np.float32) / 255 * br; core = np.maximum(core, m); glow += m; white = np.maximum(white, h.astype(np.float32) / 255 * br * wh)
+    q = sub(OUT); m = np.zeros((Z, Z), np.uint8); cv2.polylines(m, [q], True, 255, max(1, round(L * .008 * w)), cv2.LINE_AA, 4); m = m.astype(np.float32) / 255 * .38; core = np.maximum(core, m); glow += m * .7   # a dim edge, so the shape never goes out
+    for n, strands in enumerate(STR):
+        for age in {(f - n * STRIKE) % N}:
+            run, br = life(age)
+            if br <= 0: continue
+            flash = max(flash, br * (1.0 if age < 4 else .45))
+            for pts, a0, a1, wt in strands:
+                k = (run - a0) / max(a1 - a0, .02)
+                if k <= 0: continue
+                bolt(pts[:max(2, int(len(pts) * min(1, k)))], .021 * (.35 + .65 * wt), br * (.45 + .55 * wt), wt ** .5)
+    tp = to(np.array([TIP]))[0]; dd = np.hypot(xx - tp[0], yy - tp[1]) / L; flick = 1
+    glow += (flash * np.exp(-(dd / .035) ** 2) * 1.2).astype(np.float32); white = np.maximum(white, (flash * np.exp(-(dd / .022) ** 2)).astype(np.float32)); core = np.maximum(core, white)
     lo = lambda x, sg: cv2.resize(cv2.GaussianBlur(cv2.resize(x, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), max(sg / 4, .3)), (Z, Z), interpolation=cv2.INTER_LINEAR)
-    G = lo(glow, L * .05) * 2.0 + lo(glow, L * .014) * .9
+    G = lo(glow, L * .06) * 1.9 + lo(glow, L * .012) * .8
     ins = np.zeros((Z, Z), np.uint8); cv2.fillPoly(ins, [sub(OUT * .9 + np.array([-.012, 0]))], 255, cv2.LINE_AA, 4); G = G * (1 - .72 * lo(ins.astype(np.float32) / 255, L * .015))   # the center stays black
     ga = np.clip(G * flick * .8, 0, .85)[..., None]; c = c * (1 - ga) + col * ga; a = a + (1 - a) * ga
-    core = core[..., None]; hot = (white * .92)[..., None]; c = c * (1 - core) + (col * (1 - hot) + 255 * hot) * core; a = a + (1 - a) * core
+    core = core[..., None]; hot = (np.clip(white / np.maximum(core[..., 0], .01), 0, 1) * .94)[..., None]; c = c * (1 - core) + (col * (1 - hot) + 255 * hot) * core; a = a + (1 - a) * core
     r = cv2.resize(np.dstack([c, a]), (size, size), interpolation=cv2.INTER_AREA); return r
 im = Image.open(shot).convert('RGB'); K = im.size[0] / 2419; cx, cy, rr = 2239.5 * K, 222 * K, round(27 * K); x0, y0 = round(cx) - rr, round(cy) - rr
 nat = np.asarray(im.crop((x0, y0, x0 + 2 * rr, y0 + 2 * rr)), np.float32); S = 6; MW = nat.shape[0] * S
