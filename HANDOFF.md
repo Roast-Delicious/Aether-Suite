@@ -336,6 +336,12 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 27 10:20, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.1, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- READY, NOT RELEASED (Dec 27 ~10:55, branch claude/map-arrow-flash,
+  Pathfinder 1.24.2, code only; waiting for the user's go): no silver flash
+  when the world map zooms, resizes, or opens. The game rebuilds its units
+  then, and our SetUnitColor only takes on the next frame, so the pin's whole
+  layer (SetAlpha 0, group dots included) hides for two frames. Untested: that
+  the pin's alpha hides its units on Forever.
 - RELEASED Dec 27 ~10:20 (user 10:18 "B it is"): Pathfinder 1.24.1, Hub
   1.69.2, code only (/reload is enough): the
   world map arrow goes from 24 units to 18, the minimap's size and art, so
@@ -345,8 +351,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   writes to the map's Lua data; the game undoes it when ours is off. Untested
   on Forever. Sizes shown (mock/world_map_arrow.py): A 20, B 18 (my pick,
   built), C 16. The minimap's can't shrink: nothing there hides the silver.
-  Installed, md5-verified, pf_arrow_map.tga deleted from his PC; unverified in
-  game: does the silver arrow really vanish on the world map?
+  Installed, md5-verified, pf_arrow_map.tga deleted from his PC. SEEN IN GAME
+  (10:24 clip; user 10:25: "I think I looks great. thoughts?"): SetUnitColor
+  works, the silver arrow is gone at rest, but it flashes for a frame or two
+  during each zoom (see 1.24.2).
 - RELEASED Dec 27 ~10:05 (user 10:01 "yes, please"): Pathfinder 1.24.0, Hub
   1.69.1. NEW ART, a full restart. User 09:05 "world map got no love?". The lightning arrow on the
   world map, 24 units long, just above the game's GroupMembersPinTemplate pin

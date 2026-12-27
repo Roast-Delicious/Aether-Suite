@@ -93,6 +93,29 @@ local function FindTheirs()
     end
 end
 
+-- When the map opens, zooms, or resizes, the game builds its arrow again, and
+-- the see-through only takes one frame later (his 10:24 clip: silver flashed
+-- while zooming). So its whole layer, your group's dots included, is hidden
+-- for those frames.
+local hideFor, hidden, builtScale, builtW = 2, false, nil, nil
+local function Rebuilt() hideFor = 2 end
+local function HideTheirs(pin)
+    if not world.on then
+        if hidden then hidden = false; pin:SetAlpha(1) end
+        return
+    end
+    pin:SetUnitColor("player", 1, 1, 1, 0)
+    local scale, w = scroll:GetCanvasScale(), canvas:GetWidth()
+    if scale ~= builtScale or w ~= builtW then builtScale, builtW, hideFor = scale, w, 2 end
+    if hideFor > 0 then
+        hideFor, hidden = hideFor - 1, true
+        pin:SetAlpha(0)
+    elseif hidden then
+        hidden = false
+        pin:SetAlpha(1)
+    end
+end
+
 -- Where you are on this map (0 to 1), asked again only after you moved.
 local function Place(mapID)
     local x, y = UnitPosition("player")
@@ -117,9 +140,9 @@ local function WorldUpdate(self, elapsed)
             theirs = FindTheirs()
             -- runs right after the game's own update, which turns it back on
             if theirs then
-                theirs:HookScript("OnUpdate", function(pin)
-                    if world.on then pin:SetUnitColor("player", 1, 1, 1, 0) end
-                end)
+                theirs:HookScript("OnUpdate", HideTheirs)
+                theirs:HookScript("OnShow", Rebuilt)
+                theirs:HookScript("OnEvent", Rebuilt)       -- your group changed
             end
         end
         if theirs then self:SetFrameLevel(theirs:GetFrameLevel() + 1) end

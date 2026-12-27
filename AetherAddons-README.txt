@@ -26,7 +26,7 @@ every color and mark the addons use.
                                range-colored key numbers, and one-click
                                bar alignment
   AetherCoords       1.12.1    Coordinates and your own map waypoints
-  AetherPathfinder   1.24.1    Trainers, vendors, flight masters and
+  AetherPathfinder   1.24.2    Trainers, vendors, flight masters and
                                mailboxes on your maps
   AetherMarks        1.7.2     Colors quest and rare mobs, and alerts
                                you to rares
