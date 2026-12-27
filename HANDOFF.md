@@ -336,6 +336,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 26 20:00, Frames 1.31.0, Marks 1.7.2, Hub 1.68.0, Pathfinder 1.21.13, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- MOCKUP, no go yet (Dec 27 ~02:50): minimap lead lines on main NPC pins.
+  User 02:38 (Crossroads shot): "I often find the primary npc spots hanging
+  out with lead lines for no apparent reason"; "the stacking of others works
+  well". Replayed with the real Arrange: Barg, Tari'qa, and Devrak all moved
+  off ONE "!" (Apothecary Helbrim). Two causes: (1) QUEST_CLEAR (13.6) treats
+  the "!" as ~14 wide; it is about 5 wide, so Barg and Tari'qa (12 to its
+  side) never touched it. Devrak does overlap it. (2) Within OPEN_YARDS (30)
+  every item is solo, so stacks open into lines even with no quest near.
+  Plan: test against the marker's real shape; a pin that truly covers one is
+  nudged just clear of it (about 4.5 units for Devrak); a line only when a
+  pin ends up off its own spot; extras keep stacking near you. World map too
+  (same Arrange). mock/pin_stay_put.py: A all pins fade near your arrow as
+  today, B (my pick) main (keep) pins stay bright, the rest fade.
 - RELEASED Dec 24 16:31 (user 16:30 "go with W3"): Frames 1.30.1, code only
   (/reload is enough). A warlock's portrait clouds are deep purple, .66 .25 .95
   (THR.CLASS_CLOUD, lift 1.1), not the game's pale blue-violet (user 13:36:
