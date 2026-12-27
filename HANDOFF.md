@@ -343,6 +343,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   SetPinTexture could swap the picture, but writing to it risks map taint, so
   nothing is written to it. Same switch and lap speed as the minimap's. It
   attaches when Blizzard_WorldMap loads. mock/world_map_arrow.py.
+  Installed, md5-verified; unverified in game. To check: silver peeking out,
+  the arrow's spot while zooming and running, group members' dots.
 - RELEASED Dec 27 ~07:35 (user 07:18 "yes, please. let 'er rip"): Pathfinder
   1.23.0, Hub 1.69.0. NEW ART: a full restart, not /reload.
   AetherPathfinder_Arrow.lua: our player arrow at Minimap +8, over the icons
