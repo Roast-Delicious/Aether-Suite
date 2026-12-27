@@ -334,8 +334,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 27 03:20, Frames 1.31.0, Marks 1.7.2, Hub 1.68.0, Pathfinder 1.22.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
+## Where things stand (Dec 27 07:35, Frames 1.31.0, Marks 1.7.2, Hub 1.69.0, Pathfinder 1.23.0, Ledger 1.33.0, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- RELEASED Dec 27 ~07:35 (user 07:18 "yes, please. let 'er rip"): Pathfinder
+  1.23.0, Hub 1.69.0. NEW ART: a full restart, not /reload.
+  AetherPathfinder_Arrow.lua: our player arrow at Minimap +8, over the icons
+  (the game's can't be hidden or changed in Forever, so ours covers it). Art:
+  AetherHub/Media/pf_arrow.tga, 8 x 8 cells of 64 px, from tools/
+  gen_lightning_arrow.py; turned with SetTexCoord. The shape is a bit wider
+  than the approved mock (.42 for .35) and 18 units long, to hide the game's
+  arrow; checked over a frame of his 03:06 clip. Hub, Map & Waypoints: on/off
+  (arrow) and seconds a lap (arrowLap, 0.8 to 3, starts at 1.3). Facing nil or
+  secret (expected in dungeons): it hides and the game's arrow shows.
+  Stacks count whole now: rings and count clear a "!" too (Covers in Arrange).
+  Speed against 1.22.0: town 0.09 ms both, city 1.23 -> 1.08; the arrow is
+  under 1 microsecond a frame, no garbage. compress_tga.py on all of Media
+  rewrote 254 old files: run it, then git checkout the ones you didn't make.
 - RELEASED Dec 27 ~03:20 (user 02:51 "General goods should main. B is great.
   Go ahead"): Pathfinder 1.22.0, code only (/reload is enough). Main NPCs
   (keep = true; General Goods joined) stay on their spots. User 02:38: "I
@@ -8417,3 +8431,4 @@ changes).
 - Pack 1.12.8 (Dec 26 ~14:35, Claude, user "yes"): a new character's bank no longer opens empty; /pack open for macros.
 - Marks 1.7.2 (Dec 26 ~20:00, Claude, user "yep"): quest items from the ground no longer turn a dead target's kind blue; /qm forget.
 - Pathfinder 1.22.0 (Dec 27 ~03:20, Claude, user "Go ahead"): main NPC pins stay on their spots, lead lines only when an icon is off its spot, General Goods is a main type.
+- Pathfinder 1.23.0, Hub 1.69.0 (Dec 27 ~07:35, Claude, user "let 'er rip"): lightning player arrow over the minimap icons; stacks clear a "!" with their rings and count.

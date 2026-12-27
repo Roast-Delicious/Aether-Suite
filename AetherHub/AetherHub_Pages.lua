@@ -849,6 +849,15 @@ BUILDERS.Map = function(p)
             AddCheck(p, "Show NPC markers on the minimap", function() return opt("minimap") end,
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
         end)
+        -- Your own arrow (Pathfinder 1.23.0, user Dec 27)
+        AddCheck(p, "Lightning arrow for you on the minimap",
+            function() return type(AetherPathfinderDB) ~= "table" or AetherPathfinderDB.arrow ~= false end,
+            function(v) if type(AetherPathfinderDB) == "table" then AetherPathfinderDB.arrow = v and true or false end end, nil, nil, nil,
+            "A black arrow with lightning running around its edge, on top of the NPC icons so you can always see yourself. Off: the game's own arrow. In dungeons you may see the game's arrow either way.")
+        AddSlider(p, "Seconds for the lightning to go around", 0.8, 3, 0.1,
+            function() return type(AetherPathfinderDB) == "table" and AetherPathfinderDB.arrowLap or 1.3 end,
+            function(v) if type(AetherPathfinderDB) == "table" then AetherPathfinderDB.arrowLap = v end end, " s",
+            "Lower is faster.")
     end
     -- Dungeon maps (Ledger 1.27.0, user Dec 14: design D, path to a boss, learning)
     AddBand(p, "Dungeon maps", "AetherLedger")

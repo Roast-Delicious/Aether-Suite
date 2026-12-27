@@ -266,6 +266,8 @@ local OPTION_DEFAULTS = {
     otherFaction = false,   -- also show NPCs that are only friendly to the other faction
     trainerClass = "AUTO",  -- class for the class trainer filters; "AUTO" = your character's class
     minimap      = true,    -- also show the markers on the minimap
+    arrow        = true,    -- our own arrow for you above them (AetherPathfinder_Arrow.lua)
+    arrowLap     = 1.3,     -- seconds the lightning takes around it
 }
 
 local CLASS_BY_TOKEN = {}
@@ -2041,6 +2043,8 @@ local SPOT = {
     ROUND = 5,                    -- the log's and the map's own round markers
     REACH = PIN_SIZE / 2 + 7,     -- a quest mark belongs to an NPC this near it
     NEAR_YARDS = 30,              -- this near you, a kind piles only where its icons hide each other
+    RING = PILE_STEP * 2,         -- a pile's last ring, up and left of its icon
+    COUNT = PIN_SIZE * 0.38, COUNT_HALF = BUBBLE / 2,   -- its count, down and right
     MAIN_FADE = 0.8, FADE = 0.35, -- the faintest a main icon, and any other, gets under your arrow
 }
 function SPOT.Mark(o, x, y, kind)
@@ -2212,7 +2216,7 @@ local function ArrangeWorld()
     local level = PinLevel()
     local restLevel = math.min(level, math.max(canvas:GetFrameLevel() + 1, level - 3))   -- a pile's count is 2 above its icon
     local groups, n = Arrange(worldItems, worldObstacles, {
-        size = PIN_SIZE, wasMoved = worldMoved,
+        size = PIN_SIZE, wasMoved = worldMoved, up = -1, ring = SPOT.RING, count = SPOT.COUNT, countHalf = SPOT.COUNT_HALF,
         inside = function(x, y) return x >= half and y >= half and x <= W - half and y <= H - half end,
     })
     usedPins = DrawGroups(worldItems, worldObstacles, groups, n,
@@ -2767,7 +2771,7 @@ function MV.Place(pin, x, y)
     pin:SetPoint("CENTER", Minimap, "CENTER", x, y)
 end
 function MV.Lead(pin, x, y, tx, ty, onQuest) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1, onQuest) end
-MV.opt = { size = PIN_SIZE, inside = MV.Inside, wasMoved = miniMoved }
+MV.opt = { size = PIN_SIZE, inside = MV.Inside, wasMoved = miniMoved, up = 1, ring = SPOT.RING, count = SPOT.COUNT, countHalf = SPOT.COUNT_HALF }
 
 local function LayoutMiniPins()
     miniUsed = 0

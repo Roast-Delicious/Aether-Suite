@@ -158,6 +158,8 @@ AetherHub_Defaults = {
             ["scale"] = 1,
         },
         ["AetherPathfinder"] = {
+            ["arrow"] = true,
+            ["arrowLap"] = 1.3,
             ["filters"] = {
                 ["auction"] = true,
                 ["bank"] = true,

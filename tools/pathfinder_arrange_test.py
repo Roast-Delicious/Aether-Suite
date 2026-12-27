@@ -64,6 +64,17 @@ expect("...each on its own spot when you're near",
        [g['moved'] for g in run([I(x, y, i, 'auction', True) for i, (x, y) in enumerate(AUC)])], [False] * 3)
 expect("auctioneers 3 icons apart stay separate", len(run([I(100, 100, 1, 'auction'), I(140, 100, 2, 'auction')])), 2)
 
+# a stack counts whole (Ratchet, Dec 27 03:15: its rings covered a "!")
+def pile(marks, up=1, moved=None):
+    g, n = A(tab([I(0, 0, 1), I(1, 0, 2)]), tab(marks), L.table_from(dict(size=S, up=up, ring=4, count=5, countHalf=5.25))); assert n == 1
+    return dict(x=g[1].x, y=g[1].y, moved=g[1].moved, off=g[1].off)
+def whole(m, g, up=1): return edge(m, g) >= HALF - 1e-6 and edge(m, dict(x=g['x'] - 4, y=g['y'] + 4 * up)) >= HALF - 1e-6 and edge(m, dict(x=g['x'] + 5, y=g['y'] - 5 * up)) >= 5.25 - 1e-6
+for up in (1, -1):
+    m = M(-9.5, 4 * up); g = pile([m], up)
+    expect("a \"!\" under a stack's rings (%s): nudged until all of it is clear, no line" % ("minimap" if up == 1 else "world map"), (g['moved'], whole(m, g, up), g['off']), (True, True, False))
+m = M(10.5, -9); g = pile([m]); expect("a \"!\" under its count: the same", (g['moved'], whole(m, g)), (True, True))
+expect("a lone icon there never touched it", run([I(0, 0, 1)], [M(-9.5, 4)])[0]['moved'], False)
+
 # random towns: nothing hides a marker or a main icon, and lines are rare
 random.seed(27); lines = groups = bad = 0
 for _ in range(400):

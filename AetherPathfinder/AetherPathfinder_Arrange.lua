@@ -27,6 +27,7 @@ A.TOUCH = 1.5          -- units an icon may overlap a quest marker's edge before
 local TURNS = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 }
 for i = 1, #TURNS do TURNS[i] = TURNS[i] * pi / 180 end
 local STEP, MAX_STEPS = 1.2, 24
+local nearObs, nearPlaced = {}, {}   -- reused, so a layout makes no garbage
 
 local groups, pool, used = {}, {}, 0
 
@@ -47,10 +48,24 @@ end
 
 -- How far (x, y) is from a quest marker's edge (squared; 0 = on it).
 local function EdgeDist2(o, x, y)
-    local dx, dy = abs(x - o.x) - o.hw, abs(y - o.y) - o.hh
+    local dx, dy = x - o.x, y - o.y
+    if dx < 0 then dx = -dx end
+    if dy < 0 then dy = -dy end
+    dx, dy = dx - o.hw, dy - o.hh
     if dx < 0 then dx = 0 end
     if dy < 0 then dy = 0 end
     return dx * dx + dy * dy
+end
+
+-- Does icon g at (x, y) come closer to marker o than 'slack' inside its edge?
+-- A stack counts whole (Dec 27 03:15, Ratchet: its rings covered a "!"): the
+-- icon, its last ring up and to the left, and its count down and to the right.
+local function Covers(o, g, x, y, half, slack, opt)
+    if EdgeDist2(o, x, y) < (half - slack) ^ 2 then return true end
+    if g.kin ~= nil or #g.members < 2 or not opt.ring then return false end
+    local r, c, up = opt.ring, opt.count, opt.up
+    return EdgeDist2(o, x - r, y + r * up) < (half - slack) ^ 2
+        or EdgeDist2(o, x + c, y - c * up) < (opt.countHalf - slack) ^ 2
 end
 
 -- items:     { { x = , y = , key = , kin = , near = }, ... } where the icons
@@ -59,6 +74,8 @@ end
 -- obstacles: { { x = , y = , hw = , hh = }, ... } quest markers: the center,
 --   half the width, and half the height
 -- opt.size:  an icon's size; opt.inside(x, y): where an icon may go (or nil)
+-- opt.ring, opt.count, opt.countHalf: how far a stack's rings and count sit from
+--   its icon, and half the count's size; opt.up: 1 if y grows upward, else -1
 -- opt.wasMoved[key]: true if that pile/icon was moved last time (it stays
 --   moved until it's fully clear, so it doesn't flicker at the edge)
 -- Returns the groups: { members = { item index, ... }, tx, ty = where they
@@ -106,18 +123,18 @@ function A.Arrange(items, obstacles, opt)
     local placed, nPlaced = A.placed or {}, 0
     local blocked = A.blocked or {}
     A.placed, A.blocked = placed, blocked
-    local touch, clear2, show2 = (half - A.TOUCH) ^ 2, half * half, show * show
+    local show2 = show * show
     for round = 1, 2 do
         local nb = 0
         for k = 1, n do
             local g = groups[k]
             if (g.kin ~= nil) == (round == 1) then
                 g.x, g.y = g.tx, g.ty
-                local limit = (wasMoved and g.key ~= nil and wasMoved[g.key]) and clear2 or touch
+                local slack = (wasMoved and g.key ~= nil and wasMoved[g.key]) and 0 or A.TOUCH
                 local ax, ay, hit = 0, 0, false     -- which way is "away"
                 for i = 1, #obstacles do
                     local o = obstacles[i]
-                    if EdgeDist2(o, g.tx, g.ty) < limit then
+                    if Covers(o, g, g.tx, g.ty, half, slack, opt) then
                         hit = true
                         local d = sqrt(Dist2(g.tx, g.ty, o.x, o.y))
                         if d > 0.01 then ax, ay = ax + (g.tx - o.x) / d, ay + (g.ty - o.y) / d end
@@ -143,17 +160,28 @@ function A.Arrange(items, obstacles, opt)
         end
         for b = 1, nb do
             local g = blocked[b]
+            -- only what it could reach matters (Dec 27: keeps crowded cities fast)
+            local far = STEP * MAX_STEPS + size + (opt.ring or 0)
+            local no, np = 0, 0
+            for i = 1, #obstacles do
+                local o = obstacles[i]
+                if abs(o.x - g.tx) < far + o.hw and abs(o.y - g.ty) < far + o.hh then no = no + 1; nearObs[no] = o end
+            end
+            for i = 1, nPlaced do
+                local p = placed[i]
+                if abs(p.x - g.tx) < far and abs(p.y - g.ty) < far then np = np + 1; nearPlaced[np] = p end
+            end
             for s = 1, MAX_STEPS do
                 local d = s * STEP
                 for t = 1, #TURNS do
                     local a = g.away + TURNS[t]
                     local x, y = g.tx + cos(a) * d, g.ty + sin(a) * d
                     local free = not inside or inside(x, y)
-                    for i = 1, free and #obstacles or 0 do
-                        if EdgeDist2(obstacles[i], x, y) < clear2 then free = false; break end
+                    for i = 1, free and no or 0 do
+                        if Covers(nearObs[i], g, x, y, half, 0, opt) then free = false; break end
                     end
-                    for i = 1, free and nPlaced or 0 do
-                        local p = placed[i]
+                    for i = 1, free and np or 0 do
+                        local p = nearPlaced[i]
                         if Dist2(x, y, p.x, p.y) < show2 then free = false; break end
                     end
                     if free then
@@ -166,6 +194,8 @@ function A.Arrange(items, obstacles, opt)
             nPlaced = nPlaced + 1; placed[nPlaced] = g
         end
     end
+    for k = #nearObs, 1, -1 do nearObs[k] = nil end
+    for k = #nearPlaced, 1, -1 do nearPlaced[k] = nil end
     for k = nPlaced + 1, #placed do placed[k] = nil end
     for k = #blocked, 1, -1 do blocked[k] = nil end
     return groups, n
