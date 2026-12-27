@@ -98,7 +98,7 @@ local CATEGORIES = {
     { keep = true, key = "classpet",  label = "Class Pet Trainer",color = { 0.40, 0.90, 0.70 }, on = true },
     { keep = true, key = "stable",  label = "Stable Master",      color = { 0.85, 0.60, 0.30 }, on = true,
       words = { "stable master" } },
-    { key = "general", label = "General Goods",      color = { 1.00, 0.69, 0.00 }, on = true,
+    { keep = true, key = "general", label = "General Goods",      color = { 1.00, 0.69, 0.00 }, on = true,
       words = { "general goods", "general supplies", "general store", "general trade",
                 "trade goods", "trade supplies", "trade supplier", "tradesman" } },
     { keep = true, key = "ammo",    label = "Ammo / Bows / Guns", color = { 0.95, 0.45, 0.25 }, on = true,
@@ -160,6 +160,8 @@ local CATEGORIES = {
 -- keep = true (user, Dec 10: "only stack non-essential services"): your
 -- character's types (the Auto ones) and the everyday services never go in a
 -- pile with other marks, only with their own kind (three auctioneers).
+-- These are the "main" NPCs: they stay on their spots and stay bright near
+-- your arrow (Dec 27; General Goods joined them then).
 local AUTO_KEYS = { mytrainer = true, classpet = true, stable = true, ammo = true,
                     weapons = true, prof = true, supplies = true, fishing = true }
 local STABLE_CLASSES = { HUNTER = true }
@@ -1112,7 +1114,7 @@ local function MakePin(parent)
 end
 
 -- ==========================================
--- MOVE ASIDE: piles and lead lines (user, Dec 9 08:33-08:55; see
+-- PILES AND LEAD LINES (user, Dec 9 08:33-08:55; see
 -- AetherPathfinder_Arrange.lua). Colors: "all blue" (08:55): Aether blue
 -- rings and edges, navy fill, white count; the line is navy with a blue
 -- edge and ends in a blue dot ringed in black. No gold: gold is the color
@@ -2023,31 +2025,34 @@ LayoutFishZones = function(mapID)
     b:Show()
 end
 
--- MOVE ASIDE (user, Dec 9 08:33-08:55; replaces 1.17.0's fades): icons on a
--- quest marker ("!" or "?") or on your arrow step aside with a lead line back
--- to where the NPC stands; icons stacked on each other become one pile. The
--- markers come from the map's own quest pins (world map) and from
--- AetherLedger (givers with a quest you can take, hand-ins of finished
+-- WHERE ICONS GO (user, Dec 27 02:38-02:51; see AetherPathfinder_Arrange.lua):
+-- main NPCs stay on their spots, an icon that covers a quest marker is nudged
+-- just clear of it, and a lead line shows only when an icon ends up off its
+-- own spot. The markers come from the map's own quest pins (world map) and
+-- from AetherLedger (givers with a quest you can take, hand-ins of finished
 -- quests, the log's map markers); the minimap draws its quest markers under
 -- every addon icon and won't say where, so Ledger's list is all it has.
--- (Dec 9 09:07-09:08, after the first test in the Darkshire inn: "blow them
--- up some more", and they must not overlap the quest marker.)
--- 09:20-09:27 (video: lines barely showed while zooming in): option B,
--- mock/minimap_spread.py: moved icons keep two icons of room and their
--- lines are at least two icons long, at every zoom.
-local QUEST_CLEAR = PIN_SIZE / 2 + 7  -- no part of an icon on a quest marker (~14 wide)
--- 18:36-18:44 ("fluid"): your arrow no longer pushes icons (it always moves,
--- so they jumped and their lines followed you); icons near it fade instead.
--- Quest markers stand still, so an icon steps aside once to a fixed spot
--- beside one. Near you (minimap) a pile opens up. Minimap icons glide.
-local MOVE_GAP = 2                    -- a moved icon keeps this much more room
-local MOVE_SPACING = 3                -- and a little air between it and other icons
-local MIN_MOVE = PIN_SIZE / 2 + 3.5   -- just past its own dot, so the line shows
-local OPEN_YARDS = 30                 -- a pile this near you opens up (minimap)
+-- Your arrow pushes nothing (Dec 9 18:44, "fluid"): icons near it fade.
+-- Half the width and height of each marker, measured on the minimap (Dec 27:
+-- all were taken as 14 wide, so icons moved off a "!" they never touched).
+-- One table: the file is near Lua's limit of 200 locals.
+local SPOT = {
+    MARK_W = { ["!"] = 2.5, ["?"] = 4 }, MARK_H = 6.5,
+    ROUND = 5,                    -- the log's and the map's own round markers
+    REACH = PIN_SIZE / 2 + 7,     -- a quest mark belongs to an NPC this near it
+    NEAR_YARDS = 30,              -- this near you, a kind piles only where its icons hide each other
+    MAIN_FADE = 0.8, FADE = 0.35, -- the faintest a main icon, and any other, gets under your arrow
+}
+function SPOT.Mark(o, x, y, kind)
+    o.x, o.y, o.kind, o.quest = x, y, kind, true
+    o.hw = kind and SPOT.MARK_W[kind] or SPOT.ROUND
+    o.hh = kind and SPOT.MARK_H or SPOT.ROUND
+    return o
+end
 local GLIDE = 0.3                     -- share of the way a minimap icon moves per frame
-local function ArrowFade(dx, dy)       -- icons under your arrow fade, never move
+local function ArrowFade(dx, dy, main)  -- icons under your arrow fade, never move
     local d = math.sqrt(dx * dx + dy * dy)
-    return math.max(0.35, math.min(1, (d - 4) / 16))
+    return math.max(main and SPOT.MAIN_FADE or SPOT.FADE, math.min(1, (d - 4) / 16))
 end
 local QUEST_SPOT = 5                  -- an NPC this near a quest marker is "on" it
 local Arrange = AetherPathfinder_Arrange and AetherPathfinder_Arrange.Arrange
@@ -2077,7 +2082,7 @@ local function MarkItems(items, obstacles)
     for _, it in ipairs(items) do it.mark = nil end
     for _, o in ipairs(obstacles) do
         if o.kind then
-            local best, bestD = nil, QUEST_CLEAR * QUEST_CLEAR
+            local best, bestD = nil, SPOT.REACH * SPOT.REACH
             for _, it in ipairs(items) do
                 local dx, dy = o.x - it.x, o.y - it.y
                 local d = dx * dx + dy * dy
@@ -2106,6 +2111,7 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
     for k = 1, n do
         local g = groups[k]
         local pin = getPin(k)
+        pin:SetFrameLevel(g.kin and pin.mainLevel or pin.restLevel)   -- main icons on top
         local list = pin.members or {}
         for j = #list, 1, -1 do list[j] = nil end
         for j, idx in ipairs(g.members) do
@@ -2138,7 +2144,8 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
             pin.glideKey, pin.gx, pin.gy = key, x, y
         end
         place(pin, x, y)
-        if g.moved then
+        if g.moved and g.key ~= nil then wasMoved[g.key] = true end
+        if g.off then
             -- a quest giver: the "?" (or "!") marks the spot, so no dot on it
             local onQuest = false
             for _, o in ipairs(obstacles) do
@@ -2148,11 +2155,10 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
                 end
             end
             lead(pin, x, y, g.tx, g.ty, onQuest)
-            if g.key ~= nil then wasMoved[g.key] = true end
         else
             HideLead(pin)
         end
-        pin:SetAlpha((alphaOf and alphaOf(list) or 1) * (fadeAt and fadeAt(x, y) or 1))
+        pin:SetAlpha((alphaOf and alphaOf(list) or 1) * (fadeAt and fadeAt(x, y, g.kin ~= nil) or 1))
         pin:Show()
     end
     return n
@@ -2177,8 +2183,8 @@ local function ArrangeWorld()
     local scale = worldScale
     local W, H = w / scale, h / scale                  -- the map in icon units
     for i = #worldObstacles, 1, -1 do worldObstacles[i] = nil end
-    local function Add(x, y, r, kind, quest)
-        worldObstacles[#worldObstacles + 1] = { x = x, y = y, r = r, kind = kind, quest = quest }
+    local function Add(x, y, kind)
+        worldObstacles[#worldObstacles + 1] = SPOT.Mark({}, x, y, kind)
     end
     -- the map's own quest pins, in icon units from the canvas's top left
     local left, top = canvas:GetLeft(), canvas:GetTop()
@@ -2189,13 +2195,13 @@ local function ArrangeWorld()
                 local x, y = child:GetCenter()
                 if x and not IsSecret(x) then
                     local es = child:GetEffectiveScale()
-                    Add((x * es - left * cs) / (cs * scale), (top * cs - y * es) / (cs * scale), QUEST_CLEAR, nil, true)
+                    Add((x * es - left * cs) / (cs * scale), (top * cs - y * es) / (cs * scale))
                 end
             end
         end
     end
     local mapID = mapFrame:GetMapID()
-    for _, m in ipairs(LedgerMarks(mapID) or {}) do Add(m.x * W, m.y * H, QUEST_CLEAR, m.kind, true) end
+    for _, m in ipairs(LedgerMarks(mapID) or {}) do Add(m.x * W, m.y * H, m.kind) end
     local ax, ay
     local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
     if pos and not IsSecret(pos.x) then
@@ -2204,15 +2210,16 @@ local function ArrangeWorld()
     end
     local half = PIN_SIZE / 2
     local level = PinLevel()
+    local restLevel = math.min(level, math.max(canvas:GetFrameLevel() + 1, level - 3))   -- a pile's count is 2 above its icon
     local groups, n = Arrange(worldItems, worldObstacles, {
-        size = PIN_SIZE, wasMoved = worldMoved, minMove = MIN_MOVE, gap = MOVE_GAP, spacing = MOVE_SPACING,
+        size = PIN_SIZE, wasMoved = worldMoved,
         inside = function(x, y) return x >= half and y >= half and x <= W - half and y <= H - half end,
     })
     usedPins = DrawGroups(worldItems, worldObstacles, groups, n,
         function(i)
             local pin = GetPin(i)
             pin:SetScale(scale)
-            pin:SetFrameLevel(level)
+            pin.mainLevel, pin.restLevel = level, restLevel
             return pin
         end,
         function(pin, x, y)
@@ -2220,7 +2227,7 @@ local function ArrangeWorld()
             pin:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
         end,
         function(pin, x, y, tx, ty, onQuest) ShowLead(pin, canvas, "TOPLEFT", x, -y, tx, -ty, scale, onQuest) end,
-        worldMoved, WorldAlpha, ax and function(x, y) return ArrowFade(x - ax, y - ay) end)
+        worldMoved, WorldAlpha, ax and function(x, y, main) return ArrowFade(x - ax, y - ay, main) end)
     for i = usedPins + 1, #pins do SetBlinking(pins[i], false); HideLead(pins[i]); pins[i]:Hide() end
 end
 
@@ -2518,7 +2525,8 @@ local function GetMiniPin(i)
     if pin then return pin end
     pin = MakePin(Minimap)
     pin.tooltipAnchor = "ANCHOR_LEFT"    -- the minimap sits at the right edge of the screen
-    pin:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+    pin.mainLevel = Minimap:GetFrameLevel() + 5
+    pin.restLevel = pin.mainLevel - 3     -- a pile's count is 2 above its icon
     miniPins[i] = pin
     return pin
 end
@@ -2759,8 +2767,7 @@ function MV.Place(pin, x, y)
     pin:SetPoint("CENTER", Minimap, "CENTER", x, y)
 end
 function MV.Lead(pin, x, y, tx, ty, onQuest) ShowLead(pin, Minimap, "CENTER", x, y, tx, ty, 1, onQuest) end
-MV.opt = { size = PIN_SIZE, inside = MV.Inside, wasMoved = miniMoved, minMove = MIN_MOVE,
-           gap = MOVE_GAP, spacing = MOVE_SPACING }
+MV.opt = { size = PIN_SIZE, inside = MV.Inside, wasMoved = miniMoved }
 
 local function LayoutMiniPins()
     miniUsed = 0
@@ -2785,15 +2792,13 @@ local function LayoutMiniPins()
         MV.sin, MV.cos = math.sin(-facing), math.cos(-facing)
     end
 
-    -- what to keep clear: your arrow (the center) and the quest markers
+    -- what to keep clear: the quest markers
     local no = 0
-    local o
     for _, m in ipairs(questNear) do
         local east, north = MV.ToMini(m.wx, m.wy)
         if east * east + north * north <= radius * radius * 2 then
             no = no + 1
-            o = Slot(miniObstacles, no)
-            o.x, o.y, o.r, o.kind, o.quest = east, north, QUEST_CLEAR, m.kind, true
+            SPOT.Mark(Slot(miniObstacles, no), east, north, m.kind)
         end
     end
     for i = #miniObstacles, no + 1, -1 do miniObstacles[i] = nil end
@@ -2805,7 +2810,7 @@ local function LayoutMiniPins()
             ni = ni + 1
             local it = Slot(miniItems, ni)
             it.npc, it.cat, it.key, it.x, it.y, it.mark = item.npc, item.cat, item.npc.id or item.npc.name, east, north, nil
-            it.solo = (east * east + north * north) < (OPEN_YARDS * MV.perYard) ^ 2
+            it.near = (east * east + north * north) < (SPOT.NEAR_YARDS * MV.perYard) ^ 2
             it.kin = item.cat.keep and item.cat.key or nil
         end
     end

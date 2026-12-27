@@ -1,123 +1,80 @@
-# AetherPathfinder 1.18.0 (Dec 9): MOVE ASIDE arithmetic. Icons on a quest
-# marker or on your arrow step aside just far enough; stacked icons become one
-# pile (user 08:33-08:55).
-import lupa, sys, math
+# AetherPathfinder_Arrange: where icons go on a crowded map. Main NPCs (kin)
+# stay on their spots, icons are nudged off a quest marker only when they
+# really cover it, the rest stack (user, Dec 27 02:38-02:51).
+import lupa, sys, math, random
 L = lupa.LuaRuntime(unpack_returned_tuples=True)
 L.execute(open('/home/claude/brand/AetherPathfinder/AetherPathfinder_Arrange.lua').read())
 ok = True
 def expect(label, got, want):
     global ok; good = got == want; ok &= good
     print(("ok   " if good else "FAIL ") + label + ("" if good else "   got %r, want %r" % (got, want)))
+S, HALF = 13.2, 6.6
+A = L.eval('AetherPathfinder_Arrange.Arrange')
+def I(x, y, key, kin=None, near=None): return dict(x=x, y=y, key=key, kin=kin, near=near)
+def M(x, y, kind='!'): return dict(x=x, y=y, hw=2.5 if kind == '!' else 4, hh=6.5)
+def tab(rows): return L.table_from([L.table_from({k: v for k, v in r.items() if v is not None}) for r in rows])
+def run(items, marks=(), inside=None, moved=None):
+    o = dict(size=S)
+    if inside: o['inside'] = L.eval(inside)
+    if moved: o['wasMoved'] = L.table_from({k: True for k in moved})
+    g, n = A(tab(items), tab(marks), L.table_from(o))
+    return [dict(x=g[k].x, y=g[k].y, tx=g[k].tx, ty=g[k].ty, moved=g[k].moved, off=g[k].off, key=g[k].key,
+                 kin=g[k].kin, m=list(g[k].members.values())) for k in range(1, n + 1)]
+def edge(m, g): return math.hypot(max(abs(g['x'] - m['x']) - m['hw'], 0), max(abs(g['y'] - m['y']) - m['hh'], 0))
+def shift(g): return math.hypot(g['x'] - g['tx'], g['y'] - g['ty'])
 
-L.execute('''
-SIZE = 13.2
-function RUN(items, obstacles, inside, wasMoved)
-  local g, n = AetherPathfinder_Arrange.Arrange(items, obstacles, { size = SIZE, inside = inside, wasMoved = wasMoved })
-  OUT = {}
-  for k = 1, n do
-    local m = {}
-    for j, i in ipairs(g[k].members) do m[j] = i end
-    OUT[k] = { x = g[k].x, y = g[k].y, tx = g[k].tx, ty = g[k].ty, moved = g[k].moved, members = m, key = g[k].key }
-  end
-  return n
-end
-function D(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
-''')
-def run(items, obstacles, inside='nil', moved='nil'):
-    return L.eval('RUN(%s, %s, %s, %s)' % (items, obstacles, inside, moved))
+g, = run([I(40, 0, 1)], [M(0, 0)])
+expect("an icon clear of everything stays put", (g['moved'], g['x'], g['y']), (False, 40, 0))
+g, = run([I(12, 4.5, 1, 'general')], [M(0, 0)])
+expect("12 to the side of a \"!\" (Barg, Dec 27): never touched it, stays", g['moved'], False)
+m = M(0, 0)
+g, = run([I(4.4, -7.2, 1, 'flight')], [m])
+expect("really on it (Devrak): nudged clear", (g['moved'], edge(m, g) >= HALF - 1e-6), (True, True))
+expect("...a little, so no lead line", (shift(g) < HALF, g['off']), (True, False))
+g, = run([I(0, 0, 1)], [m])
+expect("dead center: beside it, just clear", (edge(m, g) >= HALF - 1e-6, shift(g) < 10.4), (True, True))
+g, = run([I(0, 0, 1)], [M(x, 0) for x in range(-12, 13, 6)])
+expect("a wall of markers: far off its spot, so it gets a line", (g['moved'], g['off']), (True, True))
 
-# 1) nothing in the way
-n = run('{ { x = 40, y = 0, key = 1 } }', '{ { x = 0, y = 0, r = 12 } }')
-expect("an icon clear of everything stays put", (n, L.eval('OUT[1].moved'), L.eval('OUT[1].x')), (1, False, 40))
+# at the edge of a marker: no flicker
+x = 2.5 + HALF - 0.8
+expect("overlapping by 0.8: left alone", run([I(x, 0, 7)], [m])[0]['moved'], False)
+expect("...but if it was moved, it stays moved", run([I(x, 0, 7)], [m], moved=[7])[0]['moved'], True)
+g, = run([I(55, 0, 1)], [M(52, 0)], 'function(x, y) return x * x + y * y <= 58 * 58 end')
+expect("near the map's edge it stays inside", (g['moved'], math.hypot(g['x'], g['y']) <= 58), (True, True))
 
-# 2) an icon on a quest marker steps aside, just far enough
-n = run('{ { x = 20, y = 3, key = 1 } }', '{ { x = 0, y = 0, r = 12 }, { x = 20, y = 0, r = 11 } }')
-expect("an icon on a quest marker moves", L.eval('OUT[1].moved'), True)
-d = L.eval('D(OUT[1].x, OUT[1].y, 20, 0)')
-expect("...clear of the marker (>= 11)", d >= 11, True)
-expect("...but only just (< 11 + one step)", d < 11 + 13.2 * 0.25 + 0.01, True)
-expect("...away from the marker (it was above it, it goes up)", L.eval('OUT[1].y') > 3, True)
-expect("...and keeps where the NPC really is", (L.eval('OUT[1].tx'), L.eval('OUT[1].ty')), (20, 3))
+# stacks
+r = run([I(30, 30, 1), I(33, 31, 2), I(29, 34, 3), I(60, 30, 4)])
+expect("three stacked extras make one pile", [len(g['m']) for g in r], [3, 1])
+expect("...its key is the smallest", r[0]['key'], 1)
+r = run([I(3, 3, 1, near=True), I(5, 3, 2, near=True)])
+expect("extras stack near you too (no opening up), unmoved", (len(r), r[0]['moved']), (1, False))
+expect("two extras that only touch stay single", len(run([I(30, 30, 1), I(42, 30, 2)])), 2)
+r = run([I(100, 100, 2), I(101, 101, 3), I(102, 100, 1, 'prof')])
+main = [g for g in r if g['kin']][0]; rest = [g for g in r if not g['kin']][0]
+expect("a main icon stays out of the pile and on its spot", (len(r), main['moved'], len(rest['m'])), (2, False, 2))
+expect("...the pile makes room: half of it shows, no line",
+       (math.hypot(main['x'] - rest['x'], main['y'] - rest['y']) >= HALF - 1e-6, rest['off']), (True, False))
+r = run([I(100, 100, 1, 'mytrainer'), I(100, 100, 2, 'classpet')])
+expect("two main icons on one spot: both show, no lines",
+       (math.hypot(r[0]['x'] - r[1]['x'], r[0]['y'] - r[1]['y']) >= HALF - 1e-6, r[0]['off'] or r[1]['off']), (True, False))
+AUC = [(100, 100), (119.8, 100), (110, 117)]
+expect("three auctioneers a step apart: one icon", len(run([I(x, y, i, 'auction') for i, (x, y) in enumerate(AUC)])), 1)
+expect("...each on its own spot when you're near",
+       [g['moved'] for g in run([I(x, y, i, 'auction', True) for i, (x, y) in enumerate(AUC)])], [False] * 3)
+expect("auctioneers 3 icons apart stay separate", len(run([I(100, 100, 1, 'auction'), I(140, 100, 2, 'auction')])), 2)
 
-# 3) icons stacked on each other become one pile
-n = run('{ { x = 30, y = 30, key = 1 }, { x = 33, y = 31, key = 2 }, { x = 29, y = 34, key = 3 }, { x = 60, y = 30, key = 4 } }',
-        '{ { x = 0, y = 0, r = 12 } }')
-expect("three stacked icons make one pile, the fourth stays alone", (n, len(L.eval('OUT[1].members')), len(L.eval('OUT[2].members'))), (2, 3, 1))
-expect("a pile nobody covers stays put", L.eval('OUT[1].moved'), False)
-expect("the pile's key is the smallest key in it", L.eval('OUT[1].key'), 1)
-
-# 3b) any overlap at all makes a pile (Dec 9 09:07: no half-covered icons)
-n = run('{ { x = 30, y = 30, key = 1 }, { x = 39, y = 30, key = 2 } }', '{ { x = 0, y = 0, r = 12 } }')
-expect("two icons 9 apart (mostly hidden) make one pile", n, 1)
-n = run('{ { x = 30, y = 30, key = 1 }, { x = 42, y = 30, key = 2 } }', '{ { x = 0, y = 0, r = 12 } }')
-expect("two icons 12 apart (just touching) stay single (Dec 9 18:44)", n, 2)
-
-# 3c) gap and spacing: a moved icon keeps extra room from what it left and from others
-L.execute('function RUN2(items, obstacles) local g, n = AetherPathfinder_Arrange.Arrange(items, obstacles, { size = SIZE, gap = 8, spacing = 3 }); OUT = { { x = g[1].x, y = g[1].y } }; return n end')
-L.eval('RUN2({ { x = 3, y = 0, key = 1 } }, { { x = 0, y = 0, r = 12 } })')
-expect("with gap 8, a moved icon sits >= 20 from your arrow", L.eval('D(OUT[1].x, OUT[1].y, 0, 0)') >= 20, True)
-
-# 4) a pile on your arrow (the Darkshire inn, zoomed out) moves as one
-n = run('{ { x = 2, y = 1, key = 1 }, { x = -1, y = 3, key = 2 }, { x = 1, y = -2, key = 3 } }',
-        '{ { x = 0, y = 0, r = 12 }, { x = 4, y = -3, r = 11, kind = "?" } }')
-expect("one pile of three", (n, len(L.eval('OUT[1].members'))), (1, 3))
-expect("...moved off your arrow and the \"?\"",
-       (L.eval('OUT[1].moved'), L.eval('D(OUT[1].x, OUT[1].y, 0, 0)') >= 12, L.eval('D(OUT[1].x, OUT[1].y, 4, -3)') >= 11),
-       (True, True, True))
-
-# 5) a moved icon doesn't land on another icon
-n = run('{ { x = 0, y = 5, key = 1 }, { x = 0, y = 22, key = 2 } }', '{ { x = 0, y = 0, r = 12 } }')
-moved = [k for k in (1, 2) if L.eval('OUT[%d].moved' % k)]
-expect("only the icon on the arrow moves", moved, [1])
-expect("...and it stays a whole icon away from the other",
-       L.eval('D(OUT[1].x, OUT[1].y, OUT[2].x, OUT[2].y)') >= 13.2 - 1e-9, True)
-
-# 6) the minimap's edge: an icon pushed outward goes another way instead
-inside = 'function(x, y) return x * x + y * y <= 60 * 60 end'
-n = run('{ { x = 55, y = 0, key = 1 } }', '{ { x = 50, y = 0, r = 11 } }', inside)
-expect("near the edge it moves but stays inside",
-       (L.eval('OUT[1].moved'), L.eval('OUT[1].x ^ 2 + OUT[1].y ^ 2') <= 3600), (True, True))
-
-# 7) no flicker: just outside the marker it stays moved if it was moved
-items, obs = '{ { x = 12.5, y = 0, key = 7 } }', '{ { x = 0, y = 0, r = 12 } }'
-run(items, obs)
-expect("12.5 from the arrow (clear by 0.5): not moved", L.eval('OUT[1].moved'), False)
-run(items, obs, 'nil', '{ [7] = true }')
-expect("...but moved last time: stays moved", L.eval('OUT[1].moved'), True)
-
-# 8) dead center on the arrow: up and to the left
-run('{ { x = 0, y = 0, key = 1 } }', '{ { x = 0, y = 0, r = 12 } }')
-expect("dead center goes up-left", (L.eval('OUT[1].x') < 0, L.eval('OUT[1].y') > 0), (True, True))
-
-# 9) a crowd: 12 NPCs around the arrow, none ends up on it or on each other
-L.execute('''
-CROWD = {}
-for i = 1, 12 do CROWD[i] = { x = math.cos(i) * 6, y = math.sin(i) * 6, key = i } end
-for i = 13, 20 do CROWD[i] = { x = 20 + (i - 13) * 14, y = 0, key = i } end
-''')
-n = L.eval('RUN(CROWD, { { x = 0, y = 0, r = 12 } }, nil, nil)')
-L.execute('''
-BAD = 0
-for a = 1, #OUT do
-  if D(OUT[a].x, OUT[a].y, 0, 0) < 12 - 1e-9 then BAD = BAD + 1 end
-end
-''')
-expect("crowd: nothing left on the arrow", L.eval('BAD'), 0)
-expect("crowd: the 12 around you pile up", len(L.eval('OUT[1].members')) >= 2, True)
-# Dec 10: what you need piles only with its own kind (kin); the rest piles together
-n = run('{ { x = 100, y = 100, key = 1, kin = "prof" }, { x = 102, y = 100, key = 2 }, { x = 101, y = 101, key = 3 } }', '{}')
-groups = sorted(len(L.eval('OUT[%d].members' % k)) for k in range(1, n + 1))
-expect("your tailoring trainer stays out of the other trainers' pile", (n, groups), (2, [1, 2]))
-n = run('{ { x = 100, y = 100, key = 1, kin = "auction" }, { x = 101, y = 100, key = 2, kin = "auction" }, { x = 100, y = 101, key = 3, kin = "bank" } }', '{}')
-groups = sorted(len(L.eval('OUT[%d].members' % k)) for k in range(1, n + 1))
-expect("auctioneers pile with each other, the banker on its own", (n, groups), (2, [1, 2]))
-moved = [L.eval('OUT[%d].moved' % k) for k in range(1, n + 1)]
-expect("...and the one that would hide the other steps aside", any(moved), True)
-# Dec 10 07:25: Ironforge's auctioneers only touched (1.5 icons apart): same kind still piles
-n = run('{ { x = 100, y = 100, key = 1, kin = "auction" }, { x = 119.8, y = 100, key = 2, kin = "auction" }, { x = 110, y = 117, key = 3, kin = "auction" } }', '{}')
-expect("three auctioneers a step apart: one pile of 3", (n, len(L.eval('OUT[1].members'))), (1, 3))
-n = run('{ { x = 100, y = 100, key = 1 }, { x = 119.8, y = 100, key = 2 } }', '{}')
-expect("other marks that far apart don't pile", n, 2)
-n = run('{ { x = 100, y = 100, key = 1, kin = "auction" }, { x = 140, y = 100, key = 2, kin = "auction" } }', '{}')
-expect("auctioneers 3 icons apart stay separate", n, 2)
+# random towns: nothing hides a marker or a main icon, and lines are rare
+random.seed(27); lines = groups = bad = 0
+for _ in range(400):
+    items = [I(random.uniform(-90, 90), random.uniform(-90, 90), i, random.choice([None, None, 'flight', 'general', 'inn', 'prof', 'mail'])) for i in range(25)]
+    marks = [M(random.uniform(-90, 90), random.uniform(-90, 90), random.choice('!?')) for _ in range(8)]
+    r = run(items, marks)
+    for i, g in enumerate(r):
+        groups += 1; lines += bool(g['off'])
+        if min(edge(k, g) for k in marks) < HALF - 1.5 - 1e-6: bad += 1
+        if any(h['kin'] and h is not g and math.hypot(h['x'] - g['x'], h['y'] - g['y']) < HALF - 1e-6 for h in r): bad += 1
+expect("400 random towns: no marker or main icon hidden", bad, 0)
+print("     lines: %d of %d icons" % (lines, groups))
+expect("...and under 2% of icons need a line", lines < groups * 0.02, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

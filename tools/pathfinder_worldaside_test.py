@@ -42,6 +42,7 @@ Obj = {
   SetEndPoint = function(self, _, _, x, y) self.ex, self.ey = x, y end,
   SetAlpha = function(self, a) self.alpha = a end,
   SetScale = function(self, s) self.scale = s end,
+  SetShown = function(self, v) self.shown = v and true or false end,
   Show = function(self) self.shown = true end,
   Hide = function(self) self.shown = false end,
   IsShown = function(self) return self.shown end,
@@ -79,7 +80,7 @@ end
 ''')
 L.execute('local ShowPileTooltip\n' + cut('local function IsQuestPin', '-- On a zone map, a badge')
           + cut('local AE_BLUE = ', '-- Colors a marker for its category')
-          + cut('local QUEST_CLEAR = ', '-- ==========================================\n-- FILTER BUTTON')
+          + cut('local SPOT = ', '-- ==========================================\n-- FILTER BUTTON')
           + '\nLAYOUT = LayoutPins')
 ok = True
 def expect(label, got, want):
@@ -97,9 +98,9 @@ for i = 1, usedPins do local p = pins[i]; if PAINTED[p] == "On the pin" then A =
 # map 0.5, 0.5 = (500, 400) in icon units; the quest pin at (502, 400)
 expect("two icons", L.eval('usedPins'), 2)
 expect("the icon on the map's quest pin moved off it",
-       L.eval('math.sqrt((A.x - 502) ^ 2 + (-A.y - 400) ^ 2)') >= 11, True)
-expect("...lead line ends where the NPC stands (500, -400)",
-       (L.eval('A.lead.shown'), L.eval('A.lead.dot.x'), L.eval('A.lead.dot.y')), (True, 500, -400))
+       L.eval('math.max(math.abs(A.x - 502) - 5, 0) ^ 2 + math.max(math.abs(A.y + 400) - 5, 0) ^ 2') >= 6.6 ** 2 - 1e-6, True)
+expect("...a dead-center icon ends up off its spot; the quest pin marks it, so no dot",
+       (L.eval('A.lead.shown'), L.eval('A.lead.dot.shown')), (True, False))
 expect("the other icon stays at (200, -160) with no line",
        (L.eval('B.x'), L.eval('B.y'), L.eval('B.lead == nil or not B.lead.shown')), (200, -160, True))
 
@@ -109,7 +110,7 @@ MARKS = { { x = 0.2005, y = 0.20, kind = "!" } }
 LAYOUT()
 for i = 1, usedPins do local p = pins[i]; if PAINTED[p] == "Clear" then B = p end end
 ''')
-expect("a Ledger \"!\" on an icon moves it too", L.eval('math.sqrt((B.x - 200.5) ^ 2 + (-B.y - 160) ^ 2)') >= 11, True)
+expect("a Ledger \"!\" on an icon moves it too", L.eval('math.abs(B.x - 200.5) >= 9.1 - 1e-6 or math.abs(B.y + 160) >= 13.1 - 1e-6'), True)
 
 L.execute('''
 MARKS = {}

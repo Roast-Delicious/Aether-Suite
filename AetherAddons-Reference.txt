@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 26, 2026 (20:00)
+Last updated: December 27, 2026 (03:20)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -456,29 +456,26 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     so on), your class's crest for class trainers, and the
     profession's icon for profession trainers. If WoW is missing an
     icon, that marker is a plain colored dot instead.
-  - Quest markers ("!", "?" and objectives) win over these icons. On the
-    world map and the minimap, an NPC icon that would sit on a quest
-    marker steps aside to a spot right beside it, and a thin navy line
-    with a blue edge runs back to a blue dot where the NPC really
-    stands (for a quest giver the line stops at the marker). With
-    AetherLedger, the "!" of quests you can take and the "?" of
-    finished ones count too. Icons under your arrow fade softly as you
-    pass; they never move. On the minimap, icons glide when they move.
-  - Icons that mostly hide each other become one pile: the top NPC's
-    icon with two blue rings behind it and a count, such as 3. Hover it
-    for everyone in it; the NPC with your "?" or "!" is on top and
-    marked. On the minimap, a pile within about 30 yards of you opens
-    up so you can see each NPC.
-  - What you need never goes in a pile with other marks: the types
-    the Hub turns on for your character (your class trainer and pet
-    trainer, your profession trainers and supplies, stable master,
-    ammo, weapon masters, fishing) and the everyday services (flight
-    master, mailbox, innkeeper, banker, auctioneer). They only pile
-    with their own kind: auctioneers within about two icons of each
-    other become one plain icon (no rings or count; hover it for
-    their names), like Ironforge's three; when
-    one would hide another, it steps aside with a lead line. Other
-    professions, other classes and the rest pile when crowded.
+  - Your main NPCs stay on their real spots, on the world map and the
+    minimap: the types the Hub turns on for your character (your class
+    trainer and pet trainer, your profession trainers and supplies,
+    stable master, ammo, weapon masters, fishing) and the everyday
+    services (flight master, mailbox, general goods, innkeeper, banker,
+    auctioneer). They sit on top of other icons, and they stay bright
+    near your arrow, where the rest fade softly as you pass.
+  - An icon that covers a quest marker shifts just enough to clear it.
+    With AetherLedger, that includes the "!" of quests you can take and
+    the "?" of finished ones. If an icon has to move completely off its
+    spot, a thin navy line with a blue edge runs back to a blue dot
+    where the NPC really stands. On the minimap, icons glide when they
+    move.
+  - Main NPCs of the same kind share one plain icon when they stand
+    close together, like Ironforge's three auctioneers; hover it for
+    their names.
+  - Other icons that mostly hide each other become one pile: the top
+    NPC's icon with two blue rings behind it and a count, such as 3.
+    Hover it for everyone in it; the NPC with your "?" or "!" is on top
+    and marked.
   - Class trainers follow your character's class. The class pet trainer
     is the Pet Trainer for hunters, Demon Trainer for warlocks and
     Portal Trainer for mages.
