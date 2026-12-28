@@ -359,6 +359,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
+- SEEN IN GAME Dec 28 10:14 clip (Toast, Brightwater Lake, no words from
+  him): the breath bubble through a whole dive: fills, red from about 0:12,
+  drains again at the surface, blue. Not in the clip: the end of the fade,
+  fatigue, Feign Death.
+- READY, no go yet: branch claude/directions-room (Ledger only, version and
+  docs not bumped, /reload is enough). Same clip: nine tracked quests run
+  right over the directions window, and 1.34.0's MakeRoom only looked at
+  the trainer lines. Now the whole tracker counts: the window goes under
+  it if that clears the meter, else beside it on the left, and back to its
+  own place when the list is short. Test: ledger_trainers_test, with the
+  clip's measurements.
+- Idea, not asked for: small sharp versions of the trainer lines' icons.
 - RELEASED Dec 28 ~04:45 (user 04:11 "Like c a lot! Go [ahead] with the
   full release"): Ledger 1.34.0, Hub 1.71.0, Pathfinder 1.24.3. NEW FILE
   (AetherLedger_Trainers.lua): a FULL game restart. No new art.
