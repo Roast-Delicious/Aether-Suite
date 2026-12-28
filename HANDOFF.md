@@ -359,11 +359,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- QUEUED, no go (found Dec 28 while looking for more of the same): "x and nil
-  or y" always gives y. (1) Pathfinder's Find: clicking the picked shortcut
-  again doesn't clear it (AetherPathfinder_Find.lua, chip). (2) /ledger
-  rewards with no on/off always turns the card off (AetherLedger.lua; the
-  Hub's box sends on/off, so it's fine).
+- READY, no go yet: branch claude/earlier-reminders (Hub, Ledger, and
+  Pathfinder; versions and docs not bumped). User Dec 28 04:03: "the
+  reminder for fishing popped up once I reached lvl 70 ... it's possible to
+  train beyond 75 before 70". True: 50 (Journeyman), 125 (Expert), 200
+  (Artisan; 225 for the fishing, cooking, and first aid quests). NextRank
+  waited for 5 points below the cap; now it speaks when the rank opens, and
+  if you're too low a level, only near the cap and again once you can train.
+  Gathering ranks open at a lower level (Icy Veins: none, 10, 25). Class and
+  profession quests: listed up to 10 levels above you (was 5) once open,
+  with "open now, but N levels above you". Test: ledger_rank_early_test.
+  Also on it: Pathfinder's Find, clicking the picked shortcut again clears
+  it; /ledger rewards with no on/off flips the card (it always turned off).
 - RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
   (/reload is enough). User 13:35 (Toast, 14, the Barrens
   46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and
