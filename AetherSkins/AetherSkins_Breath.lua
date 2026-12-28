@@ -269,9 +269,17 @@ local function MakeBar()
 end
 
 -- ---------- which are up, and where
+-- Ours hangs where the game's bars hang (Edit Mode's spot), not on them: with
+-- none of theirs up, their frame has no size, and the game doesn't draw what
+-- hangs on it (user, Dec 28 11:31: "the bubble never appeared").
 local function Arrange()
     local theirs = _G.MirrorTimerContainer
+    local p, rel, rp, x, y0
+    if theirs then p, rel, rp, x, y0 = theirs:GetPoint(1) end
     holder:SetScale(theirs and theirs:GetScale() or 1)
+    holder:ClearAllPoints()
+    if p then holder:SetPoint(p, rel or UIParent, rp or p, x or 0, y0 or 0)
+    else holder:SetPoint("TOP", UIParent, "TOP", 0, -100) end
     local y = -9                                 -- the middle of the game's first bar
     local b = active.BREATH
     if b then b:ClearAllPoints(); b:SetPoint("CENTER", holder, "TOP", 0, y); y = y - R - 16 end
@@ -290,7 +298,7 @@ local function Drop(name)
 end
 
 local function Start(name, most, label, test)
-    if not On() or editing or unreadable or Secret(name) or Secret(most) then return end
+    if not On() or editing or (unreadable and not test) or Secret(name) or Secret(most) then return end
     if type(most) ~= "number" or most <= 0 then return end
     local v = views[name]
     if not v then
@@ -312,8 +320,10 @@ local function Stop(name)
     if v then v.ending = true end                -- fades out where it was
 end
 
--- Time left in ms, or nil when the game won't say (hidden, or nothing for a
--- whole second: then the game's own bars take over until a reload).
+-- Time left in ms, or nil when the game won't say. Hidden from addons: the
+-- game's own bars take over until a reload. Nothing for a whole second: that
+-- timer is over (1.31.1; it used to count as hidden, so one leftover timer
+-- at login switched the bubble off, and the test with it).
 local function Left(name, v, elapsed)
     if v.test then
         v.test = v.test + elapsed
@@ -324,7 +334,7 @@ local function Left(name, v, elapsed)
     local ms = GetMirrorTimerProgress(name)
     if Secret(ms) then unreadable = true; return nil end
     v.silent = ms and 0 or v.silent + elapsed
-    if v.silent > 1 then unreadable = true end
+    if v.silent > 1 then v.ending = true end
     return ms
 end
 
@@ -344,7 +354,7 @@ local function Update(_, elapsed)
             end
         end
         v.fade = min(1, max(0, v.fade + (v.ending and -elapsed / 0.5 or elapsed / 0.3)))
-        if (v.ending and v.fade == 0) or unreadable then
+        if (v.ending and v.fade == 0) or (unreadable and not v.test) then
             Drop(name)
         else
             v:SetAlpha(v.fade)
@@ -365,7 +375,11 @@ local function Scan()
     if not GetMirrorTimerInfo then return end
     for i = 1, 3 do
         local name, _, most, _, _, label = GetMirrorTimerInfo(i)
-        if name and not Secret(name) and name ~= "UNKNOWN" then Start(name, most, label) end
+        -- the game can still list one that's over: it has no time left to tell
+        if name and not Secret(name) and name ~= "UNKNOWN" then
+            local ms = GetMirrorTimerProgress(name)
+            if Secret(ms) or ms then Start(name, most, label) end
+        end
     end
 end
 
@@ -382,8 +396,7 @@ f:SetScript("OnEvent", function(_, event, name, _, most, _, _, label)
         holder:SetSize(206, 32)
         holder:EnableMouse(false)
         holder:Hide()
-        if _G.MirrorTimerContainer then holder:SetPoint("TOP", MirrorTimerContainer, "TOP", 0, 0)
-        else holder:SetPoint("TOP", UIParent, "TOP", 0, -100) end
+        holder:SetPoint("TOP", UIParent, "TOP", 0, -100)       -- Arrange puts it in its place
         holder:SetScript("OnUpdate", Update)
         if EventRegistry and EventRegistry.RegisterCallback then
             EventRegistry:RegisterCallback("EditMode.Enter", function() editing = true; Clear(); Theirs() end, f)
@@ -410,9 +423,15 @@ function AetherSkins_Breath(on)
     return On()
 end
 
--- /skins breath test: a full breath in 19 seconds, the last 13 in real time. False if it can't show.
+-- /skins breath test: a full breath in 19 seconds, the last 13 in real time.
+-- Returns true, or false and why not. It needs nothing from the game, so it
+-- runs even when the real time is hidden.
 function AetherSkins_BreathTest()
-    if not holder or not On() or editing or unreadable or active.BREATH then return false end
+    if not holder then return false, "Aether is still loading. Try again in a moment." end
+    if not On() then return false, "the bubble is switched off. /skins breath on turns it on." end
+    if editing then return false, "Edit Mode is open. Close it and try again." end
+    if active.BREATH and not active.BREATH.test then return false, "you're underwater: the real one is up." end
+    Drop("BREATH")                                -- a test still running starts over
     Start("BREATH", 60000, _G.BREATH_LABEL or "Breath", true)
-    return active.BREATH ~= nil
+    return active.BREATH ~= nil, "it didn't start. Please report this one."
 end

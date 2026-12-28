@@ -22,6 +22,7 @@ function M.SetBlendMode(s, m) s.blend = m end
 function M.SetSize(s, w, h) s.w, s.h = w, h end
 function M.SetPoint(s, p, rel, rp, x, y) if type(rel) ~= "table" then rel, rp, x, y = s.parent, p, 0, 0 end; s.pts[p] = { rel, rp, x or 0, y or 0 } end
 function M.SetAllPoints(s, o) s.pts = { ALL = { o or s.parent } } end
+function M.GetPoint(s) local k, a = next(s.pts); if k then return k, a[1], a[2], a[3], a[4] end end
 function M.ClearAllPoints(s) s.pts = {} end
 function M.SetTexCoord(s, a, b, c, d) assert(a >= 0 and a <= 2 and b >= 0 and b <= 2, "texcoord range"); s.tc = { a, b, c, d } end
 function M.SetVertexColor(s, r, g, b, a) s.col = { r, g, b, a or 1 }; s.alpha = a or 1 end
@@ -73,6 +74,9 @@ if __name__ == '__main__':
     expect("underwater: the bubble, with its time", (g('H.shown'), g('UPNOW()'), g('FINDT("2:00") ~= nil'), g('FINDT("Breath") ~= nil')), (True, 1, True, True))
     x('function BUBBLES() local n = 0; for i = MARK + 3, #ALL do local o = ALL[i]; if o.kind == "Texture" and o.file and o.file:match("br_blobs") and o.shown and o.col[4] > 0.02 then n = n + 1 end end; return n end')
     x('function LIT() local n = 0; for i = MARK + 3, #ALL do local o = ALL[i]; if o.file and o.file:match("br_seg$") then n = n + o.col[4] / 0.95 end end; return math.floor(n * 10 + .5) / 10 end')
+    x('function HANGS() local o = H; while o ~= UIParent do if o == MirrorTimerContainer then return "on theirs" end; local _, a = next(o.pts); o = a[1] end; local _, a = next(H.pts); return a[4] end')
+    expect("it hangs in their spot, not on their frame (no size on dry land)", g('HANGS()'), -100)
+    expect("underwater, the test leaves the real one alone", g('AetherSkins_BreathTest()')[0], False)
     many = g('BUBBLES()'); expect("the ring is whole", g('LIT()'), 48); expect("no skull yet", g('ART("br_skull").shown'), False)
     x('MS.BREATH = 60000; RUN(60, 1/60)'); mid = g('BUBBLES()'); expect("half the ring at half", g('LIT()'), 24)
     x('MS.BREATH = 6000; T(0.1)'); few = g('BUBBLES()'); print("     bubbles: %d, %d, %d" % (many, mid, few)); expect("lots of bubbles, fewer, a few", many > 25 and many > mid > few and few <= 8, True)
@@ -90,7 +94,8 @@ if __name__ == '__main__':
     start('BREATH', 30000, 60000, 'Breath'); x('T(0.5)'); expect("both: the bar goes under the bubble", (g('UPNOW()'), g('FINDT("Fatigue").parent.parent.pts.CENTER[4]')), (2, -56))
     x('E("MIRROR_TIMER_STOP", "BREATH"); E("MIRROR_TIMER_STOP", "EXHAUSTION"); RUN(10, .1)')
     start('NEWTHING', 5000, 5000, 'New'); x('T(0.5)'); expect("a timer we don't know still gets a bar", (g('UPNOW()'), g('FINDT("New") ~= nil')), (1, True)); x('E("MIRROR_TIMER_STOP", "NEWTHING"); RUN(10, .1)')
-    x('MIN = MirrorTimerContainer; MIN.scale = 1.5'); start('BREATH', 50000, 60000, 'Breath'); expect("Edit Mode's size for it", g('H.scale'), 1.5); x('MIN.scale = 1')
+    x('MIN = MirrorTimerContainer; MIN.pts = { BOTTOM = { UIParent, "BOTTOM", 40, 300 } }'); start('BREATH', 50000, 60000, 'Breath'); expect("moved in Edit Mode: it follows", (g('next(H.pts)')[0], g('H.pts.BOTTOM[4]')), ("BOTTOM", 300)); x('MIN.pts = { TOP = { UIParent, "TOP", 0, -100 } }')
+    x('MIN.scale = 1.5'); start('BREATH', 50000, 60000, 'Breath'); expect("Edit Mode's size for it", g('H.scale'), 1.5); x('MIN.scale = 1')
     x('CB["EditMode.Enter"]()'); expect("Edit Mode open: the game's bars show, ours doesn't", (g('THEIRS()'), g('H.shown')), (1, False))
     x('INFO[2] = { "BREATH", 60000, "Breath" }; CB["EditMode.Exit"](); T(0.1)'); expect("closed, still underwater: ours is back", (g('THEIRS()'), g('H.shown')), (0, True))
     expect("switched off underwater: the game's bar at once", (g('AetherSkins_Breath(false)'), g('THEIRS()'), g('H.shown'), g('AetherSkinsDB.breath')), (False, 1, False, False))
@@ -98,15 +103,20 @@ if __name__ == '__main__':
     expect("switched on: ours at once", (g('AetherSkins_Breath(true)'), g('THEIRS()'), g('H.shown'), g('AetherSkinsDB.breath')), (True, 0, True, None))
     x('E("PLAYER_ENTERING_WORLD"); T(0.1)'); expect("a loading screen underwater: still there", g('UPNOW()'), 1)
     x('INFO = {}; E("PLAYER_ENTERING_WORLD")'); expect("...on land: gone", g('H.shown'), False)
-    expect("the test: 60 to 13 in 6 seconds, the rest in real time, then it goes", (g('AetherSkins_BreathTest()'), g('AetherSkins_BreathTest()')), (True, False))
+    expect("the test: 60 to 13 in 6 seconds, the rest in real time, then it goes", g('AetherSkins_BreathTest()')[0], True)
     x('RUN(60 * 6, 1/60)'); a = g('FINDT("0:13") ~= nil'); x('RUN(60 * 8, 1/60)'); b = g('FINDT("0:05") ~= nil'); x('RUN(60 * 6, 1/60)'); expect("...it did", (a, b, g('H.shown')), (True, True, False))
     start('BREATH', 100, 60000, 'Breath'); x('E("MIRROR_TIMER_STOP", "BREATH"); T(1)'); expect("over before it's drawn once: no error", g('H.shown'), False)
     start('BREATH', 50000, 60000, 'Breath'); x('T(.1); MS.BREATH = nil; T(.2)'); expect("a blink of nothing from the game: still up", g('H.shown'), True)
-    x('MS.BREATH = 40000; T(.1); MS.BREATH = nil; RUN(20, .1)'); expect("nothing for a second: the game's bar takes over", (g('H.shown'), g('THEIRS()')), (False, 1))
+    x('MS.BREATH = 40000; T(.1); MS.BREATH = nil; RUN(20, .1)'); expect("nothing for a second: it's over, ours stays in charge", (g('H.shown'), g('THEIRS()')), (False, 0))
+    start('BREATH', 50000, 60000, 'Breath'); x('T(.1)'); expect("...and the next dive shows", g('H.shown'), True); x('E("MIRROR_TIMER_STOP", "BREATH"); RUN(10, .1)')
+    x('MS.BREATH = nil; INFO[1] = { "BREATH", 60000, "Breath" }; E("PLAYER_ENTERING_WORLD"); RUN(30, .1)'); expect("login with a leftover timer (his 11:29 screenshot): nothing shows", (g('H.shown'), g('THEIRS()')), (False, 0))
+    expect("...and the test runs", g('AetherSkins_BreathTest()')[0], True); x('T(.1)'); expect("...run again: starts over", (g('AetherSkins_BreathTest()')[0], g('UPNOW()')), (True, 1)); x('RUN(210, .1); INFO = {}')
+    x('AetherSkins_Breath(false)'); expect("...switched off: says so", "switched off" in g('AetherSkins_BreathTest()')[1], True); x('AetherSkins_Breath(true); CB["EditMode.Enter"]()'); expect("...Edit Mode: says so", "Edit Mode" in g('AetherSkins_BreathTest()')[1], True); x('CB["EditMode.Exit"]()')
     expect("nothing was written to the game's frames", g('KEYS()'), g('K0'))
     # a fresh copy whose time is hidden
     x('MARK = #ALL'); x(src); x('EV = ALL[MARK + 1]; E("PLAYER_LOGIN"); H = ALL[MARK + 2]; issecretvalue = function(v) return v == 77 end; '); start('BREATH', 77, 60000, 'Breath'); x('T(.1)')
     expect("hidden time: no error, the game's bar shows", (g('H.shown'), g('THEIRS()')), (False, 1))
+    expect("...the test still runs", g('AetherSkins_BreathTest()')[0], True); x('RUN(5, .1)'); expect("...and stays up", g('H.shown'), True)
     x('issecretvalue = nil; MARK = #ALL'); x(src); x('EV = ALL[MARK + 1]; E("PLAYER_LOGIN"); H = ALL[MARK + 2]'); start('BREATH', 30000, 60000, 'Breath'); start('EXHAUSTION', 30000, 60000, 'Fatigue')
     x('H.OnUpdate(H, 250000); H.OnUpdate(H, 250000)'); expect("after days underwater the art still scrolls in range", g('H.shown'), True)
     t = time.perf_counter(); x('RUN(20000, 1/60)'); t = (time.perf_counter() - t) / 20000 * 1e6

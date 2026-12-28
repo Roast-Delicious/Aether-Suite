@@ -1588,7 +1588,8 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         AetherSkins_Breath(on)
         Print("breath as a bubble: " .. (on and "on" or "off (Blizzard's bar is back)"))
     elseif cmd == "breath test" then
-        Print(AetherSkins_BreathTest() and "running out of breath in 19 seconds." or "can't show it right now (it's off, already up, or Edit Mode is open).")
+        local shown, why = AetherSkins_BreathTest()
+        Print(shown and "running out of breath in 19 seconds." or why)
     elseif cmd == "armor always" or cmd == "armor damaged" then
         AetherSkins_ArmorFigure(nil, cmd == "armor always")
         Print("armor figure shown " .. (cmd == "armor always" and "all the time" or "only when something needs repair"))
