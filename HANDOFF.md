@@ -367,7 +367,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   first aid trainer's window, so there was no list. Now the glow is for
   everything you can learn (known recipes: AetherItemIDDB.known, or a full
   read of a trainer), with a small built-in list for first aid and cooking.
-  The tracker's lines are unchanged. Unverified in game.
+  The tracker's lines are unchanged. Installed, md5-verified. Unverified in
+  game. (User 14:51 also asked about telling players of updates by email or
+  text at the end of the day; answered, nothing set up.)
 - RELEASED Dec 28 ~14:10 (user 13:50 "let's go with 2. restart?", taken as
   the go): Pathfinder 1.25.0, Ledger 1.35.0, Hub 1.72.0. Code only: /reload.
   Trainers with something for you glow in Aether blue on both maps (user
