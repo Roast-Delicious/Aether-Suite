@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 11:40, Frames 1.31.0, Marks 1.7.2, Hub 1.71.1, Pathfinder 1.24.3, Ledger 1.34.1, Coords 1.12.1, Skins 1.31.0, Pack 1.12.8)
+## Where things stand (Dec 28 11:45, Frames 1.31.0, Marks 1.7.2, Hub 1.71.1, Pathfinder 1.24.3, Ledger 1.34.1, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,8 +359,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- READY, no go yet: branch claude/breath-test-fix (Skins only, code only, a
-  /reload; version and docs not bumped). His 11:29 and 11:31: /skins breath
+- RELEASED Dec 28 ~11:45 (user 11:36 "yes"): Skins 1.31.1, code only, a
+  /reload. His 11:29 and 11:31: /skins breath
   test said it was running, "the bubble never appeared", and a second try
   was refused. Cause, from the game's code (not seen directly): our holder
   hung on MirrorTimerContainer, which has no size until a real timer is up,
