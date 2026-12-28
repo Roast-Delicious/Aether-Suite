@@ -336,6 +336,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 27 14:00, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.2, Ledger 1.33.1, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
 
+- SHOWN Dec 28 ~03:05, no go yet: the breath bar (user 02:57: "Can we do
+  anything for the breath bar? I'm thinking hi-res, maybe something with
+  bubbles"). mock/breath_bar.py on his 02:55 clip: A tube (bubbles rise
+  through an Aether pill), B ten bubbles that pop one by one, C one big
+  bubble that floods as the air runs out (my pick). All turn red when low.
+  The game's bar: MirrorTimerContainer (Blizzard_MirrorTimer, Edit Mode
+  system), 3 MirrorTimerTemplate frames, 206 x 32, also used for fatigue
+  and Feign Death. Plan: our own frame on MIRROR_TIMER_START/STOP/PAUSE
+  and GetMirrorTimerProgress; make theirs see-through, write nothing to
+  it. NEW ART, so a full restart. Untested on Forever.
 - RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
   (/reload is enough). User 13:35 (Toast, 14, the Barrens
   46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and
