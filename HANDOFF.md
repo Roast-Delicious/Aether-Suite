@@ -359,6 +359,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
+- READY, no go yet: branch claude/breath-test-fix (Skins only, code only, a
+  /reload; version and docs not bumped). His 11:29 and 11:31: /skins breath
+  test said it was running, "the bubble never appeared", and a second try
+  was refused. Cause, from the game's code (not seen directly): our holder
+  hung on MirrorTimerContainer, which has no size until a real timer is up,
+  so on dry land nothing drew. Real dives were fine (10:14 clip). Now it
+  hangs at that frame's own anchor. Also: a timer that goes silent just
+  ends (it used to switch the bubble off until a reload), and the test
+  says why when it can't run. Test: skins_breath_test.
 - RELEASED Dec 28 ~11:40 (user 11:12 "Love l1! guessing a restart?"):
   Skins 1.31.0, Ledger 1.34.1, Hub 1.71.1. NEW ART: a FULL game restart.
   (1) The breath bubble looks up at the surface: L1 of
