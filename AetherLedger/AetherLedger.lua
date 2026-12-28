@@ -270,6 +270,8 @@ local NAME, REQ, LEVEL, MAP, X, Y, GIVER, SIDE, RACES, CLASSES, TOP, LEN, PRE_AN
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 local KIND, SKILL, SKILL_MIN = 16, 17, 18      -- "c" class quest / "p" profession quest
 local SPECIAL_LOW = 10                         -- class/profession quests up to 10 levels below you still count
+local SPECIAL_HIGH = 10                        -- ...and up to 10 above, once they're open to you (Dec 28: was 5, so
+                                               -- Whirlwind Weapon, open at 30, was only listed at 35)
 -- Artisan fishing, cooking and first aid come from a quest (level 45, open
 -- from 35). The reminder at 220 named no quest and its button opened the
 -- leveling route; the Hub said "None open" (user Dec 23 05:53).
@@ -768,7 +770,7 @@ local function Check(level)
             local wanted = (kind == "c" and wantClass and d[CLASSES] ~= 0)
                 or (kind == "p" and wantProf and skills[d[SKILL]] and skills[d[SKILL]] >= (d[SKILL_MIN] or 0))
             local near = RANK_QUESTS[id] and nearRank[d[SKILL]]
-            if (wanted or near) and Available(id, d, level, raceID, classID, side, log, SPECIAL_LOW, RANK_QUESTS[id] and 10 or 5) then
+            if (wanted or near) and Available(id, d, level, raceID, classID, side, log, SPECIAL_LOW, SPECIAL_HIGH) then
                 if wantProf or kind == "c" then special[#special + 1] = id end
                 if near then
                     near.quest = id
@@ -1788,8 +1790,11 @@ local function Suggest(force, level, picked)
         routeHeader = "No quests for your level nearby right now."
     end
     for _, item in ipairs(report.rankUps or {}) do
-        local tag = "rank:" .. item.prof.key .. ":" .. item.prof.max
-        if force or not told[tag] then
+        -- too low a level to train it yet: only said when the cap is near, and
+        -- again once you can
+        local early = report.level < item.next.level
+        local tag = "rank:" .. item.prof.key .. ":" .. item.prof.max .. (early and ":early" or "")
+        if force or not told[tag] and (not early or item.next.full) then
             told[tag] = true
             lines[#lines + 1] = RankUpText(item, report.level)
         end
@@ -1809,7 +1814,8 @@ local function Suggest(force, level, picked)
     for i = 1, math.min(3, #list) do
         local q = SpecialInfo(list[i])
         if q then
-            specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)%s", q.level, q.name, q.what, q.place, q.soon and ("; " .. q.soon) or ""),
+            specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)%s", q.level, q.name, q.what, q.place, q.soon and ("; " .. q.soon)
+                or (q.level > report.level + 5) and string.format("; open now, but %d levels above you", q.level - report.level) or ""),
                 action = function() GoToQuest(q.id) end }
         end
     end
@@ -1993,7 +1999,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
         end
     elseif cmd == "rewards" or cmd == "rewards on" or cmd == "rewards off" then
         if AetherLedger_Rewards then
-            local on = AetherLedger_Rewards.Toggle(cmd == "rewards" and nil or (cmd == "rewards on"))
+            local on = AetherLedger_Rewards.Toggle(cmd == "rewards on" or (cmd == "rewards" and not AetherLedger_Rewards.On()))
             print(PREFIX .. "a quest's rewards when you point at it in the tracker: " .. (on and "on" or "off"))
         end
     elseif cmd == "markers" or cmd == "markers on" or cmd == "markers off" then

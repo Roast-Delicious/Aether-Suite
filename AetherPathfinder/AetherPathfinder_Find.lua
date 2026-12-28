@@ -380,7 +380,7 @@ local function Build()
         x = x + b:GetWidth() + 6
         b.chip = c
         b:SetScript("OnClick", function(self)
-            chip = (chip == self.chip) and nil or self.chip
+            if chip == self.chip then chip = nil else chip = self.chip end     -- again: clears it
             Refresh()
         end)
         win.chips[#win.chips + 1] = b

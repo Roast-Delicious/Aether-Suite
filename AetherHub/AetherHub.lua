@@ -1057,10 +1057,12 @@ for _, p in ipairs(PROFESSIONS) do PROFESSION_BY_NAME[p.name:lower()] = p end
 -- trainers: words a trainer's title must have to teach it (nil = any trainer
 -- of that profession). Crafting trainers are titled by their own rank, and
 -- teach the rank below it (an "Artisan Leatherworker" teaches Expert).
+-- skill: when it opens. gather: herbalism, mining and skinning open at a lower
+-- level (Icy Veins' Forever table, Dec 28).
 local RANKS = {
-    [75]  = { name = "Journeyman", cap = 150, level = 10, skill = 50 },
-    [150] = { name = "Expert",     cap = 225, level = 20, skill = 125, craftTrainers = { "artisan", "master" } },
-    [225] = { name = "Artisan",    cap = 300, level = 35, skill = 200, craftTrainers = { "master" } },
+    [75]  = { name = "Journeyman", cap = 150, level = 10, gather = 1, skill = 50 },
+    [150] = { name = "Expert",     cap = 225, level = 20, gather = 10, skill = 125, craftTrainers = { "artisan", "master" } },
+    [225] = { name = "Artisan",    cap = 300, level = 35, gather = 25, skill = 200, craftTrainers = { "master" } },
 }
 
 local profCache, profDirty = nil, true
@@ -1896,13 +1898,20 @@ local function GetProfile()
 end
 
 -- What to train next for a profession entry from GetProfile(), or nil when
--- it isn't near its cap (within "margin" points) or is maxed out.
-local function NextRank(prof, margin)
+-- it isn't open yet or is maxed out. Open: skill 50, 125 and 200, well before
+-- the cap (user Dec 28: "the reminder for fishing popped up once I reached
+-- 70"; it used to wait for 5 points below the cap). Artisan fishing, cooking
+-- and first aid come from a quest that opens at the cap itself, 225, so
+-- those still speak up 5 points early.
+local function NextRank(prof)
     local rank = RANKS[prof.max]
-    if not rank or prof.rank < prof.max - (margin or 5) then return nil end
+    if not rank then return nil end
     local info = PROFESSION_BY_NAME[prof.name:lower()]
+    local opens = (info and info.kind == "second" and prof.max == 225) and 220 or rank.skill
+    if prof.rank < opens then return nil end
     return {
-        name = rank.name, cap = rank.cap, level = rank.level,
+        name = rank.name, cap = rank.cap, level = (info and info.kind == "gather") and rank.gather or rank.level,
+        full = prof.rank >= prof.max - 5,          -- about to stop gaining skill
         trainerWords = info and info.words,
         titleWords = (info and info.kind == "craft") and rank.craftTrainers or nil,
         fromBook = info and info.kind == "second" and prof.max >= 150,   -- Expert/Artisan cooking, first aid, fishing
