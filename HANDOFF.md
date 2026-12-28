@@ -368,7 +368,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hangs at that frame's own anchor. Also: a timer that goes silent just
   ends (it used to switch the bubble off until a reload), and the test
   says why when it can't run. Test: skins_breath_test.
-  Installed, md5-verified. Unverified in game.
+  Installed, md5-verified. SEEN IN GAME: the test, user 13:44 "worked and
+  looked great!" Not heard yet: a real dive with 1.31, fatigue, Feign Death.
 - RELEASED Dec 28 ~11:40 (user 11:12 "Love l1! guessing a restart?"):
   Skins 1.31.0, Ledger 1.34.1, Hub 1.71.1. NEW ART: a FULL game restart.
   (1) The breath bubble looks up at the surface: L1 of
