@@ -830,13 +830,21 @@ local function PaintModule(module)
     Divider(module, firstElsewhere)
     if module == _G.QuestObjectiveTracker then
         pcall(PlaceCounter, module, lowest)
+        local below = (counter and counter:IsShown() and counter) or lowest or module.Header
+        -- new recipes and spells at your trainer (Dec 28, AetherLedger_Trainers)
+        if AetherLedger_Trainers and AetherLedger_Trainers.PlaceFrom then
+            local ok, under = pcall(AetherLedger_Trainers.PlaceFrom, module, below)
+            if ok and under then below = under
+            elseif not ok and AetherHub_RecordError then pcall(AetherHub_RecordError, "Caught error", "trainer lines: " .. tostring(under)) end
+        end
         -- the boss checklist goes under the counter (Ledger 1.27.0, AetherLedger_Dungeon)
         if AetherLedger_Dungeon and AetherLedger_Dungeon.PlaceFrom then
-            local below = (counter and counter:IsShown() and counter) or lowest or module.Header
             pcall(AetherLedger_Dungeon.PlaceFrom, module, below)
         end
     end
 end
+
+function AetherLedger_TrackerRepaint() if _G.QuestObjectiveTracker then PaintModule(_G.QuestObjectiveTracker) end end
 
 -- ------------------------------------------
 -- Wiring

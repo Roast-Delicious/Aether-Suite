@@ -1,0 +1,501 @@
+-- AetherLedger: new recipes and spells at your trainer.
+--
+-- (User, Dec 28 04:08-04:11: "Do we know when new recipes become available at
+-- a trainer?"; picked C of mock/recipe_reminder.py.) Two quiet lines under
+-- the quest tracker when your skill or level opens something new: how many,
+-- and the nearest trainer. They stay until you've trained. Point: the list
+-- with prices. Click: directions. Right-click: hidden until the next ones.
+--
+-- Nothing ships with the addon: Forever added hundreds of recipes, so Ledger
+-- reads each trainer's own list while its window is open, what you can't
+-- learn yet included, and every character on the account shares it. It only
+-- reads; the window's filters are never changed.
+--
+-- AetherLedgerDB.trainers:
+--   cat[key][id]    key: a profession ("tailoring") or "class:WARLOCK:Scourge";
+--                   id: name, or name|rank. l level, k skill, c cost in copper,
+--                   r abilities it needs, by the trainers seen teaching it
+--   npcs[name]      map, x, y, side ("A"/"H")
+--   chars[who][key] bl, bk: your level and skill when Ledger first saw you with
+--                   it (what was open by then isn't news); known, hid, blocked
+
+AetherLedger_Trainers = {}
+local T = AetherLedger_Trainers
+local MEDIA = "Interface\\AddOns\\AetherHub\\Media\\"
+local PREFIX = "|cff4da6ffAetherLedger:|r "
+local GOLD, BLUE = { 1, 0.69, 0 }, { 0.3, 0.65, 1 }
+local GLYPH = { alchemy = "pr_alchemy", blacksmithing = "pr_blacksmith", enchanting = "pr_enchanting", engineering = "pr_engineering",
+    leatherworking = "pr_leather", tailoring = "pr_tailoring", herbalism = "pr_herbalism", mining = "pr_mining", skinning = "pr_skinning",
+    cooking = "pr_cooking", firstaid = "pr_firstaid", fishing = "pr_fishing" }
+local MAX_ROWS, ROW_H, TIP_DELAY, TIP_MAX = 3, 36, 0.7, 12
+local TYPE_CLASS, TYPE_TRADE = 0, 2      -- Enum.TrainerType.General, .Tradeskills
+
+local function Secret(v) return issecretvalue ~= nil and issecretvalue(v) end
+local function DB()
+    AetherLedgerDB = AetherLedgerDB or {}
+    local d = AetherLedgerDB.trainers
+    if type(d) ~= "table" then d = {}; AetherLedgerDB.trainers = d end
+    d.cat, d.npcs, d.chars = d.cat or {}, d.npcs or {}, d.chars or {}
+    return d
+end
+local function Who() return (UnitName("player") or "?") .. "-" .. ((GetRealmName and GetRealmName()) or "?") end
+local function ClassKey()
+    local _, class = UnitClass("player")
+    local _, race = UnitRace("player")
+    return "class:" .. tostring(class) .. ":" .. tostring(race)      -- some spells are one race's only
+end
+local function Profs()
+    local me = AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
+    return me and me.professions or {}
+end
+local levelNow                            -- UnitLevel lags behind PLAYER_LEVEL_UP
+local function Level() return math.max(levelNow or 0, UnitLevel("player") or 1) end
+-- Your skill in it, nil when you don't have it. Class: 0.
+local function Skill(key)
+    if key == ClassKey() then return 0 end
+    for _, p in ipairs(Profs()) do if p.key == key then return p.rank or 0 end end
+end
+local function Mine(key)
+    local d = DB()
+    local me = d.chars[Who()]
+    if not me then me = {}; d.chars[Who()] = me end
+    local m = me[key]
+    if not m then
+        m = { bl = Level(), bk = Skill(key) or 0, known = {}, hid = {}, blocked = {} }
+        me[key] = m
+    end
+    return m
+end
+local function Wants(key)
+    local P = AetherHub_Profile
+    return not (P and P.Interest) or P.Interest(key:find("^class:") and "newSpells" or "newRecipes")
+end
+
+-- ---------- what's new
+-- { { key, name, class, list = { entries, cheapest skill first } } }
+local due, dirty = {}, true
+local function Due()
+    if not dirty then return due end
+    dirty, due = false, {}
+    local cat, level = DB().cat, Level()
+    local keys = { ClassKey() }
+    for _, p in ipairs(Profs()) do keys[#keys + 1] = p.key end
+    for i, key in ipairs(keys) do
+        local skill = Skill(key)
+        if cat[key] and skill then
+            local m, list = Mine(key), {}
+            if Wants(key) then
+                for id, e in pairs(cat[key]) do
+                    if e.l <= level and e.k <= skill and (e.l > m.bl or e.k > m.bk)
+                        and not (m.known[id] or m.hid[id] or m.blocked[id]) then
+                        list[#list + 1] = { id = id, e = e }
+                    end
+                end
+            end
+            if #list > 0 then
+                table.sort(list, function(a, b)
+                    if a.e.k ~= b.e.k then return a.e.k < b.e.k end
+                    if a.e.l ~= b.e.l then return a.e.l < b.e.l end
+                    return a.id < b.id
+                end)
+                local name = (i == 1) and (UnitClass("player")) or nil
+                for _, p in ipairs(Profs()) do if p.key == key then name = p.name end end
+                due[#due + 1] = { key = key, name = name, class = i == 1, list = list }
+            end
+        end
+    end
+    return due
+end
+
+-- ---------- the nearest trainer who teaches one of them
+local function World(map, x, y)
+    if not (C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return end
+    local ok, land, pos = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x, y))
+    if ok and land and pos then return land, pos.x, pos.y end
+end
+local function Here()
+    local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local pos = map and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(map, "player")
+    if not pos then return map end
+    local x, y = pos:GetXY()
+    if Secret(x) or not x then return map end
+    return map, x, y
+end
+local known = {}                          -- key -> trainers on our maps, looked up once
+local function OnMaps(item)
+    local top = 0
+    for _, q in ipairs(item.list) do top = math.max(top, q.e.k) end
+    local band = item.class and 0 or (top > 225 and 3 or top > 150 and 2 or 1)
+    local at = item.key .. band
+    if known[at] then return known[at] end
+    local list = {}
+    local api = AetherPathfinder_API
+    if api and api.Trainers then
+        local words, titles
+        if item.class then words = { (item.name or "?"):lower() .. " trainer" }
+        else
+            for _, p in ipairs(AetherHub_Profile and AetherHub_Profile.PROFESSIONS or {}) do
+                if p.key == item.key then
+                    words = p.words
+                    -- lower trainers don't teach the high recipes
+                    if p.kind == "craft" then titles = band == 3 and { "artisan", "master" } or band == 2 and { "expert", "artisan", "master" } or nil end
+                end
+            end
+        end
+        if words then
+            local ok, got = pcall(api.Trainers, words, titles)
+            if ok and got then list = got end
+        end
+    end
+    known[at] = list
+    return list
+end
+local function Nearest(item)
+    local npcs, side = DB().npcs, (UnitFactionGroup("player") == "Horde") and "H" or "A"
+    local list = {}
+    for _, q in ipairs(item.list) do
+        for who in pairs(q.e.by) do
+            local n = npcs[who]
+            if n and n.map and (n.side == side or n.side == nil) then list[#list + 1] = { name = who, map = n.map, x = n.x, y = n.y } end
+        end
+    end
+    for _, n in ipairs(OnMaps(item)) do list[#list + 1] = n end
+    local map, x, y = Here()
+    local land, wx, wy
+    if x then land, wx, wy = World(map, x, y) end
+    local info = map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    local best, score
+    for _, n in ipairs(list) do
+        local s
+        local nl, nx, ny = World(n.map, n.x, n.y)
+        if land and nl then s = (nl == land) and math.sqrt((nx - wx) ^ 2 + (ny - wy) ^ 2) or 1e6
+        else
+            local ni = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(n.map)
+            s = (n.map == map) and 1e5 or (info and ni and ni.parentMapID == info.parentMapID) and 5e5 or 1e6
+        end
+        if not score or s < score then best, score = n, s end
+    end
+    return best
+end
+local function MapName(map)
+    local i = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    return i and i.name or "?"
+end
+
+-- ---------- reading a trainer's list
+local open, scanSoon, filterSaid = false, false, false
+local RANK_WORDS = { Apprentice = true, Journeyman = true, Expert = true, Artisan = true }
+local function Title()
+    local ok, d = pcall(function() return C_TooltipInfo and C_TooltipInfo.GetUnit and C_TooltipInfo.GetUnit("npc") end)
+    local line = ok and d and d.lines and d.lines[2]
+    local s = line and line.leftText
+    if s == nil or Secret(s) then return "" end
+    return tostring(s):lower()
+end
+local function ProfByName(name)
+    if not name then return end
+    name = name:lower()
+    for _, p in ipairs(AetherHub_Profile and AetherHub_Profile.PROFESSIONS or {}) do if p.name:lower() == name then return p.key end end
+end
+-- Which list is this? nil: not one we keep (riding, weapons, pets, portals).
+local function KeyOf(kind, n, npc)
+    if kind == TYPE_TRADE then
+        for i = 1, n do
+            local key = ProfByName((GetTrainerServiceSkillReq(i)))
+            if key then return key end
+        end
+        return nil
+    elseif kind == TYPE_CLASS then
+        local want = (UnitClass("player") or "?"):lower() .. " trainer"
+        if Title():find(want, 1, true) then return ClassKey() end
+        local api = AetherPathfinder_API
+        local ok, list = pcall(function() return api and api.Trainers and api.Trainers({ want }) end)
+        for _, t in ipairs(ok and list or {}) do if t.name == npc then return ClassKey() end end
+    end
+end
+
+local function Scan()
+    if not (open and GetNumTrainerServices and GetTrainerServiceInfo) then return end
+    local n = GetNumTrainerServices() or 0
+    local npc = UnitName("npc")
+    if n == 0 or not npc or Secret(npc) then return end
+    local kind = C_Trainer and C_Trainer.GetTrainerType and C_Trainer.GetTrainerType()
+    local key = KeyOf(kind, n, npc)
+    if not key then return end
+    local d, m = DB(), Mine(key)
+    local cat = d.cat[key]
+    if not cat then cat = {}; d.cat[key] = cat end
+    local step = GetTrainerServiceStepIndex and GetTrainerServiceStepIndex()
+    local skill, level = Skill(key), Level()
+    local seen, whole = {}, true
+    for i = 1, n do
+        local name, state, _, reqLevel, sub = GetTrainerServiceInfo(i)
+        if name == nil or name == "" then whole = false            -- still loading; the game tells us when it's in
+        elseif i ~= step and state ~= "header" and not (kind == TYPE_TRADE and RANK_WORDS[name:match("^%a+")]) then
+            local id = (sub and sub ~= "") and (name .. "|" .. sub) or name
+            local sname, srank = GetTrainerServiceSkillReq(i)
+            if kind == TYPE_CLASS or sname == nil or ProfByName(sname) == key then
+                seen[id] = true
+                local e = cat[id]
+                if not e then e = { by = {} }; cat[id] = e end
+                e.l, e.k = reqLevel or 0, (kind == TYPE_TRADE and srank) or 0
+                e.c = (GetTrainerServiceCost and GetTrainerServiceCost(i)) or e.c
+                e.by[npc] = true
+                local blocked
+                for r = 1, (GetTrainerServiceNumAbilityReq and GetTrainerServiceNumAbilityReq(i)) or 0 do
+                    local need, has = GetTrainerServiceAbilityReq(i, r)
+                    if need and not has then blocked = blocked or {}; blocked[#blocked + 1] = need end
+                end
+                e.need = blocked
+                m.known[id] = (state == "used") or nil
+            end
+        end
+    end
+    -- Needs something this trainer doesn't teach (a specialty you didn't take)?
+    -- An earlier rank from the same list is fine: you'd learn both.
+    local names = {}
+    for id in pairs(cat) do names[id:match("^[^|]+")] = true end
+    for id in pairs(seen) do
+        local e, off = cat[id], nil
+        for _, need in ipairs(e.need or {}) do if not names[need:match("^(.-)%s*%(") or need] then off = true end end
+        e.need = nil
+        m.blocked[id] = off
+    end
+    -- Already Known is usually filtered out: what this trainer teaches but
+    -- doesn't list, you know. Only when the whole list is in, and it's yours.
+    local on = GetTrainerServiceTypeFilter
+    local both = not on or (on("available") and on("unavailable"))
+    if whole and both and skill then
+        for id, e in pairs(cat) do if e.by[npc] and not seen[id] then m.known[id] = true end end
+    elseif not both and not filterSaid then
+        filterSaid = true
+        print(PREFIX .. "to remind you about new recipes and spells, Ledger needs this trainer's whole list. Tick Available and Unavailable in its filter once.")
+    end
+    local map, x, y = Here()
+    if x then d.npcs[npc] = { map = map, x = math.floor(x * 1e4) / 1e4, y = math.floor(y * 1e4) / 1e4,
+        side = (UnitFactionGroup("player") == "Horde") and "H" or "A" } end
+    T.Changed()
+end
+T.Scan = Scan
+local function ScanSoon()
+    if scanSoon or not open then return end
+    scanSoon = true
+    C_Timer.After(0.3, function() scanSoon = false; if open then Scan() end end)
+end
+
+-- ---------- the lines under the tracker
+local box, tipWant, tipToken, testing = nil, nil, 0, nil
+local function Money(c)
+    if not c or c <= 0 then return "free" end
+    local g, s, left = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+    local t = {}
+    if g > 0 then t[#t + 1] = g .. "g" end
+    if s > 0 then t[#t + 1] = s .. "s" end
+    if left > 0 then t[#t + 1] = left .. "c" end
+    return table.concat(t, " ")
+end
+local function Tip(row)
+    local item = row.item
+    if not item then return end
+    GameTooltip:SetOwner(row, "ANCHOR_BOTTOMLEFT")
+    GameTooltip:AddLine("New at your trainer", GOLD[1], GOLD[2], GOLD[3])
+    for i, q in ipairs(item.list) do
+        if i > TIP_MAX then GameTooltip:AddLine("...and " .. (#item.list - TIP_MAX) .. " more", 0.6, 0.62, 0.68); break end
+        local name, rank = q.id:match("^(.-)|(.+)$")
+        GameTooltip:AddDoubleLine(name and (name .. " (" .. rank .. ")") or q.id, Money(q.e.c), 1, 1, 1, 0.8, 0.86, 0.94)
+    end
+    if row.at then GameTooltip:AddLine("Click: directions to " .. row.at.name, BLUE[1], BLUE[2], BLUE[3]) end
+    GameTooltip:AddLine("Right-click: hide until the next ones", 0.6, 0.62, 0.68)
+    GameTooltip:Show()
+end
+local function Font(fs, weight, size)
+    if not pcall(fs.SetFont, fs, MEDIA .. "Fonts\\FiraSans-" .. weight .. ".ttf", size, "") then fs:SetFontObject("GameFontNormal") end
+    fs:SetShadowColor(0, 0, 0, 0.9); fs:SetShadowOffset(1, -1)
+    fs:SetJustifyH("LEFT")
+end
+local function Row(i)
+    local r = box.rows[i]
+    if r then return r end
+    r = CreateFrame("Button", nil, box)
+    r:SetSize(268, ROW_H - 2)
+    r:SetPoint("TOPLEFT", box, "TOPLEFT", -28, -8 - (i - 1) * ROW_H)
+    r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    r.edge = r:CreateTexture(nil, "ARTWORK", nil, 0)           -- a square, so it never reads as a quest's ring
+    r.edge:SetSize(20, 20); r.edge:SetPoint("TOPLEFT", 0, -1); r.edge:SetColorTexture(BLUE[1], BLUE[2], BLUE[3], 0.9)
+    r.face = r:CreateTexture(nil, "ARTWORK", nil, 1)
+    r.face:SetPoint("TOPLEFT", r.edge, "TOPLEFT", 1, -1); r.face:SetPoint("BOTTOMRIGHT", r.edge, "BOTTOMRIGHT", -1, 1)
+    r.face:SetColorTexture(0.075, 0.157, 0.29, 0.96)
+    r.icon = r:CreateTexture(nil, "ARTWORK", nil, 2)
+    r.icon:SetPoint("TOPLEFT", r.edge, "TOPLEFT", 2.5, -2.5); r.icon:SetPoint("BOTTOMRIGHT", r.edge, "BOTTOMRIGHT", -2.5, 2.5)
+    r.icon:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    r.head = r:CreateFontString(nil, "OVERLAY"); Font(r.head, "SemiBold", 12.5)
+    r.head:SetPoint("TOPLEFT", r, "TOPLEFT", 28, 0); r.head:SetTextColor(BLUE[1], BLUE[2], BLUE[3])
+    r.sub = r:CreateFontString(nil, "OVERLAY"); Font(r.sub, "Regular", 12)
+    r.sub:SetPoint("TOPLEFT", r, "TOPLEFT", 28, -16); r.sub:SetTextColor(0.78, 0.78, 0.78)
+    r.sub:SetWidth(238); if r.sub.SetWordWrap then r.sub:SetWordWrap(false) end
+    r:SetScript("OnClick", function(self, button)
+        tipWant = nil; GameTooltip:Hide()
+        local item = self.item
+        if not item then return end
+        if testing then testing = nil; T.Changed(); return end
+        if button == "RightButton" then
+            local m = Mine(item.key)
+            for _, q in ipairs(item.list) do m.hid[q.id] = true end
+            T.Changed()
+        elseif self.at and AetherLedger_GoToSpot then
+            AetherLedger_GoToSpot(self.at.name, self.at.map, self.at.x, self.at.y, item.name .. " trainer")
+        end
+    end)
+    r:SetScript("OnEnter", function(self)
+        self.head:SetTextColor(0.6, 0.82, 1)
+        tipToken = tipToken + 1
+        local token = tipToken
+        tipWant = token
+        C_Timer.After(TIP_DELAY, function() if tipWant == token and self:IsShown() then pcall(Tip, self) end end)
+    end)
+    r:SetScript("OnLeave", function(self)
+        self.head:SetTextColor(BLUE[1], BLUE[2], BLUE[3])
+        tipWant = nil; GameTooltip:Hide()
+    end)
+    box.rows[i] = r
+    return r
+end
+
+-- The directions window can start right where these lines go: it moves down
+-- while they're up, and back after. Drag it somewhere else and it stays.
+local moved                               -- { its own point, the one we gave it }
+local hooked = false
+local function Same(win, p) local a, b, c, x, y = win:GetPoint(1); return a == p[1] and b == p[2] and c == p[3] and math.abs((x or 0) - p[4]) < 0.5 and math.abs((y or 0) - p[5]) < 0.5 end
+local function MakeRoom()
+    local win = _G.AetherLedgerTravel
+    if not win then return end
+    if not hooked and win.HookScript then hooked = true; win:HookScript("OnShow", function() C_Timer.After(0, MakeRoom) end) end
+    if moved then
+        if Same(win, moved.ours) then win:ClearAllPoints(); win:SetPoint(unpack(moved.own)) end
+        moved = nil
+    end
+    if not (box and box:IsShown() and win:IsShown()) then return end
+    local l, r, t = win:GetLeft(), win:GetRight(), win:GetTop()
+    local bl, br, bt, bb = box:GetLeft(), box:GetRight(), box:GetTop(), box:GetBottom()
+    if not (l and r and t and bl and br and bt and bb) then return end
+    -- its top inside our lines, and side by side: in the way
+    if r < bl - 28 or l > br or t <= bb or t > bt + 10 then return end
+    local own = { win:GetPoint(1) }
+    local ours = { "TOPLEFT", UIParent, "BOTTOMLEFT", l, bb - 4 }
+    win:ClearAllPoints(); win:SetPoint(unpack(ours))
+    moved = { own = own, ours = ours }
+end
+
+local placed = {}                         -- key -> { trainer, when }: looked up again every 20 s or in a new zone
+local function At(item)
+    local p = placed[item.key]
+    local now = GetTime()
+    if p and now - p.t < 20 and p.n == #item.list then return p.at end
+    p = { at = Nearest(item), t = now, n = #item.list }
+    placed[item.key] = p
+    return p.at
+end
+-- From the tracker's own update (AetherLedger_TrackerLook). Returns what the
+-- next thing down hangs from.
+function T.PlaceFrom(module, anchor)
+    local list = testing or Due()
+    if #list == 0 or not anchor or (not testing and IsInInstance and IsInInstance()) then
+        if box then box:Hide(); MakeRoom() end
+        return anchor
+    end
+    if not box then
+        box = CreateFrame("Frame", nil, module)
+        box.rows = {}
+        box.line = box:CreateTexture(nil, "OVERLAY")
+        box.line:SetTexture(MEDIA .. "trk_line")
+        box.line:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 0.85)
+        box.line:SetHeight(4)
+        box.line:SetPoint("TOPLEFT", box, "TOPLEFT", -6, 0); box.line:SetPoint("TOPRIGHT", box, "TOPRIGHT", 6, 0)
+    end
+    local n = math.min(MAX_ROWS, #list)
+    box:SetSize(240, 8 + n * ROW_H)
+    box:ClearAllPoints()
+    box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", anchor == module.Header and 6 or 0, -4)
+    for i = 1, math.max(n, #box.rows) do
+        local item = i <= n and list[i] or nil
+        local r = item and Row(i) or box.rows[i]
+        r.item = item
+        if item then
+            local count = #item.list
+            local _, class = UnitClass("player")
+            r.icon:SetTexture(MEDIA .. (item.class and "class_" .. tostring(class):lower() or GLYPH[item.key] or "gl_book"))
+            r.head:SetText(("%s: %d new %s"):format(item.name or "?", count, (item.class and "spell" or "recipe") .. (count == 1 and "" or "s")))
+            r.at = testing and item.at or (not testing and At(item)) or nil
+            r.sub:SetText(r.at and ("- at " .. r.at.name .. ", " .. MapName(r.at.map)) or "- at your trainer")
+        end
+        r:SetShown(item ~= nil)
+    end
+    box:Show()
+    MakeRoom()
+    return box
+end
+
+local function Repaint() if AetherLedger_TrackerRepaint then pcall(AetherLedger_TrackerRepaint) end end
+function T.Changed()
+    dirty = true
+    Repaint()
+end
+-- Everything you hid with a right-click, back (Hub, /ledger trainers show).
+function T.Unhide()
+    local n = 0
+    for _, m in pairs(DB().chars[Who()] or {}) do for id in pairs(m.hid) do n = n + 1; m.hid[id] = nil end end
+    T.Changed()
+    return n
+end
+function T.Test()
+    testing = { { key = "tailoring", name = "Tailoring", at = { name = "Your Trainer", map = (Here()) or 1, x = 0.5, y = 0.5 },
+        list = { { id = "Example Vest", e = { c = 250 } }, { id = "Example Gloves", e = { c = 300 } } } } }
+    Repaint()
+    C_Timer.After(30, function() if testing then testing = nil; T.Changed() end end)
+end
+function T.Report()
+    local out, d = {}, DB()
+    for _, item in ipairs(Due()) do
+        local at, names = Nearest(item), {}
+        for _, q in ipairs(item.list) do names[#names + 1] = (q.id:gsub("|", " ")) end
+        out[#out + 1] = ("%s: %s%s"):format(item.name or "?", table.concat(names, ", "), at and (" (" .. at.name .. ", " .. MapName(at.map) .. ")") or "")
+    end
+    if #out == 0 then out[1] = "nothing new at your trainers." end
+    local got = {}
+    for key, list in pairs(d.cat) do
+        local n = 0
+        for _ in pairs(list) do n = n + 1 end
+        got[#got + 1] = (key:gsub("^class:(%a+):(%a+)$", "%1 (%2)")) .. " " .. n
+    end
+    table.sort(got)
+    out[#out + 1] = "learned from trainers so far: " .. (#got > 0 and table.concat(got, ", ") or "none yet. Open a trainer's window once.")
+    return out
+end
+T.Due = Due
+
+local f = CreateFrame("Frame")
+for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD",
+    "TRAINER_SHOW", "TRAINER_UPDATE", "TRAINER_SERVICE_INFO_NAME_UPDATE", "TRAINER_CLOSED" }) do pcall(f.RegisterEvent, f, e) end
+f:SetScript("OnEvent", function(_, event, arg1)
+    if event == "TRAINER_SHOW" then open = true; ScanSoon()
+    elseif event == "TRAINER_CLOSED" then open = false
+    elseif event == "TRAINER_UPDATE" or event == "TRAINER_SERVICE_INFO_NAME_UPDATE" then ScanSoon()
+    elseif event == "PLAYER_LEVEL_UP" then levelNow = arg1; T.Changed()
+    elseif event == "PLAYER_LOGIN" then
+        -- after the game has your skills: remember where you start with each list
+        C_Timer.After(6, function() Due(); T.Changed() end)
+    elseif event == "SKILL_LINES_CHANGED" then
+        -- fires for every point of every skill: only a repaint when it matters
+        C_Timer.After(1, function()
+            local was = 0
+            for _, i in ipairs(due) do was = was + #i.list end
+            dirty = true
+            local now = 0
+            for _, i in ipairs(Due()) do now = now + #i.list end
+            if now ~= was then Repaint() end
+        end)
+    else
+        for k in pairs(placed) do placed[k] = nil end
+        Repaint()
+    end
+end)

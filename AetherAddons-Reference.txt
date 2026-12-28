@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 28, 2026 (04:10)
+Last updated: December 28, 2026 (04:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -50,7 +50,7 @@ AETHERHUB, TAB BY TAB
       profession trainers, all supplies and reagents, NPC types for
       other classes, and whose class trainers count as yours.
     Quest suggestions: class quests, profession quests, rank reminders,
-      where to skin.
+      new recipes and new spells at your trainers, where to skin.
     Key stats in item tooltips: which stats show in gold, how much each
       counts, Reset to My Class's Stats.
     Your pet (hunters and warlocks): numbers on your pet's mana or focus
@@ -824,7 +824,19 @@ AetherLedger - where to quest, train and skin next             /ledger
     and the directions window. The walk aims at the nearest point of
     their road, and reaching the road counts as there ("You're on the
     road!"): look along it for them.
-  - Professions: when a profession is near its cap (Skinning 147/150),
+  - New at your trainer: when your skill or level opens new recipes or
+    spells, two lines show under the quest tracker ("Tailoring: 2 new
+    recipes", and the nearest trainer) until you've learned them. Point
+    at them for the list and prices, click for directions, right-click
+    to hide them until the next ones. Ledger learns what trainers teach
+    from their own window, so open each one once (leave Available and
+    Unavailable ticked in its filter); all your characters share it.
+    What you could already learn on that first visit isn't counted.
+    The directions window moves down to make room. Switches: Your
+    Character > Quest suggestions; Show Hidden Trainer Reminders there
+    (or /ledger trainers show) brings back what you hid.
+  - Professions: as soon as a profession's next rank opens (skill 50,
+    125, and 200) and your level allows it,
     it tells you which rank to train and the nearest trainer who
     teaches it. Expert and Artisan crafting are only taught by some
     trainers ("Artisan" and "Master" titles), and for Cooking, First
@@ -1007,7 +1019,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     to drop. Switch: "Offer quests to drop when your quest log is
     nearly full" (Quests), or /ledger cleanup auto.
   - Class and profession quests you can take are listed on their own
-    (they don't count toward a zone), and you're told about new ones.
+    (they don't count toward a zone), and you're told about new ones as
+    they open, up to 10 levels above you (it says when one is hard).
   - Skinning: lists zones with beasts close to the highest level you
     can skin (skill / 5, or skill / 10 + 10 below 100), where skill-ups
     come fastest. Beasts are picked by name (wolves, cats, raptors,
@@ -1076,7 +1089,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     directions, on or off), /ledger hearth (the Hearthstone route in
     directions, on or off), /ledger gates (the map's gates, on
     or off), /ledger markers (the numbered hubs, on or
-    off), /ledger rewards (the reward card, on or off), /ledger solo
+    off), /ledger rewards (the reward card, on or off), /ledger
+    trainers (what's new at your trainers; show, test), /ledger solo
     (dungeons you can solo now; on, off, margin <5-25>, show), /ledger
     dungeon (map, list or learn on|off, forget, show), /ledger
     defaults, /ledger (record now), /ledger status.

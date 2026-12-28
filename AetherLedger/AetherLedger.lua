@@ -1276,6 +1276,14 @@ GoToQuest = function(id)
     if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start(dest) end
 end
 
+-- Directions to any NPC (a trainer, AetherLedger_Trainers).
+function AetherLedger_GoToSpot(name, map, x, y, note)
+    Settings()
+    QuestMarkersOff()
+    PlaceWaypoint(map, x, y, note .. ": " .. name, name)
+    if AetherLedger_Travel and AetherLedger_Travel.Start then AetherLedger_Travel.Start({ name = name, map = map, x = x, y = y }) end
+end
+
 -- Directions to where a finished quest is handed in (user, Nov 25: click a
 -- ready quest's icon in the tracker). The game knows the turn-in spot (its
 -- next waypoint); Ledger's travel window plans the trip there. On unless
@@ -2080,6 +2088,15 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
             print(PREFIX .. (on and "tooltips go left of the meter |cff33dd66on|r"
                 or "tooltips go left of the meter |cffff5555off|r (the game's usual spot)"))
         end
+    elseif cmd == "trainers" or cmd == "trainers show" or cmd == "trainers test" then
+        local TR = AetherLedger_Trainers
+        if not TR then return end
+        if cmd == "trainers show" then
+            local n = TR.Unhide()
+            print(PREFIX .. (n > 0 and "the trainer reminders you hid are back." or "you haven't hidden any trainer reminders."))
+        elseif cmd == "trainers test" then
+            TR.Test(); print(PREFIX .. "an example under your quest tracker for 30 seconds.")
+        else for _, line in ipairs(TR.Report()) do print(PREFIX .. line) end end
     elseif cmd == "learned" then
         if AetherLedger_Learn then for _, line in ipairs(AetherLedger_Learn.Lines()) do print(line) end end
     elseif cmd == "learnchat" or cmd == "learnchat on" or cmd == "learnchat off" then

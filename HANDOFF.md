@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 04:15, Frames 1.31.0, Marks 1.7.2, Hub 1.70.1, Pathfinder 1.24.2, Ledger 1.33.2, Coords 1.12.1, Skins 1.30.0, Pack 1.12.8)
+## Where things stand (Dec 28 04:45, Frames 1.31.0, Marks 1.7.2, Hub 1.71.0, Pathfinder 1.24.3, Ledger 1.34.0, Coords 1.12.1, Skins 1.30.0, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,28 +359,25 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- SHOWN Dec 28 ~04:15, no go yet: a reminder when your trainer has new
-  recipes (user 04:08: "Do we know when new recipes become available at a
-  trainer?", 04:09 "Mockup the recipe reminder"). mock/recipe_reminder.py:
-  A Ledger's usual window, B a small card that fades, C lines under the
-  tracker that stay until you train (my pick). Data: none yet. Learn it with
-  the trainer window open (GetTrainerServiceInfo, ...SkillReq, ...LevelReq,
-  ...Cost; Forever's own trainer window calls the first, second, and last;
-  untested), shared by all characters. Could cover class spells too. C's
-  spot is where the directions window starts, so that has to move down, and
-  the meter is just under it.
-- READY, no go yet: branch claude/earlier-reminders (Hub, Ledger, and
-  Pathfinder; versions and docs not bumped). User Dec 28 04:03: "the
-  reminder for fishing popped up once I reached lvl 70 ... it's possible to
-  train beyond 75 before 70". True: 50 (Journeyman), 125 (Expert), 200
-  (Artisan; 225 for the fishing, cooking, and first aid quests). NextRank
-  waited for 5 points below the cap; now it speaks when the rank opens, and
-  if you're too low a level, only near the cap and again once you can train.
-  Gathering ranks open at a lower level (Icy Veins: none, 10, 25). Class and
-  profession quests: listed up to 10 levels above you (was 5) once open,
-  with "open now, but N levels above you". Test: ledger_rank_early_test.
-  Also on it: Pathfinder's Find, clicking the picked shortcut again clears
-  it; /ledger rewards with no on/off flips the card (it always turned off).
+- RELEASED Dec 28 ~04:45 (user 04:11 "Like c a lot! Go [ahead] with the
+  full release"): Ledger 1.34.0, Hub 1.71.0, Pathfinder 1.24.3. NEW FILE
+  (AetherLedger_Trainers.lua): a FULL game restart. No new art.
+  (1) New at your trainer, C of mock/recipe_reminder.py: lines under the
+  tracker's counter until trained, recipes and class spells (he was asked
+  about spells and didn't answer; "full" read as yes, with its own switch,
+  newSpells). Data is learned from the trainer's window (the file's header
+  has the layout): read only, the filter is never changed. News = opened
+  since Ledger first saw this character with that list, and not learned.
+  Learned = marked used, or missing from the list with Available and
+  Unavailable both ticked. The directions window moves down for it.
+  Test: ledger_trainers_test. /ledger trainers (report), test, show.
+  (2) Rank reminders when a rank opens (50, 125, 200), not 5 points below
+  the cap (user 04:03, fishing at 70). Gathering levels 1, 10, 25 are from
+  one source (Icy Veins). (3) Class and profession quests up to 10 levels
+  above you (was 5). Test: ledger_rank_early_test. (4) Pathfinder's Find:
+  clicking the picked shortcut again clears it; /ledger rewards flips.
+  Unverified in game: all of it, above all the trainer's list, the class
+  trainer's title (C_TooltipInfo "npc"), and the space above the meter.
 - RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
   (/reload is enough). User 13:35 (Toast, 14, the Barrens
   46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and

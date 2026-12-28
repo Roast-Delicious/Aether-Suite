@@ -28,7 +28,9 @@ local function AddJump(p, text)
 end
 
 local LEDGER_TIPS = {
-    rankUps = "When a profession is near its cap, says which rank to train and where.",
+    rankUps = "When a profession's next rank opens, says which one to train and where.",
+    newRecipes = "Two lines under the quest tracker when your skill opens new recipes at your trainer, until you've learned them. Point at them for the list, click for directions, right-click to hide them until the next ones. Open a trainer's window once so Ledger can learn what it teaches.",
+    newSpells = "The same for your class's spells when you level up. Open your class trainer's window once so Ledger can learn what it teaches.",
     profQuests = "Quests for your professions, listed on their own.",
     classQuests = "Quests for your class, listed on their own.",
     skinning = "Zones with beasts that give skinning skill-ups at your skill.",
@@ -38,6 +40,7 @@ local LEDGER_TIPS = {
 local INTEREST_LABEL = {
     profQuests = "Profession quests", classQuests = "Class quests",
     skinning = "Where to skin for skill-ups", rankUps = "Profession rank reminders",
+    newRecipes = "New recipes at your trainer", newSpells = "New spells at your class trainer",
     manageTracker = "Keep the tracker on your zone, sorted by level",
     trackerLook = "Aether look for the quest tracker",
 }
@@ -302,19 +305,21 @@ BUILDERS.Character = function(p)
     AddBand(p, "Quest suggestions", "AetherLedger")
     if Need(p, "AetherLedger") then
         local prof = AetherHub_Profile
-        for _, key in ipairs({ "classQuests", "profQuests", "rankUps", "skinning" }) do
+        for _, key in ipairs({ "classQuests", "profQuests", "rankUps", "newRecipes", "newSpells", "skinning" }) do
+            local function Changed()
+                if AetherLedger_API and AetherLedger_API.Refresh then AetherLedger_API.Refresh() end
+                if AetherLedger_Trainers and AetherLedger_Trainers.Changed then AetherLedger_Trainers.Changed() end
+            end
             AddAutoCheck(p, INTEREST_LABEL[key],
                 function() return prof.Interest(key) end,
-                function(v)
-                    prof.SetInterest(key, v)
-                    if AetherLedger_API and AetherLedger_API.Refresh then AetherLedger_API.Refresh() end
-                end,
+                function(v) prof.SetInterest(key, v); Changed() end,
                 function() return prof.InterestIsAuto(key) end,
-                function()
-                    prof.ResetInterest(key)
-                    if AetherLedger_API and AetherLedger_API.Refresh then AetherLedger_API.Refresh() end
-                end, nil, LEDGER_TIPS[key])
+                function() prof.ResetInterest(key); Changed() end, nil, LEDGER_TIPS[key])
         end
+        AddButtons(p, {
+            { "Show Hidden Trainer Reminders", function() Run("AETHERLEDGER", "trainers show") end,
+              "Brings back the new recipes and spells you hid with a right-click." },
+        })
     end
 
     local ks = AetherItemID_Stats

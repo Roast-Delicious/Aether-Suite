@@ -1935,6 +1935,7 @@ end
 local INTEREST_AUTO = {
     rankUps    = function(me) return #me.professions > 0 end,
     profQuests = function(me) return #me.professions > 0 end,
+    newRecipes = function(me) return #me.professions > 0 end,
     skinning   = function(me) return HasProfession(me, "skinning") end,
 }
 local function InterestAuto(key)
