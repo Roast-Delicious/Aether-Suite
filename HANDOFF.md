@@ -348,7 +348,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   back. Hub, Windows & Minimap > Underwater; /skins breath on|off|test. Art:
   tools/gen_breath_art.py (br_*.tga). Test: skins_breath_test.py, which also
   draws the addon's real calls ("render"). Speed: 17 microseconds a frame
-  with both up, nothing on dry land. Unverified in game: all of it.
+  with both up, nothing on dry land. Installed, md5-verified. Unverified in
+  game: all of it.
 - QUEUED, no go (found Dec 28): three switches can't be turned off, because
   "(not v) and false or nil" is always nil: Animate Bobby (wispBlink) and
   the markers' tooltips (markTips) in AetherHub_Pages, and the cleanup
