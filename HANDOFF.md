@@ -372,7 +372,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   runs without shields on screen. /mc wind on|off, Hub: Map & Waypoints.
   Size 0.62 -> 0.744; the step-apart rules grew with it (his 16 Eastern
   Kingdoms zones: none covers another). The flat art is in art-archive/
-  2026-12-28_AetherCoords-1.12.1. Unverified in game: all of it.
+  2026-12-28_AetherCoords-1.12.1. Installed, md5-verified. Unverified in
+  game: all of it.
 - RELEASED Dec 28 ~15:20 (user 15:16 "yes"): Ledger 1.35.2, Pathfinder
   1.25.1, code only: /reload. User 15:11: no glow after switching
   characters. His saved files say that's right: Toast has since trained Crab
