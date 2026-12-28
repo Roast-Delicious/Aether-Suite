@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 11:45, Frames 1.31.0, Marks 1.7.2, Hub 1.71.1, Pathfinder 1.24.3, Ledger 1.34.1, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
+## Where things stand (Dec 28 14:10, Frames 1.31.0, Marks 1.7.2, Hub 1.72.0, Pathfinder 1.25.0, Ledger 1.35.0, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,15 +359,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- IDEA, NOT BUILT (user Dec 28 13:47: "make NPCs of interest stand out
-  somehow, along the lines of what we do with the flight master, but
-  different approach"). Four looks sent on his own minimap: 1 spark round
-  the ring, 2 soft breathing glow, 3 ripple, 4 bigger with an extra ring
-  (mock/npc_interest.py). Claude's pick is 2, for trainers who have
-  something for you now (AetherLedger_Trainers.lua knows). Waiting for his
-  choice of look and of NPCs, then a go. Over their heads in the world would
-  need WoW's friendly NPC nameplates on (nameplateShowFriendlyNpcs, in the
-  Forever source; not tried in game).
+- RELEASED Dec 28 ~14:10 (user 13:50 "let's go with 2. restart?", taken as
+  the go): Pathfinder 1.25.0, Ledger 1.35.0, Hub 1.72.0. Code only: /reload.
+  Trainers with something for you glow in Aether blue on both maps (user
+  13:47: "make NPCs of interest stand out"; look 2 of
+  mock/npc_interest.py). Ledger's T.News / T.ForNPC say who (new recipes and
+  spells from the tracker lines, or a rank a trainer teaches; book and quest
+  ranks left out), Pathfinder draws it (NPCGo.News, CheckNews once a second,
+  Glow; wp_glow.tga, already shipped, blended rather than added so it shows
+  on bright maps too). Tooltips say why. db.trainerGlow, Hub: Map &
+  Waypoints. Test: pfm_trainer_glow_test. Unverified in game: all of it.
+  Not built: a marker over their heads in the world, which would need WoW's
+  friendly NPC nameplates (nameplateShowFriendlyNpcs, not tried).
 - RELEASED Dec 28 ~11:45 (user 11:36 "yes"): Skins 1.31.1, code only, a
   /reload. His 11:29 and 11:31: /skins breath
   test said it was running, "the bubble never appeared", and a second try

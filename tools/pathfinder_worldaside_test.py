@@ -7,6 +7,7 @@ arr = open('/home/claude/brand/AetherPathfinder/AetherPathfinder_Arrange.lua').r
 def cut(a, b): return src[src.index(a):src.index(b)]
 L = lupa.LuaRuntime(unpack_returned_tuples=True)
 L.execute(arr)
+L.execute('NPCGo = { News = function() end, CheckNews = function() end, Glow = function() end }')   # the trainer glow: pfm_trainer_glow_test
 L.execute(r'''
 db = {}
 UNDER_ARROW_PX, PIN_SIZE, PIN_BORDER = 12, 13.2, 1.4

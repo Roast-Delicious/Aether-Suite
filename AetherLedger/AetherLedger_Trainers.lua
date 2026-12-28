@@ -469,7 +469,7 @@ end
 
 local function Repaint() if AetherLedger_TrackerRepaint then pcall(AetherLedger_TrackerRepaint) end end
 function T.Changed()
-    dirty = true
+    dirty, T.stale = true, true
     Repaint()
 end
 -- Everything you hid with a right-click, back (Hub, /ledger trainers show).
@@ -504,6 +504,73 @@ function T.Report()
     return out
 end
 T.Due = Due
+
+-- ---------- which trainers have something for you now
+-- For Pathfinder, which makes their icons glow (user, Dec 28 13:47-13:50:
+-- "make NPCs of interest stand out", look 2 of mock/npc_interest.py): new
+-- recipes or spells from the lines above, and a profession rank you can train.
+-- News() is cheap to ask: it hands back the same table until something changed.
+local news, newsSig = {}, ""
+function T.News()
+    local P = AetherHub_Profile
+    local list, sig = {}, {}
+    for _, item in ipairs(Due()) do
+        list[#list + 1] = { item = item }
+        sig[#sig + 1] = item.key
+        for _, q in ipairs(item.list) do sig[#sig + 1] = q.id end
+    end
+    if P and P.NextRank and (not P.Interest or P.Interest("rankUps")) then
+        for _, prof in ipairs(Profs()) do
+            local r = P.NextRank(prof)
+            -- fromBook: a book or a quest teaches that rank, not a trainer
+            if r and not r.fromBook and Level() >= (r.level or 1) then
+                list[#list + 1] = { rank = r, prof = prof }
+                sig[#sig + 1] = "rank " .. prof.key .. r.name
+            end
+        end
+    end
+    local s = table.concat(sig, "\n")
+    if s ~= newsSig or T.stale then news, newsSig, T.stale = list, s, nil end
+    return news
+end
+local function HasAny(text, words)
+    for _, w in ipairs(words or {}) do if text:find(w, 1, true) then return true end end
+    return false
+end
+-- What this NPC (Pathfinder's entry) has for you: { lines }, or nil.
+function T.ForNPC(npc)
+    local cats, sub, out = npc.cats or {}, (npc.sub or ""):lower(), nil
+    if not (cats.classtrainer or cats.prof) or sub:find("suppl", 1, true) then return end
+    for _, n in ipairs(T.News()) do
+        local text
+        if n.rank then
+            if cats.prof and HasAny(sub, n.rank.trainerWords) and (not n.rank.titleWords or HasAny(sub, n.rank.titleWords)) then
+                text = ("You can train %s %s here"):format(n.rank.name, n.prof.name)
+            end
+        else
+            local item, words = n.item, nil
+            local count, seen = 0, DB().npcs[npc.name] ~= nil
+            local fits
+            if item.class then
+                fits = cats.classtrainer and npc.forClass == select(2, UnitClass("player"))
+            else
+                for _, p in ipairs(AetherHub_Profile and AetherHub_Profile.PROFESSIONS or {}) do if p.key == item.key then words = p end end
+                fits = cats.prof and words and HasAny(sub, words.words)
+            end
+            if fits then
+                for _, q in ipairs(item.list) do
+                    -- a trainer you've visited: their own list. Others by title:
+                    -- the lower ones don't teach the high recipes.
+                    local titles = words and words.kind == "craft" and (q.e.k > 225 and { "artisan", "master" } or q.e.k > 150 and { "expert", "artisan", "master" }) or nil
+                    if q.e.by[npc.name] or (not seen and (not titles or HasAny(sub, titles))) then count = count + 1 end
+                end
+            end
+            if count > 0 then text = ("%d new %s%s for you"):format(count, item.class and "spell" or (item.name .. " recipe"), count == 1 and "" or "s") end
+        end
+        if text then out = out or {}; out[#out + 1] = text end
+    end
+    return out
+end
 
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD",

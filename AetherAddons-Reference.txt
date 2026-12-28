@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 28, 2026 (11:45)
+Last updated: December 28, 2026 (14:10)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -521,6 +521,16 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     points you can fly to count as known, so the Ledger's directions
     never send you to a flight path you haven't unlocked (it walks you
     there instead).
+  - Trainers with something new for you have a soft blue glow, on both
+    maps: new recipes for your professions, new spells for your class, or
+    your profession's next rank, once you're high enough to train it.
+    Point at the icon to see what. The glow stops once you've trained, or
+    when you hide the reminder under your quest tracker (right-click).
+    Recipes and spells come from the trainers' own lists, so open a
+    trainer's window once first. Expert and Artisan cooking, first aid,
+    and fishing come from a book or a quest, so no trainer glows for
+    those. Needs AetherLedger. Off: AetherHub > Map & Waypoints,
+    "Trainers with something new for you glow".
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
     NPC you talk to or hover (from up to about 28 yards away; the spot
     sharpens when you get closer or talk to it) and every mailbox you

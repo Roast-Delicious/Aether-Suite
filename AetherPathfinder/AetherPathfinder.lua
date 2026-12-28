@@ -266,6 +266,7 @@ local OPTION_DEFAULTS = {
     otherFaction = false,   -- also show NPCs that are only friendly to the other faction
     trainerClass = "AUTO",  -- class for the class trainer filters; "AUTO" = your character's class
     minimap      = true,    -- also show the markers on the minimap
+    trainerGlow  = true,    -- trainers with something new for you glow (needs AetherLedger)
     arrow        = true,    -- our own arrow for you above them (AetherPathfinder_Arrow.lua)
     arrowLap     = 1.3,     -- seconds the lightning takes around it
 }
@@ -964,6 +965,56 @@ end
 local ShowPileTooltip   -- set below (MOVE ASIDE): a pile lists the NPCs in it
 local NPCGo = {}        -- DIRECTIONS TO AN NPC, below (the tooltips use it)
 
+-- TRAINERS WITH SOMETHING FOR YOU glow softly in Aether blue (user, Dec 28
+-- 13:50: look 2 of mock/npc_interest.py). AetherLedger knows who: new recipes
+-- or spells, or a rank you can train. Answers are kept per NPC until its news
+-- changes; pins are painted 30 times a second.
+function NPCGo.News(npc)
+    local T = AetherLedger_Trainers
+    if not (npc and npc.cats and (npc.cats.classtrainer or npc.cats.prof) and NPCGo.news and T and T.ForNPC) then return end
+    local got = NPCGo.newsOf[npc]
+    if got == nil then
+        local mine = ({ Alliance = 1, Horde = 2 })[UnitFactionGroup("player") or ""]
+        local ok, lines
+        if not npc.faction or npc.faction == 3 or npc.faction == mine then ok, lines = pcall(T.ForNPC, npc) end
+        got = ok and lines or false
+        NPCGo.newsOf[npc] = got
+    end
+    return got or nil
+end
+-- Once a second: has anything changed?
+function NPCGo.CheckNews()
+    local T = AetherLedger_Trainers
+    local ok, news = false, nil
+    if db and db.trainerGlow ~= false and T and T.News then ok, news = pcall(T.News) end
+    news = ok and news and #news > 0 and news or nil
+    if news ~= NPCGo.news then NPCGo.news, NPCGo.newsOf, pinsDirty = news, {}, true end
+end
+function NPCGo.Glow(pin, on)
+    on = on and not pin.plain or false
+    if on == (pin.newsGlow or false) then return end
+    pin.newsGlow = on
+    local t = pin.halo
+    if not t then
+        t = pin:CreateTexture(nil, "BACKGROUND", nil, -8)
+        t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\wp_glow")
+        t:SetVertexColor(0.3, 0.65, 1, 1)
+        t:SetSize(PIN_SIZE * 2.3, PIN_SIZE * 2.3)
+        t:SetPoint("CENTER", pin, "CENTER")
+        pin.halo = t
+        if t.CreateAnimationGroup then
+            local group = t:CreateAnimationGroup()
+            group:SetLooping("BOUNCE")
+            local fade = group:CreateAnimation("Alpha")
+            fade:SetFromAlpha(1); fade:SetToAlpha(0.4); fade:SetDuration(1.6)
+            if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
+            pin.haloAnim = group
+        end
+    end
+    t:SetShown(on)
+    if pin.haloAnim then if on then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
+end
+
 local function ShowPinTooltip(pin)
     if pin.members and #pin.members > 1 and ShowPileTooltip then return ShowPileTooltip(pin) end
     local npc = pin.npc
@@ -993,6 +1044,7 @@ local function ShowPinTooltip(pin)
     if NeedsDiscovery(npc) then
         GameTooltip:AddLine("Flight path not discovered yet", 1, 0.25, 0.25)
     end
+    for _, line in ipairs(NPCGo.News(npc) or {}) do GameTooltip:AddLine(line, 0.3, 0.65, 1) end
     if npc.source then
         GameTooltip:AddLine(npc.source, 0.45, 0.6, 0.75)
     elseif npc.seed then
@@ -1395,6 +1447,7 @@ local function Paint(pin, cat, npc)
         else pin.border:SetColorTexture(0, 0, 0, 0.9) end
     end
     SetBlinking(pin, alert)
+    NPCGo.Glow(pin, NPCGo.News(npc) ~= nil)
 end
 
 -- Markers under (or right next to) your character's arrow move aside (MOVE
@@ -2128,9 +2181,13 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
         Paint(pin, top.cat, top.npc)
         if #list > 1 then
             -- a pile blinks red if any NPC in it needs discovering
-            local alert = false
-            for _, it in ipairs(list) do if NeedsDiscovery(it.npc) then alert = true end end
+            local alert, new = false, false
+            for _, it in ipairs(list) do
+                if NeedsDiscovery(it.npc) then alert = true end
+                if NPCGo.News(it.npc) then new = true end
+            end
             SetBlinking(pin, alert)
+            NPCGo.Glow(pin, new)
         end
         -- all one kind (Dec 10: "why stack the auctioneer ... show it as a
         -- single icon"): a plain icon, no rings or count; hover lists them
@@ -2260,7 +2317,10 @@ ShowPileTooltip = function(pin)
     if pin.sameKind then
         local c = list[1].cat.text or list[1].cat.color
         GameTooltip:AddLine(LabelFor(list[1].cat) .. " (" .. #list .. ")", c[1], c[2], c[3])
-        for _, it in ipairs(list) do GameTooltip:AddLine(it.npc.name or "?", 1, 1, 1) end
+        for _, it in ipairs(list) do
+            GameTooltip:AddLine(it.npc.name or "?", 1, 1, 1)
+            for _, line in ipairs(NPCGo.News(it.npc) or {}) do GameTooltip:AddLine("  " .. line, 0.3, 0.65, 1) end
+        end
         if pin.world then NPCGo.Hint(true) end
         GameTooltip:Show()
         return
@@ -2271,6 +2331,7 @@ ShowPileTooltip = function(pin)
         if it.mark then name = name .. "  |cffffb000" .. it.mark .. "|r" end
         local c = it.cat.text or it.cat.color
         GameTooltip:AddDoubleLine(name, LabelFor(it.cat), 1, 1, 1, c[1], c[2], c[3])
+        for _, line in ipairs(NPCGo.News(it.npc) or {}) do GameTooltip:AddLine("  " .. line, 0.3, 0.65, 1) end
     end
     if pin.world then NPCGo.Hint(true) end
     GameTooltip:Show()
@@ -2832,6 +2893,7 @@ miniDriver:SetScript("OnUpdate", function(_, elapsed)
     rebuildIn = rebuildIn - elapsed
     if rebuildIn <= 0 then
         rebuildIn = 1          -- filters, zone and newly learned NPCs show up within a second
+        NPCGo.CheckNews()
         RebuildNearby()
     end
     -- 30 times a second is smooth on the minimap and far lighter than every frame
@@ -3048,6 +3110,7 @@ AetherPathfinder_API = {
     CategoryWords  = function(key) local c = CATEGORY_BY_KEY[key]; return c and c.words, c and LabelFor(c) end,
     MakeIcon       = function(parent, npc)
         local pin = MakePin(parent)
+        pin.plain = true                     -- a list's icon: no glow
         pin:SetScript("OnEnter", nil); pin:SetScript("OnLeave", nil)
         if pin.EnableMouse then pin:EnableMouse(false) end
         local cat = npc and MainCategory(npc, true)

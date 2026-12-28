@@ -834,7 +834,7 @@ BUILDERS.Map = function(p)
         end
         AddCheckGrid(p, items)
         AddJump(p, "Your class's trainers, your professions' trainers and supplies, and weapon masters follow your character, on Your Character.")
-        AddMore(p, "npcs", 5, function()
+        AddMore(p, "npcs", 6, function()
             local function setAll(v)
                 for _, cat in ipairs(PFM_CATEGORIES) do set(cat[1], v) end
             end
@@ -853,6 +853,9 @@ BUILDERS.Map = function(p)
                 setOpt("otherFaction"), nil, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
             AddCheck(p, "Show NPC markers on the minimap", function() return opt("minimap") end,
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
+            AddCheck(p, "Trainers with something new for you glow", function() return opt("trainerGlow") ~= false end,
+                setOpt("trainerGlow"), nil, nil, nil,
+                "A soft blue glow on both maps when a trainer has new recipes or spells for you, or you can train your profession's next rank there. Point at the icon to see what. It stops once you've trained. Recipes and spells: open a trainer's window once first. Needs AetherLedger.")
         end)
         -- Your own arrow (Pathfinder 1.23.0, user Dec 27)
         AddCheck(p, "Lightning arrow for you on the minimap and world map",
