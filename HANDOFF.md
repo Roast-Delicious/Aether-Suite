@@ -376,7 +376,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   clip: nine quests ran over it): under it, or beside it on the left when
   the meter is in the way. Test: ledger_trainers_test.
   1.30.0's bubble was seen in game (10:14 clip, a whole dive, it worked).
-  Unverified in game: all of the above, fatigue, Feign Death.
+  Installed, md5-verified. Unverified in game: all of the above, fatigue,
+  Feign Death.
 - Idea, not asked for: small sharp versions of the trainer lines' icons.
 - RELEASED Dec 28 ~04:45 (user 04:11 "Like c a lot! Go [ahead] with the
   full release"): Ledger 1.34.0, Hub 1.71.0, Pathfinder 1.24.3. NEW FILE
