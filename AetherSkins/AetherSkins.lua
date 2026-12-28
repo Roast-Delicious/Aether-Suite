@@ -1565,6 +1565,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         db.minimap, db.windows = true, true
         db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow, db.minimapWeather = nil, nil, nil, nil, nil
         db.armorFigure, db.armorAlways = nil, nil
+        if AetherSkins_Breath then AetherSkins_Breath(true) end
         if AetherSkins_ArmorUpdate then AetherSkins_ArmorUpdate() end
         forced = nil; AetherSkins_Light = "auto"; CheckDay(false)
         Print("settings back to their defaults. Type /reload to see the change.")
@@ -1581,6 +1582,13 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         if cmd == "armor" then on = not on else on = (cmd == "armor on") end
         AetherSkins_ArmorFigure(on)
         Print("armor figure by the minimap: " .. (on and "on" or "off (Blizzard's is back)"))
+    elseif cmd == "breath" or cmd == "breath on" or cmd == "breath off" then
+        local on = AetherSkins_Breath()
+        if cmd == "breath" then on = not on else on = (cmd == "breath on") end
+        AetherSkins_Breath(on)
+        Print("breath as a bubble: " .. (on and "on" or "off (Blizzard's bar is back)"))
+    elseif cmd == "breath test" then
+        Print(AetherSkins_BreathTest() and "running out of breath in 12 seconds." or "can't show it right now (it's off, already up, or Edit Mode is open).")
     elseif cmd == "armor always" or cmd == "armor damaged" then
         AetherSkins_ArmorFigure(nil, cmd == "armor always")
         Print("armor figure shown " .. (cmd == "armor always" and "all the time" or "only when something needs repair"))
@@ -1628,6 +1636,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         print("  /skins dawn | dusk   play a dawn or dusk in 20 seconds")
         print("  /skins weather [on|off]   rain, snow and sandstorms on the minimap; /skins rain | snow | sand shows one for 30 s")
         print("  /skins armor [on|off]     the armor figure left of the pills; /skins armor always | damaged; /skins armor test")
+        print("  /skins breath [on|off]    your breath as a bubble; /skins breath test shows it for 12 s")
         print("  /skins debug         what was found and hidden (send this if something looks off)")
     end
 end

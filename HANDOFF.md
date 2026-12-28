@@ -334,18 +334,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 27 14:00, Frames 1.31.0, Marks 1.7.2, Hub 1.69.2, Pathfinder 1.24.2, Ledger 1.33.1, Coords 1.12.1, Skins 1.29.17, Pack 1.12.8)
+## Where things stand (Dec 28 03:40, Frames 1.31.0, Marks 1.7.2, Hub 1.70.0, Pathfinder 1.24.2, Ledger 1.33.1, Coords 1.12.1, Skins 1.30.0, Pack 1.12.8)
 
-- SHOWN Dec 28 ~03:05, no go yet: the breath bar (user 02:57: "Can we do
-  anything for the breath bar? I'm thinking hi-res, maybe something with
-  bubbles"). mock/breath_bar.py on his 02:55 clip: A tube (bubbles rise
-  through an Aether pill), B ten bubbles that pop one by one, C one big
-  bubble that floods as the air runs out (my pick). All turn red when low.
-  The game's bar: MirrorTimerContainer (Blizzard_MirrorTimer, Edit Mode
-  system), 3 MirrorTimerTemplate frames, 206 x 32, also used for fatigue
-  and Feign Death. Plan: our own frame on MIRROR_TIMER_START/STOP/PAUSE
-  and GetMirrorTimerProgress; make theirs see-through, write nothing to
-  it. NEW ART, so a full restart. Untested on Forever.
+- RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
+  Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
+  bubble, C of mock/breath_bar.py (user 02:57: "Can we do anything for the
+  breath bar? I'm thinking hi-res, maybe something with bubbles").
+  AetherSkins_Breath.lua: a bubble of air that floods, the time left inside,
+  red below about a fifth. Fatigue and Feign Death (the same game bar) get
+  a rounded bar there. The game's MirrorTimerContainer bars are only set to
+  alpha 0, nothing written to them; ours follow their place and scale, and
+  theirs show while Edit Mode is open. Hidden or missing time: theirs come
+  back. Hub, Windows & Minimap > Underwater; /skins breath on|off|test. Art:
+  tools/gen_breath_art.py (br_*.tga). Test: skins_breath_test.py, which also
+  draws the addon's real calls ("render"). Speed: 17 microseconds a frame
+  with both up, nothing on dry land. Unverified in game: all of it.
+- QUEUED, no go (found Dec 28): three switches can't be turned off, because
+  "(not v) and false or nil" is always nil: Animate Bobby (wispBlink) and
+  the markers' tooltips (markTips) in AetherHub_Pages, and the cleanup
+  notice (cleanupNearFull) in AetherLedger.lua. Fix: if/else, as in
+  learnNotice. Check what reads each one, and add a test.
 - RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
   (/reload is enough). User 13:35 (Toast, 14, the Barrens
   46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 27, 2026 (14:00)
+Last updated: December 28, 2026 (03:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1723,6 +1723,14 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     their class in its class color (the same colors as behind player
     portraits).
     Switch: AetherHub > Windows & Minimap, or /skins tooltip.
+  - Underwater: your breath is a big bubble of air with the time you
+    have left. Dark water rises inside it as you run out, and it turns
+    red when you're almost out. Fatigue (swimming too far out) and Feign
+    Death get an Aether bar in the same spot. It goes where Blizzard's
+    bar is: move or resize that in Edit Mode, where Blizzard's bar shows
+    so you can drag it. Switch: AetherHub > Windows & Minimap ("Show your
+    breath as a bubble"), or /skins breath on|off. /skins breath test
+    shows it for 12 seconds, on dry land too.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates
     (the Aether pill shows them).
@@ -1730,7 +1738,8 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     /reload), /skins this, /skins day and /skins night to preview the
     sun or moon (/skins auto follows the game again), /skins armor
     (on, off, always, damaged, test; /skins armor debug says which
-    figure and weapons it picked), /skins debug
+    figure and weapons it picked), /skins breath (on, off, test),
+    /skins debug
     (what it found and changed: send this if something looks off),
     /skins tree (point at a window: saves its structure for AetherHub's
     Help & Debug page; up to 1,500 lines, with hidden parts folded into

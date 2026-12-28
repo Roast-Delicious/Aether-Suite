@@ -1458,6 +1458,11 @@ BUILDERS.Look = function(p)
         function(v) HubDB().wispBlink = (not v) and false or nil end, nil, nil, nil,
         "Bobby, the little flame spirit in the corner of this window, on your minimap button, and in the Legend, blinks every few seconds, bobs gently, and now and then glances aside, each on his own timing. Off: he holds still.")
     if IsLoaded("AetherSkins") then
+        AddBand(p, "Underwater", "AetherSkins")
+        AddCheck(p, "Show your breath as a bubble",
+            function() return db().breath ~= false end,
+            function(v) Run("AETHERSKINS", "breath " .. (v and "on" or "off")) end, nil, nil, nil,
+            "A big bubble of air with the time you have left. Water rises inside it as you run out, and it turns red when you're almost out. Fatigue and Feign Death get an Aether bar in the same spot. It goes where Blizzard's bar is, so move or resize that in Edit Mode. Off: Blizzard's bar. /skins breath test shows it.")
         if AetherSkins_TooltipLook then
             AddBand(p, "Tooltips", "AetherSkins")
             AddCheck(p, "Tooltips in the Aether look",
