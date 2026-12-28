@@ -7,7 +7,7 @@
 import sys, os, math, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 H_ = os.path.dirname(os.path.realpath(__file__)); MED = H_ + '/../AetherHub/Media/'; SRC, OUT = sys.argv[1:3]
-R, SPAN = 31, 1.4; Z = 4; U = 1440 / 1066 * Z; W, H = int(118 * U), int(150 * U); CX, CY = W / 2, H * .66
+R, SPAN = 31, 1.4; Z = int(os.environ.get('BZ', 4)); U = 1440 / 1066 * Z; W, H = int(118 * U), int(150 * U); CX, CY = W / 2, H * .66
 full = np.asarray(Image.open(SRC).convert('RGB')).astype(np.uint8); OX, OY = 1152, 148                # the bubble's middle on his screen
 g = full.copy(); g[78:218, 1082:1222] = full[78:218, 1262:1402]                                        # his bubble out: the water beside it
 m = np.zeros(full.shape[:2], np.float32); cv2.circle(m, (OX, OY), 58, 1, -1); m = cv2.GaussianBlur(m, (0, 0), 6)[..., None]; clean = (full * (1 - m) + g * m).astype(np.uint8)

@@ -368,8 +368,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   fade into view behind the bubbles", 11:03: as if sinking and looking up at
   the surface). mock/breath_skull.py: bubbles stream out of the top; S1 a
   ghost skull, S2 eyes light up, S3 eyes and jaw, the time lower (my pick).
-  Still to come: the looking-up view, and a water texture he likes in a
-  YouTube video (6KPbFgPK0Bw) we haven't been able to see. Draw our own.
+- SHOWN Dec 28 ~11:15, no go yet: mock/breath_lookup.py, from his screen
+  recording of that video (bubbles shrinking away to the sun, seen from
+  below) and 11:09: "start with a higher number of bubbles which are
+  decreasing ... the numbers should start blinking in the last 10 seconds,
+  making the skull a bit more visible". L1 the whole bubble is the view up,
+  a ring around it is the air left (my pick); L2 today's flooding bubble
+  with that view under the water line (few bubbles at first: little water).
+  Both: S3's skull, the number blinks once a second under 10 s and the
+  skull brightens between blinks. In game: about 60 textures at most, keep
+  an eye on speed; all our own art, nothing from the video.
 - READY, no go yet: branch claude/directions-room (Ledger only, version and
   docs not bumped, /reload is enough). Same clip: nine tracked quests run
   right over the directions window, and 1.34.0's MakeRoom only looked at
