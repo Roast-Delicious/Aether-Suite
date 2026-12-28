@@ -368,7 +368,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   ranks left out), Pathfinder draws it (NPCGo.News, CheckNews once a second,
   Glow; wp_glow.tga, already shipped, blended rather than added so it shows
   on bright maps too). Tooltips say why. db.trainerGlow, Hub: Map &
-  Waypoints. Test: pfm_trainer_glow_test. Unverified in game: all of it.
+  Waypoints. Test: pfm_trainer_glow_test. Installed, md5-verified.
+  Unverified in game: all of it.
   Not built: a marker over their heads in the world, which would need WoW's
   friendly NPC nameplates (nameplateShowFriendlyNpcs, not tried).
 - RELEASED Dec 28 ~11:45 (user 11:36 "yes"): Skins 1.31.1, code only, a
