@@ -359,6 +359,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
+- IDEA, NOT BUILT (user Dec 28 13:47: "make NPCs of interest stand out
+  somehow, along the lines of what we do with the flight master, but
+  different approach"). Four looks sent on his own minimap: 1 spark round
+  the ring, 2 soft breathing glow, 3 ripple, 4 bigger with an extra ring
+  (mock/npc_interest.py). Claude's pick is 2, for trainers who have
+  something for you now (AetherLedger_Trainers.lua knows). Waiting for his
+  choice of look and of NPCs, then a go. Over their heads in the world would
+  need WoW's friendly NPC nameplates on (nameplateShowFriendlyNpcs, in the
+  Forever source; not tried in game).
 - RELEASED Dec 28 ~11:45 (user 11:36 "yes"): Skins 1.31.1, code only, a
   /reload. His 11:29 and 11:31: /skins breath
   test said it was running, "the bubble never appeared", and a second try
