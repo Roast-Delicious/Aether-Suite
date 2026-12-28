@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 14:55, Frames 1.31.0, Marks 1.7.2, Hub 1.72.1, Pathfinder 1.25.0, Ledger 1.35.1, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
+## Where things stand (Dec 28 15:20, Frames 1.31.0, Marks 1.7.2, Hub 1.72.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,15 +359,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- READY, NOT RELEASED: branch claude/glow-preview (Ledger 1.35.2, Pathfinder
-  1.25.1, code only: /reload). User 15:11: no glow after switching
+- RELEASED Dec 28 ~15:20 (user 15:16 "yes"): Ledger 1.35.2, Pathfinder
+  1.25.1, code only: /reload. User 15:11: no glow after switching
   characters. His saved files say that's right: Toast has since trained Crab
   Cake and Dry Pork Ribs and is at First Aid 54 (the next is 55); Soup, Roast,
   and Sauce know every cooking and first aid recipe they can. Found on the way:
   mining trainers say "Tin Bar" where your own list says "Smelt Tin", so
   Soup's would glow for nothing; and with only Available ticked, buying the
   last recipe didn't count as learned. Both fixed, plus /pfm glow (your
-  trainers glow for a minute). Waiting for the user's go.
+  trainers glow for a minute). Unverified in game.
 - NOT SET UP: a daily announcement for players (user 14:51-14:56, "yes"): one
   GitHub Release around 9 PM Phoenix time on days something shipped, so
   people watching Releases get an alert, plus sign-up steps in the README.
