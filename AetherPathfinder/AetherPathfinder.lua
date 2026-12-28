@@ -971,6 +971,11 @@ local NPCGo = {}        -- DIRECTIONS TO AN NPC, below (the tooltips use it)
 -- changes; pins are painted 30 times a second.
 function NPCGo.News(npc)
     local T = AetherLedger_Trainers
+    if NPCGo.preview then               -- /pfm glow: all your trainers, for a look at it
+        local c = npc and npc.cats or {}
+        if (c.classtrainer and npc.forClass == SelectedClass()) or (c.prof and IsMine(npc.sub)) then return NPCGo.preview end
+        return
+    end
     if not (npc and npc.cats and (npc.cats.classtrainer or npc.cats.prof) and NPCGo.news and T and T.ForNPC) then return end
     local got = NPCGo.newsOf[npc]
     if got == nil then
@@ -2920,7 +2925,17 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
     local prefix = "|cff4da6ffAetherPathfinder:|r "
     if not db then return end
 
-    if command == "find" then
+    if command == "glow" then
+        -- /pfm glow: your trainers glow for a minute, whatever they have for you
+        local on = { "Just a preview (/pfm glow)" }
+        NPCGo.preview = not NPCGo.preview and on or nil
+        pinsDirty = true
+        if NPCGo.preview then
+            print(prefix .. "your trainers glow for a minute, on both maps. /pfm glow again stops it.")
+            C_Timer.After(60, function() if NPCGo.preview == on then NPCGo.preview = nil; pinsDirty = true end end)
+        else print(prefix .. "preview over.") end
+        return
+    elseif command == "find" then
         -- /pfm find [words]: the Find an NPC window (AetherPathfinder_Find.lua)
         if AetherPathfinder_Find then AetherPathfinder_Find(msg:match("^%S+%s+(.+)$")) end
         return
@@ -3032,7 +3047,7 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
         pinsDirty = true
         print(prefix .. "Forgot every NPC.")
     else
-        print(prefix .. "/pfm stats, /pfm debug, /pfm flights, /pfm clearzone, /pfm reset. Use the NPCs button on the world map to filter.")
+        print(prefix .. "/pfm glow, /pfm stats, /pfm debug, /pfm flights, /pfm clearzone, /pfm reset. Use the NPCs button on the world map to filter.")
     end
 end
 

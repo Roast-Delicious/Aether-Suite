@@ -214,11 +214,26 @@ local function KeyOf(kind, n, npc)
     end
 end
 
+-- Bought: it was there to learn and now it's off the list. (With only
+-- Available ticked, the list is empty once you've bought everything.)
+local offered
+local function Bought(npc, key, seen)
+    local on = GetTrainerServiceTypeFilter
+    if offered and offered.npc == npc and (not on or on("available")) then
+        for id in pairs(offered.ids) do if not (seen and seen[id]) then Mine(offered.key).known[id] = true end end
+    end
+    offered = key and { npc = npc, key = key, ids = {} } or nil
+end
+
 local function Scan()
     if not (open and GetNumTrainerServices and GetTrainerServiceInfo) then return end
     local n = GetNumTrainerServices() or 0
     local npc = UnitName("npc")
-    if n == 0 or not npc or Secret(npc) then return end
+    if not npc or Secret(npc) then return end
+    if n == 0 then
+        if offered then Bought(npc); T.Changed() end
+        return
+    end
     local kind = C_Trainer and C_Trainer.GetTrainerType and C_Trainer.GetTrainerType()
     local key = KeyOf(kind, n, npc)
     if not key then return end
@@ -227,7 +242,7 @@ local function Scan()
     if not cat then cat = {}; d.cat[key] = cat end
     local step = GetTrainerServiceStepIndex and GetTrainerServiceStepIndex()
     local skill, level = Skill(key), Level()
-    local seen, whole = {}, true
+    local seen, whole, free = {}, true, {}
     for i = 1, n do
         local name, state, _, reqLevel, sub = GetTrainerServiceInfo(i)
         if name == nil or name == "" then whole = false            -- still loading; the game tells us when it's in
@@ -236,6 +251,7 @@ local function Scan()
             local sname, srank = GetTrainerServiceSkillReq(i)
             if kind == TYPE_CLASS or sname == nil or ProfByName(sname) == key then
                 seen[id] = true
+                if state == "available" then free[id] = true end
                 local e = cat[id]
                 if not e then e = { by = {} }; cat[id] = e end
                 e.l, e.k = reqLevel or 0, (kind == TYPE_TRADE and srank) or 0
@@ -251,6 +267,7 @@ local function Scan()
             end
         end
     end
+    if whole then Bought(npc, key, seen); offered.ids = free end
     -- Needs something this trainer doesn't teach (a specialty you didn't take)?
     -- An earlier rank from the same list is fine: you'd learn both.
     local names = {}
@@ -557,7 +574,8 @@ local function Open()
         end
         local list = {}
         local function Try(id, e)
-            if e.l <= level and e.k <= skill and not (m.known[id] or m.hid[id] or m.blocked[id] or mine and mine[id]) then list[#list + 1] = { id = id, e = e } end
+            if e.l <= level and e.k <= skill and not (m.known[id] or m.hid[id] or m.blocked[id]
+                or mine and (mine[id] or key == "mining" and mine["Smelt " .. (id:match("^(.+) Bar$") or "")])) then list[#list + 1] = { id = id, e = e } end
         end
         for id, e in pairs(cat[key] or {}) do Try(id, e) end
         for id, k in pairs(STARTER[key] or {}) do
@@ -640,7 +658,7 @@ for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "
     "TRAINER_SHOW", "TRAINER_UPDATE", "TRAINER_SERVICE_INFO_NAME_UPDATE", "TRAINER_CLOSED" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, event, arg1)
     if event == "TRAINER_SHOW" then open = true; ScanSoon()
-    elseif event == "TRAINER_CLOSED" then open = false
+    elseif event == "TRAINER_CLOSED" then open, offered = false, nil
     elseif event == "TRAINER_UPDATE" or event == "TRAINER_SERVICE_INFO_NAME_UPDATE" then ScanSoon()
     elseif event == "PLAYER_LEVEL_UP" then levelNow = arg1; T.Changed()
     elseif event == "PLAYER_LOGIN" then

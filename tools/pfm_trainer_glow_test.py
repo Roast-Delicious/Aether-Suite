@@ -69,6 +69,15 @@ expect("...but the tracker's lines stay quiet: nothing just opened", L.eval('#Ae
 x('KNOWN["Crab Cake"] = true; KNOWN["Dry Pork Ribs"] = true'); expect("learned both: it stops", say("Eunice", "Cooking Trainer"), "")
 x('AetherItemIDDB = nil'); expect("no list of his recipes: it doesn't guess", say("Mary", "First Aid Trainer"), "")
 x('AetherItemIDDB = { known = { ["Tester-Forever"] = { ["Copper Bar"] = true } } }'); expect("...nor from another profession's list", say("Mary", "First Aid Trainer"), "")
+# Soup's mining (his saved lists): the trainer says "Tin Bar", his own list says "Smelt Tin"
+x("""AetherItemIDDB = { known = { ["Tester-Forever"] = { ["Smelt Copper"] = true, ["Smelt Tin"] = true } } }
+AetherLedgerDB.trainers.cat.mining = { ["Tin Bar"] = { l = 0, k = 65, c = 50, by = { Brom = true } }, ["Bronze Bar"] = { l = 0, k = 65, c = 200, by = { Brom = true } } }
+AetherHub_Profile.Get = function() return { professions = { { key = "mining", name = "Mining", kind = "gather", rank = 71, max = 150 } } } end; AetherLedger_Trainers.Changed()""")
+expect("mining: a bar you can already smelt doesn't count", say("Brom", "Mining Trainer"), "1 Mining recipe to learn")
+# /pfm glow: a look at it, with nothing to learn
+x('AetherLedgerDB = { trainers = {} }; AetherItemIDDB = nil; KEY = "leatherworking"; AetherHub_Profile.Get = function() return { professions = { { key = KEY, name = PNAME, kind = "craft", rank = 10, max = 75 } } } end; AetherPathfinder_API.ForgetKnown(); AetherLedger_Trainers.Changed()')
+expect("nothing to learn: no glow", g(), ""); x('SlashCmdList.AETHERPATHFINDER("glow")'); expect("/pfm glow: your own trainers", [n in g().split() for n in ("Low", "High", "Rexx", "Sew", "Wings", "Hides")], [True, True, True, False, False, False])
+x('SlashCmdList.AETHERPATHFINDER("glow")'); expect("...again: off", g(), "")
 def cost(n=3000): t = time.perf_counter(); x('for _ = 1, %d do tick(0.034) end' % n); return (time.perf_counter() - t) / n * 1e3
 a = cost(); x('AetherPathfinderDB.trainerGlow = false; GLOWS()'); b = cost(); print("     minimap pass: %.3f ms with the glow, %.3f without" % (a, b)); expect("the glow costs next to nothing", a - b < 0.1, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

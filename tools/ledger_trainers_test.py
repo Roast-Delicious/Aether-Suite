@@ -82,6 +82,10 @@ x('MAP = 1454; EV("ZONE_CHANGED_NEW_AREA")'); expect("in Orgrimmar: the trainer 
 x('LOADING = "Linen Belt"; TAILOR[#TAILOR + 1] = { "Red Vest", nil, 0, 72, 400 }; VISIT("Josef Gregorian", 2, "", TAILOR)'); expect("a name still loading: nothing is taken for learned", g('AetherLedgerDB.trainers.chars["Soup-R"].tailoring.known["Linen Belt"]'), None)
 x('LOADING = nil; EV("TRAINER_SERVICE_INFO_NAME_UPDATE"); WAIT(1); LEAVE()'); expect("...it's in: the new one counts", "Tailoring: 2 new recipes" in see(), True)
 x('SHOW.unavailable = false; OUT = {}; VISIT("Josef Gregorian", 2, "", TAILOR); VISIT("Josef Gregorian", 2, "", TAILOR); LEAVE(); SHOW.unavailable = true'); expect("Unavailable filtered out: says so once, forgets nothing", (g('#OUT'), "Tailoring: 2 new recipes" in see()), (1, True))
+# only Available ticked, and you buy the last one: the list is empty, and you know it
+x('SHOW.unavailable = false; SOLO = { { "Last Hat", nil, 0, 71, 9 } }; VISIT("Josef Gregorian", 2, "", SOLO); BUY("Last Hat"); LEAVE(); SHOW.unavailable = true'); expect("bought the only recipe shown: known", g('AetherLedgerDB.trainers.chars["Soup-R"].tailoring.known["Last Hat"]'), True)
+x('SOLO = { { "Next Hat", nil, 0, 71, 9 } }; VISIT("Josef Gregorian", 2, "", SOLO); SHOW.available = false; EV("TRAINER_UPDATE"); WAIT(1); LEAVE(); SHOW.available = true'); expect("...but unticking Available isn't buying", g('AetherLedgerDB.trainers.chars["Soup-R"].tailoring.known["Next Hat"]'), None)
+x('AetherLedgerDB.trainers.cat.tailoring["Next Hat"] = nil; AetherLedgerDB.trainers.cat.tailoring["Last Hat"] = nil; AetherLedger_Trainers.Changed()')
 # an alt, a new login
 x('NAME = "Toast"; RACE = "Troll"; LEVEL = 9; RANK = 64'); load(); expect("another tailor who never saw a trainer: only what opens from here on", see(), "")
 x('UP(70)'); expect("...at 70, from what Soup's trainer taught us", see().split(' - ')[0], "Tailoring: 2 new recipes")

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 28, 2026 (14:55)
+Last updated: December 28, 2026 (15:30)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -550,7 +550,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     trainers titled just "Profession Trainer".
   - Tip: the minimap markers follow you as you move, so you can walk
     straight to the nearest innkeeper or mailbox.
-  - Commands: /pfm find [words], /pfm stats, /pfm flights (what the last flight map
+  - Commands: /pfm find [words], /pfm glow (your trainers
+    glow for a minute, to see what it looks like), /pfm stats, /pfm flights (what the last flight map
     reported), /pfm debug, /pfm clearzone, /pfm reset, /pfm defaults
     (settings and NPC types back to their defaults, learned NPCs kept).
 
