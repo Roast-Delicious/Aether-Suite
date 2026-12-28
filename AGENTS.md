@@ -128,7 +128,7 @@ was done well too.
   (Dec 21: windows quietly stayed Blizzard's with an empty error report).
 - In Lua, "x and false or nil" is always nil, and "x and nil or y" is always
   y. Use if/else for a setting saved as false or nil (Dec 28: three switches
-  that never stayed off; the first one was found and fixed alone weeks ago,
+  that never stayed off; an earlier one had been found and fixed alone,
   so search the whole suite when you find a bug like this).
 - In Lua tests, mock frames answer any missing field with a function, so
   "if not block.x" never fires; use plain tables for blocks and buttons,

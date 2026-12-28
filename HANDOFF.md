@@ -358,7 +358,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Defaults on their Hub pages puts the first two back on. Test:
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
-  (the box shows the pack's copy, which did save).
+  (the box shows the pack's copy, which did save). Installed, md5-verified.
 - QUEUED, no go (found Dec 28 while looking for more of the same): "x and nil
   or y" always gives y. (1) Pathfinder's Find: clicking the picked shortcut
   again doesn't clear it (AetherPathfinder_Find.lua, chip). (2) /ledger
