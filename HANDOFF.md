@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 03:40, Frames 1.31.0, Marks 1.7.2, Hub 1.70.0, Pathfinder 1.24.2, Ledger 1.33.1, Coords 1.12.1, Skins 1.30.0, Pack 1.12.8)
+## Where things stand (Dec 28 04:15, Frames 1.31.0, Marks 1.7.2, Hub 1.70.1, Pathfinder 1.24.2, Ledger 1.33.2, Coords 1.12.1, Skins 1.30.0, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -350,11 +350,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   draws the addon's real calls ("render"). Speed: 17 microseconds a frame
   with both up, nothing on dry land. Installed, md5-verified. Unverified in
   game: all of it.
-- QUEUED, no go (found Dec 28): three switches can't be turned off, because
-  "(not v) and false or nil" is always nil: Animate Bobby (wispBlink) and
-  the markers' tooltips (markTips) in AetherHub_Pages, and the cleanup
-  notice (cleanupNearFull) in AetherLedger.lua. Fix: if/else, as in
-  learnNotice. Check what reads each one, and add a test.
+- RELEASED Dec 28 ~04:15 (user 04:01 "Yes, go ahead with the build"): Hub
+  1.70.1, Ledger 1.33.2, code only. Three switches wouldn't stay off,
+  because "(not v) and false or nil" is always nil: Animate Bobby
+  (wispBlink), the marker tooltips (AetherHubDB.markTips), and the cleanup
+  window opening by itself (cleanupNearFull). Now if/else, and Restore
+  Defaults on their Hub pages puts the first two back on. Test:
+  hub_off_switch_test, which also fails if anyone writes that line again.
+  Someone who unticked the tooltips box before must tick and untick it once
+  (the box shows the pack's copy, which did save).
+- QUEUED, no go (found Dec 28 while looking for more of the same): "x and nil
+  or y" always gives y. (1) Pathfinder's Find: clicking the picked shortcut
+  again doesn't clear it (AetherPathfinder_Find.lua, chip). (2) /ledger
+  rewards with no on/off always turns the card off (AetherLedger.lua; the
+  Hub's box sends on/off, so it's fine).
 - RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
   (/reload is enough). User 13:35 (Toast, 14, the Barrens
   46, 74, to Loch Modan 49, 13 for Wet Job; sent through Thousand Needles and

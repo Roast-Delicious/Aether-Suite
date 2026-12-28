@@ -2060,7 +2060,7 @@ SlashCmdList["AETHERLEDGER"] = function(msg)
     elseif cmd == "cleanup auto on" or cmd == "cleanup auto off" or cmd == "cleanup auto" then
         local on = AetherLedgerDB.cleanupNearFull ~= false
         if cmd == "cleanup auto" then on = not on else on = (cmd == "cleanup auto on") end
-        AetherLedgerDB.cleanupNearFull = (not on) and false or nil
+        if on then AetherLedgerDB.cleanupNearFull = nil else AetherLedgerDB.cleanupNearFull = false end
         print(PREFIX .. "open the cleanup window by itself when your quest log is nearly full: " .. (on and "on" or "off"))
     elseif cmd == "cleanup" then
         if AetherLedger_Tracker then AetherLedger_Tracker.ShowCleanup() end

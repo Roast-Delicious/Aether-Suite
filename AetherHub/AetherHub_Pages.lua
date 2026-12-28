@@ -1312,7 +1312,8 @@ BUILDERS.Bags = function(p)
             function() return db().markTips ~= false end,
             function(v)
                 Run("AETHERPACK", "marktips " .. (v and "on" or "off"))
-                HubDB().markTips = (not v) and false or nil       -- the map's shields, the tracker's icons (Dec 8)
+                -- the map's shields, the tracker's icons (Dec 8). Not "(not v) and false or nil": that's always nil (Dec 28)
+                if v then HubDB().markTips = nil else HubDB().markTips = false end
             end, nil, nil, nil,
             "Hover a marked item, a zone's shield, or a quest's icon: a short line says what its colors and marks mean.")
         AddButtons(p, {
@@ -1372,6 +1373,7 @@ BUILDERS.Bags = function(p)
     AddDefaults(p, "Bags & Items", { "AetherPack", "AetherItemID" }, nil, function()
         if IsLoaded("AetherPack") then Run("AETHERPACK", "defaults") end
         if IsLoaded("AetherItemID") then Run("AETHERITEMID", "reset") end
+        HubDB().markTips = nil
     end)
 end
 
@@ -1455,7 +1457,7 @@ BUILDERS.Look = function(p)
         "The Aether button on the edge of your minimap: left-click opens this window, right-click for shortcuts, drag to move it.")
     AddCheck(p, "Animate Bobby, the Aether mascot",
         function() return HubDB().wispBlink ~= false end,
-        function(v) HubDB().wispBlink = (not v) and false or nil end, nil, nil, nil,
+        function(v) if v then HubDB().wispBlink = nil else HubDB().wispBlink = false end end, nil, nil, nil,
         "Bobby, the little flame spirit in the corner of this window, on your minimap button, and in the Legend, blinks every few seconds, bobs gently, and now and then glances aside, each on his own timing. Off: he holds still.")
     if IsLoaded("AetherSkins") then
         AddBand(p, "Underwater", "AetherSkins")
@@ -1474,6 +1476,7 @@ BUILDERS.Look = function(p)
     AddDefaults(p, "Windows & Minimap", { "AetherSkins" }, { "minimapHidden", "minimapAngle", "mist" }, function()
         if IsLoaded("AetherSkins") then Run("AETHERSKINS", "defaults") end
         HubDB().minimapHidden = nil; UpdateMinimapButton()
+        HubDB().wispBlink = nil
         HubDB().mist = nil; if AetherHub_MistApply then AetherHub_MistApply() end
     end)
 end
