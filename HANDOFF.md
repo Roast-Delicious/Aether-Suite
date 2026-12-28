@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 14:10, Frames 1.31.0, Marks 1.7.2, Hub 1.72.0, Pathfinder 1.25.0, Ledger 1.35.0, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
+## Where things stand (Dec 28 14:55, Frames 1.31.0, Marks 1.7.2, Hub 1.72.1, Pathfinder 1.25.0, Ledger 1.35.1, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,15 +359,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- READY, NOT RELEASED: branch claude/trainer-glow-open (Ledger 1.35.1, Hub
-  1.72.1, code only: /reload). User's clip Dec 28 14:23: Toast in the
+- RELEASED Dec 28 ~14:55 (user 14:51 "yes, please"): Ledger 1.35.1, Hub
+  1.72.1, code only: /reload. User's clip Dec 28 14:23: Toast in the
   Undercity, cooking and first aid trainers don't glow. His saved files:
   Cooking 106 without Crab Cake (75) or Dry Pork Ribs (80), but the glow only
   counted what opened after Ledger first saw him; and nobody had opened a
   first aid trainer's window, so there was no list. Now the glow is for
   everything you can learn (known recipes: AetherItemIDDB.known, or a full
   read of a trainer), with a small built-in list for first aid and cooking.
-  The tracker's lines are unchanged. Waiting for the user's go.
+  The tracker's lines are unchanged. Unverified in game.
 - RELEASED Dec 28 ~14:10 (user 13:50 "let's go with 2. restart?", taken as
   the go): Pathfinder 1.25.0, Ledger 1.35.0, Hub 1.72.0. Code only: /reload.
   Trainers with something for you glow in Aether blue on both maps (user
