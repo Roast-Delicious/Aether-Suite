@@ -367,7 +367,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   mining trainers say "Tin Bar" where your own list says "Smelt Tin", so
   Soup's would glow for nothing; and with only Available ticked, buying the
   last recipe didn't count as learned. Both fixed, plus /pfm glow (your
-  trainers glow for a minute). Unverified in game.
+  trainers glow for a minute). Installed, md5-verified. Unverified in game.
 - NOT SET UP: a daily announcement for players (user 14:51-14:56, "yes"): one
   GitHub Release around 9 PM Phoenix time on days something shipped, so
   people watching Releases get an alert, plus sign-up steps in the README.
