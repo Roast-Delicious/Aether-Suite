@@ -359,6 +359,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
+- SHOWN Dec 28 ~04:15, no go yet: a reminder when your trainer has new
+  recipes (user 04:08: "Do we know when new recipes become available at a
+  trainer?", 04:09 "Mockup the recipe reminder"). mock/recipe_reminder.py:
+  A Ledger's usual window, B a small card that fades, C lines under the
+  tracker that stay until you train (my pick). Data: none yet. Learn it with
+  the trainer window open (GetTrainerServiceInfo, ...SkillReq, ...LevelReq,
+  ...Cost; Forever's own trainer window calls the first, second, and last;
+  untested), shared by all characters. Could cover class spells too. C's
+  spot is where the directions window starts, so that has to move down, and
+  the meter is just under it.
 - READY, no go yet: branch claude/earlier-reminders (Hub, Ledger, and
   Pathfinder; versions and docs not bumped). User Dec 28 04:03: "the
   reminder for fishing popped up once I reached lvl 70 ... it's possible to
