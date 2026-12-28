@@ -361,27 +361,56 @@ local function Row(i)
     return r
 end
 
--- The directions window can start right where these lines go: it moves down
--- while they're up, and back after. Drag it somewhere else and it stays.
+-- Room for the directions window (user's clip, Dec 28 10:14: nine quests ran
+-- right over it). When the tracker, these lines included, reaches it, the
+-- window goes under the tracker if there's room above the meter and the
+-- screen's bottom, and beside it, on the left, if not. It goes back to its own
+-- place when the list is short again. All in screen units: each has its size.
 local moved                               -- { its own point, the one we gave it }
 local hooked = false
+local lastModule, lastUnder
 local function Same(win, p) local a, b, c, x, y = win:GetPoint(1); return a == p[1] and b == p[2] and c == p[3] and math.abs((x or 0) - p[4]) < 0.5 and math.abs((y or 0) - p[5]) < 0.5 end
-local function MakeRoom()
+local function Edges(f)
+    if not (f and f.IsVisible and f:IsVisible()) then return end
+    local l, r, t, b = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom()
+    if not (l and r and t and b) then return end
+    local k = (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
+    return l * k, r * k, t * k, b * k
+end
+local GAP, waiting = 6, false
+local MakeRoom
+function MakeRoom()
     local win = _G.AetherLedgerTravel
     if not win then return end
-    if not hooked and win.HookScript then hooked = true; win:HookScript("OnShow", function() C_Timer.After(0, MakeRoom) end) end
+    if not hooked and win.HookScript then
+        hooked = true
+        local function Later() C_Timer.After(0, MakeRoom) end
+        win:HookScript("OnShow", Later)
+        win:HookScript("OnDragStop", Later)
+    end
+    if not win:IsShown() then return end
+    if IsMouseButtonDown and IsMouseButtonDown() then      -- not from under your hand: once you let go
+        if not waiting then waiting = true; C_Timer.After(0.5, function() waiting = false; MakeRoom() end) end
+        return
+    end
     if moved then
         if Same(win, moved.ours) then win:ClearAllPoints(); win:SetPoint(unpack(moved.own)) end
         moved = nil
     end
-    if not (box and box:IsShown() and win:IsShown()) then return end
-    local l, r, t = win:GetLeft(), win:GetRight(), win:GetTop()
-    local bl, br, bt, bb = box:GetLeft(), box:GetRight(), box:GetTop(), box:GetBottom()
-    if not (l and r and t and bl and br and bt and bb) then return end
-    -- its top inside our lines, and side by side: in the way
-    if r < bl - 28 or l > br or t <= bb or t > bt + 10 then return end
+    local l, r, t, b = Edges(win)
+    local hl, hr, ht = Edges(lastModule and lastModule.Header)
+    local _, _, _, ub = Edges(lastUnder)
+    if not (l and hl and ub) then return end
+    local k = win:GetEffectiveScale() or 1
+    hl = hl - 30 * k                      -- the quest icons stick out to the left
+    if r <= hl or l >= hr or t <= ub or b >= ht then return end       -- not in the way
+    local floor = 0
+    local ml, mr, mt = Edges(_G.AetherMeterFrame)
+    if ml and ml < r and mr > l and mt < t then floor = mt end
+    local x, y = l, ub - GAP * k
+    if y - (t - b) < floor then x, y = math.max(0, hl - GAP * k - (r - l)), t end
     local own = { win:GetPoint(1) }
-    local ours = { "TOPLEFT", UIParent, "BOTTOMLEFT", l, bb - 4 }
+    local ours = { "TOPLEFT", UIParent, "BOTTOMLEFT", x / k, y / k }
     win:ClearAllPoints(); win:SetPoint(unpack(ours))
     moved = { own = own, ours = ours }
 end
@@ -400,7 +429,9 @@ end
 function T.PlaceFrom(module, anchor)
     local list = testing or Due()
     if #list == 0 or not anchor or (not testing and IsInInstance and IsInInstance()) then
-        if box then box:Hide(); MakeRoom() end
+        if box then box:Hide() end
+        lastModule, lastUnder = module, anchor
+        MakeRoom()
         return anchor
     end
     if not box then
@@ -431,6 +462,7 @@ function T.PlaceFrom(module, anchor)
         r:SetShown(item ~= nil)
     end
     box:Show()
+    lastModule, lastUnder = module, box
     MakeRoom()
     return box
 end

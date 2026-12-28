@@ -89,10 +89,20 @@ x('RANK = nil; EV("SKILL_LINES_CHANGED"); WAIT(2)'); expect("dropped the profess
 x('VISIT("Josef Gregorian", 2, "", TAILOR); LEAVE()'); expect("a trainer of a profession you don't have marks nothing learned", g('next(AetherLedgerDB.trainers.chars["Toast-R"].tailoring.known)'), None)
 # room for the directions window
 x('NAME = "Soup"; RACE = "Scourge"; LEVEL = 20; RANK = 72'); load()
-x('''BOX = UNDER; BOX.Left, BOX.Right, BOX.Top, BOX.Bottom = 1360, 1600, 310, 230; W = NEW(UIParent); W.pt = { "TOPLEFT", UIParent, "BOTTOMLEFT", 1200, 295 }; W.Left, W.Right, W.Top = 1200, 1600, 295
-AetherLedgerTravel = W; AetherLedger_TrackerRepaint()'''); expect("the directions window moves under the lines", (g('W.pt[4]'), g('W.pt[5]')), (1200, 226))
-x('ON.newRecipes, ON.newSpells = false, false; AetherLedger_Trainers.Changed()'); expect("...and back once they're gone", g('W.pt[5]'), 295)
-x('ON = {}; W.pt[4], W.Left, W.Right = 300, 300, 700; AetherLedger_Trainers.Changed()'); expect("one that isn't in the way stays put", (g('W.pt[4]'), g('W.pt[5]')), (300, 295))
+x('''M_ = getmetatable(UIParent); function UIParent:GetEffectiveScale() return 1 end
+for _, o in ipairs({ MOD.Header, ANCHOR }) do o.IsVisible = function() return true end; o.GetEffectiveScale = function() return 1 end end
+function PUT(o, l, r, t, b) o.Left, o.Right, o.Top, o.Bottom = l, r, t, b end
+W = NEW(UIParent); W.K = 1; W.IsVisible = W.IsShown; W.GetEffectiveScale = function() return W.K end
+W.pt = { "TOPLEFT", UIParent, "BOTTOMLEFT", 1193, 294 }; PUT(W, 1193, 1595, 294, 175)
+AetherMeterFrame = NEW(UIParent); AetherMeterFrame.IsVisible = AetherMeterFrame.IsShown; AetherMeterFrame.GetEffectiveScale = function() return 1 end; PUT(AetherMeterFrame, 1364, 1696, 135, 0)
+AetherLedgerTravel = W; ON.newRecipes, ON.newSpells = false, false; PUT(MOD.Header, 1365, 1615, 729, 710)
+function LIST(b) PUT(ANCHOR, 1365, 1615, 250, b); AetherLedger_Trainers.Changed(); return math.floor(W.pt[4] + .5), math.floor(W.pt[5] + .5) end''')
+expect("his 10:14 clip: nine quests over the directions, the meter below: the window goes beside the list", g('LIST(218)'), (927, 294))
+expect("...a short list again: back in its own place", g('LIST(400)'), (1193, 294))
+x('AetherMeterFrame.shown = false'); expect("no meter below: just under the list", g('LIST(218)'), (1193, 212)); expect("...a longer one, no room left: beside it", g('LIST(100)'), (927, 294)); x('AetherMeterFrame.shown = true')
+x('LIST(400); IsMouseButtonDown = function() return DOWN end; DOWN = true'); a = g('LIST(218)'); x('DOWN = false; WAIT(1)'); expect("not while a mouse button is down, then it does", (a, g('W.pt[4]')), ((1193, 294), 927))
+x('W.pt = { "TOPLEFT", UIParent, "BOTTOMLEFT", 300, 500 }; PUT(W, 300, 702, 500, 381)'); expect("dragged clear of the list: stays where you put it", g('LIST(218)'), (300, 500))
+x('W.K = .8; W.pt = { "TOPLEFT", UIParent, "BOTTOMLEFT", 1193 / .8, 294 / .8 }; PUT(W, 1193 / .8, 1595 / .8, 294 / .8, 175 / .8)'); a = g('LIST(218)'); expect("sized with its corner: still ends beside the list", abs(a[0] * .8 + 402 - (1365 - 36 * .8)) < 1, True); x('W.K = 1; ON = {}; AetherLedger_Trainers.Changed()')
 x('AetherLedger_Trainers.Test()'); expect("/ledger trainers test", see().split(' - ')[0], "Tailoring: 2 new recipes"); x('WAIT(31)'); expect("...ends by itself", "Your Trainer" in see(), False)
 r = " | ".join(g('AetherLedger_Trainers.Report()').values()); print("     " + r); expect("/ledger trainers", "Reinforced Linen Cape" in r and "tailoring 7" in r and "WARLOCK (Scourge) 3" in r, True)
 # speed: a 300-recipe list, tracker redraws and a full check
