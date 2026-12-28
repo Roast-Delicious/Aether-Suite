@@ -376,7 +376,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   one source (Icy Veins). (3) Class and profession quests up to 10 levels
   above you (was 5). Test: ledger_rank_early_test. (4) Pathfinder's Find:
   clicking the picked shortcut again clears it; /ledger rewards flips.
-  Unverified in game: all of it, above all the trainer's list, the class
+  Installed, md5-verified. Unverified in game: all of it, above all the trainer's list, the class
   trainer's title (C_TooltipInfo "npc"), and the space above the meter.
 - RELEASED Dec 27 ~14:00 (user 13:57 "yes"): Ledger 1.33.1, code only
   (/reload is enough). User 13:35 (Toast, 14, the Barrens
