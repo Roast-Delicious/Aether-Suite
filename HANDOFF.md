@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 04:45, Frames 1.31.0, Marks 1.7.2, Hub 1.71.0, Pathfinder 1.24.3, Ledger 1.34.0, Coords 1.12.1, Skins 1.30.0, Pack 1.12.8)
+## Where things stand (Dec 28 11:40, Frames 1.31.0, Marks 1.7.2, Hub 1.71.1, Pathfinder 1.24.3, Ledger 1.34.1, Coords 1.12.1, Skins 1.31.0, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,32 +359,24 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- SEEN IN GAME Dec 28 10:14 clip (Toast, Brightwater Lake, no words from
-  him): the breath bubble through a whole dive: fills, red from about 0:12,
-  drains again at the surface, blue. Not in the clip: the end of the fade,
-  fatigue, Feign Death.
-- SHOWN Dec 28 ~11:06, no go yet: breath bubble extras (user 11:01:
-  "bubbles traveling up is not a bad idea ... we should have a skull slowly
-  fade into view behind the bubbles", 11:03: as if sinking and looking up at
-  the surface). mock/breath_skull.py: bubbles stream out of the top; S1 a
-  ghost skull, S2 eyes light up, S3 eyes and jaw, the time lower (my pick).
-- SHOWN Dec 28 ~11:15, no go yet: mock/breath_lookup.py, from his screen
-  recording of that video (bubbles shrinking away to the sun, seen from
-  below) and 11:09: "start with a higher number of bubbles which are
-  decreasing ... the numbers should start blinking in the last 10 seconds,
-  making the skull a bit more visible". L1 the whole bubble is the view up,
-  a ring around it is the air left (my pick); L2 today's flooding bubble
-  with that view under the water line (few bubbles at first: little water).
-  Both: S3's skull, the number blinks once a second under 10 s and the
-  skull brightens between blinks. In game: about 60 textures at most, keep
-  an eye on speed; all our own art, nothing from the video.
-- READY, no go yet: branch claude/directions-room (Ledger only, version and
-  docs not bumped, /reload is enough). Same clip: nine tracked quests run
-  right over the directions window, and 1.34.0's MakeRoom only looked at
-  the trainer lines. Now the whole tracker counts: the window goes under
-  it if that clears the meter, else beside it on the left, and back to its
-  own place when the list is short. Test: ledger_trainers_test, with the
-  clip's measurements.
+- RELEASED Dec 28 ~11:40 (user 11:12 "Love l1! guessing a restart?"):
+  Skins 1.31.0, Ledger 1.34.1, Hub 1.71.1. NEW ART: a FULL game restart.
+  (1) The breath bubble looks up at the surface: L1 of
+  mock/breath_lookup.py, from his 11:01 to 11:12 messages: bubbles going up
+  (lots at first, fewer as you run out), sinking and looking up like a
+  YouTube video he recorded (6KPbFgPK0Bw; nothing taken from it), a skull
+  that fades in behind them, the number blinking in the last 10 s with the
+  skull brighter between blinks. The ring round the rim is the air left.
+  72 bubbles, 3 clouds, 48 ring pieces, drawn at most 90 times a second:
+  about 6 ms of work a second at 240 fps (1.30.0: 3.5), nothing on land.
+  No blinking on the way up. Retired art: art-archive, and off his PC.
+  The skull is mock/skull3d.c with no bones, 8 jaw frames.
+  Test: skins_breath_test (and "render" for what the code draws).
+  (2) The directions window keeps clear of a long quest list (his 10:14
+  clip: nine quests ran over it): under it, or beside it on the left when
+  the meter is in the way. Test: ledger_trainers_test.
+  1.30.0's bubble was seen in game (10:14 clip, a whole dive, it worked).
+  Unverified in game: all of the above, fatigue, Feign Death.
 - Idea, not asked for: small sharp versions of the trainer lines' icons.
 - RELEASED Dec 28 ~04:45 (user 04:11 "Like c a lot! Go [ahead] with the
   full release"): Ledger 1.34.0, Hub 1.71.0, Pathfinder 1.24.3. NEW FILE

@@ -1,9 +1,13 @@
--- AetherSkins: your breath as one big bubble.
+-- AetherSkins: your breath as a bubble.
 --
--- (User, Dec 28 02:57-03:15: "hi-res, maybe something with bubbles"; picked C
--- of mock/breath_bar.py.) It starts full of air, and dark water rises inside
--- until it floods; blood red when little is left. The game shows fatigue and
--- Feign Death on the same bar, so those get a rounded Aether bar there.
+-- You're sinking, looking up (user, Dec 28 11:02-11:12; L1 of
+-- mock/breath_lookup.py): the sun is above, your bubbles shrink away to it,
+-- lots at first and fewer as you run out, and the ring round the rim is the
+-- air left. The light fades, a skull comes out of the dark, and it all turns
+-- blood red. In the last 10 seconds the number blinks once a second, and the
+-- skull is brighter each time it's gone. (1.30.0's bubble flooded from below.)
+-- The game shows fatigue and Feign Death on the same bar, so those get a
+-- rounded Aether bar there.
 -- Art: AetherHub/Media/br_*.tga (tools/gen_breath_art.py).
 --
 -- The game's own bars (MirrorTimerContainer) are only made see-through:
@@ -16,11 +20,18 @@ local CLAMP = "CLAMPTOBLACKADDITIVE"
 local R, SPAN = 31, 1.4                  -- the bubble's radius in UI units; its art reaches 1.4 radii
 local HW, EDGE = 106, 8                  -- the bar's half width; how far its edge art goes past the edge
 local LOW_FROM, LOW_TO = 0.27, 0.18      -- turns red between these shares of what you had
-local TEST = 12                          -- /skins breath test: seconds from full to empty
-local sin, floor, sqrt, max, min = math.sin, math.floor, math.sqrt, math.max, math.min
+local TEST_FAST, TEST_SLOW = 6, 13       -- /skins breath test: 60 to 13 in 6 seconds, then as long as it says
+local BLINK = 10                         -- the number blinks under this many seconds
+local MIN_FRAME = 1 / 90                 -- drawn no more often than this
+local sin, cos, floor, max, min = math.sin, math.cos, math.floor, math.max, math.min
 
 local AIR, BLOOD = { 0.50, 0.86, 1 }, { 1, 0.34, 0.28 }
-local BACK, BACK_LOW = { 0.10, 0.30, 0.38 }, { 0.30, 0.06, 0.06 }
+local DEEP, DEEP_LOW = { 0.015, 0.16, 0.36 }, { 0.055, 0.012, 0.03 }
+local LIGHT, LIGHT_LOW = { 0.02, 0.56, 0.84 }, { 0.42, 0.05, 0.05 }
+local SUN, SUN_LOW = { 0.80, 1, 1 }, { 1, 0.50, 0.40 }
+local WHITE, WARM = { 1, 1, 1 }, { 1, 0.36, 0.32 }
+local BONE, BONE_LOW = { 0.30, 0.62, 0.80 }, { 0.90, 0.47, 0.44 }
+local RING, RING_LOW = { 0.62, 0.94, 1 }, { 1, 0.36, 0.30 }
 local LIQUID, LIQUID_LOW = { 0.08, 0.50, 0.70 }, { 0.62, 0.08, 0.11 }
 local LINE, LINE_LOW = { 0.30, 0.56, 0.80 }, { 0.95, 0.16, 0.12 }
 
@@ -77,54 +88,154 @@ local function View(w, h)
 end
 
 -- ---------- the bubble
--- Small bubbles rising through the water: across (-1 to 1), start, radius, speed.
-local RISE = {
-    { -0.83, 0.02, 0.9, 0.36 }, { 0.17, 0.41, 1.1, 0.44 }, { 0.60, 0.77, 0.8, 0.52 }, { -0.41, 0.23, 2.3, 0.33 },
-    { 0.88, 0.58, 1.0, 0.41 }, { -0.12, 0.90, 1.5, 0.38 }, { 0.36, 0.13, 0.9, 0.57 }, { -0.64, 0.66, 1.8, 0.31 },
-    { 0.05, 0.31, 0.8, 0.49 }, { 0.72, 0.36, 2.0, 0.35 }, { -0.28, 0.52, 1.0, 0.55 }, { -0.93, 0.80, 1.3, 0.42 },
-    { 0.47, 0.96, 1.4, 0.40 }, { -0.52, 0.08, 0.9, 0.47 },
-}
+local SUN_X, SUN_Y = -0.24, 0.36         -- where the sun is, in radii from the middle; the bubbles all go there
+local N, SEGS = 72, 48                   -- bubbles; pieces of the ring
+local NEAR = 0.30                        -- the first part of a bubble's way is in front of the skull
+local function Smooth(a, b, x)           -- 0 at a, 1 at b, eased; a may be the higher
+    local t = min(1, max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+end
+-- Every bubble's own way: the same ones each time. Direction, distance out,
+-- start, speed, size, look.
+local SWIM = {}
+do
+    local seed = 71
+    local function Rnd() seed = (seed * 16807) % 2147483647; return seed / 2147483647 end
+    for _ = 1, 9 do Rnd() end
+    for i = 1, N do
+        local a, r = Rnd() * 6.2832, 0.35 + 0.80 * Rnd()
+        SWIM[i] = { x = cos(a) * r - SUN_X * 0.5, y = sin(a) * r - 0.30, p = Rnd(), v = 0.13 + 0.09 * Rnd(),
+            s = (2.2 + 7.6 * Rnd() ^ 2.2) * 2.4, look = floor(Rnd() * 4), w = a * 3 }
+    end
+end
+-- Which picture a bubble wears: 1 close and out of focus, 2 close, 3 past the
+-- skull, 4 past it and small. Only touched when it changes.
+local function Wear(b, d, kind)
+    b.worn = kind
+    local x = d.look * 0.25
+    if kind == 4 then b:SetTexture(MEDIA .. "br_blobs_s"); b:SetTexCoord(x, x + 0.25, 0, 1)
+    else
+        b:SetTexture(MEDIA .. "br_blobs")
+        if kind == 1 then b:SetTexCoord(x, x + 0.25, 0.5, 1) else b:SetTexCoord(x, x + 0.25, 0, 0.5) end
+    end
+    if kind <= 2 then b:SetDrawLayer("ARTWORK", 3) else b:SetDrawLayer("BORDER", 2) end
+end
 
 local function DrawBubble(v, share, low, t)
-    Color(v.glow, AIR, BLOOD, low); Color(v.glass, AIR, BLOOD, low); Color(v.back, BACK, BACK_LOW, low)
-    Color(v.wave, AIR, BLOOD, low); Color(v.far, AIR, BLOOD, low, 0.35)
-    local level = (2 * share - 1) * 0.93         -- the surface, in radii below the middle
-    if level ~= v.level then
-        v.level = level
-        v.water:SetPoint("TOP", v, "CENTER", 0, (0.1 - level) * R)
+    local k = Smooth(0, 0.85, 1 - share)         -- how deep you are
+    -- in the last seconds the number goes and comes: 0 it's there, 1 it's
+    -- gone (only on the way down: coming up, the seconds fly by)
+    local blink = 0
+    if v.left < BLINK and v.down then blink = Smooth(0.45, 0.85, 0.5 - 0.5 * cos(6.28318 * v.left)) end
+
+    Color(v.glow, AIR, BLOOD, low); Color(v.glass, AIR, BLOOD, low, 0.62)
+    local d = 1 - 0.55 * k
+    v.deep:SetVertexColor((DEEP[1] + (DEEP_LOW[1] - DEEP[1]) * low) * d, (DEEP[2] + (DEEP_LOW[2] - DEEP[2]) * low) * d, (DEEP[3] + (DEEP_LOW[3] - DEEP[3]) * low) * d, 1)
+    Color(v.light, LIGHT, LIGHT_LOW, low, 1 - 0.62 * k)
+    local z = 5.2 * R * (0.95 - 0.45 * k)
+    v.light:SetSize(z, z)
+    Color(v.rays, LIGHT, LIGHT_LOW, low, 0.8 * (1 - 0.7 * k)); Color(v.rays2, LIGHT, LIGHT_LOW, low, 0.8 * (1 - 0.7 * k))
+    v.rays:SetRotation((t * 0.05) % 6.28318); v.rays2:SetRotation((-t * 0.035) % 6.28318)
+    Color(v.sun, SUN, SUN_LOW, low, 1 - 0.55 * k)
+    z = 8 * R * 0.30 * (1 - 0.62 * k) * (1 + 0.02 * sin(t * 1.7))
+    v.sun:SetSize(z, z)
+
+    -- the clouds of tiny ones
+    for i, m in ipairs(v.mist) do
+        local p = (t * 0.13 + i / 3) % 1
+        local q = 1.9 / (1 + 4.2 * p)
+        local a = Smooth(0, 0.75, share) * min(1, p * 5) * min(1, (1 - p) * 3) * 0.9
+        m:SetPoint("CENTER", v, "CENTER", (SUN_X - SUN_X * 0.5 * q) * R, (SUN_Y - 0.30 * q) * R)
+        m:SetSize(1.9 * R * q, 1.9 * R * q)
+        Color(m, WHITE, WARM, low, a)
     end
-    local a = (t * 0.12) % 1                     -- kept in 0..1: SetTexCoord has a range
-    v.water:SetTexCoord(a, a + 0.5, 0, 1); v.wave:SetTexCoord(a, a + 0.5, 0, 1)
-    a = (t * 0.085 + 0.3) % 1
-    v.far:SetTexCoord(a + 0.5, a, 0, 1)          -- mirrored: drifts the other way
-    local deep = 0.9 - level
-    local seen = min(1, max(0, (deep - 0.12) * 6))    -- none in a last puddle
-    for i, b in ipairs(v.rise) do
-        local d = RISE[i]
-        local p = (d[2] + t * d[4]) % 1
-        local y = 0.9 - deep * p
-        local x = d[1] * 0.75 * sqrt(max(0, 1 - y * y)) + 0.03 * sin(t * 3 + d[1] * 9)
-        b:SetPoint("CENTER", v, "CENTER", x * R, -y * R)
-        Color(b, AIR, BLOOD, low, min(1, p * 6) * min(1, (1 - p) * 9) * 0.8 * seen)
+    -- the bubbles: all of them on a full breath, the last couple at the end
+    local tr, tg, tb = 1, 1 + (WARM[2] - 1) * low, 1 + (WARM[3] - 1) * low
+    for i, b in ipairs(v.swim) do
+        local on = (share * 1.02 + 0.05 - i / N) * 12.5
+        local s = SWIM[i]
+        local p = (s.p + t * s.v) % 1
+        local q = 1.9 / (1 + 4.2 * p)
+        local x, y = SUN_X + s.x * q, SUN_Y + s.y * q
+        if on <= 0 or x * x + y * y > 1.6 then
+            if b.up then b.up = false; b:Hide() end
+        else
+            local size = s.s * (q / 1.9) ^ 0.85
+            local kind = p < 0.13 and s.s > 7.2 and 1 or p < NEAR and 2 or size > 5 and 3 or 4
+            if kind ~= b.worn then Wear(b, s, kind) end
+            b:SetPoint("CENTER", v, "CENTER", (x + 0.015 * sin(t * 2.2 + s.w)) * R, y * R)
+            b:SetSize(size, size)
+            b:SetVertexColor(tr, tg, tb, min(1, on) * min(1, p * 9) * min(1, (1 - p) * 4) * (kind == 1 and 0.75 or 1))
+            if not b.up then b.up = true; b:Show() end
+        end
     end
+
+    -- the skull, and in the last seconds its jaw
+    local show = Smooth(0.60, 0.14, share) * (0.66 + 0.34 * blink)
+    v.skull:SetShown(show > 0); v.eyes:SetShown(show > 0)
+    if show > 0 then
+        z = 60 * (1 + 0.03 * sin(t * 0.6))
+        v.skull:SetSize(z, z)
+        v.skull:SetPoint("CENTER", v, "CENTER", 0.6 * sin(t * 0.9), 1.5)      -- the eyes follow it
+        Color(v.skull, BONE, BONE_LOW, low, show)
+        local jaw = floor(7 * Smooth(0.13, 0.02, share) + 0.5)
+        if jaw ~= v.jaw then
+            v.jaw = jaw
+            local cx, cy = (jaw % 4) * 0.25, floor(jaw / 4) * 0.5
+            v.skull:SetTexCoord(cx, cx + 0.25, cy, cy + 0.5)
+        end
+        v.eyes:SetVertexColor(1, 1, 1, Smooth(0.20, 0.08, share) * (0.8 + 0.2 * sin(t * 7)))
+    end
+
+    -- the ring: from the top, clockwise, the air left
+    local lit = share * SEGS
+    if low ~= v.ringLow then v.ringLow = low; v.lit = nil end
+    if not v.lit or math.abs(lit - v.lit) > 0.02 then
+        v.lit = lit
+        for i, g in ipairs(v.segs) do
+            local a = min(1, max(0, lit - i + 1))
+            if a ~= g.a or not g.low or g.low ~= low then g.a, g.low = a, low; Color(g, RING, RING_LOW, low, a * 0.95) end
+        end
+    end
+
+    -- the words: the number moves down off the skull's face, "Breath" goes
+    local down = Smooth(0.62, 0.42, share)
+    if down ~= v.slid then v.slid = down; v.time:SetPoint("CENTER", v, "CENTER", 0, -1 - 14.5 * down) end
+    v.time:SetAlpha(1 - blink); v.name:SetAlpha(1 - Smooth(0.62, 0.50, share))
 end
 
 local function MakeBubble()
     local v = View(2 * R * SPAN, 2 * R * SPAN)
     v.glow = Tex(v, "br_glow", "BACKGROUND", 0, true); v.glow:SetAllPoints(v)
-    v.back = Tex(v, "br_back", "BACKGROUND", 1); v.back:SetAllPoints(v)
-    v.water = Tex(v, "br_water", "BORDER", 0, false, true); v.water:SetSize(2 * R, 2.2 * R)
-    v.far = Tex(v, "br_wave", "ARTWORK", 0, true, true); v.far:SetAllPoints(v.water)
-    v.wave = Tex(v, "br_wave", "ARTWORK", 1, true, true); v.wave:SetAllPoints(v.water)
-    Mask(v, "br_mask", v.water, v.far, v.wave):SetAllPoints(v)
-    v.rise = {}
-    for i, d in ipairs(RISE) do
-        local b = Tex(v, "br_bubble", "ARTWORK", 2, true)
-        b:SetSize(d[3] * 2.6, d[3] * 2.6)
-        v.rise[i] = b
+    v.deep = Tex(v, "br_deep", "BACKGROUND", 1); v.deep:SetAllPoints(v)
+    v.light = Tex(v, "br_light", "BACKGROUND", 2, true)
+    v.rays = Tex(v, "br_rays", "BACKGROUND", 3, true); v.rays2 = Tex(v, "br_rays", "BACKGROUND", 3, true)
+    v.sun = Tex(v, "br_sun", "BACKGROUND", 4, true)
+    v.rays:SetSize(3.2 * R, 3.2 * R); v.rays2:SetSize(3.2 * R, 3.2 * R)
+    for _, t in ipairs({ v.light, v.rays, v.rays2, v.sun }) do t:SetPoint("CENTER", v, "CENTER", SUN_X * R, SUN_Y * R) end
+    v.skull = Tex(v, "br_skull", "ARTWORK", 0); v.eyes = Tex(v, "br_eyes", "ARTWORK", 1, true); v.eyes:SetAllPoints(v.skull)
+    local m = Mask(v, "br_mask", v.light, v.rays, v.rays2, v.sun, v.skull, v.eyes)
+    m:SetAllPoints(v)
+    v.mist, v.swim, v.segs = {}, {}, {}
+    for i = 1, 3 do
+        local t = Tex(v, "br_mist", "BORDER", 1); t:AddMaskTexture(m)
+        t:SetTexCoord(i == 2 and 1 or 0, i == 2 and 0 or 1, i == 3 and 1 or 0, i == 3 and 0 or 1)      -- turned over, so they differ
+        v.mist[i] = t
+    end
+    for i = 1, N do
+        local t = Tex(v, "br_blobs", "BORDER", 2); t:AddMaskTexture(m); t:Hide(); t.up = false
+        v.swim[i] = t
     end
     v.glass = Tex(v, "br_glass", "OVERLAY", 1, true); v.glass:SetAllPoints(v)
-    v.shine = Tex(v, "br_shine", "OVERLAY", 2, true); v.shine:SetAllPoints(v)
+    v.shine = Tex(v, "br_shine", "OVERLAY", 2, true); v.shine:SetAllPoints(v); v.shine:SetVertexColor(1, 1, 1, 0.45)
+    v.ring = Tex(v, "br_ring", "OVERLAY", 3); v.ring:SetAllPoints(v)
+    for i = 1, SEGS do
+        local t, a = Tex(v, "br_seg", "OVERLAY", 4), (i - 0.5) / SEGS * 6.28318
+        t:SetSize(12, 12)
+        t:SetPoint("CENTER", v, "CENTER", 1.065 * R * sin(a), 1.065 * R * cos(a))
+        t:SetRotation(-a)
+        v.segs[i] = t
+    end
     v.time = Words(v.top, 16); v.time:SetPoint("CENTER", v, "CENTER", 0, -1)
     v.name = Words(v.top, 8.5); v.name:SetPoint("CENTER", v, "CENTER", 0, -13)
     v.name:SetTextColor(0.8, 0.9, 0.97)
@@ -188,7 +299,8 @@ local function Start(name, most, label, test)
     end
     if not active[name] then v.fade, v.clock, v.t = 0, nil, v.t or 0; v:SetAlpha(0) end
     v.most, v.ending, v.test, v.silent = most, false, test and 0 or nil, 0
-    v.share = v.share or 1
+    v.share, v.left, v.down = v.share or 1, v.left or most / 1000, true
+    v.due = MIN_FRAME                                -- draw the first one at once
     v.name:SetText(label or "")
     active[name] = v
     Arrange()
@@ -205,8 +317,9 @@ end
 local function Left(name, v, elapsed)
     if v.test then
         v.test = v.test + elapsed
-        if v.test >= TEST then v.ending = true end
-        return max(0, v.most * (1 - v.test / TEST))
+        if v.test >= TEST_FAST + TEST_SLOW then v.ending = true end
+        if v.test < TEST_FAST then return v.most - (v.most - TEST_SLOW * 1000) * v.test / TEST_FAST end
+        return max(0, (TEST_FAST + TEST_SLOW - v.test) * 1000)
     end
     local ms = GetMirrorTimerProgress(name)
     if Secret(ms) then unreadable = true; return nil end
@@ -221,6 +334,8 @@ local function Update(_, elapsed)
             local ms = Left(name, v, elapsed)
             if ms then
                 v.share = min(1, max(0, ms / v.most))
+                local left = max(0, ms / 1000)
+                if left ~= v.left then v.down = left < v.left; v.left = left end
                 local s = max(0, floor(ms / 1000 + 0.5))
                 if s ~= v.clock then
                     v.clock = s
@@ -235,7 +350,11 @@ local function Update(_, elapsed)
             v:SetAlpha(v.fade)
             v.t = v.t + elapsed
             local k = min(1, max(0, (LOW_FROM - v.share) / (LOW_FROM - LOW_TO)))
-            v:Draw(v.share, k * k * (3 - 2 * k), v.t)
+            v.due = v.due + elapsed
+            if v.due >= MIN_FRAME then
+                v.due = 0
+                v:Draw(v.share, k * k * (3 - 2 * k), v.t)
+            end
         end
     end
     if unreadable then Theirs() end
@@ -291,7 +410,7 @@ function AetherSkins_Breath(on)
     return On()
 end
 
--- /skins breath test: a full breath in 12 seconds. False if it can't show.
+-- /skins breath test: a full breath in 19 seconds, the last 13 in real time. False if it can't show.
 function AetherSkins_BreathTest()
     if not holder or not On() or editing or unreadable or active.BREATH then return false end
     Start("BREATH", 60000, _G.BREATH_LABEL or "Breath", true)

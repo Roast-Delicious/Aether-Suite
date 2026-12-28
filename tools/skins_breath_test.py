@@ -33,6 +33,8 @@ function M.Hide(s) s.shown = false end
 function M.SetShown(s, v) s.shown = v and true or false end
 function M.SetFrameLevel(s, l) s.lvl = l end
 function M.GetFrameLevel(s) return s.lvl end
+function M.SetDrawLayer(s, l, n) s.layer, s.sub = l, n or 0 end
+function M.SetRotation(s, a) assert(math.abs(a) < 6.3, "rotation range"); s.rot = a end
 function M.SetScript(s, k, f) s[k] = f end
 function M.SetFont(s, _, z) s.size = z end
 function M.SetTextColor(s, r, g, b) s.col = { r, g, b, 1 } end
@@ -69,14 +71,19 @@ if __name__ == '__main__':
     expect("dry land: the game's bars see-through, ours hidden, nothing running", (g('THEIRS()'), g('H.shown')), (0, False))
     start('BREATH', 120000, 120000, 'Breath'); x('T(0)')
     expect("underwater: the bubble, with its time", (g('H.shown'), g('UPNOW()'), g('FINDT("2:00") ~= nil'), g('FINDT("Breath") ~= nil')), (True, 1, True, True))
-    top = lambda: g('ART("br_water").pts.TOP[4]')
-    full = top(); x('MS.BREATH = 60000; RUN(60, 1/60)'); half = top(); x('MS.BREATH = 6000; T(0.1)'); lowt = top()
-    expect("the water rises", full < half < lowt, True)
-    expect("...to the middle at half", abs(half - 3.1) < .01, True)
+    x('function BUBBLES() local n = 0; for i = MARK + 3, #ALL do local o = ALL[i]; if o.kind == "Texture" and o.file and o.file:match("br_blobs") and o.shown and o.col[4] > 0.02 then n = n + 1 end end; return n end')
+    x('function LIT() local n = 0; for i = MARK + 3, #ALL do local o = ALL[i]; if o.file and o.file:match("br_seg$") then n = n + o.col[4] / 0.95 end end; return math.floor(n * 10 + .5) / 10 end')
+    many = g('BUBBLES()'); expect("the ring is whole", g('LIT()'), 48); expect("no skull yet", g('ART("br_skull").shown'), False)
+    x('MS.BREATH = 60000; RUN(60, 1/60)'); mid = g('BUBBLES()'); expect("half the ring at half", g('LIT()'), 24)
+    x('MS.BREATH = 6000; T(0.1)'); few = g('BUBBLES()'); print("     bubbles: %d, %d, %d" % (many, mid, few)); expect("lots of bubbles, fewer, a few", many > 25 and many > mid > few and few <= 8, True)
+    expect("the skull is out, its eyes on fire, its jaw open", (g('ART("br_skull").shown'), g('ART("br_eyes").col[4]') > .5, list(g('ART("br_skull").tc').values()) != [0, .25, 0, .5]), (True, True, True))
     expect("red when low, blue before", (round(g('ART("br_glass").col[1]'), 2), round(g('ART("br_glass").col[3]'), 2)), (1.0, .28))
-    x('MS.BREATH = 90000; T(0.1)'); expect("coming up for air: it empties again, blue", (top() < half, round(g('ART("br_glass").col[1]'), 2)), (True, .5))
+    x('W0 = FINDT("0:06")'); a = []
+    for ms in (6000, 5750, 5500, 5250, 5000): x('MS.BREATH = %d; T(0.1)' % ms); a.append((round(g('W0.alpha'), 1), round(g('ART("br_skull").col[4]'), 2)))
+    expect("under 10 seconds: the number goes and comes each second", [v[0] for v in a], [1, .9, 0, .9, 1] if a[1][0] == .9 else [1, 1, 0, 1, 1]); expect("...and the skull is brighter while it's gone", a[2][1] > a[0][1] + .2, True)
+    x('MS.BREATH = 11500; T(0.1)'); expect("over 10: it stays", g('W0.alpha'), 1); x('MS.BREATH = 5000; T(.1); MS.BREATH = 5500; T(.1)'); expect("coming up for air: no blinking", g('W0.alpha'), 1)
+    x('MS.BREATH = 90000; T(0.1)'); expect("...the ring fills again, blue, no skull", (g('LIT()'), round(g('ART("br_glass").col[1]'), 2), g('ART("br_skull").shown')), (36, .5, False))
     n = g('FINDT("1:30").n'); x('RUN(100, 1/60)'); expect("the words change only when the second does", g('FINDT("1:30").n'), n)
-    expect("the far wave keeps its own opacity after tinting", round(g('ART("br_wave").col[4]'), 2), .35)
     x('E("MIRROR_TIMER_STOP", "BREATH"); T(0.2)'); expect("breath back: fades...", (g('H.shown'), g('UPNOW()')), (True, 1))
     x('RUN(10, 0.1)'); expect("...then nothing runs", (g('H.shown'), g('UPNOW()')), (False, 0))
     start('EXHAUSTION', 60000, 60000, 'Fatigue'); x('T(0.5)'); expect("fatigue: the bar, where the game's is", (g('UPNOW()'), g('FINDT("Fatigue").parent.parent.pts.CENTER[4]')), (1, -9))
@@ -91,8 +98,8 @@ if __name__ == '__main__':
     expect("switched on: ours at once", (g('AetherSkins_Breath(true)'), g('THEIRS()'), g('H.shown'), g('AetherSkinsDB.breath')), (True, 0, True, None))
     x('E("PLAYER_ENTERING_WORLD"); T(0.1)'); expect("a loading screen underwater: still there", g('UPNOW()'), 1)
     x('INFO = {}; E("PLAYER_ENTERING_WORLD")'); expect("...on land: gone", g('H.shown'), False)
-    expect("the test: runs out in 12 seconds, then goes", (g('AetherSkins_BreathTest()'), g('AetherSkins_BreathTest()')), (True, False))
-    x('RUN(60 * 11, 1/60)'); a = g('FINDT("0:05") ~= nil'); x('RUN(120, 1/60)'); expect("...it did", (a, g('H.shown')), (True, False))
+    expect("the test: 60 to 13 in 6 seconds, the rest in real time, then it goes", (g('AetherSkins_BreathTest()'), g('AetherSkins_BreathTest()')), (True, False))
+    x('RUN(60 * 6, 1/60)'); a = g('FINDT("0:13") ~= nil'); x('RUN(60 * 8, 1/60)'); b = g('FINDT("0:05") ~= nil'); x('RUN(60 * 6, 1/60)'); expect("...it did", (a, b, g('H.shown')), (True, True, False))
     start('BREATH', 100, 60000, 'Breath'); x('E("MIRROR_TIMER_STOP", "BREATH"); T(1)'); expect("over before it's drawn once: no error", g('H.shown'), False)
     start('BREATH', 50000, 60000, 'Breath'); x('T(.1); MS.BREATH = nil; T(.2)'); expect("a blink of nothing from the game: still up", g('H.shown'), True)
     x('MS.BREATH = 40000; T(.1); MS.BREATH = nil; RUN(20, .1)'); expect("nothing for a second: the game's bar takes over", (g('H.shown'), g('THEIRS()')), (False, 1))
@@ -125,8 +132,10 @@ def draw(img, cx, cy, W, H, px):
     X = ((np.arange(W) + .5) - W / 2) / px + cx; Y = cy - ((np.arange(H) + .5) - H / 2) / px
     def layer(o, tc, tiled):
         l, b, w, h = rect(o); t = tex(o.file); th, tw = t.shape[:2]; u = (X - l) / w; v = (b + h - Y) / h; iu, iv = (u >= 0) & (u < 1), (v >= 0) & (v < 1)
+        u, v = u[None].repeat(len(v), 0), v[:, None].repeat(len(u), 1)
+        if o.rot: k_, s_ = math.cos(o.rot), math.sin(o.rot); u, v = .5 + (u - .5) * k_ - (v - .5) * s_, .5 + (u - .5) * s_ + (v - .5) * k_
         U, V = tc[0] + (tc[1] - tc[0]) * u, tc[2] + (tc[3] - tc[2]) * v
-        mx, my = np.meshgrid((U * tw - .5).astype(np.float32), (V * th - .5).astype(np.float32)); return cv2.remap(t, mx % tw if tiled else mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * (iv[:, None] & iu[None])[..., None]
+        mx, my = (U * tw - .5).astype(np.float32), (V * th - .5).astype(np.float32); return cv2.remap(t, mx % tw if tiled else mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * (iv[:, None] & iu[None])[..., None]
     items = []
     for o in g('ALL').values():
         if o.kind not in ('Texture', 'Text') or not o.shown: continue
@@ -136,6 +145,7 @@ def draw(img, cx, cy, W, H, px):
     for _, o, a in sorted(items, key=lambda i: i[0]):
         c = list(o.col.values())
         if o.kind == 'Text':
+            a *= o.alpha                                      # a faded word
             p = dict(o.pts.items()); (k, z), = p.items(); l, b, w, h = rect(z[1]); f = FRAC[z[2]]; tx, ty = l + w * f[0] + z[3], b + h * f[1] + z[4]; m = Image.new('L', (W, H)); ft = ImageFont.truetype(B + 'AetherHub/Media/Fonts/FiraSans-SemiBold.ttf', o.size * px)
             for off, col, al in (((1, 1), (0, .01, .03), .9), ((0, 0), c[:3], 1)):
                 m = Image.new('L', (W, H)); ImageDraw.Draw(m).text(((tx - cx) * px + W / 2 + off[0] * px, (cy - ty) * px + H / 2 + off[1] * px), o.text, 255, ft, anchor={'CENTER': 'mm', 'LEFT': 'lm', 'RIGHT': 'rm'}[k]); m = np.asarray(m, np.float32)[..., None] / 255 * al * a; img += (np.float32(col) - img) * m
@@ -152,8 +162,8 @@ if __name__ == '__main__':
         w, h = int(w_u * S), int(h_u * S); px = S * z; y = int((1066 - cy) * S); b = bgf[y - h // 2:y - h // 2 + h, 1152 - w // 2:1152 - w // 2 + w]; b = cv2.resize(b, (int(w * z), int(h * z)), interpolation=cv2.INTER_CUBIC).copy()
         return draw(b, 1705.6 / 2, cy, b.shape[1], b.shape[0], px)
     to8 = lambda i: (i * 255 + .5).astype(np.uint8); outs = []
-    start('BREATH', 120000, 120000, 'Breath'); x('T(1)')
-    for f in (.95, .6, .35, .12): x('MS.BREATH = %d; RUN(50, 1/30)' % (f * 120000)); outs.append(to8(shot(3)))
-    top = np.hstack(outs); x('MS.BREATH = 72000; T(.1)'); one = to8(shot(1, 620, 116)); x('E("MIRROR_TIMER_STOP", "BREATH"); RUN(10, .1)'); start('EXHAUSTION', 40000, 60000, 'Fatigue'); x('RUN(10, .1)'); t1 = to8(shot(2.6, 240, 40, 1066 - 109)); x('MS.EXHAUSTION = 8000; RUN(3, .1)'); t2 = to8(shot(2.6, 240, 40, 1066 - 109)); tb = np.hstack([t1, t2])
+    start('BREATH', 60000, 60000, 'Breath'); x('T(1)')
+    for f in (57, 40, 22, 11, 5, 3.5): x('MS.BREATH = %d; RUN(50, 1/30)' % (f * 1000)); outs.append(to8(shot(2.6, 96, 96)))
+    top = np.hstack(outs); x('MS.BREATH = 45000; T(.1)'); one = to8(shot(1, 300, 116)); x('MS.BREATH = 4500; T(.1)'); one = np.hstack([one, to8(shot(1, 300, 116))]); x('E("MIRROR_TIMER_STOP", "BREATH"); RUN(10, .1)'); start('EXHAUSTION', 40000, 60000, 'Fatigue'); x('RUN(10, .1)'); t1 = to8(shot(2.6, 240, 40, 1066 - 109)); x('MS.EXHAUSTION = 8000; RUN(3, .1)'); t2 = to8(shot(2.6, 240, 40, 1066 - 109)); tb = np.hstack([t1, t2])
     w = max(i.shape[1] for i in (top, one, tb)); fit = lambda i: np.pad(i, ((0, 6), (0, w - i.shape[1]), (0, 0))); Image.fromarray(np.vstack([fit(top), fit(one), fit(tb)])).save(av[3] + '/breath_asbuilt.png')
     print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 28, 2026 (04:45)
+Last updated: December 28, 2026 (11:40)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -832,7 +832,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     from their own window, so open each one once (leave Available and
     Unavailable ticked in its filter); all your characters share it.
     What you could already learn on that first visit isn't counted.
-    The directions window moves down to make room. Switches: Your
+    The directions window makes room for them, and for a long quest
+    list: it moves under the list, or beside it when the damage meter is
+    in the way, and back when the list is short. Switches: Your
     Character > Quest suggestions; Show Hidden Trainer Reminders there
     (or /ledger trainers show) brings back what you hid.
   - Professions: as soon as a profession's next rank opens (skill 50,
@@ -1737,14 +1739,17 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     their class in its class color (the same colors as behind player
     portraits).
     Switch: AetherHub > Windows & Minimap, or /skins tooltip.
-  - Underwater: your breath is a big bubble of air with the time you
-    have left. Dark water rises inside it as you run out, and it turns
-    red when you're almost out. Fatigue (swimming too far out) and Feign
+  - Underwater: your breath is a bubble you look up through as you
+    sink. The sun is above, your bubbles shrink away to it, lots at first
+    and fewer as you run out, and the ring round it is the air you have
+    left, with the time inside. The light fades, a skull comes out of
+    the dark, and it turns red when you're almost out. In the last 10
+    seconds the number blinks. Fatigue (swimming too far out) and Feign
     Death get an Aether bar in the same spot. It goes where Blizzard's
     bar is: move or resize that in Edit Mode, where Blizzard's bar shows
     so you can drag it. Switch: AetherHub > Windows & Minimap ("Show your
     breath as a bubble"), or /skins breath on|off. /skins breath test
-    shows it for 12 seconds, on dry land too.
+    shows it for 19 seconds, on dry land too.
   - Hidden: the calendar button (the sun opens it), the addon button
     (AetherHub's own button is on the ring), and Forever's own coordinates
     (the Aether pill shows them).

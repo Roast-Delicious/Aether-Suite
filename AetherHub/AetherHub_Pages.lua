@@ -1469,7 +1469,7 @@ BUILDERS.Look = function(p)
         AddCheck(p, "Show your breath as a bubble",
             function() return db().breath ~= false end,
             function(v) Run("AETHERSKINS", "breath " .. (v and "on" or "off")) end, nil, nil, nil,
-            "A big bubble of air with the time you have left. Water rises inside it as you run out, and it turns red when you're almost out. Fatigue and Feign Death get an Aether bar in the same spot. It goes where Blizzard's bar is, so move or resize that in Edit Mode. Off: Blizzard's bar. /skins breath test shows it.")
+            "You look up at the sun as you sink. The ring is the air you have left, with the time inside. Your bubbles thin out, a skull comes out of the dark, and it turns red when you're almost out. The number blinks in the last 10 seconds. Fatigue and Feign Death get an Aether bar in the same spot. It goes where Blizzard's bar is, so move or resize that in Edit Mode. Off: Blizzard's bar. /skins breath test shows it.")
         if AetherSkins_TooltipLook then
             AddBand(p, "Tooltips", "AetherSkins")
             AddCheck(p, "Tooltips in the Aether look",
