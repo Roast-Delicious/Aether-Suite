@@ -44,14 +44,31 @@ x('RANK, MAX = 60, 150')
 x('''local d = AetherLedgerDB.trainers; d.cat.leatherworking = { ["Boots"] = { l = 0, k = 65, c = 1, by = { Low = true } }, ["Belt"] = { l = 0, k = 70, c = 1, by = { Low = true } } }
 AetherLedger_Trainers.Changed()'''); expect("recipes not open yet", g(), "")
 x('RANK = 70; AetherLedger_Trainers.Changed()'); expect("two recipes open: their trainer, and one you haven't visited", g(), "High Low")
-expect("...how many", "2 new Leatherworking recipes for you" in tip("Low"), True)
+expect("...how many", "2 Leatherworking recipes to learn" in tip("Low"), True)
 x('AetherLedgerDB.trainers.npcs.High = { map = 100, x = .5, y = .5 }; AetherLedger_Trainers.Changed()'); expect("visited, and doesn't teach them: stops glowing", g(), "Low")
 x('for _, m in pairs(AetherLedgerDB.trainers.chars) do m.leatherworking.known.Boots = true; m.leatherworking.known.Belt = true end; AetherLedger_Trainers.Changed()'); expect("trained: it stops", g(), "")
 x('''AetherLedgerDB.trainers.cat["class:HUNTER:Orc"] = { ["Aspect|Rank 2"] = { l = 24, k = 0, c = 1, by = { Rexx = true } } }; AetherLedger_Trainers.Changed(); GLOWS(); LEVEL = 24; AetherLedger_Trainers.Changed()''')
-expect("a new spell: your class trainer only", g(), "Rexx"); expect("...one is one", "1 new spell for you" in tip("Rexx"), True)
+expect("a new spell: your class trainer only", g(), "Rexx"); expect("...one is one", "1 spell to learn" in tip("Rexx"), True)
 x('AetherPathfinderDB.trainerGlow = false'); expect("switched off in the Hub", g(), ""); x('AetherPathfinderDB.trainerGlow = true'); expect("...and back on", g(), "Rexx")
 x('local i = AetherPathfinder_API.MakeIcon(Minimap, { name = "Rexx", sub = "Hunter Trainer", forClass = "HUNTER", cats = { classtrainer = true } }); i.isAetherPin = nil; ICONGLOW = i.newsGlow or false'); expect("the Find window's icons don't glow", L.eval('ICONGLOW'), False)
 x('T0 = AetherLedger_Trainers; AetherLedger_Trainers = nil'); expect("without the Ledger: no glow, no error", g(), ""); x('AetherLedger_Trainers = T0; GLOWS()')
+# Toast in the Undercity, Dec 28 14:23 (his saved lists): Cooking 106, never learned Crab Cake or Dry Pork Ribs, and nobody
+# on the account had opened a first aid trainer's window.
+x("""AetherPathfinder_Seed[101] = nil; AetherLedgerDB = { trainers = { cat = { cooking = { ["Crab Cake"] = { l = 0, k = 75, c = 200, by = { Eunice = true } }, ["Dry Pork Ribs"] = { l = 0, k = 80, c = 150, by = { Eunice = true } },
+  ["Goblin Deviled Clams"] = { l = 0, k = 125, c = 300, by = { Eunice = true } }, ["Spider Sausage"] = { l = 0, k = 200, c = 4000, by = { Eunice = true } } } }, npcs = { Eunice = { map = 100, x = .5, y = .5, side = "H" } } } }
+KNOWN = {}; for _, n in ipairs({ "Linen Bandage", "Heavy Linen Bandage", "Minor Healing Potion", "First Aid Kit", "Charred Wolf Meat", "Roasted Boar Meat", "Spiced Wolf Meat", "Boiled Clams", "Coyote Steak" }) do KNOWN[n] = true end
+AetherItemIDDB = { known = { ["Tester-Forever"] = KNOWN } }
+AID = 80; LEVEL = 15; AetherHub_Profile.Get = function() return { professions = { { key = "cooking", name = "Cooking", kind = "second", rank = 106, max = 150 }, { key = "firstaid", name = "First Aid", kind = "second", rank = AID, max = 150 } } } end
+AetherLedger_Trainers.Changed()
+SAY = function(name, sub) return table.concat(AetherLedger_Trainers.ForNPC({ name = name, sub = sub, cats = { prof = true } }) or {}, " / ") end""")
+say = lambda n, s: L.eval('SAY("%s", "%s")' % (n, s))
+expect("Toast: the cooking trainer has two he never learned", say("Eunice", "Cooking Trainer"), "2 Cooking recipes to learn")
+expect("...first aid 80, no trainer ever visited: Lesser Healing Potion, Anti-Venom, Wool Bandage", say("Mary", "First Aid Trainer"), "3 First Aid recipes to learn")
+x('AID = 50'); expect("...first aid 50: he knows it all", say("Mary", "First Aid Trainer"), ""); x('AID = 80')
+expect("...but the tracker's lines stay quiet: nothing just opened", L.eval('#AetherLedger_Trainers.Due()'), 0)
+x('KNOWN["Crab Cake"] = true; KNOWN["Dry Pork Ribs"] = true'); expect("learned both: it stops", say("Eunice", "Cooking Trainer"), "")
+x('AetherItemIDDB = nil'); expect("no list of his recipes: it doesn't guess", say("Mary", "First Aid Trainer"), "")
+x('AetherItemIDDB = { known = { ["Tester-Forever"] = { ["Copper Bar"] = true } } }'); expect("...nor from another profession's list", say("Mary", "First Aid Trainer"), "")
 def cost(n=3000): t = time.perf_counter(); x('for _ = 1, %d do tick(0.034) end' % n); return (time.perf_counter() - t) / n * 1e3
 a = cost(); x('AetherPathfinderDB.trainerGlow = false; GLOWS()'); b = cost(); print("     minimap pass: %.3f ms with the glow, %.3f without" % (a, b)); expect("the glow costs next to nothing", a - b < 0.1, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

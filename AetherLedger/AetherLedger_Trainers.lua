@@ -266,7 +266,9 @@ local function Scan()
     local on = GetTrainerServiceTypeFilter
     local both = not on or (on("available") and on("unavailable"))
     if whole and both and skill then
+        m.read = true
         for id, e in pairs(cat) do if e.by[npc] and not seen[id] then m.known[id] = true end end
+        for id in pairs(T.STARTER[key] or {}) do if not seen[id] and not cat[id] then m.known[id] = true end end
     elseif not both and not filterSaid then
         filterSaid = true
         print(PREFIX .. "to remind you about new recipes and spells, Ledger needs this trainer's whole list. Tick Available and Unavailable in its filter once.")
@@ -507,14 +509,75 @@ T.Due = Due
 
 -- ---------- which trainers have something for you now
 -- For Pathfinder, which makes their icons glow (user, Dec 28 13:47-13:50:
--- "make NPCs of interest stand out", look 2 of mock/npc_interest.py): new
--- recipes or spells from the lines above, and a profession rank you can train.
+-- "make NPCs of interest stand out", look 2 of mock/npc_interest.py):
+-- recipes or spells you can learn, and a profession rank you can train.
 -- News() is cheap to ask: it hands back the same table until something changed.
+-- The glow is for anything you can learn now, not only what opened lately
+-- (user, Dec 28 14:24: Toast, Cooking 106, had never learned Crab Cake (75)
+-- or Dry Pork Ribs (80), and the cooking trainer didn't glow). The tracker's
+-- lines still only speak up when something opens.
+-- STARTER: what trainers teach before anyone on the account has opened their window.
+-- Skill to learn it: warcraft.wiki.gg's Forever recipe pages, checked against
+-- foreverspec.com and wow.gg (which mostly give the skill it turns yellow).
+-- The trainer's own list wins once it's been read.
+local STARTER = {
+    firstaid = { ["Minor Healing Potion"] = 1, ["First Aid Kit"] = 20, ["Heavy Linen Bandage"] = 40, ["Lesser Healing Potion"] = 55, ["Anti-Venom"] = 80,
+        ["Wool Bandage"] = 80, ["Simple Poultice"] = 90, ["Healing Potion"] = 110, ["Heavy Wool Bandage"] = 115, ["Woolen Tourniquet"] = 120, ["Silk Bandage"] = 150 },
+    cooking = { ["Spiced Wolf Meat"] = 10, ["Boiled Clams"] = 50, ["Coyote Steak"] = 50, ["Crab Cake"] = 75, ["Dry Pork Ribs"] = 80,
+        ["Goblin Deviled Clams"] = 125, ["Spider Sausage"] = 200 },
+}
+T.STARTER = STARTER
+-- Recipes that come with the profession: when ItemID has one of these for
+-- you, you've had that profession's window open and its list is yours.
+local BASIC = {
+    alchemy = { "Elixir of Minor Defense", "Minor Healing Potion" }, blacksmithing = { "Rough Sharpening Stone", "Rough Armor" },
+    enchanting = { "Enchant Bracer - Minor Health", "Runed Copper Rod" }, engineering = { "Rough Blasting Powder", "Rough Dynamite" },
+    leatherworking = { "Light Leather", "Handstitched Leather Boots", "Light Armor Kit" }, tailoring = { "Bolt of Linen Cloth", "Linen Cloak" },
+    cooking = { "Charred Wolf Meat", "Roasted Boar Meat" }, firstaid = { "Linen Bandage" }, mining = { "Copper Bar", "Smelt Copper" },
+}
+-- Your recipes in it (AetherItemID keeps them when you open the profession's
+-- window), or nil when we can't tell.
+local function Recipes(key)
+    local all = type(AetherItemIDDB) == "table" and type(AetherItemIDDB.known) == "table" and AetherItemIDDB.known[Who()]
+    if type(all) ~= "table" then return end
+    for _, name in ipairs(BASIC[key] or {}) do if all[name] then return all end end
+end
+-- Everything you could learn right now, in the shape of Due().
+local function Open()
+    local cat, level, out = DB().cat, Level(), {}
+    local due = {}
+    for _, item in ipairs(Due()) do due[item.key] = item end
+    local function Add(key, name, class)
+        local skill = Skill(key)
+        if not skill or not Wants(key) then return end
+        local m, mine = Mine(key), not class and Recipes(key) or nil
+        if not (m.read or next(m.known) or mine) then           -- no idea what you know: what opened since is all we can say
+            if due[key] then out[#out + 1] = due[key] end
+            return
+        end
+        local list = {}
+        local function Try(id, e)
+            if e.l <= level and e.k <= skill and not (m.known[id] or m.hid[id] or m.blocked[id] or mine and mine[id]) then list[#list + 1] = { id = id, e = e } end
+        end
+        for id, e in pairs(cat[key] or {}) do Try(id, e) end
+        for id, k in pairs(STARTER[key] or {}) do
+            if not (cat[key] and cat[key][id]) then Try(id, { l = 0, k = k, by = {}, starter = true }) end
+        end
+        if #list > 0 then
+            table.sort(list, function(a, b) return a.id < b.id end)
+            out[#out + 1] = { key = key, name = name, class = class, list = list }
+        end
+    end
+    Add(ClassKey(), (UnitClass("player")), true)
+    for _, p in ipairs(Profs()) do Add(p.key, p.name, false) end
+    return out
+end
+
 local news, newsSig = {}, ""
 function T.News()
     local P = AetherHub_Profile
     local list, sig = {}, {}
-    for _, item in ipairs(Due()) do
+    for _, item in ipairs(Open()) do
         list[#list + 1] = { item = item }
         sig[#sig + 1] = item.key
         for _, q in ipairs(item.list) do sig[#sig + 1] = q.id end
@@ -562,10 +625,10 @@ function T.ForNPC(npc)
                     -- a trainer you've visited: their own list. Others by title:
                     -- the lower ones don't teach the high recipes.
                     local titles = words and words.kind == "craft" and (q.e.k > 225 and { "artisan", "master" } or q.e.k > 150 and { "expert", "artisan", "master" }) or nil
-                    if q.e.by[npc.name] or (not seen and (not titles or HasAny(sub, titles))) then count = count + 1 end
+                    if q.e.by[npc.name] or q.e.starter or (not seen and (not titles or HasAny(sub, titles))) then count = count + 1 end
                 end
             end
-            if count > 0 then text = ("%d new %s%s for you"):format(count, item.class and "spell" or (item.name .. " recipe"), count == 1 and "" or "s") end
+            if count > 0 then text = ("%d %s%s to learn"):format(count, item.class and "spell" or (item.name .. " recipe"), count == 1 and "" or "s") end
         end
         if text then out = out or {}; out[#out + 1] = text end
     end
