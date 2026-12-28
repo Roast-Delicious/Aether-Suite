@@ -19,13 +19,13 @@ def check(c, msg):
     global ok
     print(("ok   " if c else "FAIL ") + msg); ok = ok and c
 L.execute('WorldMapFrame:Show(); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
-pt = L.eval('Badges()[1].point'); pt = {4: pt[4] * 0.62}      # (a blank shield: offsets in its own scale)
+pt = L.eval('Badges()[1].point'); pt = {4: pt[4] * 0.744}      # (a blank shield: offsets in its own scale)
 check(pt[4] < 400, "the shield moves onto the zone's own land (x %.1f < 400; was 500)" % pt[4])
 x, y = L.eval('AetherCoords_ZoneSpot(1441, 50)')
 check(L.eval('C_Map.GetMapInfoAtPosition(50, %r, %r).mapID' % (x, y)) == 1441, "its spot is inside the zone (%.3f, %.3f)" % (x, y))
 L.execute('SHIELD = true; SlashCmdList.AETHERCOORDS("badges on"); SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 b = [p for p in L.eval('AetherCoords_ZoneBadges').values() if p.shown]
-check(len(b) == 1 and b[0].point[4] * 0.62 < 400, "the quest shield moves with it")
+check(len(b) == 1 and b[0].point[4] * 0.744 < 400, "the quest shield moves with it")
 n = L.eval('CALLS')
 L.execute('SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
 check(L.eval('CALLS') == n, "worked out once, then kept (no new lookups: %d)" % (L.eval('CALLS') - n))

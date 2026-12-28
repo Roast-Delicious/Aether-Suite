@@ -23,6 +23,12 @@ AetherLedger_API = { JournalZones = function()
   return { { map = 1441, name = "Thousand Needles", ready = { { level = 30, title = "X" } }, open = {} } } end }
 local mt = getmetatable(New()); mt.SetTexture = function(s, t) s.texture = t end
 FACTION = 'Alliance'; UnitFactionGroup = function() return FACTION end
+-- the look: whose art, and the level color its banner is tinted with
+mt.SetVertexColor = function(t, r, g, b) t.tint = { r, g, b } end; mt.SetTexCoord = function(t, a, b, c, d) t.tc = { a, b, c, d } end
+function LOOK(p)
+  local side = p.art.texture:match("zm_axes_(%a)$")
+  assert(p.cloth.texture:match("zm_cloth_" .. side .. "$") and p.face.texture:match("zm_face_" .. side .. "$"))
+  for k, c in pairs(AetherCoords_ZM.TINT) do c = c[side] or c; if c[1] == p.cloth.tint[1] and c[3] == p.cloth.tint[3] then return side .. " " .. k end end end
 function Badges() local o = {} for _,p in ipairs(AetherCoords_ZoneBadges) do if p.shown then o[#o+1] = p end end return o end
 ''')
 ok = True
@@ -39,8 +45,9 @@ L.execute('WorldMapFrame:Show(); COMING = nil; AetherLedger_API.ComingQuests = f
 base = None
 check(n() == 1 and nums() == "", "no quests: one shield, blank")
 b = L.eval('Badges()[1]'); small = b.scale
-check(all(near(p, q) for p, q in zip(spot(b), (500 * small / 0.62, 350 * small / 0.62))), "on the zone's middle: %s" % (spot(b),))
-check(L.eval('Badges()[1].art.texture').endswith('zm_shield_a_green'), "level 30 in 24-35, Alliance: green flag")
+check(all(near(p, q) for p, q in zip(spot(b), (500 * small / 0.744, 350 * small / 0.744))), "on the zone's middle: %s" % (spot(b),))
+check(L.eval('LOOK(Badges()[1])') == 'a green', "level 30 in 24-35, Alliance: green flag")
+check(L.eval('Badges()[1].trim.shown') == True, "... with a gold edge")
 t = tip()
 check(t[0] == "Thousand Needles" and "Levels 24–35" in t[1] and "you: 30" in t[1] and t[2] == "Green: your level range", "hover: zone, range, meaning")
 check("No quests for you here right now." in t and not any("to hand in" in x for x in t), "... and why it's blank: %s" % t[3:])
@@ -50,17 +57,18 @@ for lvl, kind in ((40, 'gray'), (35, 'green'), (24, 'green'), (23, 'gold'), (20,
     check(L.eval('AetherCoords_ZoneKind(24, 35, %d)' % lvl) == kind, "level %d for 24-35: %s" % (lvl, kind))
 again('LEVEL = 40'); check(n() == 0, "outleveled, no quests: no shield")
 again('SHIELD = true; SlashCmdList.AETHERCOORDS("badges on")')
-check(n() == 1 and nums() == "?" and L.eval('Badges()[1].art.texture').endswith('_gray'), "outleveled, a quest there: the shield, gray flag")
+check(n() == 1 and nums() == "?" and L.eval('LOOK(Badges()[1])') == 'a gray', "outleveled, a quest there: the shield, gray flag")
 again('LEVEL = 30; FACTION = "Horde"')
 b = L.eval('Badges()[1]')
 check(abs(small - b.scale) < 1e-6, "with quests: the same small size")
-check(L.eval('Badges()[1].art.texture').endswith('zm_shield_h_green'), "a Horde character: the skull shield")
-again('SHIELD = false'); check(L.eval('Badges()[1].art.texture').endswith('zm_shield_h_green') and nums() == "" and near(L.eval('Badges()[1].scale') / small * 100, 100), "the quest gone: blank again, the old mark cleared")
+check(L.eval('LOOK(Badges()[1])') == 'h green', "a Horde character: the skull shield")
+check(L.eval('Badges()[1].trim.shown') == False, "... no gold edge on its banner")
+again('SHIELD = false'); check(L.eval('LOOK(Badges()[1])') == 'h green' and nums() == "" and near(L.eval('Badges()[1].scale') / small * 100, 100), "the quest gone: blank again, the old mark cleared")
 again('SHIELD = true; FACTION = "Alliance"; LEVEL = 19')
-check(L.eval('Badges()[1].art.texture').endswith('zm_shield_a_red'), "level 19: red flag")
+check(L.eval('LOOK(Badges()[1])') == 'a red', "level 19: red flag")
 t = tip(); check("Levels 24–35" in t[1] and "Ready to turn in:" in t, "one tooltip: levels and quests")
 again('SlashCmdList.AETHERCOORDS("levels off")')
-check(L.eval('Badges()[1].art.texture').endswith('zm_shield_a_city') and L.eval('AetherCoordsDB.zoneLevels') == False and not any("Levels" in x for x in tip()), "/mc levels off: quest shields only, a plain flag; saved")
+check(L.eval('LOOK(Badges()[1])') == 'a city' and L.eval('AetherCoordsDB.zoneLevels') == False and not any("Levels" in x for x in tip()), "/mc levels off: quest shields only, a plain flag; saved")
 again('SHIELD = false'); check(n() == 0, "... and no blank ones")
 again('SHIELD = true; SlashCmdList.AETHERCOORDS("badges off")'); check(n() == 0, "both off: nothing")
 again('SlashCmdList.AETHERCOORDS("levels on")')
@@ -74,17 +82,40 @@ def pair(a, b, dx, dy):
     API.JournalZones = function() return { { map = %d, name = "A", ready = {}, open = {}, avail = { { level = 35, title = "A" } } }, { map = %d, name = "B", ready = {}, open = {}, avail = { { level = 35, title = "B" } } } } end
     """ % (a, b, a, b, dx, dy, a, b)); again('SlashCmdList.AETHERCOORDS("badges on")')
     P = {q.zone.map: q for q in L.eval('Badges()').values()}; p, q = P[a].point, P[b].point
-    return p[4] * .62, -p[5] * .62, q[4] * .62, -q[5] * .62, P
+    return p[4] * .744, -p[5] * .744, q[4] * .744, -q[5] * .744, P
 x1, y1, x2, y2, P = pair(1455, 1426, -9, 14)
-check(near(x1 - x2, 17.4) and near(y2 - y1, 14) and near(x1 + x2, 591), "9 apart sideways, 14 down: evenly out to 17 sideways (%.1f)" % (x1 - x2))
-check(P[1455].art.texture.endswith('_city') and P[1426].art.texture.endswith('_gray'), "a city's plain flag; Dun Morogh's gray one at 35")
+check(near(x1 - x2, 20.8) and near(y2 - y1, 14) and near(x1 + x2, 591), "9 apart sideways, 14 down: evenly out to 21 sideways (%.1f)" % (x1 - x2))
+check(P[1455].kind == 'city' and P[1426].kind == 'gray', "a city's plain flag; Dun Morogh's gray one at 35")
 x1, y1, x2, y2, P = pair(1416, 1424, -3, 28)
-check(near(y2 - y1, 37.2) and near(x2 - x1, -3), "Alterac over Hillsbrad, 28 down: 37, so the flag clears the next gem (%.1f)" % (y2 - y1))
+check(near(y2 - y1, 28) and near(x1 - x2, 20.8), "Alterac over Hillsbrad, 28 down: at this size sideways is shorter, so its banner hangs beside the next shield (%.1f)" % (x1 - x2))
+x1, y1, x2, y2, P = pair(1416, 1424, -3, 36)
+check(near(y2 - y1, 47.6) and near(x2 - x1, -3), "36 down: 48, so the banner clears the next gem (%.1f)" % (y2 - y1))
 L.execute('SHOWNMAP = 100; Tick(); SHOWNMAP = 50; Tick()')
-check(near(-{q.zone.map: q for q in L.eval('Badges()').values()}[1424].point[5] * .62, y2), "they stay put when the map is drawn again")
+check(near(-{q.zone.map: q for q in L.eval('Badges()').values()}[1424].point[5] * .744, y2), "they stay put when the map is drawn again")
+# Eastern Kingdoms, the sixteen zones on the user's own map (Dec 23 shot, blade centers read off it): 20% bigger, and still
+# no shield's face covers another's
+XY = [(557, 18), (903, 533), (966, 838), (580, 892), (395, 1505), (856, 1541), (131, 1770), (553, 1812), (941, 138), (618, 1100), (670, 1308), (734, 1795), (884, 1968), (1059, 1111), (1136, 1322), (1067, 1772)]
+L.execute("FIX = {}; JZ = {}; H = WorldMapFrame.ScrollContainer.Child:GetHeight()")
+for i, (x, y) in enumerate(XY): L.execute("info[%d] = { name = 'Z', parentMapID = 50, mapType = 3 }; FIX[%d] = { %r / 1000, %r / H }; JZ[#JZ + 1] = { map = %d, name = 'Z', ready = {}, open = {}, avail = { { level = 35, title = 'A' } } }" % (7000 + i, 7000 + i, 100 + x / 4.254, 60 + y / 4.254, 7000 + i))
+L.execute("AetherCoords_SpotFix[50] = FIX; API.JournalZones = function() return JZ end"); again()
+Q = [(q.point[4] * .744, -q.point[5] * .744) for q in L.eval('Badges()').values() if q.zone.map >= 7000]; k = 30 / 73 * .744
+over = [(i, j) for i in range(16) for j in range(i) if abs(Q[i][0] - Q[j][0]) < 61 * k and abs(Q[i][1] - Q[j][1]) < 73 * k]
+check(len(Q) == 16 and not over, "his Eastern Kingdoms, 16 zones: no shield covers another %s" % (over or ""))
+# the banners in the wind
+L.execute("WIND = function(s) AetherCoords_ZM.driver.scripts.OnUpdate(AetherCoords_ZM.driver, s) end; F0 = {}; for i, p in ipairs(Badges()) do F0[i] = p.cloth.tc[1] .. ':' .. p.cloth.tc[3] end")
+check(len(set(L.eval('F0').values())) > 8, "each zone's banner starts at its own moment")
+L.execute("WIND(0.07); N = 0; for i, p in ipairs(Badges()) do if p.cloth.tc[1] .. ':' .. p.cloth.tc[3] ~= F0[i] then N = N + 1 end; assert(p.trim.tc[1] == p.cloth.tc[1] and p.trim.tc[3] == p.cloth.tc[3]) end"); check(L.eval('N') == n(), "a fifteenth of a second on: every banner moved, its gold edge with it")
+L.execute("local p = Badges()[1]; local s = {}; C = 0; for i = 1, 60 do WIND(1 / 15 + 1e-6); local t = p.cloth.tc; assert(t[1] >= 0 and t[2] <= 1 and t[3] >= 0 and t[4] <= 1); local k = t[1] .. ':' .. t[3]; if not s[k] then s[k] = true; C = C + 1 end end"); check(L.eval('C') == 60, "four seconds: all 60 frames")
+again('SlashCmdList.AETHERCOORDS("wind off")'); check(L.eval('AetherCoords_ZM.driver.shown') == False and L.eval('AetherCoordsDB.flagWind') == False, "/mc wind off: they hang still, nothing runs; saved")
+again('SlashCmdList.AETHERCOORDS("wind on")'); check(L.eval('AetherCoords_ZM.driver.shown') == True, "/mc wind on: again")
+L.execute('SHOWNMAP = 100; Tick()'); check(L.eval('AetherCoords_ZM.driver.shown') == False, "a zone's map has no shields: nothing runs")
+import time; L.execute('SHOWNMAP = 50; Tick()'); t0 = time.perf_counter(); L.execute('for _ = 1, 3000 do WIND(1 / 15 + 1e-6) end'); ms = (time.perf_counter() - t0) / 3
+print("     a step of the wind, %d banners: %.3f ms, 15 a second" % (n(), ms)); check(ms < 1, "cheap")
 from PIL import Image
 for side in 'ah':
     for c in ('gray', 'green', 'gold', 'red', 'city'):
         im = Image.open('/home/claude/brand/AetherHub/Media/zm_shield_%s_%s.tga' % (side, c)).convert('RGBA')
-        check(im.size == (256, 256) and im.getbbox()[2] <= 148 and im.getbbox()[3] <= 168, "art: zm_shield_%s_%s" % (side, c))
+        check(im.size == (128, 128) and im.getbbox()[2] <= 112 and im.getbbox()[3] <= 126, "art: zm_shield_%s_%s" % (side, c))
+for f, z in (('axes_a', 128), ('axes_h', 128), ('face_a', 128), ('face_h', 128), ('cloth_a', 512), ('cloth_h', 512), ('trim_a', 512)):
+    check(Image.open('/home/claude/brand/AetherHub/Media/zm_%s.tga' % f).size == (z, z), "art: zm_" + f)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

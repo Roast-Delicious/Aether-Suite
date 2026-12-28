@@ -61,6 +61,7 @@ local defaults = {
     minimap  = true,  -- show the readout under the minimap
     popup    = true,  -- show the cursor popup on the world map
     badges   = true,  -- quest counts per zone on the continent map (Dec 4)
+    flagWind = true,  -- their banners sway (Dec 28)
     zoneLevels = true, -- each zone's level color on the continent map (Dec 7)
     -- saved position of the minimap readout (nil = under the minimap)
 }
@@ -787,11 +788,38 @@ local function RangeLines(z)            -- its tooltip lines
     GameTooltip:AddLine(string.format("Levels %d–%d  |cffb0b0b8(you: %d)|r", z.lo, z.hi, z.me), c[1], c[2], c[3])
     if Explain() and ZONE_MEANS[z.kind] then GameTooltip:AddLine(ZONE_MEANS[z.kind], 0.85, 0.87, 0.9) end
 end
--- The markers' art (Dec 23, mock/zone_banner9.py, tools/gen_zone_banners.py):
--- skulls for a Horde character, blue and gold for anyone else.
-local function MarkerArt(kind)
-    local horde = UnitFactionGroup and UnitFactionGroup("player") == "Horde"
-    return WP_MEDIA .. "zm_shield" .. (horde and "_h_" or "_a_") .. kind
+-- The markers' art (Dec 28, mock/zone_real.py and zone_wind.py, tools/gen_zone_shields.py):
+-- skulls for a Horde character, blue and gold for anyone else. Axes, the
+-- banner (60 frames, gray, tinted with the level color), its gold edge
+-- (Alliance), and the shield. Sizes in the art's own units, k: a unit's size.
+local ZM = {
+    PAD = 6, W = 112 / 0.7, H = 126 / 0.7, TW = 112 / 128, TH = 126 / 128,          -- axes and shield: a 128 texture
+    CX = 36, CY = 74, CW = 54 / 0.7, CH = 70 / 0.7, FW = 54 / 512, FH = 70 / 512,    -- the banner's frames: 9 to a row
+    COLS = 9, FRAMES = 60, FPS = 15,
+    TINT = { green = { 0.23, 0.80, 0.34 }, gold = { 1, 0.79, 0.11 }, red = { 0.91, 0.19, 0.19 }, gray = { 0.68, 0.69, 0.72 },
+             city = { a = { 0.25, 0.39, 0.80 }, h = { 0.56, 0.47, 0.40 } } },
+}
+function ZM.Side() return UnitFactionGroup and UnitFactionGroup("player") == "Horde" and "h" or "a" end
+function ZM.Frame(pin, i)
+    local r, c = math.floor(i / ZM.COLS), i % ZM.COLS
+    pin.cloth:SetTexCoord(c * ZM.FW, (c + 1) * ZM.FW, r * ZM.FH, (r + 1) * ZM.FH)
+    if pin.side == "a" then pin.trim:SetTexCoord(c * ZM.FW, (c + 1) * ZM.FW, r * ZM.FH, (r + 1) * ZM.FH) end
+end
+function ZM.Look(pin, kind, zone)
+    local side = ZM.Side()
+    if pin.side ~= side then
+        pin.side = side
+        pin.art:SetTexture(WP_MEDIA .. "zm_axes_" .. side)
+        pin.cloth:SetTexture(WP_MEDIA .. "zm_cloth_" .. side)
+        pin.trim:SetShown(side == "a")
+        pin.face:SetTexture(WP_MEDIA .. "zm_face_" .. side)
+    end
+    local t = ZM.TINT[kind]
+    t = t[side] or t
+    pin.kind = kind
+    pin.cloth:SetVertexColor(t[1], t[2], t[3], 1)
+    pin.start = (zone or 0) * 23 % ZM.FRAMES                -- each zone's banner starts at its own moment
+    ZM.Frame(pin, ((ZM.step or 0) + pin.start) % ZM.FRAMES)
 end
 
 -- ==========================================
@@ -812,12 +840,11 @@ end
 -- none then. 05:36 ("I like the size of the smaller shields better"): all small. (Was a small war banner in 1.10.0.)
 local zoneBadges = {}
 local SHIELD_H = 30                     -- shield height, before SHIELD_SIZE
-local SHIELD_SIZE = 0.62                -- their size on the map
+local SHIELD_SIZE = 0.744               -- their size on the map (0.62 until Dec 28: "20% bigger")
 local MARK_GREEN = { 40 / 255, 215 / 255, 85 / 255 }
 local SHIELD_ART = 73                   -- shield height inside the art
 local SHIELD_TEX_W, SHIELD_TEX_H = 117, 128
-local ZM_W, ZM_H = 148, 168             -- zm_shield_*.tga: its art (of 256 px), and the pin's place in it
-local ZM_X, ZM_Y = 74 - 58.3, 72 - 62.75
+ZM.X, ZM.Y = 74 - 58.3, 72 - 62.75      -- the pin's top left corner in the art
 local SHIELD_X, SHIELD_Y, SHIELD_W = 27.9, 26.25, 60.83   -- shield face inside the art, px
 local badgesReadAt = -10      -- reading the journal opens/closes collapsed zones: its own events are ignored for a moment
 -- A zone's mark and its color (nil: blank), and its counts in words.
@@ -852,11 +879,16 @@ local function MakeBadge(canvas)
     pin.isAetherPin = true
     local k = SHIELD_H / SHIELD_ART
     pin:SetSize(SHIELD_TEX_W * k, SHIELD_TEX_H * k)
-    local art = pin:CreateTexture(nil, "ARTWORK")
-    art:SetSize(ZM_W * k, ZM_H * k); art:SetPoint("TOPLEFT", pin, "TOPLEFT", -ZM_X * k, ZM_Y * k)
-    art:SetTexCoord(0, ZM_W / 256, 0, ZM_H / 256)
+    local function Part(sub, x, y, w, h)
+        local t = pin:CreateTexture(nil, "ARTWORK", nil, sub)
+        t:SetSize(w * k, h * k); t:SetPoint("TOPLEFT", pin, "TOPLEFT", (x - ZM.X) * k, -(y - ZM.Y) * k)
+        return t
+    end
+    pin.art = Part(0, -ZM.PAD, -ZM.PAD, ZM.W, ZM.H); pin.art:SetTexCoord(0, ZM.TW, 0, ZM.TH)
+    pin.cloth = Part(1, ZM.CX, ZM.CY, ZM.CW, ZM.CH)
+    pin.trim = Part(2, ZM.CX, ZM.CY, ZM.CW, ZM.CH); pin.trim:SetTexture(WP_MEDIA .. "zm_trim_a"); pin.trim:Hide()
+    pin.face = Part(3, -ZM.PAD, -ZM.PAD, ZM.W, ZM.H); pin.face:SetTexCoord(0, ZM.TW, 0, ZM.TH)
     pin:SetHitRectInsets(0, 0, 0, -22 * k)          -- the flag counts too
-    pin.art = art
     local mark = pin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     if AetherSetFont then AetherSetFont(mark, "Bold", 0.72 * SHIELD_H, true) end
     mark:SetShadowOffset(0, 0)
@@ -865,7 +897,7 @@ local function MakeBadge(canvas)
     function pin:Set(z)
         self.zone = z
         self.range = ZoneRange(z.map)
-        self.art:SetTexture(MarkerArt(self.range and self.range.kind or "city"))
+        ZM.Look(self, self.range and self.range.kind or "city", z.map)
         local text, c = ZoneMark(#z.ready, #z.open, #(z.avail or {}))
         self.mark:SetText(text or "")
         if c then self.mark:SetTextColor(c[1], c[2], c[3]) end
@@ -1010,15 +1042,40 @@ local function LayoutBadges(canvas, mapID, pinScale, w, h, marks)
         end
     end
     for i = used + 1, #zoneBadges do zoneBadges[i]:Hide() end
+    ZM.Wind(canvas, used)
 end
+-- The banners in the wind (user, Dec 28 16:31): 15 frames a second, one timer
+-- for them all. It belongs to the map, so it only runs while the map is open.
+function ZM.Wind(canvas, n)
+    local on = n > 0 and db.flagWind ~= false
+    if on and not ZM.driver then
+        local d, t = CreateFrame("Frame", nil, canvas), 0
+        d:SetScript("OnUpdate", function(_, e)
+            t = (t + e) % (ZM.FRAMES / ZM.FPS)
+            local i = math.floor(t * ZM.FPS)
+            if i == ZM.step then return end
+            ZM.step = i
+            for _, pin in ipairs(zoneBadges) do
+                if pin:IsShown() then ZM.Frame(pin, (i + pin.start) % ZM.FRAMES) end
+            end
+        end)
+        ZM.driver = d
+    end
+    if ZM.driver then ZM.driver:SetShown(on) end
+    if not on and ZM.step then            -- switched off: every banner back to how it hangs at the start
+        ZM.step = nil
+        for _, pin in ipairs(zoneBadges) do ZM.Frame(pin, pin.start or 0) end
+    end
+end
+AetherCoords_ZM = ZM                     -- for tests
 
 -- Shields too close together step apart, whichever way is shorter: sideways
 -- (a city in its zone: Ironforge and Dun Morogh), so neither covers the
 -- other's mark, or up and down (Alterac over Hillsbrad), so a flag clears
 -- the next shield. The upper one is drawn over the lower one's axes. Sizes in
 -- full-size units; y grows downward here.
-local NUDGE_MAX = 16
-local FLAG_DOWN, GEM_UP = 37, 23        -- a shield's middle to its flag's point, and to its gem's top
+local NUDGE_MAX = 19                     -- (16 at the old size)
+local FLAG_DOWN, GEM_UP = 38, 26        -- a shield's middle to its flag's point, and to its gem's top
 local function Nudge(m, dx, dy)
     m.x = math.max(m.x0 - NUDGE_MAX, math.min(m.x0 + NUDGE_MAX, m.x + dx))
     m.y = math.max(m.y0 - NUDGE_MAX, math.min(m.y0 + NUDGE_MAX, m.y + dy))
@@ -1414,6 +1471,10 @@ SlashCmdList.AETHERCOORDS = function(input)
         db.zoneLevels = (val ~= "off"); waypointsDirty = true
         if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
         Print("Zone level flags on the continent map " .. (db.zoneLevels and "on" or "off"))
+    elseif cmd == "wind" then
+        db.flagWind = (val ~= "off"); waypointsDirty = true
+        if LayoutWorldPins and WorldMapFrame and WorldMapFrame:IsShown() then LayoutWorldPins() end
+        Print("The zone shields' banners " .. (db.flagWind and "sway in the wind" or "hang still"))
     elseif cmd == "defaults" then
         -- settings back to how they started; waypoints and the readout's spot are kept
         for k, v in pairs(defaults) do db[k] = v end
@@ -1428,6 +1489,7 @@ SlashCmdList.AETHERCOORDS = function(input)
         print("  /mc minimap on|off   readout under the minimap")
         print("  /mc popup on|off     cursor popup on the world map")
         print("  /mc badges on|off    quest counts per zone on the continent map")
+        print("  /mc wind on|off      the zone shields' banners sway")
         print("  /mc levels on|off    zone level flags on the continent map")
         print("  /mc reset            move the readout back under the minimap")
         print("  /mc defaults         settings back to their defaults (waypoints kept)")

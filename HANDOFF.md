@@ -334,7 +334,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 15:20, Frames 1.31.0, Marks 1.7.2, Hub 1.72.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.12.1, Skins 1.31.1, Pack 1.12.8)
+## Where things stand (Dec 28 16:50, Frames 1.31.0, Marks 1.7.2, Hub 1.73.0, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.0, Skins 1.31.1, Pack 1.12.8)
 
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
@@ -359,17 +359,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   hub_off_switch_test, which also fails if anyone writes that line again.
   Someone who unticked the tooltips box before must tick and untick it once
   (the box shows the pack's copy, which did save). Installed, md5-verified.
-- IDEA, NOT BUILT (user Dec 28 15:41-16:01, with a photo-like picture of a
-  steel shield, crossed axes, and a red banner; "let's see some mockups"):
-  realistic zone shields for the continent map in place of the flat
-  zm_shield_* (AetherCoords). mock/zone_real.py draws them (height maps lit
-  from the top left; our own art, no lion): 1 worn steel, 2 painted (navy
-  enamel / old boards), 3 flag in the wind, at today's size and 40% bigger.
-  He chose 2, 20% bigger, with the banners swaying in the wind (16:31-16:32:
-  "animation would be awesome"): mock/zone_wind.py, a 4 s loop. In game: a
-  flipbook for the banner alone, between still axes and a still shield, each
-  zone starting at its own point, playing only while the map is open, with a
-  Hub switch. Waiting for his go. New art: a full restart when it ships.
+- RELEASED Dec 28 ~16:50 (user 16:35 "love it! go ahead"): Coords 1.13.0,
+  Hub 1.73.0. NEW ART: a FULL game restart. The continent map's zone shields
+  are realistic now (user 15:41-16:32, with a photo-like picture; "I like
+  painted, 20% bigger. But animation would be awesome"): 2 of
+  mock/zone_real.py, banners as in mock/zone_wind.py. Art:
+  tools/gen_zone_shields.py (zm_axes_*, zm_cloth_*, zm_trim_a, zm_face_*;
+  zm_shield_* is now only the Legend's still picture). Code: the ZM table in
+  AetherCoords.lua (Look, Frame, Wind). The banner is one gray sheet of 60
+  frames, tinted with the level color; one timer on the map's canvas moves
+  them all 15 times a second (0.012 ms a step for 17 in the test), nothing
+  runs without shields on screen. /mc wind on|off, Hub: Map & Waypoints.
+  Size 0.62 -> 0.744; the step-apart rules grew with it (his 16 Eastern
+  Kingdoms zones: none covers another). The flat art is in art-archive/
+  2026-12-28_AetherCoords-1.12.1. Unverified in game: all of it.
 - RELEASED Dec 28 ~15:20 (user 15:16 "yes"): Ledger 1.35.2, Pathfinder
   1.25.1, code only: /reload. User 15:11: no glow after switching
   characters. His saved files say that's right: Toast has since trained Crab

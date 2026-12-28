@@ -76,7 +76,8 @@ def axe(p, flip, horde):
         for y in (-5, 4.4): c.arc(0, y, 1.25, 0, 7); c.fill()
     m = draw(riv); p.put(shade(dome(dist(m), 1.25) * 1.3, STEEL, 1., 40, .8), m, .5, (.2, .4), .3)
 # ---------- the flag
-def flag(p, tint, horde, fly, wind=None):                    # wind: 0..1 round the loop
+def flag(p, tint, horde, fly, wind=None, layer=None):      # layer: 'cloth' or 'trim', for the game's two sheets
+                       # wind: 0..1 round the loop
     x0, x1, y0 = 50, 98, 78
     def shape(c):
         if fly:                                             # it blows out to the right
@@ -98,14 +99,15 @@ def flag(p, tint, horde, fly, wind=None):                    # wind: 0..1 round 
             c.set_line_width(.75); pts = [tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * e + t ** 3 * f - .6 for a, b, e, f in ((141, 134, 138, 132), (97, 112, 124, 139))) for t in np.linspace(.03, .97, 10)] if fly else [(50 + 48 * t, 146 + 14 * (1 - abs(2 * t - 1)) ** .9) for t in np.linspace(.03, .97, 13)]
             for x, y in pts:
                 for _ in range(6): dx, dy = ((4.6, r.uniform(-.6, 2.4)) if fly else (r.uniform(-1.3, 1.3), 5.5)); c.move_to(x, y); c.line_to(x + dx, y + dy); c.stroke()
-        m = draw(tas); p.put(shade(dome(dist(m), .5) + noise(1.2, 9), BRASS * .95, .35, 20, .4), m)
+        m = draw(tas) * (layer != 'cloth'); p.put(shade(dome(dist(m), .5) + noise(1.2, 9), BRASS * .95, .35, 20, .4), m)
     m = draw(shape); q = (YY - 80) / 80
     if fly: u = XX * .8 + YY * .55; h = 3.0 * np.sin(u * .30 + .6 * np.sin(YY * .06)) * np.clip((XX - 66) / 40, .15, 1) + 1.4 * np.sin(u * .62 + 1.3) * np.clip((XX - 60) / 60, 0, 1)
     else: u = XX - 74; h = (2.5 * np.sin(u * .33 + .7 * np.sin(YY * .05)) + 1.1 * np.sin(u * .71 + 1 + YY * .03)) * np.clip(q + .35, .3, 1.15)
     if wind is not None: h = h + (1.9 * np.sin(YY * .17 + u * .06 - 4 * math.pi * wind) + .9 * np.sin(YY * .09 - u * .16 - 2 * math.pi * wind)) * np.clip(q + .1, 0, 1)
     weave = .5 + .25 * np.sin(XX * 2 * math.pi / .8) + .25 * np.sin(YY * 2 * math.pi / .8); n = noise(18, 21); d = dist(m)
     alb = np.float32(tint)[None, None] / 255 * (.62 + .55 * n)[..., None] * (.88 + .2 * weave)[..., None]
-    trim = np.exp(-((d - 3.6) / .75) ** 4) if not horde else 0 * d; t2 = np.exp(-((d - 5.6) / .3) ** 4) if not horde else 0 * d; k = np.clip(trim + t2 * .8, 0, 1)[..., None]
+    trim = np.exp(-((d - 3.6) / .75) ** 4) if not horde else 0 * d; t2 = np.exp(-((d - 5.6) / .3) ** 4) if not horde else 0 * d; k = np.clip(trim + t2 * .8, 0, 1)[..., None] * (layer != 'cloth')
+    if layer == 'trim': m = m * k[..., 0]; k = k * 0 + 1
     gold = BRASS if sum(tint) < 520 or tint[2] > 120 else col(120, 74, 16); alb = alb * (1 - k) + gold * (.8 + .4 * weave)[..., None] * k
     dirt = np.clip((noise(20, 23) - .5) * 3, 0, 1) * np.clip(q, 0, 1) * (.65 if horde else .35); alb = alb * (1 - dirt[..., None] * .7)
     if horde:                                               # three claw marks

@@ -794,6 +794,10 @@ BUILDERS.Map = function(p)
             function() return db().zoneLevels ~= false end,
             function(v) Run("AETHERCOORDS", "levels " .. (v and "on" or "off")) end,
             nil, nil, nil, "A flag on each zone, colored for your level: gray = below you, green = your level, gold = 1 to 4 levels up, red = 5 or more up. It hangs from the zone's shield; a blank shield has no quests for you. Hover for the zone's levels.")
+        AddCheck(p, "Banners on the zone shields sway in the wind",
+            function() return db().flagWind ~= false end,
+            function(v) Run("AETHERCOORDS", "wind " .. (v and "on" or "off")) end,
+            nil, nil, nil, "The banner under each zone's shield moves a little while the map is open. Off: they hang still.")
         AddMore(p, "coords", 1, function()
             AddChoice(p, "Decimal places",
                 { { 0, "45, 68" }, { 1, "45.2, 68.1" }, { 2, "45.23, 68.10" } },
@@ -1665,7 +1669,7 @@ BUILDERS.Legend = function(p)
                          { "gold", "|cffffb000Gold flag:|r a zone that starts 1-4 levels above you." }, { "red", "|cffff5959Red flag:|r a zone that starts 5 or more levels above you." } }) do
         LegendRow(p, function(f, T)
             local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_shield_" .. side .. "_" .. a[1])
-            t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
+            t:SetTexCoord(0, 112 / 128, 0, 126 / 128); t:SetSize(36, 40.5); t:SetPoint("CENTER")
         end, a[2])
     end
     for _, a in ipairs({ { "?", 1, 0.69, 0, "|cffffb000Gold ?:|r something to hand in there. It comes first; hover for everything else. (A city's flag is plain.)" },
@@ -1674,7 +1678,7 @@ BUILDERS.Legend = function(p)
                          { "", 1, 1, 1, "Blank shield: no quests for you there. Hover it to see when they open." } }) do
         LegendRow(p, function(f, T)
             local t = T("ARTWORK", 0, LEG_MEDIA .. "zm_shield_" .. side .. "_city")
-            t:SetTexCoord(0, 148 / 256, 0, 168 / 256); t:SetSize(33, 37.5); t:SetPoint("CENTER")
+            t:SetTexCoord(0, 112 / 128, 0, 126 / 128); t:SetSize(36, 40.5); t:SetPoint("CENTER")
             local m = f.top:CreateFontString(nil, "OVERLAY", "AetherFontHighlight")
             local file = m:GetFont(); if file then pcall(m.SetFont, m, file, 12, "OUTLINE") end
             m:SetPoint("CENTER", f, "CENTER", 0, 4.5); m:SetTextColor(a[2], a[3], a[4]); m:SetText(a[1])

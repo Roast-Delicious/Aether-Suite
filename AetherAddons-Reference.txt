@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 28, 2026 (15:20)
+Last updated: December 28, 2026 (16:50)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -374,7 +374,10 @@ AetherCoords - coordinates and waypoints                  /mc and /way
     (a little fainter on the minimap's edge); point at one for its
     details.
   - Zone markers on the continent map: one marker per zone. The art goes
-    with your character: blue and gold, or iron and skulls for the Horde.
+    with your character: a blue and gold shield, or wood and iron with
+    a horned skull for the Horde. Its banner sways in the wind while the
+    map is open. To keep them still: "Banners on the zone shields sway in
+    the wind" (Map & Waypoints) or /mc wind off.
   - Quest shields: each zone has a shield with crossed axes behind it,
     at its middle. Its mark is the most useful thing there:
       gold ?    something to hand in
