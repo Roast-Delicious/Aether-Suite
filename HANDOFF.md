@@ -365,8 +365,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   zm_shield_* (AetherCoords). mock/zone_real.py draws them (height maps lit
   from the top left; our own art, no lion): 1 worn steel, 2 painted (navy
   enamel / old boards), 3 flag in the wind, at today's size and 40% bigger.
-  Claude's pick: 2, 40% bigger. Waiting for his choice, then a go. New art:
-  a full restart when it ships.
+  He chose 2, 20% bigger, with the banners swaying in the wind (16:31-16:32:
+  "animation would be awesome"): mock/zone_wind.py, a 4 s loop. In game: a
+  flipbook for the banner alone, between still axes and a still shield, each
+  zone starting at its own point, playing only while the map is open, with a
+  Hub switch. Waiting for his go. New art: a full restart when it ships.
 - RELEASED Dec 28 ~15:20 (user 15:16 "yes"): Ledger 1.35.2, Pathfinder
   1.25.1, code only: /reload. User 15:11: no glow after switching
   characters. His saved files say that's right: Toast has since trained Crab
