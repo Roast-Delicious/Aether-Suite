@@ -363,6 +363,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   him): the breath bubble through a whole dive: fills, red from about 0:12,
   drains again at the surface, blue. Not in the clip: the end of the fade,
   fatigue, Feign Death.
+- SHOWN Dec 28 ~11:06, no go yet: breath bubble extras (user 11:01:
+  "bubbles traveling up is not a bad idea ... we should have a skull slowly
+  fade into view behind the bubbles", 11:03: as if sinking and looking up at
+  the surface). mock/breath_skull.py: bubbles stream out of the top; S1 a
+  ghost skull, S2 eyes light up, S3 eyes and jaw, the time lower (my pick).
+  Still to come: the looking-up view, and a water texture he likes in a
+  YouTube video (6KPbFgPK0Bw) we haven't been able to see. Draw our own.
 - READY, no go yet: branch claude/directions-room (Ledger only, version and
   docs not bumped, /reload is enough). Same clip: nine tracked quests run
   right over the directions window, and 1.34.0's MakeRoom only looked at
