@@ -1064,7 +1064,7 @@ local function ShowPinTooltip(pin)
     elseif npc.seed then
         GameTooltip:AddLine("Built-in location (QuestieDB)", 0.45, 0.6, 0.75)
     end
-    if pin.world then NPCGo.Hint(false) end
+    if pin.world then NPCGo.Hint(false, pin) end
     GameTooltip:Show()
 end
 
@@ -1102,15 +1102,47 @@ function NPCGo.Go(npc, mapID)
     end
     return false
 end
+-- The waypoints sitting on this icon's NPCs. Their star is under the icon, so
+-- the icon gets the clicks: a right-click there takes the waypoint off, and
+-- directions leading to it end (user, Dec 29 07:49: "right clicking the
+-- waypoint on the world map to end trip does nothing": it added another one).
+function NPCGo.StarsOn(pin)
+    local out = {}
+    local mapID = mapFrame and mapFrame.GetMapID and mapFrame:GetMapID()
+    local api = AetherCoords_API
+    if not (mapID and api and api.List and api.Remove) then return out end
+    local who = pin.members and #pin.members > 0 and pin.members or { { npc = pin.npc } }
+    for _, wp in ipairs(api.List()) do
+        for _, it in ipairs(who) do
+            local npc = it.npc
+            if npc and npc.x and wp.map == mapID and math.abs((wp.x or -1) - npc.x) < 0.002 and math.abs((wp.y or -1) - npc.y) < 0.002 then
+                out[#out + 1] = wp
+                break
+            end
+        end
+    end
+    return out
+end
+function NPCGo.TakeStars(pin)
+    local stars = NPCGo.StarsOn(pin)
+    for i, wp in ipairs(stars) do
+        AetherCoords_API.Remove(wp, i > 1)
+        if AetherLedger_Travel and AetherLedger_Travel.WaypointRemoved then pcall(AetherLedger_Travel.WaypointRemoved, wp) end
+    end
+    return #stars > 0
+end
 -- the tooltip's last lines on a world map icon
-function NPCGo.Hint(pile)
+function NPCGo.Hint(pile, pin)
     if not (NPCGo.CanDirect() or NPCGo.CanMark()) then return end
+    local star = pin and #NPCGo.StarsOn(pin) > 0
     if pile then
         GameTooltip:AddLine(NPCGo.CanDirect() and "Click: pick who to go to" or "Click: pick a waypoint", 0.47, 0.86, 0.47)
+        if star then GameTooltip:AddLine("Right-click: remove the waypoint", 0.47, 0.75, 1) end
         return
     end
     if NPCGo.CanDirect() then GameTooltip:AddLine("Click: directions here", 0.47, 0.86, 0.47) end
-    if NPCGo.CanMark() then GameTooltip:AddLine((NPCGo.CanDirect() and "Right-click" or "Click") .. ": add a waypoint", 0.47, 0.75, 1) end
+    if star then GameTooltip:AddLine("Right-click: remove the waypoint", 0.47, 0.75, 1)
+    elseif NPCGo.CanMark() then GameTooltip:AddLine((NPCGo.CanDirect() and "Right-click" or "Click") .. ": add a waypoint", 0.47, 0.75, 1) end
 end
 
 -- A click on a world map icon. One NPC: directions (left) or a waypoint
@@ -1118,6 +1150,7 @@ end
 function NPCGo.PinClick(pin, button)
     local mapID = mapFrame and mapFrame.GetMapID and mapFrame:GetMapID()
     if not mapID then return end
+    if button == "RightButton" and NPCGo.TakeStars(pin) then GameTooltip:Hide(); return end
     local waypoint = (button == "RightButton") or not NPCGo.CanDirect()
     local act = waypoint and NPCGo.Mark or NPCGo.Go
     local list = pin.members
@@ -2336,7 +2369,7 @@ ShowPileTooltip = function(pin)
             GameTooltip:AddLine(it.npc.name or "?", 1, 1, 1)
             for _, line in ipairs(NPCGo.News(it.npc) or {}) do GameTooltip:AddLine("  " .. line, 0.3, 0.65, 1) end
         end
-        if pin.world then NPCGo.Hint(true) end
+        if pin.world then NPCGo.Hint(true, pin) end
         GameTooltip:Show()
         return
     end
@@ -2348,7 +2381,7 @@ ShowPileTooltip = function(pin)
         GameTooltip:AddDoubleLine(name, LabelFor(it.cat), 1, 1, 1, c[1], c[2], c[3])
         for _, line in ipairs(NPCGo.News(it.npc) or {}) do GameTooltip:AddLine("  " .. line, 0.3, 0.65, 1) end
     end
-    if pin.world then NPCGo.Hint(true) end
+    if pin.world then NPCGo.Hint(true, pin) end
     GameTooltip:Show()
 end
 
