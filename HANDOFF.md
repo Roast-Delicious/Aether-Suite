@@ -342,7 +342,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   G 60%, H 45% (his pick, NPCGo.HAZE), I 30%. Glows that meet share the
   strength of one (NPCGo.Lit/Share): Razor Hill's two stacked twice as solid.
   One that breathes: 4/3 of it down to half that. Test: pfm_glow_share_test.
-  Suite 192/192. Unverified in game: the see-through glow. The royal blue glow and
+  Suite 192/192. Installed, md5-verified. Unverified in game: the see-through
+  glow. The royal blue glow and
   the breathing: SEEN IN GAME.
 - RELEASED Dec 29 ~10:17 (user 10:16 "all. go ahead"): Ledger 1.36.2, code
   only: /reload. User 09:53 "not sure why Mousse got offered this path" (screenshot: at
