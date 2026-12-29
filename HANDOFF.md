@@ -362,7 +362,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   click and added a second waypoint there. Now a right-click on an NPC with a
   waypoint on it takes it off (doubles too) and the trip ends; the tooltip
   says so. Test: pathfinder_find_test.
-  Unverified in game: all of it.
+  Installed, md5-verified. Unverified in game: all of it.
 - RELEASED Dec 29 ~07:38 (user 07:38 "Go ahead and install everything"):
   Bars 1.18.2, Ledger 1.35.3, code only: /reload. (Bars:)
   user 07:29 "looks like chat is once again the height of the second bar"
