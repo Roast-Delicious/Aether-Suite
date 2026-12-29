@@ -347,7 +347,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   giver. Profession quests still say it once. The Skyborne's Call of Earth
   (92466-92468) wasn't marked as a class quest: fixed. Test:
   ledger_class_again_test. Suite 189/189. Ledger and Hub, code only: /reload.
-  Reference text not updated yet.
+  Same branch, 07:46 "I see fishing on the tracker, but not the class quest":
+  such quests get a line under the tracker, above the recipe lines (at most
+  2; right-click stops line and popup). Parts of one quest line are one.
+  Same branch, 07:47 "still no glow" (clip, Thunder Bluff): Kah Mistrunner
+  (fishing) was glowing, but small, faint, and half under her neighbor. The
+  same soft glow (look 2), bigger (2.9 x the icon) and never below half, the
+  haze under every icon and hers on top: mock/npc_glow_fix.py. The shaman
+  trainers were right to be quiet: he'd bought all nine spells. His list ends
+  at 8 (Unavailable not ticked), so a class trainer now glows again two
+  levels past the end of the known list, until the next visit. Suite 189/189.
+  Bump Ledger, Hub, and Pathfinder. Reference text not updated yet.
 - RELEASED Dec 29 ~07:38 (user 07:38 "Go ahead and install everything"):
   Bars 1.18.2, Ledger 1.35.3, code only: /reload. (Bars:)
   user 07:29 "looks like chat is once again the height of the second bar"
