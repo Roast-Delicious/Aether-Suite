@@ -344,8 +344,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   again. Align now keeps it and moves it along (undo restores it); opening
   Edit Mode without dragging keeps it; and a lost one comes back from Align's
   saved PetActionBar spot, so Mousse mends herself. Suite 187/187. Code
-  only: /reload. Not looked at: where Align put the totem bar (it pushed
-  Action Bar 3 from x 815 to 863).
+  only: /reload.
+  Same branch, user 07:32 "Mousse's totem bar cannot be moved" (error in
+  MultiCastActionBarFrame:SetPoint on dropping it in Edit Mode: the game's
+  GetPoint(1) was nil). StyleAll took the totem buttons for a stray bar:
+  resized, own panel, and Align anchored MultiCastActionPage1 to the screen,
+  away from its bar. Now they're left alone (IsActionButton skips MultiCast*),
+  TOTEM.Mend takes that Align back, and the bar sits in the pet bar's spot
+  while it's in its default position (Blizzard stacks it on Action Bar 2);
+  drag it in Edit Mode and it's yours. NOT PROVEN that the tear caused the
+  drag error; Bartender4's PR 311 says the stock bar can be dragged. Test:
+  bars_totem_test. Suite 188/188.
 - HALF READY, NOT BUILT (Dec 29, branch claude/trainer-glow): user 07:26
   "still no relevant NPC blinking. Mousse is a Shaman" (clip, Orgrimmar,
   level 8). (1) READY: nobody on the account had opened a shaman trainer's
