@@ -334,10 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 29 07:38, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.3, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
+## Where things stand (Dec 29 07:52, Frames 1.31.0, Marks 1.7.2, Hub 1.73.2, Pathfinder 1.25.2, Ledger 1.36.0, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
-- READY, NOT BUILT (Dec 29, branch claude/class-quest-line, waiting for the
-  go): user 07:43 "I have a lvl 4 class quest. I'm not sure if I ever
+- RELEASED Dec 29 ~07:52 (user 07:51 "yes"): Ledger 1.36.0, Pathfinder 1.25.2,
+  Hub 1.73.2, code only: /reload. User 07:43 "I have a lvl 4 class quest. I'm not sure if I ever
   received a notification" (Mousse, 8), then "let's have it repeat
   occasionally if the quest is not completed". His saved data says it popped
   up once (told q:1516, q:1519). Now (REMIND in AetherLedger.lua, db.again) a
@@ -362,7 +362,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   click and added a second waypoint there. Now a right-click on an NPC with a
   waypoint on it takes it off (doubles too) and the trip ends; the tooltip
   says so. Test: pathfinder_find_test.
-  Bump Ledger, Hub, and Pathfinder. Reference text not updated yet.
+  Unverified in game: all of it.
 - RELEASED Dec 29 ~07:38 (user 07:38 "Go ahead and install everything"):
   Bars 1.18.2, Ledger 1.35.3, code only: /reload. (Bars:)
   user 07:29 "looks like chat is once again the height of the second bar"

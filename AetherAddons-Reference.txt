@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 29, 2026 (07:38)
+Last updated: December 29, 2026 (07:52)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -495,7 +495,9 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     AetherLedger plans the trip (flights, boats and zeppelins included,
     even from another continent) in its directions window. Right-click
     the icon to add a waypoint instead. Click a pile for a list of who's
-    in it, then pick who to go to (right-click: pick a waypoint). The
+    in it, then pick who to go to (right-click: pick a waypoint). With a
+    waypoint already on them, a right-click removes it and the trip
+    ends. The
     tooltip says what a click does. Without AetherLedger, a click adds a
     waypoint.
   - Find an NPC: a window to search every NPC Pathfinder knows (built in
@@ -541,6 +543,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     "Trainers with something for you glow".
     From level 4, your class trainer also glows until you've been to
     one: open their window once, and Aether knows what they teach.
+    Tick Unavailable in its filter too, and it knows the later ones; if
+    not, your trainer glows again two levels past the end of that list.
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
     NPC you talk to or hover (from up to about 28 yards away; the spot
     sharpens when you get closer or talk to it) and every mailbox you
@@ -1044,6 +1048,9 @@ AetherLedger - where to quest, train and skin next             /ledger
   - Class and profession quests you can take are listed on their own
     (they don't count toward a zone), and you're told about new ones as
     they open, up to 10 levels above you (it says when one is hard).
+    A class quest you haven't picked up has a line under the quest
+    tracker, and its popup comes back at each new level, or after two
+    hours. Click the line for directions; right-click it to stop both.
   - Skinning: lists zones with beasts close to the highest level you
     can skin (skill / 5, or skill / 10 + 10 below 100), where skill-ups
     come fastest. Beasts are picked by name (wolves, cats, raptors,
