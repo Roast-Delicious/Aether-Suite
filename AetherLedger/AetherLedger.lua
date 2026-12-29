@@ -1737,7 +1737,28 @@ end
 -- db.again[character][quest] = { t = when, l = your level then, stop = true }
 local REMIND = { EVERY = 2 * 60 * 60, ABOVE = 3 }
 function REMIND.Now() return (GetServerTime and GetServerTime()) or (time and time()) or 0 end
-function REMIND.Key(d) return d[NAME] .. ":" .. tostring(d[LEVEL]) end
+-- A quest line's name and lowest level: Call of Fire is "go and see him" at
+-- 10, his own quest at 11, and more at 12 and 13, all one name. (Gakin's
+-- Summons at 10 and at 20 are two: a step is 3 levels at most.)
+function REMIND.Key(d)
+    if d[KIND] ~= "c" then return d[NAME] .. ":" .. tostring(d[LEVEL]) end
+    if not REMIND.levels then
+        REMIND.levels = {}
+        for _, q in pairs(DATA) do
+            if q[KIND] == "c" then
+                local t = REMIND.levels[q[NAME]] or {}
+                REMIND.levels[q[NAME]] = t
+                t[q[LEVEL]] = true
+            end
+        end
+    end
+    local low, t = d[LEVEL], REMIND.levels[d[NAME]] or {}
+    local step = 1
+    while step <= 3 do
+        if t[low - step] then low, step = low - step, 1 else step = step + 1 end
+    end
+    return d[NAME] .. ":" .. tostring(low)
+end
 function REMIND.Book()
     local db, key = Settings(), CharKey()
     db.again = db.again or {}
@@ -1776,14 +1797,40 @@ function REMIND.Due(id, level)
     local d = DATA[id]
     if d[KIND] ~= "c" or d[LEVEL] > level + REMIND.ABOVE then return false end
     local was = REMIND.Book()[REMIND.Key(d)]
-    return not was or (not was.stop and (level > was.l or REMIND.Now() - was.t >= REMIND.EVERY))
+    return not was or (not was.stop and not (was.t == REMIND.Now() and was.l == level) and (level > was.l or REMIND.Now() - was.t >= REMIND.EVERY))
 end
-function REMIND.Said(id, level)
+function REMIND.Said(id, level, fresh)           -- fresh: its next part just opened
     if DATA[id][KIND] ~= "c" then return end
     local book, k = REMIND.Book(), REMIND.Key(DATA[id])
-    book[k] = { t = REMIND.Now(), l = level, stop = book[k] and book[k].stop }
+    book[k] = { t = REMIND.Now(), l = level, stop = not fresh and book[k] and book[k].stop or nil }
 end
-function REMIND.Stop(id) REMIND.Said(id, 0); REMIND.Book()[REMIND.Key(DATA[id])].stop = true end
+function REMIND.Stop(id)
+    REMIND.Said(id, 0); REMIND.Book()[REMIND.Key(DATA[id])].stop = true
+    REMIND.Lines()
+end
+-- The same quests for the lines under the tracker (user, Dec 29 07:46: "I see
+-- fishing on the tracker, but not the class quest"). Worked out with each
+-- check, not on every redraw.
+REMIND.lines, REMIND.sig = {}, ""
+function REMIND.Lines()
+    local ids, out, sig = {}, {}, ""
+    local book, level = REMIND.Book(), lastReport and lastReport.level or 0
+    for _, id in ipairs(lastReport and lastReport.special or {}) do
+        local d = DATA[id]
+        local was = book[REMIND.Key(d)]
+        if d[KIND] == "c" and d[LEVEL] <= level + REMIND.ABOVE and not (was and was.stop) then ids[#ids + 1] = id end
+    end
+    for _, id in ipairs(REMIND.OneEach(ids)) do
+        local d = DATA[id]
+        out[#out + 1] = { id = id, name = d[NAME], level = d[LEVEL], giver = d[GIVER], map = d[MAP], x = d[X] / 100, y = d[Y] / 100 }
+        sig = sig .. id .. " "
+    end
+    REMIND.lines = out
+    if sig ~= REMIND.sig then
+        REMIND.sig = sig
+        if AetherLedger_TrackerRepaint then pcall(AetherLedger_TrackerRepaint) end
+    end
+end
 
 local checkErrorSaid = false
 local suggestHeld        -- a suggestion waiting for your directions to end
@@ -1801,6 +1848,7 @@ local function Suggest(force, level, picked)
         end
         return
     end
+    pcall(REMIND.Lines)
     if not force and db.suggest == false then return end
     -- Sticky (user, Dec 4 14:58): while you follow directions, no new
     -- suggestion pops up (passing through zones on the way used to bring
@@ -1878,12 +1926,13 @@ local function Suggest(force, level, picked)
     for k in pairs(told) do before[k] = true end
     for _, id in ipairs(report.special or {}) do
         local tag = "q:" .. id .. (rankSoon[id] and ":soon" or "")      -- (told again once it opens)
-        if not told[tag] and (rankSoon[id] or not REMIND.Told(id, before)) then new[#new + 1] = id; again = false
+        if not told[tag] and (rankSoon[id] or not REMIND.Told(id, before)) then new[#new + 1] = id; again = false; REMIND.Said(id, report.level, true)
         elseif REMIND.Due(id, report.level) then new[#new + 1] = id end
         told[tag] = true
     end
     list = REMIND.OneEach(force and report.special or new)
     for _, id in ipairs(list) do REMIND.Said(id, report.level) end
+    pcall(REMIND.Lines)
     local specialRows, rowsHeader = {}, nil
     for i = 1, math.min(3, #list) do
         local q = SpecialInfo(list[i])
@@ -2449,6 +2498,9 @@ AetherLedger_API = {
         return list
     end,
     GoQuest = function(id) GoToQuest(id) end,
+    -- Class quests you haven't picked up: the lines under the tracker.
+    ClassQuests = function() return REMIND.lines end,
+    StopQuest = function(id) REMIND.Stop(id) end,
     -- Waypoint and directions to a stop's busiest quest giver.
     GoStop = function(i)
         local stop = lastRoute and lastRoute[i]

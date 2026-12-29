@@ -70,6 +70,13 @@ x('SHOW.used = true; BUY("Linen Britches"); SHOW.used = false; LEAVE()'); expect
 x('local r = ROWOF("Tailoring"); r.s.OnClick(r, "RightButton")'); expect("right-click: hidden", see(), "")
 expect("shown again from the Hub", (g('AetherLedger_Trainers.Unhide()'), see().split(' - ')[0]), (1, "Tailoring: 1 new recipe"))
 x('ON.newRecipes = false; AetherLedger_Trainers.Changed()'); expect("switched off: nothing", see(), ""); x('ON.newRecipes = nil; AetherLedger_Trainers.Changed()')
+# a class quest not picked up (Dec 29): its line comes first
+x('QS = { { id = 1516, name = "Call of Earth", level = 4, giver = "Canaga Earthcaller", map = 1454, x = .4, y = .7 } }; AetherLedger_API = { ClassQuests = function() return QS end, GoQuest = function(i) WENTQ = i end, StopQuest = function(i) STOPPED = i; QS = {} end }; AetherLedger_TrackerRepaint()')
+expect("a class quest and a recipe: both, the quest first", see(), "Warlock quest: Call of Earth - at Canaga Earthcaller, Orgrimmar / Tailoring: 1 new recipe - at Josef Gregorian, Tirisfal Glades")
+x('TIPS = {}; local r = ROWOF("Call of Earth"); r.s.OnEnter(r); WAIT(1)'); expect("...pointing at it", list(g('TIPS').values())[:2], ["A class quest you haven't picked up yet", "[4] Call of Earth"])
+x('local r = ROWOF("Call of Earth"); r.s.OnClick(r, "LeftButton")'); expect("...click: directions", g('WENTQ'), 1516)
+x('local r = ROWOF("Call of Earth"); r.s.OnClick(r, "RightButton"); AetherLedger_TrackerRepaint()'); expect("...right-click: gone, the recipe stays", (g('STOPPED'), see().split(' - ')[0]), (1516, "Tailoring: 1 new recipe"))
+x('AetherLedger_API = nil; TIPS = {}')
 # class
 x('VISIT("Maximillion", 0, "Warlock Trainer", WARLOCK); BUY("Shadow Bolt", "Rank 3"); LEAVE(); LEVEL = 13; EV("PLAYER_LEVEL_UP", 14)')
 expect("level 14 (the game still says 13): a new spell", "Warlock: 1 new spell - at Maximillion" in see(), True)

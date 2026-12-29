@@ -5,6 +5,7 @@
 -- the quest tracker when your skill or level opens something new: how many,
 -- and the nearest trainer. They stay until you've trained. Point: the list
 -- with prices. Click: directions. Right-click: hidden until the next ones.
+-- Class quests you haven't picked up get a line here too, above them.
 --
 -- Nothing ships with the addon: Forever added hundreds of recipes, so Ledger
 -- reads each trainer's own list while its window is open, what you can't
@@ -319,6 +320,15 @@ local function Tip(row)
     local item = row.item
     if not item then return end
     GameTooltip:SetOwner(row, "ANCHOR_BOTTOMLEFT")
+    if item.quest then
+        local q = item.quest
+        GameTooltip:AddLine("A class quest you haven't picked up yet", GOLD[1], GOLD[2], GOLD[3])
+        GameTooltip:AddLine(("[%d] %s"):format(q.level, q.name), 1, 1, 1)
+        GameTooltip:AddLine("Click: directions to " .. q.giver, BLUE[1], BLUE[2], BLUE[3])
+        GameTooltip:AddLine("Right-click: no more reminders for this quest", 0.6, 0.62, 0.68)
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:AddLine("New at your trainer", GOLD[1], GOLD[2], GOLD[3])
     for i, q in ipairs(item.list) do
         if i > TIP_MAX then GameTooltip:AddLine("...and " .. (#item.list - TIP_MAX) .. " more", 0.6, 0.62, 0.68); break end
@@ -350,7 +360,7 @@ local function Row(i)
     r.icon:SetPoint("TOPLEFT", r.edge, "TOPLEFT", 2.5, -2.5); r.icon:SetPoint("BOTTOMRIGHT", r.edge, "BOTTOMRIGHT", -2.5, 2.5)
     r.icon:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
     r.head = r:CreateFontString(nil, "OVERLAY"); Font(r.head, "SemiBold", 12.5)
-    r.head:SetPoint("TOPLEFT", r, "TOPLEFT", 28, 0); r.head:SetTextColor(BLUE[1], BLUE[2], BLUE[3])
+    r.head:SetPoint("TOPLEFT", r, "TOPLEFT", 28, 0); r.head:SetWidth(238); if r.head.SetWordWrap then r.head:SetWordWrap(false) end; r.head:SetTextColor(BLUE[1], BLUE[2], BLUE[3])
     r.sub = r:CreateFontString(nil, "OVERLAY"); Font(r.sub, "Regular", 12)
     r.sub:SetPoint("TOPLEFT", r, "TOPLEFT", 28, -16); r.sub:SetTextColor(0.78, 0.78, 0.78)
     r.sub:SetWidth(238); if r.sub.SetWordWrap then r.sub:SetWordWrap(false) end
@@ -359,6 +369,10 @@ local function Row(i)
         local item = self.item
         if not item then return end
         if testing then testing = nil; T.Changed(); return end
+        if item.quest then
+            if button == "RightButton" then AetherLedger_API.StopQuest(item.quest.id) else AetherLedger_API.GoQuest(item.quest.id) end
+            return
+        end
         if button == "RightButton" then
             local m = Mine(item.key)
             for _, q in ipairs(item.list) do m.hid[q.id] = true end
@@ -447,8 +461,21 @@ local function At(item)
 end
 -- From the tracker's own update (AetherLedger_TrackerLook). Returns what the
 -- next thing down hangs from.
+-- A class quest you haven't picked up goes first (user, Dec 29 07:46).
+local QUEST_ROWS = 2
+local function Lines()
+    local api = AetherLedger_API
+    local quests = api and api.ClassQuests and api.ClassQuests() or {}
+    if #quests == 0 then return Due() end
+    local out = {}
+    for i = 1, math.min(QUEST_ROWS, #quests) do
+        out[i] = { key = "quest", quest = quests[i], name = (UnitClass("player")), class = true, list = {} }
+    end
+    for _, item in ipairs(Due()) do out[#out + 1] = item end
+    return out
+end
 function T.PlaceFrom(module, anchor)
-    local list = testing or Due()
+    local list = testing or Lines()
     if #list == 0 or not anchor or (not testing and IsInInstance and IsInInstance()) then
         if box then box:Hide() end
         lastModule, lastUnder = module, anchor
@@ -476,8 +503,9 @@ function T.PlaceFrom(module, anchor)
             local count = #item.list
             local _, class = UnitClass("player")
             r.icon:SetTexture(MEDIA .. (item.class and "class_" .. tostring(class):lower() or GLYPH[item.key] or "gl_book"))
-            r.head:SetText(("%s: %d new %s"):format(item.name or "?", count, (item.class and "spell" or "recipe") .. (count == 1 and "" or "s")))
-            r.at = testing and item.at or (not testing and At(item)) or nil
+            r.head:SetText(item.quest and ("%s quest: %s"):format(item.name or "Class", item.quest.name)
+                or ("%s: %d new %s"):format(item.name or "?", count, (item.class and "spell" or "recipe") .. (count == 1 and "" or "s")))
+            r.at = item.quest and { name = item.quest.giver, map = item.quest.map } or testing and item.at or (not testing and At(item)) or nil
             r.sub:SetText(r.at and ("- at " .. r.at.name .. ", " .. MapName(r.at.map)) or "- at your trainer")
         end
         r:SetShown(item ~= nil)
