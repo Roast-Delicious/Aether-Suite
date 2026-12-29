@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 29, 2026 (07:52)
+Last updated: December 29, 2026 (09:13)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -528,23 +528,23 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     points you can fly to count as known, so the Ledger's directions
     never send you to a flight path you haven't unlocked (it walks you
     there instead).
-  - Trainers with something for you have a soft blue glow, on both maps:
+  - Your class and profession trainers have a soft blue glow, on both
+    maps. When one has something for you, the glow slowly breathes:
     recipes or spells you can learn now, or your profession's next rank,
-    once you're high enough to train it.
-    Point at the icon to see what. The glow stops once you've trained, or
-    when you hide the reminder under your quest tracker (right-click).
+    once you're high enough to train it. Point at the icon to see what.
+    It's steady again once you've trained, or when you hide the reminder
+    under your quest tracker (right-click).
     Open each profession's window once, so Aether knows which recipes you
     have (AetherItemID keeps them). What a trainer teaches comes from
     their own list once any of your characters has opened their window;
-    until then, cooking and first aid use a built-in list. For spells,
-    open your class trainer's window once. Expert and Artisan cooking, first aid,
-    and fishing come from a book or a quest, so no trainer glows for
-    those. Needs AetherLedger. Off: AetherHub > Map & Waypoints,
-    "Trainers with something for you glow".
-    From level 4, your class trainer also glows until you've been to
+    until then, cooking and first aid use a built-in list. Expert and
+    Artisan cooking, first aid, and fishing come from a book or a quest,
+    so no trainer breathes for those. Off: AetherHub > Map & Waypoints,
+    "Your trainers glow". What's new for you needs AetherLedger.
+    From level 4, your class trainer's glow breathes until you've been to
     one: open their window once, and Aether knows what they teach.
     Tick Unavailable in its filter too, and it knows the later ones; if
-    not, your trainer glows again two levels past the end of that list.
+    not, it breathes again two levels past the end of that list.
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
     NPC you talk to or hover (from up to about 28 yards away; the spot
     sharpens when you get closer or talk to it) and every mailbox you
@@ -561,9 +561,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     trainers titled just "Profession Trainer".
   - Tip: the minimap markers follow you as you move, so you can walk
     straight to the nearest innkeeper or mailbox.
-  - Commands: /pfm find [words], /pfm glow (your trainers
-    glow for a minute, to see what it looks like), /pfm stats, /pfm flights (what the last flight map
-    reported), /pfm debug, /pfm clearzone, /pfm reset, /pfm defaults
+  - Commands: /pfm find [words], /pfm stats, /pfm flights (what
+    the last flight map reported), /pfm debug, /pfm clearzone, /pfm reset, /pfm defaults
     (settings and NPC types back to their defaults, learned NPCs kept).
 
 AetherMarks - quest and rare mob highlights                    /qm
