@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 29, 2026 (05:15)
+Last updated: December 29, 2026 (07:38)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -327,6 +327,8 @@ AetherBars - cleaner action bars                               /cb
     them and you can click Align Bars to tidy them again. Bars never move
     during combat; if something needs fixing mid-fight, it waits until the
     fight ends.
+    Shamans: the totem bar isn't part of Align. It sits where the pet
+    bar goes, just above your bars, until you drag it in Edit Mode.
     Tip: if Align puts a bar in the wrong row, nudge it more clearly
     above, below or beside its neighbor and Align again.
   - Tip: to move or resize the XP bar, click Move Frames & Meter at the
@@ -537,6 +539,8 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     and fishing come from a book or a quest, so no trainer glows for
     those. Needs AetherLedger. Off: AetherHub > Map & Waypoints,
     "Trainers with something for you glow".
+    From level 4, your class trainer also glows until you've been to
+    one: open their window once, and Aether knows what they teach.
   - About 1,550 NPCs and 55 mailboxes are built in. It also learns every
     NPC you talk to or hover (from up to about 28 yards away; the spot
     sharpens when you get closer or talk to it) and every mailbox you

@@ -334,9 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 29 05:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
+## Where things stand (Dec 29 07:38, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.3, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
-- READY, NOT BUILT (Dec 29, branch claude/held-bars, waiting for the go):
+- RELEASED Dec 29 ~07:38 (user 07:38 "Go ahead and install everything"):
+  Bars 1.18.2, Ledger 1.35.3, code only: /reload. (Bars:)
   user 07:29 "looks like chat is once again the height of the second bar"
   (Mousse, shaman). Her 07:05 save had the hidden pet bar's spot (heldBars),
   the 07:29 one didn't: the totem bar (MultiCastActionPage1) had appeared
@@ -355,15 +356,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   drag it in Edit Mode and it's yours. NOT PROVEN that the tear caused the
   drag error; Bartender4's PR 311 says the stock bar can be dragged. Test:
   bars_totem_test. Suite 188/188.
-- HALF READY, NOT BUILT (Dec 29, branch claude/trainer-glow): user 07:26
+- Same release, Ledger 1.35.3: user 07:26
   "still no relevant NPC blinking. Mousse is a Shaman" (clip, Orgrimmar,
-  level 8). (1) READY: nobody on the account had opened a shaman trainer's
+  level 8). (1) Nobody on the account had opened a shaman trainer's
   window, so there was no list and no glow. Now your class trainer glows from
   level 4 until you've had one's window open (m.visit), and by the real list
   after that. The game's spellbook showed no untrained spells in our dumps, so
-  it isn't used. Suite 187/187. (2) WAITING FOR HIS PICK: Lumak (fishing) did
-  glow in the clip, but far too faintly. A blink, B glow and a ring going out,
-  C swells and lights up: mock/npc_blink.py.
+  it isn't used. Suite 187/187. (2) Lumak (fishing) did
+  glow in the clip, faintly. Offered A, B, C of mock/npc_blink.py; 07:38 "we're
+  going with the glow I picked previously": look 2 (Dec 28) stays as it is.
+  Don't make it stronger unless he asks. Unverified in game: all of it, above
+  all dragging the totem bar.
 - RELEASED Dec 29 ~05:15 (user 05:12 "Install"): Skins 1.31.2, code only:
   /reload. User 04:48 "I think the bubble starting point is a bit too bright", with a
   real dive in a dark pond; 05:08 "Let's go with C" (mock/breath_dim.py).

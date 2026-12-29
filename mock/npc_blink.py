@@ -1,6 +1,7 @@
 # The trainer glow is too quiet (user Dec 29 07:26: "still no relevant NPC
 # blinking"; Lumak was glowing in his clip, on a blue lake). On that clip's
 # own Orgrimmar map: the shaman trainers (left) and Lumak (right).
+# Not used: "we're going with the glow I picked previously" (07:38).
 # usage: npc_blink.py <clip frame 2304x1440> <out dir>
 import sys, os, math, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
