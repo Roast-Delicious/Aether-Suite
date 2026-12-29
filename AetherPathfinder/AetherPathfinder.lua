@@ -266,7 +266,7 @@ local OPTION_DEFAULTS = {
     otherFaction = false,   -- also show NPCs that are only friendly to the other faction
     trainerClass = "AUTO",  -- class for the class trainer filters; "AUTO" = your character's class
     minimap      = true,    -- also show the markers on the minimap
-    trainerGlow  = true,    -- trainers with something new for you glow (needs AetherLedger)
+    trainerGlow  = true,    -- your class and profession trainers glow (AetherLedger says who has something new)
     arrow        = true,    -- our own arrow for you above them (AetherPathfinder_Arrow.lua)
     arrowLap     = 1.3,     -- seconds the lightning takes around it
 }
@@ -965,23 +965,42 @@ end
 local ShowPileTooltip   -- set below (MOVE ASIDE): a pile lists the NPCs in it
 local NPCGo = {}        -- DIRECTIONS TO AN NPC, below (the tooltips use it)
 
--- TRAINERS WITH SOMETHING FOR YOU glow softly in Aether blue (user, Dec 28
--- 13:50: look 2 of mock/npc_interest.py). AetherLedger knows who: new recipes
--- or spells, or a rank you can train. Answers are kept per NPC until its news
--- changes; pins are painted 30 times a second.
+-- YOUR TRAINERS glow softly in Aether blue (user, Dec 28 13:50: look 2 of
+-- mock/npc_interest.py): your class's and your professions', always (Dec 29
+-- 07:55: "the glow on all relevant trainers ... class and profession
+-- trainers, regardless"). Steady; one with something for you breathes, and
+-- its tooltip says what. AetherLedger knows who: new recipes or spells, or a
+-- rank you can train. Answers are kept per NPC until its news changes; pins
+-- are painted 30 times a second.
+function NPCGo.OnMySide(npc)
+    local mine = ({ Alliance = 1, Horde = 2 })[UnitFactionGroup("player") or ""]
+    return not npc.faction or npc.faction == 3 or npc.faction == mine
+end
+function NPCGo.IsMyTrainer(npc)
+    if not (npc and npc.cats and (npc.cats.classtrainer or npc.cats.prof)) then return false end
+    local k = Known()
+    if NPCGo.mineBy ~= k then NPCGo.mineBy, NPCGo.mineOf = k, {} end
+    local got = NPCGo.mineOf[npc]
+    if got == nil then
+        local sub = (npc.sub or ""):lower()
+        got = NPCGo.OnMySide(npc) and not sub:find("suppl", 1, true)
+            and ((npc.cats.classtrainer and npc.forClass == select(2, UnitClass("player"))) or (npc.cats.prof and IsMine(npc.sub))) and true or false
+        NPCGo.mineOf[npc] = got
+    end
+    return got
+end
+-- "new": something to learn there. "on": one of yours. false: neither.
+function NPCGo.Shine(npc)
+    if not (db and db.trainerGlow ~= false) then return false end
+    return NPCGo.News(npc) and "new" or NPCGo.IsMyTrainer(npc) and "on" or false
+end
 function NPCGo.News(npc)
     local T = AetherLedger_Trainers
-    if NPCGo.preview then               -- /pfm glow: all your trainers, for a look at it
-        local c = npc and npc.cats or {}
-        if (c.classtrainer and npc.forClass == SelectedClass()) or (c.prof and IsMine(npc.sub)) then return NPCGo.preview end
-        return
-    end
     if not (npc and npc.cats and (npc.cats.classtrainer or npc.cats.prof) and NPCGo.news and T and T.ForNPC) then return end
     local got = NPCGo.newsOf[npc]
     if got == nil then
-        local mine = ({ Alliance = 1, Horde = 2 })[UnitFactionGroup("player") or ""]
         local ok, lines
-        if not npc.faction or npc.faction == 3 or npc.faction == mine then ok, lines = pcall(T.ForNPC, npc) end
+        if NPCGo.OnMySide(npc) then ok, lines = pcall(T.ForNPC, npc) end
         got = ok and lines or false
         NPCGo.newsOf[npc] = got
     end
@@ -993,10 +1012,13 @@ function NPCGo.CheckNews()
     local ok, news = false, nil
     if db and db.trainerGlow ~= false and T and T.News then ok, news = pcall(T.News) end
     news = ok and news and #news > 0 and news or nil
-    if news ~= NPCGo.news then NPCGo.news, NPCGo.newsOf, pinsDirty = news, {}, true end
+    local on, k = db and db.trainerGlow ~= false or false, Known()
+    if news ~= NPCGo.news or on ~= NPCGo.wasOn or k ~= NPCGo.wasKnown then
+        NPCGo.news, NPCGo.newsOf, NPCGo.wasOn, NPCGo.wasKnown, pinsDirty = news, {}, on, k, true
+    end
 end
 function NPCGo.Glow(pin, on)
-    on = on and not pin.plain or false
+    on = not pin.plain and on or false
     if on == (pin.newsGlow or false) then return end
     pin.newsGlow = on
     local t = pin.halo
@@ -1020,8 +1042,9 @@ function NPCGo.Glow(pin, on)
             pin.haloAnim = group
         end
     end
-    t:SetShown(on)
-    if pin.haloAnim then if on then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
+    t:SetShown(on and true or false)
+    t:SetVertexColor(0.3, 0.65, 1, on == "new" and 1 or 0.8)
+    if pin.haloAnim then if on == "new" then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
 end
 function NPCGo.Raise(pin)
     if not (pin.newsGlow and pin.haloFrame and pin.mainLevel) then return end
@@ -1494,7 +1517,7 @@ local function Paint(pin, cat, npc)
         else pin.border:SetColorTexture(0, 0, 0, 0.9) end
     end
     SetBlinking(pin, alert)
-    NPCGo.Glow(pin, NPCGo.News(npc) ~= nil)
+    NPCGo.Glow(pin, NPCGo.Shine(npc))
 end
 
 -- Markers under (or right next to) your character's arrow move aside (MOVE
@@ -2231,7 +2254,7 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
             local alert, new = false, false
             for _, it in ipairs(list) do
                 if NeedsDiscovery(it.npc) then alert = true end
-                if NPCGo.News(it.npc) then new = true end
+                if new ~= "new" then new = NPCGo.Shine(it.npc) or new end
             end
             SetBlinking(pin, alert)
             NPCGo.Glow(pin, new)
@@ -2968,17 +2991,7 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
     local prefix = "|cff4da6ffAetherPathfinder:|r "
     if not db then return end
 
-    if command == "glow" then
-        -- /pfm glow: your trainers glow for a minute, whatever they have for you
-        local on = { "Just a preview (/pfm glow)" }
-        NPCGo.preview = not NPCGo.preview and on or nil
-        pinsDirty = true
-        if NPCGo.preview then
-            print(prefix .. "your trainers glow for a minute, on both maps. /pfm glow again stops it.")
-            C_Timer.After(60, function() if NPCGo.preview == on then NPCGo.preview = nil; pinsDirty = true end end)
-        else print(prefix .. "preview over.") end
-        return
-    elseif command == "find" then
+    if command == "find" then
         -- /pfm find [words]: the Find an NPC window (AetherPathfinder_Find.lua)
         if AetherPathfinder_Find then AetherPathfinder_Find(msg:match("^%S+%s+(.+)$")) end
         return
@@ -3090,7 +3103,7 @@ SlashCmdList["AETHERPATHFINDER"] = function(msg)
         pinsDirty = true
         print(prefix .. "Forgot every NPC.")
     else
-        print(prefix .. "/pfm glow, /pfm stats, /pfm debug, /pfm flights, /pfm clearzone, /pfm reset. Use the NPCs button on the world map to filter.")
+        print(prefix .. "/pfm stats, /pfm debug, /pfm flights, /pfm clearzone, /pfm reset. Use the NPCs button on the world map to filter.")
     end
 end
 
