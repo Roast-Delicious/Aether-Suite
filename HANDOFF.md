@@ -339,7 +339,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 - HALF READY, NOT BUILT (Dec 29, branch claude/trainers-found): user 09:36
   "i see the glow but it's very faint" (screenshot, Mulgore). (1) WAITING FOR
   HIS PICK: it's the same mid blue as the stacks' rings. A bigger, B bright
-  core (Claude's pick), C bright core and rim: mock/npc_glow_bright.py.
+  core, C bright core and rim: mock/npc_glow_bright.py. 09:50 he asked for
+  darker ("most maps are pretty bright"): D royal blue (Claude's pick), E
+  navy, F deep violet: mock/npc_glow_dark.py.
   (2) READY: Bloodhoof's Cook, Fisherman, and Skinner had no icon at all. 56
   built-in profession trainers don't have "Trainer" (or a rank) in their
   title; now the list's own trainer flag (16) counts, for met ones too, and
