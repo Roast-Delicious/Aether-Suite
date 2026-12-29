@@ -357,6 +357,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   trainers were right to be quiet: he'd bought all nine spells. His list ends
   at 8 (Unavailable not ticked), so a class trainer now glows again two
   levels past the end of the known list, until the next visit. Suite 189/189.
+  Same branch, 07:49 "right clicking the waypoint on the world map to end
+  trip does nothing": the star is under the NPC's icon, so the icon got the
+  click and added a second waypoint there. Now a right-click on an NPC with a
+  waypoint on it takes it off (doubles too) and the trip ends; the tooltip
+  says so. Test: pathfinder_find_test.
   Bump Ledger, Hub, and Pathfinder. Reference text not updated yet.
 - RELEASED Dec 29 ~07:38 (user 07:38 "Go ahead and install everything"):
   Bars 1.18.2, Ledger 1.35.3, code only: /reload. (Bars:)
