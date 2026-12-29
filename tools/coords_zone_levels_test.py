@@ -109,6 +109,8 @@ L.execute("local p = Badges()[1]; local s = {}; C = 0; for i = 1, 60 do WIND(1 /
 again('SlashCmdList.AETHERCOORDS("wind off")'); check(L.eval('AetherCoords_ZM.driver.shown') == False and L.eval('AetherCoordsDB.flagWind') == False, "/mc wind off: they hang still, nothing runs; saved")
 again('SlashCmdList.AETHERCOORDS("wind on")'); check(L.eval('AetherCoords_ZM.driver.shown') == True, "/mc wind on: again")
 L.execute('SHOWNMAP = 100; Tick()'); check(L.eval('AetherCoords_ZM.driver.shown') == False, "a zone's map has no shields: nothing runs")
+L.execute("function Quick() for _,f in ipairs(FRAMES) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 0.001) end end end; SHOWNMAP = 50; Quick()"); check(n() > 10, "back on the continent: the shields are there on the very next frame")
+L.execute('SHOWNMAP = 100; Quick()'); check(n() == 0, "... and gone as fast")
 import time; L.execute('SHOWNMAP = 50; Tick()'); t0 = time.perf_counter(); L.execute('for _ = 1, 3000 do WIND(1 / 15 + 1e-6) end'); ms = (time.perf_counter() - t0) / 3
 print("     a step of the wind, %d banners: %.3f ms, 15 a second" % (n(), ms)); check(ms < 1, "cheap")
 from PIL import Image

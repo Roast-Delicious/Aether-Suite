@@ -249,7 +249,7 @@ local function SetupWorldMap()
     mapLine:SetFrameLevel(anchor:GetFrameLevel() + 20)
     mapLine:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -8, -8)
 
-    local t = 0
+    local t, onMap = 0, nil
     local updater = CreateFrame("Frame", nil, wm)
     updater:SetScript("OnUpdate", function(_, dt)
         -- Popup follows the cursor every frame for smoothness
@@ -264,11 +264,12 @@ local function SetupWorldMap()
         else
             popup:Hide()
         end
-        -- Your position on whichever map is being viewed
+        -- Your position on whichever map is being viewed: 5 times a second, and at
+        -- once on another map (its marks came up to 0.2 s late; clip, Dec 28 19:42)
         t = t + dt
-        if t < 0.2 then return end
-        t = 0
         local mapID = wm.GetMapID and wm:GetMapID()
+        if t < 0.2 and mapID == onMap then return end
+        t, onMap = 0, mapID
         local px, py = PlayerPos(mapID)
         mapLine:SetValue("You: " .. Format(px, py))
         LayoutWorldPins()
@@ -794,7 +795,7 @@ end
 -- (Alliance), and the shield. Sizes in the art's own units, k: a unit's size.
 local ZM = {
     PAD = 6, W = 112 / 0.7, H = 126 / 0.7, TW = 112 / 128, TH = 126 / 128,          -- axes and shield: a 128 texture
-    CX = 36, CY = 74, CW = 54 / 0.7, CH = 70 / 0.7, FW = 54 / 512, FH = 70 / 512,    -- the banner's frames: 9 to a row
+    CX = 34, CY = 74, CW = 56 / 0.7, CH = 70 / 0.7, FW = 56 / 512, FH = 70 / 512,    -- the banner's frames: 9 to a row
     COLS = 9, FRAMES = 60, FPS = 15,
     TINT = { green = { 0.23, 0.80, 0.34 }, gold = { 1, 0.79, 0.11 }, red = { 0.91, 0.19, 0.19 }, gray = { 0.68, 0.69, 0.72 },
              city = { a = { 0.25, 0.39, 0.80 }, h = { 0.56, 0.47, 0.40 } } },
@@ -1140,10 +1141,10 @@ LayoutWorldPins = function()
     if not canvas then return end
     local mapID = wm:GetMapID()
     local scale = CanvasScale(sc)
-    if not waypointsDirty and mapID == lastMap and scale == lastScale then return end
-    waypointsDirty, lastMap, lastScale = false, mapID, scale
-
     local w, h = canvas:GetWidth(), canvas:GetHeight()
+    if not waypointsDirty and mapID == lastMap and scale == lastScale and w == canvas.aetherW then return end
+    waypointsDirty, lastMap, lastScale, canvas.aetherW = false, mapID, scale, w
+
     local pinScale = 1 / scale              -- same size on screen however far you zoom
     local level = TopLevel(canvas)
     local used = 0

@@ -10,9 +10,9 @@ NF, FPS = 60, 15
 def over(b, t): k = t[..., 3:]; return b * (1 - k) + t
 def pre(p):
     r = np.clip(p.rgb, 0, None); r = np.where(r > .8, .8 + .2 * np.tanh((r - .8) / .2), r) ** .92; o = np.dstack([np.clip(r, 0, 1), np.clip(p.a, 0, 1)]); o[..., :3] *= o[..., 3:]; return o.astype(np.float32)
-def sway(im, t):                                            # the cloth swings from its top, the tip last; gusts come and go
+def sway(im, t):                                            # the cloth swings from its top, the tip last; gusts come and go (user Dec 28 19:58: "more wind", half again as wide)
     q = np.clip((YY - 84) / 78, 0, 1); g = .72 + .28 * math.sin(2 * math.pi * t); a = 4 * math.pi * t
-    dx = g * 6.0 * q ** 1.5 * np.sin(a - q * 1.9) + 2.6 * q ** 1.3 * math.sin(2 * math.pi * t + .8); dy = -1.5 * q * np.abs(np.sin(a - q * 1.9)) * g
+    dx = g * 9.0 * q ** 1.5 * np.sin(a - q * 1.9) + 3.6 * q ** 1.3 * math.sin(2 * math.pi * t + .8); dy = -2.4 * q * np.abs(np.sin(a - q * 1.9)) * g
     return cv2.remap(im, ((XX - dx) * S).astype(np.float32), ((YY - dy) * S).astype(np.float32), cv2.INTER_LINEAR)
 still = {}
 for hd in (0, 1):

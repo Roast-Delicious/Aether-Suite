@@ -2,7 +2,7 @@
 # the flat ones, their banners in the wind (mock/zone_wind.py). Everything is a height map lit from the top left. Ours, no
 # game emblems. Drawn back to front by AetherCoords, for the Alliance (a) and the Horde (h):
 #   zm_axes_<a|h>.tga   128, the axes, and a soft dark edge round the whole marker
-#   zm_cloth_<a|h>.tga  512, the banner: 60 frames of 54 x 70, 9 to a row, 15 a second; gray, tinted with the level color
+#   zm_cloth_<a|h>.tga  512, the banner: 60 frames of 56 x 70, 9 to a row, 15 a second; gray, tinted with the level color
 #   zm_trim_a.tga       512, the same frames: its gold edge and tassels
 #   zm_face_<a|h>.tga   128, the shield, with the shadow it throws
 #   zm_shield_<a|h>_<gray|green|gold|red|city>.tga  128, all of it at rest, for the Legend
@@ -15,7 +15,7 @@ from zone_wind import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'AetherHub', 'Media')
 K, PAD = .7, 6                                              # px a unit; units of room round the 148 x 168 art
 AW, AH = 112, 126                                           # (148 + 12) * .7, (168 + 12) * .7
-CX, CY, CW, CH, COLS = 36, 74, 54, 70, 9                    # a frame's corner in the art (units) and its size (px)
+CX, CY, CW, CH, COLS = 34, 74, 56, 70, 9                    # a frame's corner in the art (units) and its size (px)
 TINT = dict(green=(38, 168, 62), gold=(236, 166, 14), red=(196, 30, 30), gray=(140, 142, 150))
 CITY = ((44, 74, 170), (112, 92, 76))
 def crop(im, x, y, w, h):                                   # premultiplied, from the art's (x, y), w x h px

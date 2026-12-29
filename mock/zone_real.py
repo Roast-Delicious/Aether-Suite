@@ -92,7 +92,6 @@ def flag(p, tint, horde, fly, wind=None, layer=None):      # layer: 'cloth' or '
             c.curve_to(48, 128, 52, 110, x0, y0)
         else: c.move_to(x0, y0); c.line_to(x1, y0); c.curve_to(97, 112, 101, 128, 99, 146); c.curve_to(90, 150, 82, 157, 74, 160); c.curve_to(66, 157, 58, 150, 49, 146); c.curve_to(47, 128, 51, 112, x0, y0)
         c.close_path(); c.fill()
-        if horde: c.set_operator(C.OPERATOR_CLEAR); c.save(); c.translate(90, 124 if fly else 134); c.scale(1, 2.1); c.arc(0, 0, 1.7, 0, 7); c.fill(); c.restore()
     if not horde:                                           # tassels
         r = np.random.default_rng(3)
         def tas(c):
@@ -112,8 +111,9 @@ def flag(p, tint, horde, fly, wind=None, layer=None):      # layer: 'cloth' or '
     dirt = np.clip((noise(20, 23) - .5) * 3, 0, 1) * np.clip(q, 0, 1) * (.65 if horde else .35); alb = alb * (1 - dirt[..., None] * .7)
     if horde:                                               # three claw marks
         def claw(c):
-            for i in range(3): ox, oy = (28, -10) if fly else (0, 0); c.set_line_width(2.1); c.move_to(70 + i * 7 + ox, 112 + oy); c.curve_to(68 + i * 7 + ox, 120 + oy, 65 + i * 7 + ox, 127 + oy, 62 + i * 7 + ox, 134 + oy); c.stroke()
-        cl = draw(claw); alb = alb * (1 - cl[..., None] * .72)
+            ox, oy = (28, -10) if fly else (0, 0)       # bold, wide apart, a point at each end (user Dec 28 19:58; thin ones read as an "a" on the map)
+            for x, y0, y1 in ((67, 111, 139), (79, 109, 144), (91, 111, 139)): x += ox; y0 += oy; y1 += oy; ym = (y0 + y1) / 2; c.move_to(x + 2, y0); c.curve_to(x + 3.2, ym - 4, x + .8, ym + 6, x - 8, y1); c.curve_to(x - 5.2, ym + 4, x - 3.4, ym - 4, x + 2, y0); c.close_path(); c.fill()
+        cl = draw(claw); alb = alb * (1 - cl[..., None] * .86)
     p.put(shade(h * .8 + weave * .06, alb, .04, 10, .10), m, .7)
 # ---------- the shield
 def shield(p, horde, paint):
