@@ -365,8 +365,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   it isn't used. Suite 187/187. (2) Lumak (fishing) did
   glow in the clip, faintly. Offered A, B, C of mock/npc_blink.py; 07:38 "we're
   going with the glow I picked previously": look 2 (Dec 28) stays as it is.
-  Don't make it stronger unless he asks. Unverified in game: all of it, above
-  all dragging the totem bar.
+  Don't make it stronger unless he asks. Installed, md5-verified. Unverified in
+  game: all of it, above all dragging the totem bar.
 - RELEASED Dec 29 ~05:15 (user 05:12 "Install"): Skins 1.31.2, code only:
   /reload. User 04:48 "I think the bubble starting point is a bit too bright", with a
   real dive in a dark pond; 05:08 "Let's go with C" (mock/breath_dim.py).
