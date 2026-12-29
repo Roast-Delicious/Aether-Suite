@@ -1054,7 +1054,7 @@ end
 -- See-through (user, Dec 29 11:42: "the glow is a bit much. can it be
 -- transparent?"). Two trainers side by side showed two glows on top of each
 -- other, twice as solid: glows that meet share the strength of one.
-NPCGo.HAZE = 0.45                       -- 1: solid
+NPCGo.HAZE = 0.45                       -- 1: solid (H, his pick, 12:14)
 NPCGo.lit, NPCGo.litX, NPCGo.litY = {}, {}, {}
 function NPCGo.Lit(n, pin, x, y)        -- n: how many so far; returns how many now
     if not (pin.newsGlow and pin.halo) then return n end
