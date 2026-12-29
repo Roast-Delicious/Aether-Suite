@@ -336,6 +336,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 09:57, Frames 1.31.0, Marks 1.7.2, Hub 1.73.4, Pathfinder 1.25.4, Ledger 1.36.1, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Dec 29, branch claude/call-of-earth-spot, waiting for the
+  go): user 09:53 "not sure why Mousse got offered this path" (screenshot: at
+  Kodo Rock, Mulgore, beside the manifestation, "To Minor Manifestation of
+  Earth (Dun Morogh)", 40-56 min). (1) QuestieDB's Forever fixes give that
+  NPC (5891) one spot, the dwarves'; its base list has Mulgore 52.0, 80.4 and
+  Durotar 44.0, 76.2. Fixed for 1517, 1518, 1520, 1521 by
+  tools/fix_quest_spots.py (last step of rebuild_ledger_data.sh). Checked all
+  one-giver quests against the base list: the other 48 differences are quests
+  several NPCs give. (2) The check ran 3 s after the hand-in, before he took
+  the next part: it waits while a quest or talk window is open, the popup's
+  row goes once you take the quest, and Go on one you have follows the quest.
+  Test: ledger_next_part_test. Suite 191/191. Bump Ledger (1.36.2); /reload.
 - RELEASED Dec 29 ~09:57 (user 09:53 "go with royal blue"): Pathfinder 1.25.4,
   Hub 1.73.4, Ledger 1.36.1, code only: /reload. (1) User 09:36 "i see the
   glow but it's very faint": it was the same light blue as the stacks' rings.
