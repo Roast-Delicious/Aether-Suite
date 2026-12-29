@@ -16,3 +16,4 @@ QDB_DIR="$W" python3 -I "$REPO"/tools/gen_ledger_data.py
 python3 -I "$REPO"/tools/apply_exclusive.py "$QDB"
 python3 -I "$REPO"/tools/extract_planner.py "$W"
 DON="$DON" python3 -I "$REPO"/tools/extract_dungeon_quests.py "$W"
+python3 -I "$REPO"/tools/fix_quest_spots.py
