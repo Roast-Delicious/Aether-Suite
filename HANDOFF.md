@@ -334,16 +334,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 28 20:45, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.1, Pack 1.12.8)
+## Where things stand (Dec 29 03:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.1, Pack 1.12.9)
 
-- READY, NOT BUILT (Dec 29, branch claude/reagent-tip, waiting for the go):
-  user 03:05 "not sure how to close the reagent notifications" (Mousse, a
+- RELEASED Dec 29 ~03:15 (user 03:10 "yes"): Pack 1.12.9, code only: /reload.
+  User 03:05 "not sure how to close the reagent notifications" (Mousse, a
   new character). The game's "You've obtained a reagent bag! Open your bag."
   box has no X and waits for Blizzard's bag window, which Pack keeps hidden.
   AetherPack_QuietBagTip marks it as seen for the character and stops it
   listening, only while Pack stands in for the bags. Test:
-  pack_reagent_tip_test (also run on the game's real 1.60.1 files); suite
-  187/187. No version bump or docs yet. Code only: /reload.
+  pack_reagent_tip_test (also run on the game's real 1.60.1 files).
+  Unverified in game.
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
   bubble, C of mock/breath_bar.py (user 02:57: "Can we do anything for the

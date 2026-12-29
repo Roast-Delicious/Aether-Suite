@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 28, 2026 (20:45)
+Last updated: December 29, 2026 (03:15)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1245,6 +1245,9 @@ AetherPack - your bags, sorted into sections                    /pack
     open AetherPack instead of Blizzard's bags (including Blizzard's
     combined backpack window). Press the key again to close it, along
     with any single-bag windows.
+  - The game's "You've obtained a reagent bag!" box stays away while
+    AetherPack stands in for your bags: it can only be closed from
+    Blizzard's own bag window.
   - Click one bag on the bag bar (one of the four bag slots or the reagent
     bag) to open a small window with just that bag, in slot order. It
     looks like the pack: the bag's name in blue capitals, its used/total

@@ -2618,6 +2618,28 @@ local function LetOut(id)
     end
 end
 
+-- Blizzard's "You've obtained a reagent bag! Open your bag." box (user Dec 29
+-- 03:05: "not sure how to close the reagent notifications"). It has no X and
+-- waits for Blizzard's own bag window, which stays hidden while AetherPack
+-- stands in, so it never left. Marked as seen for this character (the same
+-- flag its X would set on the next step), and it stops listening now; only a
+-- box that's already up is touched. (BagTutorialUtil.lua, 1.60.1)
+function AetherPack_QuietBagTip()
+    local flag = LE_FRAME_TUTORIAL_EQUIP_REAGENT_BAG
+    if not (db and db.replace and flag and SetCVarBitfield) then return end
+    SetCVarBitfield("closedInfoFrames", flag, true)
+    local system = "TutorialReagentBag"
+    for _, tip in ipairs(BagTutorialQueue and BagTutorialQueue.queue or {}) do
+        if tip.GetSystem and tip:GetSystem() == system and EventRegistry then
+            EventRegistry:UnregisterCallback("BAG_UPDATE_DELAYED", tip)
+            EventRegistry:UnregisterCallback("ContainerFrame.OpenBag", tip)
+        end
+    end
+    if HelpTip and HelpTip.IsShowingAnyInSystem and HelpTip:IsShowingAnyInSystem(system) then
+        HelpTip:HideAllSystem(system)
+    end
+end
+
 local function HookBags()
     ParkBags()
     -- What the windows' own OnShow told us before they were kept hidden: a bag
@@ -2749,6 +2771,12 @@ events:SetScript("OnEvent", function(_, event, arg1)
         BuildWindow()
         UpdateMoney()          -- also notes the gold you logged in with
         HookBags()
+        -- after Blizzard's own check, which waits for the saved settings too
+        if EventUtil and EventUtil.ContinueOnVariablesLoaded then
+            EventUtil.ContinueOnVariablesLoaded(AetherPack_QuietBagTip)
+        else
+            AetherPack_QuietBagTip()
+        end
         C_Timer.After(2, function() UpdateBackpackCount() end)
         C_Timer.After(1, PreLayout)        -- ready before any fight (see packDirty)
     elseif not win then
@@ -2835,6 +2863,7 @@ SlashCmdList["AETHERPACK"] = function(msg)
         LayoutSoon()
     elseif cmd == "replace" then
         db.replace = (arg == "on") or (arg ~= "off" and not db.replace)
+        AetherPack_QuietBagTip()
         ParkBags()
         print(PREFIX .. "opens instead of Blizzard's bags: " .. (db.replace and "|cff33dd66on|r" or "|cffff5555off|r"))
     elseif cmd == "columns" and tonumber(arg) then
