@@ -1141,7 +1141,12 @@ local function BuildNotice()
         row.go:SetSize(46, 20)
         row.go:SetPoint("RIGHT", row, "RIGHT", 0, 0)
         row.go:SetText("Go")
-        row.go:SetScript("OnClick", function()
+        if row.go.RegisterForClicks then row.go:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+        row.go:SetScript("OnClick", function(_, button)
+            if button == "RightButton" then              -- a class quest: no more reminders
+                if row.stop then notice:Hide(); row.stop() end
+                return
+            end
             notice:Hide()
             if row.action then row.action() end
         end)
@@ -1690,6 +1695,7 @@ local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
         local z = rows and rows[i]
         row.action = z and z.action
         row.tip = z and z.tip
+        row.stop = z and z.stop
         row.headText = z and z.head
         row.head:SetText(row.headText or "")
         row.head:SetShown(row.headText ~= nil)
@@ -1723,6 +1729,62 @@ end
 -- your quest route (once per next hub and level), a profession ready for its next
 -- rank, or class/profession quests you haven't been told about.
 -- force: say it even if it was already said.
+-- Class quests you haven't picked up come back now and then (user, Dec 29
+-- 07:43: "let's have it repeat occasionally if the quest is not completed";
+-- Mousse's Call of Earth popped up once at level 4, among the Camping 101
+-- quests, and was never said again). At each new level, or after EVERY
+-- seconds, until it's in your log, you're done with it, or you right-click Go.
+-- db.again[character][quest] = { t = when, l = your level then, stop = true }
+local REMIND = { EVERY = 2 * 60 * 60, ABOVE = 3 }
+function REMIND.Now() return (GetServerTime and GetServerTime()) or (time and time()) or 0 end
+function REMIND.Key(d) return d[NAME] .. ":" .. tostring(d[LEVEL]) end
+function REMIND.Book()
+    local db, key = Settings(), CharKey()
+    db.again = db.again or {}
+    db.again[key] = db.again[key] or {}
+    return db.again[key]
+end
+-- How far its giver is, for picking between a quest's versions.
+function REMIND.Far(d)
+    local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if here == d[MAP] then return 0 end
+    local pos = here and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(here, "player")
+    if not (pos and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return 1e9 end
+    local x, y = pos:GetXY()
+    local ok, land, a = pcall(C_Map.GetWorldPosFromMapPos, here, CreateVector2D(x, y))
+    local ok2, land2, b = pcall(C_Map.GetWorldPosFromMapPos, d[MAP], CreateVector2D(d[X] / 100, d[Y] / 100))
+    if not (ok and ok2 and a and b) then return 1e9 end
+    return land == land2 and math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) or 1e8
+end
+-- One of each: the same quest from another town's giver is one quest.
+function REMIND.OneEach(ids)
+    local out, at = {}, {}
+    for _, id in ipairs(ids) do
+        local k = REMIND.Key(DATA[id])
+        if not at[k] then out[#out + 1] = id; at[k] = #out
+        elseif REMIND.Far(DATA[id]) < REMIND.Far(DATA[out[at[k]]]) then out[at[k]] = id end
+    end
+    return out
+end
+-- Told about it before, or about its version in another town?
+function REMIND.Told(id, told)
+    if told["q:" .. id] then return true end
+    for _, other in ipairs(DATA[id][KIND] == "c" and DATA[id][NOT_WITH] or {}) do if told["q:" .. other] then return true end end
+    return false
+end
+function REMIND.Due(id, level)
+    local d = DATA[id]
+    if d[KIND] ~= "c" or d[LEVEL] > level + REMIND.ABOVE then return false end
+    local was = REMIND.Book()[REMIND.Key(d)]
+    return not was or (not was.stop and (level > was.l or REMIND.Now() - was.t >= REMIND.EVERY))
+end
+function REMIND.Said(id, level)
+    if DATA[id][KIND] ~= "c" then return end
+    local book, k = REMIND.Book(), REMIND.Key(DATA[id])
+    book[k] = { t = REMIND.Now(), l = level, stop = book[k] and book[k].stop }
+end
+function REMIND.Stop(id) REMIND.Said(id, 0); REMIND.Book()[REMIND.Key(DATA[id])].stop = true end
+
 local checkErrorSaid = false
 local suggestHeld        -- a suggestion waiting for your directions to end
 local function Suggest(force, level, picked)
@@ -1809,26 +1871,33 @@ local function Suggest(force, level, picked)
     end
     -- Class and profession quests: new ones once by themselves; all of them
     -- when you ask (Show Route Now, /ledger check), each with a Go button.
-    local new, list = {}
+    local new, list, again = {}, nil, true
     -- Class quests always pop up, dungeon or not (user, Dec 8 18:45: "I
     -- still want a pop up for all class quests"); a dungeon one is marked.
+    local before = {}
+    for k in pairs(told) do before[k] = true end
     for _, id in ipairs(report.special or {}) do
         local tag = "q:" .. id .. (rankSoon[id] and ":soon" or "")      -- (told again once it opens)
-        if not told[tag] then new[#new + 1] = id end
+        if not told[tag] and (rankSoon[id] or not REMIND.Told(id, before)) then new[#new + 1] = id; again = false
+        elseif REMIND.Due(id, report.level) then new[#new + 1] = id end
         told[tag] = true
     end
-    if force then list = report.special or {} else list = new end
+    list = REMIND.OneEach(force and report.special or new)
+    for _, id in ipairs(list) do REMIND.Said(id, report.level) end
     local specialRows, rowsHeader = {}, nil
     for i = 1, math.min(3, #list) do
         local q = SpecialInfo(list[i])
         if q then
             specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)%s", q.level, q.name, q.what, q.place, q.soon and ("; " .. q.soon)
                 or (q.level > report.level + 5) and string.format("; open now, but %d levels above you", q.level - report.level) or ""),
+                tip = q.kind == "c" and "Click for directions. This comes back now and then until you pick the quest up; right-click to stop that." or nil,
+                stop = q.kind == "c" and function() REMIND.Stop(q.id) end or nil,
                 action = function() GoToQuest(q.id) end }
         end
     end
     if #list > 0 then
-        local head = force and "Class and profession quests:" or (#list == 1 and "New class or profession quest:"
+        local head = force and "Class and profession quests:" or again and (#list == 1 and "A class quest you haven't picked up yet:"
+            or "Class quests you haven't picked up yet:") or (#list == 1 and "New class or profession quest:"
             or "New class and profession quests:")
         if #list > 3 then head = head:gsub(":$", "") .. " (" .. (#list - 3) .. " more on AetherHub's Quests & Mobs page):" end
         rowsHeader = head
