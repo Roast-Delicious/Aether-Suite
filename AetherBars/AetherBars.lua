@@ -870,6 +870,7 @@ local function IsActionButton(frame)
     local ok, yes = pcall(function()
         if frame:IsForbidden() then return false end
         if not frame:IsObjectType("CheckButton") then return false end
+        if (frame:GetName() or ""):find("^MultiCast") then return false end      -- totem buttons: their bar is one piece (TOTEM BAR)
         if not (frame.action or (frame.GetAttribute and frame:GetAttribute("action"))) then return false end
         if frame.icon then return true end
         local n = frame:GetName()
@@ -1683,8 +1684,62 @@ local function Cluster(items)
     return blocks
 end
 
+-- TOTEM BAR (user, Dec 29 07:32: "Mousse's totem bar cannot be moved"). Its
+-- buttons used to count as a stray bar: resized, given their own panel, and
+-- Align anchored them (MultiCastActionPage1) away from their bar. Now the bar
+-- is left whole. Where Blizzard stacks it, it covers Action Bar 2, so until you
+-- drag it in Edit Mode it goes where the pet bar goes. Dragged: it's yours.
+local TOTEM = {}
+function TOTEM.Spot(uiScale)                     -- the bottom left of its first button, UIParent units
+    local held = db.heldBars and db.heldBars.PetActionButton
+    held = type(held) == "table" and held[4] and held or HeldFromAlign("PetActionButton", uiScale)
+    if not held then return end
+    local pet = _G.PetActionBar
+    return held[1], (pet and pet.IsVisible and pet:IsVisible()) and held[3] + 8 or held[4]
+end
+function TOTEM.Place()
+    local bar = _G.MultiCastActionBarFrame
+    if not (db and db.trim and bar and bar:IsShown()) or bar.isDragging or InCombatLockdown() then return end
+    if not (bar.IsInDefaultPosition and bar:IsInDefaultPosition()) then return end
+    local uiScale = UIParent:GetEffectiveScale()
+    local x, y = TOTEM.Spot(uiScale)
+    if not x then return end
+    local k = uiScale / bar:GetEffectiveScale()
+    x, y = x * k - 3, y * k - 3                  -- its buttons start 3 in
+    local l, b = bar:GetLeft(), bar:GetBottom()
+    if l and (IsSecret(l) or (math.abs(l - x) < 0.5 and math.abs(b - y) < 0.5)) then return end
+    TOTEM.busy = true
+    bar:ClearAllPoints()
+    bar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x, y)
+    TOTEM.busy = false
+end
+function TOTEM.Buttons()
+    local bar, list = _G.MultiCastActionBarFrame, {}
+    if not (bar and bar:IsShown()) then return list end
+    if not TOTEM.hooked then
+        TOTEM.hooked = true
+        hooksecurefunc(bar, "SetPoint", function()
+            if not TOTEM.busy and not TOTEM.editing then TOTEM.Place() end
+        end)
+    end
+    for i = 1, 4 do list[#list + 1] = _G["MultiCastSlotButton" .. i] end
+    list[#list + 1] = _G.MultiCastSummonSpellButton
+    list[#list + 1] = _G.MultiCastRecallSpellButton
+    return list
+end
+-- An Align that carried the buttons off (up to 1.18.1): take all of it back.
+function TOTEM.Mend()
+    if type(db.align) ~= "table" or not db.align.MultiCastActionPage1 then return end
+    for name, spot in pairs(type(db.alignUndo) == "table" and db.alignUndo or {}) do
+        if db.align[name] then db.align[name] = spot end
+    end
+    for i = 1, 3 do db.align["MultiCastActionPage" .. i] = nil end
+    db.alignUndo = nil
+end
+
 local function LayoutTrims()
     wipe(groupPanel)
+    TOTEM.Place()
     local uiScale = UIParent:GetEffectiveScale()
     local px, m = PixelInfo()
     local items = {}
@@ -1714,6 +1769,8 @@ local function LayoutTrims()
             local rect = BoundsOf(list, uiScale)
             if rect then items[#items + 1] = { rect = rect, util = true } end
         end
+        local totems = BoundsOf(TOTEM.Buttons(), uiScale)
+        if totems then items[#items + 1] = { rect = totems } end
     end
     local blocks = Cluster(items)
     local pad = PAD
@@ -2574,6 +2631,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
             if type(db.alignUndo) == "table" then db.alignUndo.MultiBarRight = nil; db.alignUndo.MultiBarLeft = nil end
             db.sideFix1134 = true
         end
+        TOTEM.Mend()
         AetherBarsDB, AetherBarsCharDB = db, db
         if type(db.xp) ~= "table" then db.xp = {} end
     elseif event == "PLAYER_ENTERING_WORLD" then
@@ -2602,16 +2660,21 @@ f:SetScript("OnEvent", function(_, event, arg1)
             end
             local em = _G.EditModeManagerFrame
             if em.OnSystemPositionChange then
-                hooksecurefunc(em, "OnSystemPositionChange", function() if alignSuspended then dragged = true end end)
+                -- (the totem bar isn't part of Align: moving it keeps the rest)
+                hooksecurefunc(em, "OnSystemPositionChange", function(_, moved)
+                    if alignSuspended and not (moved and moved == _G.MultiCastActionBarFrame) then dragged = true end
+                end)
             end
             em:HookScript("OnShow", function()
                 alignSuspended = true
+                TOTEM.editing = true
                 dragged = false
                 for name in pairs(db.align or {}) do Watch(_G[name]) end
                 for _, n in ipairs({ "BagsBar", "MicroMenu", "MicroMenuContainer", "MicroButtonAndBagsBar" }) do Watch(_G[n]) end
             end)
             em:HookScript("OnHide", function()
                 alignSuspended = false
+                TOTEM.editing = false
                 -- just looking changes nothing; without Align, a different layout might
                 if dragged or not next(db.align or {}) then ForgetHeldBars() end
                 if dragged then ReleaseAlign() else ApplyAlign() end
