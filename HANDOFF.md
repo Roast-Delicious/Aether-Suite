@@ -347,7 +347,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   several NPCs give. (2) The check ran 3 s after the hand-in, before he took
   the next part: it waits while a quest or talk window is open, the popup's
   row goes once you take the quest, and Go on one you have follows the quest.
-  Test: ledger_next_part_test. Suite 191/191. Unverified in game.
+  Test: ledger_next_part_test. Suite 191/191. Installed, md5-verified. Unverified in game.
 - RELEASED Dec 29 ~09:57 (user 09:53 "go with royal blue"): Pathfinder 1.25.4,
   Hub 1.73.4, Ledger 1.36.1, code only: /reload. (1) User 09:36 "i see the
   glow but it's very faint": it was the same light blue as the stacks' rings.
