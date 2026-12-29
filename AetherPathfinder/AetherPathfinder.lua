@@ -1001,23 +1001,32 @@ function NPCGo.Glow(pin, on)
     pin.newsGlow = on
     local t = pin.halo
     if not t then
-        t = pin:CreateTexture(nil, "BACKGROUND", nil, -8)
+        -- under every icon, its own on top of its neighbors' (user, Dec 29
+        -- 07:47: "still no glow": it was there, small, and half covered)
+        pin.haloFrame = CreateFrame("Frame", nil, pin)
+        pin.haloFrame:SetAllPoints(pin)
+        t = pin.haloFrame:CreateTexture(nil, "BACKGROUND", nil, -8)
         t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\wp_glow")
         t:SetVertexColor(0.3, 0.65, 1, 1)
-        t:SetSize(PIN_SIZE * 2.3, PIN_SIZE * 2.3)
+        t:SetSize(PIN_SIZE * 2.9, PIN_SIZE * 2.9)
         t:SetPoint("CENTER", pin, "CENTER")
         pin.halo = t
         if t.CreateAnimationGroup then
             local group = t:CreateAnimationGroup()
             group:SetLooping("BOUNCE")
             local fade = group:CreateAnimation("Alpha")
-            fade:SetFromAlpha(1); fade:SetToAlpha(0.4); fade:SetDuration(1.6)
+            fade:SetFromAlpha(1); fade:SetToAlpha(0.5); fade:SetDuration(1.6)
             if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
             pin.haloAnim = group
         end
     end
     t:SetShown(on)
     if pin.haloAnim then if on then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
+end
+function NPCGo.Raise(pin)
+    if not (pin.newsGlow and pin.haloFrame and pin.mainLevel) then return end
+    pin:SetFrameLevel(pin.mainLevel + 1)
+    pin.haloFrame:SetFrameLevel(math.max(0, pin.restLevel - 1))
 end
 
 local function ShowPinTooltip(pin)
@@ -2199,6 +2208,7 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
         local same = g.kin ~= nil and #list > 1
         if same then for _, it in ipairs(list) do if it.mark then same = false end end end
         pin.sameKind = same or nil
+        NPCGo.Raise(pin)
         SetPile(pin, same and 1 or #list)
         local x, y = g.x, g.y
         if glide then

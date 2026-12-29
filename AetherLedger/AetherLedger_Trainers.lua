@@ -19,7 +19,7 @@
 --   npcs[name]      map, x, y, side ("A"/"H")
 --   chars[who][key] bl, bk: your level and skill when Ledger first saw you with
 --                   it (what was open by then isn't news); known, hid, blocked;
---                   visit: you've had a class trainer's window open
+--                   visit: your level when a class trainer's window was last open
 
 AetherLedger_Trainers = {}
 local T = AetherLedger_Trainers
@@ -234,7 +234,7 @@ local function Scan()
     if not npc or Secret(npc) then return end
     local kind = C_Trainer and C_Trainer.GetTrainerType and C_Trainer.GetTrainerType()
     local key = KeyOf(kind, n, npc)
-    if key and kind == TYPE_CLASS and not Mine(key).visit then Mine(key).visit = true; T.Changed() end
+    if key and kind == TYPE_CLASS and Mine(key).visit ~= Level() then Mine(key).visit = Level(); T.Changed() end
     if n == 0 then
         if offered then Bought(npc); T.Changed() end
         return
@@ -606,7 +606,8 @@ local function Open()
             elseif class and not m.visit and level >= FIRST_VISIT then out[#out + 1] = { key = key, name = name, class = true, list = {}, first = true } end
             return
         end
-        local list = {}
+        local list, top = {}, 0
+        for _, e in pairs(cat[key] or {}) do top = math.max(top, e.l) end
         local function Try(id, e)
             if e.l <= level and e.k <= skill and not (m.known[id] or m.hid[id] or m.blocked[id]
                 or mine and (mine[id] or key == "mining" and mine["Smelt " .. (id:match("^(.+) Bar$") or "")])) then list[#list + 1] = { id = id, e = e } end
@@ -614,6 +615,11 @@ local function Open()
         for id, e in pairs(cat[key] or {}) do Try(id, e) end
         for id, k in pairs(STARTER[key] or {}) do
             if not (cat[key] and cat[key][id]) then Try(id, { l = 0, k = k, by = {}, starter = true }) end
+        end
+        -- the list stops where you did (Unavailable wasn't ticked: Mousse's, Dec
+        -- 29, ended at 8): two levels on, there's likely more
+        if class and #list == 0 and level >= math.max(top, m.visit == true and 0 or m.visit or 0) + 2 and level < 60 then
+            out[#out + 1] = { key = key, name = name, class = true, list = {}, first = "again" }
         end
         if #list > 0 then
             table.sort(list, function(a, b) return a.id < b.id end)
@@ -631,7 +637,7 @@ function T.News()
     local list, sig = {}, {}
     for _, item in ipairs(Open()) do
         list[#list + 1] = { item = item }
-        sig[#sig + 1] = item.key .. (item.first and " first" or "")
+        sig[#sig + 1] = item.key .. (item.first and " first" .. tostring(item.first) or "")
         for _, q in ipairs(item.list) do sig[#sig + 1] = q.id end
     end
     if P and P.NextRank and (not P.Interest or P.Interest("rankUps")) then
@@ -680,7 +686,7 @@ function T.ForNPC(npc)
                     if q.e.by[npc.name] or q.e.starter or (not seen and (not titles or HasAny(sub, titles))) then count = count + 1 end
                 end
             end
-            if fits and item.first then text = "You haven't been to your trainer yet: see what's new"
+            if fits and item.first then text = item.first == "again" and "Probably new spells: you've leveled since your last visit" or "You haven't been to your trainer yet: see what's new"
             elseif count > 0 then text = ("%d %s%s to learn"):format(count, item.class and "spell" or (item.name .. " recipe"), count == 1 and "" or "s") end
         end
         if text then out = out or {}; out[#out + 1] = text end
