@@ -229,7 +229,10 @@ end
 -- and, for class trainers, the class they train ("HUNTER").
 -- Class trainers are stored as "classtrainer" / "classpet" with their class;
 -- which filter they show under depends on the class chosen in the dropdown.
-local function Classify(subtitle)
+-- flags: the built-in list's NPC flags (16 = trainer). Bloodhoof's Cook,
+-- Fisherman, and Skinner are trainers without the word (found Dec 29: 56 of
+-- the 270 or so built-in profession trainers never showed as trainers).
+local function Classify(subtitle, flags)
     if not subtitle or subtitle == "" then return nil end
     local s = subtitle:lower()
 
@@ -242,6 +245,7 @@ local function Classify(subtitle)
 
     local isTrainer = s:find("trainer", 1, true)
         or s:find("^apprentice") or s:find("^journeyman") or s:find("^expert") or s:find("^artisan")
+        or (flags or 0) % 32 >= 16
     if isTrainer and ContainsAny(s, PROFESSIONS) then return "prof" end
 
     for _, cat in ipairs(CATEGORIES) do
@@ -983,7 +987,7 @@ function NPCGo.IsMyTrainer(npc)
     local got = NPCGo.mineOf[npc]
     if got == nil then
         local sub = (npc.sub or ""):lower()
-        got = NPCGo.OnMySide(npc) and not sub:find("suppl", 1, true)
+        got = NPCGo.OnMySide(npc) and (not sub:find("suppl", 1, true) or sub:find("trainer", 1, true))
             and ((npc.cats.classtrainer and npc.forClass == select(2, UnitClass("player"))) or (npc.cats.prof and IsMine(npc.sub))) and true or false
         NPCGo.mineOf[npc] = got
     end
@@ -1864,7 +1868,7 @@ local function SeedObject(entry, findToo)
     if obj ~= nil then return obj or nil end
     local id, name, sub, flags, faction, x, y = unpack(entry)
     local cats = {}
-    local main, forClass = Classify(sub)
+    local main, forClass = Classify(sub, flags)
     if main then cats[main] = true end
     for _, pair in ipairs(FLAG_CATEGORY) do
         if HasFlag(flags or 0, pair[1]) then cats[pair[2]] = true end
@@ -1888,13 +1892,14 @@ end
 -- kept their own faction (learned NPCs are account-wide, so Jay's Horde
 -- NPCs showed on Soup's map; user, Nov 28: Krak in Brackenwall). Others by
 -- AetherPathfinder_Sides, at the end of AetherPathfinder_Data.lua.
-local seedFaction
+local seedFaction, seedTrainer
 local function SeedFaction(id)
     if not seedFaction then
-        seedFaction = {}
+        seedFaction, seedTrainer = {}, {}
         for _, list in pairs(AetherPathfinder_Seed or {}) do
             for _, entry in ipairs(list) do
                 if entry[1] and entry[5] then seedFaction[entry[1]] = entry[5] end
+                if entry[1] and HasFlag(entry[4] or 0, 16) then seedTrainer[entry[1]] = true end
             end
         end
     end
@@ -1912,7 +1917,10 @@ local function ForEachNPC(mapID, fn, opts)
         local mine = MyFactionCode()
         for id, npc in pairs(learned) do
             npc.id = npc.id or id
-            npc.faction = npc.faction or SeedFaction(npc.id)
+            local side = SeedFaction(npc.id)
+            npc.faction = npc.faction or side
+            -- met, but its title doesn't say it trains (a Cook)
+            if npc.cats and not npc.cats.prof and seedTrainer[npc.id] and Classify(npc.sub, 16) == "prof" then npc.cats.prof = true end
             local f = npc.faction
             if not f or f == 3 or f == mine or db.otherFaction then fn(npc) end
         end
@@ -3227,8 +3235,7 @@ AetherPathfinder_API = {
             ForEachNPC(mapID, function(npc)
                 local sub = npc.sub and npc.sub:lower()
                 if sub and npc.x and not seen[npc.id or npc] and Has(sub, words)
-                        and not sub:find("suppl", 1, true)
-                        and (sub:find("trainer", 1, true) or Has(sub, { "journeyman", "expert", "artisan", "master" }))
+                        and ((npc.cats and npc.cats.prof and not sub:find("suppl", 1, true)) or sub:find("trainer", 1, true))
                         and (not titleWords or Has(sub, titleWords))
                         and (not npc.faction or npc.faction == 3 or npc.faction == mine) then
                     seen[npc.id or npc] = true

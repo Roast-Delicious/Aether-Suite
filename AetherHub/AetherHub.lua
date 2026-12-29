@@ -1038,7 +1038,7 @@ end
 
 local PROFESSIONS = {
     { key = "alchemy",        name = "Alchemy",        id = 171, kind = "craft",  words = { "alchem" } },
-    { key = "blacksmithing",  name = "Blacksmithing",  id = 164, kind = "craft",  words = { "blacksmith" } },
+    { key = "blacksmithing",  name = "Blacksmithing",  id = 164, kind = "craft",  words = { "blacksmith", "armorsmith", "weaponsmith" } },
     { key = "enchanting",     name = "Enchanting",     id = 333, kind = "craft",  words = { "enchant" } },
     { key = "engineering",    name = "Engineering",    id = 202, kind = "craft",  words = { "engineer" } },
     { key = "leatherworking", name = "Leatherworking", id = 165, kind = "craft",  words = { "leatherwork" } },
@@ -1046,7 +1046,7 @@ local PROFESSIONS = {
     { key = "herbalism",      name = "Herbalism",      id = 182, kind = "gather", words = { "herbalis" } },
     { key = "mining",         name = "Mining",         id = 186, kind = "gather", words = { "mining", "miner" } },
     { key = "skinning",       name = "Skinning",       id = 393, kind = "gather", words = { "skinning", "skinner" } },
-    { key = "cooking",        name = "Cooking",        id = 185, kind = "second", words = { "cooking", "chef" } },
+    { key = "cooking",        name = "Cooking",        id = 185, kind = "second", words = { "cook", "chef" } },
     { key = "firstaid",       name = "First Aid",      id = 129, kind = "second", words = { "first aid" } },
     { key = "fishing",        name = "Fishing",        id = 356, kind = "second", words = { "fishing", "fisherman" } },
 }
