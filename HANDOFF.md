@@ -345,7 +345,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   (that split is my pick). "Only the ones with something for you" was
   Claude's suggestion on Dec 28, never his. /pfm glow (the preview) is gone:
   nothing left to preview. Test: pfm_trainer_glow_test. Suite 189/189.
-  Unverified in game: the steady glow.
+  Installed, md5-verified. Unverified in game: the steady glow.
 - RELEASED Dec 29 ~07:52 (user 07:51 "yes"): Ledger 1.36.0, Pathfinder 1.25.2,
   Hub 1.73.2, code only: /reload. User 07:43 "I have a lvl 4 class quest. I'm not sure if I ever
   received a notification" (Mousse, 8), then "let's have it repeat
