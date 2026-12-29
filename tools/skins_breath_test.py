@@ -77,6 +77,7 @@ if __name__ == '__main__':
     x('function HANGS() local o = H; while o ~= UIParent do if o == MirrorTimerContainer then return "on theirs" end; local _, a = next(o.pts); o = a[1] end; local _, a = next(H.pts); return a[4] end')
     expect("it hangs in their spot, not on their frame (no size on dry land)", g('HANGS()'), -100)
     expect("underwater, the test leaves the real one alone", g('AetherSkins_BreathTest()')[0], False)
+    expect("a full breath doesn't glare (Dec 29)", (g('ART("br_sun").col[4]') < .35, g('ART("br_light").col[4]') < .45, g('ART("br_glow").col[4]') < .4), (True, True, True))
     many = g('BUBBLES()'); expect("the ring is whole", g('LIT()'), 48); expect("no skull yet", g('ART("br_skull").shown'), False)
     x('MS.BREATH = 60000; RUN(60, 1/60)'); mid = g('BUBBLES()'); expect("half the ring at half", g('LIT()'), 24)
     x('MS.BREATH = 6000; T(0.1)'); few = g('BUBBLES()'); print("     bubbles: %d, %d, %d" % (many, mid, few)); expect("lots of bubbles, fewer, a few", many > 25 and many > mid > few and few <= 8, True)
