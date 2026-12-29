@@ -336,6 +336,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 07:52, Frames 1.31.0, Marks 1.7.2, Hub 1.73.2, Pathfinder 1.25.2, Ledger 1.36.0, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Dec 29, branch claude/all-trainers-glow, waiting for the
+  go): user 07:55 "I have the glow around the Kah [SEEN IN GAME], but not the
+  Shaman trainer ... the glow on all relevant trainers, and by that I mean,
+  class and profession trainers, regardless". So all of your own class's and
+  professions' trainers glow, always, with or without Ledger. One with
+  something new breathes and says what in its tooltip; the rest are steady
+  (that split is my pick). "Only the ones with something for you" was
+  Claude's suggestion on Dec 28, never his. /pfm glow (the preview) is gone:
+  nothing left to preview. Test: pfm_trainer_glow_test. Suite 189/189.
+  Bump Pathfinder and Hub; update the Reference (the glow, /pfm glow).
 - RELEASED Dec 29 ~07:52 (user 07:51 "yes"): Ledger 1.36.0, Pathfinder 1.25.2,
   Hub 1.73.2, code only: /reload. User 07:43 "I have a lvl 4 class quest. I'm not sure if I ever
   received a notification" (Mousse, 8), then "let's have it repeat
