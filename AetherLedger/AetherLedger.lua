@@ -1271,9 +1271,24 @@ end
 
 -- lines: messages; rows: { text, action } choices, each with a Go button.
 -- Directions to the giver of one quest (class and profession quests).
+-- It, or its version from another town, already in your log?
+local function InLog(id)
+    if not IsOnQuest then return end
+    local d = DATA[id]
+    local ok, on = pcall(IsOnQuest, id)
+    if ok and on then return id end
+    for _, other in ipairs(d and d[KIND] == "c" and d[NOT_WITH] or {}) do
+        ok, on = pcall(IsOnQuest, other)
+        if ok and on then return other end
+    end
+end
 GoToQuest = function(id)
     local d = DATA[id]
     if not d then return end
+    -- taken since it was offered: on with the quest, not back to its giver
+    -- (user, Dec 29 09:53: Call of Earth's next part)
+    local have = InLog(id)
+    if have then return AetherLedger_FollowQuest(have) end
     Settings()
     local dest = { name = d[GIVER], map = d[MAP], x = d[X] / 100, y = d[Y] / 100, qid = id }
     QuestMarkersOff()
@@ -1696,6 +1711,7 @@ local function ShowNotice(lines, rows, cleanup, route, rowsHeader)
         row.action = z and z.action
         row.tip = z and z.tip
         row.stop = z and z.stop
+        row.qid = z and z.qid
         row.headText = z and z.head
         row.head:SetText(row.headText or "")
         row.head:SetShown(row.headText ~= nil)
@@ -1807,6 +1823,36 @@ end
 function REMIND.Stop(id)
     REMIND.Said(id, 0); REMIND.Book()[REMIND.Key(DATA[id])].stop = true
     REMIND.Lines()
+end
+-- You took a quest the window offers: its row goes, and the window with it
+-- if that was all it had to say.
+function REMIND.Taken()
+    if not (notice and notice:IsShown()) then return end
+    local gone, left, head = false, 0, nil
+    for _, row in ipairs(notice.rows) do
+        if row.qid and row.action and InLog(row.qid) then
+            head = head or row.headText
+            row.action, row.stop, row.qid, row.headText, gone = nil, nil, nil, nil, true
+            row.head:SetText(""); row.head:Hide(); row:Hide()
+        elseif row.action then
+            left = left + 1
+            if head and not row.headText then
+                row.headText = head
+                row.head:SetText(head); row.head:Show()
+            end
+            head = nil
+        end
+    end
+    if not gone then return end
+    if left == 0 and (notice.text:GetText() or "") == "" and not notice.goRoute:IsShown() then notice:Hide() else LayoutNotice() end
+end
+-- Talking to someone: the next part of a quest is often theirs, right there.
+function REMIND.Talking()
+    for _, name in ipairs({ "QuestFrame", "GossipFrame" }) do
+        local w = _G[name]
+        if w and w.IsShown and w:IsShown() then return true end
+    end
+    return false
 end
 -- The same quests for the lines under the tracker (user, Dec 29 07:46: "I see
 -- fishing on the tracker, but not the class quest"). Worked out with each
@@ -1937,7 +1983,7 @@ local function Suggest(force, level, picked)
     for i = 1, math.min(3, #list) do
         local q = SpecialInfo(list[i])
         if q then
-            specialRows[#specialRows + 1] = { text = string.format("[%d] %s (%s, %s)%s", q.level, q.name, q.what, q.place, q.soon and ("; " .. q.soon)
+            specialRows[#specialRows + 1] = { qid = q.id, text = string.format("[%d] %s (%s, %s)%s", q.level, q.name, q.what, q.place, q.soon and ("; " .. q.soon)
                 or (q.level > report.level + 5) and string.format("; open now, but %d levels above you", q.level - report.level) or ""),
                 tip = q.kind == "c" and "Click for directions. This comes back now and then until you pick the quest up; right-click to stop that." or nil,
                 stop = q.kind == "c" and function() REMIND.Stop(q.id) end or nil,
@@ -1984,13 +2030,15 @@ local f = CreateFrame("Frame")
 local checkPending, checkLevel = false, nil
 local waitingForCombat = false
 
-local function CheckSoon(delay, level)
+local CheckSoon
+CheckSoon = function(delay, level)
     if level then checkLevel = level end
     if checkPending then return end
     checkPending = true
     C_Timer.After(delay or 3, function()
         checkPending = false
         if InCombatLockdown() then waitingForCombat = true; return end
+        if REMIND.Talking() then return CheckSoon(2) end
         local lvl = checkLevel
         checkLevel = nil
         Suggest(false, lvl)
@@ -2019,6 +2067,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if event == "QUEST_ACCEPTED" or event == "QUEST_TURNED_IN" or event == "PLAYER_LEVEL_UP" then
         ForgetAvailable()               -- the continent map's white numbers count again
     end
+    if event == "QUEST_ACCEPTED" then C_Timer.After(0.5, function() pcall(REMIND.Taken) end) end
     if event == "PLAYER_LOGIN" then
         Settings()
         C_Timer.After(3, function() pcall(SweepAtLogin) end)      -- Ledger's leftover stars (Dec 4)
