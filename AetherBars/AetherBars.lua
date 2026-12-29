@@ -1521,7 +1521,18 @@ local NEAR = 14         -- bars closer than this share one panel
 local ALIGN = 20        -- ...if their edges line up within this (so blocks stay rectangles)
 local CORNER_NEAR = 2   -- a gold corner hides only when another panel is this close
 local GEM_NEAR = 8      -- the gem moves up when a panel sits this close above it
-local HELD_BARS = { PetActionButton = true, StanceButton = true }   -- the game hides these for a while
+local HELD_BARS = { PetActionButton = "PetActionBar", StanceButton = "StanceBar" }   -- the game hides these for a while
+
+-- A hidden pet bar with no remembered spot, but Align saved one for it: that's
+-- where it is. (User, Dec 29 07:29: "chat is once again the height of the
+-- second bar". Mousse, a shaman, ran Align, which used to forget the spot, and
+-- with no pet it never came back.)
+local function HeldFromAlign(prefix, uiScale)
+    local spot, f = db.align and db.align.PetActionBar, _G.PetActionBar
+    if prefix ~= "PetActionButton" or type(spot) ~= "table" or not (spot[2] and f and f.GetEffectiveScale) then return end
+    local k = f:GetEffectiveScale() / uiScale
+    return { spot[1] * k, (spot[1] + 318) * k, (spot[2] + 30) * k, spot[2] * k }      -- ten 30s, 2 apart
+end
 
 -- You changed the layout yourself: forget where the hidden bars were.
 local function ForgetHeldBars()
@@ -1693,7 +1704,8 @@ local function LayoutTrims()
                 if rect then
                     db.heldBars[list.prefix] = { rect.l, rect.r, rect.t, rect.b }
                 else
-                    local h = db.heldBars[list.prefix]
+                    local h = db.heldBars[list.prefix] or HeldFromAlign(list.prefix, uiScale)
+                    db.heldBars[list.prefix] = h
                     if type(h) == "table" and h[4] then ghosts[#ghosts + 1] = { l = h[1], r = h[2], t = h[3], b = h[4] } end
                 end
             end
@@ -2095,13 +2107,14 @@ end
 
 local function DoAlign(arg)
     if InCombatLockdown() then Print("Bars can't be moved in combat. Try again after the fight."); return end
-    db.heldBars = {}     -- you changed the layout: forget where hidden bars were
     db.align = db.align or {}
     if arg == "undo" then
         local undo = db.alignUndo
         if (type(undo) ~= "table" or not next(undo)) and not db.alignStripUndo and not db.alignXPUndo then Print("Nothing to undo."); return end
         undo = undo or {}
         db.align = {}
+        db.heldBars = type(db.alignHeldUndo) == "table" and db.alignHeldUndo or {}
+        db.alignHeldUndo = nil
         for name, spot in pairs(undo) do
             local f = _G[name]
             if f then PlaceMover(f, spot[1], spot[2]) end
@@ -2187,6 +2200,24 @@ local function DoAlign(arg)
             end
         end
     end
+    -- So do the bars the game is hiding right now: Align can't see them.
+    local heldUndo = {}
+    for u, d in pairs(plan) do
+        if u.main then
+            for prefix, name in pairs(HELD_BARS) do
+                local h, f = db.heldBars and db.heldBars[prefix], _G[name]
+                if type(h) == "table" and h[4] then
+                    heldUndo[prefix] = h
+                    db.heldBars[prefix] = { h[1] + d.dx, h[2] + d.dx, h[3] + d.dy, h[4] + d.dy }
+                end
+                local spot = db.align[name]
+                if spot and f and f.IsVisible and not f:IsVisible() then
+                    local k = uiScale / f:GetEffectiveScale()
+                    db.align[name] = { spot[1] + d.dx * k, spot[2] + d.dy * k }
+                end
+            end
+        end
+    end
     -- The XP bar comes along with Action Bar 1, keeping its place beside the bars.
     local xpUndo
     for u, d in pairs(plan) do
@@ -2227,6 +2258,7 @@ local function DoAlign(arg)
     db.alignUndo = undo
     db.alignStripUndo = stripUndo
     db.alignXPUndo = xpUndo
+    db.alignHeldUndo = heldUndo
     MatchUtilitySizes(); LayoutTrims()
     Print("Lined up " .. moved .. " bar" .. (moved == 1 and "" or "s") .. ". Type /cb align undo to put them back.")
 end
@@ -2580,7 +2612,8 @@ f:SetScript("OnEvent", function(_, event, arg1)
             end)
             em:HookScript("OnHide", function()
                 alignSuspended = false
-                ForgetHeldBars()
+                -- just looking changes nothing; without Align, a different layout might
+                if dragged or not next(db.align or {}) then ForgetHeldBars() end
                 if dragged then ReleaseAlign() else ApplyAlign() end
                 MatchUtilitySizes(); LayoutTrims()
             end)

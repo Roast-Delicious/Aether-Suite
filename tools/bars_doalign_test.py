@@ -53,6 +53,7 @@ function LayoutTrims() end
 xpBar=F("XPBar",UIParent,500,160,840,14)
 function ApplyXP() xpBar.l=db.xp.left; xpBar.b=db.xp.bottom end
 ''')
+held = src.index('local HELD_BARS'); L.execute(src[held:src.index('\n', held)].replace('local ', '', 1))
 L.execute(src[trim_a:trim_b] + src[a:b].replace("local function DoAlign","function DoAlign").replace("local function PlaceMover","function PlaceMover") )
 L.execute('DoAlign()')
 def frame(n):
@@ -70,3 +71,19 @@ L.execute('PlaceMover(MultiBarRight, 2300, 500)')
 pt=L.eval('MultiBarRight.pt'); w=L.eval('MultiBarRight.w')
 print("side bar point:", pt[1], round(pt[2],1), "-> Blizzard right width", round(abs(pt[2])+w,1), "(left edge at", L.eval('MultiBarRight.l'),")")
 L.execute('PlaceMover(MainMenuBar, 500, 20)'); print("main bar point:", L.eval('MainMenuBar.pt')[1])
+
+# Mousse, Dec 29 07:29: a shaman with no pet ran Align, and the chat shrank to two rows. The hidden pet bar's spot stays,
+# and comes along when Align slides the bars.
+L.execute('''pet = bar("PetActionBar", "PetActionButton", 10, 200, 220, 30, 2); PetActionBar.vis = false; for _, k in ipairs(pet) do k.vis = false end; groups[#groups + 1] = pet
+db.heldBars = { PetActionButton = { 200, 518, 250, 220 } }; db.align.PetActionBar = { 200, 220 }
+main = groups[1]; for _, g in ipairs(groups) do if g ~= pet then for _, k in ipairs(g) do k.l = k.l - 90 end end end
+for _, n in ipairs({ "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft" }) do _G[n].l = _G[n].l - 90 end
+X0 = main[1].l; DoAlign(); DX = main[1].l - X0''')
+ok = True
+def expect(label, got, want):
+    global ok; good = got == want; ok &= good; print(("ok   " if good else "FAIL ") + label + ("" if good else "   got %r, want %r" % (got, want)))
+dx = L.eval('DX'); held = lambda: L.eval('db.heldBars.PetActionButton and db.heldBars.PetActionButton[1]')
+expect("Align slid the bars", dx != 0, True); expect("...the hidden pet bar's spot came along", held(), 200 + dx); expect("...and where it shows up next time", L.eval('db.align.PetActionBar[1]'), 200 + dx)
+L.execute('DoAlign()'); expect("Align again, nothing to move: kept", held(), 200 + dx)
+L.execute('DoAlign("undo")'); expect("undo: back where it was", held(), 200)
+raise SystemExit(0 if ok else 1)

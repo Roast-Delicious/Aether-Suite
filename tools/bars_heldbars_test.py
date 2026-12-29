@@ -17,6 +17,11 @@ for i=1,10 do pet[i].shown=true end
 LayoutTrims(); D = TOP()
 for i=1,10 do pet[i].shown=false end
 LayoutTrims(); E = TOP()
+-- Mousse (Dec 29): the spot is already lost, no pet, but Align saved one
+PetActionBar = New("Frame"); PetActionBar.l, PetActionBar.b = 100, 104
+db.heldBars = {}; LayoutTrims(); GONE = TOP()
+db.align = { PetActionBar = { 100, 104 } }; LayoutTrims(); G = TOP()
+LayoutTrims(); G2 = db.heldBars.PetActionButton and db.heldBars.PetActionButton[4]; db.align = nil
 NP=0 for k=1,9 do if trims[k] and trims[k].shown then NP=NP+1 end end
 """
 code = harness + "''' + " + repr(extra) + ")\n"
@@ -35,4 +40,8 @@ chk("forgotten after a layout change", c < a)
 chk("learned again when it shows", d == a)
 chk("held again after it hides", e == a)
 chk("no panel drawn for the hidden pet bar", L.eval("NP") == 3)   # bar 1, bar 2, bags + micro menu
+chk("the spot is lost and nothing's saved: two rows", L.eval("GONE") < a)
+chk("lost, but Align knows where it goes: full height again, by itself", abs(L.eval("G") - (104 + 30 + 4)) < 1 and L.eval("G2") is not None)
+code = open('/home/claude/brand/AetherBars/AetherBars.lua').read()
+chk("opening Edit Mode and moving nothing keeps it", "if dragged or not next(db.align or {}) then ForgetHeldBars() end" in code)
 sys.exit(bad)
