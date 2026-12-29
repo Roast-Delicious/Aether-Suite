@@ -6,7 +6,8 @@ import sys, os; sys.path.insert(0, '/home/claude/tools')
 import numpy as np, cv2; from PIL import Image, ImageDraw, ImageFont
 SHOT, OUT = sys.argv[1:3]; sys.argv = ['x']
 import skins_breath_test as T
-SRC = open(T.B + 'AetherSkins/AetherSkins_Breath.lua').read()
+import subprocess
+SRC = subprocess.check_output(['git', '-C', T.B + 'AetherSkins', 'show', '671913c:AetherSkins/AetherSkins_Breath.lua'], text=True)      # 1.31.1
 # name: sun, light, rays, halo, haze at a full breath
 V = [('Now', None), ('A  Softer sun only', (.45, 1, .8, 1, .55)), ('B  Softer sun and water', (.42, .62, .5, .6, .5)), ('C  Deep water', (.30, .38, .32, .35, .4))]
 def variant(p):

@@ -90,6 +90,10 @@ end
 -- ---------- the bubble
 local SUN_X, SUN_Y = -0.24, 0.36         -- where the sun is, in radii from the middle; the bubbles all go there
 local N, SEGS = 72, 48                   -- bubbles; pieces of the ring
+-- How bright each light is on a full breath, and once you're deep: a full
+-- breath used to glare in dark water (user, Dec 29: C of mock/breath_dim.py).
+local LIT = { sun = { 0.30, 0.45 }, light = { 0.38, 0.38 }, rays = { 0.32, 0.24 }, glow = { 0.35, 1 }, mist = { 0.40, 0.90 } }
+local function Lit(what, k) local a = LIT[what]; return a[1] + (a[2] - a[1]) * k end
 local NEAR = 0.30                        -- the first part of a bubble's way is in front of the skull
 local function Smooth(a, b, x)           -- 0 at a, 1 at b, eased; a may be the higher
     local t = min(1, max(0, (x - a) / (b - a)))
@@ -128,23 +132,25 @@ local function DrawBubble(v, share, low, t)
     local blink = 0
     if v.left < BLINK and v.down then blink = Smooth(0.45, 0.85, 0.5 - 0.5 * cos(6.28318 * v.left)) end
 
-    Color(v.glow, AIR, BLOOD, low); Color(v.glass, AIR, BLOOD, low, 0.62)
+    Color(v.glow, AIR, BLOOD, low, Lit("glow", k)); Color(v.glass, AIR, BLOOD, low, 0.62)
     local d = 1 - 0.55 * k
     v.deep:SetVertexColor((DEEP[1] + (DEEP_LOW[1] - DEEP[1]) * low) * d, (DEEP[2] + (DEEP_LOW[2] - DEEP[2]) * low) * d, (DEEP[3] + (DEEP_LOW[3] - DEEP[3]) * low) * d, 1)
-    Color(v.light, LIGHT, LIGHT_LOW, low, 1 - 0.62 * k)
+    Color(v.light, LIGHT, LIGHT_LOW, low, Lit("light", k))
     local z = 5.2 * R * (0.95 - 0.45 * k)
     v.light:SetSize(z, z)
-    Color(v.rays, LIGHT, LIGHT_LOW, low, 0.8 * (1 - 0.7 * k)); Color(v.rays2, LIGHT, LIGHT_LOW, low, 0.8 * (1 - 0.7 * k))
+    local ray = Lit("rays", k)
+    Color(v.rays, LIGHT, LIGHT_LOW, low, ray); Color(v.rays2, LIGHT, LIGHT_LOW, low, ray)
     v.rays:SetRotation((t * 0.05) % 6.28318); v.rays2:SetRotation((-t * 0.035) % 6.28318)
-    Color(v.sun, SUN, SUN_LOW, low, 1 - 0.55 * k)
+    Color(v.sun, SUN, SUN_LOW, low, Lit("sun", k))
     z = 8 * R * 0.30 * (1 - 0.62 * k) * (1 + 0.02 * sin(t * 1.7))
     v.sun:SetSize(z, z)
 
     -- the clouds of tiny ones
+    local haze = Lit("mist", k)
     for i, m in ipairs(v.mist) do
         local p = (t * 0.13 + i / 3) % 1
         local q = 1.9 / (1 + 4.2 * p)
-        local a = Smooth(0, 0.75, share) * min(1, p * 5) * min(1, (1 - p) * 3) * 0.9
+        local a = Smooth(0, 0.75, share) * min(1, p * 5) * min(1, (1 - p) * 3) * haze
         m:SetPoint("CENTER", v, "CENTER", (SUN_X - SUN_X * 0.5 * q) * R, (SUN_Y - 0.30 * q) * R)
         m:SetSize(1.9 * R * q, 1.9 * R * q)
         Color(m, WHITE, WARM, low, a)

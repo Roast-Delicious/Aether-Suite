@@ -334,15 +334,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 29 03:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.1, Pack 1.12.9)
+## Where things stand (Dec 29 05:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
-- READY, NOT BUILT (Dec 29, branch claude/breath-dim, waiting for the go):
-  user 04:48 "I think the bubble starting point is a bit too bright", with a
+- RELEASED Dec 29 ~05:15 (user 05:12 "Install"): Skins 1.31.2, code only:
+  /reload. User 04:48 "I think the bubble starting point is a bit too bright", with a
   real dive in a dark pond; 05:08 "Let's go with C" (mock/breath_dim.py).
   The sun, water, rays, halo, and haze start dimmer on a full breath; the
   end (skull, red) and the air ring are unchanged. The table LIT in
-  AetherSkins_Breath.lua. Same speed as before; suite 187/187. No version
-  bump or docs yet. Code only: /reload.
+  AetherSkins_Breath.lua. Same speed as before. 1.31.1's bubble was SEEN
+  on a real dive (his 04:47 screenshot). Unverified in game: the new look.
 - RELEASED Dec 29 ~03:15 (user 03:10 "yes"): Pack 1.12.9, code only: /reload.
   User 03:05 "not sure how to close the reagent notifications" (Mousse, a
   new character). The game's "You've obtained a reagent bag! Open your bag."
