@@ -1035,7 +1035,7 @@ function NPCGo.Glow(pin, on)
         t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\wp_glow")
         -- royal blue, his pick (Dec 29 09:53): the light blue was the stack
         -- rings' own color, and faint on bright maps
-        t:SetVertexColor(0.04, 0.24, 0.85, 1)
+        t:SetVertexColor(0.04, 0.24, 0.85, NPCGo.HAZE)
         t:SetSize(PIN_SIZE * 3.7, PIN_SIZE * 3.7)
         t:SetPoint("CENTER", pin, "CENTER")
         pin.halo = t
@@ -1050,6 +1050,34 @@ function NPCGo.Glow(pin, on)
     end
     t:SetShown(on and true or false)
     if pin.haloAnim then if on == "new" then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
+end
+-- See-through (user, Dec 29 11:42: "the glow is a bit much. can it be
+-- transparent?"). Two trainers side by side showed two glows on top of each
+-- other, twice as solid: glows that meet share the strength of one.
+NPCGo.HAZE = 0.45                       -- 1: solid
+NPCGo.lit, NPCGo.litX, NPCGo.litY = {}, {}, {}
+function NPCGo.Lit(n, pin, x, y)        -- n: how many so far; returns how many now
+    if not (pin.newsGlow and pin.halo) then return n end
+    n = n + 1
+    NPCGo.lit[n], NPCGo.litX[n], NPCGo.litY[n] = pin, x, y
+    return n
+end
+function NPCGo.Share(n)
+    local reach = (PIN_SIZE * 2) ^ 2
+    local lit, litX, litY = NPCGo.lit, NPCGo.litX, NPCGo.litY
+    for i = 1, n do
+        local pin, near = lit[i], 1
+        for j = 1, n do
+            if j ~= i and (litX[i] - litX[j]) ^ 2 + (litY[i] - litY[j]) ^ 2 < reach then near = near + 1 end
+        end
+        -- one that breathes goes from a bit above the steady strength to a bit below
+        local a = pin.newsGlow == "new" and math.min(1, NPCGo.HAZE * 4 / 3) or NPCGo.HAZE
+        a = 1 - (1 - a) ^ (1 / near)
+        if pin.haloA ~= a then
+            pin.haloA = a
+            pin.halo:SetVertexColor(0.04, 0.24, 0.85, a)
+        end
+    end
 end
 function NPCGo.Raise(pin)
     if not (pin.newsGlow and pin.haloFrame and pin.mainLevel) then return end
@@ -2244,6 +2272,7 @@ end
 local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasMoved, alphaOf, fadeAt, glide)
     for k in pairs(wasMoved) do wasMoved[k] = nil end
     MarkItems(items, obstacles)
+    local glowing = 0
     for k = 1, n do
         local g = groups[k]
         local pin = getPin(k)
@@ -2285,6 +2314,7 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
             pin.glideKey, pin.gx, pin.gy = key, x, y
         end
         place(pin, x, y)
+        glowing = NPCGo.Lit(glowing, pin, x, y)
         if g.moved and g.key ~= nil then wasMoved[g.key] = true end
         if g.off then
             -- a quest giver: the "?" (or "!") marks the spot, so no dot on it
@@ -2302,6 +2332,7 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
         pin:SetAlpha((alphaOf and alphaOf(list) or 1) * (fadeAt and fadeAt(x, y, g.kin ~= nil) or 1))
         pin:Show()
     end
+    NPCGo.Share(glowing)
     return n
 end
 
