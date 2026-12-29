@@ -336,6 +336,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 05:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- HALF READY, NOT BUILT (Dec 29, branch claude/trainer-glow): user 07:26
+  "still no relevant NPC blinking. Mousse is a Shaman" (clip, Orgrimmar,
+  level 8). (1) READY: nobody on the account had opened a shaman trainer's
+  window, so there was no list and no glow. Now your class trainer glows from
+  level 4 until you've had one's window open (m.visit), and by the real list
+  after that. The game's spellbook showed no untrained spells in our dumps, so
+  it isn't used. Suite 187/187. (2) WAITING FOR HIS PICK: Lumak (fishing) did
+  glow in the clip, but far too faintly. A blink, B glow and a ring going out,
+  C swells and lights up: mock/npc_blink.py.
 - RELEASED Dec 29 ~05:15 (user 05:12 "Install"): Skins 1.31.2, code only:
   /reload. User 04:48 "I think the bubble starting point is a bit too bright", with a
   real dive in a dark pond; 05:08 "Let's go with C" (mock/breath_dim.py).
