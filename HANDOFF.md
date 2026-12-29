@@ -336,6 +336,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 09:13, Frames 1.31.0, Marks 1.7.2, Hub 1.73.3, Pathfinder 1.25.3, Ledger 1.36.0, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- HALF READY, NOT BUILT (Dec 29, branch claude/trainers-found): user 09:36
+  "i see the glow but it's very faint" (screenshot, Mulgore). (1) WAITING FOR
+  HIS PICK: it's the same mid blue as the stacks' rings. A bigger, B bright
+  core (Claude's pick), C bright core and rim: mock/npc_glow_bright.py.
+  (2) READY: Bloodhoof's Cook, Fisherman, and Skinner had no icon at all. 56
+  built-in profession trainers don't have "Trainer" (or a rank) in their
+  title; now the list's own trainer flag (16) counts, for met ones too, and
+  the Hub's words for cooking and blacksmithing match them. Test:
+  pfm_trainer_titles_test. Suite 190/190. Bump Pathfinder, Ledger, and Hub.
 - RELEASED Dec 29 ~09:13 (user 09:13 "yes"): Pathfinder 1.25.3, Hub 1.73.3,
   code only: /reload. User 07:55 "I have the glow around the Kah [SEEN IN GAME], but not the
   Shaman trainer ... the glow on all relevant trainers, and by that I mean,
