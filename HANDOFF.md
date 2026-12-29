@@ -343,7 +343,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   AetherPack_QuietBagTip marks it as seen for the character and stops it
   listening, only while Pack stands in for the bags. Test:
   pack_reagent_tip_test (also run on the game's real 1.60.1 files).
-  Unverified in game.
+  Installed, md5-verified. Unverified in game.
 - RELEASED Dec 28 ~03:40 (user 03:15 "I love C! Go for it"): Skins 1.30.0,
   Hub 1.70.0. NEW ART and a new file: a FULL game restart. The breath
   bubble, C of mock/breath_bar.py (user 02:57: "Can we do anything for the
