@@ -336,6 +336,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 05:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Dec 29, branch claude/held-bars, waiting for the go):
+  user 07:29 "looks like chat is once again the height of the second bar"
+  (Mousse, shaman). Her 07:05 save had the hidden pet bar's spot (heldBars),
+  the 07:29 one didn't: the totem bar (MultiCastActionPage1) had appeared
+  and Align was run, and Align forgot it. No pet, so it was never learned
+  again. Align now keeps it and moves it along (undo restores it); opening
+  Edit Mode without dragging keeps it; and a lost one comes back from Align's
+  saved PetActionBar spot, so Mousse mends herself. Suite 187/187. Code
+  only: /reload. Not looked at: where Align put the totem bar (it pushed
+  Action Bar 3 from x 815 to 863).
 - HALF READY, NOT BUILT (Dec 29, branch claude/trainer-glow): user 07:26
   "still no relevant NPC blinking. Mousse is a Shaman" (clip, Orgrimmar,
   level 8). (1) READY: nobody on the account had opened a shaman trainer's
