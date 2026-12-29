@@ -345,7 +345,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   56 built-in profession trainers don't have "Trainer" (or a rank) in their
   title. Now the list's own trainer flag (16) counts, for met ones too, and
   the Hub's words for cooking and blacksmithing match them. Test:
-  pfm_trainer_titles_test. Suite 190/190. Unverified in game: both.
+  pfm_trainer_titles_test. Suite 190/190. Installed, md5-verified. Unverified in
+  game: both.
 - RELEASED Dec 29 ~09:13 (user 09:13 "yes"): Pathfinder 1.25.3, Hub 1.73.3,
   code only: /reload. User 07:55 "I have the glow around the Kah [SEEN IN GAME], but not the
   Shaman trainer ... the glow on all relevant trainers, and by that I mean,
