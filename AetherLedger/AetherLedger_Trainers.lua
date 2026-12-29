@@ -17,7 +17,8 @@
 --                   r abilities it needs, by the trainers seen teaching it
 --   npcs[name]      map, x, y, side ("A"/"H")
 --   chars[who][key] bl, bk: your level and skill when Ledger first saw you with
---                   it (what was open by then isn't news); known, hid, blocked
+--                   it (what was open by then isn't news); known, hid, blocked;
+--                   visit: you've had a class trainer's window open
 
 AetherLedger_Trainers = {}
 local T = AetherLedger_Trainers
@@ -230,12 +231,13 @@ local function Scan()
     local n = GetNumTrainerServices() or 0
     local npc = UnitName("npc")
     if not npc or Secret(npc) then return end
+    local kind = C_Trainer and C_Trainer.GetTrainerType and C_Trainer.GetTrainerType()
+    local key = KeyOf(kind, n, npc)
+    if key and kind == TYPE_CLASS and not Mine(key).visit then Mine(key).visit = true; T.Changed() end
     if n == 0 then
         if offered then Bought(npc); T.Changed() end
         return
     end
-    local kind = C_Trainer and C_Trainer.GetTrainerType and C_Trainer.GetTrainerType()
-    local key = KeyOf(kind, n, npc)
     if not key then return end
     local d, m = DB(), Mine(key)
     local cat = d.cat[key]
@@ -559,6 +561,7 @@ local function Recipes(key)
     if type(all) ~= "table" then return end
     for _, name in ipairs(BASIC[key] or {}) do if all[name] then return all end end
 end
+local FIRST_VISIT = 4                     -- the level trainers start having more for you
 -- Everything you could learn right now, in the shape of Due().
 local function Open()
     local cat, level, out = DB().cat, Level(), {}
@@ -569,7 +572,10 @@ local function Open()
         if not skill or not Wants(key) then return end
         local m, mine = Mine(key), not class and Recipes(key) or nil
         if not (m.read or next(m.known) or mine) then           -- no idea what you know: what opened since is all we can say
-            if due[key] then out[#out + 1] = due[key] end
+            if due[key] then out[#out + 1] = due[key]
+            -- a class trainer you've never been to (user, Dec 29: Mousse, a
+            -- level 8 shaman; nobody had opened a shaman trainer's window)
+            elseif class and not m.visit and level >= FIRST_VISIT then out[#out + 1] = { key = key, name = name, class = true, list = {}, first = true } end
             return
         end
         local list = {}
@@ -597,7 +603,7 @@ function T.News()
     local list, sig = {}, {}
     for _, item in ipairs(Open()) do
         list[#list + 1] = { item = item }
-        sig[#sig + 1] = item.key
+        sig[#sig + 1] = item.key .. (item.first and " first" or "")
         for _, q in ipairs(item.list) do sig[#sig + 1] = q.id end
     end
     if P and P.NextRank and (not P.Interest or P.Interest("rankUps")) then
@@ -646,7 +652,8 @@ function T.ForNPC(npc)
                     if q.e.by[npc.name] or q.e.starter or (not seen and (not titles or HasAny(sub, titles))) then count = count + 1 end
                 end
             end
-            if count > 0 then text = ("%d %s%s to learn"):format(count, item.class and "spell" or (item.name .. " recipe"), count == 1 and "" or "s") end
+            if fits and item.first then text = "You haven't been to your trainer yet: see what's new"
+            elseif count > 0 then text = ("%d %s%s to learn"):format(count, item.class and "spell" or (item.name .. " recipe"), count == 1 and "" or "s") end
         end
         if text then out = out or {}; out[#out + 1] = text end
     end

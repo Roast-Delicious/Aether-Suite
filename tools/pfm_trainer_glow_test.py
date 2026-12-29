@@ -34,6 +34,7 @@ function GLOWS() AetherPathfinder_API.Refresh(); tick(2); tick(2); local o = {};
 function TIP(n) for _, p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown and p.npc.name == n then TIPS = {}; AetherPathfinder_API._PinTooltip(p); return table.concat(TIPS, " / ") end end return "" end
 ''')
 g = lambda: L.eval('GLOWS()'); x = L.execute; tip = lambda n: L.eval('TIP("%s")' % n)
+x('AetherLedgerDB = { trainers = { cat = {}, npcs = {}, chars = { ["Tester-Forever"] = { ["class:HUNTER:Orc"] = { bl = 12, bk = 0, known = {}, hid = {}, blocked = {}, visit = true } } } } }; AetherLedger_Trainers.Changed()')      # been to his class trainer
 expect("nothing new: nobody glows", g(), ""); expect("...with everyone on the minimap", L.eval('SEEN') >= 7, True)
 x('RANK = 50'); expect("skill 50, level 12: any trainer of yours can teach Journeyman; not the other faction's, supplies, or a tailor", g(), "High Low")
 expect("...its tooltip says why", "You can train Journeyman Leatherworking here" in tip("Low"), True)
@@ -74,8 +75,21 @@ x("""AetherItemIDDB = { known = { ["Tester-Forever"] = { ["Smelt Copper"] = true
 AetherLedgerDB.trainers.cat.mining = { ["Tin Bar"] = { l = 0, k = 65, c = 50, by = { Brom = true } }, ["Bronze Bar"] = { l = 0, k = 65, c = 200, by = { Brom = true } } }
 AetherHub_Profile.Get = function() return { professions = { { key = "mining", name = "Mining", kind = "gather", rank = 71, max = 150 } } } end; AetherLedger_Trainers.Changed()""")
 expect("mining: a bar you can already smelt doesn't count", say("Brom", "Mining Trainer"), "1 Mining recipe to learn")
+# Mousse in Orgrimmar, Dec 29 07:24: a level 8 shaman, and nobody on the account had opened a shaman trainer's window
+x("""AetherLedgerDB = { trainers = {} }; AetherItemIDDB = nil; AetherHub_Profile.Get = function() return { professions = {} } end; AetherPathfinder_API.ForgetKnown(); LEVEL = 3; AetherLedger_Trainers.Changed()""")
+expect("level 3: no glow yet", g(), ""); x('LEVEL = 8; AetherLedger_Trainers.Changed()'); expect("level 8, never been to a class trainer: yours glows, no one else's", g(), "Rexx")
+expect("...and says why", "You haven't been to your trainer yet: see what's new" in tip("Rexx"), True); expect("...the tracker stays quiet", L.eval('#AetherLedger_Trainers.Due()'), 0)
+x('ON.newSpells = false; AetherLedger_Trainers.Changed()'); expect("spell reminders off: no glow", g(), ""); x('ON.newSpells = nil; AetherLedger_Trainers.Changed()')
+x("""C_Trainer = { GetTrainerType = function() return 0 end }; LIST = {}; GetNumTrainerServices = function() return #LIST end; GetTrainerServiceInfo = function(i) local v = LIST[i]; return v[1], v[2], nil, v[3], v[4] end
+GetTrainerServiceSkillReq = function() end; UN0 = UnitName; UnitName = function(u) if u == "npc" then return "Rexx" end return UN0(u) end
+OPEN = function() for _, f in ipairs(frames) do if f.events.TRAINER_SHOW and f.events.TRAINER_UPDATE and f.events.TRAINER_CLOSED then EVF = f; f.scripts.OnEvent(f, "TRAINER_SHOW") end end AetherLedger_Trainers.Scan() end""")
+x('OPEN()'); expect("visited, and the list was empty: it stops", g(), "")
+x('for _, c in pairs(AetherLedgerDB.trainers.chars) do for _, m in pairs(c) do m.visit = nil end end; LIST = { { "Bolt", "available", 6, "Rank 2" }, { "Shock", "unavailable", 10, "Rank 1" } }; AetherLedger_Trainers.Changed(); OPEN()')
+expect("visited, one spell there to learn: it glows for that", (g(), "1 spell to learn" in tip("Rexx")), ("Rexx", True))
+x('LIST = { { "Shock", "unavailable", 10, "Rank 1" } }; AetherLedger_Trainers.Scan()'); expect("trained: it stops", g(), "")
+x('LEVEL = 10; AetherLedger_Trainers.Changed()'); expect("level 10: the next one", (g(), "1 spell to learn" in tip("Rexx")), ("Rexx", True)); x('UnitName = UN0')
 # /pfm glow: a look at it, with nothing to learn
-x('AetherLedgerDB = { trainers = {} }; AetherItemIDDB = nil; KEY = "leatherworking"; AetherHub_Profile.Get = function() return { professions = { { key = KEY, name = PNAME, kind = "craft", rank = 10, max = 75 } } } end; AetherPathfinder_API.ForgetKnown(); AetherLedger_Trainers.Changed()')
+x('LEVEL = 3; AetherLedgerDB = { trainers = {} }; AetherItemIDDB = nil; KEY = "leatherworking"; AetherHub_Profile.Get = function() return { professions = { { key = KEY, name = PNAME, kind = "craft", rank = 10, max = 75 } } } end; AetherPathfinder_API.ForgetKnown(); AetherLedger_Trainers.Changed()')
 expect("nothing to learn: no glow", g(), ""); x('SlashCmdList.AETHERPATHFINDER("glow")'); expect("/pfm glow: your own trainers", [n in g().split() for n in ("Low", "High", "Rexx", "Sew", "Wings", "Hides")], [True, True, True, False, False, False])
 x('SlashCmdList.AETHERPATHFINDER("glow")'); expect("...again: off", g(), "")
 def cost(n=3000): t = time.perf_counter(); x('for _ = 1, %d do tick(0.034) end' % n); return (time.perf_counter() - t) / n * 1e3
