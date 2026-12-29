@@ -336,6 +336,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 10:17, Frames 1.31.0, Marks 1.7.2, Hub 1.73.4, Pathfinder 1.25.4, Ledger 1.36.2, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- READY BUT FOR HIS PICK, NOT BUILT (Dec 29, branch claude/glow-softer): user
+  11:42 (clip, Durotar) "bubble looks great! [breath bubble, Skins 1.31.2:
+  SEEN] the glow is a bit much. can it be transparent?" mock/npc_glow_soft.py:
+  G 60%, H 45% (Claude's pick, NPCGo.HAZE), I 30%. Glows that meet share the
+  strength of one (NPCGo.Lit/Share): Razor Hill's two stacked twice as solid.
+  One that breathes: 4/3 of it down to half that. Test: pfm_glow_share_test.
+  Suite 192/192. Bump Pathfinder (1.25.5); /reload. The royal blue glow and
+  the breathing: SEEN IN GAME.
 - RELEASED Dec 29 ~10:17 (user 10:16 "all. go ahead"): Ledger 1.36.2, code
   only: /reload. User 09:53 "not sure why Mousse got offered this path" (screenshot: at
   Kodo Rock, Mulgore, beside the manifestation, "To Minor Manifestation of
