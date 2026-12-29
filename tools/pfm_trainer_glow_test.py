@@ -26,13 +26,15 @@ L.execute(r'''for _,f in ipairs(frames) do if f.events.ADDON_LOADED and f.script
 AetherPathfinderDB.filters.profall = true; AetherPathfinderDB.otherFaction = true; AetherPathfinder_API.SetAllTypes(true)
 for _, k in ipairs({ "profall", "class", "prof", "mytrainer", "supplies" }) do AetherPathfinder_API.SetShown(k, true) end
 function tick(dt) for _,f in ipairs(frames) do local u=f.scripts.OnUpdate; if u and rawget(f,"parent")==nil and f~=Minimap then u(f, dt or 0.02) end end end
-function GLOWS() AetherPathfinder_API.Refresh(); tick(2); tick(2); local o = {}; SEEN = 0
+function GLOWS() AetherPathfinder_API.Refresh(); tick(2); tick(2); local o = {}; SEEN = 0; STEADY = {}
   for _, p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown then SEEN = SEEN + #p.members
-    if p.newsGlow then assert(p.halo.shown and p.haloAnim.playing); for _, it in ipairs(p.members) do o[#o+1] = it.npc.name end
+    if p.newsGlow == "on" then assert(p.halo.shown and not p.haloAnim.playing); for _, it in ipairs(p.members) do STEADY[#STEADY+1] = it.npc.name end
+    elseif p.newsGlow then assert(p.halo.shown and p.haloAnim.playing); for _, it in ipairs(p.members) do o[#o+1] = it.npc.name end
     else assert(not p.halo or (not p.halo.shown and not p.haloAnim.playing)) end end end
   table.sort(o); return table.concat(o, " ") end
 function TIP(n) for _, p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown and p.npc.name == n then TIPS = {}; AetherPathfinder_API._PinTooltip(p); return table.concat(TIPS, " / ") end end return "" end
 ''')
+def steady(): L.eval('GLOWS()'); return " ".join(sorted(L.eval('STEADY').values()))
 g = lambda: L.eval('GLOWS()'); x = L.execute; tip = lambda n: L.eval('TIP("%s")' % n)
 x('AetherLedgerDB = { trainers = { cat = {}, npcs = {}, chars = { ["Tester-Forever"] = { ["class:HUNTER:Orc"] = { bl = 12, bk = 0, known = {}, hid = {}, blocked = {}, visit = true } } } } }; AetherLedger_Trainers.Changed()')      # been to his class trainer
 expect("nothing new: nobody glows", g(), ""); expect("...with everyone on the minimap", L.eval('SEEN') >= 7, True)
@@ -95,10 +97,13 @@ expect("bought everything at 8: no glow", g(), ""); x('LEVEL = 9; AetherLedger_T
 x('LEVEL = 10; AetherLedger_Trainers.Changed()'); expect("10: his list stops at 8, so go and look", (g(), "Probably new spells" in tip("Rexx")), ("Rexx", True))
 x('LIST = {}; OPEN(); AetherLedger_Trainers.Changed()'); expect("...went, nothing there: it stops", g(), "")
 x('UnitName = UN0')
-# /pfm glow: a look at it, with nothing to learn
+# Every class and profession trainer of yours glows, always (Dec 29 07:55); the ones with something new breathe
 x('LEVEL = 3; AetherLedgerDB = { trainers = {} }; AetherItemIDDB = nil; KEY = "leatherworking"; AetherHub_Profile.Get = function() return { professions = { { key = KEY, name = PNAME, kind = "craft", rank = 10, max = 75 } } } end; AetherPathfinder_API.ForgetKnown(); AetherLedger_Trainers.Changed()')
-expect("nothing to learn: no glow", g(), ""); x('SlashCmdList.AETHERPATHFINDER("glow")'); expect("/pfm glow: your own trainers", [n in g().split() for n in ("Low", "High", "Rexx", "Sew", "Wings", "Hides")], [True, True, True, False, False, False])
-x('SlashCmdList.AETHERPATHFINDER("glow")'); expect("...again: off", g(), "")
+expect("nothing to learn: none breathes", g(), ""); expect("...your class and profession trainers glow; not another class's, profession's, or faction's, nor supplies", steady(), "High Low Rexx")
+x('RANK, MAX, LEVEL = 50, 75, 12; AetherHub_Profile.Get = function() return { professions = { { key = KEY, name = PNAME, kind = "craft", rank = RANK, max = MAX } } } end; for _, c in pairs(AetherLedgerDB.trainers.chars or {}) do for _, m in pairs(c) do m.visit = 12 end end; AetherLedger_Trainers.Changed()')
+expect("one with something new breathes, the others stay lit", (g(), steady()), ("High Low", "Rexx"))
+x('AetherPathfinderDB.trainerGlow = false'); expect("switched off in the Hub: none", (g(), steady()), ("", "")); x('AetherPathfinderDB.trainerGlow = true')
+x('T0 = AetherLedger_Trainers; AetherLedger_Trainers = nil'); expect("without the Ledger: they still glow", steady(), "High Low Rexx"); x('AetherLedger_Trainers = T0; GLOWS()')
 def cost(n=3000): t = time.perf_counter(); x('for _ = 1, %d do tick(0.034) end' % n); return (time.perf_counter() - t) / n * 1e3
 a = cost(); x('AetherPathfinderDB.trainerGlow = false; GLOWS()'); b = cost(); print("     minimap pass: %.3f ms with the glow, %.3f without" % (a, b)); expect("the glow costs next to nothing", a - b < 0.1, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)
