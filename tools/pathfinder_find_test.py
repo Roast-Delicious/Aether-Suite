@@ -185,6 +185,18 @@ L.execute('MENUS[1].items[2].fn()')
 check(E('#STARTS') == 2 and E('STARTS[2].name') == "Innkeeper Keldamyr" and E('STARTS[2].sub') == "Innkeeper", "pick one: directions to them")
 L.execute(API_ + '._PinClick(PILE, "RightButton")')
 check(E('MENUS[2].title') == "Add a waypoint at...", "right-click a pile: pick where to put a waypoint")
+# the star is under the NPC's icon: a right-click there takes it off and ends the trip (Dec 29)
+L.execute('''API0 = AetherCoords_API; N1 = ONE.npc; N2 = PILE.members[2].npc; REMOVED, ENDED = {}, 0
+STARS = { { map = 1438, x = N1.x, y = N1.y }, { map = 1438, x = N1.x, y = N1.y }, { map = 1438, x = 0.1, y = 0.1 }, { map = 1440, x = N1.x, y = N1.y } }
+AetherCoords_API = setmetatable({ List = function() local t = {}; for i, w in ipairs(STARS) do t[i] = w end; return t end,
+  Remove = function(wp) for i, w in ipairs(STARS) do if w == wp then table.remove(STARS, i); REMOVED[#REMOVED + 1] = w end end end }, { __index = API0 })
+AetherLedger_Travel.WaypointRemoved = function(wp) if wp.map == 1438 and wp.x == N1.x then ENDED = ENDED + 1 end end; WN, MN = #WAYPOINTS, #MENUS''')
+L.execute(API_ + '._PinClick(ONE, "RightButton")')
+check(E('#REMOVED') == 2 and E('#STARS') == 2 and E('ENDED') >= 1 and E('#WAYPOINTS == WN'), "right-click an NPC with a waypoint on it: off it goes, doubles too, the trip ends, none is added")
+L.execute(API_ + '._PinClick(ONE, "RightButton")'); check(E('#WAYPOINTS == WN + 1'), "...no waypoint there: a right-click adds one, as before")
+L.execute('STARS = { { map = 1438, x = N2.x, y = N2.y } }; ' + API_ + '._PinClick(PILE, "RightButton")')
+check(E('#STARS') == 0 and E('#MENUS == MN'), "a pile with a waypoint on one of them: off, no list to pick from")
+L.execute('AetherCoords_API = API0; AetherLedger_Travel.WaypointRemoved = nil')
 L.execute('MAPID = 1440; ' + API_ + '._PinClick(ONE, "LeftButton")')
 check(E('STARTS[3].map') == 1440, "the map open now is the one the spot is on")
 L.execute('MAPID = 1438')
