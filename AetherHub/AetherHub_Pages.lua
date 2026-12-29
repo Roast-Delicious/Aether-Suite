@@ -859,7 +859,7 @@ BUILDERS.Map = function(p)
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
             AddCheck(p, "Your trainers glow", function() return opt("trainerGlow") ~= false end,
                 setOpt("trainerGlow"), nil, nil, nil,
-                "A soft blue glow on both maps around your class and profession trainers. When one has something for you, a recipe, a spell, or your profession's next rank, the glow slowly breathes, and pointing at the icon says what. For that, open each profession's window once, so Aether knows your recipes, and your class trainer's once for spells. Needs AetherLedger.")
+                "A royal blue glow on both maps around your class and profession trainers. When one has something for you, a recipe, a spell, or your profession's next rank, the glow slowly breathes, and pointing at the icon says what. For that, open each profession's window once, so Aether knows your recipes, and your class trainer's once for spells. Needs AetherLedger.")
         end)
         -- Your own arrow (Pathfinder 1.23.0, user Dec 27)
         AddCheck(p, "Lightning arrow for you on the minimap and world map",

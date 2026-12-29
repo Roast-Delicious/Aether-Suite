@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 29, 2026 (09:13)
+Last updated: December 29, 2026 (09:57)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -528,7 +528,7 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     points you can fly to count as known, so the Ledger's directions
     never send you to a flight path you haven't unlocked (it walks you
     there instead).
-  - Your class and profession trainers have a soft blue glow, on both
+  - Your class and profession trainers have a royal blue glow, on both
     maps. When one has something for you, the glow slowly breathes:
     recipes or spells you can learn now, or your profession's next rank,
     once you're high enough to train it. Point at the icon to see what.

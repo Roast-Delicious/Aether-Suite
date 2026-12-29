@@ -1033,8 +1033,10 @@ function NPCGo.Glow(pin, on)
         pin.haloFrame:SetAllPoints(pin)
         t = pin.haloFrame:CreateTexture(nil, "BACKGROUND", nil, -8)
         t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\wp_glow")
-        t:SetVertexColor(0.3, 0.65, 1, 1)
-        t:SetSize(PIN_SIZE * 2.9, PIN_SIZE * 2.9)
+        -- royal blue, his pick (Dec 29 09:53): the light blue was the stack
+        -- rings' own color, and faint on bright maps
+        t:SetVertexColor(0.04, 0.24, 0.85, 1)
+        t:SetSize(PIN_SIZE * 3.7, PIN_SIZE * 3.7)
         t:SetPoint("CENTER", pin, "CENTER")
         pin.halo = t
         if t.CreateAnimationGroup then
@@ -1047,7 +1049,6 @@ function NPCGo.Glow(pin, on)
         end
     end
     t:SetShown(on and true or false)
-    t:SetVertexColor(0.3, 0.65, 1, on == "new" and 1 or 0.8)
     if pin.haloAnim then if on == "new" then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
 end
 function NPCGo.Raise(pin)
