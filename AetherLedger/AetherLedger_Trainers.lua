@@ -661,7 +661,7 @@ end
 -- What this NPC (Pathfinder's entry) has for you: { lines }, or nil.
 function T.ForNPC(npc)
     local cats, sub, out = npc.cats or {}, (npc.sub or ""):lower(), nil
-    if not (cats.classtrainer or cats.prof) or sub:find("suppl", 1, true) then return end
+    if not (cats.classtrainer or cats.prof) or (sub:find("suppl", 1, true) and not sub:find("trainer", 1, true)) then return end
     for _, n in ipairs(T.News()) do
         local text
         if n.rank then
