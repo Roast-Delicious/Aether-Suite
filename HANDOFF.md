@@ -336,6 +336,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 07:38, Frames 1.31.0, Marks 1.7.2, Hub 1.73.1, Pathfinder 1.25.1, Ledger 1.35.3, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Dec 29, branch claude/class-quest-line, waiting for the
+  go): user 07:43 "I have a lvl 4 class quest. I'm not sure if I ever
+  received a notification" (Mousse, 8), then "let's have it repeat
+  occasionally if the quest is not completed". His saved data says it popped
+  up once (told q:1516, q:1519). Now (REMIND in AetherLedger.lua, db.again) a
+  class quest that's open to you and not in your log comes back at each new
+  level or after 2 hours (my pick), up to 3 levels above you; right-click its
+  Go to stop it. The same quest from several towns is one row, the nearest
+  giver. Profession quests still say it once. The Skyborne's Call of Earth
+  (92466-92468) wasn't marked as a class quest: fixed. Test:
+  ledger_class_again_test. Suite 189/189. Ledger and Hub, code only: /reload.
+  Reference text not updated yet.
 - RELEASED Dec 29 ~07:38 (user 07:38 "Go ahead and install everything"):
   Bars 1.18.2, Ledger 1.35.3, code only: /reload. (Bars:)
   user 07:29 "looks like chat is once again the height of the second bar"
