@@ -339,13 +339,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 - READY FOR THE NEXT BUILD, no go yet (Dec 30, branch claude/taming-lead-in):
   Ledger, data only (/reload). User 08:05 (Toast, Skyborne hunter, 17): "why
   this quest is being presented to me? i got a pet a long time ago". 94007
-  Taming the Beast (Elayaa) only says go and see Quel'ana, whose chain 94978,
-  94979, 94013, 94050 Toast has done (his saved data); nothing marked it as her
-  lead-in. Now NOT_WITH {94978}; also in tools/apply_exclusive.py, so a new
-  extract keeps it. Test: ledger_taming_leadin_test. Suite 193/193. Still to
-  bump: Ledger .toc, README, stamps. TO CHECK, same shape and unmarked: 2260,
-  2298, 2300 (rogue, to Renzik), 94911, 94912 (druid, Child of Nature), 94449,
-  96243 (shaman), 97022 (paladin), 2378 (rogue, against 2379).
+  Taming the Beast (Elayaa) only says go and see Quel'ana, whose whole chain
+  Toast has done. User 08:10: "the ledger should check whether the next quest
+  in the chain was picked up and skip it". Ledger does (NOT_WITH), when the
+  data says what's next; tools/mark_lead_ins.py now works that out for class
+  errands by where they end. It finds the ~95 links we had and 13 more: rogue
+  2259, 2260, 2298, 2299, 2300, 2378, 2380; druid 94911, 94912; shaman 94449,
+  96243; paladin 91282, 97022. RUN IT after every extract. Class quests only.
+  Test: ledger_taming_leadin_test. Still to bump: Ledger .toc, README, stamps.
 
 - Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user 07:06 "b3 it is. go
   ahead"): rain's clouds redone. He saw (05:09, Barrens): too fast, "some of the
