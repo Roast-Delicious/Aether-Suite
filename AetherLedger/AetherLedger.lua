@@ -1476,9 +1476,51 @@ local function FindSpot(qid, homeFirst)
     end
     return Try(continent)
 end
+-- The game also gives spots in the next zone on the map you're looking at
+-- (user Dec 30 12:49: Apothecary Zamah, in Thunder Bluff, came as "The Barrens
+-- 23, 39", over the mountains; the directions took it for one long walk inside
+-- the Barrens, so no exit). When our own spot for the quest is the same place
+-- on another map, that's the map; or when the quest is known to be for another
+-- zone and the spot is in there.
+local SAME_PLACE = 100      -- yards
+local function RealZone(qid, map, x, y, homeFirst)
+    if not (C_Map and C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return map, x, y end
+    local ok, inst, at = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x, y))
+    if not (ok and inst and at) then return map, x, y end
+    local own = homeFirst and PlanObjective or PlanTurnIn
+    local m, ox, oy = own(qid)
+    if m == map then return map, x, y end
+    if m then
+        local okO, inst2, w = pcall(C_Map.GetWorldPosFromMapPos, m, CreateVector2D(ox, oy))
+        if okO and inst2 == inst and w and (w.x - at.x) ^ 2 + (w.y - at.y) ^ 2 <= SAME_PLACE ^ 2 then return m, ox, oy end
+    end
+    local z = AetherLedger_Zones and AetherLedger_Zones[qid]
+    local zone = m or (z and z[homeFirst and 1 or 2])
+    if zone and zone ~= 0 and zone ~= map then
+        local info, here = C_Map.GetMapInfo(zone), C_Map.GetMapInfo(map)
+        local okP, _, pos = pcall(C_Map.GetMapPosFromWorldPos, inst, at, zone)
+        if okP and pos and info and here and here.mapType == 3 then
+            local zx, zy = pos:GetXY()
+            -- two zones' maps overlap along their border: the continent's map says whose it is
+            local under
+            if zx and zx > 0 and zx < 1 and zy > 0 and zy < 1 and here.parentMapID and C_Map.GetMapInfoAtPosition then
+                local okC, _, c = pcall(C_Map.GetMapPosFromWorldPos, inst, at, here.parentMapID)
+                if okC and c then
+                    local cx, cy = c:GetXY()
+                    local okA, a = pcall(C_Map.GetMapInfoAtPosition, here.parentMapID, cx, cy)
+                    under = okA and type(a) == "table" and a.mapID
+                end
+            end
+            if under and (under == zone or under == info.parentMapID) then return zone, zx, zy end
+        end
+    end
+    return map, x, y
+end
 local function TurnInSpot(qid, homeFirst)
     local m, x, y = FindSpot(qid, homeFirst)
-    if m then return ZoneSpot(qid, m, x, y) end
+    if not m then return end
+    m, x, y = ZoneSpot(qid, m, x, y)
+    return RealZone(qid, m, x, y, homeFirst)
 end
 
 -- Click an unfinished quest's tracker icon: a waypoint to the quest's area

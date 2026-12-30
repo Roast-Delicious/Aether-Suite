@@ -111,8 +111,15 @@ AetherLedger_Exits = {
     { 1446, 28.2, 57.2, 1449, 71.44, 77.23 },       -- Tanaris <-> Un'Goro [C]
     { 1449, 29.43, 22.42, 1451, 83.68, 14.26 },     -- Un'Goro <-> Silithus [C]
     { 1438, 35.67, 54.33, 1457, 88.49, 35.53 },     -- Teldrassil <-> Darnassus [G]
-    { 1412, 37.59, 33.03, 1456, 35.69, 63.08 },     -- Mulgore <-> Thunder Bluff, lifts [C]
-    { 1412, 34.59, 27.91, 1456, 35.69, 63.08 },
-    { 1412, 38.97, 19.09, 1456, 51.17, 31.54 },
-    { 1412, 42.13, 20.2, 1456, 51.17, 31.54 },
+    -- Forever's Mulgore map is bigger (6154 x 4102 yards, Classic 5138 x 3425), so Classic
+    -- positions on it are 300-400 yards off: these lifts were [C]'s until Dec 30. Turned into
+    -- Forever's map, [C]'s spots are within 60 yards of these.
+    { 1412, 38.53, 40.65, 1456, 38.81, 78.77 },     -- Mulgore <-> Thunder Bluff, south lifts [G]
+    { 1412, 35.91, 36.18, 1456, 24.03, 52.81 },     -- [G]
+    { 1412, 41.84, 30.01, 1456, 58.46, 16.92 },     -- north lifts [G]
+    { 1412, 40.46, 29.24, 1456, 50.52, 12.41 },     -- [G]
+    { 1413, 41.7, 58.8, 1412 },                     -- west of Camp Taurajo: Barrens -> Mulgore (user Dec 30 12:49: "exit to
+                                                     -- mulgore not marked on map"). Guides' Mulgore 71, 61 (Classic's map) as a
+                                                     -- Barrens spot, where the Forever map draws the road [M]
+    { 1412, 41.33, 12.68, 1442, 67.87, 97.33 },     -- the north pass by Skywatcher Plateau: Mulgore <-> Stonetalon [G]
 }

@@ -336,6 +336,22 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 30 08:12, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.3, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
+- READY FOR THE NEXT BUILD, no go yet (Dec 30, branch claude/mulgore-exit):
+  Ledger, code only (/reload). User 12:49 (Toast, Crossroads, Apothecary Zamah):
+  "exit to mulgore not marked on map". Two causes. (1) The game gave Zamah's
+  spot, in Thunder Bluff, as The Barrens 23.1, 38.6; the directions took it for
+  one walk inside the Barrens, so no exit, no gates. RealZone (AetherLedger.lua)
+  puts such a spot on its own zone's map: our own spot if it's the same place
+  (100 yd), else the quest's zone if the continent's map agrees. (2) No Barrens
+  <-> Mulgore crossing in AetherLedger_Exits at all: added west of Taurajo (41.7,
+  58.8: from guides' Classic 71, 61 and the drawn road, NOT walked yet, his
+  recorder will correct it), and Mulgore <-> Stonetalon by Skywatcher Plateau
+  [G]. FOREVER'S MULGORE MAP IS BIGGER (6154 x 4102 yd): Classic positions on it
+  are 300-400 yd off; the four Thunder Bluff lifts were, now [G]. From the
+  Crossroads the shortest walk is the Stonetalon pass (~3,500 yd; Taurajo
+  ~4,400). Test: ledger_next_zone_spot_test. Suite 194/194. Picture:
+  mock/mulgore_exit.py. Still to bump: Ledger .toc, README, stamps.
+
 - Ledger 1.36.3 (Dec 30 ~08:12, Claude, user 08:12 "go"): data only, /reload.
   User 08:05 (Toast, Skyborne hunter, 17): "why
   this quest is being presented to me? i got a pet a long time ago". 94007
