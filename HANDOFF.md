@@ -336,6 +336,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 30 13:22, Frames 1.31.0, Marks 1.7.2, Hub 1.73.6, Pathfinder 1.25.5, Ledger 1.37.0, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
+- MOCKUP, no pick and no go yet (Dec 30, branch claude/storm-lightning,
+  mock/storm_lightning.py on clip 14-54-31): rain's clouds. User 14:55: "I think
+  they look great, though they seem uniformly gray. it would be really cool if we
+  could have a bit of lightning lighting up the clouds". A more light and dark
+  (near-black bodies, silver tops lit from above, each cloud its own shade, they
+  fill out sooner; refs/rain_clouds_inspiration_1), B plus flashes inside a cloud
+  (tools/gen_storm_flash.py: lit from a point in the volume), the clouds round it
+  catching the light, C plus a bolt now and then (the player arrow's bolt style).
+  Strikes are 3-4 s apart in the mock; rarer in game. New art: a full restart.
+  He asked where lightning textures he'd shared went (14:56): none are in the repo;
+  the Energy bar's and the arrow's are our own drawing (the arrow's after his Dec
+  27 storm clip). Needs a Hub switch for the flashes.
+
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user 13:20 "sounds great. build
   B"): a small, dim gate at every way out of a zone, trip or not (style B of
   mock/all_exits.py), the critter in each, blinking in its own time ("will B still
