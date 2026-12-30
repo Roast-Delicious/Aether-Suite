@@ -336,6 +336,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 30 12:55, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.4, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
+- MOCKUP, no pick and no go yet (Dec 30, branch claude/all-exits,
+  mock/all_exits.py): every exit on a zone's map, trip or not (user 13:07 "yes,
+  let's see it"). A the trips' gates everywhere, B (my pick) small dim gates with
+  no eyes, name on hover, and only the trip's own exit full size with its eyes, C
+  flat gold chevrons with zone names. Existing art, so /reload. Needs: one marker
+  per road (Barrens-Durotar has five walked crossings), off-map ones held at the
+  edge (Orgrimmar's west gate), a Hub control, a Legend row.
+
 - Ledger 1.36.4 (Dec 30 ~12:55, Claude, user 12:55 "ooh, I like the markers. go
   ahead"): code only, /reload. User 12:49 (Toast, Crossroads, Apothecary Zamah):
   "exit to mulgore not marked on map". Two causes. (1) The game gave Zamah's
