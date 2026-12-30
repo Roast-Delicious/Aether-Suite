@@ -8,9 +8,13 @@
 -- it's alive). The gold star still
 -- marks the step you're on: a gate at the same spot stands clear of it.
 -- Off: AetherLedgerDB.gates = false (/ledger gates, Hub: Quests & Mobs).
+-- QUIET GATES (user, Dec 30 13:20 "build B", mock/all_exits.py): every other way
+-- out of the zone, trip or not: smaller, dimmer, under the map's icons, and each
+-- blinks in its own time. Off: AetherLedgerDB.exits = false (/ledger exits).
 -- ==========================================
 local ART = "Interface\\AddOns\\AetherHub\\Media\\"
 local SIZE = 36                      -- UI units, the same however far you zoom (24 before Dec 25)
+local QUIET, DIM = 24, 0.82          -- the quiet ones' size and strength
 local STAR = 27                      -- from a star's middle to the gate's
 local COLS, ROWS, LOOP = 8, 16, 8.4  -- the sheets: 8 x 16 frames, 8.4 seconds
 local EYES_AT, EYES_IN = 0.6, 0.8    -- they open this long after the map does, over this long
@@ -22,11 +26,13 @@ AetherLedger_Gates = G
 local pins, driver = {}, nil
 
 function G.On() return not (AetherLedgerDB and AetherLedgerDB.gates == false) end
+function G.ExitsOn() return not (AetherLedgerDB and AetherLedgerDB.exits == false) end
 local function Name(map)
     local info = map and C_Map.GetMapInfo(map)
     return info and info.name or "?"
 end
--- The gates on a map: { map, x, y, from, to, into = true where you come in }.
+-- The gates on a map: { map, x, y, from, to, into = true where you come in },
+-- then the zone's other exits (quiet = true).
 function G.For(map)
     local list = {}
     local gates = G.On() and AetherLedger_Travel and AetherLedger_Travel.Gates and AetherLedger_Travel.Gates()
@@ -38,6 +44,17 @@ function G.For(map)
             end
         end
     end
+    local exits = G.ExitsOn() and AetherLedger_Travel and AetherLedger_Travel.Exits and AetherLedger_Travel.Exits(map)
+    local trips = #list
+    for _, e in ipairs(exits or {}) do
+        local same                       -- your trip's gate is on this road already
+        for i = 1, trips do
+            local g = list[i]
+            local other = g.into and g.from or g.to
+            if other == e.to and (g.x - e.x) ^ 2 + ((g.y - e.y) * 2 / 3) ^ 2 < 0.0036 then same = true end
+        end
+        if not same then list[#list + 1] = { map = map, x = e.x, y = e.y, from = map, to = e.to, mobs = e.mobs, quiet = true } end
+    end
     return list
 end
 
@@ -45,8 +62,9 @@ local function Tip(pin)
     local e = pin.entry
     if not e then return end
     GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(e.into and ("You come in here from " .. Name(e.from)) or ("You leave here for " .. Name(e.to)), GOLD[1], GOLD[2], GOLD[3])
+    GameTooltip:AddLine(e.quiet and ("The way to " .. Name(e.to)) or e.into and ("You come in here from " .. Name(e.from)) or ("You leave here for " .. Name(e.to)), GOLD[1], GOLD[2], GOLD[3])
     GameTooltip:AddLine(string.format("%s  %.1f, %.1f", Name(e.map), e.x * 100, e.y * 100), 1, 1, 1)
+    if e.quiet and e.mobs then GameTooltip:AddLine("Mobs level " .. e.mobs .. " and up on the way", 1, 0.35, 0.35) end
     GameTooltip:Show()
 end
 local function MakePin(canvas)
@@ -76,7 +94,8 @@ end
 -- The gate's middle on the canvas, in screen-sized units: on its spot, or
 -- above the star when there's one there (below it at the map's top edge),
 -- and never cut off by the map's edge.
-function G.Place(x, y, w, h, star)
+function G.Place(x, y, w, h, star, size)
+    local SIZE = size or SIZE
     local px, py = x * w, y * h
     if star then py = (py - STAR - SIZE / 2 >= 0) and py - STAR or py + STAR end
     local r = SIZE / 2
@@ -96,9 +115,15 @@ local function Layout(sc, map, scale, star)
         if pin.art ~= (art or "gate_eyes") then pin.art = art or "gate_eyes"; pin.eyes:SetTexture(ART .. pin.art) end
         pin.city = art ~= nil                                -- a city's is one picture: nothing to open
         local atStar = star and star.map == map and math.abs(star.x - e.x) < 0.01 and math.abs(star.y - e.y) < 0.01
-        local px, py = G.Place(e.x, e.y, w, h, atStar)
+        local size = e.quiet and QUIET or SIZE
+        local px, py = G.Place(e.x, e.y, w, h, atStar, size)
+        pin:SetSize(size, size)
+        pin:SetAlpha(e.quiet and DIM or 1)
+        -- each quiet one blinks in its own time; your trip's keep the first
+        pin.off = e.quiet and (i * 47 + e.to * 13) % (COLS * ROWS) or 0
         pin:SetScale(1 / scale)
-        pin:SetFrameLevel(level)
+        -- the quiet ones go under the map's icons (NPCs' are up to 3 lower than the top)
+        pin:SetFrameLevel(e.quiet and math.max(canvas:GetFrameLevel() + 1, level - 3) or level)
         pin:ClearAllPoints()
         pin:SetPoint("CENTER", canvas, "TOPLEFT", px, -py)
         pin:Show()
@@ -117,10 +142,12 @@ function G.Tick(dt)
     local T = AetherLedger_Travel
     local map, scale = wm:GetMapID(), Scale(sc)
     local gates, star = T.Gates(), T.StepWaypoint()
-    local on = G.On()
-    if seen.map ~= map or seen.scale ~= scale or seen.gates ~= gates or seen.star ~= star or seen.on ~= on then
+    local on = (G.On() and 1 or 0) + (G.ExitsOn() and 2 or 0)
+    local exits = on >= 2 and T.Exits and T.Exits(map) or nil    -- a crossing you've just walked makes a new list
+    if seen.map ~= map or seen.exits ~= exits or seen.scale ~= scale or seen.gates ~= gates or seen.star ~= star or seen.on ~= on then
         if seen.map ~= map then clock = 0 end                -- another map: they open again
         seen.map, seen.scale, seen.gates, seen.star, seen.on = map, scale, gates, star, on
+        seen.exits = exits
         shown = Layout(sc, map, scale, star)
         frame = nil
     end
@@ -128,10 +155,11 @@ function G.Tick(dt)
     local f = math.floor((clock % LOOP) / LOOP * COLS * ROWS)
     if f == frame then return end
     frame = f
-    local cx, cy = f % COLS, math.floor(f / COLS)
     local open = math.max(0, math.min(1, (clock - EYES_AT) / EYES_IN))
     for i = 1, shown do
         local p = pins[i]
+        local n = (f + p.off) % (COLS * ROWS)
+        local cx, cy = n % COLS, math.floor(n / COLS)
         p.calm:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)
         p.calm:SetShown(open < 1 and not p.city)
         p.eyes:SetTexCoord(cx / COLS, (cx + 1) / COLS, cy / ROWS, (cy + 1) / ROWS)

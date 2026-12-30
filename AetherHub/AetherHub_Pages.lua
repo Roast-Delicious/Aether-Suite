@@ -1219,11 +1219,15 @@ BUILDERS.Quests = function(p)
             { "Clean Up Quest Log", function() if api().Cleanup then api().Cleanup() end end,
               "Gray quests, and green ones that lead nowhere, each with an Abandon button. Green ones still give some XP: your call." },
         })
-        AddMore(p, "tracker", 9, function()
+        AddMore(p, "tracker", 10, function()
             AddCheck(p, "Show gates where your trip enters and leaves a zone",
                 function() return (AetherLedgerDB or {}).gates ~= false end,
                 function(v) Run("AETHERLEDGER", "gates " .. (v and "on" or "off")) end, nil, nil, nil,
                 "While you follow directions, each zone's map has a stone gate where you come in and where you leave. Blue mist: a zone. Any other color: a capital. Point at a gate to see where it goes.")
+            AddCheck(p, "Show small gates at every way out of a zone",
+                function() return (AetherLedgerDB or {}).exits ~= false end,
+                function(v) Run("AETHERLEDGER", "exits " .. (v and "on" or "off")) end, nil, nil, nil,
+                "Trip or not, each zone's map shows the exits Ledger knows, small and dim. Point at one to see where it goes. A new one appears when you walk it. Zones with an open border between them have none.")
             -- Soloable dungeons (Ledger 1.26.0, user Dec 13, design B + C)
             AddCheck(p, "Tell me when a dungeon gets soloable",
                 function() return (AetherLedgerDB or {}).soloDungeons ~= false end,
@@ -1693,7 +1697,7 @@ BUILDERS.Legend = function(p)
         local g = T("BACKGROUND", 0, LEG_MEDIA .. "trk_disc", 1, 0.69, 0, 0.35); g:SetSize(34, 34); g:SetPoint("CENTER"); g:SetBlendMode("ADD")
         TrackerIcon(f, T, "trk_dots")
     end, "Gold glow: the quest you're following.")
-    for _, a in ipairs({ { "gate_eyes", "Stone gate on a zone's map: your trip comes into the zone there, or leaves it. Hover it to see which." },
+    for _, a in ipairs({ { "gate_eyes", "Stone gate on a zone's map: your trip comes into the zone there, or leaves it. Hover it to see which. A small, dim one is another way out of the zone." },
                          { "gate_undercity", "Mist of another color: the gate to a capital. Each has its own (this one's Undercity)." } }) do
         LegendRow(p, function(f, T)                       -- one frame of the animation, eyes open
             local t = T("ARTWORK", 0, LEG_MEDIA .. a[1])

@@ -334,15 +334,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 12:55, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.4, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
+## Where things stand (Dec 30 13:22, Frames 1.31.0, Marks 1.7.2, Hub 1.73.6, Pathfinder 1.25.5, Ledger 1.37.0, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
-- MOCKUP, no pick and no go yet (Dec 30, branch claude/all-exits,
-  mock/all_exits.py): every exit on a zone's map, trip or not (user 13:07 "yes,
-  let's see it"). A the trips' gates everywhere, B (my pick) small dim gates with
-  no eyes, name on hover, and only the trip's own exit full size with its eyes, C
-  flat gold chevrons with zone names. Existing art, so /reload. Needs: one marker
-  per road (Barrens-Durotar has five walked crossings), off-map ones held at the
-  edge (Orgrimmar's west gate), a Hub control, a Legend row.
+- Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user 13:20 "sounds great. build
+  B"): a small, dim gate at every way out of a zone, trip or not (style B of
+  mock/all_exits.py), the critter in each, blinking in its own time ("will B still
+  get the blinks?"). AetherLedger_Travel.Exits(map): from Crossings(), one for each
+  road (within 6% of the map's width to the same zone, the most walked), none
+  between zones with an open border even where it's been walked. Your trip's gate
+  replaces the quiet one on its road. Under the map's icons (MapLevel - 4).
+  0.0015 ms a frame with the map open. Off: Quests & Mobs > Quest tracker > More
+  options, /ledger exits. No new art: /reload. mock/all_exits_built.py draws the
+  addon's own list. Unverified in game: the layer (icons should cover the small
+  gates, and keep their tooltips), and hover on them.
 
 - Ledger 1.36.4 (Dec 30 ~12:55, Claude, user 12:55 "ooh, I like the markers. go
   ahead"): code only, /reload. User 12:49 (Toast, Crossroads, Apothecary Zamah):
@@ -8803,3 +8807,4 @@ changes).
 - Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user "b3 it is. go ahead"): rain clouds are separate pieces that form, drift slowly, and dissolve; no visible circle, no purple.
 - Ledger 1.36.3 (Dec 30 ~08:12, Claude, user "go"): class quests that only send you to someone are skipped once that person's quest is taken or done. 193/193.
 - Ledger 1.36.4 (Dec 30 ~12:55, Claude, user "go ahead"): quests in the next zone get their real zone, so the exits are marked; Mulgore's exits added, Thunder Bluff's lifts put right. 194/194.
+- Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user "build B"): small dim gates at every way out of a zone, trip or not.

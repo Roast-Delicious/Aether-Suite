@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 30, 2026 (12:55)
+Last updated: December 30, 2026 (13:22)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -769,6 +769,12 @@ AetherLedger - where to quest, train and skin next             /ledger
     anywhere) has none. Turn them off with "Show gates where your trip
     enters and leaves a zone" (Quests & Mobs, under the quest tracker's
     More options) or /ledger gates.
+  - Exits: trip or not, a zone's map has a small, dim gate at every way
+    out that Ledger knows. Point at one to see where it goes. When your
+    trip uses one, it becomes a full gate. Crossings close together
+    share a gate, a new one appears when you walk it, and an open
+    border has none. Turn them off with "Show small gates at every way
+    out of a zone" (same place) or /ledger exits.
   - Go: puts a waypoint (AetherCoords) on that hub's quest giver with the
     most of your quests, and opens a small directions window: the zeppelin
     or boat to take, the flight master to fly from (one whose path you
@@ -1118,8 +1124,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     sort (re-sort the quest tracker), /ledger tracker, /ledger tooltip
     (tooltip spot), /ledger turnin (click a finished quest's icon for
     directions, on or off), /ledger hearth (the Hearthstone route in
-    directions, on or off), /ledger gates (the map's gates, on
-    or off), /ledger markers (the numbered hubs, on or
+    directions, on or off), /ledger gates (your trip's gates, on
+    or off), /ledger exits (a zone's other exits, on or off), /ledger markers (the numbered hubs, on or
     off), /ledger rewards (the reward card, on or off), /ledger
     trainers (what's new at your trainers; show, test), /ledger solo
     (dungeons you can solo now; on, off, margin <5-25>, show), /ledger

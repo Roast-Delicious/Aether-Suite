@@ -378,7 +378,7 @@ local function Crossings()
     if crossings then return crossings end
     crossings, zoneSet = {}, {}
     byZone, runs, runsN = {}, {}, 0
-    local function Add(id, za, ax, ay, zb, bx, by, learned, mobs)
+    local function Add(id, za, ax, ay, zb, bx, by, learned, mobs, times)
         za, zb = ZoneID(za), ZoneID(zb)
         if not (za and zb) then return end
         zoneSet[za] = true; zoneSet[zb] = true
@@ -393,10 +393,10 @@ local function Crossings()
         local pa, pb = Piece(za, wa), Piece(zb, wb)
         -- ax, ay are on map "on": the exit's own zone, or (one-sided, coming
         -- the other way) the zone across the border
-        crossings[#crossings + 1] = { id = id .. "a", za = pa, zb = pb, ma = za, mb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs,
+        crossings[#crossings + 1] = { id = id .. "a", za = pa, zb = pb, ma = za, mb = zb, wa = wa, wb = wb, ax = ax, ay = ay, on = za, open = open, learned = learned, mobs = mobs, times = times,
                                       bx = bx or ax, by = by or ay, bon = bx and zb or za }
         crossings[#crossings + 1] = { id = id .. "b", za = pb, zb = pa, ma = zb, mb = za, wa = wb, wb = wa, ax = bx or ax, ay = by or ay,
-                                      on = bx and zb or za, open = open, learned = learned, mobs = mobs,
+                                      on = bx and zb or za, open = open, learned = learned, mobs = mobs, times = times,
                                       bx = ax, by = ay, bon = za }
     end
     -- A crossing you walked between two zones that have a built-in one, far
@@ -429,7 +429,7 @@ local function Crossings()
         return false
     end
     for i, c in ipairs(Learned()) do
-        if Trusted(c) then Add("L" .. i, c[1], c[2], c[3], c[4], c[5], c[6], true) end
+        if Trusted(c) then Add("L" .. i, c[1], c[2], c[3], c[4], c[5], c[6], true, nil, c[7]) end
     end
     local learnedN = #crossings
     for i, c in ipairs(AetherLedger_Exits or {}) do
@@ -733,6 +733,40 @@ local function Ends(c)
     return End(c.ma, c.on, c.ax, c.ay, c.wa), End(c.mb, c.bon, c.bx, c.by, c.wb)
 end
 AetherLedger_Travel_Ends = Ends      -- for tests
+
+-- Every way out of a zone Ledger knows, for the map's quiet gates (user Dec 30
+-- 13:20): { map, x, y (0-1), to, mobs }. One for each road: crossings to the same
+-- zone within ROAD of each other on the map share one, the most walked. No gate
+-- between zones with an open border, though you've walked it here and there.
+local ROAD = 0.06           -- of the map's width
+local exitsOf, exitsFrom = {}, nil
+function AetherLedger_Travel.Exits(map)
+    if not map then return nil end
+    local all = Crossings()
+    if exitsFrom ~= all then exitsOf, exitsFrom = {}, all end
+    if exitsOf[map] then return exitsOf[map] end
+    local list, open, found = {}, {}, {}
+    for i, c in ipairs(all) do
+        if c.ma == map then
+            if c.open then open[c.mb] = true
+            else found[#found + 1] = { c = c, i = i, n = c.learned and (c.times or 1) or 1.5 } end
+        end
+    end
+    table.sort(found, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.i < b.i end)
+    for _, f in ipairs(found) do
+        local e = not open[f.c.mb] and Ends(f.c)
+        if e then
+            local new = true
+            for _, o in ipairs(list) do
+                -- a map is 3 wide by 2 high
+                if o.to == f.c.mb and (o.x - e.x) ^ 2 + ((o.y - e.y) * 2 / 3) ^ 2 < ROAD ^ 2 then new = false; o.mobs = o.mobs and f.c.mobs; break end
+            end
+            if new then list[#list + 1] = { map = map, x = e.x, y = e.y, to = f.c.mb, mobs = f.c.mobs } end
+        end
+    end
+    exitsOf[map] = list
+    return list
+end
 
 -- The exit steps on a walk (not the walk's last step).
 local function AddExits(steps, fromW, fromMap, toW, toMap)

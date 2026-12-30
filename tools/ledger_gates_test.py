@@ -84,6 +84,7 @@ local plain=CreateFrame
 CreateFrame=function(kind,name,parent) if parent==CANVAS or parent==SC then return Rec(parent) end return plain(kind,name,parent) end
 TIP={}; GameTooltip=setmetatable({AddLine=function(_,t) TIP[#TIP+1]=t end, SetOwner=function() TIP={} end},{__index=function() return function() end end})
 """)
+L.execute('AetherLedgerDB = { exits = false }')      # the trip's gates alone first; the quiet ones are at the end
 for f in ('Travel', 'Gates'): L.execute(open('/home/claude/aether-suite/AetherLedger/AetherLedger_%s.lua' % f).read())
 ok = True
 def expect(name, got, want=True):
@@ -152,4 +153,23 @@ expect("...and the step says so", E('AetherLedgerTravel.rows[1].text.text'), "Zo
 # an open border has no gate
 L.execute('AetherLedger_Travel.Stop(); PLAYER.map=103; PLAYER.x=0.1; PLAYER.y=0.5; GO(104, 0.9, 0.5)')
 expect("open border: no gate, no spot in the step", (E('SHOW(103)'), E('SHOW(104)'), "coming in" in E('AetherLedgerTravel.rows[1].text.text')), ("", "", False))
+# QUIET GATES (Dec 30 13:20): every way out, trip or not
+L.execute("""AetherLedger_Travel.Stop(); AetherLedgerDB = { crossings = { { 101, 98, 21, 102, 2, 21, 1 }, { 101, 97, 24, 102, 3, 24, 5 }, { 101, 97, 70, 102, 3, 70, 2 }, { 103, 2, 50, 104, 98, 50, 4 } } }
+AetherLedger_Exits[5] = { 101, 20, 1, 1454, mobs = 40 }; AetherLedger_Travel_ForgetCrossings(); TIP={}
+function QUIETS(m) MAP=m; TICK(); local o={} for _,p in ipairs(AetherLedger_Gates.pins) do if p.shown and p.entry.quiet then o[#o+1]=string.format("%.0f,%.0f>%d", p.entry.x*100, p.entry.y*100, p.entry.to) end end table.sort(o); return table.concat(o," | ") end""")
+expect("no trip: A's exits, one for each road, the most walked", E('QUIETS(101)'), "20,1>1454 | 50,100>104 | 97,24>102 | 97,70>102")
+expect("...C and D: an open border, though it's been walked: none between them", (E('QUIETS(103)'), E('QUIETS(104)')), ("50,1>102", "50,0>101"))
+E('QUIETS(101)'); pins = [E('AetherLedger_Gates.pins[%d]' % i) for i in range(1, 5)]
+expect("...small, dim, and under the icons", {(p.alpha, p.level) for p in pins}, {(.82, 46)})
+L.execute('TICK(3)'); expect("...each blinks in its own time", len({tuple(p.eyes.tc.values()) for p in pins}), 4)
+i = [p.entry.to for p in pins].index(1454) + 1
+expect("...hover: where it goes, and a warning", E('HOVER(%d)' % i), "The way to Zone1454 / Zone A  20.0, 1.0 / Mobs level 40 and up on the way")
+expect("...a capital's keeps its own picture", pins[i - 1].eyes.tex.endswith('gate_orgrimmar'))
+L.execute('PLAYER.map=101; PLAYER.x=.5; PLAYER.y=.2; GO(102, 0.5, 0.2)')
+q = E('QUIETS(101)'); expect("a trip to B: its gate is the full one, the others stay quiet", ("97,24>102" in q, "97,70>102" in q, E(P + '.entry.quiet') or False, E(P + '.alpha'), E(P + '.level')), (False, True, False, 1, 49))
+L.execute('AetherLedgerDB.gates = false'); expect("trip gates off: that road gets a quiet one", "97,24>102" in E('QUIETS(101)'))
+L.execute('AetherLedgerDB.gates = nil; AetherLedgerDB.exits = false'); expect("exits off: only the trip's", (E('QUIETS(101)'), E('UP()')), ("", 1))
+L.execute('AetherLedgerDB.exits = nil; AetherLedger_Travel.Stop(); QUIETS(101); AetherLedgerDB.crossings[#AetherLedgerDB.crossings+1] = { 101, 1, 50, 105, 1, 50, 1 }; AetherLedger_Travel_ForgetCrossings()')
+expect("a crossing you've just walked shows with the map open", "1,50>105" in E('QUIETS(101)'))
+t = E('(function() local a = os.clock(); for i = 1, 20000 do AetherLedger_Gates.Tick(1/60) end return (os.clock() - a) / 20000 * 1000 end)()'); print('     map open, 6 gates: %.4f ms a frame' % t); expect("light enough", t < .05)
 sys.exit(0 if ok else 1)
