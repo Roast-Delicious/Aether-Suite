@@ -346,7 +346,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   0.0015 ms a frame with the map open. Off: Quests & Mobs > Quest tracker > More
   options, /ledger exits. No new art: /reload. mock/all_exits_built.py draws the
   addon's own list. Unverified in game: the layer (icons should cover the small
-  gates, and keep their tooltips), and hover on them.
+  gates, and keep their tooltips), and hover on them. Suite 194/194.
+  Installed, md5-verified.
 
 - Ledger 1.36.4 (Dec 30 ~12:55, Claude, user 12:55 "ooh, I like the markers. go
   ahead"): code only, /reload. User 12:49 (Toast, Crossroads, Apothecary Zamah):
