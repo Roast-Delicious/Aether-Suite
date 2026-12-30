@@ -353,7 +353,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   all over, gray again. The picture he picked won.
   0.005 ms a frame between strikes (1.32.0: 0.009), 0.024 during one (test harness).
   mock/storm_lightning_ingame.py paints what the addon really draws on a clip.
-  Not seen in game yet.
+  Not seen in game yet. Suite 194/194. Installed, md5-verified; the 12 old _l1..4 files
+  deleted from his PC.
 
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user 13:20 "sounds great. build
   B"): a small, dim gate at every way out of a zone, trip or not (style B of
