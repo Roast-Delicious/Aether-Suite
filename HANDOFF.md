@@ -347,6 +347,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   2259, 2260, 2298, 2299, 2300, 2378, 2380; druid 94911, 94912; shaman 94449,
   96243; paladin 91282, 97022. RUN IT after every extract. Class quests only.
   Test: ledger_taming_leadin_test. Suite 193/193.
+  Installed, md5-verified. Unverified in game.
 
 - Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user 07:06 "b3 it is. go
   ahead"): rain's clouds redone. He saw (05:09, Barrens): too fast, "some of the
