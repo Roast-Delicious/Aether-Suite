@@ -350,7 +350,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   clouds still use the round masks and the old limit: offered twice, he hasn't
   answered; ask before touching them. NEEDS A FULL RESTART (new art).
   Unverified in game: all of it, above all that the mask's clear edge carries
-  on outward (if clouds stop at a square 1.6 radii out, that's it).
+  on outward (if clouds stop at a square 1.6 radii out, that's it). Suite 192/192.
+  Installed, md5-verified; the old mm_cloud_storm* are out of his Media folder.
 
 - RELEASED Dec 29 ~12:15 (user 12:14 "go with h and proceed with build"):
   Pathfinder 1.25.5, code only: /reload. User 11:42 (clip, Durotar) "bubble looks great! [breath bubble, Skins 1.31.2:
