@@ -147,6 +147,7 @@ L.execute('DEFAULTS_FOR("Quests & Mobs")')
 check(list(L.eval('SENT').values()) == ["AETHERLEDGER defaults", "AETHERMARKS defaults"], "Quests & Mobs Restore Defaults -> /ledger + /qm defaults")
 L.execute('DEFAULTS_FOR("Bags & Items")')
 check(list(L.eval('SENT').values()) == ["AETHERPACK defaults", "AETHERITEMID reset"], "Bags & Items Restore Defaults -> /pack defaults + /itemid reset")
+L.execute('AetherHub_Toggle("Look"); AetherSkinsDB.minimapLightning = nil; TOGGLE("Lightning in the rain clouds")'); check(list(L.eval('SENT').values()) == ["AETHERSKINS lightning off"], "Lightning in the rain clouds -> /skins lightning off")
 L.execute('DEFAULTS_FOR("Windows & Minimap")')
 check(list(L.eval('SENT').values()) == ["AETHERSKINS defaults"], "Windows & Minimap Restore Defaults -> /skins defaults")
 # footer

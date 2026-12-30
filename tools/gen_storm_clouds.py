@@ -5,7 +5,8 @@
 # from the right, top, left, and bottom. The same clouds as the mock, at twice
 # its detail. Writes:
 #   mm_storm_<stage>       its shape (2048 x 512; stage 2 is 1024 x 256)
-#   mm_storm_<stage>_l1..4 the lit part from each side, at half that size
+#   mm_storm_<stage>_r, _l   its silver underside, lit from the lower right or left (half that size)
+#   mm_storm_<0|1>_n1..4     the light it catches from a flash beside it (a quarter)
 #   mm_cloud_face (512, +-1.6 radii): outside the map's face, not over the
 #                 labels under it. Its edge carries on outward (CLAMP), so
 #                 clouds may reach as far as they like.
@@ -69,7 +70,15 @@ ext = [0, 0]
 for st in range(3):
     red = half if st == 2 else (lambda a: a)
     write('mm_storm_%d' % st, red(A[st]))
-    for k in range(4): write('mm_storm_%d_l%d' % (st, k + 1), half(red(LT[st][k])))
+    # Dec 30 16:28 (mock/storm_lightning.py "deep", the picture he picked): a silver underside, lit from
+    # the lower right (_r) or lower left (_l), its middle tones sunk so the crown stays dark. (Lit from
+    # above, tried: most of the cloud goes pale, "uniformly gray" again.)
+    l = [half(red(q)) for q in LT[st]]; W_ = .55 / (math.pi / 2)
+    # (LT's k is where the cloud is from the light: 0 right of it, so lit from the left; 1 above it, so lit from below; ...)
+    for n, k in (('r', 2), ('l', 0)): write('mm_storm_%d_%s' % (st, n), np.clip((l[1] * (1 - W_) + l[k] * W_) * 1.12, 0, 1) ** 2.6)
+    # what a cloud right of, above, left of, below (1-4) a flash catches of it; soft, so small
+    if st < 2:
+        for k in range(4): write('mm_storm_%d_n%d' % (st, k + 1), half(l[k]))
     for n in range(8):
         jj, ii = divmod(n, 4); q = A[st][jj * CHT * S:(jj + 1) * CHT * S, ii * CWD * S:(ii + 1) * CWD * S] > 0.012
         xs, ys = np.where(q.any(0))[0], np.where(q.any(1))[0]

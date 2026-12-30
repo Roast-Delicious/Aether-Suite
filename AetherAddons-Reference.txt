@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 30, 2026 (13:22)
+Last updated: December 30, 2026 (16:55)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1725,17 +1725,21 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     dusk, dim blue-gray at night. As they drift away from the map they
     break up into wisps and dissipate.
   - Weather: in rain the sunlight or moonlight fades, a dark wet shadow
-    and faint mist lie round the map, gray storm clouds drift past (each
-    one forms out of wisps to the right, passes behind the map, and comes
-    apart to the left), drops bead and run down its face, beads slide down
-    the ring, and water drips from under it; the ring is a faint steel
-    line with a wet sheen. In snow the
-    ring turns frosty white with flakes drifting through the glow; in a
+    and faint mist lie round the map, storm clouds with dark crowns and
+    silver undersides drift past (each one forms out of wisps to the
+    right, passes behind the map, and comes apart to the left), and every
+    10 to 25 seconds lightning flashes inside one of them: the clouds near
+    it catch the light, and often a bolt comes out of it. Drops bead and
+    run down the map's face, beads slide down the ring, and water drips
+    from under it; the ring is a faint steel line with a wet sheen. In
+    snow the ring turns frosty white with flakes drifting through the glow; in a
     sandstorm it turns dusty amber with sand streaming past (and no
     clouds). A small cloud, flake or dust badge joins the sun or moon, and
     stronger weather looks stronger. Turn it off with "Weather on the
     minimap" (AetherHub, Windows & Minimap) or /skins weather off; /skins
-    rain, snow or sand shows one for 30 s.
+    rain, snow or sand shows one for 30 s. The lightning alone: "Lightning
+    in the rain clouds" (same page, the minimap's More options), or
+    /skins lightning on|off.
     Switch: AetherHub > Windows & Minimap ("Glow around the minimap",
     which also switches the clouds), or /skins glow.
   - Under the minimap: your coordinates, then a navy pill with a gold

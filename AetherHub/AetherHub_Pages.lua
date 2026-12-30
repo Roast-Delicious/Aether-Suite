@@ -1459,7 +1459,13 @@ BUILDERS.Look = function(p)
             function(v) Run("AETHERSKINS", "mail remind " .. (v and "on" or "off")) end, nil, nil,
             function() return db().minimap ~= false end,
             "While you have unread mail, a soft gold glow sweeps in onto the envelope every 20 minutes, then fades. Waits until combat ends.")
-        AddMore(p, "minimap", 1, function()
+        AddMore(p, "minimap", 2, function()
+            -- lightning (user Dec 30 16:28)
+            AddCheck(p, "Lightning in the rain clouds",
+                function() return db().minimapLightning ~= false end,
+                function(v) Run("AETHERSKINS", "lightning " .. (v and "on" or "off")) end, nil, nil,
+                function() local d = db(); return d.minimap ~= false and d.minimapGlow ~= false and d.minimapWeather ~= false end,
+                "While it rains, one of the storm clouds round the minimap flashes from inside every 10 to 25 seconds, the clouds near it catch the light, and often a bolt comes out of it. Type /skins rain to see it for 30 seconds.")
             AddChoice(p, "Sun or moon by the minimap",
                 { { "auto", "Follow the Game" }, { "day", "Day" }, { "night", "Night" } },
                 function() return AetherSkins_Light or "auto" end,

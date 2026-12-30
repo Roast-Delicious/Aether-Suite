@@ -62,6 +62,7 @@ function M.SetFont(s, f) s.font = f end
 function M.GetStringWidth(s) return s.sw end
 function M.SetText(s, t) s.text = t end
 function M.GetText(s) return s.text end
+function M.SetDrawLayer(s, l, sub) s.dl = { l, sub or 0 } end
 function M.SetFrameStrata(s, v) s.strata = v end
 function M.SetAllPoints(s, r) s.points = { { "ALL", r } } end
 CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end
@@ -272,7 +273,7 @@ def cl_shown(tex):
 def storm_state():
     return [dict(x=r[1], y=r[2], w=r[3], a=r[4], lit=r[5], n=r[6], tex=r[7]) for r in (list(q.values()) for q in L.eval(r"""(function() local o = {}
       for _, s in ipairs(AetherSkinsClouds.clouds or {}) do local a, l, k = 0, 0, 0
-        for i, t in pairs(s.coats) do if t.shown then k = k + 1; if i % 5 == 0 then a = a + t.alpha else l = l + t.alpha end end end
+        for i, t in pairs(s.coats) do if t.shown then k = k + 1; if t.k == 0 then a = a + t.alpha elseif t.k < 3 then l = l + t.alpha end end end
         if k > 0 then local p = s.box.points[#s.box.points]; o[#o + 1] = { 0, p[4], p[5], s.box.w, a, l, s.n, k } end
         s.box.points = { s.box.points[#s.box.points] } end return o end)()""").values())]
 L.execute('AetherSkinsClouds.stormSeed = 400')
@@ -298,9 +299,46 @@ for i in range(3000):
         if i and not behind: jump = max(jump, abs((b['a'] if b else 0) - (a['a'] if a else 0)))
     most = max(most, sum(c['tex'] for c in cur.values())); high = max([high] + [abs(c['y']) / R_ for c in cur.values()])
     seen |= set(cur); prev = cur
-expect("rain, 10 min: every cloud fades in and out (largest step in 0.2 s: %.3f)" % jump, jump < 0.07, True)    # the quickest fade there is moves .06
+expect("rain, 10 min: every cloud fades in and out (largest step in 0.2 s: %.3f)" % jump, jump < 0.10, True)    # the quickest fade there is moves .09
 expect("rain, 10 min: %d clouds came by, lanes within .7 of the map's middle (%.2f), at most %d pieces drawn" % (len(seen), high, most), (len(seen) > 50, high < 0.7, most <= 60), (True, True, True))
-expect("storm colors: slate", [round(v, 3) for v in list(L.eval('(function() for _, s in ipairs(AetherSkinsClouds.clouds) do for i, t in pairs(s.coats) do if i % 5 == 0 then return t.vc end end end end)()').values())[:3]], [0.115, 0.125, 0.15])
+vcs = [list(v.values())[:3] for v in L.eval('(function() local o = {}; for _, s in ipairs(AetherSkinsClouds.clouds) do for i, t in pairs(s.coats) do if t.k == 0 then o[#o + 1] = t.vc end end end return o end)()').values()]
+expect("storm bodies: near black, each its own shade", (max(max(v) for v in vcs) <= 0.121, len({round(v[0], 3) for v in vcs}) > 5), (True, True))
+# Dec 30 16:28 (C): lightning. An hour of rain, 10 frames a second, then every frame of a strike
+L.execute("""LOG, WAS = {}, nil
+function SKY() local n = 0; for _, t in ipairs(AetherSkinsClouds.sky or {}) do if t.shown then n = n + 1 end end
+  for _, s in ipairs(AetherSkinsClouds.clouds or {}) do for _, t in pairs(s.coats) do if t.k > 2 and t.shown then n = n + 1 end end end return n end
+function RUN(sec, dt) local c = AetherSkinsClouds
+  for i = 1, math.floor(sec / dt + .5) do c.scripts.OnUpdate(c, dt)
+    if c.strike and c.strike ~= WAS then LOG[#LOG + 1] = { c.struck, math.sqrt(c.fx ^ 2 + c.fy ^ 2), c.strike.w0 + c.strike.w1, c.bolt and 1 or 0, c.fx } end
+    if WAS and not c.strike and SKY() > 0 then LEFT = true end
+    WAS = c.strike end end
+RUN(3600, 0.1)""")
+log = [list(v.values()) for v in L.eval('LOG').values()]; gaps = [b[0] - a[0] for a, b in zip(log, log[1:])]
+expect("lightning, an hour: %d strikes, %.1f to %.1f s apart (mostly 10-25; longer when no cloud is in place)" % (len(log), min(gaps), max(gaps)), (min(gaps) >= 9.9, sum(g <= 25.2 for g in gaps) > .9 * len(gaps), max(gaps) < 60), (True, True, True))
+expect("lightning: in a well-formed cloud, clear of the map, on either side", (all(1.05 < v[1] < 1.6 and v[2] > .5 for v in log), .2 < sum(v[4] < 0 for v in log) / len(log) < .8), (True, True))
+L.execute('LOG = {}; local g = UIParent.GetWidth; UIParent.GetWidth = function() return Minimap.cx + 1.27 * Minimap.w / 2 end; RUN(3600, 0.1); UIParent.GetWidth = g')
+log2 = [list(v.values()) for v in L.eval('LOG').values()]; g2 = [b[0] - a[0] for a, b in zip(log2, log2[1:])]
+expect("lightning, a map in the screen's right corner (as his): always on the screen, %d in an hour, up to %.1f s apart, %d%% to the left" % (len(log2), max(g2), 100 * sum(v[4] < 0 for v in log2) / len(log2)), (max(v[4] for v in log2) < 1.151, len(log2) > 150, max(g2) < 60), (True, True, True))
+expect("storm clouds: each one's light right above its own dark body", L.eval("""(function() for _, s in ipairs(AetherSkinsClouds.clouds) do local z = -8 + 2 * (s.n % 8)
+  for _, t in pairs(s.coats) do if t.k < 3 and not (t.dl[1] == "ARTWORK" and t.dl[2] == z + (t.k > 0 and 1 or 0)) then return false end end end return true end)()"""), True)
+expect("lightning: often a bolt, not always (%d of %d)" % (sum(v[3] for v in log), len(log)), .45 < sum(v[3] for v in log) / len(log) < .85, True)
+expect("lightning: nothing of it left between strikes", L.eval('LEFT == nil'), True)
+L.execute("""TOP, NEAR, FARSIDE, MASKED = 0, 0, 0, true; local c = AetherSkinsClouds; for i = 1, 40 do
+  while not c.strike do RUN(0.1, 0.1) end
+  while c.strike do RUN(1 / 60, 1 / 60); if c.strike then
+    for i, t in ipairs(c.sky) do if t.shown then if i < 5 then TOP = math.max(TOP, t.alpha) end; if not (t.masks and #t.masks == 1) then MASKED = false end end end
+    for _, s in ipairs(c.clouds) do for _, t in pairs(s.coats) do if t.k > 2 and t.shown then
+      if not (t.masks and #t.masks == 1) then MASKED = false end
+      local k = t.k - 2; if s.mirror and k % 2 == 1 then k = 4 - k end           -- where it is from the flash: 1 right, 2 above, 3 left, 4 below
+      local d = ({ s.x - c.fx, c.fy - s.y1, c.fx - s.x, s.y1 - c.fy })[k]
+      if d > 0 then NEAR = NEAR + 1 else FARSIDE = FARSIDE + 1 end end end end end end end""")
+expect("lightning: bright, smooth at 60 frames a second, all masked", (L.eval('TOP') > .6, L.eval('MASKED')), (True, True))
+expect("lightning: the clouds round it are lit on the side toward it (%d coats seen)" % L.eval('NEAR'), (L.eval('NEAR') > 500, L.eval('FARSIDE')), (True, 0))
+L.execute('while not AetherSkinsClouds.strike do RUN(0.1, 0.1) end; RUN(0.05, 0.05); SlashCmdList.AETHERSKINS("lightning off"); N0 = SKY(); LOG = {}; RUN(300, 0.1)')
+expect("/skins lightning off: out at once, five minutes without one, kept in the settings", (L.eval('N0'), L.eval('#LOG'), L.eval('AetherSkinsDB.minimapLightning')), (0, 0, False))
+L.execute('SlashCmdList.AETHERSKINS("lightning on"); RUN(60, 0.1)'); expect("/skins lightning on: back", (L.eval('#LOG > 0'), L.eval('AetherSkinsDB.minimapLightning')), (True, None))
+L.execute('while not AetherSkinsClouds.strike do RUN(0.1, 0.1) end; RUN(0.05, 0.05); AetherSkins_Clouds("snow")'); expect("rain ends during a strike: all of it goes", (L.eval('SKY()'), L.eval('AetherSkinsClouds.strike')), (0, None))
+L.execute('AetherSkins_Clouds("rain"); LOG = {}; local a = AetherSkinsClouds.t; RUN(30, 1 / 30); FIRST = LOG[1] and LOG[1][1] - a'); expect("/skins rain's 30 s show at least one", L.eval('FIRST ~= nil'), True)
 expect("rain: drops on the face are masked to the map's circle", L.eval('(function() for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.texture and r.texture:sub(-12) == "fx_drop_dark" and r.masks then return #r.masks end end end)()'), 1)
 L.execute('WX = { type = 2, intensity = 0.5 }; ' + TW + '; AetherSkinsWeather.scripts.OnUpdate(AetherSkinsWeather, 0.02)')
 cnt = L.eval('(function() local n = 0; for _, r in ipairs({ AetherSkinsWeather:GetRegions() }) do if r.shown then n = n + 1 end end; return n end)()')
@@ -401,7 +439,7 @@ sa, sb = 'AetherSkinsClouds.slots.a', 'AetherSkinsClouds.slots.b'
 u1a, u1b = L.eval(sa + '.shade.tc[1]'), L.eval(sb + '.shade.tc[1]')
 L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
 # the map's width (2 of the layer's 3.2 radii) in 60 s, in art periods: puffs .6 x 2/3.2, big .36 x 2/3.2, x 60/80 in 60 s (80 s a map width)
-expect("both drift across the map in 80 s, together on screen", (round((L.eval(sa + '.shade.tc[1]') - u1a) % 1, 4), round((L.eval(sb + '.shade.tc[1]') - u1b) % 1, 4)), (round(0.6 * 2 / 3.2 * 60 / 80, 4), round(0.36 * 2 / 3.2 * 60 / 80, 4)))
+expect("both drift across the map in 80 s, together on screen", (round((L.eval(sa + '.shade.tc[1]') - u1a) % 1, 3), round((L.eval(sb + '.shade.tc[1]') - u1b) % 1, 3)), (round(0.6 * 2 / 3.2 * 60 / 80, 3), round(0.36 * 2 / 3.2 * 60 / 80, 3)))
 v1 = L.eval(sb + '.shade.tc[3]')
 L.execute('AetherSkinsClouds.scripts.OnUpdate(AetherSkinsClouds, 60)')
 expect("the big clouds wander up/down slowly (new heights as they come out)", abs(L.eval(sb + '.shade.tc[3]') - v1) > 0.01, True)

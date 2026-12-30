@@ -899,7 +899,8 @@ local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },
     night = { { 0.06, 0.08, 0.15 }, { 0.34, 0.39, 0.50 }, 0.82 },
     dawn = { { 0.46, 0.38, 0.58 }, { 1.0, 0.75, 0.74 }, 0.78 },
-    storm = { { 0.115, 0.125, 0.15 }, { 0.60, 0.63, 0.675 }, 0.90 },   -- slate (Dec 30: the navy read purple beside the mist)
+    -- each storm cloud somewhere between two: its body, its light (Dec 30: slate read "uniformly gray"; navy, purple beside the mist)
+    storm = { { { 0.030, 0.038, 0.058 }, { 0.085, 0.095, 0.120 } }, { { 0.60, 0.67, 0.78 }, { 0.90, 0.93, 0.97 } }, 0.94 },
 }
 -- file; periods of the art across the layer (u, v); its drift (u per second); v start.
 -- The spans were set for a +-1.6 layer: CLOUD_K keeps the clouds' size on screen.
@@ -981,6 +982,7 @@ local function MakeClouds()
         -- as every frame, for a fraction of the work (Dec 30)
         if self.storm then
             self.wait = (self.wait or 0) - e
+            if self.strike then AetherSkins_StrikeUpdate(self, self.t) end    -- a flash needs every frame
             if self.wait > 0 then return end
             self.wait = 0.08
         end
@@ -1005,50 +1007,76 @@ end
 -- drifts behind the map, and thins and comes apart to the left, each at its own
 -- place, so no edge is shared. Art: tools/gen_storm_clouds.py, 8 clouds (each
 -- also mirrored) in 3 stages. Everything here is in map radii, y down.
-local StormUpdate
+--
+-- Dec 30 16:28 ("C it is", mock/storm_lightning.py; "uniformly gray ... a bit of
+-- lightning lighting up the clouds"): dark crowns with silver undersides, each
+-- its own shade; every 10-25 s one flashes from inside, the clouds
+-- round it catch the light on the near side, and often a bolt comes out of it.
+-- AetherSkinsDB.minimapLightning (nil = on), /skins lightning, AetherHub.
+local StormUpdate, StrikeEnd
 do
     local V = 2 / 80                     -- a map width in 80 s, like the fair-weather clouds
     local GAP = 2.25 / V / 9             -- a new one every 10 s
     local SLOTS = 14                     -- more than are ever alive at once (~13)
     local SIZE, REACH = 1.95, 0.35       -- a cell's width; how much further out they may form and come apart
     local EX, EY = 0.40, 0.165           -- how far a cloud's art reaches from its middle, in cell widths
+    local FILL = 1.55                    -- how soon they fill out: a body to be dark
     local LANES = { -0.30, 0.34, -0.62, 0.06, 0.60, -0.12, 0.46, -0.46, 0.20 }
-    local MIRROR = { 3, 2, 1, 4 }        -- lit from the right is lit from the left when mirrored
-    local floor, sqrt, max, min, abs, pi = math.floor, math.sqrt, math.max, math.min, math.abs, math.pi
+    local MIRROR = { 3, 2, 1, 4 }        -- a mirrored cloud's right is its art's left
+    local BODY, RIM, A, FAR = CLOUD_PAL.storm[1], CLOUD_PAL.storm[2], CLOUD_PAL.storm[3], { 0.45, 0.62, 0.95 }
+    local PULSE = { { 0, 1, 0.07 }, { 0.15, 0.55, 0.06 }, { 0.34, 0.85, 0.20 } }    -- a flash, a dip, a second, a last long one: when, how bright, how long
+    local floor, sqrt, max, min, abs, pi, exp, atan2 = math.floor, math.sqrt, math.max, math.min, math.abs, math.pi, math.exp, math.atan2
+    local random = math.random
     local function Ease(v) v = min(1, max(0, v)); return v * v * (3 - 2 * v) end
-    local function Dress(s, t)           -- this cloud's cell of the art, and its place in the stack
-        local u, v = (s.cell % 4) / 4, floor(s.cell / 4) / 2
-        if s.mirror then t:SetTexCoord(u + 0.25, u, v, v + 0.5) else t:SetTexCoord(u, u + 0.25, v, v + 0.5) end
-        t:SetDrawLayer("ARTWORK", -8 + 2 * (s.n % 8) + (t.lit and 1 or 0))
+    local function New(c, layer, sub, mode)
+        local t = c:CreateTexture(nil, layer, nil, sub); t.on = false; t.a = -1
+        t:SetBlendMode(mode); t:AddMaskTexture(c.faceMask); t:Hide()
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        ours[t] = true
+        return t
     end
-    -- a coat (k 0: the shadow color; 1-4: lit from the right, top, left, bottom),
-    -- made the first time it's needed
-    local function Coat(c, s, st, k, a)
-        local i = st * 5 + k
-        local t = s.coats[i]
+    local function Fade(t, a)
         if a < 0.004 then
-            if t and t.on then t.on = false; t:Hide() end
+            if t.on then t.on = false; t:Hide() end
             return
         end
+        if abs(t.a - a) > 0.002 then t.a = a; t:SetAlpha(min(1, a)) end
+        if not t.on then t.on = true; t:Show() end
+    end
+    local function Cell(t, i, flip)      -- cell i of a 4 x 2 sheet
+        local u, v = (i % 4) / 4, floor(i / 4) / 2
+        if flip then t:SetTexCoord(u + 0.25, u, v, v + 0.5) else t:SetTexCoord(u, u + 0.25, v, v + 0.5) end
+    end
+    local function Mix(p, k) return p[1][1] + (p[2][1] - p[1][1]) * k, p[1][2] + (p[2][2] - p[1][2]) * k, p[1][3] + (p[2][3] - p[1][3]) * k end
+    local function Dress(s, t)           -- this cloud's cell of the art, its shade, and its place in the stack
+        Cell(t, s.cell, s.mirror)
+        if t.k > 2 then return end
+        t:SetDrawLayer("ARTWORK", -8 + 2 * (s.n % 8) + (t.k > 0 and 1 or 0))
+        local r, g, b = Mix(t.k > 0 and RIM or BODY, s.tone)
+        t:SetVertexColor(r, g, b, 1)
+    end
+    -- a coat (k 0: the dark body; 1, 2: its light, from the lower right, lower
+    -- left; 3-6: a flash's light on it), made the first time it's needed
+    local FILE = { [0] = "", "_r", "_l", "_n1", "_n2", "_n3", "_n4" }
+    local function Coat(c, s, st, k, a)
+        local i = st * 10 + k
+        local t = s.coats[i]
         if not t then
-            t = c:CreateTexture(nil, "ARTWORK"); t.on = false; t.a = -1; t.lit = k > 0
-            t:SetTexture(MEDIA .. "mm_storm_" .. st .. (k > 0 and ("_l" .. k) or ""))
-            t:SetBlendMode("BLEND"); t:SetAllPoints(s.box); t:AddMaskTexture(c.faceMask)
-            if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-            local col = CLOUD_PAL.storm[k > 0 and 2 or 1]
-            t:SetVertexColor(col[1], col[2], col[3], 1)
-            ours[t] = true; s.coats[i] = t
+            if a < 0.004 then return end
+            t = New(c, k > 2 and "OVERLAY" or "ARTWORK", -8, k > 2 and "ADD" or "BLEND"); t.k = k
+            t:SetTexture(MEDIA .. "mm_storm_" .. st .. FILE[k]); t:SetAllPoints(s.box)
+            if k > 2 then t:SetVertexColor(FAR[1], FAR[2], FAR[3], 1) end
+            s.coats[i] = t
             Dress(s, t)
         end
-        if abs(t.a - a) > 0.002 then t.a = a; t:SetAlpha(a) end
-        if not t.on then t.on = true; t:Show() end
+        Fade(t, a)
     end
     local function Rest(s)
         if not s.up then return end
         s.up = false
-        for _, t in pairs(s.coats) do if t.on then t.on = false; t:Hide() end end
+        for _, t in pairs(s.coats) do Fade(t, 0) end
     end
-    local function Born(s, n)            -- cloud number n: its lane, size, shape, where it forms and comes apart
+    local function Born(s, n)            -- cloud number n: its lane, size, shape, shade, where it forms and comes apart
         Rest(s)
         local y = LANES[n % 9 + 1] + 0.10 * (Rnd(n, 1) - 0.5)
         local ch = sqrt(1 - y * y)       -- the map's edge at that height
@@ -1059,11 +1087,91 @@ do
         s.fo = 0.42 + 0.20 * Rnd(n, 6) + REACH * 0.4
         s.at = (n + 0.5 * Rnd(n, 8)) * GAP
         local shape = floor(Rnd(n, 7) * 16)
-        s.cell, s.mirror = shape % 8, shape >= 8
+        s.cell, s.mirror, s.tone = shape % 8, shape >= 8, Rnd(n, 9)
         for _, t in pairs(s.coats) do Dress(s, t) end
     end
+
+    -- Lightning. One strike at a time: c.strike is the cloud it's in, and c.sky
+    -- its textures (the glow twice over, for its brightness, and the bolt).
+    function StrikeEnd(c)
+        c.strike = nil
+        if c.sky then for _, t in ipairs(c.sky) do Fade(t, 0) end end
+        for _, s in ipairs(c.clouds or {}) do
+            for _, t in pairs(s.coats) do if t.k > 2 then Fade(t, 0) end end
+        end
+    end
+    local function Room(R)               -- how far the screen goes left and right of the map's middle, in map radii
+        local x, w = Minimap:GetCenter(), UIParent:GetWidth()
+        local k = (UIParent:GetEffectiveScale() or 1) / (Minimap:GetEffectiveScale() or 1)
+        if not (x and w and w > 0) then return 9, 9 end
+        return x / R, (w * k - x) / R
+    end
+    local function Strike(c, t, R)
+        -- in a well-formed cloud, at an end of it that's clear of the map and on the screen
+        -- (a map in the screen's corner has little room on its outer side)
+        local s, best, left, room, roomL, roomR = nil, 0, nil, nil, Room(R)
+        for _, q in ipairs(c.clouds) do
+            if q.up and q.w0 + q.w1 > 0.5 then
+                for e = 1, 2 do
+                    local x = q.x + (e == 1 and -0.16 or 0.14) * q.w
+                    local free, d = (x < 0 and roomL or roomR) - abs(x), sqrt(x * x + q.y1 * q.y1)
+                    if d > 1.06 and d < 1.6 and free > 0.12 then
+                        local v = 3 + q.w0 * 2 + q.w1 + 2 * min(free, 0.6) - abs(d - 1.3) + 1.2 * random()
+                        if v > best then s, best, left, room = q, v, e == 1, free end
+                    end
+                end
+            end
+        end
+        if not s then c.nextStrike = t + 1; return end
+        c.nextStrike = t + 10 + 15 * random()
+        if not c.sky then
+            c.sky = {}
+            for i = 1, 4 do c.sky[i] = New(c, "OVERLAY", 1, "ADD") end
+            c.sky[5] = New(c, "OVERLAY", 3, "BLEND"); c.sky[5]:SetTexture(MEDIA .. "mm_storm_bolts")
+        end
+        c.strike, c.struck = s, t
+        c.fx, c.fy = s.x + (left and -0.16 or 0.14) * s.w, s.y1
+        for i = 1, 4 do
+            local g = c.sky[i]
+            g:SetTexture(MEDIA .. "mm_storm_f" .. ((left ~= s.mirror) and 1 or 2) .. "_" .. (i > 2 and 1 or 0))
+            Cell(g, s.cell, s.mirror); g:ClearAllPoints(); g:SetAllPoints(s.box)
+        end
+        local down, side = c.fy < 0.25, c.fx > 0 and 1 or -1
+        c.bolt = random() < 0.7 and room > (down and 0.2 or 0.55)
+        if c.bolt then                   -- down out of the cloud; from a low one, up and outward
+            local b = c.sky[5]
+            Cell(b, down and random(0, 4) or random(5, 7), (down and random() < 0.5) or (not down and side < 0))
+            local x, y = c.fx, c.fy + 0.02
+            if down then y = y + 0.38 else x = x + 0.28 * side; y = y - 0.22 end
+            b:ClearAllPoints(); b:SetSize(R, R); b:SetPoint("CENTER", c, "CENTER", x * R, -y * R)
+        end
+    end
+    function AetherSkins_StrikeUpdate(c, t)
+        local s, u, e = c.strike, t - c.struck, 0
+        if u > 1.25 or not s.up then StrikeEnd(c); return end
+        for _, p in ipairs(PULSE) do
+            local d = u - p[1]
+            if d >= 0 then e = max(e, p[2] * min(1, d / 0.025) * exp(-max(0, d - 0.025) / p[3])) end
+        end
+        for i = 1, 4 do Fade(c.sky[i], 0.825 * e * (i > 2 and s.w1 + 0.5 * s.w2 or s.w0)) end
+        Fade(c.sky[5], c.bolt and u < 0.62 and 1.4 * e or 0)
+        for _, q in ipairs(c.clouds) do
+            if q.up and q ~= s then      -- the others: more the nearer, on the side toward it
+                local dx, dy = q.x - c.fx, q.y1 - c.fy
+                local f = 0.55 * e * exp(-(dx * dx + dy * dy) / 0.5625)
+                local an = atan2(-dy, dx)
+                for k = 1, 4 do
+                    local d = abs((an - (k - 1) * pi / 2 + pi) % (2 * pi) - pi)
+                    local a, m = f * max(0, 1 - d / (pi / 2)), 2 + (q.mirror and MIRROR[k] or k)
+                    Coat(c, q, 0, m, a * q.w0); Coat(c, q, 1, m, a * (q.w1 + 0.5 * q.w2))
+                end
+            end
+        end
+    end
+
     function StormUpdate(c, t, R)
         if not c.storm then
+            if c.strike then StrikeEnd(c) end
             if c.clouds then for _, s in ipairs(c.clouds) do Rest(s) end end
             return
         end
@@ -1075,8 +1183,7 @@ do
                 c.clouds[i] = { box = box, coats = {} }
             end
         end
-        local A = CLOUD_PAL.storm[3] * Ease((t - c.stormStart) / 6)       -- as the rain starts, they come in over 6 s
-        local B = 0.95 * Ease((t - c.stormStart) / 6)
+        local come, clock = Ease((t - c.stormStart) / 6), t               -- as the rain starts, they come in over 6 s
         t = t + c.stormSeed
         local now = floor(t / GAP)
         for n = now - SLOTS + 1, now do
@@ -1095,20 +1202,27 @@ do
                 local px = w * R
                 if s.px ~= px then s.px = px; s.box:SetSize(px, px / 2) end
                 -- wisps first, then thinning, then whole, and back again
-                local p = 3 * min(Ease((s.x0 - x) / s.fi), going)
+                local p = 3 * min(1, FILL * min(Ease((s.x0 - x) / s.fi), going))
                 local w0, w1, w2 = max(0, p - 2), max(0, 1 - abs(p - 2)), min(p, max(0, 2 - p))
-                -- the light comes from the map: blend the two sides nearest to it
-                local an = math.atan2(-y, x)
+                s.x, s.y1, s.w, s.w0, s.w1, s.w2 = x, y, w, w0, w1, w2
+                -- lit from below and a little from the map's side, turning as it passes behind
+                local r = Ease(0.5 - x / 0.4)
+                if s.mirror then r = 1 - r end
                 for st = 0, 2 do
-                    local ws = (st == 0 and w0) or (st == 1 and w1) or w2
-                    Coat(c, s, st, 0, A * ws)
-                    for k = 1, 4 do
-                        local d = abs((an - (k - 1) * pi / 2 + pi) % (2 * pi) - pi)
-                        Coat(c, s, st, s.mirror and MIRROR[k] or k, B * ws * max(0, 1 - d / (pi / 2)))
-                    end
+                    local ws = come * ((st == 0 and w0) or (st == 1 and w1) or w2)
+                    Coat(c, s, st, 0, A * ws); Coat(c, s, st, 1, ws * r); Coat(c, s, st, 2, ws * (1 - r))
                 end
             end
         end
+        if not c.strike and clock >= c.nextStrike and AetherSkins_Lightning() then Strike(c, clock, R) end
+    end
+    function AetherSkins_Lightning(on)
+        if on ~= nil then
+            AetherSkinsDB = AetherSkinsDB or {}
+            if on then AetherSkinsDB.minimapLightning = nil else AetherSkinsDB.minimapLightning = false end
+            if clouds and clouds.strike and not on then StrikeEnd(clouds) end
+        end
+        return not AetherSkinsDB or AetherSkinsDB.minimapLightning ~= false
     end
 end
 -- which decks show for the weather: fair (puffs + big), or none
@@ -1125,6 +1239,7 @@ function AetherSkins_Clouds(kind)
     local storm = on and kind == "rain"
     if storm and not clouds.storm then
         clouds.stormStart, clouds.stormSeed = clouds.t or 0, math.random(0, 9999)    -- different clouds each rain
+        clouds.nextStrike = clouds.stormStart + 7 + 5 * math.random()                -- the first soon after they're in
     end
     clouds.storm = storm
     if clouds.slots.a then SetDeck(clouds.slots.a, on and a or nil); SetDeck(clouds.slots.b, on and b or nil) end
@@ -1692,7 +1807,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         Print("glow around the minimap (gold by day, white by night): " .. (on and "on" or "off"))
     elseif cmd == "defaults" then
         db.minimap, db.windows = true, true
-        db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow, db.minimapWeather = nil, nil, nil, nil, nil
+        db.mailFly, db.mailRemind, db.tooltipLook, db.minimapGlow, db.minimapWeather, db.minimapLightning = nil, nil, nil, nil, nil, nil
         db.armorFigure, db.armorAlways = nil, nil
         if AetherSkins_Breath then AetherSkins_Breath(true) end
         if AetherSkins_ArmorUpdate then AetherSkins_ArmorUpdate() end
@@ -1706,6 +1821,11 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         if cmd == "weather" then on = not on else on = (cmd == "weather on") end
         AetherSkins_MinimapWeather(on)
         Print("weather on the minimap (rain, snow, sandstorms): " .. (on and "on" or "off"))
+    elseif cmd == "lightning" or cmd == "lightning on" or cmd == "lightning off" then
+        local on = AetherSkins_Lightning()
+        if cmd == "lightning" then on = not on else on = (cmd == "lightning on") end
+        AetherSkins_Lightning(on)
+        Print("lightning in the rain clouds: " .. (on and "on" or "off") .. (on and ". /skins rain shows some." or ""))
     elseif cmd == "armor" or cmd == "armor on" or cmd == "armor off" then
         local on = AetherSkins_ArmorFigure()
         if cmd == "armor" then on = not on else on = (cmd == "armor on") end
@@ -1765,6 +1885,7 @@ SlashCmdList["AETHERSKINS"] = function(msg)
         print("  /skins day | night   preview the day or night light; /skins auto follows the game again")
         print("  /skins dawn | dusk   play a dawn or dusk in 20 seconds")
         print("  /skins weather [on|off]   rain, snow and sandstorms on the minimap; /skins rain | snow | sand shows one for 30 s")
+        print("  /skins lightning [on|off]   lightning in the rain clouds")
         print("  /skins armor [on|off]     the armor figure left of the pills; /skins armor always | damaged; /skins armor test")
         print("  /skins breath [on|off]    your breath as a bubble; /skins breath test shows it for 19 s")
         print("  /skins debug         what was found and hidden (send this if something looks off)")

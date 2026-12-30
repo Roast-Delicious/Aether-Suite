@@ -334,20 +334,26 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 13:22, Frames 1.31.0, Marks 1.7.2, Hub 1.73.6, Pathfinder 1.25.5, Ledger 1.37.0, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
+## Where things stand (Dec 30 16:55, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.0, Bars 1.18.2, Coords 1.13.1, Skins 1.33.0, Pack 1.12.9)
 
-- MOCKUP, no pick and no go yet (Dec 30, branch claude/storm-lightning,
-  mock/storm_lightning.py on clip 14-54-31): rain's clouds. User 14:55: "I think
-  they look great, though they seem uniformly gray. it would be really cool if we
-  could have a bit of lightning lighting up the clouds". A more light and dark
-  (near-black bodies, silver tops lit from above, each cloud its own shade, they
-  fill out sooner; refs/rain_clouds_inspiration_1), B plus flashes inside a cloud
-  (tools/gen_storm_flash.py: lit from a point in the volume), the clouds round it
-  catching the light, C plus a bolt now and then (the player arrow's bolt style).
-  Strikes are 3-4 s apart in the mock; rarer in game. New art: a full restart.
-  He asked where lightning textures he'd shared went (14:56): none are in the repo;
-  the Energy bar's and the arrow's are our own drawing (the arrow's after his Dec
-  27 storm clip). Needs a Hub switch for the flashes.
+- Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user 16:28 "C it is. Go go go",
+  mock/storm_lightning.py): rain's clouds get dark crowns and silver undersides, each
+  its own shade, and lightning ("uniformly gray ... a bit of lightning lighting up the
+  clouds"). Every 10-25 s one flashes from inside (three pulses in ~1 s), the clouds
+  round it catch the light on the near side, ~2 of 3 with a forked bolt. Code: the
+  storm block in AetherSkins.lua (Strike, AetherSkins_StrikeUpdate every frame only
+  while one runs; the clouds stay at 12 steps a second). The flash is always clear of
+  the map AND on the screen: his map is 1.27 radii from the right edge, so ~80% are
+  on the left. Switch: AetherSkinsDB.minimapLightning, /skins lightning, Hub >
+  Windows & Minimap > More options. Art: tools/gen_storm_clouds.py
+  (_r, _l, _n1..4; the old _l1..4 are in art-archive) and tools/gen_storm_flash.py
+  (f1/f2, bolts). NEW ART: full restart.
+  Light: the mock was described as "lit from above" but its LT index is where the
+  cloud is from the light, so it's lit from below. Lit from above was tried: pale
+  all over, gray again. The picture he picked won.
+  0.005 ms a frame between strikes (1.32.0: 0.009), 0.024 during one (test harness).
+  mock/storm_lightning_ingame.py paints what the addon really draws on a clip.
+  Not seen in game yet.
 
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user 13:20 "sounds great. build
   B"): a small, dim gate at every way out of a zone, trip or not (style B of
@@ -8824,3 +8830,4 @@ changes).
 - Ledger 1.36.3 (Dec 30 ~08:12, Claude, user "go"): class quests that only send you to someone are skipped once that person's quest is taken or done. 193/193.
 - Ledger 1.36.4 (Dec 30 ~12:55, Claude, user "go ahead"): quests in the next zone get their real zone, so the exits are marked; Mulgore's exits added, Thunder Bluff's lifts put right. 194/194.
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user "build B"): small dim gates at every way out of a zone, trip or not.
+- Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user "C it is. Go go go"): rain clouds have dark crowns and silver undersides, and lightning flashes inside one every 10-25 s, often with a bolt. Switch in AetherHub.
