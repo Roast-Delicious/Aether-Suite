@@ -351,6 +351,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Crossroads the shortest walk is the Stonetalon pass (~3,500 yd; Taurajo
   ~4,400). Test: ledger_next_zone_spot_test. Suite 194/194. Picture:
   mock/mulgore_exit.py.
+  Installed, md5-verified. Unverified in game.
 
 - Ledger 1.36.3 (Dec 30 ~08:12, Claude, user 08:12 "go"): data only, /reload.
   User 08:05 (Toast, Skyborne hunter, 17): "why
