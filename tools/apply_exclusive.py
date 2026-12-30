@@ -10,7 +10,10 @@ root = sys.argv[1] if len(sys.argv) > 1 else "/tmp/qdb"
 files = (glob.glob(root + "/src/corrections/Forever/*Quest*.lua")
          + glob.glob(root + "/src/corrections/Forever/legacy/classicQuestFixes.lua")
          + glob.glob(root + "/src/corrections/Forever/generated/*Quest*.lua"))
-add = {}
+# Lead-ins Questie doesn't mark: "go and see X", pointless once X's quest is
+# taken or done. 94007 sends a Skyborne hunter to Quel'ana Quickgale, who gives
+# 94978 (user Dec 30: Toast had done the whole chain and was still sent to it).
+add = {94007: {94978}}
 for f in files:
     cur = None
     for line in open(f, encoding="utf-8"):

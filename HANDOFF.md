@@ -336,6 +336,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 30 07:45, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.2, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
+- READY FOR THE NEXT BUILD, no go yet (Dec 30, branch claude/taming-lead-in):
+  Ledger, data only (/reload). User 08:05 (Toast, Skyborne hunter, 17): "why
+  this quest is being presented to me? i got a pet a long time ago". 94007
+  Taming the Beast (Elayaa) only says go and see Quel'ana, whose chain 94978,
+  94979, 94013, 94050 Toast has done (his saved data); nothing marked it as her
+  lead-in. Now NOT_WITH {94978}; also in tools/apply_exclusive.py, so a new
+  extract keeps it. Test: ledger_taming_leadin_test. Suite 193/193. Still to
+  bump: Ledger .toc, README, stamps. TO CHECK, same shape and unmarked: 2260,
+  2298, 2300 (rogue, to Renzik), 94911, 94912 (druid, Child of Nature), 94449,
+  96243 (shaman), 97022 (paladin), 2378 (rogue, against 2379).
+
 - Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user 07:06 "b3 it is. go
   ahead"): rain's clouds redone. He saw (05:09, Barrens): too fast, "some of the
   purplish bits don't quite look like clouds"; then on mock B "the circle of
