@@ -3,6 +3,8 @@
 # quickly. also, some of the purplish bits don't quite look like clouds. any
 # high-res textures we can use?"). Rebuilds the game's own layers (wet shadow,
 # mist, clouds and their masks) over the clip, so "Now" is the shipped art.
+# (The old storm art it compares with is in art-archive/2026-12-30_AetherSkins-1.31.2
+# now; copy it into AetherHub/Media to run this or storm_clouds_v3.py again.)
 # Usage: python3 -I mock/storm_clouds_v2.py clip.mp4 vol.npz out.mp4 zoom.png check.png
 import sys, math, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont

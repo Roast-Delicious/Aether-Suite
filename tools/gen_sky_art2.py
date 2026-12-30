@@ -4,8 +4,8 @@
 #  too until Dec 21: the user dropped them, "they just don't work".)
 #  * mm_cloud_puff (1024 x 512), mm_cloud_big (2048 x 1024): fair-weather
 #    cloud shapes (mock/minimap_sky_clouds.py): small puffs, and big clouds
-#    5x larger with fine billows on them. mm_cloud_storm (1024 x 512): rain's
-#    C7 banks (mock/minimap_rain_clouds.py c7hd). All tileable.
+#    5x larger with fine billows on them. All tileable. (Rain's clouds are
+#    in gen_storm_clouds.py since Dec 30.)
 #  * mm_cloud_out (512, +-1.6): outside the map's face (clouds pass behind the
 #    map, over the ring); mm_cloud_sec_1..4: the same in four soft sectors
 #    (right, top, left, bottom), for the light that comes from the ring.
@@ -143,15 +143,6 @@ def thin_stacks(f, lo, seed, reach_x=170, reach_y=420, triple=0.08, min_area=300
 fb = thin_stacks(0.8 * big + 0.2 * fine + 0.02, 0.675, 41)
 # (their field changes slowly, so a tighter edge and a stronger light gain to match the puffs)
 bake('mm_cloud_big', fb, 0.675, 0.735, 0.8, 7.8, 16, min_area=3000, erode=(0.035, 0.03, 32))
-def fbm_hd(seed, w, h):
-    r = np.random.default_rng(seed); out = np.zeros((h, w), np.float32); amp = 1
-    for sx, sy in ((52, 22), (26, 12), (13, 7), (7, 4.5), (3.5, 2.8), (1.8, 1.5)):
-        n = r.normal(0, 1, (h, w)).astype(np.float32)
-        n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), sx, sigmaY=sy)[h:2 * h, w:2 * w]
-        out += amp * n / (n.std() + 1e-6); amp *= 0.52
-    return (out - out.min()) / np.ptp(out)
-storm = fbm_hd(3, 1024, 512)
-bake('mm_cloud_storm', storm, 0.50, 0.66, 0.75, 4.0, min_area=800, erode=(0.08, 0.06, 33))
 # masks, +-3.0 radii (Dec 20: 1.6 -> 2.6, the clouds go well past the corona; 18:45
 # "horizontal plane can be a bit wider": 2.6 -> 3.0)
 M, MS = 1024, 1.6     # Dec 21 02:47: back to 1.6, the clouds now end by ~1.43

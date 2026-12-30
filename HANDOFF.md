@@ -334,24 +334,23 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 29 12:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.4, Pathfinder 1.25.5, Ledger 1.36.2, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
+## Where things stand (Dec 30 07:45, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.2, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
-- MOCKED, NOT BUILT, no go yet (Dec 30, branch claude/storm-clouds): rain
-  clouds. User 05:09 (clip 05-08-55, Barrens, rain): "the clouds around the
-  minimap move too quickly. also, some of the purplish bits don't quite look
-  like clouds". Causes: the storm deck crosses in ~11 s (fair: 80 s), mm_mist
-  drifts as fast; its art is squeezed to half width (su = sv = 1.1 on a 2:1
-  sheet; the other decks use sv = 2 su); navy reads purple on the mist. He
-  picked B (new volume-rendered clouds, slate, 80 s; storm_clouds_v2.py), then
-  05:29 "the circle of cloud visibility can be clearly seen ... have clouds
-  fade into view then dissipate". B2 (storm_sprites.py, storm_clouds_v3.py):
-  each cloud its own sprite, forming and coming apart in 3 stages at its own
-  place, no round mask. Cost on paper: ~28 textures (max 39) for 10, painted
-  area ~77 R2 (max 112) for 102; hide a cloud that's all behind the map. TIME
-  IT before a release. The fair-weather clouds still use the round masks.
-  06:52 he lifted the side limit for these ("you can expend the limit"): B3
-  (REACH .35; ~35 textures, area ~94) and B4 (REACH .75; ~42 textures, area
-  ~112, max 157) shown, waiting for his pick and a go.
+- Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user 07:06 "b3 it is. go
+  ahead"): rain's clouds redone. He saw (05:09, Barrens): too fast, "some of the
+  purplish bits don't quite look like clouds"; then on mock B "the circle of
+  cloud visibility can be clearly seen ... have clouds fade into view then
+  dissipate"; then "you can expend the limit" (the Dec 21 side limit is lifted
+  for rain clouds only). Now each is its own piece (StormUpdate): wisps, thin,
+  whole, and back, 80 s a map width, a new one every 10 s, slate instead of
+  navy; only the map's face and the labels mask them (mm_cloud_face, CLAMP).
+  The mist is 5x slower and a third as strong, the wet shadow 3/4. Art:
+  tools/gen_storm_clouds.py. Placed 12 times a second, not every frame.
+  mock/storm_ingame.py paints what the Lua really shows. The FAIR-WEATHER
+  clouds still use the round masks and the old limit: offered twice, he hasn't
+  answered; ask before touching them. NEEDS A FULL RESTART (new art).
+  Unverified in game: all of it, above all that the mask's clear edge carries
+  on outward (if clouds stop at a square 1.6 radii out, that's it).
 
 - RELEASED Dec 29 ~12:15 (user 12:14 "go with h and proceed with build"):
   Pathfinder 1.25.5, code only: /reload. User 11:42 (clip, Durotar) "bubble looks great! [breath bubble, Skins 1.31.2:
@@ -8762,3 +8761,4 @@ changes).
 - Pathfinder 1.24.1, Hub 1.69.2 (Dec 27 ~10:20, Claude, user "B it is"): smaller world map arrow; the game's silver one made see-through there.
 - Pathfinder 1.24.2 (Dec 27 ~10:30, Claude, user "yes, please"): no silver arrow flash while the world map zooms.
 - Ledger 1.33.1 (Dec 27 ~14:00, Claude, user "yes"): the run to a dock or zeppelin tower counts the zones it crosses and their dangers, so directions no longer send low levels through them unawares. 181/181.
+- Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user "b3 it is. go ahead"): rain clouds are separate pieces that form, drift slowly, and dissolve; no visible circle, no purple.

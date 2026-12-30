@@ -609,7 +609,7 @@ local function UpdateTwilight()
         -- rain (Dec 19, R3): the sun's and moon's light mostly goes; a dark wet
         -- shadow and drifting mist take the corona's place
         g.wxDim = rain and (1 - 0.92 * wm) or 1
-        if g.wet then g.wet:SetShown(rain); g.wet:SetAlpha(rain and wm or 0) end
+        if g.wet then g.wet:SetShown(rain); g.wet:SetAlpha(rain and 0.75 * wm or 0) end
         for _, t in ipairs(g.mist or {}) do t:SetShown(rain) end
     end
     if kind then
@@ -741,9 +741,10 @@ local function RainLayers(on, now, wm, R)
         -- % 1: the mist tiles, and GetTime() is the PC's uptime: after ~2 days
         -- now/12 passed SetTexCoord's range and it errored every frame in rain
         -- (user Dec 21 10:13, 8819 errors). Wrapped, it looks the same.
-        local span, u = (i == 1) and 2 or 3.5, ((i == 1) and now / 12 or 2 * now / 12) % 1
+        -- (Dec 30: five times slower and a third as strong, "move too quickly")
+        local span, u = (i == 1) and 2 or 3.5, ((i == 1) and now / 60 or now / 30) % 1
         local v = (i == 1) and 0.3 or 0.1
-        t:SetTexCoord(u, u + span, v, v + span); t:SetAlpha(0.4 * wm)
+        t:SetTexCoord(u, u + span, v, v + span); t:SetAlpha(0.13 * wm)
     end
 end
 local fxUsed = {}                -- how many of each kind were placed this frame (reused)
@@ -886,8 +887,8 @@ end
 -- lit from the ring's side. Fair weather, day and night: fewer, softer
 -- clouds of mixed sizes (small puffs, mm_cloud_puff, and big ones up to 5x,
 -- mm_cloud_big), crossing the map in about a minute, colored by the time of
--- day. In rain, C7's storm banks (mm_cloud_storm), faster. None in a
--- sandstorm. Each shape is two coats: its shadow color, then its lit color
+-- day. In rain, separate storm clouds take their place (Dec 30, below). None in
+-- a sandstorm. Each shape is two coats: its shadow color, then its lit color
 -- with the shading baked in (<file>_l1..4: lit from the map as seen from the
 -- right, top, left and bottom quarters, each shown in its quarter), as in the
 -- approved mock: lit toward the ring, blue-gray beyond, wisps see-through.
@@ -898,7 +899,7 @@ local CLOUD_PAL = {   -- shadow side, lit side, alpha (the mock's colors)
     dusk = { { 0.36, 0.26, 0.46 }, { 1.0, 0.64, 0.42 }, 0.80 },
     night = { { 0.06, 0.08, 0.15 }, { 0.34, 0.39, 0.50 }, 0.82 },
     dawn = { { 0.46, 0.38, 0.58 }, { 1.0, 0.75, 0.74 }, 0.78 },
-    storm = { { 0.06, 0.08, 0.15 }, { 0.34, 0.39, 0.50 }, 0.88 },
+    storm = { { 0.115, 0.125, 0.15 }, { 0.60, 0.63, 0.675 }, 0.90 },   -- slate (Dec 30: the navy read purple beside the mist)
 }
 -- file; periods of the art across the layer (u, v); its drift (u per second); v start.
 -- The spans were set for a +-1.6 layer: CLOUD_K keeps the clouds' size on screen.
@@ -913,7 +914,6 @@ local DECKS = {
     puff = { file = "mm_cloud_puff", su = 0.6 * CLOUD_K, sv = 1.2 * CLOUD_K, sp = 0.6 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.4, wv = 0.08, wt = 197, wp = 1.3 },
     -- (Dec 20: .36 x .72, was .12 x .24: three times the detail on screen)
     big = { file = "mm_cloud_big", su = 0.36 * CLOUD_K, sv = 0.72 * CLOUD_K, sp = 0.36 * CLOUD_K / (CLOUD_SPAN * CLOUD_CROSS), v0 = 0.71, u0 = 0.37, wv = 0.12, wt = 263, wp = 0 },
-    storm = { file = "mm_cloud_storm", su = 1.1 * CLOUD_K, sv = 1.1 * CLOUD_K, sp = 1 / 16, v0 = 0.3 },
 }
 AetherSkins_CLOUD_DECKS, AetherSkins_CLOUD_PAL = DECKS, CLOUD_PAL
 local clouds
@@ -950,9 +950,14 @@ local function MakeClouds()
         -- the whole clouds near the map, their frayed version further out
         -- (Dec 20 18:44: they "dissipate, not fade out"; none above/below)
         local out, oute = Mask("mm_cloud_out"), Mask("mm_cloud_oute")
+        -- the storm clouds' only mask: the map's face and the labels hide them.
+        -- CLAMP: its clear edge carries on outward, so nothing cuts them off there
+        c.faceMask = c:CreateMaskTexture()
+        c.faceMask:SetTexture(MEDIA .. "mm_cloud_face", "CLAMP", "CLAMP")
+        c.faceMask:SetAllPoints(c)
         local sec, sece = {}, {}
         for k = 1, 4 do sec[k] = Mask("mm_cloud_sec_" .. k); sece[k] = Mask("mm_cloud_sece_" .. k) end
-        -- two slots: "b" (the big clouds, underneath) and "a" (the puffs, or the storm)
+        -- two slots: "b" (the big clouds, underneath) and "a" (the puffs)
         for si, name in ipairs({ "b", "a" }) do
             local slot = { shade = nil, lit = {} }
             local function L(sub, mask)
@@ -972,6 +977,13 @@ local function MakeClouds()
     if not ok then c.slots = {} end
     c:SetScript("OnUpdate", function(self, e)
         self.t = (self.t or 0) + e
+        -- storm clouds move ~2 pixels a second: 12 steps a second look the same
+        -- as every frame, for a fraction of the work (Dec 30)
+        if self.storm then
+            self.wait = (self.wait or 0) - e
+            if self.wait > 0 then return end
+            self.wait = 0.08
+        end
         AetherSkins_CloudsUpdate(self, self.t)
     end)
     clouds = c
@@ -987,10 +999,121 @@ local function SetDeck(slot, deck)
     Set(slot.fray.shade, deck and (deck.file .. "_e"))
     for k, t in ipairs(slot.fray.lit) do Set(t, deck and (deck.file .. "_e_l" .. k)) end
 end
--- which decks show for the weather: fair (puffs + big), storm, or none
+-- Rain's clouds (user Dec 30 07:06 "b3 it is", mock/storm_clouds_v3.py). Each is
+-- its own piece ("the circle of cloud visibility can be clearly seen ... have
+-- clouds fade into view then dissipate"): it forms out of wisps to the right,
+-- drifts behind the map, and thins and comes apart to the left, each at its own
+-- place, so no edge is shared. Art: tools/gen_storm_clouds.py, 8 clouds (each
+-- also mirrored) in 3 stages. Everything here is in map radii, y down.
+local StormUpdate
+do
+    local V = 2 / 80                     -- a map width in 80 s, like the fair-weather clouds
+    local GAP = 2.25 / V / 9             -- a new one every 10 s
+    local SLOTS = 14                     -- more than are ever alive at once (~13)
+    local SIZE, REACH = 1.95, 0.35       -- a cell's width; how much further out they may form and come apart
+    local EX, EY = 0.40, 0.165           -- how far a cloud's art reaches from its middle, in cell widths
+    local LANES = { -0.30, 0.34, -0.62, 0.06, 0.60, -0.12, 0.46, -0.46, 0.20 }
+    local MIRROR = { 3, 2, 1, 4 }        -- lit from the right is lit from the left when mirrored
+    local floor, sqrt, max, min, abs, pi = math.floor, math.sqrt, math.max, math.min, math.abs, math.pi
+    local function Ease(v) v = min(1, max(0, v)); return v * v * (3 - 2 * v) end
+    local function Dress(s, t)           -- this cloud's cell of the art, and its place in the stack
+        local u, v = (s.cell % 4) / 4, floor(s.cell / 4) / 2
+        if s.mirror then t:SetTexCoord(u + 0.25, u, v, v + 0.5) else t:SetTexCoord(u, u + 0.25, v, v + 0.5) end
+        t:SetDrawLayer("ARTWORK", -8 + 2 * (s.n % 8) + (t.lit and 1 or 0))
+    end
+    -- a coat (k 0: the shadow color; 1-4: lit from the right, top, left, bottom),
+    -- made the first time it's needed
+    local function Coat(c, s, st, k, a)
+        local i = st * 5 + k
+        local t = s.coats[i]
+        if a < 0.004 then
+            if t and t.on then t.on = false; t:Hide() end
+            return
+        end
+        if not t then
+            t = c:CreateTexture(nil, "ARTWORK"); t.on = false; t.a = -1; t.lit = k > 0
+            t:SetTexture(MEDIA .. "mm_storm_" .. st .. (k > 0 and ("_l" .. k) or ""))
+            t:SetBlendMode("BLEND"); t:SetAllPoints(s.box); t:AddMaskTexture(c.faceMask)
+            if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+            local col = CLOUD_PAL.storm[k > 0 and 2 or 1]
+            t:SetVertexColor(col[1], col[2], col[3], 1)
+            ours[t] = true; s.coats[i] = t
+            Dress(s, t)
+        end
+        if abs(t.a - a) > 0.002 then t.a = a; t:SetAlpha(a) end
+        if not t.on then t.on = true; t:Show() end
+    end
+    local function Rest(s)
+        if not s.up then return end
+        s.up = false
+        for _, t in pairs(s.coats) do if t.on then t.on = false; t:Hide() end end
+    end
+    local function Born(s, n)            -- cloud number n: its lane, size, shape, where it forms and comes apart
+        Rest(s)
+        local y = LANES[n % 9 + 1] + 0.10 * (Rnd(n, 1) - 0.5)
+        local ch = sqrt(1 - y * y)       -- the map's edge at that height
+        s.n, s.y, s.size = n, y, SIZE * (0.95 + 0.4 * Rnd(n, 2))
+        s.x0 = ch - 0.02 + (0.16 + REACH) * Rnd(n, 3)
+        s.x1 = -(ch - 0.04 + REACH * 0.15 + (0.20 + REACH) * Rnd(n, 4))
+        s.fi = 0.24 + 0.16 * Rnd(n, 5) + REACH * 0.25
+        s.fo = 0.42 + 0.20 * Rnd(n, 6) + REACH * 0.4
+        s.at = (n + 0.5 * Rnd(n, 8)) * GAP
+        local shape = floor(Rnd(n, 7) * 16)
+        s.cell, s.mirror = shape % 8, shape >= 8
+        for _, t in pairs(s.coats) do Dress(s, t) end
+    end
+    function StormUpdate(c, t, R)
+        if not c.storm then
+            if c.clouds then for _, s in ipairs(c.clouds) do Rest(s) end end
+            return
+        end
+        if not c.faceMask then return end
+        if not c.clouds then
+            c.clouds = {}
+            for i = 1, SLOTS do
+                local box = CreateFrame("Frame", nil, c); box:EnableMouse(false); ours[box] = true
+                c.clouds[i] = { box = box, coats = {} }
+            end
+        end
+        local A = CLOUD_PAL.storm[3] * Ease((t - c.stormStart) / 6)       -- as the rain starts, they come in over 6 s
+        local B = 0.95 * Ease((t - c.stormStart) / 6)
+        t = t + c.stormSeed
+        local now = floor(t / GAP)
+        for n = now - SLOTS + 1, now do
+            local s = c.clouds[n % SLOTS + 1]
+            if s.n ~= n then Born(s, n) end
+            local x = s.x0 - V * (t - s.at)
+            local going = Ease((x - s.x1) / s.fo)                         -- 1 whole, 0 gone
+            local w = s.size * (1 + 0.10 * (1 - going))
+            local y = s.y - 0.03 * (1 - going)
+            local fx_, fy = abs(x) + EX * w, abs(y) + EY * w
+            if x > s.x0 or x < s.x1 or fx_ * fx_ + fy * fy < 0.98 then    -- not there, or all behind the map
+                Rest(s)
+            else
+                s.up = true
+                s.box:SetPoint("CENTER", c, "CENTER", x * R, -y * R)
+                local px = w * R
+                if s.px ~= px then s.px = px; s.box:SetSize(px, px / 2) end
+                -- wisps first, then thinning, then whole, and back again
+                local p = 3 * min(Ease((s.x0 - x) / s.fi), going)
+                local w0, w1, w2 = max(0, p - 2), max(0, 1 - abs(p - 2)), min(p, max(0, 2 - p))
+                -- the light comes from the map: blend the two sides nearest to it
+                local an = math.atan2(-y, x)
+                for st = 0, 2 do
+                    local ws = (st == 0 and w0) or (st == 1 and w1) or w2
+                    Coat(c, s, st, 0, A * ws)
+                    for k = 1, 4 do
+                        local d = abs((an - (k - 1) * pi / 2 + pi) % (2 * pi) - pi)
+                        Coat(c, s, st, s.mirror and MIRROR[k] or k, B * ws * max(0, 1 - d / (pi / 2)))
+                    end
+                end
+            end
+        end
+    end
+end
+-- which decks show for the weather: fair (puffs + big), or none
 function AetherSkins_CloudDecks(kind)
-    if kind == "rain" then return DECKS.storm, nil end
-    if kind == "sand" then return nil, nil end
+    if kind == "rain" or kind == "sand" then return nil, nil end    -- rain has its own (StormUpdate)
     return DECKS.puff, DECKS.big
 end
 function AetherSkins_Clouds(kind)
@@ -999,14 +1122,20 @@ function AetherSkins_Clouds(kind)
     local on = GlowOn()
     clouds:SetShown(on)
     local a, b = AetherSkins_CloudDecks(kind)
-    clouds.storm = (kind == "rain")
+    local storm = on and kind == "rain"
+    if storm and not clouds.storm then
+        clouds.stormStart, clouds.stormSeed = clouds.t or 0, math.random(0, 9999)    -- different clouds each rain
+    end
+    clouds.storm = storm
     if clouds.slots.a then SetDeck(clouds.slots.a, on and a or nil); SetDeck(clouds.slots.b, on and b or nil) end
     AetherSkins_CloudsUpdate(clouds, clouds.t or 0)   -- colored and placed before they're first drawn
 end
 function AetherSkins_CloudsUpdate(c, t)
     local R = (Minimap:GetWidth() or 140) / 2
     c:SetSize(2 * CLOUD_SPAN * R, 2 * CLOUD_SPAN * R)
-    local pal = c.storm and CLOUD_PAL.storm or AetherSkins_CloudPalette()
+    StormUpdate(c, t, R)
+    if c.storm then return end
+    local pal = AetherSkins_CloudPalette()
     local sh, lit, A = pal[1], pal[2], pal[3]
     for _, slot in pairs(c.slots) do
         local d = slot.deck

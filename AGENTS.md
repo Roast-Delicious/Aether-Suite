@@ -133,6 +133,9 @@ was done well too.
 - In Lua tests, mock frames answer any missing field with a function, so
   "if not block.x" never fires; use plain tables for blocks and buttons,
   and rawget in code that checks its own fields (Dec 13, solo tag).
+- tools/compress_tga.py without a folder re-saves every raw TGA in the suite
+  (Dec 30: 270 files changed for one release; caught by git status, restored).
+  Put the new files in a folder of their own, compress that, copy them back.
 
 ## The user's process, in short (details in HANDOFF.md)
 

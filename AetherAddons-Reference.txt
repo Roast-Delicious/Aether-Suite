@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 29, 2026 (12:15)
+Last updated: December 30, 2026 (07:45)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1717,9 +1717,11 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     dusk, dim blue-gray at night. As they drift away from the map they
     break up into wisps and dissipate.
   - Weather: in rain the sunlight or moonlight fades, a dark wet shadow
-    and mist drift round the map, dark storm clouds blow past, drops bead
-    and run down its face, beads slide down the ring, and water drips from
-    under it; the ring is a faint steel line with a wet sheen. In snow the
+    and faint mist lie round the map, gray storm clouds drift past (each
+    one forms out of wisps to the right, passes behind the map, and comes
+    apart to the left), drops bead and run down its face, beads slide down
+    the ring, and water drips from under it; the ring is a faint steel
+    line with a wet sheen. In snow the
     ring turns frosty white with flakes drifting through the glow; in a
     sandstorm it turns dusty amber with sand streaming past (and no
     clouds). A small cloud, flake or dust badge joins the sun or moon, and
