@@ -7,8 +7,8 @@ import sys, math, subprocess, numpy as np, cv2
 clip, vol, spr, OUT, SHEET = sys.argv[1:6]; STILL = len(sys.argv) > 6
 src = open('/home/claude/aether-suite/mock/storm_clouds_v2.py').read()
 sys.argv = ['x', clip, vol, 'x', 'x', 'x']
-_still = STILL
-exec(src.split("Image.fromarray(np.hstack([F[60]")[0]); STILL = _still
+_still, _out = STILL, OUT
+exec(src.split("Image.fromarray(np.hstack([F[60]")[0]); STILL, OUT = _still, _out
 P = np.load(spr); A = [P['a%d' % s] for s in range(3)]; LT = [[P['a%d' % s] * P['l%d_%d' % (s, k)] for k in (1, 2, 3, 4)] for s in range(3)]
 SZ = 1.95; CROSS = 80.0; V = 2 / CROSS; N = 9                       # map radii per second; clouds alive at once
 def rnd(i, k): s = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - math.floor(s)
