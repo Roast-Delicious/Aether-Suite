@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 30, 2026 (07:45)
+Last updated: December 30, 2026 (08:12)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1050,6 +1050,8 @@ AetherLedger - where to quest, train and skin next             /ledger
     A class quest you haven't picked up has a line under the quest
     tracker, and its popup comes back at each new level, or after two
     hours. Click the line for directions; right-click it to stop both.
+    A quest that only sends you to someone goes once you've taken or
+    done that person's own quest.
   - Skinning: lists zones with beasts close to the highest level you
     can skin (skill / 5, or skill / 10 + 10 below 100), where skill-ups
     come fastest. Beasts are picked by name (wolves, cats, raptors,

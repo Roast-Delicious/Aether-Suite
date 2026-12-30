@@ -334,10 +334,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 07:45, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.2, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
+## Where things stand (Dec 30 08:12, Frames 1.31.0, Marks 1.7.2, Hub 1.73.5, Pathfinder 1.25.5, Ledger 1.36.3, Bars 1.18.2, Coords 1.13.1, Skins 1.32.0, Pack 1.12.9)
 
-- READY FOR THE NEXT BUILD, no go yet (Dec 30, branch claude/taming-lead-in):
-  Ledger, data only (/reload). User 08:05 (Toast, Skyborne hunter, 17): "why
+- Ledger 1.36.3 (Dec 30 ~08:12, Claude, user 08:12 "go"): data only, /reload.
+  User 08:05 (Toast, Skyborne hunter, 17): "why
   this quest is being presented to me? i got a pet a long time ago". 94007
   Taming the Beast (Elayaa) only says go and see Quel'ana, whose whole chain
   Toast has done. User 08:10: "the ledger should check whether the next quest
@@ -346,7 +346,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   errands by where they end. It finds the ~95 links we had and 13 more: rogue
   2259, 2260, 2298, 2299, 2300, 2378, 2380; druid 94911, 94912; shaman 94449,
   96243; paladin 91282, 97022. RUN IT after every extract. Class quests only.
-  Test: ledger_taming_leadin_test. Still to bump: Ledger .toc, README, stamps.
+  Test: ledger_taming_leadin_test. Suite 193/193.
 
 - Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user 07:06 "b3 it is. go
   ahead"): rain's clouds redone. He saw (05:09, Barrens): too fast, "some of the
@@ -8775,3 +8775,4 @@ changes).
 - Pathfinder 1.24.2 (Dec 27 ~10:30, Claude, user "yes, please"): no silver arrow flash while the world map zooms.
 - Ledger 1.33.1 (Dec 27 ~14:00, Claude, user "yes"): the run to a dock or zeppelin tower counts the zones it crosses and their dangers, so directions no longer send low levels through them unawares. 181/181.
 - Skins 1.32.0, Hub 1.73.5 (Dec 30 ~07:45, Claude, user "b3 it is. go ahead"): rain clouds are separate pieces that form, drift slowly, and dissolve; no visible circle, no purple.
+- Ledger 1.36.3 (Dec 30 ~08:12, Claude, user "go"): class quests that only send you to someone are skipped once that person's quest is taken or done. 193/193.
