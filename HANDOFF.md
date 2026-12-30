@@ -336,6 +336,20 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 29 12:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.4, Pathfinder 1.25.5, Ledger 1.36.2, Bars 1.18.2, Coords 1.13.1, Skins 1.31.2, Pack 1.12.9)
 
+- MOCKED, NOT BUILT, no go yet (Dec 30, branch claude/storm-clouds): rain
+  clouds. User 05:09 (clip 05-08-55, Barrens, rain): "the clouds around the
+  minimap move too quickly. also, some of the purplish bits don't quite look
+  like clouds". Causes: the storm deck crosses in ~11 s (fair: 80 s), mm_mist
+  drifts as fast; its art is squeezed to half width (su = sv = 1.1 on a 2:1
+  sheet; the other decks use sv = 2 su); navy reads purple on the mist. He
+  picked B (new volume-rendered clouds, slate, 80 s; storm_clouds_v2.py), then
+  05:29 "the circle of cloud visibility can be clearly seen ... have clouds
+  fade into view then dissipate". B2 (storm_sprites.py, storm_clouds_v3.py):
+  each cloud its own sprite, forming and coming apart in 3 stages at its own
+  place, no round mask. Cost on paper: ~28 textures (max 39) for 10, painted
+  area ~77 R2 (max 112) for 102; hide a cloud that's all behind the map. TIME
+  IT before a release. The fair-weather clouds still use the round masks.
+
 - RELEASED Dec 29 ~12:15 (user 12:14 "go with h and proceed with build"):
   Pathfinder 1.25.5, code only: /reload. User 11:42 (clip, Durotar) "bubble looks great! [breath bubble, Skins 1.31.2:
   SEEN] the glow is a bit much. can it be transparent?" mock/npc_glow_soft.py:
