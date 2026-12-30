@@ -349,6 +349,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   place, no round mask. Cost on paper: ~28 textures (max 39) for 10, painted
   area ~77 R2 (max 112) for 102; hide a cloud that's all behind the map. TIME
   IT before a release. The fair-weather clouds still use the round masks.
+  06:52 he lifted the side limit for these ("you can expend the limit"): B3
+  (REACH .35; ~35 textures, area ~94) and B4 (REACH .75; ~42 textures, area
+  ~112, max 157) shown, waiting for his pick and a go.
 
 - RELEASED Dec 29 ~12:15 (user 12:14 "go with h and proceed with build"):
   Pathfinder 1.25.5, code only: /reload. User 11:42 (clip, Durotar) "bubble looks great! [breath bubble, Skins 1.31.2:

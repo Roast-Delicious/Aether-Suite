@@ -6,19 +6,25 @@
 import sys, math, subprocess, numpy as np, cv2
 clip, vol, spr, OUT, SHEET = sys.argv[1:6]; STILL = len(sys.argv) > 6
 src = open('/home/claude/aether-suite/mock/storm_clouds_v2.py').read()
+PAD = 110                                                # more room on the left, to see clouds that reach further
+for a_, b_ in (('X0, Y0, W, H = 1864, 20, 440, 400; CX, CY, R = 270.0,', 'X0, Y0, W, H = %d, 20, %d, 400; CX, CY, R = %.1f,' % (1864 - PAD, 440 + PAD, 270 + PAD)),
+               ('def disc(x, y, rad): return', 'def disc(x, y, rad): x = x + %d; return' % PAD),
+               ('def pill(x0, y0, x1, y1):', 'def pill(x0, y0, x1, y1):\n    x0 += %d; x1 += %d' % (PAD, PAD)),
+               ('(xx < 100) * (yy < 60)', '(xx < %d) * (yy < 60)' % (100 + PAD))):
+    assert src.count(a_) == 1, a_; src = src.replace(a_, b_)
 sys.argv = ['x', clip, vol, 'x', 'x', 'x']
 _still, _out = STILL, OUT
 exec(src.split("Image.fromarray(np.hstack([F[60]")[0]); STILL, OUT = _still, _out
 P = np.load(spr); A = [P['a%d' % s] for s in range(3)]; LT = [[P['a%d' % s] * P['l%d_%d' % (s, k)] for k in (1, 2, 3, 4)] for s in range(3)]
-SZ = 1.95; CROSS = 80.0; V = 2 / CROSS; N = 9                       # map radii per second; clouds alive at once
+SZ = 1.95; REACH = 0.0; CROSS = 80.0; V = 2 / CROSS; N = 9                       # map radii per second; clouds alive at once
 def rnd(i, k): s = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - math.floor(s)
 LANES = (-.30, .34, -.62, .06, .60, -.12, .46, -.46, .20)
 def life(n):
     # cloud number n: when it's born, its lane, where it forms and comes apart
     y = LANES[n % 9] + .10 * (rnd(n, 1) - .5); ch = math.sqrt(1 - y * y)
     size = .95 + .4 * rnd(n, 2)
-    x0 = ch - .02 + .16 * rnd(n, 3); x1 = -(ch - .04 + .20 * rnd(n, 4))
-    fi, fo = .24 + .16 * rnd(n, 5), .42 + .20 * rnd(n, 6)     # how far it drifts while forming / coming apart
+    x0 = ch - .02 + (.16 + REACH) * rnd(n, 3); x1 = -(ch - .04 + REACH * .15 + (.20 + REACH) * rnd(n, 4))
+    fi, fo = .24 + .16 * rnd(n, 5) + REACH * .25, .42 + .20 * rnd(n, 6) + REACH * .4     # how far it drifts while forming / coming apart
     return y, size, x0, x1, fi, fo, int(rnd(n, 7) * 16)
 GAP = 2.25 / V / N
 def ss(v): v = min(1, max(0, v)); return v * v * (3 - 2 * v)
@@ -54,34 +60,30 @@ def frame2(t, live, tm=None, ma=.13):
     b = np.maximum.reduce([disc(173, 93, 20), disc(365, 93, 20), disc(161, 277, 18.5), pill(368, 96, 393, 116)])[..., None]
     return (img * (1 - b) + live * b).clip(0, 255)
 T0 = 400
-sheet = Image.new('RGB', (704 * 3 + 12, 640 * 2 + 6))
-for i in range(6): sheet.paste(tile(frame2(T0 + i * 8, F[60]), 'B2, %d s' % (i * 8)), ((i % 3) * 710, (i // 3) * 646))
+# reach (user Dec 30 06:52: "you can expend the limit"): how much further out a cloud may form or come apart
+RS = [('B2, last round', 0.0), ('B3  Reaches a bit further', .35), ('B4  Reaches much further', .75)]
+def at(reach, t, live):
+    global REACH; REACH = reach; return frame2(t, live)
+sheet = Image.new('RGB', (TW * 3 + 12, TH * 3 + 12))
+for k, (n, rc) in enumerate(RS):
+    for i in range(3): sheet.paste(tile(at(rc, T0 + i * 14, F[60]), '%s, %d s' % (n, i * 14)), (i * (TW + 6), k * (TH + 6)))
+    REACH = rc; tx, ar, far = [], [], []
+    for i in range(4000):
+        n_ = a_ = 0
+        for x, y, size, p, cell in alive(T0 + i * .37):
+            hw, hh = SZ * size * .36, SZ * size * .13
+            if p > .1: far.append(abs(x) + hw)
+            if math.hypot(abs(x) + hw, abs(y) + hh) < 1.0: continue      # all behind the map: hidden
+            k_ = 3 if (p >= .999 or p * 3 < 1) else 6; n_ += k_; a_ += k_ * (SZ * size) ** 2 / 2
+        tx.append(n_); ar.append(a_)
+    print(n, 'textures avg %.1f max %d; area avg %.0f max %.0f (now: 10, 102); furthest edge %.2f R' % (np.mean(tx), max(tx), np.mean(ar), max(ar), max(far)))
 sheet.save(SHEET)
-# is there a circle? how strong the clouds are at each distance, over a long run
-prof = np.zeros((14,)); base0 = np.zeros((H, W, 3), np.float32)
-side = np.abs(py) < .6
-for i in range(60):
-    c = cloudlayer(base0, T0 + i * 7.3)[..., 1]
-    prof += [c[side & (r > 1.0 + b * .05) & (r <= 1.05 + b * .05)].mean() for b in range(14)]
-print('clouds by distance (1.00.. R):', (prof / 60).round(1))
-# drawing cost: textures shown and area painted (in map radii squared), against the shipped 10 sheets of 3.2 x 3.2
-tx, ar = [], []
-for i in range(4000):
-    n_ = a_ = 0
-    for x, y, size, p, cell in alive(T0 + i * .37):
-        hw, hh = SZ * size * .36, SZ * size * .13
-        if math.hypot(abs(x) + hw, abs(y) + hh) < 1.0: continue          # all behind the map: hidden
-        st = 1 if (p >= .999 or p * 3 < 1) else 2; k_ = st * 3; n_ += k_; a_ += k_ * (SZ * size) ** 2 / 2
-    tx.append(n_); ar.append(a_)
-print('textures: now 10, B2 avg %.1f max %d; area: now %.0f, B2 avg %.0f max %.0f' % (np.mean(tx), max(tx), 10 * 3.2 ** 2, np.mean(ar), max(ar)))
 if STILL: sys.exit()
 OF, SEC = 25, 36; CW, CH = TW * 2 + 6, TH * 2 + 6
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{CW}x{CH}', '-r', str(OF), '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
 for i in range(OF * SEC):
-    t = i / OF; live = F[int(t * FPS) % len(F)]; c = Image.new('RGB', (CW, CH)); f2 = frame2(T0 + t, live)
-    z = Image.fromarray(f2.astype(np.uint8)).crop((60, 95, 225, 245))
-    for k, tl in enumerate((tile(frame(t, OPTS[2][1], live), 'B, last round (the circle shows)'), tile(f2, 'B2  Clouds form and dissolve, real speed'),
-                            tile(np.asarray(z), 'B2, left side up close, real speed'), tile(frame2(T0 + 5 * t, live), 'B2, sped up 5x to show whole lives'))):
+    t = i / OF; live = F[int(t * FPS) % len(F)]; c = Image.new('RGB', (CW, CH))
+    for k, tl in enumerate([tile(at(rc, T0 + t, live), n) for n, rc in RS] + [tile(at(.35, T0 + 5 * t, live), 'B3, sped up 5x to show whole lives')]):
         c.paste(tl, ((k % 2) * (TW + 6), (k // 2) * (TH + 6)))
     ff.stdin.write(np.asarray(c).tobytes())
 ff.stdin.close(); ff.wait()
