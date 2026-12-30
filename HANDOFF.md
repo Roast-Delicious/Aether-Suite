@@ -345,7 +345,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   replaces the quiet one on its road. Under the map's icons (MapLevel - 4).
   0.0015 ms a frame with the map open. Off: Quests & Mobs > Quest tracker > More
   options, /ledger exits. No new art: /reload. mock/all_exits_built.py draws the
-  addon's own list. Unverified in game: the layer (icons should cover the small
+  addon's own list. User in game 13:25: "exit markers look
+  great and the blinks come across just fine. good job"; his screenshot has all seven
+  Barrens gates, a quest icon over Dustwallow's. Not checked yet: the layer (icons should cover the small
   gates, and keep their tooltips), and hover on them. Suite 194/194.
   Installed, md5-verified.
 
