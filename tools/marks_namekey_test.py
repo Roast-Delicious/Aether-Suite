@@ -1,7 +1,7 @@
 # Needs the user's own saved-variable files (staged from the WTF folder at
 # session start, not kept in the public repo); skipped without them.
 import os as _os, sys as _sys
-_need = ['/mnt/user-data/uploads/54619117#1--SavedVariables/AetherMarks.lua']
+_need = ['/mnt/user-data/uploads/ACCOUNT--SavedVariables/AetherMarks.lua']
 if not all(_os.path.exists(_p) for _p in _need):
     print('SKIP: needs ' + ', '.join(_os.path.basename(_p) for _p in _need) + ' from the WTF folder')
     _sys.exit(0)
@@ -10,7 +10,7 @@ from lupa import LuaRuntime
 L = LuaRuntime(unpack_returned_tuples=True)
 pre = open('marks_test.py').read().split("L.execute(open('/home/claude/brand")[0]
 exec(pre)
-L.execute(open("/mnt/user-data/uploads/54619117#1--SavedVariables/AetherMarks.lua").read())
+L.execute(open("/mnt/user-data/uploads/ACCOUNT--SavedVariables/AetherMarks.lua").read())
 L.execute(r'''
 C_QuestLog = { GetNumQuestLogEntries=function() return 1 end,
   GetInfo=function(i) return {questID=905, isHeader=false} end,

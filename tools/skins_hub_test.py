@@ -4,7 +4,7 @@
 # checks its controls and what they send to /skins.
 src = open('ledger_full_test.py').read()
 pre = src.split("for f in ['AetherHub/AetherHub.lua'")[0]
-pre = pre.replace('L.execute(open("/mnt/user-data/uploads/54619117#1--SavedVariables/AetherLedger.lua").read().replace("AetherLedgerDB","JAY",1))',
+pre = pre.replace('L.execute(open("/mnt/user-data/uploads/ACCOUNT--SavedVariables/AetherLedger.lua").read().replace("AetherLedgerDB","JAY",1))',
                   'L.execute("JAY={characters={Jay={completed={},questLog={}}}}")')
 exec(pre)
 L.execute(r'''

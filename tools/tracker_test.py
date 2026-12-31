@@ -1,7 +1,7 @@
 # Needs the user's own saved-variable files (staged from the WTF folder at
 # session start, not kept in the public repo); skipped without them.
 import os as _os, sys as _sys
-_need = ['/mnt/user-data/uploads/54619117#1--SavedVariables/AetherLedger.lua']
+_need = ['/mnt/user-data/uploads/ACCOUNT--SavedVariables/AetherLedger.lua']
 if not all(_os.path.exists(_p) for _p in _need):
     print('SKIP: needs ' + ', '.join(_os.path.basename(_p) for _p in _need) + ' from the WTF folder')
     _sys.exit(0)
@@ -33,7 +33,7 @@ C_Map={GetBestMapForUnit=function() return HERE end, GetMapInfo=function(m) if m
 ONTAXI=false; UnitOnTaxi=function() return ONTAXI end
 LEVEL=32; UnitLevel=function() return LEVEL end; UnitName=function() return "Jay" end; GetRealmName=function() return "" end
 ''')
-L.execute(open("/mnt/user-data/uploads/54619117#1--SavedVariables/AetherLedger.lua").read().replace("AetherLedgerDB","JAY",1))
+L.execute(open("/mnt/user-data/uploads/ACCOUNT--SavedVariables/AetherLedger.lua").read().replace("AetherLedgerDB","JAY",1))
 L.execute(r'''
 LOG={}; local lastZone
 for _,q in ipairs(JAY.characters.Jay.questLog) do

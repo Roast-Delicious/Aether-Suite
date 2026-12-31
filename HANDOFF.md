@@ -336,6 +336,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 30 16:55, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.0, Bars 1.18.2, Coords 1.13.1, Skins 1.33.0, Pack 1.12.9)
 
+- PRIVACY (Dec 30 17:06, Claude; user: "git is wide open to the public. there's no
+  PII in anything that we host there, correct?", then yes to this cleanup). THE REPO
+  IS PUBLIC. Never commit: his WoW account folder's number (write ACCOUNT), full
+  desktop or browser screenshots (crop to the game UI), where he lives or his time
+  zone by city, saved-variables files. Save-file tests now look in
+  /mnt/user-data/uploads/ACCOUNT--SavedVariables/: stage from WTF, then copy or link
+  the folder to that name. Removed: refs/ browser screenshot. Updater wording is now
+  "10:00 UTC", the same moment as before; the copies on his PC keep the old wording
+  until the next install. Git history was left alone (his choice).
+
 - Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user 16:28 "C it is. Go go go",
   mock/storm_lightning.py): rain's clouds get dark crowns and silver undersides, each
   its own shade, and lightning ("uniformly gray ... a bit of lightning lighting up the
@@ -595,7 +605,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   last recipe didn't count as learned. Both fixed, plus /pfm glow (your
   trainers glow for a minute). Installed, md5-verified. Unverified in game.
 - NOT SET UP: a daily announcement for players (user 14:51-14:56, "yes"): one
-  GitHub Release around 9 PM Phoenix time on days something shipped, so
+  GitHub Release around 9 PM his time on days something shipped, so
   people watching Releases get an alert, plus sign-up steps in the README.
   It adds to the normal releases, it doesn't replace them. Claude's GitHub
   access refuses to create Releases (403, "not permitted for this session
@@ -1990,7 +2000,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 - PROPOSED Dec 20 ~09:40, NOT BUILT. User 09:26 (in-game shot
   refs/sun_arcs_ingame_1228.png, a "solar plasma arcs" image search
-  refs/sun_arcs_inspiration_search.png, and NASA SVS flareF-1024.jpg):
+  an image search, not kept, and NASA SVS flareF-1024.jpg):
   "two things, i think we should change the shorter rays that look stumpy
   into solar plasma arcs/solar prominence of various sizes" (the second
   thing not said yet). mock/minimap_sun_arcs.py ->
@@ -3226,7 +3236,7 @@ claude/forever-dungeons (its release commit replayed on main; the branch
 is stale). First release with AetherAddons.zip rebuilt in the repo. User 16:42 screenshot
 (Roast 30 in the Barrens, plan Wetlands): Songblade Search (Dungeon) and
 The Thandol Span (Elite) sat on the tracker. Read his WTF (read-only,
-Account/54619117#1/SavedVariables/AetherLedger.lua):
+Account/ACCOUNT/SavedVariables/AetherLedger.lua):
 1. Songblade 95772 was in manualWatch["Roast-"].keep; user 17:27: he
    never tracked it. YouChanged took ANY game-made watch as his while the
    map/log was open (e.g. the game tracks a quest when you click its map
@@ -5665,9 +5675,9 @@ session notes = baseline; compare against it.
   C_EditMode.SaveLayouts is AllowedWhenUntainted, addons can't apply it).
 - 08:16 USER: confirmed all four recommendations; layout source = Jay and
   Soup, Soup wins on any difference. WTF\Account read access granted.
-  Compared AetherHubCharsDB snapshots (account 54619117#1, realm 91):
+  Compared AetherHubCharsDB snapshots (account ACCOUNT, realm 91):
   only difference AetherPack.pos (Soup 1245.6,803.9 vs Jay 1248.3,658.0)
-  -> use Soup's. Edit Mode strings: 54619117#1\edit-mode-cache-account.txt.
+  -> use Soup's. Edit Mode strings: ACCOUNT\edit-mode-cache-account.txt.
 - 08:17 USER (replaces "layout only" and the report): default = ALL of
   Soup's Aether settings EXCEPT class/profession and anything we assign
   automatically. From Soup's snapshot that means leaving out: ItemID
@@ -5719,7 +5729,7 @@ session notes = baseline; compare against it.
   ADDON_LOADED (fit falls back to no fit if unknown), C_EditMode export.
   Suite: same 15 failing scripts as baseline (hub_general, ledger_full,
   ledger_suggest are stale tests: fail on main too even with the WTF
-  Ledger file at /mnt/user-data/uploads/54619117#1--SavedVariables/).
+  Ledger file at /mnt/user-data/uploads/ACCOUNT--SavedVariables/).
 - 08:26 USER IDEA (design only, NOT queued): learning should extend to all
   discoverable things: missing locations, travel points, other useful
   capabilities. Told the user: design to follow (flight routes + times,
@@ -5827,8 +5837,8 @@ session notes = baseline; compare against it.
     Tests load both files.
   * 16 Tests: 77 scripts, 0 failing. Retired hub_general, ledger_suggest,
     lens, names (obsolete). ledger_full_test trimmed to the shared mock.
-    Save-file tests SKIP without /mnt/user-data/uploads/54619117#1--
-    SavedVariables/<file> (stage from WTF: Account\54619117#1\SavedVariables).
+    Save-file tests SKIP without /mnt/user-data/uploads/ACCOUNT--
+    SavedVariables/<file> (stage from WTF: Account\ACCOUNT\SavedVariables).
     Merged branches deleted locally. On GitHub the 26 merged branches are
     still there: the git proxy hangs up on branch deletes and the API delete
     was blocked; the user can delete them on GitHub's Branches page.

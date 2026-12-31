@@ -9,7 +9,7 @@
   Usage (AetherAddons-README.txt has the one-line setup command):
     Update-PathfinderData.ps1                    refresh once
     Update-PathfinderData.ps1 -InstallSchedule   refresh now, then automatically every day at
-                                                 3:00 AM Mountain Time
+                                                 10:00 UTC
     Update-PathfinderData.ps1 -RemoveSchedule    stop the automatic refresh
 #>
 param(
@@ -50,18 +50,18 @@ if ($InstallSchedule) {
     $action = New-ScheduledTaskAction -Execute "powershell.exe" `
         -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`"" `
         -WorkingDirectory $PSScriptRoot
-    # Every day at 3:00 AM Mountain Time. Pinned to Arizona time (MST, UTC-7, no
-    # daylight saving), so the run time doesn't move with clock or time-zone changes.
+    # Every day at 10:00 UTC, written with a fixed offset, so the run time doesn't
+    # move with clock or time-zone changes.
     $trigger = New-ScheduledTaskTrigger -Daily -At "03:00"
     $trigger.StartBoundary = (Get-Date).ToString("yyyy-MM-dd") + "T03:00:00-07:00"
-    # If the PC is off or asleep at 3:00 AM, run as soon as it's back on.
+    # If the PC is off or asleep then, run as soon as it's back on.
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable `
         -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
     Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings `
-        -Description "Downloads the latest WoW Forever NPC data from QuestieDB for the AetherPathfinder addon, daily at 3:00 AM Mountain Time." `
+        -Description "Downloads the latest WoW Forever NPC data from QuestieDB for the AetherPathfinder addon, daily at 10:00 UTC." `
         -Force | Out-Null
     $local = ([DateTimeOffset]::Parse("2000-01-01T03:00:00-07:00")).ToLocalTime().ToString("h:mm tt")
-    Write-Host "Automatic refresh is on: every day at 3:00 AM Mountain Time ($local on this PC's clock)."
+    Write-Host "Automatic refresh is on: every day at 10:00 UTC ($local on this PC's clock)."
     Write-Host "If the PC is off or asleep then, it runs as soon as it's back on."
     Write-Host ""
     Write-Host "Running the first refresh now..."

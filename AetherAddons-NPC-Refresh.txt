@@ -4,7 +4,7 @@ Most people don't need this. AetherPathfinder already comes with about
 1,550 NPC locations, and it learns every NPC you talk to.
 
 What it does: it downloads the latest NPC locations for
-AetherPathfinder now, and then once a day at 3:00 AM Arizona time (the
+AetherPathfinder now, and then once a day at 10:00 UTC (the
 setup window shows what that is on your PC's clock), or as soon as
 your PC is back on. It runs as a Windows scheduled task named
 "AetherPathfinder Refresh". You keep starting WoW from Battle.net as
