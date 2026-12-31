@@ -344,7 +344,9 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   /mnt/user-data/uploads/ACCOUNT--SavedVariables/: stage from WTF, then copy or link
   the folder to that name. Removed: refs/ browser screenshot. Updater wording is now
   "10:00 UTC", the same moment as before; the copies on his PC keep the old wording
-  until the next install. Git history was left alone (his choice).
+  until the next install. Git history not touched so far. User 17:09: character names
+  are fine to share, anything beyond that is a problem. Still in old commits and
+  branches: the number, the browser screenshot, the time zone by place.
 
 - Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user 16:28 "C it is. Go go go",
   mock/storm_lightning.py): rain's clouds get dark crowns and silver undersides, each
@@ -363,7 +365,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   all over, gray again. The picture he picked won.
   0.005 ms a frame between strikes (1.32.0: 0.009), 0.024 during one (test harness).
   mock/storm_lightning_ingame.py paints what the addon really draws on a clip.
-  Not seen in game yet. Suite 194/194. Installed, md5-verified; the 12 old _l1..4 files
+  Seen in game (his clip, Dec 30 17:07, /skins rain): strikes at 17.0 s (inside a cloud)
+  and 28.4 s (with a bolt), as mocked. Suite 194/194. Installed, md5-verified; the 12 old _l1..4 files
   deleted from his PC.
 
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user 13:20 "sounds great. build
