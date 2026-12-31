@@ -346,7 +346,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   second steps need their own line's first step (QuestieDB lists every line's; DonData
   and the wiki don't). Test: ledger_class_lines_test.py, fails on the old data with
   exactly his two. Troll warlocks: from two guides, not seen in game. Data only:
-  /reload. GIT HISTORY: leave as is for now (his words); don't rewrite or move the repo.
+  /reload. Suite 195/195. Installed, md5-verified. GIT HISTORY: leave as is for now (his words); don't rewrite or move the repo.
 
 - PRIVACY (Dec 30 17:06, Claude; user: "git is wide open to the public. there's no
   PII in anything that we host there, correct?", then yes to this cleanup). THE REPO
