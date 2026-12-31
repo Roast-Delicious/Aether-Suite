@@ -984,8 +984,8 @@ AetherLedger - where to quest, train and skin next             /ledger
   - It switches after you've been in a new zone for 5 seconds (no
     flicker along borders), and waits while you're flying or fighting.
     Quests you pin (shift-click or tick in the quest log) stay pinned
-    until you untrack or finish them, and show where you got them, where
-    you do them, and where you hand them in, even red, elite, and dungeon
+    until you untrack or finish them, and show where you do them and,
+    once they're ready, where you hand them in, even red, elite, and dungeon
     ones (those by the entrance and inside). Pin one from another zone and
     you see it until you leave the zone you're in. Quests you untrack stay
     hidden. A quest that's ready to hand in shows even if

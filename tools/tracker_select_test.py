@@ -47,6 +47,11 @@ expect("...the finished one still says where to go", (has(538), L.eval('AetherLe
 g.GO(1443); expect("back in Desolace: all three return", has(95330, 1373, 261, 6134), (False, True, True, True))
 g.GO(1435); expect("Swamp of Sorrows: only Ongeku, whose shard is there", has(1373, 261, 6134), (True, False, False))
 expect("the pins are still saved", L.eval('(function() local k=AetherLedgerDB.manualWatch["Sauce-"].keep; return k[1373] and k[261] and k[6134] end)()'), True)
+# Deepmoss Spider Eggs (Toast, Dec 31 15:21): pinned, taken in Ratchet, eggs in Stonetalon, and it sat on the Barrens tracker
+L.execute('C_QuestLog.GetQuestUiMapID = function(id) return id == 1069 and 1442 or 0 end; MAPS[1442] = "Stonetalon Mountains"; table.insert(LOG,{id=1069,t="Deepmoss Spider Eggs",lv=36}); AetherLedgerDB.manualWatch["Sauce-"].keep[1069]=true')
+g.GO(1413); a = has(1069); g.GO(1442); b = has(1069); expect("a pinned quest shows where you do it, not where you got it", (a, b), ((False,), (True,)))
+L.execute('for _, e in ipairs(LOG) do if e.id == 1069 then e.done = true end end'); g.GO(1413); expect("...and once it's done, where you hand it in", has(1069), (True,))
+L.execute('DROP(1069); C_QuestLog.GetQuestUiMapID = nil'); g.GO(1435)
 # selected: a red one, across the sea
 L.execute('table.insert(LOG, {id=900001,t="Across the Sea",lv=44})'); g.GO(2548); expect("a red quest from elsewhere isn't there", has(900001), (False,))
 g.PICK(900001); expect("...until you select it: there, and on top", (has(900001), top()), ((True,), 900001))

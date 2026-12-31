@@ -502,7 +502,7 @@ local KIND_RANK = { c = 1, p = 2 }
 -- chain takes its place when you accept it ("it would be super confusing if
 -- ... it continues to disappear between zones").
 -- Pinned (shift-click or tick): "pinning should be persistent, but display
--- should still be zone specific": shown where you got it, where you do it and
+-- should still be zone specific": shown where you do it and, once it's ready,
 -- where you hand it in, even red, elite and dungeon ones.
 local SAME_NPC_SECONDS = 60
 local Sel = { talk = nil, dropped = nil }  -- talk: who you're talking to; dropped: just off the tracker (may be a hand-in)
@@ -577,14 +577,20 @@ function Sel.PinFits(q, set)
         if e and In(e[1]) then return true end
     end
     if q.complete and In(TurnInOf(q)) then return true end
-    if In((ZonesOf(q))) then return true end
-    local d = AetherLedger_Data and AetherLedger_Data[q.id]
-    if d and In(d[4]) then return true end                             -- where you got it
+    if q.complete and known then return false end
+    -- Where you do it. Not where you got it (user, Dec 31: Deepmoss Spider
+    -- Eggs, pinned, sat on the Barrens tracker; the eggs are in Stonetalon).
+    if In(ObjectiveZone(q)) then return true end
     for _, s in ipairs(AetherLedger_ObjectiveSpots and AetherLedger_ObjectiveSpots[q.id] or {}) do
         if In(s[2]) then return true end
     end
     local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
-    if plan and In(plan[2]) then return true end                       -- where you do it
+    if plan and In(plan[2]) then return true end
+    if known then return false end
+    -- we don't know where: the zone it's filed under, or where you got it
+    if In((ZonesOf(q))) then return true end
+    local d = AetherLedger_Data and AetherLedger_Data[q.id]
+    if d and In(d[4]) then return true end
     return not known
 end
 

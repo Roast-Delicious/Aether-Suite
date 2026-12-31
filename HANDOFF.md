@@ -336,6 +336,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 31 09:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.8, Pathfinder 1.26.0, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Dec 31 ~15:35, Claude, branch claude/pin-where-you-do-it, waiting for
+  the go; Ledger only, /reload): user 15:22 "got a stonetalon quest showing up on the
+  barrens list again". Deepmoss Spider Eggs (1069) is in manualWatch["Toast-"].keep, i.e.
+  pinned (by whom: unknown, already so at 09:14), and since Dec 25 a pin also shows where
+  you GOT the quest (Ratchet). The Nov 28 fix (1.8.18) still works for unpinned quests.
+  Fix: Sel.PinFits shows an unfinished pin where you do it, a finished one where you hand
+  it in; the giver's zone only if nothing else is known. This changes his Dec 25 OK'd
+  rule, so he has to agree. Test: tracker_select_test (fails on 1.37.1). At the release:
+  bump Ledger to 1.37.2, README, both stamps; the Reference text is done.
+
 - Pathfinder 1.26.0, Hub 1.73.8 (Dec 31 ~09:15, Claude, user 09:05 "love B", then
   "yep" to "build B and install it"; mock/npc_glow_class.py): your class trainer's
   glow is your class color over a navy edge, both 80% (shared when glows meet), on both
