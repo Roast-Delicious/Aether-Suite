@@ -343,8 +343,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   unfinished pin where you do it, a finished one where you hand it in, the giver's zone
   only if nothing else is known; pinnedIn (pinned from afar) is unchanged. The Nov 28 fix
   (1.8.18) still covers unpinned quests. How it got pinned: unknown. Test:
-  tracker_select_test (fails on 1.37.1). Lua only: /reload. Suite 195/195. Not seen in
-  game yet.
+  tracker_select_test (fails on 1.37.1). Lua only: /reload. Suite 195/195. Installed,
+  md5-verified. Not seen in game yet.
 
 - Pathfinder 1.26.0, Hub 1.73.8 (Dec 31 ~09:15, Claude, user 09:05 "love B", then
   "yep" to "build B and install it"; mock/npc_glow_class.py): your class trainer's
