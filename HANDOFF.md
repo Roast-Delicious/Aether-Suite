@@ -336,6 +336,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Dec 30 21:03, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
+- MOCKUP ONLY, NOTHING BUILT (Dec 31, Claude, user 09:02 "what the class glow
+  would look like if we used class colors for each class"): mock/npc_glow_class.py.
+  A: same glow, class color (45%): Druid, Rogue, Warrior, and mostly Hunter get lost on
+  Orgrimmar's gold map. B: class color over a navy edge, both 80%: all nine read, but
+  it's less see-through than he asked for on Dec 29. Profession trainers stay royal
+  blue in both (Claude's assumption). Waiting for his pick.
+
 - Skins 1.33.2 (Dec 30 ~21:03, Claude, user 20:56 "don't you think this is too bright?",
   21:02 "go with c", "and go ahead"; mock/moon_dimmer.py): a clear night's minimap is a
   quiet silver line with a hint of glow. MOON_CLEAR caps MOON_A (corona .26, core .16,
