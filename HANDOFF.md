@@ -334,7 +334,19 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 16:55, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.0, Bars 1.18.2, Coords 1.13.1, Skins 1.33.0, Pack 1.12.9)
+## Where things stand (Dec 30 17:38, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.0, Pack 1.12.9)
+
+- Ledger 1.37.1 (Dec 30 ~17:38, Claude, user 17:36 "let's go with the ledger fix but
+  leave git as is for now"): class quests with a line for each race or city keep to
+  your own. Soup (Undead warlock 12) had done Piercing the Veil, Halgar's Summons,
+  Creature of the Void, and The Binding, and was offered Vile Familiars and Gan'rul's
+  Summons (the Orc and Troll line). 22 rows of AetherLedger_Data.lua, by
+  tools/apply_class_lines.py (run it after apply_exclusive.py on a rebuild): warlock
+  lines by race, Trolls get Gan'rul's own quests (were Orc only); warrior and shaman
+  second steps need their own line's first step (QuestieDB lists every line's; DonData
+  and the wiki don't). Test: ledger_class_lines_test.py, fails on the old data with
+  exactly his two. Troll warlocks: from two guides, not seen in game. Data only:
+  /reload. GIT HISTORY: leave as is for now (his words); don't rewrite or move the repo.
 
 - PRIVACY (Dec 30 17:06, Claude; user: "git is wide open to the public. there's no
   PII in anything that we host there, correct?", then yes to this cleanup). THE REPO
@@ -8845,3 +8857,4 @@ changes).
 - Ledger 1.36.4 (Dec 30 ~12:55, Claude, user "go ahead"): quests in the next zone get their real zone, so the exits are marked; Mulgore's exits added, Thunder Bluff's lifts put right. 194/194.
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user "build B"): small dim gates at every way out of a zone, trip or not.
 - Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user "C it is. Go go go"): rain clouds have dark crowns and silver undersides, and lightning flashes inside one every 10-25 s, often with a bolt. Switch in AetherHub.
+- Ledger 1.37.1 (Dec 30 ~17:38, Claude, user "let's go with the ledger fix"): warlock, warrior, and shaman class quests keep to your own race's or city's line.
