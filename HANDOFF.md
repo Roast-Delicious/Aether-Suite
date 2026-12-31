@@ -345,7 +345,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   45% (asked him twice, no answer: Claude's default). B is less see-through than his
   Dec 29 wish; if it's too much in game, lower NPCGo.CLASS_A. Code: NPCGo.Tint, Glow,
   Color. Tests: end of pfm_glow_share_test and pfm_trainer_glow_test. Existing art,
-  Lua only: /reload. Suite 195/195. Not seen in game yet.
+  Lua only: /reload. Suite 195/195. Installed, md5-verified. Not seen in game yet.
 
 - Skins 1.33.2 (Dec 30 ~21:03, Claude, user 20:56 "don't you think this is too bright?",
   21:02 "go with c", "and go ahead"; mock/moon_dimmer.py): a clear night's minimap is a
