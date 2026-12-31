@@ -208,6 +208,16 @@ end
 
 -- Day/night: the lit ring and the icon fade out to the plain ring, swap, fade in.
 local fader = CreateFrame("Frame")
+-- The ring's light at a share of its strength. In rain it's a faint steel line
+-- (ring.rain, set in UpdateTwilight) whose strength rides in its color, and in
+-- game a SetAlpha after that replaces it: the ring stayed full white in
+-- rain all through dusk and dawn (user Dec 30 20:14, on video). So in rain
+-- the color goes on last.
+local function LitAlpha(a)
+    ring.lit:SetAlpha(ring.rain and 1 or a)
+    local c = ring.rain
+    if c then ring.lit:SetVertexColor(c[1], c[2], c[3], c[4] * a) end
+end
 local function ShowState(day, instant)
     if not ring then return end
     local function Apply(d)
@@ -222,7 +232,7 @@ local function ShowState(day, instant)
     state.day = day
     if AetherSkins_TwilightActive and AetherSkins_TwilightActive() then instant = true end   -- dawn/dusk does its own blend
     if instant then
-        fader:SetScript("OnUpdate", nil); Apply(day); ring.lit:SetAlpha(1); sunButton.icon:SetAlpha(1)
+        fader:SetScript("OnUpdate", nil); Apply(day); LitAlpha(1); sunButton.icon:SetAlpha(1)
         if ring.glow then ring.glow.fade = 1 end
         return
     end
@@ -235,7 +245,7 @@ local function ShowState(day, instant)
             if not swapped then Apply(day); swapped = true end
             a = math.min(1, (t - FADE) / FADE)
         end
-        ring.lit:SetAlpha(a); sunButton.icon:SetAlpha(0.25 + 0.75 * a)
+        LitAlpha(a); sunButton.icon:SetAlpha(0.25 + 0.75 * a)
         if ring.glow then ring.glow.fade = a end
         if t >= 2 * FADE then self:SetScript("OnUpdate", nil) end
     end)
@@ -583,13 +593,16 @@ local function UpdateTwilight()
     local sw = kind and ((kind == "dawn") and f or (1 - f)) or ((state.day == false) and 0 or 1)
     RingLook(W(ringB), sw)
     local rain = wxKind == "rain"
+    ring.rain = nil
     if GlowOn() then
         -- the ring's light: its alpha as RingLook set it (day .7 / night .325); in
         -- rain (Dec 19, R3) it fades toward a faint steel line
         local ra = RING_LIGHT.night + (RING_LIGHT.day - RING_LIGHT.night) * sw
         if rain then
             local st = Mix(W(ringB), STEEL, wm)
-            Tint(ring.lit, st, st, ra + (0.10 - ra) * wm)
+            st[4] = ra + (0.10 - ra) * wm
+            Tint(ring.lit, st, st, st[4])
+            ring.rain = st
         else
             Tint(ring.lit, W(ringB), W(ringT), ra)
         end
@@ -614,7 +627,7 @@ local function UpdateTwilight()
     end
     if kind then
         local sw = (kind == "dawn") and f or (1 - f)
-        ring.lit:SetAlpha(1)
+        LitAlpha(1)
         if g then g.sunW = sw; AetherSkins_GlowState(nil) end
         if sunButton and sunButton.alt then
             sunButton.icon:SetTexture(MEDIA .. "ico_sun"); sunButton.icon:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)

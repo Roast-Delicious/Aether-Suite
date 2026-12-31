@@ -460,4 +460,17 @@ L.execute(CL + '.t = 5e6; ' + CL + '.scripts.OnUpdate(' + CL + ', 0.1)')
 ct = list(L.eval('AetherSkinsClouds.slots.a.shade.tc').values())
 expect("clouds after a very long session: tex coords stay small", all(-1 <= v <= 5 for v in ct), True)
 L.execute('NOW = 100; ' + CL + '.t = %r' % T0)
+# Dec 30 20:14: rain at dusk (also night, day): the ring stays a faint steel line. In game a
+# color's alpha and SetAlpha replace each other, so count whichever came last.
+L.execute("""local lit = AetherSkinsMinimapRing.lit; local sa, vc = lit.SetAlpha, lit.SetVertexColor
+lit.SetAlpha = function(s, a) sa(s, a); s.eff = a end; lit.SetVertexColor = function(s, r, g, b, a) vc(s, r, g, b, a); s.eff = a or 1 end
+GetGameTime = function() return GAME[1], GAME[2] end; C_DateAndTime = nil; AetherSkinsDB.minimapWeather, AetherSkinsDB.minimapGlow = nil, nil
+SlashCmdList.AETHERSKINS("auto")
+function NIGHTRAIN(k, day) WX = k and { type = 1, intensity = k } or nil; GAME = { day and 23 or 12, 0 }; AetherSkins_CheckDayNow(true); AetherSkins_UpdateTwilight(); GAME = { day and 12 or 23, 0 }; AetherSkins_CheckDayNow(true); AetherSkins_UpdateTwilight(); return lit.eff end""")
+expect("night falls in heavy rain: the ring is a faint steel line", round(L.eval('NIGHTRAIN(1, false)'), 3), 0.1)
+expect("...by day too", round(L.eval('NIGHTRAIN(1, true)'), 3), 0.1)
+L.execute('WX = { type = 1, intensity = 1 }; GAME = { 21, 13 }; AetherSkins_CheckDayNow(true); AetherSkins_UpdateTwilight()')
+expect("...and at dusk (21:13 realm time)", round(L.eval('AetherSkinsMinimapRing.lit.eff'), 3), 0.1)
+expect("...in light rain, in between", .1 < L.eval('NIGHTRAIN(0.2, false)') < .325, True)
+expect("a clear night: the ring as before", round(L.eval('NIGHTRAIN(nil, false)'), 3), 0.325)
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

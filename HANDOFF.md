@@ -334,7 +334,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 17:38, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.0, Pack 1.12.9)
+## Where things stand (Dec 30 20:19, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.1, Pack 1.12.9)
+
+- Skins 1.33.1 (Dec 30 ~20:19, Claude, user 20:17 "yep" to "want me to fix the ring so
+  it dims in rain"): in rain at dusk or dawn (30 minutes either side of 21:00 and
+  5:30 realm time) the minimap's ring stayed full white; it's the faint steel line
+  now, as by day and night. Cause: SetAlpha(1) after the color, whose alpha it
+  replaces. LitAlpha in AetherSkins.lua puts the rain color on last. On a clear dusk
+  or dawn the ring is still at full strength (same SetAlpha); not asked, left alone.
+  Lightning also seen in real rain in the same clip (Thunder Bluff, 3 strikes in
+  42 s). Test: end of skins_minimap_test.py, fails on 1.33.0. Lua only: /reload.
 
 - Ledger 1.37.1 (Dec 30 ~17:38, Claude, user 17:36 "let's go with the ledger fix but
   leave git as is for now"): class quests with a line for each race or city keep to
@@ -8858,3 +8867,4 @@ changes).
 - Ledger 1.37.0, Hub 1.73.6 (Dec 30 ~13:22, Claude, user "build B"): small dim gates at every way out of a zone, trip or not.
 - Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user "C it is. Go go go"): rain clouds have dark crowns and silver undersides, and lightning flashes inside one every 10-25 s, often with a bolt. Switch in AetherHub.
 - Ledger 1.37.1 (Dec 30 ~17:38, Claude, user "let's go with the ledger fix"): warlock, warrior, and shaman class quests keep to your own race's or city's line.
+- Skins 1.33.1 (Dec 30 ~20:19, Claude, user "yep"): the minimap's ring dims in rain at dusk and dawn too.
