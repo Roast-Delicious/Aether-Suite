@@ -162,17 +162,19 @@ local function GlowOn() return not AetherSkinsDB or AetherSkinsDB.minimapGlow ~=
 -- The sun's light is sunlight yellow (user 05:49-06:03 picked Y3): the
 -- one yellow besides Aether gold, for the sun only.
 local SUN_LIGHT = { 1, 0.88, 0.48 }
-local RING_LIGHT = { day = 0.7, night = 0.5 * 0.65 }   -- Dec 19: night 35% dimmer (NIGHT_DIM)      -- added light: the sun near 1 would wash out to white (checked with mock/minimap_corona_ingame.py)
+local RING_LIGHT = { day = 0.7, night = 0.05 }   -- night: Dec 30 21:02, C (was .325)      -- added light: the sun near 1 would wash out to white (checked with mock/minimap_corona_ingame.py)
 AetherSkins_SUN_LIGHT = SUN_LIGHT
 local function DayRing() return GlowOn() and SUN_LIGHT or GOLD end
 local function RingLook(c, sw)
     if not ring then return end
     if GlowOn() then
         ring.lit:SetTexture(MEDIA .. "mm_ring_light"); ring.lit:SetBlendMode("ADD")
-        ring.lit:SetVertexColor(c[1], c[2], c[3], RING_LIGHT.night + (RING_LIGHT.day - RING_LIGHT.night) * (sw or 1))
+        ring.litA = RING_LIGHT.night + (RING_LIGHT.day - RING_LIGHT.night) * (sw or 1)
+        ring.lit:SetVertexColor(c[1], c[2], c[3], ring.litA)
         ring.plain:SetAlpha(0)
     else
         ring.lit:SetTexture(MEDIA .. "ring_white"); ring.lit:SetBlendMode("BLEND")
+        ring.litA = 1
         ring.lit:SetVertexColor(c[1], c[2], c[3], 1)
         ring.plain:SetAlpha(1)
     end
@@ -212,9 +214,10 @@ local fader = CreateFrame("Frame")
 -- (ring.rain, set in UpdateTwilight) whose strength rides in its color, and in
 -- game a SetAlpha after that replaces it: the ring stayed full white in
 -- rain all through dusk and dawn (user Dec 30 20:14, on video). So in rain
--- the color goes on last.
+-- the color goes on last, and in clear weather SetAlpha gets the strength
+-- itself (ring.litA), or the ring would jump as dusk ends.
 local function LitAlpha(a)
-    ring.lit:SetAlpha(ring.rain and 1 or a)
+    ring.lit:SetAlpha(ring.rain and 1 or a * (ring.litA or 1))
     local c = ring.rain
     if c then ring.lit:SetVertexColor(c[1], c[2], c[3], c[4] * a) end
 end
@@ -307,6 +310,11 @@ local COLD = { 0.84, 0.91, 1 }
 -- the moon (Dec 19 22:18, E1): its colors and strengths
 local MOON_SKY, MOON_TAIL = { 0.015, 0.018, 0.03 }, { 0.80, 0.83, 0.88 }
 local MOON_A = { sky = 0.82, stars = 1.0, corona = 1.0, core = 1.0, shine = 0.18, rim = 0.55 }
+-- a clear night's light: a quiet silver line with a hint of glow (user Dec 30
+-- 20:56 "don't you think this is too bright?", 21:02 "go with c",
+-- mock/moon_dimmer.py). Rain dims MOON_A's own strengths, as before, but
+-- never to more than this.
+local MOON_CLEAR = { corona = 0.26, core = 0.16, shine = 0.04, rim = 0.16 }
 local HEATZ = { { span = 3, per = 3.0, grow = 0.6, alpha = 0.154, t0 = 0 }, { span = 5, per = 2.2, grow = 0.6, alpha = 0.102, t0 = 1.1 } }
 local function Hash(i, k) local x = math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - math.floor(x) end
 function AetherSkins_MakeGlow(r)
@@ -405,7 +413,7 @@ function AetherSkins_MakeGlow(r)
             local flicker = 0.82 + 0.1 * math.sin(t * 2.1) * math.sin(t * 3.7 + 1) + 0.08 * math.sin(t * 5.3)
             self.day:SetAlpha(0.35 * flicker * fd)
         end
-        if sw < 1 then AetherSkins_Moon(self, t, W, f * (1 - sw)) end
+        if sw < 1 then AetherSkins_Moon(self, t, W, (self.fade or 1) * (1 - sw), self.wxDim or 1) end
     end
     g:SetScript("OnUpdate", g.Paint)
     r.glow = g
@@ -426,15 +434,16 @@ function AetherSkins_Heat(g, t, fade)
 end
 -- the moon (E1): sizes, the sky's slow turn (its ragged edge moves), the
 -- stars twinkling apart, the corona steady
-function AetherSkins_Moon(g, t, W, fade)
+function AetherSkins_Moon(g, t, W, fade, dim)
+    local function A(k) return math.min(MOON_CLEAR[k], MOON_A[k] * dim) * fade end
     for _, L in ipairs(g.moon or {}) do local s = W * L.span / KG; L.t:SetSize(s, s) end
     if not g.sky then return end
     if g.sky.SetRotation then g.sky:SetRotation((t * 2 * math.pi / 150) % (2 * math.pi)) end
-    g.sky:SetAlpha(MOON_A.sky * fade)
-    g.stars[1]:SetAlpha(MOON_A.stars * (0.55 + 0.45 * math.sin(t * 2 * math.pi / 3.1)) * fade)
-    g.stars[2]:SetAlpha(MOON_A.stars * (0.55 + 0.45 * math.sin(t * 2 * math.pi / 4.3 + 2)) * fade)
-    g.corona:SetAlpha(MOON_A.corona * fade); g.core:SetAlpha(MOON_A.core * fade)
-    g.shine:SetAlpha(MOON_A.shine * fade); g.rim:SetAlpha(MOON_A.rim * fade)
+    g.sky:SetAlpha(MOON_A.sky * dim * fade)
+    g.stars[1]:SetAlpha(MOON_A.stars * (0.55 + 0.45 * math.sin(t * 2 * math.pi / 3.1)) * dim * fade)
+    g.stars[2]:SetAlpha(MOON_A.stars * (0.55 + 0.45 * math.sin(t * 2 * math.pi / 4.3 + 2)) * dim * fade)
+    g.corona:SetAlpha(A("corona")); g.core:SetAlpha(A("core"))
+    g.shine:SetAlpha(A("shine")); g.rim:SetAlpha(A("rim"))
 end
 
 function AetherSkins_GlowState(day)

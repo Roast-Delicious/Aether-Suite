@@ -211,11 +211,11 @@ L.execute('DAY = false; TIMERS[1]()')
 upd = 'local f; for _, x in ipairs(FRAMES) do if x.scripts.OnUpdate and x ~= AetherSkinsMinimapGlow and x ~= AetherSkinsClouds and x ~= AetherSkinsTwilight and x ~= AetherSkinsWeather then f = x end end; return f'
 L.execute('FADER = (function() ' + upd + ' end)()')
 L.execute('FADER.scripts.OnUpdate(FADER, 0.4)')
-expect("fading out: still day (sunlight) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.88, 0.5))
+expect("fading out: still day (sunlight) ring, half lit", (round(L.eval('AetherSkinsMinimapRing.lit.vc[2]'), 2), round(L.eval('AetherSkinsMinimapRing.lit.alpha'), 2)), (0.88, 0.35))
 L.execute('FADER.scripts.OnUpdate(FADER, 0.6)')
 expect("swapped to night: silver ring, moon", ([round(v, 2) for v in list(L.eval('AetherSkinsMinimapRing.lit.vc').values())[:3]], L.eval('AetherSkinsDayNight.icon.texture')[-8:]), ([0.81, 0.86, 0.94], "ico_moon"))
 L.execute('FADER.scripts.OnUpdate(FADER, 1.0)')
-expect("night fully lit, fade done", (L.eval('AetherSkinsMinimapRing.lit.alpha'), L.eval('FADER.scripts.OnUpdate')), (1, None))
+expect("night fully lit, fade done", (L.eval('AetherSkinsMinimapRing.lit.alpha'), L.eval('FADER.scripts.OnUpdate')), (0.05, None))
 expect("moon tinted pale", tuple(round(v, 2) for v in list(L.eval('AetherSkinsDayNight.icon.vc').values())[:3]), (0.88, 0.91, 0.96))
 # Dec 2: dawn and dusk, half an hour either side of 5:30 and 21:00
 TW = 'AetherSkinsTwilight.scripts.OnUpdate(AetherSkinsTwilight, 2)'
@@ -255,7 +255,7 @@ m = min(1, 0.35 + 0.65 * 0.92)
 # Dec 19 (user picked R3 Downpour + drips): the ring fades to a faint steel line, the sun's and
 # moon's light mostly goes, a dark wet shadow and mist take its place
 vc = list(L.eval('AetherSkinsMinimapRing.lit.vc').values())
-expect("rain: the ring a faint steel line", ([round(v, 2) for v in vc[:3]], round(vc[3], 3)), ([0.61, 0.72, 0.84], round(0.325 + (0.10 - 0.325) * m, 3)))
+expect("rain: the ring a faint steel line", ([round(v, 2) for v in vc[:3]], round(vc[3], 3)), ([0.61, 0.72, 0.84], round(0.05 + (0.10 - 0.05) * m, 3)))
 expect("rain: glow dimmed to %.2f, wet shadow and mist shown" % (1 - 0.92 * m), (round(L.eval(GL + '.wxDim'), 3), L.eval(GL + '.wet.shown'), L.eval(GL + '.mist[1].shown')), (round(1 - 0.92 * m, 3), True, True))
 expect("rain: particles shown, cloud badge", (L.eval('AetherSkinsWeather.shown'), L.eval('AetherSkinsDayNight.wx.shown'), L.eval('AetherSkinsDayNight.wx.texture')[-11:]), (True, True, "ico_wx_rain"))
 def shown_by(tex):
@@ -392,7 +392,7 @@ W0 = L.eval(G + '.w')
 expect("night: the sky turns (its ragged edge moves), sized 1.5 of 2.2; the corona 1.75; the rim the ring's 1.2821",
        (L.eval(G + '.sky.rot') not in (None, 0), round(L.eval(G + '.sky.w') / W0, 3), round(L.eval(G + '.corona.w') / W0, 3), round(L.eval(G + '.rim.w') / W0, 3)),
        (True, round(1.5 / 2.2, 3), round(1.75 / 2.2, 3), round(1.2821 / 2.2, 3)))
-expect("night: strengths as in the mock (sky .82, shine .18, rim .55)", (round(L.eval(G + '.sky.alpha'), 2), round(L.eval(G + '.shine.alpha'), 2), round(L.eval(G + '.rim.alpha'), 2)), (0.82, 0.18, 0.55))
+expect("night: strengths as in the mock (Dec 30 C: sky .82, shine .04, rim .16)", (round(L.eval(G + '.sky.alpha'), 2), round(L.eval(G + '.shine.alpha'), 2), round(L.eval(G + '.rim.alpha'), 2)), (0.82, 0.04, 0.16))
 s1, s2 = L.eval(G + '.stars[1].alpha'), L.eval(G + '.stars[2].alpha')
 expect("night: the two star sheets twinkle apart", round(s1, 3) != round(s2, 3), True)
 L.execute('AetherSkins_GlowState(true)')
@@ -471,6 +471,12 @@ expect("night falls in heavy rain: the ring is a faint steel line", round(L.eval
 expect("...by day too", round(L.eval('NIGHTRAIN(1, true)'), 3), 0.1)
 L.execute('WX = { type = 1, intensity = 1 }; GAME = { 21, 13 }; AetherSkins_CheckDayNow(true); AetherSkins_UpdateTwilight()')
 expect("...and at dusk (21:13 realm time)", round(L.eval('AetherSkinsMinimapRing.lit.eff'), 3), 0.1)
-expect("...in light rain, in between", .1 < L.eval('NIGHTRAIN(0.2, false)') < .325, True)
-expect("a clear night: the ring as before", round(L.eval('NIGHTRAIN(nil, false)'), 3), 0.325)
+expect("...in light rain, in between", .05 < L.eval('NIGHTRAIN(0.2, false)') < .1, True)
+expect("a clear night: a quiet silver line (Dec 30 21:02, C); a clear day as before", (round(L.eval('NIGHTRAIN(nil, false)'), 3), round(L.eval('NIGHTRAIN(nil, true)'), 3)), (0.05, 0.7))
+GG = 'AetherSkinsMinimapRing.glow'; moon = lambda: [round(L.eval(GG + '.%s.alpha' % k), 3) for k in ('corona', 'core', 'shine', 'rim')]
+L.eval('NIGHTRAIN(nil, false)'); L.execute(GG + ':Paint(0)'); clear = moon(); expect("a clear night's glow: corona, core, shine, rim", clear, [.26, .16, .04, .16])
+L.eval('NIGHTRAIN(1, false)'); L.execute(GG + ':Paint(0)'); expect("heavy rain at night: the glow exactly as in 1.33.1", moon(), [.08, .08, .014, .044])
+L.eval('NIGHTRAIN(0.1, false)'); L.execute(GG + ':Paint(0)'); expect("light rain is never brighter than a clear night", all(a <= b for a, b in zip(moon(), clear)), True)
+L.execute('WX = nil; T = {}; for m = 1225, 1295 do GAME = { math.floor(m / 60), m % 60 }; AetherSkins_CheckDayNow(true); AetherSkins_UpdateTwilight(); T[#T + 1] = AetherSkinsMinimapRing.lit.eff end')
+t = list(L.eval('T').values()); expect("a clear dusk: the ring goes from the day's strength to the night's without a jump", (round(t[0], 3), round(t[-1], 3), max(abs(a - b) for a, b in zip(t, t[1:])) < .03), (0.7, 0.05, True))
 print("PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

@@ -334,7 +334,16 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 20:19, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.1, Pack 1.12.9)
+## Where things stand (Dec 30 21:03, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
+
+- Skins 1.33.2 (Dec 30 ~21:03, Claude, user 20:56 "don't you think this is too bright?",
+  21:02 "go with c", "and go ahead"; mock/moon_dimmer.py): a clear night's minimap is a
+  quiet silver line with a hint of glow. MOON_CLEAR caps MOON_A (corona .26, core .16,
+  shine .04, rim .16; were 1, 1, .18, .55); RING_LIGHT.night .05 (was .325). The dark
+  sky and stars are unchanged. Rain dims MOON_A as before, so heavy rain at night looks
+  as it did ("rain looked great"). Clear dusk and dawn: the ring follows its own
+  strength now (ring.litA through LitAlpha), so no jump at either end. The day is
+  unchanged. Lua only: /reload.
 
 - Skins 1.33.1 (Dec 30 ~20:19, Claude, user 20:17 "yep" to "want me to fix the ring so
   it dims in rain"): in rain at dusk or dawn (30 minutes either side of 21:00 and
@@ -8869,3 +8878,4 @@ changes).
 - Skins 1.33.0, Hub 1.73.7 (Dec 30 ~16:55, Claude, user "C it is. Go go go"): rain clouds have dark crowns and silver undersides, and lightning flashes inside one every 10-25 s, often with a bolt. Switch in AetherHub.
 - Ledger 1.37.1 (Dec 30 ~17:38, Claude, user "let's go with the ledger fix"): warlock, warrior, and shaman class quests keep to your own race's or city's line.
 - Skins 1.33.1 (Dec 30 ~20:19, Claude, user "yep"): the minimap's ring dims in rain at dusk and dawn too.
+- Skins 1.33.2 (Dec 30 ~21:03, Claude, user "go with c"): the clear night's minimap ring is a quiet silver line.

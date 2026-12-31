@@ -1,6 +1,6 @@
 AETHER ADDONS: FULL REFERENCE
 =============================
-Last updated: December 30, 2026 (20:19)
+Last updated: December 30, 2026 (21:03)
 
 Every Aether addon in detail, with all its commands. Start with
 AetherAddons-README.txt if you're new: it covers installing, what
@@ -1709,8 +1709,8 @@ AetherSkins - the Aether look for Blizzard's windows           /skins
     night. By day, sunlight yellow, with heat radiating outward from the
     middle.
     By night, the map is the moon: a dark sky with faint twinkling stars
-    behind it and a white glow hugging its edge, brightest and widest at
-    the upper left, that shows over bright ground too. Dawn (5:00-6:00)
+    behind it, a quiet silver line round it, and a hint of white glow,
+    widest at the upper left. Dawn (5:00-6:00)
     warms the moonlight through rose into sunlight. Dusk (20:30-21:30)
     cools the sunlight through amber into a sunset: red low on the ring
     and purple at the top, the purple coming down until the ring is
