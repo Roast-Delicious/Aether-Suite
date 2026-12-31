@@ -344,6 +344,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   as it did ("rain looked great"). Clear dusk and dawn: the ring follows its own
   strength now (ring.litA through LitAlpha), so no jump at either end. The day is
   unchanged. Lua only: /reload.
+  Suite 195/195. Installed, md5-verified. Not seen in game yet.
 
 - Skins 1.33.1 (Dec 30 ~20:19, Claude, user 20:17 "yep" to "want me to fix the ring so
   it dims in rain"): in rain at dusk or dawn (30 minutes either side of 21:00 and
