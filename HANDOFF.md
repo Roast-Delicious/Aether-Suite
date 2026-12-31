@@ -344,6 +344,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   or dawn the ring is still at full strength (same SetAlpha); not asked, left alone.
   Lightning also seen in real rain in the same clip (Thunder Bluff, 3 strikes in
   42 s). Test: end of skins_minimap_test.py, fails on 1.33.0. Lua only: /reload.
+  Suite 195/195. Installed, md5-verified. Not seen in game yet.
 
 - Ledger 1.37.1 (Dec 30 ~17:38, Claude, user 17:36 "let's go with the ledger fix but
   leave git as is for now"): class quests with a line for each race or city keep to
