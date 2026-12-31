@@ -969,7 +969,8 @@ end
 local ShowPileTooltip   -- set below (MOVE ASIDE): a pile lists the NPCs in it
 local NPCGo = {}        -- DIRECTIONS TO AN NPC, below (the tooltips use it)
 
--- YOUR TRAINERS glow softly in Aether blue (user, Dec 28 13:50: look 2 of
+-- YOUR TRAINERS glow: professions in royal blue, your class trainer in your
+-- class color (NPCGo.Tint, below). (user, Dec 28 13:50: look 2 of
 -- mock/npc_interest.py): your class's and your professions', always (Dec 29
 -- 07:55: "the glow on all relevant trainers ... class and profession
 -- trainers, regardless"). Steady; one with something for you breathes, and
@@ -1021,9 +1022,32 @@ function NPCGo.CheckNews()
         NPCGo.news, NPCGo.newsOf, NPCGo.wasOn, NPCGo.wasKnown, pinsDirty = news, {}, on, k, true
     end
 end
-function NPCGo.Glow(pin, on)
+-- Your class trainer's glow is your class color inside a navy edge (user, Dec
+-- 31 09:05, "love B": mock/npc_glow_class.py). The edge is what makes Druid,
+-- Rogue, and Warrior show on a gold map. Professions keep the royal blue.
+NPCGo.TINTS, NPCGo.BLUE = {}, { 0.04, 0.24, 0.85 }
+NPCGo.CLASS_A = 0.8                     -- how solid: the color, and its edge
+function NPCGo.Tint(npc)                -- the class color, or nil: the blue
+    local class = npc and npc.cats and npc.cats.classtrainer and npc.forClass
+    if not class then return nil end
+    local c = NPCGo.TINTS[class]
+    if c == nil then
+        local col
+        if C_ClassColor and C_ClassColor.GetClassColor then
+            local ok, got = pcall(C_ClassColor.GetClassColor, class)
+            col = ok and got or nil
+        end
+        col = col or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class])
+        c = col and col.r and { col.r, col.g, col.b } or false
+        NPCGo.TINTS[class] = c
+    end
+    return c or nil
+end
+-- tint: a class color (NPCGo.Tint), or nil for the blue
+function NPCGo.Glow(pin, on, tint)
     on = not pin.plain and on or false
-    if on == (pin.newsGlow or false) then return end
+    if not on then tint = nil end
+    if on == (pin.newsGlow or false) and tint == pin.haloTint then return end
     pin.newsGlow = on
     local t = pin.halo
     if not t then
@@ -1031,7 +1055,7 @@ function NPCGo.Glow(pin, on)
         -- 07:47: "still no glow": it was there, small, and half covered)
         pin.haloFrame = CreateFrame("Frame", nil, pin)
         pin.haloFrame:SetAllPoints(pin)
-        t = pin.haloFrame:CreateTexture(nil, "BACKGROUND", nil, -8)
+        t = pin.haloFrame:CreateTexture(nil, "BACKGROUND", nil, -7)
         t:SetTexture("Interface\\AddOns\\AetherHub\\Media\\wp_glow")
         -- royal blue, his pick (Dec 29 09:53): the light blue was the stack
         -- rings' own color, and faint on bright maps
@@ -1045,15 +1069,38 @@ function NPCGo.Glow(pin, on)
             local fade = group:CreateAnimation("Alpha")
             fade:SetFromAlpha(1); fade:SetToAlpha(0.5); fade:SetDuration(1.6)
             if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
-            pin.haloAnim = group
+            pin.haloAnim, pin.haloFade = group, fade
         end
     end
+    if tint ~= pin.haloTint then
+        pin.haloTint, pin.haloA = tint, nil         -- NPCGo.Share colors it
+        if tint and not pin.haloEdge then
+            local e = pin.haloFrame:CreateTexture(nil, "BACKGROUND", nil, -8)
+            e:SetTexture("Interface\\AddOns\\AetherHub\\Media\\wp_glow")
+            e:SetSize(PIN_SIZE * 4.15, PIN_SIZE * 4.15)
+            e:SetPoint("CENTER", pin, "CENTER")
+            pin.haloEdge = e
+        end
+        local size = PIN_SIZE * (tint and 3.1 or 3.7)
+        t:SetSize(size, size)
+        -- over its dark edge the color can't fade as far, or it goes murky
+        if pin.haloFade then pin.haloFade:SetToAlpha(tint and 0.65 or 0.5) end
+        NPCGo.Color(pin, tint and NPCGo.CLASS_A or NPCGo.HAZE)
+    end
+    if pin.haloEdge then pin.haloEdge:SetShown(on and tint and true or false) end
     t:SetShown(on and true or false)
     if pin.haloAnim then if on == "new" then pin.haloAnim:Play() else pin.haloAnim:Stop() end end
 end
 -- See-through (user, Dec 29 11:42: "the glow is a bit much. can it be
 -- transparent?"). Two trainers side by side showed two glows on top of each
 -- other, twice as solid: glows that meet share the strength of one.
+function NPCGo.Color(pin, a)
+    if pin.haloA == a then return end
+    pin.haloA = a
+    local c = pin.haloTint or NPCGo.BLUE
+    pin.halo:SetVertexColor(c[1], c[2], c[3], a)
+    if pin.haloTint then pin.haloEdge:SetVertexColor(0.03, 0.05, 0.12, a) end
+end
 NPCGo.HAZE = 0.45                       -- 1: solid (H, his pick, 12:14)
 NPCGo.lit, NPCGo.litX, NPCGo.litY = {}, {}, {}
 function NPCGo.Lit(n, pin, x, y)        -- n: how many so far; returns how many now
@@ -1071,12 +1118,9 @@ function NPCGo.Share(n)
             if j ~= i and (litX[i] - litX[j]) ^ 2 + (litY[i] - litY[j]) ^ 2 < reach then near = near + 1 end
         end
         -- one that breathes goes from a bit above the steady strength to a bit below
-        local a = pin.newsGlow == "new" and math.min(1, NPCGo.HAZE * 4 / 3) or NPCGo.HAZE
-        a = 1 - (1 - a) ^ (1 / near)
-        if pin.haloA ~= a then
-            pin.haloA = a
-            pin.halo:SetVertexColor(0.04, 0.24, 0.85, a)
-        end
+        local a = pin.haloTint and NPCGo.CLASS_A
+            or pin.newsGlow == "new" and math.min(1, NPCGo.HAZE * 4 / 3) or NPCGo.HAZE
+        NPCGo.Color(pin, 1 - (1 - a) ^ (1 / near))
     end
 end
 function NPCGo.Raise(pin)
@@ -1550,7 +1594,8 @@ local function Paint(pin, cat, npc)
         else pin.border:SetColorTexture(0, 0, 0, 0.9) end
     end
     SetBlinking(pin, alert)
-    NPCGo.Glow(pin, NPCGo.Shine(npc))
+    local shine = NPCGo.Shine(npc)
+    NPCGo.Glow(pin, shine, shine and NPCGo.Tint(npc))
 end
 
 -- Markers under (or right next to) your character's arrow move aside (MOVE
@@ -2289,13 +2334,17 @@ local function DrawGroups(items, obstacles, groups, n, getPin, place, lead, wasM
         Paint(pin, top.cat, top.npc)
         if #list > 1 then
             -- a pile blinks red if any NPC in it needs discovering
-            local alert, new = false, false
+            local alert, new, tint = false, false, nil
             for _, it in ipairs(list) do
                 if NeedsDiscovery(it.npc) then alert = true end
-                if new ~= "new" then new = NPCGo.Shine(it.npc) or new end
+                local shine = NPCGo.Shine(it.npc)
+                if shine then
+                    if new ~= "new" then new = shine end
+                    tint = tint or NPCGo.Tint(it.npc)
+                end
             end
             SetBlinking(pin, alert)
-            NPCGo.Glow(pin, new)
+            NPCGo.Glow(pin, new, tint)
         end
         -- all one kind (Dec 10: "why stack the auctioneer ... show it as a
         -- single icon"): a plain icon, no rings or count; hover lists them

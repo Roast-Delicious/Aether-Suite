@@ -11,6 +11,7 @@ hub = open(B + 'AetherHub/AetherHub.lua').read().replace('\r\n', '\n')
 cut = lambda a, b: hub[hub.index(a):hub.index(b)]
 L.execute(cut('local PROFESSIONS = {', 'local profCache') + cut('local function NextRank(prof)', '-- This character, for settings') + r'''
 LEVEL, RANK, MAX, ON, TIPS = 12, 45, 75, {}, {}
+RAID_CLASS_COLORS = { HUNTER = { r = .67, g = .83, b = .45 } }
 KEY, PNAME, KIND = "leatherworking", "Leatherworking", "craft"
 AetherHub_Profile = { PROFESSIONS = PROFESSIONS, NextRank = NextRank, Interest = function(k) return ON[k] ~= false end,
   Get = function() return { professions = { { key = KEY, name = PNAME, kind = KIND, rank = RANK, max = MAX } } } end }
@@ -104,6 +105,14 @@ x('RANK, MAX, LEVEL = 50, 75, 12; AetherHub_Profile.Get = function() return { pr
 expect("one with something new breathes, the others stay lit", (g(), steady()), ("High Low", "Rexx"))
 x('AetherPathfinderDB.trainerGlow = false'); expect("switched off in the Hub: none", (g(), steady()), ("", "")); x('AetherPathfinderDB.trainerGlow = true')
 x('T0 = AetherLedger_Trainers; AetherLedger_Trainers = nil'); expect("without the Ledger: they still glow", steady(), "High Low Rexx"); x('AetherLedger_Trainers = T0; GLOWS()')
+# The class trainer in the class color over a navy edge, professions blue (Dec 31 09:05, "love B")
+x("""LOOK = function(n) GLOWS(); for _, p in ipairs(Minimap.kids) do if p.isAetherPin and p.shown and p.newsGlow then for _, it in ipairs(p.members) do if it.npc.name == n then
+  local c = p.haloTint; return (c and string.format("%.2f %.2f %.2f", c[1], c[2], c[3]) or "blue") .. (p.haloEdge and p.haloEdge.shown and " edge" or "") .. string.format(" %.2f", p.haloA) end end end end return "none" end""")
+x('GLOWS()'); look = lambda n: L.eval('LOOK("%s")' % n)
+expect("class trainer: the class color, with its edge", look("Rexx").rsplit(" ", 1)[0], "0.67 0.83 0.45 edge"); expect("profession trainers: blue, no edge", [look(n).rsplit(" ", 1)[0] for n in ("Low", "High")], ["blue", "blue"])
+expect("...neither stronger than picked", 0 < float(look("Rexx").split()[-1]) <= .8 and 0 < float(look("Low").split()[-1]) <= .6, True)
+x('AetherPathfinderDB.trainerGlow = false; GLOWS(); EDGES = 0; for _, p in ipairs(Minimap.kids) do if p.isAetherPin and p.haloEdge and p.haloEdge.shown then EDGES = EDGES + 1 end end'); expect("switched off: no edge left behind", L.eval('EDGES'), 0)
+x('AetherPathfinderDB.trainerGlow = true; GLOWS()'); expect("...and back", look("Rexx").rsplit(" ", 1)[0], "0.67 0.83 0.45 edge")
 def cost(n=3000): t = time.perf_counter(); x('for _ = 1, %d do tick(0.034) end' % n); return (time.perf_counter() - t) / n * 1e3
 a = cost(); x('AetherPathfinderDB.trainerGlow = false; GLOWS()'); b = cost(); print("     minimap pass: %.3f ms with the glow, %.3f without" % (a, b)); expect("the glow costs next to nothing", a - b < 0.1, True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

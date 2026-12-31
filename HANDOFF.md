@@ -334,16 +334,18 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 30 21:03, Frames 1.31.0, Marks 1.7.2, Hub 1.73.7, Pathfinder 1.25.5, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
+## Where things stand (Dec 31 09:15, Frames 1.31.0, Marks 1.7.2, Hub 1.73.8, Pathfinder 1.26.0, Ledger 1.37.1, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
-- MOCKUP ONLY, NOTHING BUILT (Dec 31, Claude, user 09:02 "what the class glow
-  would look like if we used class colors for each class"): mock/npc_glow_class.py.
-  A: same glow, class color (45%): Druid, Rogue, Warrior, and mostly Hunter get lost on
-  Orgrimmar's gold map. B: class color over a navy edge, both 80%: all nine read, but
-  it's less see-through than he asked for on Dec 29. Profession trainers stay royal
-  blue in both (Claude's assumption; asked, not answered yet).
-  PICKED B (09:05 "love B"). Not a go yet. Lua only, /reload: both layers use
-  wp_glow, already in the Hub's Media.
+- Pathfinder 1.26.0, Hub 1.73.8 (Dec 31 ~09:15, Claude, user 09:05 "love B", then
+  "yep" to "build B and install it"; mock/npc_glow_class.py): your class trainer's
+  glow is your class color over a navy edge, both 80% (shared when glows meet), on both
+  maps; breathing fades the color to 65% of itself, the edge stays. Why the edge: at the
+  old 45% Druid, Rogue, and Warrior vanish on Orgrimmar's gold map. A pile with your
+  class trainer in it takes the class color. Profession trainers stay royal blue at
+  45% (asked him twice, no answer: Claude's default). B is less see-through than his
+  Dec 29 wish; if it's too much in game, lower NPCGo.CLASS_A. Code: NPCGo.Tint, Glow,
+  Color. Tests: end of pfm_glow_share_test and pfm_trainer_glow_test. Existing art,
+  Lua only: /reload. Suite 195/195. Not seen in game yet.
 
 - Skins 1.33.2 (Dec 30 ~21:03, Claude, user 20:56 "don't you think this is too bright?",
   21:02 "go with c", "and go ahead"; mock/moon_dimmer.py): a clear night's minimap is a
