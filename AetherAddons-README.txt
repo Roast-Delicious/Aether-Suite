@@ -86,8 +86,8 @@ what you'll notice.
   - Your frames (you, your pet, your target and your party) have round
     portraits.
   - The minimap's ring is made of light: sunlight yellow by day,
-    moonlight by night, with rays streaming out of it, a sunset at
-    dusk, and rain, snow or sand when the weather turns. Your
+    moonlight by night, with a sunset at dusk, and clouds, rain,
+    snow or sand when the weather turns. Your
     coordinates sit underneath, and the Aether logo
     on its edge: Bobby, a little gold flame spirit on a blue orbit who
     bobs and blinks now and then. Click him to open AetherHub.
