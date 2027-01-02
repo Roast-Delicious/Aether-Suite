@@ -338,7 +338,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 - Ledger 1.37.4, Pathfinder 1.27.0, Hub 1.74.0 (Jan 2 ~06:45, Claude, user 06:20 "go with A
   and proceed with the install of everything we discussed"). Lua only: /reload. Suite
-  198/198. Not seen in game yet.
+  198/198. Installed, md5-verified. Not seen in game yet.
   * HERBS AND VEINS say what skill they need ("Herbalism 100 (you: 155)", option A of
     mock/node_tooltip.py), minimap and world, for the gathering professions you have,
     colored by skill-up chance. End of AetherPathfinder_Find.lua (not a new file: that
