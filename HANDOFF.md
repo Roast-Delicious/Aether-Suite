@@ -336,6 +336,11 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Jan 2 04:40, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.8, Pathfinder 1.26.0, Ledger 1.37.2, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
+- OPEN, METER SHOWS 0 DPS (his clip Jan 2 04:54): total climbs 1.4K to 2.4K over a fight, the
+  rate stays 0 in combat and 0.0 after, and the new fight is added to the old one's total.
+  On Jan 1 the same meter said 42.3. We print C_DamageMeter's own amountPerSecond, so the
+  game returned it, or a session that never ended. Waiting for his /run output (totalAmount,
+  durationSeconds, amountPerSecond). Nothing changed yet.
 - ItemID 1.3.4 (Jan 2 ~04:40, Claude, user 04:37 "yes"): recipes are filed under their own
   profession. Seen in his Jan 1 clip: Linen Cloth listed bandages under Cooking. His saved
   file also had leather under Skinning, potions under Cooking, engineering under Mining.
@@ -345,7 +350,7 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   the list is, then the window. db.learned starts over once (learnedVersion 2) and refills
   as he opens each profession window; known stays. Test: itemid_test. Lua only: /reload.
   Suite 195/195. Installed, md5-verified.
-  Not seen in game yet.
+  SEEN IN GAME (clip Jan 2 04:54): Linen Cloth lists First Aid only.
 - README.md FOR GITHUB (planned, from Gemini's Jan 1 review): pictures picked from the same clip
   (night, Hillsbrad); still to come from him: a daytime full screen and the world map with a
   route. Blur other players' names. AetherAddons-README.txt still says rays stream out of
