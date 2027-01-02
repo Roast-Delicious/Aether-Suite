@@ -334,27 +334,30 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Jan 2 05:28, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.9, Pathfinder 1.26.0, Ledger 1.37.3, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
+## Where things stand (Jan 2 06:45, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.74.0, Pathfinder 1.27.0, Ledger 1.37.4, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
-- READY, NOT BUILT (Jan 2 ~06:30, Claude, branch claude/cleanup-dungeon-quests, on top of
-  claude/trainer-shortest-trip, waiting for the go; Ledger only, /reload): the cleanup
-  window offered gray DUNGEON quests, though its footer says it doesn't (his 06:19 shot:
-  The Wrath of Rath'mael; he had just dropped The Essence of Aku'Mai and A Frightened
-  Request, both dungeon quests; told him). Cleanup() now skips DungeonOrElite. Also (my
-  pick, told him): a green quest done in the zone you're in isn't offered (Valuable
-  Vantages, in Hillsbrad). Test: cleanup_green_test.
-- READY, NOT BUILT (Jan 2 ~05:50, Claude, branch claude/trainer-shortest-trip, waiting for the
-  go; Ledger only, /reload): the "new spells / recipes" line names the trainer with the
-  shortest trip (user 05:31 "shortest trip"), not the closest in a straight line. Trips by
-  AetherLedger_Travel.Trip and its Beats (least danger, then time): one per map with a
-  trainer, one a frame (~1 ms), not in a fight, again after 300 yards or a new zone.
-  Hillsbrad at 27: Kragg, Grom'gol (10 min), Orgrimmar 13, Ogromm 29. Tests:
-  trainer_trip_test (real data), ledger_trainers_test. Reference text done.
-- ASKED Jan 2 05:32: herb and ore tooltips that show the skill the node needs (his shot:
-  the minimap tooltip just says "Bruiseweed"). mock/node_tooltip.py: A one line ("Herbalism
-  100 (you: 155)", colored by difficulty), B plus "Sometimes gives a skill point". Not
-  picked, nothing built. Forever's herbs and ore need the same skill as Classic's
-  (warcraft.wiki.gg Forever technique pages, lfcarry.com, dving.net).
+- Ledger 1.37.4, Pathfinder 1.27.0, Hub 1.74.0 (Jan 2 ~06:45, Claude, user 06:20 "go with A
+  and proceed with the install of everything we discussed"). Lua only: /reload. Suite
+  198/198. Not seen in game yet.
+  * HERBS AND VEINS say what skill they need ("Herbalism 100 (you: 155)", option A of
+    mock/node_tooltip.py), minimap and world, for the gathering professions you have,
+    colored by skill-up chance. End of AetherPathfinder_Find.lua (not a new file: that
+    would need a restart). Numbers: warcraft.wiki.gg's Forever technique pages; herbs turn
+    green at +65, not Classic's +50, so Bruiseweed at 155 is gold (the mockup he picked
+    showed green; told him). Death Lotus, Frilled Lichen, Rosecap, Stranglevine: no
+    numbers found, left out. db.nodeSkill, Hub switch. UNVERIFIED: how Forever fills the
+    minimap tooltip; it's read from its text, so either way should work. node_tooltip_test.
+  * THE TRAINER LINE names the shortest trip (05:31 "shortest trip"), not the closest in a
+    straight line: AetherLedger_Travel.Trip and its Beats (least danger, then time), one
+    per map with a trainer, one a frame (~1 ms), not in a fight, again after 300 yards or a
+    new zone. Hillsbrad at 27: Kragg, Grom'gol (10 min), Orgrimmar 13, Ogromm 29.
+    trainer_trip_test (real data), ledger_trainers_test.
+  * CLEANUP WINDOW: gray dungeon and elite quests aren't offered (its footer always said so;
+    he had dropped The Essence of Aku'Mai and A Frightened Request; told him), nor green
+    ones done in the zone you're in (my pick). cleanup_green_test.
+  * README.md, the GitHub front page, with pictures in docs/images (Gemini's idea; his
+    clips Jan 1 and 2; other players' names blurred). Keep its addon table and the dungeon
+    map note ("Wailing Caverns so far") true. AetherAddons-README.txt: no more "rays".
 - Ledger 1.37.3, Hub 1.73.9 (Jan 2 ~05:28, Claude, user 05:26 "yes"): the directions window
   stays dim in a fight (05:01 "when a fight starts, both meter and directions light up.
   should not be the case"). It used the meter's in-combat opacity; now it keeps the
@@ -379,10 +382,6 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   as he opens each profession window; known stays. Test: itemid_test. Lua only: /reload.
   Suite 195/195. Installed, md5-verified.
   SEEN IN GAME (clip Jan 2 04:54): Linen Cloth lists First Aid only.
-- README.md FOR GITHUB (planned, from Gemini's Jan 1 review): pictures picked from the same clip
-  (night, Hillsbrad); still to come from him: a daytime full screen and the world map with a
-  route. Blur other players' names. AetherAddons-README.txt still says rays stream out of
-  the minimap ring (dropped Dec 21): fix it with that.
 
 - Ledger 1.37.2 (Dec 31 ~15:35, Claude, user 15:33 "yep" to the fix and the rule change):
   pinned quests show where you DO them, not where you got them (15:22 "got a stonetalon

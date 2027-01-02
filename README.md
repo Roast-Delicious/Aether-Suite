@@ -12,7 +12,7 @@ Aether gives the whole screen a navy and gold makeover, plans your questing, and
 
 - **One settings window.** Everything is in `/hub`, grouped by where it sits on your screen, with a search box. You can also click Bobby, the little gold flame on the edge of your minimap.
 - **A quest planner.** It picks your next quest hubs and gives you directions, counting flights, boats, zeppelins, and your Hearthstone.
-- **Maps that know your character.** Your class and profession trainers, vendors, flight masters, mailboxes, and fishing spots are marked. They change by themselves when you learn or drop a profession.
+- **Maps that know your character.** Your class and profession trainers, vendors, flight masters, mailboxes, and fishing spots are marked. They change by themselves when you learn or drop a profession. Herbs and ore show the skill they need.
 - **A minimap that follows the day.** Its ring is sunlight by day and moonlight by night, and it changes with the weather.
 - **Action bars that tell you more.** Buttons glow when you use them and again when they're ready, and key numbers change color with range.
 - **Tidy bags.** One window, sorted into sections. Point at an item to see which quests and professions use it.
