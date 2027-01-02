@@ -190,6 +190,42 @@ local function Remember(profession, recipe, reagentIDs)
     end
 end
 
+-- Which profession a recipe belongs to. Moving from one profession tab to the
+-- next, the game can name the new profession while it still lists the old
+-- one's recipes, so bandages were saved as Cooking and leather as Skinning
+-- (user's clip, Jan 1). The recipe itself decides: our built-in list, then
+-- the game's answer for that recipe, then what most of the open list is.
+local builtIn
+local function BuiltInProfession(recipeID)
+    if not builtIn then
+        builtIn = {}
+        for _, uses in pairs(AetherItemID_Uses or {}) do
+            for _, use in ipairs(uses) do builtIn[use[1]] = PROFESSIONS[use[2]] end
+        end
+    end
+    return builtIn[recipeID]
+end
+local function RecipeProfession(recipeID)
+    local own = BuiltInProfession(recipeID)
+    if own then return own end
+    if C_TradeSkillUI.GetProfessionInfoByRecipeID then
+        local ok, info = pcall(C_TradeSkillUI.GetProfessionInfoByRecipeID, recipeID)
+        local name = ok and type(info) == "table" and (info.parentProfessionName or info.professionName)
+        if name and name ~= "" then return name end
+    end
+end
+local function MostlyFrom(recipeIDs)
+    local votes, best = {}, nil
+    for _, id in ipairs(recipeIDs) do
+        local p = BuiltInProfession(id)
+        if p then
+            votes[p] = (votes[p] or 0) + 1
+            if not best or votes[p] > votes[best] then best = p end
+        end
+    end
+    return best
+end
+
 local function ScanTradeSkills()
     -- Newer profession window
     if C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs and C_TradeSkillUI.GetRecipeSchematic then
@@ -199,7 +235,13 @@ local function ScanTradeSkills()
             profession = info and info.professionName
         end
         profession = profession or (GetTradeSkillLine and GetTradeSkillLine())
-        for _, recipeID in ipairs(C_TradeSkillUI.GetAllRecipeIDs() or {}) do
+        local recipeIDs, learned = C_TradeSkillUI.GetAllRecipeIDs() or {}, {}
+        for _, recipeID in ipairs(recipeIDs) do
+            local info = C_TradeSkillUI.GetRecipeInfo(recipeID)
+            if info and info.learned then learned[#learned + 1] = recipeID end
+        end
+        profession = MostlyFrom(learned) or profession
+        for _, recipeID in ipairs(learned) do
             local info = C_TradeSkillUI.GetRecipeInfo(recipeID)
             if info and info.learned then
                 local reagents = {}
@@ -208,7 +250,7 @@ local function ScanTradeSkills()
                     local r = slotInfo.reagents and slotInfo.reagents[1]
                     if r and r.itemID then reagents[#reagents + 1] = r.itemID end
                 end
-                Remember(profession, info.name, reagents)
+                Remember(RecipeProfession(recipeID) or profession, info.name, reagents)
             end
         end
         return
@@ -668,6 +710,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
         for k, v in pairs(defaults) do
             if saved[k] == nil then saved[k] = v end
         end
+        -- Until 1.3.4 recipes could be saved under the wrong profession. Start
+        -- that list over; each profession window you open fills it again. (The
+        -- recipes each character knows were right, and stay.)
+        if saved.learnedVersion ~= 2 then saved.learned, saved.learnedVersion = {}, 2 end
         db = saved
         AetherItemIDDB, AetherItemIDCharDB = db, db
     elseif not db then

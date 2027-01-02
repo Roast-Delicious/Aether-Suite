@@ -124,6 +124,22 @@ EV.scripts.OnEvent(EV, "TRADE_SKILL_SHOW")
 ''')
 print("5) After opening the Leatherworking window:"); print(describe(2318, 20, "false"))
 
+# Jan 1 clip: Linen Cloth listed bandages under Cooking. The game said "Cooking" while it still listed First Aid's recipes.
+L.execute("""
+C_TradeSkillUI.GetBaseProfessionInfo = function() return { professionName = "Cooking" } end
+C_TradeSkillUI.GetAllRecipeIDs = function() return {3275, 3276, 99001, 99002} end
+C_TradeSkillUI.GetRecipeInfo = function(id) return { name = id > 99000 and "Forever "..id or "Recipe#"..id, learned = true } end
+C_TradeSkillUI.GetRecipeSchematic = function() return { reagentSlotSchematics = { { reagents = { {itemID = 2589} } } } } end
+C_TradeSkillUI.GetProfessionInfoByRecipeID = function(id) if id == 99002 then return { professionName = "Forever Tailoring", parentProfessionName = "Tailoring" } end end
+EV.scripts.OnEvent(EV, "TRADE_SKILL_LIST_UPDATE")""")
+got = tuple(L.eval('AetherItemIDDB.learned[2589]["%s"]' % n) for n in ("Recipe#3275", "Recipe#3276", "Forever 99001", "Forever 99002"))
+print(("ok   " if got == ("First Aid", "First Aid", "First Aid", "Tailoring") else "FAIL ") + "recipes go by their own profession, not the tab the game names: %s" % (got,))
+L.execute('C_TradeSkillUI.GetProfessionInfoByRecipeID = nil; C_TradeSkillUI.GetAllRecipeIDs = function() return {99003} end; EV.scripts.OnEvent(EV, "TRADE_SKILL_LIST_UPDATE")')
+got = L.eval('AetherItemIDDB.learned[2589]["Forever 99003"]'); print(("ok   " if got == "Cooking" else "FAIL ") + "nothing else known: the open window's name (%s)" % got)
+L.execute("""KEEP = { Tester = { ["Linen Bandage"] = true } }; AetherItemIDCharDB = nil; AetherItemIDDB = { known = KEEP, learned = { [2589] = { ["Linen Bandage"] = "Cooking" } } }
+EV.scripts.OnEvent(EV, "ADDON_LOADED", "AetherItemID")""")
+print(("ok   " if L.eval('next(AetherItemIDDB.learned) == nil and AetherItemIDDB.known == KEEP') else "FAIL ") + "the old list starts over once, known recipes stay")
+L.execute('AetherItemIDDB.learned[1] = {}; EV.scripts.OnEvent(EV, "ADDON_LOADED", "AetherItemID")'); print(("ok   " if L.eval('AetherItemIDDB.learned[1] ~= nil') else "FAIL ") + "...only once")
 print("migrated delay:", L.eval('AetherItemIDDB.delay'), " old table cleared:", L.eval('AetherLensCharDB') is None, " commands:", L.eval('SLASH_AETHERITEMID1'), L.eval('SLASH_AETHERITEMID2'), L.eval('SLASH_AETHERITEMID3'))
 L.execute('OUT={}; print=function(s) OUT[#OUT+1]=s end; SlashCmdList.AETHERITEMID("")')
 print(L.eval('table.concat(OUT, "\\n")'))
