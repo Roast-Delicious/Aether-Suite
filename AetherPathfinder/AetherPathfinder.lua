@@ -270,6 +270,7 @@ local OPTION_DEFAULTS = {
     otherFaction = false,   -- also show NPCs that are only friendly to the other faction
     trainerClass = "AUTO",  -- class for the class trainer filters; "AUTO" = your character's class
     minimap      = true,    -- also show the markers on the minimap
+    nodeSkill    = true,    -- herbs and veins say what skill they need (AetherPathfinder_Find.lua)
     trainerGlow  = true,    -- your class and profession trainers glow (AetherLedger says who has something new)
     arrow        = true,    -- our own arrow for you above them (AetherPathfinder_Arrow.lua)
     arrowLap     = 1.3,     -- seconds the lightning takes around it

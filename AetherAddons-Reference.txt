@@ -521,6 +521,13 @@ AetherPathfinder - service NPCs on your maps                   /pfm
     only knows quests: when it finds nothing, a "Find an NPC" button under
     its "No results found" opens this window with your words. Esc closes
     it.
+  - Herbs and ore veins say what skill they need, next to yours
+    ("Herbalism 100 (you: 155)"), when you point at one on the minimap
+    or in the world. The color tells you what it's worth: red, you can't
+    gather it yet; orange, always a skill point; gold, usually; green,
+    sometimes; gray, never again. Only for the gathering professions you
+    have. Turn it off with "Skill needed on herbs and ore" (Map &
+    Waypoints tab, More options under the NPCs).
   - Flight masters you haven't discovered yet have a red ring and
     blink. Open the flight map at any flight master once on each
     continent, on each character, and the ones you already know stop

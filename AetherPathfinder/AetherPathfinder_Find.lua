@@ -601,3 +601,115 @@ do
     end)
     AetherPathfinder_FindTest.QuestSearch = { Check = Check, Button = function() return qbtn end, Hook = Hook }
 end
+
+-- ---------- what a herb or an ore vein needs ----------
+-- "Herbalism 100 (you: 155)" in the tooltip of a herb or vein, on the minimap
+-- and in the world (user, Jan 2 05:32, A of mock/node_tooltip.py), for the
+-- gathering professions you have. The color is how likely it is to give you
+-- a skill point, as the game colors recipes: red, you can't gather it yet;
+-- orange, yellow (Aether gold), green, gray.
+-- Here and not in a file of its own, so a /reload is enough to get it.
+do
+    -- Skill needed: warcraft.wiki.gg's Forever technique pages (Jan 2), checked
+    -- against lfcarry.com. Herbs turn yellow 25 above it, green at 65, gray
+    -- at 100; veins at 25, 50 and 100. Forever's Death Lotus, Frilled Lichen,
+    -- Rosecap and Stranglevine aren't on those lists yet: left out, not guessed.
+    local HERBS = { ["Peacebloom"] = 1, ["Silverleaf"] = 1, ["Earthroot"] = 15, ["Mageroyal"] = 50, ["Briarthorn"] = 70, ["Stranglekelp"] = 85,
+        ["Bruiseweed"] = 100, ["Wild Steelbloom"] = 115, ["Grave Moss"] = 120, ["Kingsblood"] = 125, ["Liferoot"] = 150, ["Fadeleaf"] = 160,
+        ["Goldthorn"] = 170, ["Khadgar's Whisker"] = 185, ["Wintersbite"] = 195, ["Firebloom"] = 205, ["Purple Lotus"] = 210, ["Arthas' Tears"] = 220,
+        ["Sungrass"] = 230, ["Blindweed"] = 235, ["Ghost Mushroom"] = 245, ["Gromsblood"] = 250, ["Golden Sansam"] = 260, ["Dreamfoil"] = 270,
+        ["Mountain Silversage"] = 280, ["Plaguebloom"] = 285, ["Icecap"] = 290, ["Black Lotus"] = 300, ["Marefoil"] = 300, ["Demonsage"] = 300 }
+    local VEINS = { ["Copper Vein"] = 1, ["Tin Vein"] = 65, ["Silver Vein"] = 75, ["Iron Deposit"] = 125, ["Gold Vein"] = 155, ["Mithril Deposit"] = 175,
+        ["Truesilver Deposit"] = 230, ["Dark Iron Deposit"] = 230, ["Small Thorium Vein"] = 245, ["Thorium Vein"] = 245, ["Rich Thorium Vein"] = 275,
+        ["Heavy Thorium Vein"] = 300 }
+    local RED, ORANGE, GOLD, GREEN, GRAY = { 1, 0.33, 0.33 }, { 1, 0.5, 0.25 }, { 1, 0.69, 0 }, { 0.25, 0.75, 0.25 }, { 0.6, 0.62, 0.68 }
+
+    local function Plain(v)
+        if type(v) ~= "string" or (issecretvalue and issecretvalue(v)) then return nil end
+        return (v:gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+    end
+    -- your skill without and with what your gear adds, or nil: not yours
+    local function Skill(name, key)
+        local rank, bonus
+        if GetNumSkillLines and GetSkillLineInfo then
+            pcall(function()
+                for i = 1, GetNumSkillLines() or 0 do
+                    local n, header, _, r, temp, mod = GetSkillLineInfo(i)
+                    if not header and n == name then rank, bonus = r, (tonumber(temp) or 0) + (tonumber(mod) or 0) end
+                end
+            end)
+        end
+        if not rank then
+            local me = AetherHub_Profile and AetherHub_Profile.Get and AetherHub_Profile.Get()
+            for _, p in ipairs(me and me.professions or {}) do if p.key == key then rank = p.rank end end
+        end
+        if type(rank) ~= "number" or rank < 1 then return nil end
+        return rank, rank + (bonus or 0)
+    end
+    -- "Bruiseweed" -> "Herbalism 100 (you: 155)", color; nil for anything else
+    local function NodeLine(name)
+        local need, prof, key, green = HERBS[name], "Herbalism", "herbalism", 65
+        if not need then need, prof, key, green = VEINS[name] or VEINS[name:match("^Ooze Covered (.+)$") or ""], "Mining", "mining", 50 end
+        if not need then return nil end
+        local rank, all = Skill(prof, key)
+        if not rank then return nil end
+        local over = rank - need
+        local c = all < need and RED or over < 25 and ORANGE or over < green and GOLD or over < 100 and GREEN or GRAY
+        return ("%s %d (you: %d)"):format(prof, need, all), c
+    end
+
+    local function On() return type(AetherPathfinderDB) ~= "table" or AetherPathfinderDB.nodeSkill ~= false end
+    local function Annotate(tip)
+        if not On() or not tip or (tip.IsForbidden and tip:IsForbidden()) or not tip.NumLines then return false end
+        local names, seen, base = {}, {}, tip.GetName and tip:GetName()
+        if not base then return false end
+        for i = 1, tip:NumLines() or 0 do
+            local fs = _G[base .. "TextLeft" .. i]
+            local text = Plain(fs and fs:GetText())
+            if text then
+                if text:find("%(you: %d+%)$") then return false end        -- ours is there already
+                -- the minimap can put several in one: one a line
+                for line in text:gmatch("[^\r\n]+") do
+                    local n = line:match("^%s*(.-)%s*$")
+                    if (HERBS[n] or VEINS[n] or n:find("^Ooze Covered ")) and not seen[n] then seen[n] = true; names[#names + 1] = n end
+                end
+            end
+        end
+        local added = false
+        for _, n in ipairs(names) do
+            local text, c = NodeLine(n)
+            if text then tip:AddLine(#names > 1 and (n .. ": " .. text) or text, c[1], c[2], c[3]); added = true end
+        end
+        return added
+    end
+    -- Only tooltips of the minimap or the world: never an item's (a herb in
+    -- your bags has the same name).
+    local function Ours(tip)
+        local owner = tip.GetOwner and tip:GetOwner()
+        if owner and owner == Minimap then return true end
+        return AetherPathfinder_OverTheWorld and AetherPathfinder_OverTheWorld(tip) or false
+    end
+    local function Check(tip)
+        if tip.GetItem and tip:GetItem() or tip.GetUnit and tip:GetUnit() then return end
+        if Ours(tip) and Annotate(tip) then tip:Show() end                 -- Show: it grows to fit
+    end
+    local types = Enum and Enum.TooltipDataType
+    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and types then
+        for _, k in ipairs({ "MinimapMouseover", "Object" }) do
+            if types[k] then TooltipDataProcessor.AddTooltipPostCall(types[k], function(tip) if tip == GameTooltip then pcall(Annotate, tip) end end) end
+        end
+    end
+    -- The game rewrites the minimap's tooltip as the mouse moves from one dot
+    -- to the next without hiding it, so it's looked at again while it's up.
+    if GameTooltip and GameTooltip.HookScript then
+        GameTooltip:HookScript("OnShow", function(tip) pcall(Check, tip) end)
+        local t = 0
+        GameTooltip:HookScript("OnUpdate", function(tip, dt)
+            t = t + (dt or 0)
+            if t < 0.1 then return end
+            t = 0
+            pcall(Check, tip)
+        end)
+    end
+    AetherPathfinder_FindTest.Node = { Line = NodeLine, Annotate = Annotate, Check = Check }
+end

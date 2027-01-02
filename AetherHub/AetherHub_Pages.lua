@@ -838,7 +838,7 @@ BUILDERS.Map = function(p)
         end
         AddCheckGrid(p, items)
         AddJump(p, "Your class's trainers, your professions' trainers and supplies, and weapon masters follow your character, on Your Character.")
-        AddMore(p, "npcs", 6, function()
+        AddMore(p, "npcs", 7, function()
             local function setAll(v)
                 for _, cat in ipairs(PFM_CATEGORIES) do set(cat[1], v) end
             end
@@ -857,6 +857,9 @@ BUILDERS.Map = function(p)
                 setOpt("otherFaction"), nil, nil, nil, "Also show Alliance NPCs (or Horde, if you're Alliance).")
             AddCheck(p, "Show NPC markers on the minimap", function() return opt("minimap") end,
                 setOpt("minimap"), 0, nil, nil, "Shows nearby NPCs on your minimap.")
+            AddCheck(p, "Skill needed on herbs and ore", function() return opt("nodeSkill") ~= false end,
+                setOpt("nodeSkill"), nil, nil, nil,
+                "Point at a herb or an ore vein, on the minimap or in the world, to see the skill it needs next to yours. Red: you can't gather it yet. Orange, gold, and green: it can give you a skill point, less often each time. Gray: no more points. Only for the gathering professions you have.")
             AddCheck(p, "Your trainers glow", function() return opt("trainerGlow") ~= false end,
                 setOpt("trainerGlow"), nil, nil, nil,
                 "A glow on both maps around your trainers: your class trainer in your class color, and your profession trainers in royal blue. When one has something for you, a recipe, a spell, or your profession's next rank, the glow slowly breathes, and pointing at the icon says what. For that, open each profession's window once, so Aether knows your recipes, and your class trainer's once for spells. Needs AetherLedger.")
