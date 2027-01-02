@@ -344,7 +344,10 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   Hillsbrad at 27: Kragg, Grom'gol (10 min), Orgrimmar 13, Ogromm 29. Tests:
   trainer_trip_test (real data), ledger_trainers_test. Reference text done.
 - ASKED Jan 2 05:32: herb and ore tooltips that show the skill the node needs (his shot:
-  the minimap tooltip just says "Bruiseweed"). Mockup first.
+  the minimap tooltip just says "Bruiseweed"). mock/node_tooltip.py: A one line ("Herbalism
+  100 (you: 155)", colored by difficulty), B plus "Sometimes gives a skill point". Not
+  picked, nothing built. Forever's herbs and ore need the same skill as Classic's
+  (warcraft.wiki.gg Forever technique pages, lfcarry.com, dving.net).
 - Ledger 1.37.3, Hub 1.73.9 (Jan 2 ~05:28, Claude, user 05:26 "yes"): the directions window
   stays dim in a fight (05:01 "when a fight starts, both meter and directions light up.
   should not be the case"). It used the meter's in-combat opacity; now it keeps the
