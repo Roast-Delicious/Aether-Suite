@@ -1129,9 +1129,10 @@ local tick = 0
 -- came up): a re-plan hands Start the trip's own dest, a click a new one.
 local userHid = false
 
--- Fades like AetherMeter (and uses its opacity settings when it's installed):
--- solid for 10 seconds after you click or drag it, or a step is done,
--- then back to the meter's in-combat or out-of-combat transparency.
+-- Fades to AetherMeter's out-of-combat transparency (or 30% without it), and
+-- is solid for 10 seconds after you click or drag it, or a step is done. A
+-- fight doesn't light it up (user, Jan 2: "when a fight starts, both meter
+-- and directions light up. should not be the case"): that's the meter's job.
 local WAKE_SECONDS = 10
 local awakeUntil = 0
 local hovered = false        -- the mouse is over the window: stay solid
@@ -1148,8 +1149,7 @@ local function ApplyAlpha()
     end
     if hovered or GetTime() < awakeUntil then win:SetAlpha(1); return end
     local m = (type(AetherPanels) == "table" and AetherPanels) or AetherMeterDB or {}
-    local alpha = InCombatLockdown() and (m.opacityInCombat or 0.8) or (m.opacityOutCombat or 0.3)
-    win:SetAlpha(alpha)
+    win:SetAlpha(m.opacityOutCombat or 0.3)
 end
 
 local function Wake()

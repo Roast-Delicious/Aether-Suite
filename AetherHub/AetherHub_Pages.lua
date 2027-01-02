@@ -452,13 +452,13 @@ BUILDERS.ActionBar = function(p)
                 function(v)
                     Panels().opacityInCombat = v / 100
                     if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity in " .. v) end
-                end, "%", "How solid the meter, the panels, and the directions window are during a fight.")
+                end, "%", "How solid the meter and the panels are during a fight. The directions window stays dim.")
             AddSlider(p, "Panel opacity out of combat", 0, 100, 5,
                 function() return Pct(Panels().opacityOutCombat) end,
                 function(v)
                     Panels().opacityOutCombat = v / 100
                     if IsLoaded("AetherMeter") then Run("AETHERMETER", "opacity out " .. v) end
-                end, "%", "How solid they are outside fights. Everything turns solid under your mouse.")
+                end, "%", "How solid the meter and the panels are outside fights, and the directions window at all times. Everything turns solid under your mouse.")
             AddSlider(p, "Bar opacity out of combat", 0, 100, 5,
                 function() return Pct(db().alpha or 1) end,
                 function(v) Run("AETHERBARS", "alpha " .. (v / 100)) end, "%",

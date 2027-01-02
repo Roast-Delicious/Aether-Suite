@@ -796,9 +796,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     End Trip, at the bottom of the window, ends the trip and takes its
     stars off your map, and Directions leaves the tracker; the Hub's
     Directions or /ledger dir still brings that trip back. Your last
-    directions are kept through a reload or a log out. Like
-    AetherMeter, it fades to the meter's transparency when you're not
-    using it, and turns solid while your mouse is over it, and for a few
+    directions are kept through a reload or a log out. It
+    fades to the meter's out-of-combat transparency when you're not using
+    it, stays that way during a fight, and turns solid while your mouse is over it, and for a few
     seconds when you click it or a step is done. When you click the quest
     giver (or come within 40 yards), "You're there!" and their name flash
     in big letters in the upper middle of the screen (over the world map
