@@ -341,7 +341,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   should not be the case"). It used the meter's in-combat opacity; now it keeps the
   out-of-combat one, fight or not. Mouse over, a click or a finished step still turn it
   solid (10 s). The meter still lights up in a fight (told him; he said yes). Test:
-  travel_fade_test (fails on 1.37.2). Lua only: /reload. Suite 196/196. Not seen in game yet.
+  travel_fade_test (fails on 1.37.2). Lua only: /reload. Suite 196/196. Installed,
+  md5-verified. Not seen in game yet.
 - OPEN, METER SHOWS 0 DPS (his clip Jan 2 04:54): total climbs 1.4K to 2.4K over a fight, the
   rate stays 0 in combat and 0.0 after, and the new fight is added to the old one's total.
   On Jan 1 the same meter said 42.3. We print C_DamageMeter's own amountPerSecond, so the
