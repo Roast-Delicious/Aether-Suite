@@ -336,6 +336,13 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Jan 2 05:28, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.9, Pathfinder 1.26.0, Ledger 1.37.3, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Jan 2 ~06:30, Claude, branch claude/cleanup-dungeon-quests, on top of
+  claude/trainer-shortest-trip, waiting for the go; Ledger only, /reload): the cleanup
+  window offered gray DUNGEON quests, though its footer says it doesn't (his 06:19 shot:
+  The Wrath of Rath'mael; he had just dropped The Essence of Aku'Mai and A Frightened
+  Request, both dungeon quests; told him). Cleanup() now skips DungeonOrElite. Also (my
+  pick, told him): a green quest done in the zone you're in isn't offered (Valuable
+  Vantages, in Hillsbrad). Test: cleanup_green_test.
 - READY, NOT BUILT (Jan 2 ~05:50, Claude, branch claude/trainer-shortest-trip, waiting for the
   go; Ledger only, /reload): the "new spells / recipes" line names the trainer with the
   shortest trip (user 05:31 "shortest trip"), not the closest in a straight line. Trips by

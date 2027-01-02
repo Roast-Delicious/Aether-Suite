@@ -118,4 +118,15 @@ L.execute(W + ':Hide(); MAXQ = 40; AetherLedger_Tracker.NearFull(); MAXQ = 15; A
 expect("switched off: doesn't open", L.eval('AetherLedger_Tracker.NearFull()'), False)
 L.execute('AetherLedgerDB = {}; COMBAT = true')
 expect("in combat: waits", L.eval('AetherLedger_Tracker.NearFull()'), False)
+# Jan 2 06:19, Toast, 28, in Hillsbrad: dungeon quests offered as gray, and a quest done right there as green
+L.execute("""LEVEL = 41; COMBAT = false
+AetherLedger_Data[120] = {"Rath'mael",15,22,1420,65,60,"K","H",0,0,22,1}; AetherLedger_Data[121] = {"Vantages",19,36,1424,64,53,"M","H",0,0,36,1}
+AetherLedger_Plan[121] = {0,1417,72,51,1424,64,53}
+LOG[#LOG+1] = {title="Shadowfang Keep", header=true}; LOG[#LOG+1] = {title="Rath'mael", level=22, id=120}
+LOG[#LOG+1] = {title="Arathi Highlands", header=true}; LOG[#LOG+1] = {title="Vantages", level=36, id=121}
+function GRAY() local o = {} for _, q in ipairs(AetherLedger_Tracker.Gray()) do o[#o+1] = q.id end return table.concat(o, " ") end
+function GREEN() local o = {} for _, g in ipairs(AetherLedger_Tracker_GreenCleanup()) do o[#o+1] = g.quest.id end return " " .. table.concat(o, " ") .. " " end""")
+expect("a gray dungeon quest isn't offered", L.eval('GRAY()'), "107")
+expect("a green quest done in this zone isn't offered", " 121 " in L.eval('GREEN()'), False)
+L.execute('C_Map.GetBestMapForUnit = function() return 1424 end'); expect("...in another zone it is", " 121 " in L.eval('GREEN()'), True)
 print("PASS" if ok else "FAILED"); sys.exit(0 if ok else 1)

@@ -1060,19 +1060,23 @@ end
 -- GRAY QUESTS AND THE CLEANUP WINDOW
 -- ==========================================
 
--- Gray quests worth dropping (not class/profession quests, not ones whose
--- chain still leads to quests at your level), and gray ones ready to turn in.
+-- Gray quests worth dropping (not class/profession quests, not dungeon or
+-- elite ones, not ones whose chain still leads to quests at your level), and
+-- gray ones ready to turn in. (Jan 2: the dungeon ones were offered, though
+-- the window says they aren't; he dropped two.)
+local DungeonOrElite
 local function Cleanup()
     local drop, turnIn = {}, {}
     local data = AetherLedger_Data or {}
     for _, q in ipairs(LogQuests()) do
-        if Difficulty(q.level) == "gray" then
-            local d = data[q.id]
+        local d = data[q.id]
+        -- the log sometimes says level 0: then our data's
+        if Difficulty((q.level or 0) > 0 and q.level or d and d[3] or 0) == "gray" then
             local special = d and d[16]
             local chainLeadsOn = d and d[12] and d[12] > 1 and d[11] and Difficulty(d[11]) ~= "gray"
             if q.complete then
                 turnIn[#turnIn + 1] = q
-            elseif not special and not chainLeadsOn then
+            elseif not special and not chainLeadsOn and not DungeonOrElite(q) then
                 drop[#drop + 1] = q
             end
         end
@@ -1086,7 +1090,8 @@ end
 -- Still some XP, so each is your call: offered (never ticked for you) when
 -- nothing follows it, and it isn't ready to turn in, a dungeon or elite
 -- quest, a class or profession quest, nearly done (3/4 of its objectives),
--- or handed in at a stop on your quest route.
+-- handed in at a stop on your quest route, or done in the zone you're in
+-- (Jan 2: Valuable Vantages, just taken and done right there in Hillsbrad).
 local NEARLY_DONE = 0.75
 local function Level(q)
     if q.level and q.level > 0 then return q.level end
@@ -1124,7 +1129,7 @@ local function Progress(q)
     if need == 0 then return nil end
     return done, need
 end
-local function DungeonOrElite(q)
+function DungeonOrElite(q)
     if q.group and q.group > 0 then return true end
     if AetherLedger_DungeonQuests and AetherLedger_DungeonQuests[q.id] then return true end
     if AetherLedger_DungeonZone and q.header and AetherLedger_DungeonZone[q.header] then return true end
@@ -1161,6 +1166,13 @@ local function TurnInOnRoute(q)
     end
     return false
 end
+local function DoneHere(q)
+    local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local here = map and (ZoneLevel(map) or map)
+    if not here then return false end
+    local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
+    return plan and plan[2] == here or ObjectiveZone(q) == here
+end
 local function GreenCleanup()
     local list = {}
     local data = AetherLedger_Data or {}
@@ -1170,7 +1182,7 @@ local function GreenCleanup()
         if not q.complete and d and IsGreen(level) and not d[16] and (d[12] or 1) <= 1
             and not DungeonOrElite(q) then
             local done, need = Progress(q)
-            if not (need and done / need >= NEARLY_DONE) and not TurnInOnRoute(q) then
+            if not (need and done / need >= NEARLY_DONE) and not TurnInOnRoute(q) and not DoneHere(q) then
                 local r = AetherLedger_Rewards and AetherLedger_Rewards.Get and AetherLedger_Rewards.Get(q.id)
                 local plan = AetherLedger_Plan and AetherLedger_Plan[q.id]
                 list[#list + 1] = { quest = q, level = level, xp = r and r.xp or 0,
@@ -1503,7 +1515,7 @@ function AetherLedger_Tracker.ShowCleanup()
         for _, q in ipairs(turnIn) do names[#names + 1] = GrayText(q) end
         notes[#notes + 1] = "Ready to turn in (worth the XP): " .. table.concat(names, ", ")
     end
-    notes[#notes + 1] = "|cff888888Not listed: ready to turn in, dungeon and elite, class and profession quests, quests nearly done, ones that lead on, and ones handed in at a stop on your route.|r"
+    notes[#notes + 1] = "|cff888888Not listed: ready to turn in, dungeon and elite, class and profession quests, quests nearly done, ones that lead on, ones you do in this zone, and ones handed in at a stop on your route.|r"
     win.footer:ClearAllPoints()
     win.footer:SetPoint("TOPLEFT", win, "TOPLEFT", 12, y - 6)
     win.footer:SetPoint("RIGHT", win, "RIGHT", -12, 0)

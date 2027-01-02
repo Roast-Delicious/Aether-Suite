@@ -1047,7 +1047,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     are, and a "reward" tag if it gives an item. Never listed: quests
     ready to turn in, dungeon and elite quests, class and profession
     quests, quests three-quarters done or more, ones that lead on to
-    another quest, and ones handed in at a stop on your route.
+    another quest, ones you do in the zone you're in, and ones handed
+    in at a stop on your route. Gray dungeon and elite quests aren't
+    offered either.
   - When your quest log has 5 or fewer free slots, the cleanup window
     opens by itself (once each time it fills up), if there's anything
     to drop. Switch: "Offer quests to drop when your quest log is
