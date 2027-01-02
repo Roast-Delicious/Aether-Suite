@@ -29,6 +29,11 @@ Quests, fishing spots, and the NPCs you need, with a gold star on the place you'
 
 ![The world map of Hillsbrad Foothills with quest markers, fishing spots, and a destination](docs/images/world-map.jpg)
 
+### Quest log cleanup
+When your log fills up, Aether suggests quests to drop: the gray ones, and green ones that lead nowhere. It shows the XP you'd give up, and nothing goes until you click.
+
+<img src="docs/images/quest-cleanup.jpg" alt="The quest log cleanup window, with an Abandon button beside each quest" width="570">
+
 ### AetherHub
 The Your Character page sets itself up from your class and professions.
 
