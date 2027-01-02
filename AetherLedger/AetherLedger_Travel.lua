@@ -1531,6 +1531,7 @@ end
 AetherLedger_Travel.PlaceName = PlaceName
 AetherLedger_Travel.World = function(map, x, y) return World(map, x, y) end
 AetherLedger_Travel.Flights = function() return KnownFlights() end
+AetherLedger_Travel.Beats = Beats         -- for whoever compares trips (AetherLedger_Trainers)
 
 local function LandTime(from, to, flights, toMap, toName, fromMap)
     local t, fs, _, ft, _, _, risk = LandLeg(from, to, flights, toMap, fromMap)

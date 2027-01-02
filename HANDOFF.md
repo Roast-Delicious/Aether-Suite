@@ -336,6 +336,15 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
 
 ## Where things stand (Jan 2 05:28, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.9, Pathfinder 1.26.0, Ledger 1.37.3, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
+- READY, NOT BUILT (Jan 2 ~05:50, Claude, branch claude/trainer-shortest-trip, waiting for the
+  go; Ledger only, /reload): the "new spells / recipes" line names the trainer with the
+  shortest trip (user 05:31 "shortest trip"), not the closest in a straight line. Trips by
+  AetherLedger_Travel.Trip and its Beats (least danger, then time): one per map with a
+  trainer, one a frame (~1 ms), not in a fight, again after 300 yards or a new zone.
+  Hillsbrad at 27: Kragg, Grom'gol (10 min), Orgrimmar 13, Ogromm 29. Tests:
+  trainer_trip_test (real data), ledger_trainers_test. Reference text done.
+- ASKED Jan 2 05:32: herb and ore tooltips that show the skill the node needs (his shot:
+  the minimap tooltip just says "Bruiseweed"). Mockup first.
 - Ledger 1.37.3, Hub 1.73.9 (Jan 2 ~05:28, Claude, user 05:26 "yes"): the directions window
   stays dim in a fight (05:01 "when a fight starts, both meter and directions light up.
   should not be the case"). It used the meter's in-combat opacity; now it keeps the

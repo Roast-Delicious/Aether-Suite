@@ -3,7 +3,7 @@
 -- (User, Dec 28 04:08-04:11: "Do we know when new recipes become available at
 -- a trainer?"; picked C of mock/recipe_reminder.py.) Two quiet lines under
 -- the quest tracker when your skill or level opens something new: how many,
--- and the nearest trainer. They stay until you've trained. Point: the list
+-- and the trainer with the shortest trip. They stay until you've trained. Point: the list
 -- with prices. Click: directions. Right-click: hidden until the next ones.
 -- Class quests you haven't picked up get a line here too, above them.
 --
@@ -152,7 +152,7 @@ local function OnMaps(item)
     known[at] = list
     return list
 end
-local function Nearest(item)
+local function Candidates(item)
     local npcs, side = DB().npcs, (UnitFactionGroup("player") == "Horde") and "H" or "A"
     local list = {}
     for _, q in ipairs(item.list) do
@@ -162,6 +162,12 @@ local function Nearest(item)
         end
     end
     for _, n in ipairs(OnMaps(item)) do list[#list + 1] = n end
+    return list
+end
+-- In a straight line: who to name until the trips are worked out, or when
+-- they can't be.
+local function Nearest(item, list)
+    list = list or Candidates(item)
     local map, x, y = Here()
     local land, wx, wy
     if x then land, wx, wy = World(map, x, y) end
@@ -450,14 +456,68 @@ function MakeRoom()
     moved = { own = own, ours = ours }
 end
 
-local placed = {}                         -- key -> { trainer, when }: looked up again every 20 s or in a new zone
+-- Who the line names: the trainer with the shortest trip, not the closest on
+-- the map (user, Jan 2: Hillsbrad, level 27, sent to Ogromm in the Swamp of
+-- Sorrows, 29 min, when Kragg at Grom'gol is 10 by zeppelin: "shortest trip"). The trips come
+-- from the directions' own planner, so the two agree, danger included: one
+-- trip per map with a trainer on it, one a frame, never in a fight, and only
+-- again once you've moved on. A trainer on the map you're on needs no trip.
+local placed = {}                         -- key -> { at, t, n, trip, map, land, x, y }: looked at every 20 s or in a new zone
+local TRIP_STALE_YARDS = 300
+local Repaint
+local function WorkOutTrips(item, p, list)
+    local T = AetherLedger_Travel
+    if not (T and T.Trip and T.Beats and p.land) or #list < 2 or InCombatLockdown and InCombatLockdown() then return end
+    local byMap, order = {}, {}
+    for _, n in ipairs(list) do
+        local nl, nx, ny = World(n.map, n.x, n.y)
+        local d = nl == p.land and math.sqrt((nx - p.x) ^ 2 + (ny - p.y) ^ 2) or 1e6
+        local b = byMap[n.map]
+        if not b then b = {}; byMap[n.map] = b; order[#order + 1] = b end
+        if not b.d or d < b.d then b.n, b.d = n, d end
+    end
+    local ok, flights = pcall(T.Flights)
+    flights = ok and flights or nil
+    local i, best, bestT, bestRisk = 0, nil, nil, nil
+    p.busy = true
+    local function Step()
+        if placed[item.key] ~= p then return end                       -- asked again since
+        if InCombatLockdown and InCombatLockdown() then p.busy = nil; return end
+        i = i + 1
+        local b = order[i]
+        if b then
+            local good, sec, _, risk = pcall(T.Trip, nil, { map = b.n.map, x = b.n.x, y = b.n.y }, b.n.name, flights)
+            if good and sec and T.Beats(sec, risk or 0, bestT, bestRisk, 1) then best, bestT, bestRisk = b.n, sec, risk or 0 end
+            C_Timer.After(0, Step)
+            return
+        end
+        p.busy = nil
+        if not best then return end
+        p.trip = true
+        if best ~= p.at then p.at = best; Repaint() end
+    end
+    C_Timer.After(0, Step)
+end
 local function At(item)
     local p = placed[item.key]
     local now = GetTime()
-    if p and now - p.t < 20 and p.n == #item.list then return p.at end
-    p = { at = Nearest(item), t = now, n = #item.list }
-    placed[item.key] = p
-    return p.at
+    local same = p and p.n == #item.list
+    if same and now - p.t < 20 then return p.at end
+    local map, x, y = Here()
+    local land, wx, wy
+    if x then land, wx, wy = World(map, x, y) end
+    if same and p.trip and (not land or p.map == map and p.land == land and (wx - p.x) ^ 2 + (wy - p.y) ^ 2 < TRIP_STALE_YARDS ^ 2) then
+        p.t = now
+        return p.at
+    end
+    local list = Candidates(item)
+    local near = Nearest(item, list)
+    local here = near and near.map == map
+    -- on the move: the last answer stands until the new one is in
+    local new = { at = not here and same and p.trip and p.at or near, t = now, n = #item.list, map = map, land = land, x = wx, y = wy }
+    placed[item.key] = new
+    if here then new.trip = true else WorkOutTrips(item, new, list) end
+    return new.at
 end
 -- From the tracker's own update (AetherLedger_TrackerLook). Returns what the
 -- next thing down hangs from.
@@ -516,7 +576,7 @@ function T.PlaceFrom(module, anchor)
     return box
 end
 
-local function Repaint() if AetherLedger_TrackerRepaint then pcall(AetherLedger_TrackerRepaint) end end
+function Repaint() if AetherLedger_TrackerRepaint then pcall(AetherLedger_TrackerRepaint) end end
 function T.Changed()
     dirty, T.stale = true, true
     Repaint()
@@ -537,7 +597,7 @@ end
 function T.Report()
     local out, d = {}, DB()
     for _, item in ipairs(Due()) do
-        local at, names = Nearest(item), {}
+        local at, names = At(item), {}
         for _, q in ipairs(item.list) do names[#names + 1] = (q.id:gsub("|", " ")) end
         out[#out + 1] = ("%s: %s%s"):format(item.name or "?", table.concat(names, ", "), at and (" (" .. at.name .. ", " .. MapName(at.map) .. ")") or "")
     end
@@ -716,7 +776,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
             if now ~= was then Repaint() end
         end)
     else
-        for k in pairs(placed) do placed[k] = nil end
+        for _, p in pairs(placed) do p.t = -math.huge end
         Repaint()
     end
 end)

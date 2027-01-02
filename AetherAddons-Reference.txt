@@ -857,8 +857,9 @@ AetherLedger - where to quest, train and skin next             /ledger
     road!"): look along it for them.
   - New at your trainer: when your skill or level opens new recipes or
     spells, two lines show under the quest tracker ("Tailoring: 2 new
-    recipes", and the nearest trainer) until you've learned them. Point
-    at them for the list and prices, click for directions, right-click
+    recipes", and the trainer with the shortest trip, flights, boats,
+    and zeppelins counted) until you've learned them. Point at them
+    for the list and prices, click for directions, right-click
     to hide them until the next ones. Ledger learns what trainers teach
     from their own window, so open each one once (leave Available and
     Unavailable ticked in its filter); all your characters share it.

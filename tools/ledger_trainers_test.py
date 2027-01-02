@@ -85,6 +85,16 @@ for npc, title in (("Zachariah", "Riding Trainer"), ("Archibald", "Weapon Master
 expect("riding, weapon, and portal trainers aren't kept", sorted(g('AetherLedgerDB.trainers.cat').keys()), ['class:WARLOCK:Scourge', 'tailoring'])
 # nearest
 x('MAP = 1454; EV("ZONE_CHANGED_NEW_AREA")'); expect("in Orgrimmar: the trainer there", "Orgrimmar Tailor, Orgrimmar" in see(), True); x('MAP = 1420; EV("ZONE_CHANGED_NEW_AREA")')
+# the shortest trip, not the closest on the map (user, Jan 2: Hillsbrad, sent to the Swamp of Sorrows)
+x("""MAPS[1424] = { "Hillsbrad", 300, 0 }; TRIPS, SECS = 0, { [1420] = 900, [1458] = 1200, [1454] = 400 }; RISK = {}
+AetherLedger_Travel = { Flights = function() return {} end, Beats = function(t, k, bt, bk, r) if not bt then return true end return k < bk or (k == bk and t < bt * r) end,
+  Trip = function(_, to) TRIPS = TRIPS + 1; return SECS[to.map], "", RISK[to.map] or 0 end }
+MAP = 1424; EV("ZONE_CHANGED_NEW_AREA"); FIRST = SEE(); WAIT(0)""")
+expect("the closest until the trips are in, then the shortest trip", ("Josef Gregorian" in g('FIRST'), "Orgrimmar Tailor, Orgrimmar" in see()), (True, True))
+n = g('TRIPS'); x('WAIT(25); AetherLedger_TrackerRepaint(); WAIT(1)'); expect("one trip per map for each of the two lines, and none again while you stand still", (n, g('TRIPS')), (6, 6))
+x('RISK[1454] = 1e6; MAPS[1424][2] = 900; WAIT(25); AetherLedger_TrackerRepaint(); S1 = SEE(); WAIT(1)'); expect("moved on: worked out again, the old answer up meanwhile; the safe way wins over a shorter dangerous one", ("Orgrimmar Tailor" in g('S1'), "Josef Gregorian" in see()), (True, True))
+x('FIGHT = true; InCombatLockdown = function() return FIGHT end; TRIPS = 0; RISK = {}; MAPS[1424][2] = 2000; WAIT(25); AetherLedger_TrackerRepaint(); WAIT(1)'); a = g('TRIPS'); x('FIGHT = false; WAIT(25); AetherLedger_TrackerRepaint(); WAIT(1)'); expect("never in a fight, but after it", (a, g('TRIPS'), "Orgrimmar Tailor" in see()), (0, 6, True))
+x('TRIPS = 0; MAP = 1420; EV("ZONE_CHANGED_NEW_AREA"); WAIT(1)'); expect("a trainer on the map you're on: no trips", (g('TRIPS'), "Josef Gregorian" in see()), (0, True)); x('AetherLedger_Travel = nil')
 # loading names, filters
 x('LOADING = "Linen Belt"; TAILOR[#TAILOR + 1] = { "Red Vest", nil, 0, 72, 400 }; VISIT("Josef Gregorian", 2, "", TAILOR)'); expect("a name still loading: nothing is taken for learned", g('AetherLedgerDB.trainers.chars["Soup-R"].tailoring.known["Linen Belt"]'), None)
 x('LOADING = nil; EV("TRAINER_SERVICE_INFO_NAME_UPDATE"); WAIT(1); LEAVE()'); expect("...it's in: the new one counts", "Tailoring: 2 new recipes" in see(), True)
