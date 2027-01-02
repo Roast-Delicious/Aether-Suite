@@ -334,15 +334,14 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Jan 2 04:40, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.8, Pathfinder 1.26.0, Ledger 1.37.2, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
+## Where things stand (Jan 2 05:28, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.9, Pathfinder 1.26.0, Ledger 1.37.3, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
-- READY, NOT BUILT (Jan 2 ~05:10, Claude, branch claude/directions-stay-dim, waiting for the
-  go; Ledger and Hub, /reload): user 05:01 "when a fight starts, both meter and directions
-  light up. should not be the case". The directions window used the meter's in-combat
-  opacity; now it keeps the out-of-combat one, fight or not. Mouse over, a click or a
-  finished step still turn it solid (10 s). The meter still lights up in a fight (my
-  reading: that's what it's for). Test: travel_fade_test (fails on 1.37.2). At the release:
-  Ledger 1.37.3, Hub 1.73.9, README, both stamps; the Reference text is done.
+- Ledger 1.37.3, Hub 1.73.9 (Jan 2 ~05:28, Claude, user 05:26 "yes"): the directions window
+  stays dim in a fight (05:01 "when a fight starts, both meter and directions light up.
+  should not be the case"). It used the meter's in-combat opacity; now it keeps the
+  out-of-combat one, fight or not. Mouse over, a click or a finished step still turn it
+  solid (10 s). The meter still lights up in a fight (told him; he said yes). Test:
+  travel_fade_test (fails on 1.37.2). Lua only: /reload. Suite 196/196. Not seen in game yet.
 - OPEN, METER SHOWS 0 DPS (his clip Jan 2 04:54): total climbs 1.4K to 2.4K over a fight, the
   rate stays 0 in combat and 0.0 after, and the new fight is added to the old one's total.
   On Jan 1 the same meter said 42.3. We print C_DamageMeter's own amountPerSecond, so the
