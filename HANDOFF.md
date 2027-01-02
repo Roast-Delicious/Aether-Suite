@@ -334,16 +334,17 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   test it without the live Dungeon tag; Gleaning Our Future is still
   unverified.
 
-## Where things stand (Dec 31 15:35, Frames 1.31.0, Marks 1.7.2, Hub 1.73.8, Pathfinder 1.26.0, Ledger 1.37.2, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
+## Where things stand (Jan 2 04:40, ItemID 1.3.4, Frames 1.31.0, Marks 1.7.2, Hub 1.73.8, Pathfinder 1.26.0, Ledger 1.37.2, Bars 1.18.2, Coords 1.13.1, Skins 1.33.2, Pack 1.12.9)
 
-- READY, NOT BUILT (Jan 1 ~22:50, Claude, branch claude/recipes-right-profession, waiting for
-  the go; ItemID only, /reload): seen in his Jan 1 clip, Linen Cloth lists bandages under
-  Cooking. His saved file: also leather under Skinning, potions under Cooking, engineering
-  under Mining. Switching profession tabs, the game names the new one while it still lists
-  the old one's recipes (inferred from the saved data). Fix: each recipe's own profession
-  (built-in list, GetProfessionInfoByRecipeID if Forever has it, most of the list, then the
-  window). db.learned starts over once (learnedVersion 2); known stays. Test: itemid_test.
-  At the release: ItemID 1.3.4, README, both stamps.
+- ItemID 1.3.4 (Jan 2 ~04:40, Claude, user 04:37 "yes"): recipes are filed under their own
+  profession. Seen in his Jan 1 clip: Linen Cloth listed bandages under Cooking. His saved
+  file also had leather under Skinning, potions under Cooking, engineering under Mining.
+  Switching profession tabs, the game names the new one while it still lists the old
+  one's recipes (inferred from the saved data). Now each recipe's own profession decides:
+  built-in list, GetProfessionInfoByRecipeID if Forever has it (unverified), what most of
+  the list is, then the window. db.learned starts over once (learnedVersion 2) and refills
+  as he opens each profession window; known stays. Test: itemid_test. Lua only: /reload.
+  Suite 195/195. Not seen in game yet.
 - README.md FOR GITHUB (planned, from Gemini's Jan 1 review): pictures picked from the same clip
   (night, Hillsbrad); still to come from him: a daytime full screen and the world map with a
   route. Blur other players' names. AetherAddons-README.txt still says rays stream out of
