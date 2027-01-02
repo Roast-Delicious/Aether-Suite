@@ -344,7 +344,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   built-in list, GetProfessionInfoByRecipeID if Forever has it (unverified), what most of
   the list is, then the window. db.learned starts over once (learnedVersion 2) and refills
   as he opens each profession window; known stays. Test: itemid_test. Lua only: /reload.
-  Suite 195/195. Not seen in game yet.
+  Suite 195/195. Installed, md5-verified.
+  Not seen in game yet.
 - README.md FOR GITHUB (planned, from Gemini's Jan 1 review): pictures picked from the same clip
   (night, Hillsbrad); still to come from him: a daytime full screen and the world map with a
   route. Blur other players' names. AetherAddons-README.txt still says rays stream out of
