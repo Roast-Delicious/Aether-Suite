@@ -348,6 +348,8 @@ Signed and dated; whoever acts on a note deletes it (see AGENTS.md).
   On Jan 1 the same meter said 42.3. We print C_DamageMeter's own amountPerSecond, so the
   game returned it, or a session that never ended. Waiting for his /run output (totalAmount,
   durationSeconds, amountPerSecond). Nothing changed yet.
+  First output, Jan 2 05:31: 976, 12, 81.33 = a healthy fight (976/12), so it comes and goes.
+  Forever does have durationSeconds. Still needed: the three numbers while the meter shows 0.
 - ItemID 1.3.4 (Jan 2 ~04:40, Claude, user 04:37 "yes"): recipes are filed under their own
   profession. Seen in his Jan 1 clip: Linen Cloth listed bandages under Cooking. His saved
   file also had leather under Skinning, potions under Cooking, engineering under Mining.
